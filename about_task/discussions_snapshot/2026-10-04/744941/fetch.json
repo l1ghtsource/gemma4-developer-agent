@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:16:03.100096+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "79aa2194994bc8bb7eb5675709e8769b96056b92e8a1f07ec850690816157b17",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 744941,
+    "title": "Public code sharing via a Notebook or Dataset linked from a paper-track Writeup",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744941",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-01T14:38:48.413Z",
+    "lastCommentPostDate": "2026-10-01T14:38:48.413Z",
+    "isSticky": false
+  }
+}

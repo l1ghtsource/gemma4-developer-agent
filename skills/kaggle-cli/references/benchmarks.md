@@ -120,11 +120,13 @@ Task files are Python scripts using the `kaggle-benchmarks` library. They must:
 # %%
 import kaggle_benchmarks as kbench
 
+
 # %%
 @kbench.task(name="sample-task")
 def sample_task(llm):
     response = llm.prompt("What is 2 + 2?")
     kbench.assertions.assert_in("4", response, expectation="Should contain 4")
+
 
 sample_task.run(kbench.llm)
 ```
@@ -707,10 +709,12 @@ kaggle b t download my-task -o ./results
 # %%
 import kaggle_benchmarks as kbench
 
+
 # %%
 @kbench.task()
 def d(llm):
     raise ValueError("intentional error")
+
 
 # %%
 d.run(kbench.llm)

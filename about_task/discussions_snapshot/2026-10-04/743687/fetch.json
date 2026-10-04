@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:42:26.299913+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "2832491d84ca73f9b7f1976ad1e1f5bc093bf9c755ac6627e6e98f651b7eca46",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 743687,
+    "title": "Clima e vida cotidiana",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743687",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": -4,
+    "postDate": "2026-09-26T12:22:17.536Z",
+    "lastCommentPostDate": "2026-09-26T12:22:17.536Z",
+    "isSticky": false
+  }
+}

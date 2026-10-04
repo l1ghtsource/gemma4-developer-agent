@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:15:47.955257+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "2817af2ca18cd082f774cad569977cc0af85128ad90299e04db65d3f32d8d4f5",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 745267,
+    "title": "Supported authorization, skill-startup and patch-recovery hooks",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745267",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T20:48:13.193Z",
+    "lastCommentPostDate": "2026-10-02T20:48:13.193Z",
+    "isSticky": false
+  }
+}

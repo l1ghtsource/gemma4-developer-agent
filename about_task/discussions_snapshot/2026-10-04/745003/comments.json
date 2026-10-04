@@ -1,0 +1,11 @@
+[
+  {
+    "id": 3531404,
+    "authorName": "g john rao",
+    "authorUrl": "",
+    "postDate": "2026-10-01T19:50:42.320Z",
+    "content": "<p>it's an issue with prefix numbers, whitespaces and indentation are already handled automatically</p>\n<p>prompt works for this, something along the lines like - \"strip any line-number prefixes\" (there could be other optimal ways)</p>\n<p>there are other causes as well, like - the model is hallucinating if the context grows big enough (a fix can be like - a fresh read before every edit), will need testing for each case</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

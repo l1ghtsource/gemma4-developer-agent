@@ -1,3 +1,0 @@
-# Task Verification Question
-
-(empty)

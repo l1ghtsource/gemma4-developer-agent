@@ -1,0 +1,14 @@
+{
+  "id": 745625,
+  "title": "One of my test notebooks with GPU queued for 3+ hours.... is there really so much demand?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/745625",
+  "postDate": "2026-10-03T12:18:55.920Z",
+  "lastCommentDate": null,
+  "authorName": "Sukhendu Sain",
+  "authorUrl": "https://www.kaggle.com/ssain18",
+  "votes": 3,
+  "commentCount": 4,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p><img src=\"https://www.googleapis.com/download/storage/v1/b/kaggle-forum-message-attachments/o/inbox%2F2384691%2Ffa6ca490c5723edd0aeea50deb31230c%2FScreenshot%202026-10-03%20174711.png?generation=1791029860864236&amp;alt=media\" alt=\"Queued/Stuck Notebook Run\"></p>\n<p>One of my test notebooks with GPU queued for 3+ hours…. is there really so much demand?\nFor context: I am trying to compare frontier agents vs my Gemma Agent for solving the tasks….</p>"
+}

@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:42:06.145765+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 3,
+  "body_present": true,
+  "topic_sha256": "ec21b85de3041b3c76bbf5823e1d137bde8364a4c4510c6c07f52c29606d0f4e",
+  "comments_sha256": "9a7df70d1c161c8157c3ad30d74408e1b29ffd1a89aaa3030e3919fce2cce874",
+  "error": null,
+  "listed_metadata": {
+    "id": 743964,
+    "title": "Clarifications on 12h overrun, ParallelAgent concurrency, LoRA loading, and self-generated training data",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743964",
+    "authorName": null,
+    "commentCount": 3,
+    "votes": 1,
+    "postDate": "2026-09-28T01:37:16.643Z",
+    "lastCommentPostDate": "2026-09-29T02:46:46.763Z",
+    "isSticky": false
+  }
+}

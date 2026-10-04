@@ -1,0 +1,14 @@
+{
+  "id": 743383,
+  "title": "Rules: Only LORA allowed?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743383",
+  "postDate": "2026-09-25T20:22:57.264Z",
+  "lastCommentDate": null,
+  "authorName": "Vladrad_",
+  "authorUrl": "https://www.kaggle.com/vladradd",
+  "votes": 1,
+  "commentCount": 5,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hello! I was curious whether the rules allow only LoRA adapters, or whether we can use other methods as long as the base model is the correct one?</p>\n<p>thanks</p>"
+}

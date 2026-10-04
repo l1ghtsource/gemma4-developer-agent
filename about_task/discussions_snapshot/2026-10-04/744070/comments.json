@@ -1,0 +1,11 @@
+[
+  {
+    "id": 3529575,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-28T14:48:48.127Z",
+    "content": "<p>We're using a patched version of vLLM 0.19, updated in the wheelhouse recently. You might try re-downloading or updating your wheelhouse dataset if you haven't recently. The <a href=\"https://www.kaggle.com/code/ryanholbrook/getting-started-gemma-4-developer-agent\" target=\"_blank\">getting started</a> notebook appears to show it working.</p>",
+    "votes": 1,
+    "replies": []
+  }
+]

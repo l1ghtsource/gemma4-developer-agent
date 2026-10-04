@@ -1,0 +1,14 @@
+{
+  "id": 743056,
+  "title": "Gemma4 allowed variant",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743056",
+  "postDate": "2026-09-24T19:01:33.990Z",
+  "lastCommentDate": null,
+  "authorName": "Rising",
+  "authorUrl": "https://www.kaggle.com/bouadoumohamedlouai",
+  "votes": 0,
+  "commentCount": 4,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hello! Are all Gemma 4 variants allowed in this competition, including E2B and E4B, or must participants use a specific version?\nI have a laptop with an RTX 4050 and 16 GB of RAM. Does the competition provide any free GPU/TPU resources or training credits?\nAre quantized models and LoRA/QLoRA fine-tuning allowed?\nThank you!</p>"
+}

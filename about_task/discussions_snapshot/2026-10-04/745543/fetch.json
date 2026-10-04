@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:15:42.283031+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "9f4de4fdb1cfa3c13fc23a44a2290151dbf8d3ac8aacf27d14f596c9701fa023",
+  "comments_sha256": "82297d633487a99b990279563894ad33d46034016ef3d19e120778d2f1e1b2bf",
+  "error": null,
+  "listed_metadata": {
+    "id": 745543,
+    "title": "Googel Gemma and ARC AGI 2 have same problem of queue",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745543",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-03T07:28:50.414Z",
+    "lastCommentPostDate": "2026-10-03T07:46:50.536Z",
+    "isSticky": false
+  }
+}

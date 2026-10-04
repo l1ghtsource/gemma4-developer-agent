@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:15:57.480747+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 4,
+  "body_present": true,
+  "topic_sha256": "189afabb4068f1d8ad469dae4e2c2834ed239776e5c4dff042b345529626c1d0",
+  "comments_sha256": "0f06073f7c08ca81c3d7e04f48cb47571de2c8cb42b1afead7b1750fea7734c1",
+  "error": null,
+  "listed_metadata": {
+    "id": 745028,
+    "title": " undeclared tool ends the task and discards the patch",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745028",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 3,
+    "postDate": "2026-10-01T20:37:47.668Z",
+    "lastCommentPostDate": "2026-10-03T01:43:10.610Z",
+    "isSticky": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": 744370,
+  "title": "FastApi tasks fail even with the gold patch, typing_inspection seems to be missing",
+  "url": "/competitions/gemma-4-developer-agent/discussion/744370",
+  "postDate": "2026-09-29T15:39:00.921Z",
+  "lastCommentDate": null,
+  "authorName": "Vivek K N",
+  "authorUrl": "https://www.kaggle.com/vivekkn12221",
+  "votes": 2,
+  "commentCount": 3,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hi all,</p>\n<p>I was going through the tasks to see which ones can actually pass in the local harness. For each task I skipped the agent and used the local harness to apply the reference patch that's included in tasks.jsonl in the competition data, then ran the tests.</p>\n<p>All <strong>19 fastapi</strong> tasks I have locally failed this way. The tests don't even start. They crash while loading, because <strong>pydantic 2.13.4</strong> is installed but <em>typing_inspection</em> (which pydantic 2 needs) isn't in the wheels folder. So <strong>importing pydantic fails, fastapi fails with it, and pytest stops at collection</strong>. As far as I can tell my wheels match the competition data, so I think it's the same on the Kaggle side.</p>\n<p>If that's right, nobody can solve the fastapi tasks at the moment, even with a perfect fix. That's around half of the 129 tasks.</p>\n<p>I also saw a few other tasks fail with the gold patch. Some of the requests tasks complain about a recursive httpbin fixture. Some rich tasks produce output that doesn't match the expected text in the tests, which looks like a pygments version difference.</p>\n<p>A couple of questions for the team:</p>\n<ol>\n<li>Could you confirm whether the scoring environment has the same problem?  </li>\n<li>If it does, is there a plan to fix it, or should we treat these tasks as unsolvable?\nAlso, if an agent notices the missing package and works around it by adding it into its own patch, would that be allowed, or would it count as breaking the rules? I'd rather ask now than find out at the end.</li>\n</ol>\n<p>Thanks!</p>"
+}

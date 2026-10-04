@@ -5,7 +5,8 @@
 
 from __future__ import annotations
 
-from typing import Mapping, Protocol, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Protocol
 
 from rich.console import Console
 from rich.table import Table
@@ -20,8 +21,7 @@ class CompetitionSummary(Protocol):
 
 
 class CompetitionSummaryDatabase(Protocol):
-    def competition_summary(self, competition_id: str) -> CompetitionSummary:
-        ...
+    def competition_summary(self, competition_id: str) -> CompetitionSummary: ...
 
 
 def show_competition_detail(
@@ -43,8 +43,7 @@ def show_competition_detail(
 
     if entity_count == 0:
         console.print(
-            f"[yellow]No {entity_plural} found for competition "
-            f"'{competition_id}'[/yellow]"
+            f"[yellow]No {entity_plural} found for competition '{competition_id}'[/yellow]"
         )
         return
 

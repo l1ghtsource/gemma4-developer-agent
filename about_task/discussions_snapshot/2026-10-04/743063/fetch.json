@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:43:22.878862+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 6,
+  "body_present": true,
+  "topic_sha256": "928bc44d066f864bd45a18d825aa8b0d1d27f0e5cda6c7b80fbd0ee0d81a0c61",
+  "comments_sha256": "973f962e0eeeb665ac37e961045550400b4e7e63e1bb0abfe16458e75ff2417e",
+  "error": null,
+  "listed_metadata": {
+    "id": 743063,
+    "title": "Scoring-run questions: task concurrency, eval_config keys, and the 12 h limit ",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743063",
+    "authorName": null,
+    "commentCount": 6,
+    "votes": 6,
+    "postDate": "2026-09-24T19:22:17.197Z",
+    "lastCommentPostDate": "2026-10-03T09:34:34.953Z",
+    "isSticky": false
+  }
+}

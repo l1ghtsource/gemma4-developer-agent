@@ -1,9 +1,0 @@
-[
-  {
-    "id": 3531910,
-    "authorName": "",
-    "postDate": "2026-10-02T19:56:12.583000",
-    "votes": 0,
-    "content": "<p>Is omitting python-multipart from the provided wheels intentional or an oversight? FastAPI task fastapi_14616 uses Form(), but the offline sandbox has no python-multipart wheel, so the reproduction fails.</p>"
-  }
-]

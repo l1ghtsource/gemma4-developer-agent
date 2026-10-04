@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from runtime import find_project_root
@@ -42,11 +42,11 @@ def append_record(record: dict, path: Path | None = None) -> None:
             **record,
             # Set last so the log's own timestamp is authoritative and can
             # never be overridden by a caller-provided field.
-            "logged_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "logged_at": datetime.now(UTC).isoformat(timespec="seconds"),
         }
         with target.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(entry, default=str) + "\n")
-    except Exception as exc:  # noqa: BLE001 — see docstring
+    except Exception as exc:
         logger.warning("could not append submission log record: %s", exc)
 
 

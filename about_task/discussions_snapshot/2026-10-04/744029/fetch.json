@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:42:01.079574+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "988d29c5578c1d5180dac862461f7d35d55edc100a3889de73b52d88a45fee31",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 744029,
+    "title": "swegemma 0.2.7: unpacked-wheel cache ignores the wheel set, so added wheels have no effect locally",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744029",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-09-28T10:23:54.893Z",
+    "lastCommentPostDate": "2026-09-28T10:23:54.893Z",
+    "isSticky": false
+  }
+}

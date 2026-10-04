@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:15:56.421016+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "2af471ed28b620af1e5ee3fcac9f6ecc0ddf4c3746b8f7c7db94e8033d4b0153",
+  "comments_sha256": "9f977768014e4ca95beb3d4391f7b0a8f021fc48de0599e11cf475cb329e9fd9",
+  "error": null,
+  "listed_metadata": {
+    "id": 745059,
+    "title": "include_thoughts currently disables reasoning instead of only hiding it [adk_submission 0.2.12]",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745059",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 3,
+    "postDate": "2026-10-02T00:48:44.099Z",
+    "lastCommentPostDate": "2026-10-03T09:08:31.696Z",
+    "isSticky": false
+  }
+}

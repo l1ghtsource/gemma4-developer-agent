@@ -14,17 +14,17 @@ import json
 
 from rich.console import Console
 from rich.table import Table
+from submission_log import default_log_path, read_records, submission_attempts
 
 from constants import DATE_PREVIEW_CHARS, DEFAULT_QUERY_LIMIT, DEFAULT_TITLE_COLUMN_WIDTH
 from runtime import competition_slug, kernel_ref, load_project_env
-from submission_log import default_log_path, read_records, submission_attempts
 
 load_project_env()
 
 
 def history(
-    competition: str = None,
-    kernel: str = None,
+    competition: str | None = None,
+    kernel: str | None = None,
     limit: int = DEFAULT_QUERY_LIMIT,
     as_json: bool = False,
 ):

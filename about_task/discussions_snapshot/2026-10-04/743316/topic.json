@@ -1,0 +1,14 @@
+{
+  "id": 743316,
+  "title": "The $65k prize is cheaper than the GPUs you need to win it...",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743316",
+  "postDate": "2026-09-25T16:31:29.988Z",
+  "lastCommentDate": null,
+  "authorName": "Lord Firlefans",
+  "authorUrl": "https://www.kaggle.com/lordfirlefans",
+  "votes": -1,
+  "commentCount": 5,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>The $65k prize is cheaper than the GPUs you need to win it.</p>\n<p>I run a fully local AI stack at home: coding agent, document agent, the whole thing, on a single 16 GB GPU. Exactly the kind of setup this competition claims to be about. So I read the overview with real interest: agents \"offline, on consumer hardware.\" Then I read the rules, and started laughing.</p>\n<p>Only one model is allowed: gemma-4-31b-it-qat-w4a16-ct. Not the small Gemma 4 variants that actually run at home. Only 31B.</p>\n<p>Here is what that means for someone like me:</p>\n<p>I can't run it. 16–17 GB of weights, even in 4-bit. My card can't even load the only allowed model, let alone run an agent with real context on it. And 16 GB is already more than most home GPUs have.\nI can't train it. LoRA or RL on 31B means 48–80 GB datacenter GPUs or multi-GPU clusters. Nobody I know has those at home. You rent them.\nI can't measure it. One submission per day, 60 public tasks, one task is worth 1.7 points. Without my own GPU farm for local evaluation, I'd be guessing.</p>\n<p>So who wins? Teams with cloud budgets, RL pipelines and datacenter GPUs. That's not \"democratizing coding agents.\" It's a compute contest with a consumer-friendly label on it.</p>\n<p>And the winners pay twice: first for the compute, then by releasing everything under an open-source license. For $65k, the sponsor gets a crowd-sourced research program on SWE agents.</p>\n<p>If \"consumer hardware\" is more than a slogan, prove it:</p>\n<p>A real consumer track with a hard VRAM cap (8GB / 16 GB brackets) and the small lobotimized Gemma 4 variants.\nCompute credits or hosted training for everyone, not just for those who can pay.\nRank efficiency (time, tokens, memory), not just raw solve rate.</p>\n<p>…</p>\n<p>Or just call it what it is: a GPU-budget competition.</p>"
+}

@@ -1,0 +1,158 @@
+# Canonical validation — `cv_v1`
+
+Reviewed 2026-10-04. All active skills, research and experiment documents use this
+protocol. The unused original LORO placeholders were removed; the actual frozen
+split was renamed without resampling, changing IDs or resetting exposure history.
+The objective is to separate adaptive development/selection from final assessment
+and evaluate transfer: [private tasks use other repositories](https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/744951).
+
+## Actual data and assignment
+
+`data/tasks.jsonl` contains 129 tasks: FastAPI67, Rich48, Requests13, HTTPX1.
+The dataset hash is recorded in the [manifest](../../experiments/_splits/cv_v1/manifest.json).
+Gold patches/tests are evaluator-only. They must never reach the solver or
+selection/final prompt/training pipeline. ID files alone do not enforce isolation:
+the evaluator must construct sanitized task payloads and never mount labelled
+`tasks.jsonl` inside an agent sandbox.
+
+Assignment uses only `instance_id`, `repo`, `base_commit`, `created_at`.
+Group by repo+base_commit; two same-base pairs remain intact. Sort groups within
+each repo by maximum task creation date, with commit tie-break. Assign latest whole
+groups until ceil(20%×repo task count) to final, then the next quota to selection;
+remaining groups go to dev. Actual counts take precedence over nominal 60/20/20.
+This is temporal by task date; it does not prove absence of teacher pretraining
+contamination. Newly discovered PR chains/forks/near-duplicates require a new
+version before evaluation, never silent changes to frozen IDs.
+
+| Pool | FastAPI | Rich | Requests | HTTPX | Total |
+|---|---:|---:|---:|---:|---:|
+| dev | 39 | 28 | 7 | 1 | 75 |
+| selection | 14 | 10 | 3 | 0 | 27 |
+| final_holdout | 14 | 10 | 3 | 0 | 27 |
+| smoke, within dev | 4 | 4 | 4 | 1 | 13 |
+
+Smoke uses seed42 and up to four dev tasks/repo. HTTPX is diagnostic-only and
+excluded from the principal dev repo-macro score. Requests has only three tasks
+in each selection/final pool; repository estimates have substantial uncertainty.
+
+```bash
+make split-check
+make test
+```
+
+The generator refuses modified IDs/manifests or a changed dataset. New data requires
+a new split ID and a registered migration; renaming never restores blindness.
+
+## Access and feedback
+
+| Pool/protocol | Purpose | Permitted feedback |
+|---|---|---|
+| smoke | Infrastructure, health, tools and packaging | Full dev traces; solve score cannot select a winner |
+| dev | Harness/prompt search, diagnosis and later training | Offline labels/traces; gold excluded from solving |
+| selection | Limited registered candidate/checkpoint choice | Aggregate solve/time/error metrics; no task-level solutions for tuning |
+| external_dev | Search/debug on diverse executable repos | Full development traces |
+| external_selection | Transfer and candidate/checkpoint choice | Aggregates; repositories/forks excluded from search/train |
+| final_holdout + external_blind | One audit after campaign freeze | Closed evaluator first; feedback after the registered batch |
+
+Repeated aggregate selection feedback is adaptive even when traces are withheld.
+Preregister search budget, shortlist, metrics and decision rule; record every query.
+If selection traces inform improvements, mark the pool development-exposed and
+record the protocol violation. Do not manufacture a blind pool from remaining hard tasks.
+
+## One final audit for the whole campaign
+
+Current information-isolation status: **qualified due to public task metadata**.
+During the competition discussion review, a public title/task identity and organizer
+statement exposed task-information metadata for fastapi_15661, a final ID. No gold
+patch, actual hidden filename, withheld test labels or model result was inspected.
+This incidental exposure is recorded in final_access.jsonl and the manifest. No
+task-specific policy was created. Keep all 27 IDs and the denominator; do not remove
+the affected task or resample a more favorable final. Report this as a qualified local
+final audit, not a completely information-blind result. An independent external_blind
+repo-family/component-disjoint audit is required for final confirmation.
+
+Final stays closed during harness/prompt search, trajectory collection and every
+SFT/RL checkpoint sweep. A+B/C/D transitions use selection/external_selection and
+compatibility/runtime gates. They never consume final.
+
+After all candidates freeze, register baseline, a small finalist shortlist, identical
+seeds/budgets and decision rule. Run one paired final batch on the same tasks/seeds.
+This is one audit, not several independent tests. Any tuning after its feedback
+makes final development-exposed; repeating it cannot establish a new unbiased gain.
+A prompt-only Kaggle package may be prepared earlier using selection/runtime gates.
+Public LB is a limited adaptive signal, not a reliable private medal cutoff estimate.
+
+Access log: `experiments/_splits/cv_v1/final_access.jsonl`, append-only; it now contains
+the public-source metadata exposure record, not an evaluator/model run. Register
+`timestamp_utc, exp_id, purpose, candidate_hashes, revealed_fields, tuning_after_access,
+final_still_blind` before evaluator access. An empty log means no registered access;
+it is not proof of technical isolation or unknown historical non-exposure. Source
+downloads are not themselves solver feedback, but public task analyses must never
+enter a prompt optimizer, learned skill or training example for held-out tasks.
+Use an explicit development-artifact whitelist; do not give optimizers the complete
+about_task source archive or project checkout.
+If prior users/agents inspected final labels for tuning, record that exposure and
+do not claim a blind result. Current maintenance work used metadata only.
+
+## Mandatory external repository gate
+
+Status: **not built**. Local cv_v1 exists; external task counts must not be invented.
+Split repo/fork/related-owner families and duplicate components into development/train,
+external_selection and external_blind before mining or teacher rollouts.
+Exclude validation families from teacher tasks, student rollouts, prompt examples,
+learned skills and RL curriculum. Preserve repository manifest, IDs, dates, licenses,
+Docker hashes and verifier health.
+
+Start with varied Python families: CLI, parsers, validation, async/HTTP, rendering/data,
+typing and API evolution. Expand according to measured variance and failure coverage.
+SWE-bench Verified/Lite are useful diagnostic controls; public models/traces may
+have seen them, so they cannot be assumed uncontaminated blind validation.
+
+## Why ordinary repeated LORO is not the main loop
+
+A shared prompt tuned using all four repositories is not unseen-repo validation.
+Repeatedly reading an outer repo's failures and rerunning the same folds consumes
+test feedback. A genuine `nested_loro` study must independently repeat the entire
+search/training pipeline for each outer repo without its tasks, patch-derived skills,
+teachers or feedback, then evaluate it once. A singleton HTTPX fold has inadequate
+statistical support. Main development uses dev/selection plus external repo pools.
+
+## Health, metrics and uncertainty
+
+Evaluator-only health checks require functional base+test_patch FAIL and
+gold+test_patch PASS, nonempty required JUnit, no setup/collection errors and no
+unapproved skip counted as PASS. Freeze the health mask before paired runs.
+Final health checks are closed-evaluator operations without tuning feedback.
+
+Environment health is not information sufficiency: some public task requests can
+omit requirements inferred only from withheld tests. The organizer reports stronger
+hidden-task review than public training-task review. Record predeclared development
+clarity/ambiguity audits separately; do not relabel model failures as environment
+errors or remove difficult tasks retrospectively. A secondary reviewed-task diagnostic
+requires a frozen, candidate-independent rubric/mask and remains secondary. Independent
+external validation must audit functional failures and observable task sufficiency.
+
+Primary `resolve_rate_all = solved / planned(task×seed)` includes environment failures.
+Healthy-only is diagnostic on the identical frozen mask; report actual env errors.
+Never remove timeouts/agent errors or change the denominator to favor a candidate.
+Incomplete runs are aborted/inconclusive; do not promote their partial score.
+
+Report micro, per-repo and macro (HTTPX separately on dev), raw solved delta,
+failure categories, setup+agent sum and agent mean/p95/max, no_patch, loops and overflow.
+`n_eval` counts observations; `n_tasks` counts task IDs. Seeds do not create new tasks.
+Finalists require ≥2 seeds, a third if unstable. Compare paired task×seed results;
+bootstrap repo+base_commit clusters with seeds inside the cluster (prefer repo-stratified
+resampling). Show confidence intervals and one-seed exact McNemar where appropriate.
+With only three major repos, this is within-repo uncertainty, not unseen-repo inference.
+Mean pass@1 is not any-seed oracle pass@k. +1/27 ≈3.7 percentage points is not alone
+strong evidence of improvement. The descriptive script does not implement paired CIs.
+
+## Runtime gate
+
+Measure sequential competition-like L4 replay. Stage1 estimate =
+startup + sum(setup+agent) + orchestration overhead + explicit reserve.
+Patch-validation time is excluded. Stress slow tails, adapter context/KV capacity,
+command limits and patch survival under overflow/errors. Six minutes average across
+120 tasks already consumes 12h before startup/reserve; median/p90 alone is insufficient.
+`get_status` does not guarantee global remaining time or budget transfer across tasks.
+Soft early exit is allowed only within a tested hard per-task cap.

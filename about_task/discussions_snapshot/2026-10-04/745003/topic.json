@@ -1,0 +1,14 @@
+{
+  "id": 745003,
+  "title": "old_string issue",
+  "url": "/competitions/gemma-4-developer-agent/discussion/745003",
+  "postDate": "2026-10-01T19:21:15.530Z",
+  "lastCommentDate": null,
+  "authorName": "THEODOROS ISLAMIDIS",
+  "authorUrl": "https://www.kaggle.com/tislamidis",
+  "votes": 0,
+  "commentCount": 1,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>hello everyone whenever my agent tries to use edit_file i get the: {'status': 'error', 'error_type': 'FileEditError', 'error_message': \"Failed to replace: old_string not found.</p>\n<p>Its the only tool that my agent fails to use, all the others seem to work fine except for that one. Is there an issue with the harness or the tools that i dont know about?</p>"
+}

@@ -1,1 +1,56 @@
-# gemma4-developer-agent
+# Gemma 4 Developer Agent — Kaggle gold campaign
+
+Order: **harness → prompts/skills → executable GitHub tasks → verified top-teacher
+trajectories → Gemma training**. Early SFT is currently disabled.
+
+| Working document | Purpose |
+|---|---|
+| [Main skill](skills/gemma4-developer-agent/SKILL.md) | Competition constraints, phase order and gates |
+| [Active plan](about_task/gpt_research/deep-research-report.md) | Strategy grounded in actual data; reviewed 2026-10-04 |
+| [Validation cv_v1](skills/gemma4-developer-agent/validation.md) | Dev75 / selection27 / final27; smoke13; external repo gate |
+| [Experiments](experiments/README.md) | Canonical experiment_v2 contract and run index |
+| [Harness/prompts/recovery](skills/gemma4-developer-agent/optimization.md) | Reproductions, improvements and corrected retrieval |
+| [Mining/trajectories](skills/gemma4-developer-agent/mining.md) | Reproducible tasks, verifiers and teacher contracts |
+| [Dataset tools](skills/gemma4-developer-agent/data-tools.md) | Ready discovery, environment, cleaning and generation tools |
+| [Later training](skills/gemma4-developer-agent/training.md) | SFT/distillation/RL candidates and compatibility gates |
+| [Research registry](skills/gemma4-developer-agent/reference.md) | Primary repositories/papers, 2026 methods and transfer limits |
+| [Discussions](about_task/discussions_index.md) | Dated full API snapshot and completeness evidence |
+
+Actual `cv_v1` IDs are frozen. Unused original placeholders were removed; the real
+split was renamed without resampling or changing ID hashes. Final remains closed
+throughout training and opens once after the whole campaign freezes.
+External executable validation, baseline model scores, mining, trajectories, training
+and submissions are **not completed**. Execution evidence determines competitiveness.
+Public discussion metadata for one final task is recorded in the access log; local
+final claims are qualified. Independent external_blind confirmation remains mandatory.
+
+## Development
+
+Use Python 3.13 and [uv](https://docs.astral.sh/uv/). Dependencies and tool settings
+are defined in [pyproject.toml](pyproject.toml); [uv.lock](uv.lock) pins the environment.
+
+```bash
+make setup         # Sync the locked environment and install pre-commit hooks.
+make check         # Ruff lint/format, ty, pytest and project integrity.
+make format        # Safe lint fixes and formatting.
+make split-check   # Verify cv_v1 when local data/tasks.jsonl is available.
+make pre-commit    # Run the Git checks over the repository.
+```
+
+Run individual checks with `make lint`, `make typecheck`, `make test` or `make docs-check`.
+`make help` lists all targets. Git hooks enforce Ruff lint, Ruff formatting and ty
+using the same locked tools as the Makefile. All maintained Python scripts, including
+Kaggle skill helpers, participate; downloaded task repositories and immutable run
+snapshots are source data. Tests run offline on synthetic fixtures and temporary files.
+Project integrity checks validate local links/heading anchors, reachability of skill
+resources, the repo discovery link, frozen split hashes, and discussion index/source
+consistency. They do not establish solver performance or effective runtime loading.
+
+Keep functions focused and interfaces typed. Validate external data at boundaries,
+use normal module imports, and test behavior with pytest fixtures/parameterization.
+Routine edits update files in place. Real experiments retain exact inputs and outcomes.
+
+All maintained project text is English. Current source data is preserved verbatim.
+Update documents in place; do not retain superseded research copies or audit folders.
+Do not commit large local data/model assets or `.env`. Record data hashes, environment
+versions and provenance in every run; authentication guidance is in [skills](skills/README.md).

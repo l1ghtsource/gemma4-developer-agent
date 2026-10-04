@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:42:39.079281+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "a60cf7b793728ecb30784dc1754ab662af96b62a9684ebede92423887726bdd3",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 743506,
+    "title": "The public leaderboard has exactly 58 tasks",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743506",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 9,
+    "postDate": "2026-09-26T06:00:05.963Z",
+    "lastCommentPostDate": "2026-09-26T06:00:05.963Z",
+    "isSticky": false
+  }
+}

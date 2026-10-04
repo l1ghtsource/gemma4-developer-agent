@@ -1,3 +1,0 @@
-# computing resources
-
-(empty)

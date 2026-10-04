@@ -1,0 +1,22 @@
+{
+  "fetched_at_utc": "2026-10-04T13:11:02.114625+00:00",
+  "comment_pages": null,
+  "pagination_exhausted": true,
+  "resume_note": "Recovered complete files from the initial interrupted pull; terminal token was exhausted before writing comments",
+  "unique_comment_count": 3,
+  "body_present": true,
+  "error": null,
+  "listed_metadata": {
+    "id": 743973,
+    "title": "Gold patches fail offline for most FastAPI and requests tasks (missing test dependencies in the grading environment?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743973",
+    "authorName": null,
+    "commentCount": 3,
+    "votes": 5,
+    "postDate": "2026-09-28T04:02:52.478Z",
+    "lastCommentPostDate": "2026-09-29T02:58:27.980Z",
+    "isSticky": false
+  },
+  "topic_sha256": "5b616645b9a169e91d5857cf85d110be6344a75037c53aaa37d3b0cab4b9495b",
+  "comments_sha256": "0264898e471b3b379204429ae5d31f8ed22aa385f139f0b87fa0fedc8351e636"
+}

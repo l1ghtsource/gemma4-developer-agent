@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:41:58.446783+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "c3415fd33f548edf805dc01fa066e8df71b877286c95dad0f6a5b4f9e44806e5",
+  "comments_sha256": "29122372134155caafe651bac61f08d6047de080c8cf3c3279a226ef05b83244",
+  "error": null,
+  "listed_metadata": {
+    "id": 744040,
+    "title": "Embeddings for search_similar_code appear near-collapsed",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744040",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 1,
+    "postDate": "2026-09-28T11:39:35.773Z",
+    "lastCommentPostDate": "2026-09-29T03:24:58.356Z",
+    "isSticky": false
+  }
+}

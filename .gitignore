@@ -229,3 +229,6 @@ __marimo__/
 .venv-kaggle/
 **/__pycache__/
 about_task/nvidia_research/data/*.db
+
+# Preserve real experiment evidence despite the generic log exclusion above.
+!experiments/**/logs/**

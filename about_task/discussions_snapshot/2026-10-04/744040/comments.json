@@ -1,0 +1,11 @@
+[
+  {
+    "id": 3529841,
+    "authorName": "Adithya Giridharan",
+    "authorUrl": "",
+    "postDate": "2026-09-29T03:24:58.357Z",
+    "content": "<p>Independent check on our side, consistent with yours: on fastapi_14246 the node embeddings give a mean random-pair cosine of 0.78 (7% of pairs &gt;= 0.99; 2,635 distinct vectors among 3,619 nodes), and on rich_3905 0.90 (11% &gt;= 0.99).</p>\n<p>A related coverage issue in the graphs themselves (one commit per repo checked): every edge has type <code>calls</code>, and no <code>async def</code> function appears as a node: 0 of 57 async functions in fastapi's package (e.g. routing.run_endpoint_function, routing.serialize_response, dependencies.utils.solve_dependencies) and 0 of 100 in httpx's async client (src/ahttpx). rich and requests have no async code, so they are unaffected.</p>\n<p><a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>: does the hidden test set use the same graph/embedding pipeline, and could async functions (and ideally import/containment edges) be included? Also, which embedding model produced the 256-d vectors?</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

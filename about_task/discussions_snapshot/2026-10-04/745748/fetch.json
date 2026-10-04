@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:15:32.093699+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "26abf39b026c30bdfa5fe9d856eff74e404dd3205d92485190a2167e8e3924c2",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 745748,
+    "title": "[Resource & Benchmark] 50 Multi-Turn Gemma 4 SWE-bench Trajectories + Closed-Loop TFD-Agent Framework",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745748",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-10-04T05:24:41.308Z",
+    "lastCommentPostDate": "2026-10-04T05:24:41.310Z",
+    "isSticky": false
+  }
+}

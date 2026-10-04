@@ -1,0 +1,50 @@
+[
+  {
+    "id": 3530007,
+    "authorName": "Abdul Muiz",
+    "authorUrl": "",
+    "postDate": "2026-09-29T10:55:16.617Z",
+    "content": "<p>Following up with a reproduction on the current Wheelhouse, in case it helps.</p>\n<p><strong>Setup:</strong> Kaggle notebook, GPU L4 x4, Internet off · Wheelhouse dataset version [N] (vLLM 0.19.1) · gemma-4-31b-it-qat-w4a16-ct v2 · adapter = the <code>sample_submission/adapters/[main_lora]</code> adapter with its <code>lora_B</code> weights replaced by N(0, 1) noise, so any working LoRA path should visibly change the output.</p>\n<p><strong>1. Through <code>adk_submission.VllmServer</code></strong> (<code>enable_lora=True, max_loras=8, max_lora_rank=128</code>, adapter passed via <code>discover_adapters</code> → <code>adapter_manifest</code>): <code>/v1/models</code> lists only the base model, no LoRA entry. With <code>VLLM_ALLOW_RUNTIME_LORA_UPDATING=True</code> set before startup, <code>POST /v1/load_lora_adapter</code> returns 404.</p>\n<p><strong>2. Directly in vLLM, bypassing the server:</strong></p>\n<pre><code>llm = LLM(model=MODEL_PATH, tensor_parallel_size=4, max_model_len=4096,\n          enable_lora=True, max_loras=1, max_lora_rank=128)\nsp = SamplingParams(temperature=0, max_tokens=40, logprobs=3)\nbase = llm.chat(PROMPT, sp)\nlora = llm.chat(PROMPT, sp, lora_request=LoRARequest(\"loud_lora\", 1, ADAPTER_PATH))\n</code></pre>\n<p>Base and LoRA outputs are identical: same text (\"2, 3, 5, 7, 11, 13, 17, 19, 23, 29\") and same logprobs. vLLM does handle the request (it logs its LoRA-tokenizer warning), so the adapter seems to load but have no effect.</p>\n<p>Caveat: I only randomised <code>lora_B</code>. If the sample adapter's <code>lora_A</code> is all zeros, that alone would explain it. I'll re-run with both A and B randomised and post the result.</p>\n<p>Two questions:</p>\n<ol>\n<li>Is the zeroing fix meant to be in the current Wheelhouse, or only on the scorer?</li>\n<li>Should the harness server list the adapter in <code>/v1/models</code> when it's in <code>adapter_manifest</code>?</li>\n</ol>\n<p>Thanks!</p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3530598,
+        "authorName": "Ryan Holbrook",
+        "authorUrl": "",
+        "postDate": "2026-09-30T14:34:38.550Z",
+        "content": "<ol>\n<li>The zeroing fix landed in v23 of the wheelhouse dataset (now on v25). You might check that your notebook has the most recent version.</li>\n<li>Yes, it should. <code>discover_adapters</code> expects the submission root, so make sure you're passing that and not the adapter directory.</li>\n</ol>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  },
+  {
+    "id": 3528725,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-26T11:19:21.103Z",
+    "content": "<p>Thanks for the report. I will address.</p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3530558,
+        "authorName": "Ayush Thakur",
+        "authorUrl": "",
+        "postDate": "2026-09-30T12:53:50.507Z",
+        "content": "<p>Is there an update on this <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>? Appreciate all the help but I think this is a serious bug for anyone attempting to use adapters.</p>",
+        "votes": 0,
+        "replies": [
+          {
+            "id": 3530599,
+            "authorName": "Ryan Holbrook",
+            "authorUrl": "",
+            "postDate": "2026-09-30T14:34:58.417Z",
+            "content": "<p>It should be fixed in the most recent wheelhouse version, but please let me know if it seems otherwise.</p>",
+            "votes": 0,
+            "replies": []
+          }
+        ]
+      }
+    ]
+  }
+]

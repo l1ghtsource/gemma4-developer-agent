@@ -5,8 +5,8 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from kagglesdk.kaggle_http_client import KaggleHttpClient
 from kagglesdk.search.services.search_api_service import SearchApiClient
@@ -102,7 +102,9 @@ class KaggleKernelSearchClient:
             request.page_token = page_token
 
             response = self._client.list_entities(request)
-            documents.extend(response.documents or [])
+            documents.extend(
+                document for document in response.documents or [] if document is not None
+            )
             page_token = response.next_page_token
             if not page_token:
                 break
@@ -136,12 +138,18 @@ class KaggleKernelSearchClient:
         if sort == "ascending":
             return sorted(
                 scores,
-                key=lambda item: (item.score is None, item.score if item.score is not None else float("inf")),
+                key=lambda item: (
+                    item.score is None,
+                    item.score if item.score is not None else float("inf"),
+                ),
             )
         if sort == "descending":
             return sorted(
                 scores,
-                key=lambda item: (item.score is None, -(item.score if item.score is not None else float("-inf"))),
+                key=lambda item: (
+                    item.score is None,
+                    -(item.score if item.score is not None else float("-inf")),
+                ),
             )
         return scores
 
@@ -149,7 +157,9 @@ class KaggleKernelSearchClient:
         """Return public score metadata for an exact owner/slug kernel reference."""
         ref = parse_kernel_ref(kernel_ref_or_url)
         if "/" not in ref:
-            raise RuntimeError(f"Invalid kernel ref '{kernel_ref_or_url}'. Expected 'owner/kernel-slug'.")
+            raise RuntimeError(
+                f"Invalid kernel ref '{kernel_ref_or_url}'. Expected 'owner/kernel-slug'."
+            )
 
         expected_owner, expected_slug = ref.lower().split("/", 1)
         documents = self._list_kernel_documents(ref, page_size=50, max_pages=None)
@@ -162,7 +172,9 @@ class KaggleKernelSearchClient:
                 return _kernel_score(document)
         return None
 
-    def get_kernel_scores(self, kernel_refs_or_urls: Iterable[str]) -> dict[str, KernelScore | None]:
+    def get_kernel_scores(
+        self, kernel_refs_or_urls: Iterable[str]
+    ) -> dict[str, KernelScore | None]:
         """Return score metadata for exact kernel refs without dropping missing scores."""
         results: dict[str, KernelScore | None] = {}
         for kernel_ref in kernel_refs_or_urls:

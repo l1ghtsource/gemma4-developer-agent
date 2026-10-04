@@ -1,0 +1,59 @@
+[
+  {
+    "id": 3530145,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-29T16:41:31.640Z",
+    "content": "<p>Thanks for the heads up. Looks like this is a bug/incompatibility in how ADK and vLLM process reasoning tokens. vLLM <a href=\"https://github.com/vllm-project/vllm/pull/42664\" target=\"_blank\">fixed</a> this in a later version. I'll add a patch accordingly and try to deploy later today. Unfortunately, due to compute constraints, we won't be able to rescore all existing submissions.</p>",
+    "votes": 3,
+    "replies": [
+      {
+        "id": 3530683,
+        "authorName": "CTO",
+        "authorUrl": "",
+        "postDate": "2026-09-30T17:28:15.950Z",
+        "content": "<p><a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a> any update on this? Thanks</p>",
+        "votes": 0,
+        "replies": [
+          {
+            "id": 3530709,
+            "authorName": "Ryan Holbrook",
+            "authorUrl": "",
+            "postDate": "2026-09-30T18:32:23.863Z",
+            "content": "<p>It's incoming.</p>",
+            "votes": 2,
+            "replies": []
+          }
+        ]
+      },
+      {
+        "id": 3531449,
+        "authorName": "TheFusionCube",
+        "authorUrl": "",
+        "postDate": "2026-10-01T21:35:47.470Z",
+        "content": "<p>Yeah I was wondering why my SFT was rederiving its own reasoning so much. </p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  },
+  {
+    "id": 3531052,
+    "authorName": "MrMadsheep",
+    "authorUrl": "",
+    "postDate": "2026-10-01T08:08:50.407Z",
+    "content": "<p>Just to confirm, your intention is to fix it? This will majorly affect how the submission models are configured and trained. With the fix in place the agent hits compaction limits and context limits much earlier. </p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3531244,
+        "authorName": "Ryan Holbrook",
+        "authorUrl": "",
+        "postDate": "2026-10-01T14:46:47.410Z",
+        "content": "<p>Yes, this is unambiguously a bug. The fix should be in the current wheelhouse.</p>",
+        "votes": 2,
+        "replies": []
+      }
+    ]
+  }
+]

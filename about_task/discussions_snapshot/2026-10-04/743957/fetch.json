@@ -1,0 +1,22 @@
+{
+  "fetched_at_utc": "2026-10-04T13:11:11.450347+00:00",
+  "comment_pages": null,
+  "pagination_exhausted": true,
+  "resume_note": "Recovered complete files from the initial interrupted pull; terminal token was exhausted before writing comments",
+  "unique_comment_count": 0,
+  "body_present": true,
+  "error": null,
+  "listed_metadata": {
+    "id": 743957,
+    "title": "Onboarding notebook: what the 129 public fixes look like (+ a Kaggle survival kit)",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743957",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 3,
+    "postDate": "2026-09-28T00:22:55.385Z",
+    "lastCommentPostDate": "2026-09-28T00:22:55.386Z",
+    "isSticky": false
+  },
+  "topic_sha256": "e3ae27ec707bc942ff241c58fb4de58da440bea02ab866c27872c0c9688378a2",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+}

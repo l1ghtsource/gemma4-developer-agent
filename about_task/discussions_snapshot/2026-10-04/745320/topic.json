@@ -1,0 +1,14 @@
+{
+  "id": 745320,
+  "title": "Why official starter notebook fails in second with no specific error msg",
+  "url": "/competitions/gemma-4-developer-agent/discussion/745320",
+  "postDate": "2026-10-03T02:10:05.302Z",
+  "lastCommentDate": null,
+  "authorName": "Shoto",
+  "authorUrl": "https://www.kaggle.com/bloodymonday",
+  "votes": 1,
+  "commentCount": 1,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Easy step to reproduce: \n1) Copy and Run from <a href=\"https://www.kaggle.com/code/ryanholbrook/getting-started-gemma-4-developer-agent\" target=\"_blank\">ryanholbrook</a>\n2) You see immediate fail</p>\n<p>I am assuming this is part of GPU issue that people talked about? But GPU issue for immediate failure? really? Appreciate your help in advance. </p>\n<p><img src=\"https://www.googleapis.com/download/storage/v1/b/kaggle-forum-message-attachments/o/inbox%2F5578954%2F342551f690c65838c3609b43f4309642%2FScreenshot%202026-10-03%20at%2011.06.23AM.png?generation=1790993244280411&amp;alt=media\" alt=\"\"></p>"
+}

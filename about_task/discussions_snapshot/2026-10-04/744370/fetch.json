@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:16:37.507839+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 3,
+  "body_present": true,
+  "topic_sha256": "2339573c74c6538ef435f042b92d6a402440c46ee193a66b6ff2c21e318330a5",
+  "comments_sha256": "e990a948b54fea02158e04c0379ad1f467a0d2d941e0a22007e14870f5fdbad4",
+  "error": null,
+  "listed_metadata": {
+    "id": 744370,
+    "title": "FastApi tasks fail even with the gold patch, typing_inspection seems to be missing",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744370",
+    "authorName": null,
+    "commentCount": 3,
+    "votes": 2,
+    "postDate": "2026-09-29T15:39:00.921Z",
+    "lastCommentPostDate": "2026-09-29T20:56:51.750Z",
+    "isSticky": false
+  }
+}

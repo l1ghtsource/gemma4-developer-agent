@@ -1,145 +1,62 @@
-# Experiment: {{EXP_ID}} — {{TITLE}}
+# {{EXP_ID}} — {{TITLE}}
 
+Canonical format: [experiments.md](../../skills/gemma4-developer-agent/experiments.md).
+Validation: [validation.md](../../skills/gemma4-developer-agent/validation.md), `cv_v1`.
 
-| Field             | Value                                                       |
-| ----------------- | ----------------------------------------------------------- |
-| **exp_id**        | `YYYY-MM-DD_NNN_short-slug`                                 |
-| **date_utc**      |                                                             |
-| **phase**         | A / B / C                                                   |
-| **operator**      |                                                             |
-| **status**        | planned | running | done | aborted | invalid                |
-| **git_commit**    |                                                             |
-| **hypothesis**    | One sentence: what should improve and why                   |
-| **single_change** | Exactly one intentional delta vs parent exp (or `baseline`) |
-| **parent_exp**    | `exp_id` or `none`                                          |
-| **split_id**      | `cv_v1`                                                     |
-| **eval_protocol** | `smoke` | `loro` | `final_holdout`                          |
+## Registered before run
 
+| Field | Value |
+|---|---|
+| exp_id / UTC date / phase / run_type | |
+| parent_exp / candidate_hash | |
+| hypothesis | |
+| intentional change; bundled component changes | |
+| split_id / eval_protocol / manifest + ID hashes | |
+| dataset + frozen health manifest hashes | |
+| model revision / adapter / tool schema | |
+| research_context paths/hashes and purpose | |
+| solver_artifacts source/snapshot/submission paths and hashes | |
+| exact wheels / Docker / hardware / effective sampling+budgets | |
+| seeds / search budget / expected task × seed count | |
+| paired selection rule / runtime reserve / stop conditions | |
 
-## Honesty checklist (must all be true)
+`run.json` is the full snapshot. List artifacts in `config/` and `splits/`.
 
-- [ ] `eval_protocol` matches the claim (smoke ≠ LORO ≠ final_holdout)
-- [ ] Keep/reject for harness/prompts uses **LORO** (not smoke alone)
-- [ ] Ship / post-train claims use **final_holdout** (not LORO alone as ship proof)
-- [ ] Same harness / wheelhouse / model / seeds as parent (or differences listed)
-- [ ] Env / gold-patch failures **not** counted as agent solves
-- [ ] No peeking at `final_holdout` `patch` / `test_patch` for prompt edits
-- [ ] No rewriting candidate from this run’s LORO fold failures then re-citing this CV
-- [ ] Metrics below come from this run’s artifacts (not memory / vibes)
-- [ ] If aborted: reason written; partial metrics marked `incomplete=true`
+## Validity
 
+- [ ] Appropriate protocol: smoke is infra, dev is tuning, selection is adaptive choice.
+- [ ] Final remains closed until the single end-of-campaign frozen audit.
+- [ ] Solver cannot access gold patch/test_patch/evaluator-only labels.
+- [ ] Paired baseline/candidate use identical tasks, seeds, health mask and runtime.
+- [ ] Versions and effective settings measured, changes documented.
+- [ ] Selected prompts/skills are explicitly included and effective runtime loading checked.
+- [ ] Research sources, split files and evaluator-only artifacts are excluded from solver context.
+- [ ] Full planned observations available; aborted/invalid runs labelled.
+- [ ] Env errors shown in all-task denominator and separately in healthy diagnostic.
+- [ ] No independent-gain claim from reused selection feedback or public benchmark contamination.
 
+## Results from artifacts
 
-## Config snapshot
+| Metric | Parent | Candidate | Paired delta / uncertainty |
+|---|---:|---:|---|
+| solved / n_tasks / n_eval | | | |
+| resolve_rate_all (primary) | | | |
+| resolve_rate_healthy / env errors | | | |
+| per-repo / macro (HTTPX diagnostic) | | | |
+| mean / p95 / max agent seconds | | | |
+| sum setup+agent / stage1 replay / reserve | | | |
+| no_patch / invalid / timeout / context overflow | | | |
+| tool calls / loops / recovery success | | | |
 
-Paths copied into `config/` (list them):
+For data/train/compatibility runs replace evaluation table with the appropriate
+metrics from experiments.md and link downstream evaluation exp_id. Never use loss
+as evidence of solve-rate gain.
 
-- `agent.yaml`
-- `eval_config.yaml`
-- `prompts/*`
-- `sub_agents/*`
-- `configs/sampling.yaml`
-- adapters: none / path
-- harness version / docker image / swegemma pin:
-- model serving (vLLM flags, TP, dtype):
+## Failure analysis and decision
 
+Dev-only issue-level analysis; selection/final only authorized aggregate feedback.
+`keep|reject|inconclusive|baseline`: reason, effect size and cost/runtime tradeoff.
+Separate observed facts from hypotheses. Record all environment/comparison drift.
 
-
-## Split
-
-
-| Set                    | N tasks | Source file                           |
-| ---------------------- | ------- | ------------------------------------- |
-| protocol               |         | `smoke` / `loro` / `final_holdout`    |
-| final_holdout (locked) |         | `_splits/cv_v1/final_holdout_ids.txt` |
-| dev                    |         | `_splits/cv_v1/dev_ids.txt`           |
-| smoke                  |         | `_splits/cv_v1/smoke_ids.txt`         |
-| loro folds             | 4       | `_splits/cv_v1/loro/fold_*/`          |
-
-
-Copied into this exp: `splits/` (+ `splits/protocol.txt`).
-
-## Metrics (aggregate)
-
-Copy numbers from `metrics.json` — do not invent.
-
-
-| Metric                      | Value  |
-| --------------------------- | ------ |
-| eval_protocol               |        |
-| resolve_rate (micro)        |        |
-| resolve_rate_mean_folds     | (LORO) |
-| resolve_rate_std_folds      | (LORO) |
-| n_solved / n_eval           |        |
-| n_no_patch                  |        |
-| n_invalid_patch             |        |
-| n_timeout                   |        |
-| n_env_error (denom policy?) |        |
-| median_wall_s               |        |
-| p90_wall_s                  |        |
-| mean_tool_calls             |        |
-| median_tool_calls           |        |
-| seeds                       |        |
-
-
-
-
-### LORO per fold (if protocol=loro)
-
-From `metrics_by_fold.json`:
-
-
-| fold_id       | test_repo | n_eval | resolve_rate | median_wall_s |
-| ------------- | --------- | ------ | ------------ | ------------- |
-| fold_fastapi  | fastapi   |        |              |               |
-| fold_rich     | rich      |        |              |               |
-| fold_requests | requests  |        |              |               |
-| fold_httpx    | httpx     |        |              |               |
-
-
-
-
-### vs parent
-
-
-| Metric                  | parent | this | delta |
-| ----------------------- | ------ | ---- | ----- |
-| resolve_rate            |        |      |       |
-| resolve_rate_mean_folds |        |      |       |
-| median_wall_s           |        |      |       |
-| mean_tool_calls         |        |      |       |
-
-
-Decision: **keep** / **reject** / **inconclusive** / **baseline** — reason in one sentence.  
-(Harness/prompt keep requires LORO; ship requires final_holdout.)
-
-## Failure taxonomy (counts)
-
-
-| Bucket                 | Count | Notes |
-| ---------------------- | ----- | ----- |
-| bad_localization       |       |       |
-| right_file_wrong_patch |       |       |
-| tool_loop              |       |       |
-| context_blowup         |       |       |
-| timeout                |       |       |
-| env_error              |       |       |
-| other                  |       |       |
-
-
-
-
-## What was done
-
-Bullet list of concrete actions (files changed, commands run). Link artifacts:
-
-- Raw logs: `logs/`
-- Per-task: `per_task.jsonl`
-- Metrics: `metrics.json` (+ `metrics_by_fold.json` if LORO)
-- Config: `config/`
-
-
-
-## Next experiment (if any)
-
-One proposed follow-up with a single change.
+Links: `run.json`, `metrics.json`, `per_task.jsonl` / `per_item.jsonl`, `logs/`,
+`config/`, `splits/`, `artifacts/`. Next experiment: one justified follow-up.

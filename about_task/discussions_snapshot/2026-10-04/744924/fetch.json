@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:16:04.468213+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 3,
+  "body_present": true,
+  "topic_sha256": "85de3ca53bf7148e5980bd1b5f73eac926785f82db7e8672b5331f047a938e4e",
+  "comments_sha256": "136d5252dd0eb4b3596e69c8842c548e5e570a30fe1dcaf3fc9462839637846e",
+  "error": null,
+  "listed_metadata": {
+    "id": 744924,
+    "title": "Test on a Small Public Sample and Share Full Logs",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744924",
+    "authorName": null,
+    "commentCount": 3,
+    "votes": 2,
+    "postDate": "2026-10-01T13:19:46.431Z",
+    "lastCommentPostDate": "2026-10-01T17:14:55.393Z",
+    "isSticky": false
+  }
+}

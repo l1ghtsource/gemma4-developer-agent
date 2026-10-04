@@ -5,11 +5,12 @@
 import json
 import time
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 
-from runtime import kernel_ref as normalize_kernel_ref, require_kaggle_token
+from runtime import kernel_ref as normalize_kernel_ref
+from runtime import require_kaggle_token
 
 from .models import CompetitionInfo, KernelMetadata
 
@@ -40,7 +41,7 @@ class KaggleKernelClient:
             except httpx.HTTPStatusError as exc:
                 last_exc = exc
                 if exc.response.status_code == 429 and attempt < self._max_retries - 1:
-                    wait = max(30, self._retry_delay * (2 ** attempt))
+                    wait = max(30, self._retry_delay * (2**attempt))
                     time.sleep(wait)
                 elif attempt < self._max_retries - 1:
                     time.sleep(self._retry_delay * (attempt + 1))
@@ -70,7 +71,7 @@ class KaggleKernelClient:
             except httpx.HTTPStatusError as exc:
                 last_exc = exc
                 if exc.response.status_code == 429 and attempt < self._max_retries - 1:
-                    wait = max(30, self._retry_delay * (2 ** attempt))
+                    wait = max(30, self._retry_delay * (2**attempt))
                     time.sleep(wait)
                 elif attempt < self._max_retries - 1:
                     time.sleep(self._retry_delay * (attempt + 1))
@@ -96,15 +97,15 @@ class KaggleKernelClient:
 
     def list_kernels(
         self,
-        competition: Optional[str] = None,
+        competition: str | None = None,
         *,
-        search: Optional[str] = None,
-        kernel_type: Optional[str] = None,
-        sort_by: Optional[str] = None,
-        user: Optional[str] = None,
-        dataset: Optional[str] = None,
+        search: str | None = None,
+        kernel_type: str | None = None,
+        sort_by: str | None = None,
+        user: str | None = None,
+        dataset: str | None = None,
         page_size: int = 20,
-        max_pages: Optional[int] = None,
+        max_pages: int | None = None,
     ) -> list[KernelMetadata]:
         """Fetch kernels with full pagination and competition scoping."""
         all_kernels: list[KernelMetadata] = []
@@ -169,7 +170,12 @@ class KaggleKernelClient:
         metadata["language"] = blob.get("language")
         meta = data.get("metadata", {})
         if meta:
-            for key in ("kernelDataSources", "modelDataSources", "datasetDataSources", "competitionDataSources"):
+            for key in (
+                "kernelDataSources",
+                "modelDataSources",
+                "datasetDataSources",
+                "competitionDataSources",
+            ):
                 if key in meta:
                     metadata[key] = meta[key]
         return metadata
@@ -236,7 +242,12 @@ class KaggleKernelClient:
             "language": blob.get("language"),
         }
         meta = data.get("metadata", {})
-        for key in ("kernelDataSources", "modelDataSources", "datasetDataSources", "competitionDataSources"):
+        for key in (
+            "kernelDataSources",
+            "modelDataSources",
+            "datasetDataSources",
+            "competitionDataSources",
+        ):
             if key in meta:
                 metadata[key] = meta[key]
 

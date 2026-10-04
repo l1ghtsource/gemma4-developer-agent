@@ -1,0 +1,14 @@
+{
+  "id": 742882,
+  "title": "Is the swegemma harness available for local evaluation?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/742882",
+  "postDate": "2026-09-23T21:47:08.957Z",
+  "lastCommentDate": null,
+  "authorName": "shimonDanziger",
+  "authorUrl": "https://www.kaggle.com/shimondanziger",
+  "votes": 13,
+  "commentCount": 12,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>HARNESS_README.md section 9 shows a local CLI command:\nswegemma eval --tasks … --submission-dir starter_kit/sample_submission --sandbox docker\nBut the dataset has no swegemma, adk-submission, or adk-eval-core package, and no starter_kit folder. It only has docker/, sandbox/setup.py, and wheels/.</p>\n<ol>\n<li>Will these packages be released (pip, GitHub, or a Kaggle dataset)?</li>\n<li>If not, what is the recommended way to test a submission locally before submitting?\nThanks!</li>\n</ol>"
+}

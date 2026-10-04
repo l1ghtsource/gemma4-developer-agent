@@ -1,0 +1,21 @@
+[
+  {
+    "id": 3528731,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-26T11:24:41.307Z",
+    "content": "<p>IIRC, patch validation takes around two hours if a patch is submitted for every task. If no patch is submitted for a task, then validation is skipped and that task just scores 0. A \"no patch\" submission only takes about ten minutes.</p>",
+    "votes": 1,
+    "replies": [
+      {
+        "id": 3528734,
+        "authorName": "Łukasz Wodniakowski",
+        "authorUrl": "",
+        "postDate": "2026-09-26T11:29:27.233Z",
+        "content": "<p>Thanks, that’s very helpful!</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  }
+]

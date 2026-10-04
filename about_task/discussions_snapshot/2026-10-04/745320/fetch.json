@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:15:44.830713+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "bf76ad668791c81405779b9022da2fbc42d16c8d0bc413c31a6771c5978c2bc6",
+  "comments_sha256": "b9af12153d18176ea118a92e8710d6a2d6a9daca962d04bbbe0061ec7d7cef11",
+  "error": null,
+  "listed_metadata": {
+    "id": 745320,
+    "title": "Why official starter notebook fails in second with no specific error msg",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745320",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 1,
+    "postDate": "2026-10-03T02:10:05.302Z",
+    "lastCommentPostDate": "2026-10-03T07:26:10.333Z",
+    "isSticky": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "fetched_at_utc": "2026-10-04T13:12:01.790437+00:00",
+  "comment_pages": null,
+  "pagination_exhausted": true,
+  "resume_note": "Recovered complete files from the initial interrupted pull; terminal token was exhausted before writing comments",
+  "unique_comment_count": 4,
+  "body_present": true,
+  "error": null,
+  "listed_metadata": {
+    "id": 743600,
+    "title": "Getting gpu l4*4 queued and system errror",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743600",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 11,
+    "postDate": "2026-09-26T09:13:18.132Z",
+    "lastCommentPostDate": "2026-09-27T15:55:51.816Z",
+    "isSticky": false
+  },
+  "topic_sha256": "08b1256e035dd6c4275b831cabf1a7fdac8eff2a170b7f7e6fe5a6977c1f3bb6",
+  "comments_sha256": "b48e016311f85ccdef25ed8b3677d1c46ca7c772974234cbf0c7dc381e8e28ec"
+}

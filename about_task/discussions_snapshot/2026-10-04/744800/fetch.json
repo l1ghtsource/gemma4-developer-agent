@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-04T13:16:16.640100+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 2,
+  "body_present": true,
+  "topic_sha256": "bc0a2fa6a500819a5e4e741c9b25d9dfd251c23dc720c79c05a14f6ae514753e",
+  "comments_sha256": "5f6c213baba091e2a65313b6b03da17ab97fe5bf05932ac35d31c48315baf112",
+  "error": null,
+  "listed_metadata": {
+    "id": 744800,
+    "title": "Submission ended with \"Notebook Threw Exception\": could you check what raised?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744800",
+    "authorName": null,
+    "commentCount": 2,
+    "votes": 2,
+    "postDate": "2026-10-01T01:25:17.093Z",
+    "lastCommentPostDate": "2026-10-01T01:56:50.953Z",
+    "isSticky": false
+  }
+}

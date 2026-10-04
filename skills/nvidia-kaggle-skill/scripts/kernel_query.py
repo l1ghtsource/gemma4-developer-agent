@@ -9,23 +9,24 @@ import json
 from rich.console import Console
 from rich.table import Table
 
-from kernels.database import KernelDatabase
-from kernels.paths import default_db_path
-from runtime import load_project_env
 from constants import (
     DATE_PREVIEW_CHARS,
     DEFAULT_QUERY_LIMIT,
     DEFAULT_REF_COLUMN_WIDTH,
     DEFAULT_TITLE_COLUMN_WIDTH,
 )
+from kernels.database import KernelDatabase
+from kernels.paths import default_db_path
+from runtime import load_project_env
 
 load_project_env()
 
+
 def query(
     competition_id: str,
-    search: str = None,
-    min_votes: int = None,
-    author: str = None,
+    search: str | None = None,
+    min_votes: int | None = None,
+    author: str | None = None,
     sort_by: str = "total_votes",
     sort_order: str = "DESC",
     limit: int = DEFAULT_QUERY_LIMIT,
@@ -67,13 +68,18 @@ def query(
 
     console.print(table)
 
+
 def main():
     parser = argparse.ArgumentParser(description="Search and filter kernels")
     parser.add_argument("competition_id", help="Competition slug")
     parser.add_argument("--search", help="Free-text search in title, author, and kernel ref")
     parser.add_argument("--min-votes", type=int, help="Minimum vote count")
     parser.add_argument("--author", help="Filter by author")
-    parser.add_argument("--sort-by", default="total_votes", choices=["total_votes", "last_run_time", "title", "author"])
+    parser.add_argument(
+        "--sort-by",
+        default="total_votes",
+        choices=["total_votes", "last_run_time", "title", "author"],
+    )
     parser.add_argument("--sort-order", default="DESC", choices=["ASC", "DESC"])
     parser.add_argument("--limit", type=int, default=DEFAULT_QUERY_LIMIT)
     parser.add_argument("--as-json", action="store_true", help="Output as JSON")
@@ -88,6 +94,7 @@ def main():
         limit=args.limit,
         as_json=args.as_json,
     )
+
 
 if __name__ == "__main__":
     main()

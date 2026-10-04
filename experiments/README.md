@@ -1,31 +1,41 @@
-# Experiments index
+# Experiments
 
-All local validation runs for the Gemma 4 Developer Agent competition live here.
+Canonical [format](../skills/gemma4-developer-agent/experiments.md),
+[template](../skills/gemma4-developer-agent/experiment-template.md),
+[validation](../skills/gemma4-developer-agent/validation.md).
 
-Rules (from [`skills/gemma4-developer-agent/SKILL.md`](../skills/gemma4-developer-agent/SKILL.md)):
+One folder per registered run: YYYY-MM-DD_NNN_short-slug. Preserve config/version/hash
+snapshots, exact IDs, raw logs, per-task/item outcomes and derived metrics.
+Order: A harness→B prompts→C mining/teacher trajectories→D training. **No early SFT.**
+A model gain requires complete paired execution evaluation.
 
-- One folder per experiment: `YYYY-MM-DD_NNN_short-slug/`
-- Always: `experiment.md`, `metrics.json`, `per_task.jsonl`, `config/`, `logs/`, `splits/`
-- LORO runs also need `metrics_by_fold.json`
-- Template: [`skills/gemma4-developer-agent/experiment-template.md`](../skills/gemma4-developer-agent/experiment-template.md)
-- Locked split: [`_splits/cv_v1/`](./_splits/cv_v1/) — **smoke → LORO-dev → final_holdout** (do not mutate)
-
-## Protocols
-
-| protocol | use |
+| Protocol | Use |
 |---|---|
-| `smoke` | Harness / env debug only |
-| `loro` | Primary keep/reject for harness + prompts |
-| `final_holdout` | Ship gate; Phase C train holdout |
+| smoke | Infrastructure/debug within dev; no solve-gain selection |
+| dev/external_dev | Adaptive search and diagnosis |
+| selection/external_selection | Limited aggregate candidate/checkpoint choice; adaptive |
+| final_holdout/external_blind | One frozen campaign-end paired audit |
+| none | Data, compatibility or training without solve score |
 
-## Index
+## Run index
 
-| exp_id | phase | protocol | parent | resolve_rate | median_wall_s | decision | one-line change |
-|---|---|---|---|---:|---:|---|---|
-| _(none yet)_ | | | | | | | |
+No competition experiment has run yet. Add registered data, compatibility, search,
+evaluation, trajectory or training runs here when they start. Routine documentation
+maintenance does not create run folders. Unit checks are infrastructure evidence,
+not a working harness or leaderboard result.
 
-## Splits
+Before a run, copy the linked template, fill run.json, snapshot exact config/IDs and
+add a planned index row. After it finishes, update the same row and link actual
+results/failures. A prompt asset becomes a solver input only after explicit packaging
+and an effective-loading check under the experiment contract.
 
-| split_id | path | note |
-|---|---|---|
-| `cv_v1` | [`_splits/cv_v1/`](./_splits/cv_v1/) | Temporal final holdout (~20%/repo) + LORO on remaining ~80% |
+## Frozen split
+
+[cv_v1](_splits/cv_v1/README.md): dev75/selection27/final27/smoke13.
+The unused original placeholders were removed and the real frozen split renamed
+without changing any ID checksum. Only this version is operational.
+
+External executable validation is not built. The final access log is append-only and
+records public-source metadata exposure for one final task, with no evaluator/model
+run. The local final is qualified; independent external_blind confirmation is required.
+There are no final checks at phase transitions.

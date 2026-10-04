@@ -1,0 +1,21 @@
+[
+  {
+    "id": 3530710,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-30T18:33:13.853Z",
+    "content": "<p>Thanks for the heads up. I will limit to <code>max_stdout_chars</code> like other tools. Glad you're liking the graph tools!</p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3530724,
+        "authorName": "RISHAV KUMAR",
+        "authorUrl": "",
+        "postDate": "2026-09-30T19:06:50.233Z",
+        "content": "<p>How we can limit in our local setup ?</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  }
+]

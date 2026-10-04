@@ -1,0 +1,20 @@
+[
+  {
+    "id": 3529901,
+    "authorName": "Saltice",
+    "authorUrl": "",
+    "postDate": "2026-09-29T06:37:46.940Z",
+    "content": "<p>They are providing GPU access for us already, You can access it in kaggle notebook, 30 hours/week is the quota . You can train or test there.4 x GPU L4 are provided</p>",
+    "votes": 2,
+    "replies": []
+  },
+  {
+    "id": 3529941,
+    "authorName": "JohnParkerson",
+    "authorUrl": "",
+    "postDate": "2026-09-29T08:12:49.667Z",
+    "content": "<p>You should ask for a RTX Pro 6000 instead. It’s way quicker than the L4 x 4 setup we have now. </p>",
+    "votes": -2,
+    "replies": []
+  }
+]

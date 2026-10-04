@@ -1,0 +1,14 @@
+{
+  "id": 744678,
+  "title": "\"'>' not supported between instances of 'int' and 'str'\". Is this same for everyone?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/744678",
+  "postDate": "2026-09-30T18:50:40.605Z",
+  "lastCommentDate": null,
+  "authorName": "RISHAV KUMAR",
+  "authorUrl": "https://www.kaggle.com/atomstack001",
+  "votes": 2,
+  "commentCount": 4,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p><code>read_file</code> tool call with line ranges always fail.</p>\n<p>Is anyone else is facing this ?</p>"
+}
