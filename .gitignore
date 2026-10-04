@@ -222,6 +222,9 @@ __marimo__/
 # Local data
 /data/
 
+# Local model weights and download artifacts
+/models/
+
 .DS_Store
 
 # Secrets / local tooling
