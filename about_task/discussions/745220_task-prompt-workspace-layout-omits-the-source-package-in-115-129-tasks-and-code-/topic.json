@@ -1,0 +1,11 @@
+{
+  "topic": {
+    "id": 745220,
+    "title": "Task prompt: \"Workspace Layout\" omits the source package in 115/129 tasks, and \"Code Intelligence Tools\" tells the model to search by keyword (which always returns 0 results)",
+    "authorName": "Tarun Singhal",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T18:23:57.313000"
+  },
+  "comments": []
+}

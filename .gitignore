@@ -218,3 +218,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local data
+/data/
+
+.DS_Store
+
+# Secrets / local tooling
+.env
+.venv-kaggle/
+**/__pycache__/
+about_task/nvidia_research/data/*.db

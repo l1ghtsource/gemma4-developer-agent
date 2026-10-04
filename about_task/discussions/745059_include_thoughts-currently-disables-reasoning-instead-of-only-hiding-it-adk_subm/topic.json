@@ -1,0 +1,19 @@
+{
+  "topic": {
+    "id": 745059,
+    "title": "include_thoughts currently disables reasoning instead of only hiding it [adk_submission 0.2.12]",
+    "authorName": "Anthony Chiu",
+    "commentCount": 1,
+    "votes": 3,
+    "postDate": "2026-10-02T00:48:44.099000"
+  },
+  "comments": [
+    {
+      "id": 3532303,
+      "authorName": "Syurolh",
+      "votes": 0,
+      "postDate": "2026-10-03T09:08:31.697000",
+      "content": "<p>Thanks for reporting this, I also found this issue this afternoon when I was reviewing \"metric/gemma-4-developer-agent-wheelhouss/adk_submission-0.2.12-py3-none-any.whl/adk_submission/resolvers/generation.py\", hope your suggestion can be supported promptly.</p>"
+    }
+  ]
+}

@@ -1,0 +1,874 @@
+[
+  {
+    "id": 742815,
+    "title": "How to get started + Competition's Official Discord",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 5,
+    "postDate": "2026-09-23T16:34:50.717000"
+  },
+  {
+    "id": 743007,
+    "title": "Welcome to the Gemma 4 Developer Agent Competition",
+    "authorName": "",
+    "commentCount": 6,
+    "votes": 13,
+    "postDate": "2026-09-24T15:59:36.202000"
+  },
+  {
+    "id": 745625,
+    "title": "One of my test notebooks with GPU queued for 3+ hours.... is there really so much demand?",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 3,
+    "postDate": "2026-10-03T12:18:55.920000"
+  },
+  {
+    "id": 745780,
+    "title": "Repeated “Kaggle Error” on agent submissions — where can I find evaluation diagnostics?",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-04T10:56:23.648000"
+  },
+  {
+    "id": 745775,
+    "title": "Missing FastAPI test dependencies in the evaluation sandbox",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-04T10:32:37.239000"
+  },
+  {
+    "id": 745774,
+    "title": "The baseline agent repeats the same command up to 69 times (local eval, 10 tasks)",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-10-04T10:19:07.574000"
+  },
+  {
+    "id": 745691,
+    "title": "[Multi-Agent SWE Architecture] Separating Bug Investigation from Surgical Patching with Gemma 4",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-03T18:27:35.069000"
+  },
+  {
+    "id": 745766,
+    "title": "Six immediate \"Kaggle Error\" submissions in Gemma 4 Developer Agent",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-04T08:58:32.506000"
+  },
+  {
+    "id": 744951,
+    "title": "Hidden test set",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-10-01T15:00:33.356000"
+  },
+  {
+    "id": 745748,
+    "title": "[Resource & Benchmark] 50 Multi-Turn Gemma 4 SWE-bench Trajectories + Closed-Loop TFD-Agent Framework",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-10-04T05:24:41.308000"
+  },
+  {
+    "id": 745731,
+    "title": "Notes on the graph tools from auditing all 127 graphs",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-04T01:14:57.584000"
+  },
+  {
+    "id": 745699,
+    "title": "vLLM Startup Fails with Python 3.13 Binary Incompatibility",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 4,
+    "postDate": "2026-10-03T19:03:06.431000"
+  },
+  {
+    "id": 743140,
+    "title": "What Results Did You Get with Representative Submissions?",
+    "authorName": "",
+    "commentCount": 6,
+    "votes": 12,
+    "postDate": "2026-09-25T02:09:29.282000"
+  },
+  {
+    "id": 745695,
+    "title": "Hidden filename requirement in `fastapi_15661` (“Automate release preparation”)",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-03T18:43:03.286000"
+  },
+  {
+    "id": 742882,
+    "title": "Is the swegemma harness available for local evaluation?",
+    "authorName": "",
+    "commentCount": 12,
+    "votes": 13,
+    "postDate": "2026-09-23T21:47:08.957000"
+  },
+  {
+    "id": 745601,
+    "title": " fastapi_15661 validation stops at ImportError during test collection",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-03T11:10:24.184000"
+  },
+  {
+    "id": 745575,
+    "title": "Can TPU be used?",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-03T09:41:18.156000"
+  },
+  {
+    "id": 743063,
+    "title": "Scoring-run questions: task concurrency, eval_config keys, and the 12 h limit ",
+    "authorName": "",
+    "commentCount": 6,
+    "votes": 6,
+    "postDate": "2026-09-24T19:22:17.197000"
+  },
+  {
+    "id": 745059,
+    "title": "include_thoughts currently disables reasoning instead of only hiding it [adk_submission 0.2.12]",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 3,
+    "postDate": "2026-10-02T00:48:44.099000"
+  },
+  {
+    "id": 745543,
+    "title": "Googel Gemma and ARC AGI 2 have same problem of queue",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-03T07:28:50.414000"
+  },
+  {
+    "id": 745320,
+    "title": "Why official starter notebook fails in second with no specific error msg",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-03T02:10:05.302000"
+  },
+  {
+    "id": 744844,
+    "title": "Updating the Gemma 4 template to have July 15th fixes",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-10-01T06:52:10.496000"
+  },
+  {
+    "id": 745364,
+    "title": "Has anyone confirmed a LoRA adapter actually taking effect in a scored run?",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-03T04:09:51.189000"
+  },
+  {
+    "id": 744807,
+    "title": "Submission errors after the Sep 30 wheelhouse update",
+    "authorName": "",
+    "commentCount": 21,
+    "votes": 20,
+    "postDate": "2026-10-01T02:01:14.842000"
+  },
+  {
+    "id": 745028,
+    "title": " undeclared tool ends the task and discards the patch",
+    "authorName": "",
+    "commentCount": 4,
+    "votes": 3,
+    "postDate": "2026-10-01T20:37:47.668000"
+  },
+  {
+    "id": 745274,
+    "title": "Discussion : Are you guys seeing gains with distillation? What's your setup?",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T21:16:35.681000"
+  },
+  {
+    "id": 745269,
+    "title": "Question: training an adapter on Colab with the Kaggle-hosted checkpoint",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T20:58:36.349000"
+  },
+  {
+    "id": 745267,
+    "title": "Supported authorization, skill-startup and patch-recovery hooks",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T20:48:13.193000"
+  },
+  {
+    "id": 745249,
+    "title": "Missing python-multipart dependency in the FastAPI task environment",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T19:56:12.582000"
+  },
+  {
+    "id": 745220,
+    "title": "Task prompt: \"Workspace Layout\" omits the source package in 115/129 tasks, and \"Code Intelligence Tools\" tells the model to search by keyword (which always returns 0 results)",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T18:23:57.313000"
+  },
+  {
+    "id": 745154,
+    "title": "Adapters / LoRA",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T14:36:21.055000"
+  },
+  {
+    "id": 745151,
+    "title": "Failed patches and retry behavior",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T14:34:55.674000"
+  },
+  {
+    "id": 745143,
+    "title": "gemma4-swe-kit: open-source local evaluation tools that behave like the scorer's vLLM",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-10-02T13:56:44.297000"
+  },
+  {
+    "id": 744272,
+    "title": "Tool results reach the model double-JSON-encoded: a line of code with quotes turns into a wall of backslashes",
+    "authorName": "",
+    "commentCount": 6,
+    "votes": 6,
+    "postDate": "2026-09-29T07:18:38.207000"
+  },
+  {
+    "id": 745138,
+    "title": "vLLM's Gemma 4 tool-argument parser can loop forever on some malformed array arguments",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T13:30:50.604000"
+  },
+  {
+    "id": 744794,
+    "title": "Several harness issues make results hard to trust: request for fixes and a status update",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 3,
+    "postDate": "2026-10-01T00:38:13.461000"
+  },
+  {
+    "id": 744354,
+    "title": "Thinking mode drops the model's thoughts between tool calls (vLLM ignores `reasoning_content`). Will the scoring environment be patched?",
+    "authorName": "",
+    "commentCount": 6,
+    "votes": 10,
+    "postDate": "2026-09-29T14:05:56.996000"
+  },
+  {
+    "id": 745027,
+    "title": "[Paper Track] Making a Legacy PHP Monolith Verifiable for a Gemma 4 Bug-Fixing Agent",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-10-01T20:35:22.851000"
+  },
+  {
+    "id": 745003,
+    "title": "old_string issue",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-01T19:21:15.530000"
+  },
+  {
+    "id": 744825,
+    "title": "Test-file reset before test_patch is a no-op (git checkout aborts on missing pathspecs)",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 2,
+    "postDate": "2026-10-01T04:44:53.597000"
+  },
+  {
+    "id": 744924,
+    "title": "Test on a Small Public Sample and Share Full Logs",
+    "authorName": "",
+    "commentCount": 3,
+    "votes": 2,
+    "postDate": "2026-10-01T13:19:46.431000"
+  },
+  {
+    "id": 744678,
+    "title": "\"'>' not supported between instances of 'int' and 'str'\". Is this same for everyone?",
+    "authorName": "",
+    "commentCount": 4,
+    "votes": 2,
+    "postDate": "2026-09-30T18:50:40.605000"
+  },
+  {
+    "id": 744965,
+    "title": "gpu outage causing submission failure ",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 2,
+    "postDate": "2026-10-01T16:42:49.828000"
+  },
+  {
+    "id": 744941,
+    "title": "Public code sharing via a Notebook or Dataset linked from a paper-track Writeup",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-01T14:38:48.413000"
+  },
+  {
+    "id": 744813,
+    "title": "Submission 56722466 (2026-10-01 00:00 UTC) also ended with \"Notebook Threw Exception\" and no score. ",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 2,
+    "postDate": "2026-10-01T02:48:53.926000"
+  },
+  {
+    "id": 744861,
+    "title": "Same submission failed twice with \"Notebook Threw Exception\" within minutes (Sep 30 and Oct 1), no adapters",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 2,
+    "postDate": "2026-10-01T08:10:21.082000"
+  },
+  {
+    "id": 743531,
+    "title": "Local Models (E4B/E2B) possible? Separate LB likely?",
+    "authorName": "",
+    "commentCount": 5,
+    "votes": 5,
+    "postDate": "2026-09-26T06:45:03.051000"
+  },
+  {
+    "id": 744889,
+    "title": "Does patch validation import the edited src/ package for Requests tasks?",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-01T09:03:30.881000"
+  },
+  {
+    "id": 744805,
+    "title": "Submission 56740049: Notebook Threw Exception, no score, prompt-text-only change",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 5,
+    "postDate": "2026-10-01T01:57:50.965000"
+  },
+  {
+    "id": 744800,
+    "title": "Submission ended with \"Notebook Threw Exception\": could you check what raised?",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 2,
+    "postDate": "2026-10-01T01:25:17.093000"
+  },
+  {
+    "id": 744802,
+    "title": "Submission 56739788: Notebook Threw Exception after successful official-harness smoke",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 3,
+    "postDate": "2026-10-01T01:35:56.834000"
+  },
+  {
+    "id": 744611,
+    "title": "How are you running local evaluations?",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 1,
+    "postDate": "2026-09-30T14:27:08.057000"
+  },
+  {
+    "id": 744153,
+    "title": "Get an error trying to submit a zip",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 3,
+    "postDate": "2026-09-28T20:05:58.908000"
+  },
+  {
+    "id": 744692,
+    "title": "Compaction can't trigger at token_threshold 32,768, and overflow then discards the patch (follow-up to #743456)",
+    "authorName": "",
+    "commentCount": 3,
+    "votes": 2,
+    "postDate": "2026-09-30T19:34:01.136000"
+  },
+  {
+    "id": 744331,
+    "title": "With LoRA enabled, the 4xL4 KV cache shrinks to ~7.6k tokens; requests longer than that hang",
+    "authorName": "",
+    "commentCount": 3,
+    "votes": 3,
+    "postDate": "2026-09-29T12:28:56.508000"
+  },
+  {
+    "id": 744566,
+    "title": "thinking_budget and seed are missing from HTTP requests in my wheelhouse test",
+    "authorName": "",
+    "commentCount": 3,
+    "votes": 1,
+    "postDate": "2026-09-30T10:12:12.580000"
+  },
+  {
+    "id": 744577,
+    "title": "ONLY ONE search_similar_code call can blow your context up",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-09-30T11:02:21.025000"
+  },
+  {
+    "id": 743186,
+    "title": "Suggestions on infra for post training, SFT, and RL?",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 4,
+    "postDate": "2026-09-25T06:08:35.794000"
+  },
+  {
+    "id": 744319,
+    "title": "How well do your CV and LB correlate?",
+    "authorName": "",
+    "commentCount": 4,
+    "votes": 10,
+    "postDate": "2026-09-29T11:32:01.507000"
+  },
+  {
+    "id": 743508,
+    "title": "LoRA adapters are silently wiped in the patched vLLM 0.19.1 (Gemma4 decoder layers registered twice)",
+    "authorName": "",
+    "commentCount": 5,
+    "votes": 4,
+    "postDate": "2026-09-26T06:03:03.949000"
+  },
+  {
+    "id": 744589,
+    "title": "is the harness compatible with TPU build ?",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-09-30T12:25:27.615000"
+  },
+  {
+    "id": 744133,
+    "title": "We can submit skills correct ?",
+    "authorName": "",
+    "commentCount": 3,
+    "votes": 0,
+    "postDate": "2026-09-28T18:58:01.396000"
+  },
+  {
+    "id": 744370,
+    "title": "FastApi tasks fail even with the gold patch, typing_inspection seems to be missing",
+    "authorName": "",
+    "commentCount": 3,
+    "votes": 2,
+    "postDate": "2026-09-29T15:39:00.921000"
+  },
+  {
+    "id": 742807,
+    "title": "Clarification on distillation from external LLMs",
+    "authorName": "",
+    "commentCount": 10,
+    "votes": 44,
+    "postDate": "2026-09-23T15:38:32.632000"
+  },
+  {
+    "id": 744355,
+    "title": "Official images per task?",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 2,
+    "postDate": "2026-09-29T14:13:47.549000"
+  },
+  {
+    "id": 744259,
+    "title": "Reference patches fail for most FastAPI tasks in the public sandbox: are hidden tasks filtered?",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 2,
+    "postDate": "2026-09-29T05:51:35.093000"
+  },
+  {
+    "id": 744258,
+    "title": "Does one scoring run cover both hidden partitions (~240 tasks) in the 12-hour window?",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-09-29T05:46:51.416000"
+  },
+  {
+    "id": 744020,
+    "title": "Is this a python only competition for bug fixes and feature requests?",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-09-28T09:39:15.805000"
+  },
+  {
+    "id": 744256,
+    "title": "Request to Organizers to provide GPU access to fine-tune model",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 2,
+    "postDate": "2026-09-29T05:45:26.156000"
+  },
+  {
+    "id": 744040,
+    "title": "Embeddings for search_similar_code appear near-collapsed",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 1,
+    "postDate": "2026-09-28T11:39:35.773000"
+  },
+  {
+    "id": 743973,
+    "title": "Gold patches fail offline for most FastAPI and requests tasks (missing test dependencies in the grading environment?",
+    "authorName": "",
+    "commentCount": 3,
+    "votes": 5,
+    "postDate": "2026-09-28T04:02:52.478000"
+  },
+  {
+    "id": 743964,
+    "title": "Clarifications on 12h overrun, ParallelAgent concurrency, LoRA loading, and self-generated training data",
+    "authorName": "",
+    "commentCount": 3,
+    "votes": 1,
+    "postDate": "2026-09-28T01:37:16.643000"
+  },
+  {
+    "id": 744054,
+    "title": "L4 ×4 session queued for 13 hours—still hasn’t started",
+    "authorName": "",
+    "commentCount": 9,
+    "votes": 5,
+    "postDate": "2026-09-28T13:02:11.083000"
+  },
+  {
+    "id": 743297,
+    "title": "Prize payout eligibility for participants residing in Russia",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-09-25T14:50:34.506000"
+  },
+  {
+    "id": 744099,
+    "title": "Does the time between submitting and the scoring include queue time?",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-09-28T16:59:09.757000"
+  },
+  {
+    "id": 744078,
+    "title": "Possible mismatch between published task base commits and snapshots",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-09-28T15:16:06.011000"
+  },
+  {
+    "id": 744070,
+    "title": "Can the scoring server load Gemma 4 LoRA adapters?",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 1,
+    "postDate": "2026-09-28T14:36:22.378000"
+  },
+  {
+    "id": 743683,
+    "title": "Rerunning Failed Submissions",
+    "authorName": "",
+    "commentCount": 17,
+    "votes": 12,
+    "postDate": "2026-09-26T12:01:49.976000"
+  },
+  {
+    "id": 744029,
+    "title": "swegemma 0.2.7: unpacked-wheel cache ignores the wheel set, so added wheels have no effect locally",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-09-28T10:23:54.893000"
+  },
+  {
+    "id": 743957,
+    "title": "Onboarding notebook: what the 129 public fixes look like (+ a Kaggle survival kit)",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 3,
+    "postDate": "2026-09-28T00:22:55.385000"
+  },
+  {
+    "id": 743901,
+    "title": "L4 x4 sessions stuck in \"Queued\" for 8+ hours",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 6,
+    "postDate": "2026-09-27T16:14:21.372000"
+  },
+  {
+    "id": 743600,
+    "title": "Getting gpu l4*4 queued and system errror",
+    "authorName": "",
+    "commentCount": 4,
+    "votes": 11,
+    "postDate": "2026-09-26T09:13:18.132000"
+  },
+  {
+    "id": 743800,
+    "title": "Which google-adk versions and YAML features does the official evaluator support?",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-09-27T06:28:38.330000"
+  },
+  {
+    "id": 743817,
+    "title": "Task Verification Question",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 1,
+    "postDate": "2026-09-27T08:11:45.042000"
+  },
+  {
+    "id": 743275,
+    "title": "Past Competition Reference ? (Anyone)",
+    "authorName": "",
+    "commentCount": 3,
+    "votes": 3,
+    "postDate": "2026-09-25T13:53:29.333000"
+  },
+  {
+    "id": 743316,
+    "title": "The $65k prize is cheaper than the GPUs you need to win it...",
+    "authorName": "",
+    "commentCount": 5,
+    "votes": -1,
+    "postDate": "2026-09-25T16:31:29.988000"
+  },
+  {
+    "id": 743752,
+    "title": "Query regarding scorer config",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-09-26T19:39:36.364000"
+  },
+  {
+    "id": 743751,
+    "title": "Needs clarifications on Agent Architecture + Graph/Embeddings",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-09-26T19:32:18.001000"
+  },
+  {
+    "id": 743715,
+    "title": "computing resources",
+    "authorName": "",
+    "commentCount": 10,
+    "votes": 0,
+    "postDate": "2026-09-26T14:58:44.801000"
+  },
+  {
+    "id": 743743,
+    "title": "You can run Gemma 4 31B QAT locally with llama.cpp",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-09-26T18:55:06.948000"
+  },
+  {
+    "id": 743308,
+    "title": "VRAM to run Gemma locally",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-09-25T16:08:26.145000"
+  },
+  {
+    "id": 743687,
+    "title": "Clima e vida cotidiana",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": -4,
+    "postDate": "2026-09-26T12:22:17.536000"
+  },
+  {
+    "id": 743213,
+    "title": "Official sample_submission scores FAILED — are submitted adapters meant to be registered as named LoRA modules?",
+    "authorName": "",
+    "commentCount": 13,
+    "votes": 4,
+    "postDate": "2026-09-25T08:40:06.426000"
+  },
+  {
+    "id": 743383,
+    "title": "Rules: Only LORA allowed?",
+    "authorName": "",
+    "commentCount": 5,
+    "votes": 1,
+    "postDate": "2026-09-25T20:22:57.264000"
+  },
+  {
+    "id": 743573,
+    "title": "How to package and resolve custom Python tools in submission.zip given adk-submission's closed ToolRegistry?",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 1,
+    "postDate": "2026-09-26T08:40:56.274000"
+  },
+  {
+    "id": 742911,
+    "title": "Two data issues: half the graph/embedding files download empty, and the graphs contain no async functions",
+    "authorName": "",
+    "commentCount": 4,
+    "votes": 8,
+    "postDate": "2026-09-24T03:08:51.350000"
+  },
+  {
+    "id": 743663,
+    "title": "How much of the submission runtime is excluded as patch validation?",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 2,
+    "postDate": "2026-09-26T10:43:31.500000"
+  },
+  {
+    "id": 743661,
+    "title": " Anyone else getting \"Notebook Exceeded Allowed Compute\" ~2 hours into evaluation?",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 3,
+    "postDate": "2026-09-26T10:41:25.957000"
+  },
+  {
+    "id": 743566,
+    "title": "Local eval with docker sandbox, Error Module not found",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-09-26T08:23:41.227000"
+  },
+  {
+    "id": 743457,
+    "title": "First scored run on the board 🎉",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-09-26T04:46:11.605000"
+  },
+  {
+    "id": 743506,
+    "title": "The public leaderboard has exactly 58 tasks",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 9,
+    "postDate": "2026-09-26T06:00:05.963000"
+  },
+  {
+    "id": 743456,
+    "title": "Does events compaction ever trigger before the context limit?",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-09-26T04:45:36.125000"
+  },
+  {
+    "id": 743365,
+    "title": "Budgeting the 12-hour run",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-09-25T18:40:54.426000"
+  },
+  {
+    "id": 743353,
+    "title": "Not able to download data",
+    "authorName": "",
+    "commentCount": 3,
+    "votes": 0,
+    "postDate": "2026-09-25T18:09:46.200000"
+  },
+  {
+    "id": 743263,
+    "title": "Title: 13-year-old participant eligibility with parental consent",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-09-25T12:42:30.835000"
+  },
+  {
+    "id": 743056,
+    "title": "Gemma4 allowed variant",
+    "authorName": "",
+    "commentCount": 4,
+    "votes": 0,
+    "postDate": "2026-09-24T19:01:33.990000"
+  },
+  {
+    "id": 743241,
+    "title": "Accessibility request: direct email contact with competition organizers — Support #261909",
+    "authorName": "",
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-09-25T10:36:17.099000"
+  },
+  {
+    "id": 743162,
+    "title": "What happens when a submission reaches the 12-hour limit?",
+    "authorName": "",
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-09-25T04:19:22.893000"
+  },
+  {
+    "id": 743106,
+    "title": "GPU Access",
+    "authorName": "",
+    "commentCount": 2,
+    "votes": 0,
+    "postDate": "2026-09-24T22:52:28.754000"
+  }
+]

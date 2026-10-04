@@ -1,0 +1,19 @@
+{
+  "topic": {
+    "id": 745320,
+    "title": "Why official starter notebook fails in second with no specific error msg",
+    "authorName": "Shoto",
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-03T02:10:05.302000"
+  },
+  "comments": [
+    {
+      "id": 3532263,
+      "authorName": "Kozykorpesh",
+      "votes": 0,
+      "postDate": "2026-10-03T07:26:10.333000",
+      "content": "<p>Hi Shoto! To submit your work you need to wait till your notebook will be finished, dont cancel it. After that you go to submissions section and press submit prediction,then notebook part. Select exact notebook and press submit. So after this procedure your submission will have score, you just need to wait for 10-12 hours`</p>"
+    }
+  ]
+}

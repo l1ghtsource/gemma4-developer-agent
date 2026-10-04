@@ -1,0 +1,26 @@
+{
+  "topic": {
+    "id": 744951,
+    "title": "Hidden test set",
+    "authorName": "Wilmer E. Henao",
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-10-01T15:00:33.356000"
+  },
+  "comments": [
+    {
+      "id": 3531258,
+      "authorName": "Ryan Holbrook",
+      "votes": 2,
+      "postDate": "2026-10-01T15:04:55.670000",
+      "content": "<p>No, the test set draws from private repositories not available publicly.</p>"
+    },
+    {
+      "id": 3532630,
+      "authorName": "Varun Ambadi",
+      "votes": 0,
+      "postDate": "2026-10-04T08:22:28.760000",
+      "content": "<p>Does this mean that the test set will contain completely different topics from the training tasks, or will it be fastapi, rich, requests and httpx, but in a different proportion? </p>"
+    }
+  ]
+}
