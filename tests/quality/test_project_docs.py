@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import check_project_docs as docs
+from scripts.quality import check_project_docs as docs
 
 
 @pytest.mark.parametrize(

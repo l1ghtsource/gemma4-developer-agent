@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Kaggle SDK search helpers for public kernel score lookup."""
 
-from __future__ import annotations
-
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass

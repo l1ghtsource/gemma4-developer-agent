@@ -36,6 +36,7 @@ their presence here does not load them into the competition runtime.
 
 | Work | Canonical reference |
 |---|---|
+| Linux installation, serving and first sample smoke | [startup.md](startup.md) |
 | Comparison, validation, candidate selection | [validation.md](validation.md): `cv_v1` only |
 | Run registration and reporting | [experiments.md](experiments.md), [experiment-template.md](experiment-template.md) |
 | Harness, retrieval, recovery and prompts | [optimization.md](optimization.md) |

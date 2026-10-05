@@ -12,8 +12,6 @@ HTTP goes through ``runtime.KaggleWebServiceClient`` (token + XSRF), the same
 internal-endpoint client used elsewhere in the skill.
 """
 
-from __future__ import annotations
-
 import json
 import re
 from dataclasses import dataclass

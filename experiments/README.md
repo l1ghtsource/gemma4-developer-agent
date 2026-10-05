@@ -19,7 +19,9 @@ A model gain requires complete paired execution evaluation.
 
 ## Run index
 
-No competition experiment has run yet. Add registered data, compatibility, search,
+No model inference or task evaluation has run yet. The initial installation probe
+record is retained on the node under `.runtime/runtime-readiness/`; it does not
+establish a model baseline. Add registered data, compatibility, search,
 evaluation, trajectory or training runs here when they start. Routine documentation
 maintenance does not create run folders. Unit checks are infrastructure evidence,
 not a working harness or leaderboard result.

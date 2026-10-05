@@ -225,6 +225,11 @@ __marimo__/
 # Local model weights and download artifacts
 /models/
 
+# Downloaded Linux evaluation runtime and its isolated environment
+/third_party/
+/.venv-eval/
+/.runtime/
+
 .DS_Store
 
 # Secrets / local tooling

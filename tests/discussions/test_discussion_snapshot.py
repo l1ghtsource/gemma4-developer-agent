@@ -2,7 +2,7 @@ from typing import Any
 
 import pytest
 
-from scripts import refresh_discussions as snapshot
+from scripts.discussions import refresh_discussions as snapshot
 
 
 class SourceObject:

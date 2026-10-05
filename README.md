@@ -6,6 +6,7 @@ trajectories → Gemma training**. Early SFT is currently disabled.
 | Working document | Purpose |
 |---|---|
 | [Main skill](skills/gemma4-developer-agent/SKILL.md) | Competition constraints, phase order and gates |
+| [Linux startup](skills/gemma4-developer-agent/startup.md) | Pinned runtime, explicit vLLM serving and registered dev smoke |
 | [Active plan](about_task/gpt_research/deep-research-report.md) | Strategy grounded in actual data; reviewed 2026-10-04 |
 | [Validation cv_v1](skills/gemma4-developer-agent/validation.md) | Dev75 / selection27 / final27; smoke13; external repo gate |
 | [Experiments](experiments/README.md) | Canonical experiment_v2 contract and run index |
@@ -49,6 +50,22 @@ consistency. They do not establish solver performance or effective runtime loadi
 Keep functions focused and interfaces typed. Validate external data at boundaries,
 use normal module imports, and test behavior with pytest fixtures/parameterization.
 Routine edits update files in place. Real experiments retain exact inputs and outcomes.
+
+Project scripts and tests are grouped by responsibility:
+
+| Scripts | Tests | Responsibility |
+|---|---|---|
+| [scripts/runtime/](scripts/runtime/) | [tests/runtime/](tests/runtime/) | Runtime assets, compatibility and sample serving |
+| [scripts/validation/](scripts/validation/) | [tests/validation/](tests/validation/) | Frozen splits and evaluation metrics |
+| [scripts/discussions/](scripts/discussions/) | [tests/discussions/](tests/discussions/) | Discussion collection and snapshot integrity |
+| [scripts/quality/](scripts/quality/) | [tests/quality/](tests/quality/) | Maintained documents, links and skill integrity |
+
+Reuse an existing topic for new helpers and tests; add a topic when its responsibility
+is new. Keep standalone files out of the directory roots. Run project CLIs from the
+repository root as `uv run --locked python -m scripts.<topic>.<module>`; Makefile targets
+use these module paths. Python annotations work without `from __future__ import annotations`;
+Ruff prevents reintroducing that import. Downloaded sources and frozen run inputs
+remain unchanged.
 
 All maintained project text is English. Current source data is preserved verbatim.
 Update documents in place; do not retain superseded research copies or audit folders.

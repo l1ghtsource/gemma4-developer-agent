@@ -1,0 +1,29 @@
+# Organizer sandbox tools and shims, with a pinned base and offline installation.
+FROM python:3.13-slim@sha256:3dd7cc108ec1493442514f5c2a871af6af0ec31d768ff6e378a93340c3b3db5f
+
+COPY debian/ /packages/
+
+RUN printf 'deb [trusted=yes] file:/packages ./\n' > /tmp/offline.list \
+    && apt-get -o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=- update -qq \
+    && apt-get -o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=- \
+        install -y -qq --no-install-recommends git patch protobuf-compiler pigz \
+    && rm -rf /packages /var/lib/apt/lists/* /tmp/offline.list
+
+COPY python-wheels/ /bootstrap-wheels/
+COPY sandbox.lock /tmp/sandbox.lock
+
+RUN pip install --no-cache-dir --no-index --find-links=/bootstrap-wheels \
+        --require-hashes -r /tmp/sandbox.lock \
+    && rm -rf /bootstrap-wheels /tmp/sandbox.lock \
+    && mkdir -p /wheels
+
+COPY imp.py /usr/local/lib/python3.13/site-packages/imp.py
+COPY telnetlib.py /usr/local/lib/python3.13/site-packages/telnetlib.py
+
+RUN git config --global user.email 'agent@eval.local' \
+    && git config --global user.name 'Agent' \
+    && git config --global --add safe.directory '*'
+
+ENV TEST_TMPDIR=/tmp
+
+WORKDIR /workspace

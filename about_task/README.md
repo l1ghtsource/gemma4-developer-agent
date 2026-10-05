@@ -30,7 +30,7 @@ task-specific discussions or labelled data to a solver, prompt optimizer or trai
 Refresh using the existing authenticated environment; do not print or paste tokens:
 
 ```bash
-uv run --locked python -m scripts.refresh_discussions --resume
+uv run --locked python -m scripts.discussions.refresh_discussions --resume
 ```
 
 KAGGLE_API_TOKEN is read from ignored .env. The downloader retries rate limits,

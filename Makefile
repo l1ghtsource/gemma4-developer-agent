@@ -1,9 +1,15 @@
 .DEFAULT_GOAL := help
 
+ifeq ($(shell uname -s),Linux)
+UV ?= $(if $(wildcard third_party/tools/uv/uv-x86_64-unknown-linux-gnu/uv),third_party/tools/uv/uv-x86_64-unknown-linux-gnu/uv,uv)
+else
 UV ?= uv
-RUN = $(UV) run --locked
+endif
+RUN = $(UV) --no-config run --locked
+EVAL_PYTHON = .venv-eval/bin/python
+CUDA_VISIBLE_DEVICES ?= 2,3,4,5
 
-.PHONY: help setup sync lint typecheck format format-check test check docs-check split-check pre-commit
+.PHONY: help setup sync lint typecheck format format-check test check docs-check split-check pre-commit runtime-setup runtime-check runtime-probe sandbox-build sample-smoke
 
 help: ## Show the available commands.
 	@awk 'BEGIN {FS = ":.*## "; printf "Available commands:\n"} /^[a-zA-Z_-]+:.*## / {printf "  make %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -12,7 +18,7 @@ setup: sync ## Install dependencies and Git hooks.
 	$(RUN) pre-commit install
 
 sync: ## Install the exact locked dependencies.
-	$(UV) sync --locked
+	$(UV) --no-config sync --locked
 
 lint: ## Check all maintained Python code with Ruff.
 	$(RUN) ruff check .
@@ -31,12 +37,27 @@ test: ## Run the offline pytest suite.
 	$(RUN) pytest
 
 docs-check: ## Check maintained documents, links and source hashes.
-	$(RUN) python -m scripts.check_project_docs
+	$(RUN) python -m scripts.quality.check_project_docs
 
 split-check: ## Verify the frozen split against local task data.
-	$(RUN) python -m scripts.build_splits --check
+	$(RUN) python -m scripts.validation.build_splits --check
 
 check: lint format-check typecheck test docs-check ## Run all checks that do not need local task data.
 
 pre-commit: ## Run the configured Git checks over the repository.
 	$(RUN) pre-commit run --all-files
+
+runtime-setup: ## Install the pinned Linux evaluator using the configured package mirror.
+	bash runtime/setup.sh
+
+runtime-check: ## Verify runtime assets and the complete model without inference.
+	$(EVAL_PYTHON) -m scripts.runtime.runtime_tools
+
+runtime-probe: ## Register native import, sample compiler and Docker compatibility checks.
+	$(RUN) python -m scripts.runtime.check_eval_runtime
+
+sandbox-build: ## Build the organizer-equivalent sandbox from verified offline assets.
+	bash runtime/build_sandbox.sh
+
+sample-smoke: ## Register and run one official-sample dev smoke compatibility probe.
+	CUDA_VISIBLE_DEVICES=$(CUDA_VISIBLE_DEVICES) $(EVAL_PYTHON) -m scripts.runtime.run_sample

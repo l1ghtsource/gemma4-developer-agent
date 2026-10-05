@@ -3,8 +3,6 @@
 # SPDX-License-Identifier: MIT
 """Shared rendering helpers for Kaggle database info scripts."""
 
-from __future__ import annotations
-
 from collections.abc import Mapping, Sequence
 from typing import Protocol
 

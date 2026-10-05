@@ -42,3 +42,16 @@ Keep functions focused, annotate project interfaces, and use pytest fixtures and
 parameterization for behavioral tests. Run make check before completing code changes;
 run make split-check when local data is available. Pre-commit enforces Ruff lint,
 Ruff formatting and ty. All maintained Python helpers participate in these checks.
+
+Place project Python scripts in `scripts/<topic>/` and their tests in the matching
+`tests/<topic>/`. Reuse `runtime`, `validation`, `discussions` or `quality` when they
+fit; create a new topic only for a distinct responsibility. Keep the directory roots
+for package initialization and genuinely shared test fixtures, not standalone scripts
+or tests. Bundled skill tools stay inside their owning skill. Invoke project CLIs
+from the repository root with `python -m scripts.<topic>.<module>` or Makefile targets.
+Use `scripts.ROOT` when a helper needs the repository root, and preserve package paths
+when snapshotting source files into an experiment.
+
+Do not import `__future__.annotations` in maintained Python code. Use normal runtime
+annotations; quote an individual forward reference only where necessary. Ruff enforces
+this rule. Preserve downloaded source files and immutable historical run snapshots.

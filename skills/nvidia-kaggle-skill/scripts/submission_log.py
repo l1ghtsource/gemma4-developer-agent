@@ -10,8 +10,6 @@ check what a previous run already submitted BEFORE spending another daily
 submission slot. ``submission_history.py`` renders it.
 """
 
-from __future__ import annotations
-
 import json
 import logging
 from datetime import UTC, datetime

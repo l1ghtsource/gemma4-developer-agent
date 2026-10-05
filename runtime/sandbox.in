@@ -1,0 +1,11 @@
+# Python build/test tools listed by the official Dockerfile.sandbox.
+pytest==9.1.1
+pytest-timeout==2.1.0
+typer
+pdm-backend
+setuptools
+wheel
+poetry-core
+hatchling
+flit-core
+editables

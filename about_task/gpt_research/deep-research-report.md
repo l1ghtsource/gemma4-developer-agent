@@ -225,7 +225,16 @@ experiment schema/template, corrected retrieval, recovery priority, ready-tool c
 dated method registry and reproducible discussion downloader. Discussion coverage is
 established only by the [snapshot manifest](../discussions_snapshot/2026-10-04/manifest.json).
 
+Linux preparation on stage-h200-node2: project-owned Python 3.13/uv tooling,
+offline wheelhouse v28 serving/evaluator environment on Python 3.12, and a pinned
+offline Docker sandbox are installed. The initial readiness probes
+passed native imports, the Gemma4 SupportsLoRA interface, official sample compilation
+and Docker tools. One declared XGrammar/Transformers metadata exception remains;
+telemetry dependency adjustments and exact pins are in [startup.md](../../skills/gemma4-developer-agent/startup.md).
+This is infrastructure evidence, not model loading, adapter-effect or solve evidence.
+
 Not completed: exact Docker gold/agent evaluation, baseline solve scores, external
 executable validation, mined corpus, teacher trajectories, training and submissions.
-Next concrete experiment: stripped baseline and health/tool/runtime probes on dev smoke
-in the exact kit. Documented policy and infrastructure are not measured solve gains.
+Next: finish/verify the model copy, run the official sample compatibility smoke,
+then register the stripped baseline and health/tool/runtime probes on dev smoke.
+Documented policy and infrastructure are not measured solve gains.

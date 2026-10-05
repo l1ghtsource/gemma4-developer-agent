@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from scripts import build_splits as splits
-from scripts import summarize_eval as metrics
-from scripts.build_splits import SplitMetadata
-from scripts.summarize_eval import EvaluationRow, HealthManifest
+from scripts.validation import build_splits as splits
+from scripts.validation import summarize_eval as metrics
+from scripts.validation.build_splits import SplitMetadata
+from scripts.validation.summarize_eval import EvaluationRow, HealthManifest
 
 
 @pytest.fixture

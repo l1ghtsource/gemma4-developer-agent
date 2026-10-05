@@ -3,8 +3,6 @@
 # SPDX-License-Identifier: MIT
 """Runtime helpers shared by the unified Kaggle skill scripts."""
 
-from __future__ import annotations
-
 import os
 import re
 from html.parser import HTMLParser

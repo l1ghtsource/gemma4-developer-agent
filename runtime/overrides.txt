@@ -1,0 +1,4 @@
+# The organizer ships XGrammar 0.2.5.post1 together with Transformers 5.13.1.
+# Its wheel metadata still declares transformers<5. Preserve the supplied code;
+# this override is explicit and must remain a runtime compatibility gate.
+transformers==5.13.1
