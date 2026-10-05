@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
-"""Runtime helpers shared by the unified Kaggle skill scripts."""
-
 import os
 import re
 from html.parser import HTMLParser

@@ -65,14 +65,20 @@
   },
   "label_or_problem_text_used_for_assignment": false,
   "external_repo_disjoint_validation": "not_built",
-  "information_isolation_status": "qualified_due_to_public_task_metadata",
+  "information_isolation_status": "qualified_due_to_public_metadata_and_environment_audits",
   "known_information_exposure": [
     {
       "instance_id": "fastapi_15661",
       "kind": "Public discussion title and task-information metadata; no evaluator/gold solution inspected",
       "access_log": "final_access.jsonl"
+    },
+    {
+      "scope": "all129 public tasks",
+      "kind": "Authorized evaluator-only gold/base environment audits; aggregate feedback only, no candidate/model evaluation",
+      "access_log": "final_access.jsonl"
     }
   ],
-  "evaluator_final_access": "not_performed",
-  "external_blind_requirement": "Mandatory independent repo-family/component-disjoint final confirmation; not built"
+  "external_blind_requirement": "Mandatory independent repo-family/component-disjoint final confirmation; not built",
+  "final_candidate_model_audit": "not_performed",
+  "evaluator_environment_access": "User-authorized all129 gold/base audits; see final_access.jsonl; held-out raw evidence stays closed"
 }

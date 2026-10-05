@@ -1,14 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
-"""Show locally logged Kaggle submission attempts.
-
-Reads the append-only log written by ``submit_kernel.py`` so a workflow can
-see what previous runs already submitted — and how those submissions scored —
-before spending another daily submission slot. This is local bookkeeping only;
-it makes no Kaggle API calls and needs no credentials.
-"""
-
 import argparse
 import json
 

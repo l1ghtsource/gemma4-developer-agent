@@ -85,10 +85,12 @@ IDs/hashes: `experiments/_splits/cv_v1/`; check with
   feedback is adaptive and cannot establish an independent final gain.
 - Final opens once after the entire campaign freezes, for a registered paired
   baseline/finalist batch. It stays closed through every training checkpoint sweep.
-- Public discussion metadata for one final task is recorded as information exposure;
-  the local final is qualified, although no evaluator/gold result was opened. Keep
-  its IDs/denominator and require independent external_blind confirmation. Raw forum
-  archives are excluded from optimizer/training mounts.
+- Public metadata exposure and user-authorized all129 gold/base environment audits
+  qualify local-final blindness. Those audits use `gold_all` compatibility only;
+  log access first and keep held-out detailed outputs in `.runtime/closed-health`.
+  No final candidate/model feedback may enter tuning. Keep IDs/denominators and
+  require independent external_blind confirmation. Raw forum archives are excluded
+  from optimizer/training mounts.
 - External repo-disjoint executable validation is mandatory and **not built yet**.
   Four public repositories, including one HTTPX task, cannot establish private transfer.
 - Ordinary shared-prompt repeated LORO is not the main validation loop. Genuine nested
@@ -102,7 +104,8 @@ IDs/hashes: `experiments/_splits/cv_v1/`; check with
 
 ## A — Harness, without training
 
-Reproduce the exact wheelhouse/Docker/serving path and gold-patch health on dev.
+Reproduce the exact wheelhouse/Docker/serving path. Run the authorized all129
+gold-patch environment audit; freeze its dev75 evidence before model comparisons.
 Evaluate a stripped official baseline without adapters. Probe tools, seed/thinking
 propagation, limits and patch survival. Compare relevant ready mechanisms on common
 budgets: thin loop, localization stages, lexical/symbol/graph retrieval, verification,

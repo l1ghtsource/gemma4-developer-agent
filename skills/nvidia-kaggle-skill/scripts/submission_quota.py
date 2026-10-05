@@ -1,17 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
-"""Report today's Kaggle submission quota for a competition.
-
-Kaggle limits daily submissions per competition and resets the count at 00:00
-UTC. This reads the limit from the Kaggle SDK (``max_daily_submissions``) and
-counts submissions made since UTC midnight via the Kaggle CLI, so a workflow can
-check headroom BEFORE spending a submission slot.
-
-This is a best-effort proactive guard; the submit-time quota/429 error remains
-the authoritative backstop.
-"""
-
 import argparse
 import csv
 import io

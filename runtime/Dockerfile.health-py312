@@ -1,0 +1,16 @@
+# Explicit local Python 3.12 diagnostic; the organizer's injector remains unchanged.
+FROM swebench-sandbox:gemma4-v28-health
+
+COPY python312/ /opt/python312/
+COPY companion-wheels/ /companion-wheels/
+
+# The vendor injects into a fixed 3.13 directory. Add matching 3.12 native binaries
+# alongside those wheels so both runtimes can load their own extension suffixes.
+RUN for wheel in /companion-wheels/*.whl; do \
+        /opt/python312/bin/python3 -m zipfile -e "$wheel" /usr/local/lib/python3.13/site-packages; \
+    done \
+    && rm -rf /companion-wheels \
+    && ln -sf /opt/python312/bin/python3 /usr/local/bin/python3 \
+    && ln -sf /opt/python312/bin/python3 /usr/local/bin/python
+
+ENV PYTHONPATH=/workspace/src:/workspace:/usr/local/lib/python3.13/site-packages

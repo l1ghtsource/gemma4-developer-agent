@@ -19,7 +19,7 @@ A model gain requires complete paired execution evaluation.
 
 ## Run index
 
-No model inference or task evaluation has run yet. The initial installation probe
+Evaluator-only health work is registered below; no model inference or solver baseline has run yet. The initial installation probe
 record is retained on the node under `.runtime/runtime-readiness/`; it does not
 establish a model baseline. Add registered data, compatibility, search,
 evaluation, trajectory or training runs here when they start. Routine documentation
@@ -38,6 +38,6 @@ The unused original placeholders were removed and the real frozen split renamed
 without changing any ID checksum. Only this version is operational.
 
 External executable validation is not built. The final access log is append-only and
-records public-source metadata exposure for one final task, with no evaluator/model
-run. The local final is qualified; independent external_blind confirmation is required.
+records public metadata exposure and authorized all129 evaluator-only environment
+audits. No candidate/model has run; held-out detailed results stay closed. The local final is qualified; independent external_blind confirmation is required.
 There are no final checks at phase transitions.

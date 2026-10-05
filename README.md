@@ -7,7 +7,7 @@ trajectories → Gemma training**. Early SFT is currently disabled.
 |---|---|
 | [Main skill](skills/gemma4-developer-agent/SKILL.md) | Competition constraints, phase order and gates |
 | [Linux startup](skills/gemma4-developer-agent/startup.md) | Pinned runtime, explicit vLLM serving and registered dev smoke |
-| [Active plan](about_task/gpt_research/deep-research-report.md) | Strategy grounded in actual data; reviewed 2026-10-04 |
+| [Active plan](about_task/gpt_research/deep-research-report.md) | Strategy grounded in actual data; reviewed 2026-10-05 |
 | [Validation cv_v1](skills/gemma4-developer-agent/validation.md) | Dev75 / selection27 / final27; smoke13; external repo gate |
 | [Experiments](experiments/README.md) | Canonical experiment_v2 contract and run index |
 | [Harness/prompts/recovery](skills/gemma4-developer-agent/optimization.md) | Reproductions, improvements and corrected retrieval |
@@ -22,8 +22,9 @@ split was renamed without resampling or changing ID hashes. Final remains closed
 throughout training and opens once after the whole campaign freezes.
 External executable validation, baseline model scores, mining, trajectories, training
 and submissions are **not completed**. Execution evidence determines competitiveness.
-Public discussion metadata for one final task is recorded in the access log; local
-final claims are qualified. Independent external_blind confirmation remains mandatory.
+Public metadata and authorized all129 gold/base environment audits are recorded in
+the access log; local-final claims are qualified. Held-out health details stay outside
+published development artifacts. Independent external_blind confirmation remains mandatory.
 
 ## Development
 
@@ -66,6 +67,8 @@ repository root as `uv run --locked python -m scripts.<topic>.<module>`; Makefil
 use these module paths. Python annotations work without `from __future__ import annotations`;
 Ruff prevents reintroducing that import. Downloaded sources and frozen run inputs
 remain unchanged.
+Maintained Python files have no opening module docstrings; function/class docstrings
+are allowed.
 
 All maintained project text is English. Current source data is preserved verbatim.
 Update documents in place; do not retain superseded research copies or audit folders.

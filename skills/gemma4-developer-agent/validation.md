@@ -1,6 +1,6 @@
 # Canonical validation — `cv_v1`
 
-Reviewed 2026-10-04. All active skills, research and experiment documents use this
+Reviewed 2026-10-05. All active skills, research and experiment documents use this
 protocol. The unused original LORO placeholders were removed; the actual frozen
 split was renamed without resampling, changing IDs or resetting exposure history.
 The objective is to separate adaptive development/selection from final assessment
@@ -53,6 +53,7 @@ a new split ID and a registered migration; renaming never restores blindness.
 | external_dev | Search/debug on diverse executable repos | Full development traces |
 | external_selection | Transfer and candidate/checkpoint choice | Aggregates; repositories/forks excluded from search/train |
 | final_holdout + external_blind | One audit after campaign freeze | Closed evaluator first; feedback after the registered batch |
+| gold_all, compatibility only | User-authorized CPU environment audit of all129 public tasks | Aggregate environment health; held-out raw results remain closed |
 
 Repeated aggregate selection feedback is adaptive even when traces are withheld.
 Preregister search budget, shortlist, metrics and decision rule; record every query.
@@ -61,11 +62,11 @@ record the protocol violation. Do not manufacture a blind pool from remaining ha
 
 ## One final audit for the whole campaign
 
-Current information-isolation status: **qualified due to public task metadata**.
+Current information-isolation status: **qualified due to public metadata and environment audits**.
 During the competition discussion review, a public title/task identity and organizer
 statement exposed task-information metadata for fastapi_15661, a final ID. No gold
-patch, actual hidden filename, withheld test labels or model result was inspected.
-This incidental exposure is recorded in final_access.jsonl and the manifest. No
+patch, actual hidden filename, withheld test labels or model result was inspected
+during that discussion review. This incidental exposure is recorded in final_access.jsonl and the manifest. No
 task-specific policy was created. Keep all 27 IDs and the denominator; do not remove
 the affected task or resample a more favorable final. Report this as a qualified local
 final audit, not a completely information-blind result. An independent external_blind
@@ -73,7 +74,14 @@ repo-family/component-disjoint audit is required for final confirmation.
 
 Final stays closed during harness/prompt search, trajectory collection and every
 SFT/RL checkpoint sweep. A+B/C/D transitions use selection/external_selection and
-compatibility/runtime gates. They never consume final.
+compatibility/runtime gates. They never consume final candidate feedback.
+The user separately authorized evaluator-only gold/base environment checks on all
+129 public tasks, including selection/final. Register every such access before execution.
+Keep their raw patches, hidden-test output and per-task outcomes under
+`.runtime/closed-health/<exp_id>/`, outside published development artifacts and
+optimizer/training inputs. Publish aggregate environment counts and the dev75 mask.
+This exception is not a final model audit. Environment debugging is adaptive feedback,
+so local-final blindness remains qualified and independent external_blind is mandatory.
 
 After all candidates freeze, register baseline, a small finalist shortlist, identical
 seeds/budgets and decision rule. Run one paired final batch on the same tasks/seeds.
@@ -83,7 +91,8 @@ A prompt-only Kaggle package may be prepared earlier using selection/runtime gat
 Public LB is a limited adaptive signal, not a reliable private medal cutoff estimate.
 
 Access log: `experiments/_splits/cv_v1/final_access.jsonl`, append-only; it now contains
-the public-source metadata exposure record, not an evaluator/model run. Register
+the public-source metadata record and evaluator-only all129 environment accesses;
+no model has run. Register
 `timestamp_utc, exp_id, purpose, candidate_hashes, revealed_fields, tuning_after_access,
 final_still_blind` before evaluator access. An empty log means no registered access;
 it is not proof of technical isolation or unknown historical non-exposure. Source
@@ -92,7 +101,7 @@ enter a prompt optimizer, learned skill or training example for held-out tasks.
 Use an explicit development-artifact whitelist; do not give optimizers the complete
 about_task source archive or project checkout.
 If prior users/agents inspected final labels for tuning, record that exposure and
-do not claim a blind result. Current maintenance work used metadata only.
+do not claim a blind result. The all129 audit does not authorize solver access to labels.
 
 ## Mandatory external repository gate
 
@@ -122,7 +131,25 @@ statistical support. Main development uses dev/selection plus external repo pool
 Evaluator-only health checks require functional base+test_patch FAIL and
 gold+test_patch PASS, nonempty required JUnit, no setup/collection errors and no
 unapproved skip counted as PASS. Freeze the health mask before paired runs.
-Final health checks are closed-evaluator operations without tuning feedback.
+Final health checks are evaluator-only operations; the authorized all129 environment
+audit supplies aggregates, qualifies local blindness and never supplies solver labels.
+
+The supplied public dependencies are not automatically a healthy environment.
+Use the evaluator-only [gold runner](../../scripts/validation/gold_health.py) under `gold_all`
+and retain stock failures. Local dependency supplements and historical base-metadata
+wheel profiles are documented in [startup.md](startup.md); these are explicit local
+environment changes, not proof of Kaggle parity. Do not repair tests, regenerate
+snapshots, accept skipped required nodes or change the official scorer to obtain 100%.
+Keep incompatible public cases in the primary denominator and report measured
+gold health alongside model scores. Gold-patch failure alone does not prove that
+every alternative patch must fail; distinguish demonstrated metric contradictions
+from version, dependency, network and historical-fixture problems.
+
+`env_healthy` is the frozen strict functional mask. Exclusion can mean gold failure,
+base already PASS, or insufficient functional base evidence; it does not imply that
+every subsequent candidate execution has an environment error. Actual scorer PASS
+remains PASS, including outside the mask. Healthy-only restricts solved and planned
+counts to the same frozen set. New candidate failures cannot change that set.
 
 Environment health is not information sufficiency: some public task requests can
 omit requirements inferred only from withheld tests. The organizer reports stronger

@@ -172,7 +172,7 @@ def freeze(source: Path, out: Path, check: bool = False) -> dict[str, Any]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Build or check frozen cv_v1 task assignments.")
     parser.add_argument("--tasks", type=Path, default=Path("data/tasks.jsonl"))
     parser.add_argument("--out", type=Path, default=Path("experiments/_splits/cv_v1"))
     parser.add_argument("--check", action="store_true")

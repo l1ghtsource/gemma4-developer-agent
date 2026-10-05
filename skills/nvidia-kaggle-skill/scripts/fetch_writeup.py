@@ -1,19 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
-"""Fetch a Kaggle competition solution writeup as markdown via the Kaggle API.
-
-Replaces the previous headless-browser scraper: Kaggle serves the writeup's
-source markdown through its internal web service, so no browser or arbitrary
-JavaScript execution is required.
-
-A writeup URL has the form
-``.../competitions/<competition>/writeups/<writeup-slug>``. The writeup is a
-forum topic; its numeric topic id is found by matching the writeup slug against
-the competition leaderboard's per-team ``solutionWriteUpUrl``. The topic's
-``writeUp.message.rawMarkdown`` is the source markdown.
-"""
-
 import argparse
 import re
 import sys

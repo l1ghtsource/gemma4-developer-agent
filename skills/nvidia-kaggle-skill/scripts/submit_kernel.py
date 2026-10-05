@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
-"""Submit a Kaggle kernel, poll for completion, and report runtime.
-
-Usage:
-    python submit_kernel.py <kernel-folder> [--message MSG]
-           [--poll-interval SEC] [--timeout SEC] [-v VERSION]
-"""
-
 import argparse
 import json
 import os

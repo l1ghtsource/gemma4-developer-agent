@@ -8,8 +8,9 @@ endif
 RUN = $(UV) --no-config run --locked
 EVAL_PYTHON = .venv-eval/bin/python
 CUDA_VISIBLE_DEVICES ?= 2,3,4,5
+GOLD_HEALTH_JOBS ?= 4
 
-.PHONY: help setup sync lint typecheck format format-check test check docs-check split-check pre-commit runtime-setup runtime-check runtime-probe sandbox-build sample-smoke
+.PHONY: help setup sync lint typecheck format format-check test check docs-check split-check pre-commit runtime-setup runtime-check runtime-probe sandbox-build health-build sample-smoke gold-health gold-health-stock
 
 help: ## Show the available commands.
 	@awk 'BEGIN {FS = ":.*## "; printf "Available commands:\n"} /^[a-zA-Z_-]+:.*## / {printf "  make %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -61,3 +62,14 @@ sandbox-build: ## Build the organizer-equivalent sandbox from verified offline a
 
 sample-smoke: ## Register and run one official-sample dev smoke compatibility probe.
 	CUDA_VISIBLE_DEVICES=$(CUDA_VISIBLE_DEVICES) $(EVAL_PYTHON) -m scripts.runtime.run_sample
+
+health-build: ## Build base-metadata dependency profiles and the supplemented local sandbox.
+	$(RUN) python -m scripts.runtime.build_task_wheels --scope all
+	bash runtime/build_health.sh
+	bash runtime/build_health_py312.sh
+
+gold-health: ## Audit all129 gold patches, CPU only; held-out details remain evaluator-only.
+	$(EVAL_PYTHON) -m scripts.validation.gold_health --protocol gold_all --allow-heldout-health --jobs $(GOLD_HEALTH_JOBS) --image swebench-sandbox:gemma4-v28-health-py312 --wheel-profiles third_party/task-wheel-profiles-all-v1 --data-storage --isolate-httpbin-extras
+
+gold-health-stock: ## Reproduce the unmodified supplied task-wheel environment, CPU only.
+	$(EVAL_PYTHON) -m scripts.validation.gold_health --protocol gold_all --allow-heldout-health --jobs $(GOLD_HEALTH_JOBS) --data-storage

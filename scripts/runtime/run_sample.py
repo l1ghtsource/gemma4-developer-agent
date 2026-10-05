@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+import hashlib
 import json
 import logging
 import os
@@ -11,15 +12,23 @@ from pathlib import Path
 from typing import Any
 
 from scripts.runtime.runtime_tools import (
+    HEALTH_IMAGE,
     IMAGE,
     MODEL,
     ROOT,
+    WHEEL_PROFILES,
     check_gpus,
     checked_output,
+    configure_wheel_cache,
+    pinned_httpbin_wheel,
     require_smoke_task,
     sha256,
+    verified_dev_health,
+    verified_task_wheels,
     verify_manifest,
+    verify_py312_companions,
 )
+from scripts.runtime.sandbox_storage import enable_data_storage
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -41,6 +50,7 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
         "scripts/runtime/__init__.py",
         "scripts/runtime/run_sample.py",
         "scripts/runtime/runtime_tools.py",
+        "scripts/runtime/sandbox_storage.py",
     ):
         target = run / "config" / source
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -63,6 +73,25 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
     write_json(run / "config/submission_manifest.json", candidate)
     for source in ("runtime/eval.lock", "third_party/wheelhouse/download_manifest.json"):
         shutil.copyfile(ROOT / source, run / "config" / Path(source).name)
+    if getattr(args, "wheel_profiles", None):
+        shutil.copyfile(
+            args.wheel_profiles / "manifest.json", run / "config/task_wheel_profiles.json"
+        )
+        for source in (
+            "runtime/health.lock",
+            "runtime/Dockerfile.health",
+            "runtime/Dockerfile.health-py312",
+            "third_party/health-py312-wheelhouse/download_manifest.json",
+            "third_party/health-wheelhouse/download_manifest.json",
+        ):
+            target = run / "config" / source
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / source, target)
+    if getattr(args, "health_manifest", None):
+        shutil.copyfile(args.health_manifest, run / "config/health_manifest.json")
+        shutil.copyfile(
+            ROOT / "runtime/dev_health.json", run / "config/development_health_binding.json"
+        )
     model = json.loads((args.model / "download_manifest.json").read_text())
     write_json(run / "config/model_manifest.json", model)
     diff = subprocess.check_output(["git", "diff", "HEAD", "--binary"], cwd=ROOT)
@@ -85,8 +114,12 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
         "dataset_sha256": sha256(ROOT / "data/tasks.jsonl"),
         "split_manifest_sha256": sha256(split / "manifest.json"),
         "task_ids_sha256": sha256(ids),
-        "health_manifest_sha256": None,
-        "health_manifest_reason": "Health gate not established; compatibility only, no resolve-rate claim",
+        "health_manifest_sha256": sha256(run / "config/health_manifest.json")
+        if getattr(args, "health_manifest", None)
+        else None,
+        "health_manifest_reason": "Frozen development environment evidence; compatibility only"
+        if getattr(args, "health_manifest", None)
+        else "Stock compatibility probe without a matching health manifest",
         "seeds": [0],
         "seed_verified_at_http": False,
         "model": "gemma-4-31b-it-qat-w4a16-ct",
@@ -107,6 +140,9 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
             "docker_digest": checked_output(
                 "docker", "image", "inspect", args.image, "--format", "{{.Id}}"
             ),
+            "wheel_profile_fingerprint": getattr(args, "wheel_fingerprint", None),
+            "wheels_directory": str(getattr(args, "wheels_dir", ROOT / "data/wheels")),
+            "local_dependency_supplement": bool(getattr(args, "wheel_profiles", None)),
         },
         "hardware": {"gpu_devices": gpu_info, "tp": args.tp},
         "effective_config": {
@@ -118,6 +154,8 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
             "sampling_source": "config/submission/configs/sampling.yaml",
             "sampling_verified_at_http": False,
             "thinking_mode_verified": False,
+            "sandbox_storage": "isolated /data bind mounts",
+            "isolate_httpbin_extras": not args.stock_environment,
         },
         "selection_rule": "Infrastructure diagnostic only; cannot promote a candidate or claim gains",
         "registered_at_utc": now.isoformat(),
@@ -136,7 +174,7 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
     (run / "experiment.md").write_text(
         f"# {exp_id}\n\nRegistered compatibility probe; see run.json for exact inputs.\n\n"
         "One frozen dev smoke task, official sample with bundled adapters retained. "
-        "Health, effective HTTP sampling and LoRA effects are not established. "
+        "Effective HTTP sampling and LoRA effects are not established. "
         "This run cannot establish a baseline or solve-rate improvement.\n"
     )
     index = ROOT / "experiments/README.md"
@@ -210,7 +248,7 @@ def execute(args: argparse.Namespace, run: Path) -> None:
             models=models,
             image=args.image,
             sandbox="docker",
-            wheels_dir=ROOT / "data/wheels",
+            wheels_dir=args.wheels_dir,
             graph_dir=str(ROOT / "data/graphs"),
             embeddings_dir=str(ROOT / "data/embeddings"),
             timeout_seconds=300,
@@ -239,7 +277,19 @@ def execute(args: argparse.Namespace, run: Path) -> None:
             raise ValueError("Expected exactly one selected dev task")
         task_file.write_text(selected[0])
         task = load_tasks(task_file)[0]
-        result = asyncio.run(Evaluator(config).evaluate_task(task))
+        evaluator = Evaluator(config)
+        enable_data_storage(
+            evaluator.sandbox,
+            exclude_httpbin_extras=not args.stock_environment and task.repo != "psf/requests",
+            httpbin_wheel=pinned_httpbin_wheel(task.instance_id, args.wheel_profiles)
+            if args.wheel_profiles
+            else None,
+        )
+        try:
+            result = asyncio.run(evaluator.evaluate_task(task))
+        finally:
+            evaluator.sandbox.cleanup_all()
+            evaluator.sandbox.client.close()
         write_json(run / "artifacts/result.json", result.model_dump(mode="json", exclude={"trace"}))
         (run / "probes.jsonl").write_text(
             json.dumps(
@@ -262,11 +312,15 @@ def execute(args: argparse.Namespace, run: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task-id", default="requests_6589")
+    parser = argparse.ArgumentParser(
+        description="Register and run one prechecked dev sample smoke."
+    )
+    parser.add_argument("--task-id", default="httpx_3672")
     parser.add_argument("--model", type=Path, default=MODEL)
     parser.add_argument("--submission", type=Path, default=ROOT / "data/sample_submission")
-    parser.add_argument("--image", default=IMAGE)
+    parser.add_argument("--image", default=HEALTH_IMAGE)
+    parser.add_argument("--wheel-profiles", type=Path, default=WHEEL_PROFILES)
+    parser.add_argument("--stock-environment", action="store_true")
     parser.add_argument("--tp", type=int, default=4)
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--max-tool-calls", type=int, default=50)
@@ -276,6 +330,34 @@ def main() -> None:
     require_smoke_task(args.task_id)
     verify_manifest(args.model)
     verify_manifest(ROOT / "third_party/wheelhouse")
+    if args.stock_environment:
+        args.image = IMAGE
+        args.wheel_profiles = None
+        args.wheels_dir = ROOT / "data/wheels"
+        configure_wheel_cache(hashlib.sha256(b"stock-v28").hexdigest())
+    else:
+        verify_manifest(ROOT / "third_party/health-wheelhouse")
+        verify_py312_companions()
+        record, health = verified_dev_health()
+        if (
+            checked_output("docker", "image", "inspect", args.image, "--format", "{{.Id}}")
+            != record["docker_digest"]
+        ):
+            raise ValueError("Docker image differs from the measured development environment")
+        if not health["tasks"][args.task_id]["env_healthy"]:
+            raise ValueError(
+                "Choose a prechecked functional smoke task; diagnose health without a GPU first"
+            )
+        if (
+            sha256(args.wheel_profiles / "manifest.json")
+            != record["input_hashes"][str(WHEEL_PROFILES.relative_to(ROOT) / "manifest.json")]
+        ):
+            raise ValueError("Wheel profiles differ from the measured development environment")
+        args.health_manifest = ROOT / record["health_manifest"]
+        args.wheels_dir, args.wheel_fingerprint = verified_task_wheels(
+            args.task_id, args.wheel_profiles
+        )
+        configure_wheel_cache(args.wheel_fingerprint)
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", args.port))
     gpu_info = check_gpus(args.tp)

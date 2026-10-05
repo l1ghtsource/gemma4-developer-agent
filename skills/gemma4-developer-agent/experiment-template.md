@@ -25,7 +25,7 @@ Validation: [validation.md](../../skills/gemma4-developer-agent/validation.md), 
 ## Validity
 
 - [ ] Appropriate protocol: smoke is infra, dev is tuning, selection is adaptive choice.
-- [ ] Final remains closed until the single end-of-campaign frozen audit.
+- [ ] Final candidate/model feedback stays closed until the campaign audit; authorized gold_all environment access is separately logged.
 - [ ] Solver cannot access gold patch/test_patch/evaluator-only labels.
 - [ ] Paired baseline/candidate use identical tasks, seeds, health mask and runtime.
 - [ ] Versions and effective settings measured, changes documented.

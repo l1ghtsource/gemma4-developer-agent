@@ -53,7 +53,9 @@ def fetch(entry: dict[str, Any], root: Path, index: str) -> dict[str, str]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Download hash-verified runtime wheels from the configured mirror."
+    )
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--index", required=True)
     parser.add_argument("--min-bytes", type=int, default=50_000_000)

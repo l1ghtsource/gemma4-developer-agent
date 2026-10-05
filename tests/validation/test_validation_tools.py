@@ -144,3 +144,22 @@ def test_singleton_macro_is_explicit_and_does_not_change_micro(
     result = metrics.summarize(rows, ["a", "b"], [0, 1], ["encode/httpx"])
     assert result["resolve_rate_all"] == 0.5
     assert result["resolve_rate_macro_repos"] == 0
+
+
+def test_health_exclusion_never_rewrites_actual_scorer_pass(
+    observations: list[EvaluationRow],
+) -> None:
+    rows: list[EvaluationRow] = [
+        {**row, "resolved": True, "outcome": "pass"} for row in observations
+    ]
+    health: HealthManifest = {
+        "tasks": {
+            "a": {"repo": "org/repo", "env_healthy": True},
+            "b": {"repo": "org/repo", "env_healthy": False},
+        }
+    }
+    result = metrics.summarize(rows, ["a", "b"], [0, 1], health_manifest=health)
+    assert result["resolve_rate_all"] == 1.0
+    assert result["resolve_rate_healthy"] == 1.0
+    assert result["n_env_error"] == 0
+    assert result["n_health_mask_excluded"] == 2

@@ -1,6 +1,6 @@
 # Gold campaign plan — Gemma 4 Developer Agent
 
-Reviewed 2026-10-04. User order is fixed: **strong harness → strong prompts/skills →
+Reviewed 2026-10-05. User order is fixed: **strong harness → strong prompts/skills →
 executable GitHub tasks → verified top-teacher trajectories → Gemma training**.
 Early small SFT is disabled. Gold is the objective; a plan, public benchmark score
 or document audit cannot establish that we will win.
@@ -24,7 +24,7 @@ data and actual experiment evidence, without superseded research copies.
 | Embedding assets present, quality unmeasured | Measure actual retrieval before adoption; no invented collapse statistics |
 | Legacy forum exports omitted many bodies | Use the full direct-API snapshot and its completeness manifest |
 | No measured agent baseline or training result | All method gains remain hypotheses |
-| Full scoring packages absent from local wheel directory | Exact-kit reproduction is still an execution gate |
+| Scoring packages are a separate wheelhouse, pinned v28 acquired | Serving/model behavior remains an execution gate |
 | Hidden private tasks use other non-public repos | External repo-disjoint executable validation is mandatory |
 
 The table records observations from local task metadata and graph/embedding assets.
@@ -32,8 +32,9 @@ The frozen [split manifest](../../experiments/_splits/cv_v1/manifest.json) recor
 task counts and the dataset hash; `make split-check` verifies
 the dataset and ID assignments. Dataset SHA256:
 `e4b3fd60f69dbc2b9213e54eeb9636db78aefe92c1d06269d73d9f5f8f3c8ad6`.
-This maintenance work used metadata and public source information, not final solver
-traces or gold solutions for tuning.
+The registered all129 gold/base environment audits use a closed evaluator for
+selection/final and publish aggregates only. No final solver traces or solutions
+enter tuning; environment access qualifies the local final.
 
 Every scored agent/subagent uses `gemma-4-31b-it-qat-w4a16-ct`.
 Submission has a root declarative agent.yaml and is <3 GiB unpacked; LoRA rank≤128.
@@ -66,7 +67,11 @@ sweeps. One paired baseline/finalist batch follows full freeze. There is no fina
 at A→B→C transitions or after each SFT/RL stage. Tuning after access exposes final.
 Unknown historical label exposure must be recorded, not erased by renaming.
 The current log records incidental public discussion metadata for one final ID; no
-gold solution, actual hidden filename or evaluator/model result was inspected. Keep
+gold solution, actual hidden filename or evaluator/model result was inspected during
+that discussion review. The user subsequently authorized all129 gold/base environment
+audits, registered in the access log before execution. Their held-out raw outputs stay
+in `.runtime/closed-health`, outside published dev evidence and tuning/training inputs.
+This is environmental feedback, not a final model audit; blindness remains qualified. Keep
 all 27 IDs and qualify local-final information isolation. External_blind must provide
 independent final confirmation. Optimizers receive whitelisted development artifacts,
 not the full raw forum archive or repository checkout.
@@ -233,8 +238,18 @@ and Docker tools. One declared XGrammar/Transformers metadata exception remains;
 telemetry dependency adjustments and exact pins are in [startup.md](../../skills/gemma4-developer-agent/startup.md).
 This is infrastructure evidence, not model loading, adapter-effect or solve evidence.
 
-Not completed: exact Docker gold/agent evaluation, baseline solve scores, external
-executable validation, mined corpus, teacher trajectories, training and submissions.
-Next: finish/verify the model copy, run the official sample compatibility smoke,
-then register the stripped baseline and health/tool/runtime probes on dev smoke.
+CPU-only official gold/base verification is implemented and registered. Stock dev
+health was 23/75 gold PASS; dependency/source-path/base-version corrections reached
+67/75 on Python 3.13. The completed Python 3.12.15 audit reached **114/129 gold PASS**
+(dev69/75, selection26/27, final19/27), with **92/129** strict functional FAIL-to-PASS.
+The active dev mask and environment are bound by runtime/dev_health.json. All129 evidence
+are in [the run index](../../experiments/README.md) and
+[startup.md](../../skills/gemma4-developer-agent/startup.md). Public gold health is not
+a model solve score. Keep known incompatible cases in the primary denominator.
+
+Not completed: agent execution, baseline solve scores, external executable validation,
+mined corpus, teacher trajectories, training and submissions.
+Next: finish/verify the model copy, run
+the official sample compatibility smoke, then register the stripped baseline and
+tool/runtime probes on dev smoke.
 Documented policy and infrastructure are not measured solve gains.

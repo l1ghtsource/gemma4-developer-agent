@@ -1,0 +1,12 @@
+# Local dependency supplement; the official verifier and task tests are unchanged.
+FROM swebench-sandbox:gemma4-v28
+
+COPY health-wheels/ /health-wheels/
+COPY health.lock /tmp/health.lock
+
+RUN pip install --no-cache-dir --no-index --find-links=/health-wheels \
+        --require-hashes -r /tmp/health.lock \
+    && rm -rf /health-wheels /tmp/health.lock
+
+# A src-layout checkout must take precedence over an injected released package.
+ENV PYTHONPATH=/workspace/src:/workspace

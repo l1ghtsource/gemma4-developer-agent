@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
-"""Archive the best public-LB version of a Kaggle kernel.
-
-Kaggle's REST API only exposes a kernel's latest version. To find and download
-the *best-scoring historical* version, this module calls Kaggle's internal web
-service (``/api/i/...``): it lists every version, reads each version's public
-leaderboard score, selects the best one (auto-inferring whether lower or higher
-is better), and downloads that version's source.
-
-HTTP goes through ``runtime.KaggleWebServiceClient`` (token + XSRF), the same
-internal-endpoint client used elsewhere in the skill.
-"""
-
 import json
 import re
 from dataclasses import dataclass

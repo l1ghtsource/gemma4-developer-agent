@@ -86,6 +86,10 @@ Example planned evaluation; replace every placeholder with actual values:
 `run_type`: `evaluation|compatibility|dataset_build|trace_collection|training|prompt_search`.
 `phase`: A harness / B prompts / C tasks+trajectories / D training.
 `eval_protocol`: `smoke|dev|selection|external_dev|external_selection|final_holdout|external_blind|nested_loro|none`.
+`gold_all` is an evaluator-only `compatibility` exception for the user-authorized
+all129 environment audit. It never evaluates a candidate/model or supplies holdout
+feedback to tuning. Register access in final_access.jsonl; held-out detailed outputs
+stay under `.runtime/closed-health`, and the published health mask contains dev75 only.
 Not all run types require serving fields: explicitly `null` / `not_applicable` with reason.
 For prompt_search record optimizer version, reflection teacher/license, search seed,
 candidate budget/number, evaluation-task budget and every candidate's ancestry/score.
@@ -133,7 +137,11 @@ explicit replicate IDs in a separate experiment, never overwrite a task row.
 Zeros above illustrate numeric types; actual rows contain measured values.
 `outcome`: `pass|fail|no_patch|invalid_patch|timeout|env_error|agent_error`.
 `env_healthy` comes from the **frozen pre-run health manifest**, not candidate outcome.
-`env_healthy=false` must correspond to verified `env_error`, not a guessed bucket.
+The mask describes the pre-run functional health audit, not the candidate's outcome.
+An excluded task can have a real scorer PASS (for example, the base already passes).
+Preserve that PASS in `resolve_rate_all`; do not rewrite it as `env_error`.
+Healthy-only uses both the numerator and denominator restricted to the frozen mask.
+Record `env_error` only for an observed environment failure during that execution.
 If a prechecked healthy task has a new runtime environment failure, outcome is
 env_error but env_healthy stays true; healthy denominator does not change post hoc.
 `resolved=true` only for evaluator PASS. Hidden required tests never enter solver

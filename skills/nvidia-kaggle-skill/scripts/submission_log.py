@@ -1,15 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
-"""Append-only local log of Kaggle submission attempts.
-
-``submit_kernel.py`` appends one JSON line per submission attempt and per
-finished evaluation to ``data/submissions.jsonl`` under the project root.
-The log survives crashed runs and lost terminal output, so a workflow can
-check what a previous run already submitted BEFORE spending another daily
-submission slot. ``submission_history.py`` renders it.
-"""
-
 import json
 import logging
 from datetime import UTC, datetime

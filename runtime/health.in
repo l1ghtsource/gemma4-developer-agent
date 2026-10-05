@@ -1,0 +1,8 @@
+# Additional test dependencies missing from the provided task wheel collection.
+# These supplement the sandbox without modifying task code, tests or scoring.
+typing-inspection==0.4.4
+dirty-equals
+inline-snapshot
+pytest-httpbin
+attrs==26.1.0
+python-multipart

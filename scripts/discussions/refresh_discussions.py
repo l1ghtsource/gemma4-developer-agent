@@ -361,7 +361,9 @@ def refresh(api: SnapshotApi, competition: str, out: Path, resume: bool = False)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Refresh full Kaggle discussion bodies and nested comments."
+    )
     parser.add_argument("--competition", default="gemma-4-developer-agent")
     parser.add_argument(
         "--out", type=Path, default=Path("about_task/discussions_snapshot/2026-10-04")

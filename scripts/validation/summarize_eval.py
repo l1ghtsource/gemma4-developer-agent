@@ -63,8 +63,6 @@ def summarize(
             raise ValueError("resolved/outcome conflict")
         if not isinstance(row["env_healthy"], bool):
             raise ValueError("Missing boolean environment health result")
-        if not row["env_healthy"] and row["outcome"] != "env_error":
-            raise ValueError("Frozen unhealthy task cannot have a non-environment outcome")
         if health_manifest is not None:
             expected_health = health_manifest["tasks"].get(row["instance_id"])
             if (
@@ -96,6 +94,7 @@ def summarize(
     n = len(rows)
     healthy = [r for r in rows if r["env_healthy"]]
     solved = sum(r["resolved"] for r in rows)
+    healthy_solved = sum(r["resolved"] for r in healthy)
     wall = [r["agent_wall_s"] for r in rows]
     by_seed = {}
     by_repo = defaultdict(list)
@@ -129,7 +128,7 @@ def summarize(
         "n_env_healthy": len(healthy),
         "n_health_mask_excluded": n - len(healthy),
         "n_env_error": sum(r["outcome"] == "env_error" for r in rows),
-        "resolve_rate_healthy": solved / len(healthy) if healthy else None,
+        "resolve_rate_healthy": healthy_solved / len(healthy) if healthy else None,
         "resolve_rate_macro_repos": statistics.mean(macro_rates) if macro_rates else None,
         "diagnostic_only_repos": list(diagnostic_repos),
         "resolve_rate_macro_repos_min5": statistics.mean(robust_repo_rates)
@@ -151,7 +150,9 @@ def summarize(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Summarize complete evaluations under the frozen validation contract."
+    )
     parser.add_argument("--per-task", type=Path, required=True)
     parser.add_argument("--ids", type=Path, required=True)
     parser.add_argument("--seeds", type=int, nargs="+", required=True)

@@ -19,6 +19,7 @@ def registration_args(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> argpar
         "scripts/runtime/__init__.py",
         "scripts/runtime/run_sample.py",
         "scripts/runtime/runtime_tools.py",
+        "scripts/runtime/sandbox_storage.py",
         "experiments/README.md",
     ):
         target = tmp_path / relative
@@ -47,6 +48,7 @@ def registration_args(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> argpar
         submission=tmp_path / "submission",
         model=tmp_path / "model",
         image="synthetic-image",
+        stock_environment=True,
         tp=4,
         max_tool_calls=50,
         max_time_minutes=30,

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import ast
 import hashlib
 import json
 import re
@@ -188,6 +189,12 @@ def check() -> dict[str, Any]:
     errors = []
     for path in sorted(paths):
         text = path.read_text()
+        if (
+            path.suffix == ".py"
+            and "experiments" not in path.relative_to(ROOT).parts
+            and ast.get_docstring(ast.parse(text)) is not None
+        ):
+            errors.append(f"Module docstring in maintained Python file: {path.relative_to(ROOT)}")
         if re.search(r"[\u0400-\u04ff]", text):
             errors.append(f"Non-English Cyrillic in maintained file: {path.relative_to(ROOT)}")
         if re.search(r"cv_v[2]", text):

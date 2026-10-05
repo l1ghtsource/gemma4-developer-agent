@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
-"""Kaggle API client for fetching competition discussions and comments.
-
-Uses two APIs:
-  - Search API (api.kaggle.com) for listing discussions
-  - Kaggle web service endpoints for fetching per-discussion comments
-    (requires XSRF token obtained from an authenticated Kaggle session)
-"""
-
 import time
 from typing import Any
 
