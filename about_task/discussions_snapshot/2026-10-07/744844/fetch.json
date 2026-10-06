@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:44:59.889737+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 2,
+  "body_present": true,
+  "topic_sha256": "db9a3b76b91d5cc6206ce55d8dd0c698507360a4128d9f11dfe983f0dfc533a2",
+  "comments_sha256": "deb6a358dd5583ce4cc82edebc888173551590e736ed336339a485db26b9f87f",
+  "error": null,
+  "listed_metadata": {
+    "id": 744844,
+    "title": "Updating the Gemma 4 template to have July 15th fixes",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744844",
+    "authorName": null,
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-10-01T06:52:10.496Z",
+    "lastCommentPostDate": "2026-10-03T05:57:46.450Z",
+    "isSticky": false
+  }
+}

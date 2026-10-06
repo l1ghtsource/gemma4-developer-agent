@@ -1,0 +1,11 @@
+[
+  {
+    "id": 3533157,
+    "authorName": "mugurb",
+    "authorUrl": "",
+    "postDate": "2026-10-05T16:02:03.723Z",
+    "content": "<p>//-- answers to 1 (is the 12-hour overrun now scored as 0 for unfinished tasks?), 2 (which compaction settings does the scorer use?) and 3 (does our <code>timeout_seconds</code> apply to the hidden verification run?) decide how every team sets its limits. --//</p>\n<p>Two more status questions, if you can confirm them in the same reply:</p>\n<ul>\n<li>Is the fix for the test-file reset (#744825, edits to existing test files making <code>test_patch</code> fail to apply) live on the scorer?</li>\n<li>Is the fix for an undeclared or misnamed tool call ending the task (#745028) live on the scorer?</li>\n</ul>\n<p>Thanks for the work on this,\nMugur B.</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

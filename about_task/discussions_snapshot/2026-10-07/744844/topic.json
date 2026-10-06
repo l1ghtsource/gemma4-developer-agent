@@ -1,0 +1,14 @@
+{
+  "id": 744844,
+  "title": "Updating the Gemma 4 template to have July 15th fixes",
+  "url": "/competitions/gemma-4-developer-agent/discussion/744844",
+  "postDate": "2026-10-01T06:52:10.496Z",
+  "lastCommentDate": null,
+  "authorName": "Amanie El-Hajj",
+  "authorUrl": "https://www.kaggle.com/aelhajj",
+  "votes": 1,
+  "commentCount": 2,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>The competition model (gemma-4-31b-it-qat-w4a16-ct, version 2, files dated 2026-06-05) ships the\noriginal chat_template.jinja. On 2026-07-15, Google replaced it in the same HF repo (google/gemma-4-31B-it-qat-w4a16-ct, commit 88c0905) with the canonical Gemma 4 template.</p>\n<p>Google reports better tool-calling reliability with the refresh.</p>\n<p>Submissions can't change the template: the harness starts vLLM without --chat-template and the generation config has no template field. Loops and malformed tool calls are a large share of failures for every agent here, so this would help all teams equally.</p>\n<p>Would the organizers consider serving the updated template (or passing --chat-template) for scoring?</p>\n<p>Weights are unchanged; it is a single-file swap.</p>"
+}

@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:47:21.363554+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 3,
+  "body_present": true,
+  "topic_sha256": "b6df1898b9af5e2d5793a072d715afaa54ec03302c78eb849bfaf42e934fed95",
+  "comments_sha256": "8961900f1d82c2db11cb300eb99525c6fef2fb550796db0d9c253490d1675a93",
+  "error": null,
+  "listed_metadata": {
+    "id": 743353,
+    "title": "Not able to download data",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743353",
+    "authorName": null,
+    "commentCount": 3,
+    "votes": 0,
+    "postDate": "2026-09-25T18:09:46.200Z",
+    "lastCommentPostDate": "2026-09-25T18:34:51.520Z",
+    "isSticky": false
+  }
+}

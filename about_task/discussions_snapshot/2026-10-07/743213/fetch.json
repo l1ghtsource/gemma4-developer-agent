@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:47:39.422519+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 14,
+  "body_present": true,
+  "topic_sha256": "8d8cb4649667b6f0f170810e4738f8a90d73d0c3d51d67c03654be7b2cc4bf87",
+  "comments_sha256": "3f9b6847f72703c5008b6a644818d58034008475545a0398a8373a4de4979c0b",
+  "error": null,
+  "listed_metadata": {
+    "id": 743213,
+    "title": "Official sample_submission scores FAILED — are submitted adapters meant to be registered as named LoRA modules?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743213",
+    "authorName": null,
+    "commentCount": 14,
+    "votes": 4,
+    "postDate": "2026-09-25T08:40:06.426Z",
+    "lastCommentPostDate": "2026-10-05T20:15:13.103Z",
+    "isSticky": false
+  }
+}

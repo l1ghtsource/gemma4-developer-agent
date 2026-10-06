@@ -78,19 +78,22 @@ def verify_snapshot(run: Path) -> dict[str, Any]:
     return plan
 
 
-def observations(run: Path, ids: list[str], seeds: list[int]) -> list[dict[str, Any]]:
+def observations(
+    run: Path, ids: list[str], seeds: list[int], *, key_name: str = "seed"
+) -> list[dict[str, Any]]:
     expected = {(iid, seed) for seed in seeds for iid in ids}
     seen = set()
     rows = []
-    for path in sorted((run / "artifacts").glob("seed-*/*/observation.json")):
+    prefix = "replicate" if key_name == "replicate_id" else "seed"
+    for path in sorted((run / "artifacts").glob(f"{prefix}-*/*/observation.json")):
         row = json.loads(path.read_text())
-        key = (row["instance_id"], row["seed"])
+        key = (row["instance_id"], row[key_name])
         if key not in expected or key in seen:
             raise ValueError(f"Duplicate or unplanned observation: {key}")
         seen.add(key)
         rows.append(row)
     order = {key: index for index, key in enumerate((iid, seed) for seed in seeds for iid in ids)}
-    return sorted(rows, key=lambda row: order[(row["instance_id"], row["seed"])])
+    return sorted(rows, key=lambda row: order[(row["instance_id"], row[key_name])])
 
 
 def next_attempt(directory: Path) -> Path:

@@ -1,0 +1,14 @@
+{
+  "id": 744800,
+  "title": "Submission ended with \"Notebook Threw Exception\": could you check what raised?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/744800",
+  "postDate": "2026-10-01T01:25:17.093Z",
+  "lastCommentDate": null,
+  "authorName": "Madhukar Devarasetti",
+  "authorUrl": "https://www.kaggle.com/madhukardevarasetti",
+  "votes": 3,
+  "commentCount": 4,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hi <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>, my submission from notebook notebook35c2b989ac (version DMV4, submitted on 1 Oct) ended with \"Notebook Threw Exception\" and no score. Its commit run succeeded (91 s), and in that run validate_directory, validate_single_declared_model and compile_submission (wheelhouse v25) all passed. The same notebook design scored on 28, 29 and 30 Sep; this version only changed prompt text.</p>\n<p>Could you check what raised in this run, and whether it was on the scorer side (for example during today's patches)? If so, a rerun would be much appreciated. Thanks!!</p>"
+}

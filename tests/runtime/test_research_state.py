@@ -116,6 +116,20 @@ def test_observations_follow_seed_then_frozen_task_order_and_reject_unplanned(
         observations(tmp_path, ["a"], [0])
 
 
+def test_unseeded_replicates_resume_in_frozen_task_order(tmp_path: Path) -> None:
+    for iid in ("a", "b"):
+        write_json(
+            tmp_path / f"artifacts/replicate-0/{iid}/observation.json",
+            {"instance_id": iid, "seed": None, "replicate_id": 0},
+            exclusive=True,
+        )
+    rows = observations(tmp_path, ["b", "a"], [0], key_name="replicate_id")
+    assert [row["instance_id"] for row in rows] == ["b", "a"]
+    assert all(row["seed"] is None for row in rows)
+    with pytest.raises(ValueError, match="unplanned"):
+        observations(tmp_path, ["a"], [0], key_name="replicate_id")
+
+
 @pytest.mark.parametrize(
     ("result", "expected"),
     [

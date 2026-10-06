@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:43:58.933016+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "f97a2dbbd8dba3ca2ba7e3f140d5af7a59ae18ac31dec1ac819e57a4010088bb",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 745601,
+    "title": " fastapi_15661 validation stops at ImportError during test collection",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745601",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-03T11:10:24.184Z",
+    "lastCommentPostDate": "2026-10-03T11:10:24.183Z",
+    "isSticky": false
+  }
+}

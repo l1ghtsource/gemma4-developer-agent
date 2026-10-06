@@ -92,6 +92,42 @@ def test_all_denominator_and_seed_repeats_are_explicit(
     assert result["pass_at_k"] is None
 
 
+@pytest.fixture
+def unseeded_observations(observations: list[EvaluationRow]) -> list[EvaluationRow]:
+    return [{**row, "seed": None, "replicate_id": 0} for row in observations[::2]]
+
+
+def test_unseeded_sample_preserves_denominator_without_claiming_seed_zero(
+    unseeded_observations: list[EvaluationRow],
+) -> None:
+    result = metrics.summarize(unseeded_observations, ["a", "b"], [], replicates=[0])
+    assert result["n_eval"] == result["n_tasks"] == 2
+    assert result["resolve_rate_all"] == 0.5
+    assert result["resolve_rate_healthy"] == 1
+    assert result["n_env_error"] == 1
+    assert result["seeds"] == []
+    assert result["by_seed"] == {}
+    assert result["by_replicate"]["0"]["sum_setup_plus_agent_wall_s"] == 24
+    assert result["pass_at_k"] is None
+
+
+@pytest.mark.parametrize(
+    ("failure", "message"),
+    [("partial", "Incomplete"), ("duplicate", "Duplicate"), ("seeded", "fixed seed")],
+)
+def test_unseeded_sample_rejects_incomplete_duplicate_or_injected_seed(
+    unseeded_observations: list[EvaluationRow], failure: str, message: str
+) -> None:
+    if failure == "partial":
+        unseeded_observations.pop()
+    elif failure == "duplicate":
+        unseeded_observations.append(unseeded_observations[0])
+    else:
+        unseeded_observations[0]["seed"] = 0
+    with pytest.raises(ValueError, match=message):
+        metrics.summarize(unseeded_observations, ["a", "b"], [], replicates=[0])
+
+
 @pytest.mark.parametrize(
     ("failure", "message"),
     [

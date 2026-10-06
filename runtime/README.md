@@ -1,0 +1,144 @@
+# Local runtime and evaluation
+
+Use this guide for Linux installation, serving and environment diagnosis. Research
+priorities are in the [plan](../about_task/gpt_research/deep-research-report.md);
+feedback access follows [cv_v1](../skills/gemma4-developer-agent/validation.md).
+
+## Environments and assets
+
+The project controller uses locked Python 3.13. Official Linux serving/evaluator
+wheels use a separate Python 3.12 `.venv-eval`; do not install them on macOS.
+Repository tests run inside the selected Docker image, whose Python version is
+recorded independently from both host environments.
+
+| Input | Location / source of truth |
+|---|---|
+| Project dependencies | [uv.lock](../uv.lock), `third_party/project-wheelhouse/` |
+| Official and resolved evaluator packages | `third_party/wheelhouse/`, `third_party/eval-wheelhouse/`, [eval.lock](eval.lock) |
+| Historical task dependencies | `data/wheels/`, `third_party/task-wheel-profiles-all-v1/` |
+| Supplemental sandbox packages | [health.lock](health.lock), `third_party/health-wheelhouse/`, `third_party/health-py312-wheelhouse/` |
+| Model and source hashes | `models/gemma-4-31b-it-qat-w4a16-ct/download_manifest.json` |
+| Official submission and instructions | `data/sample_submission/`, `data/HARNESS_README.md` |
+| Tasks and base-only repository assets | `data/tasks.jsonl`, `data/snapshots/`, `data/graphs/`, `data/embeddings/` |
+| Frozen development environment binding | [dev_health.json](dev_health.json) |
+
+Acquire assets through the controller with network access and synchronize them to
+offline Linux workers. Verify their download manifests. Use the organizer's patched
+vLLM wheel even when a public package has the same version. The
+[official wheelhouse](https://www.kaggle.com/datasets/metric/gemma-4-developer-agent-wheelhouse)
+and [Getting Started notebook](https://www.kaggle.com/code/ryanholbrook/getting-started-gemma-4-developer-agent)
+are primary sources; the notebook assumes Kaggle's preinstalled environment.
+
+## Installation and preflight
+
+From a prepared Linux checkout:
+
+```bash
+make runtime-setup
+make sandbox-build
+make health-build
+make runtime-check
+make runtime-probe
+make check
+make split-check
+```
+
+[setup.sh](setup.sh) installs project-owned environments from verified local wheels.
+Make uses the bundled Linux uv when available. A fresh editable project build also
+needs the cached Hatchling dependencies; the prepared sandbox wheelhouse supplies
+them without changing the lock:
+
+```bash
+UV_OFFLINE=1 UV_NO_INDEX=1 UV_FIND_LINKS=third_party/sandbox-wheelhouse make check
+```
+
+`runtime-check` verifies assets/model hashes without inference. `runtime-probe`
+checks imports, sample compilation, metadata exceptions and Docker tools. Neither
+is a model score. Retain failed technical records in `.runtime/diagnostics/`.
+Check authorized GPU availability separately before serving; do not prune shared
+containers, change system services or allocate unrelated devices during setup.
+
+## Sample and registered evaluation
+
+The current TP=1 research runner supports physical GPU 7 as logical cuda:0. It
+starts the official server/registry and invokes the unchanged SDK evaluator.
+The example below uses that runner; it is not a general claim that GPU 7 is free.
+
+```bash
+CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research probe
+CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research \
+  register-baseline --compatibility .runtime/diagnostics/research-compatibility/<completed-probe>
+CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research \
+  run --experiment experiments/<registered-run>
+```
+
+Registration and interpretation follow [experiment_v2](../skills/gemma4-developer-agent/experiments.md).
+The runner snapshots the entire official sample, including both adapters. Operational
+budgets come from `eval_config.yaml`, sampling from `configs/sampling.yaml`; no seed
+or task cap is injected. `run.json` records actual wrapper settings and source hashes.
+Completed observations survive restart, and changed inputs are rejected.
+
+The HTTP observer records actual sampling/model routing and forwards unchanged
+request bytes. Native ADK compaction has its own omitted sampling fields; these
+inherit vLLM/model generation defaults and are audited separately. The runner uses
+the scoring settings published in HARNESS_README, including its compaction policy;
+the notebook's example differs. The private `scripts/inference.py` is not shipped,
+so hidden-entrypoint parity cannot be independently established from this SDK run.
+
+`swegemma eval` expects an existing inference endpoint. The legacy `make sample-smoke`
+launcher follows the notebook's TP=4 lifecycle; it does not expand current GPU
+authorization. Prefer the TP=1 research runner for the registered sample baseline.
+H200 execution does not establish the L4 sequential runtime/reserve gate.
+
+## Local environment differences
+
+The default local sandbox is bound by dev_health.json. It executes tests with
+CPython 3.12.15 and includes base-metadata wheel profiles, src-layout import paths
+and hash-verified CP312 companion extensions for the official CP313 wheel injector.
+The stock image remains available for explicit compatibility comparisons.
+
+- HTTPBin/pytest-httpbin/Brotli are isolated to Requests tasks. Their plugin/dependency
+  effects must not alter unrelated FastAPI/HTTPX cases.
+- [sandbox_storage.py](../scripts/runtime/sandbox_storage.py) creates isolated `/data`
+  bind mounts for disposable workspaces and bootstrap packages. Solver containers
+  never mount the project root, gold labels or shared mutable package directories.
+- The TP=1 runner sets loopback interfaces for its own Gloo/NCCL groups. It does not
+  modify node services or unrelated process environments.
+- Parent evaluator pins are in [official.constraints](official.constraints).
+  [overrides.txt](overrides.txt) records the XGrammar/Transformers metadata exception.
+  The serving child imports the hash-verified official Instrumentator 8.1 wheel through
+  [serving_overlay.py](../scripts/runtime/serving_overlay.py) while the parent retains
+  7.1. Its declared Starlette requirement conflicts with the retained parent version.
+  Functional compatibility under these exceptions is not a clean dependency graph.
+
+These are declared local environment changes, not proof of Kaggle environment parity.
+Exact installed versions, Docker digest, model revision and exceptions belong in
+each run's snapshot rather than in an evolving machine history here.
+
+## Environment health and evidence
+
+Reuse the frozen dev health mask while its bound inputs match. Do not repeat all-task
+gold audits for routine changes. `make gold-health-stock` and `make gold-health`
+are explicit CPU environment diagnostics; held-out access must be registered first
+under cv_v1, with raw selection/final outputs kept in `.runtime/closed-health`.
+The verifier and protected tests remain unchanged.
+
+dev_health.json owns the historical counts, recovered-mask provenance and input
+hashes. The original audit registration/summary were removed; its recovered mask
+matches the original bytes. Environment health is not a model solve score. Keep
+all planned tasks in the primary denominator and use the frozen functional mask
+only for the secondary diagnostic.
+
+Known development constraints retained from the health audit:
+
+| Case | Constraint |
+|---|---|
+| `rich_3486` | Mutually exclusive mandatory Python-version skip conditions |
+| `fastapi_14186` | Required cases skip under the supplied Pydantic v2 branch |
+| `requests_6589`, `requests_6592`, `requests_6629` | Historical network/redirect behavior differs in the offline environment |
+| `requests_6757` | Network behavior and expired mTLS fixture certificate |
+
+Do not alter protected tests, the clock or required-skip semantics to repair these.
+Technical logs stay in `.runtime/diagnostics/`; research results stay in
+`experiments/`. Consult the specific retained diagnostic when investigating a
+failure rather than adding its chronology to the research plan.

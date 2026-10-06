@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:43:10.610308+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 4,
+  "body_present": true,
+  "topic_sha256": "8cdd11ec834279cc69789a0e33e3a340ee6a648bd0526d870dcd524055b09bbd",
+  "comments_sha256": "04cbcc7ed46c3d27dcdb35fa42e248199764ed1c1165455422e8f0a166f27c1c",
+  "error": null,
+  "listed_metadata": {
+    "id": 745904,
+    "title": "LoRA Adapters",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745904",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": -1,
+    "postDate": "2026-10-05T07:06:08.508Z",
+    "lastCommentPostDate": "2026-10-06T05:41:25.776Z",
+    "isSticky": false
+  }
+}

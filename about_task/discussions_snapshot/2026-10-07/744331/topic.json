@@ -1,0 +1,14 @@
+{
+  "id": 744331,
+  "title": "With LoRA enabled, the 4xL4 KV cache shrinks to ~7.6k tokens; requests longer than that hang",
+  "url": "/competitions/gemma-4-developer-agent/discussion/744331",
+  "postDate": "2026-09-29T12:28:56.508Z",
+  "lastCommentDate": null,
+  "authorName": "Adithya Giridharan",
+  "authorUrl": "https://www.kaggle.com/adithyagiri",
+  "votes": 3,
+  "commentCount": 4,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hi <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>,</p>\n<p>We measured this on a Kaggle notebook with the L4x4 accelerator, using the getting-started notebook's install cell and its exact VllmConfig (TP=4, max_model_len 32768, gpu_memory_utilization 0.90, enable_lora=True, max_loras=8, max_lora_rank=128), launched via VllmServer.build_cmd():</p>\n<ul>\n<li>No adapters in the submission (no LoRA flags emitted): GPU KV cache = 46,048 tokens.</li>\n<li>Only the sample main_lora adapter (rank 4): GPU KV cache = 7,600 tokens (1.74 GiB free per GPU). vLLM preallocates LoRA buffers for max_loras x max_lora_rank, so the adapter's own size doesn't matter, and build_cmd() passes --max-loras max(8, number of adapters) and --max-lora-rank 128, so a submission cannot lower them.</li>\n<li>With that server, a ~6.9k-token prompt completes, but a ~20.7k-token prompt never starts (vLLM logs \"Running: 0 reqs, Waiting: 1 reqs\" for 600 s). This happens for both the base model name and the adapter name.</li>\n</ul>\n<p>Agent conversations routinely exceed 7.6k tokens, so any submission that carries an adapter would stall on most tasks.</p>\n<ol>\n<li>Does the scoring environment use these same LoRA settings?</li>\n<li>If so, could the scorer use smaller values (e.g. max_loras = the number of adapters actually submitted, and/or a lower max_lora_rank), or otherwise reserve more KV cache?</li>\n</ol>\n<p>Thanks!</p>"
+}

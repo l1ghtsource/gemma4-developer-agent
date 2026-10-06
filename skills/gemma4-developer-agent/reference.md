@@ -27,7 +27,7 @@ Reproduce mechanisms under common tools/budgets, then improve and ablate.
 Compare root/analyzer prompts, tool examples and recovery policies. The exact matrix
 is in [optimization.md](optimization.md).
 
-## Executable data and miners
+## Executable datasets and trajectory controls
 
 | Source | Reusable component | Conditions |
 |---|---|---|
@@ -35,19 +35,13 @@ is in [optimization.md](optimization.md).
 | [SWE-Gym](https://github.com/SWE-Gym/SWE-Gym), [paper](https://arxiv.org/abs/2412.21139) | 2438 executable Python tasks + trajectory methodology | Environments/repo overlap audit, pin release |
 | [R2E-Gym](https://github.com/R2E-Gym/R2E-Gym) | Procedural environments, verifiers, DeepSWE reproductions | Repo Apache-2.0; Full vs Subset/Lite counts differ, don't mix |
 | [SWE-smith](https://github.com/SWE-bench/SWE-smith), [paper](https://arxiv.org/abs/2504.21798) | Task synthesis, environments, 52k tasks/26k trajectories | Toolkit MIT; 250+ envs, Linux Docker, upstream licenses still apply |
-| [SWE-rebench-V2 builder](https://github.com/SWE-rebench/SWE-rebench-V2), [dataset](https://huggingface.co/datasets/nebius/SWE-rebench-V2), [paper](https://arxiv.org/abs/2602.23866) | 32.1k multilingual rows with install/verifier metadata | Dataset CC BY 4.0; Python subset and upstream licenses; not 32k Python |
+| [SWE-rebench-V2 dataset](https://huggingface.co/datasets/nebius/SWE-rebench-V2), [paper](https://arxiv.org/abs/2602.23866) | 32.1k multilingual rows with install/verifier metadata | Dataset CC BY 4.0; Python subset and upstream licenses; not 32k Python |
 | [Nebius OpenHands trajectories](https://huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories) | Ready trajectory schema/examples | Audit tools/context/provenance and eval overlap |
-| [OpenSWE/daVinci-Env](https://github.com/GAIR-NLP/OpenSWE), [paper](https://arxiv.org/abs/2603.13023) | Docker/eval synthesis and quality filtering | AGPL-3.0 framework; provide PR input/cache, audit source licenses and test isolation |
-| [SWE-Factory](https://github.com/DeepSoftwareAnalytics/swe-factory), [paper](https://arxiv.org/abs/2506.10954) | Released collection→SWE-Builder→Fail2Pass pipeline | FSE2026 work; reject error-to-pass and inspect solver/evaluator separation |
 | [SWE-Next](https://github.com/TIGER-AI-Lab/SWE-Next), [paper](https://arxiv.org/abs/2603.20691) | Real merged-PR pipeline, reusable repo-quarter profiles | Source reports 2308 curated instances; per-base verifier and synthetic-text leak audit |
-| [Scale-SWE](https://arxiv.org/abs/2602.09892) | Broad real-PR mining and executable task construction | Paper-scale resources are not a local throughput commitment |
-| [SWE-Universe](https://arxiv.org/abs/2602.02361) | Scalable PR → executable environment construction | Paper-scale multilingual corpus not presumed available/compatible locally |
 | [Self-Play SWE-RL](https://proceedings.mlr.press/v306/wei26x.html) | Generate test-defined bug then repair | Synthetic shift; balanced real issues and strict verifier |
 
-Ready datasets accelerate engineering and provide controls; our competition-like
-GitHub miner remains part of the plan. Build external repo-disjoint validation before
-repositories enter teacher/train pools. The detailed [tool catalog](data-tools.md)
-covers discovery, parsing, building, cleaning, deduplication and generation.
+These are dataset/control sources. Construction toolkit availability, source audits
+and adoption choices are maintained in [data-tools.md](data-tools.md).
 
 ## Competition-specific community tools — additional candidates
 
@@ -136,26 +130,10 @@ and hashes are in the [discussion manifest](../../about_task/discussions_snapsho
 | Thinking flag behavior | [Discussion](https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/745059); version-specific, verify locally |
 | Loop reliability | [Participant report](https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/745774); not our baseline measurements |
 
-## Ready collection, curation and generation tools
-
-See [data-tools.md](data-tools.md) for GitHub REST/GHArchive, SWE-bench collectors,
-SWE-rebench-V2, OpenSWE, SWE-Factory, SWE-Next, SWE-smith, R2E-Gym, DataTrove,
-NeMo Curator/Data Designer, Data-Juicer, distilabel, Tree-sitter and unified-diff parsing. A paper, released dataset and
-usable construction toolkit have different availability; record that distinction.
-
-## Registry maintenance
-
-Every reproduction run records source URL + commit/paper version + date; every
-candidate ends with adopted/rejected/blocked/pending and evidence exp_id.
-Refresh upstream changes before costly use; don't rewrite a pin mid paired run.
-Current registry status: source review completed, **model experiments not run**.
-Update the active registry and plan in place. Keep source pins and actual experimental
-evidence, without superseded research copies or routine-maintenance run folders.
-
 ## Coverage and freshness
 
-The registry covers directly transferable harness/prompt mechanisms, executable-data
-builders, strong-teacher candidates and SFT/preference/on-policy/RL/recovery branches.
+The registry covers harness/prompt methods, dataset controls, teacher candidates
+and post-training research. Data-tool adoption has its own catalog.
 It is a dated review, not a claim that every 2026 publication was found or reproduced.
 Primary sources and applicability are recorded in the tables above; priorities are in
 the [active plan](../../about_task/gpt_research/deep-research-report.md).

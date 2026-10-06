@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:46:18.502193+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 2,
+  "body_present": true,
+  "topic_sha256": "642cabe256b3f20879a7182548ab55608ee0220271fe9cdc074831c7549dd8e2",
+  "comments_sha256": "a8a8c34344cd9e52031539213be4cd6b62523b35a972de8a394461a11273f1d3",
+  "error": null,
+  "listed_metadata": {
+    "id": 744020,
+    "title": "Is this a python only competition for bug fixes and feature requests?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744020",
+    "authorName": null,
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-09-28T09:39:15.805Z",
+    "lastCommentPostDate": "2026-09-29T09:05:35.326Z",
+    "isSticky": false
+  }
+}

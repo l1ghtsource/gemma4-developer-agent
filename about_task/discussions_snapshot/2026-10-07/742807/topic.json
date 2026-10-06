@@ -1,0 +1,14 @@
+{
+  "id": 742807,
+  "title": "Clarification on distillation from external LLMs",
+  "url": "/competitions/gemma-4-developer-agent/discussion/742807",
+  "postDate": "2026-09-23T15:38:32.632Z",
+  "lastCommentDate": null,
+  "authorName": "c-number",
+  "authorUrl": "https://www.kaggle.com/cnumber",
+  "votes": 45,
+  "commentCount": 10,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hi organizers,</p>\n<p>My understanding is that using external LLM APIs to generate synthetic training data has generally been allowed in recent Kaggle competitions. Given Section 2.6, I would expect this to be permitted here as well, subject to the competition’s external data and model requirements.</p>\n<p>Could you clarify whether participants may use proprietary models, such as OpenAI Astra or Claude Opus 5.5, to generate code patches and agent trajectories for training Gemma specifically for this competition?</p>\n<p>Regarding provider restrictions on developing competing models, my current understanding is that training a model solely for this competition may be permissible, while deploying or using the resulting model outside the competition could raise separate concerns. I recognize that participants remain responsible for complying with their providers’ terms.</p>\n<p>With that distinction in mind, could you clarify:</p>\n<ol>\n<li>Does the competition allow this form of distillation from proprietary API models? Are there any restrictions on which teacher models may be used?</li>\n<li>Are there different requirements for proprietary API teachers versus open-weight teachers?</li>\n<li>How would a model intended solely for competition use fit with the winner licensing and release requirements under Sections 2.5 and 2.8? In particular, would winners need to release the trained weights or adapters for unrestricted use outside the competition?</li>\n</ol>\n<p>Examples of acceptable teacher models would be very helpful.</p>\n<p>Thank you!</p>"
+}

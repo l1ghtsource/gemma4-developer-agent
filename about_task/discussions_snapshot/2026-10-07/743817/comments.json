@@ -1,0 +1,11 @@
+[
+  {
+    "id": 3529102,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-27T10:58:17.303Z",
+    "content": "<p>We did much more extensive reviewing and editing of the test tasks than the training tasks. \"Impossible\" tasks like you've described are one of the things we checked for. We also checked that a failing test case for the frontier model's patch was something it could have gotten correct with the information given. Unfortunately, time and resource constraints meant that we weren't able to do the same kind of review for the training set.</p>",
+    "votes": 1,
+    "replies": []
+  }
+]

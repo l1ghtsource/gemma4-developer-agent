@@ -83,10 +83,10 @@ LLM judges are optional quality triage; only fresh functional execution assigns 
 task/trajectory labels. A generic text-generation tool cannot prove a task is solvable,
 a patch passes, or a projected trajectory could occur under competition tools.
 
-## Source audit and current implementation
+## Source audit and adoption choices
 
 [Source pins and license-file hashes](../../configs/data_pipeline/tools.lock.json) cover
-20 downloaded public repositories. Selected entry points were inspected; this does
+the reviewed public repositories. Selected entry points were inspected; this does
 not imply exhaustive review of every file or end-to-end reproduction of every tool.
 [The working pipeline](../../src/gemma4_agent/data_pipeline/README.md) is implemented
 under src, with a thin scripts/data_pipeline entry point. No LLM API calls, teacher
@@ -114,16 +114,10 @@ Source findings that changed the adoption decision:
   do not fit the current Mac CPU pilot. Data-Juicer includes trace coherence/tool
   quality operators; their text judgments still need causal/execution validation.
 
-Measured technical pilot: 120 PRs listed, 16 normalized, six considered by the
-verification stage (one duplicate excluded; five executed), four execution PASS,
-three after original-issue/test alignment and explicit solution-leakage review.
-Artifacts and failed attempts remain in ignored data/diagnostic storage. This is
-not a builder-comparison experiment or measured model gain. The controller now also
-implements partitioned broad discovery, frozen owner pools, a metadata PR queue and
-bounded resumable normalization; its broad crawl has no verified corpus claim yet.
-Broad external validation,
-submodule/LFS support, code-semantic dedup, benchmark overlap auditing and automated
-builder comparisons remain scale gates. Selection/blind repositories stayed closed.
+Current commands, measured pilot outcomes and implementation limits are maintained
+in the [data pipeline guide](../../src/gemma4_agent/data_pipeline/README.md).
+Builder comparisons require registered matched-candidate experiments; source audits
+alone do not establish acceptance yield or model gains.
 
 ## Adoption sequence and acceptance report
 

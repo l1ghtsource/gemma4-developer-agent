@@ -1,0 +1,30 @@
+[
+  {
+    "id": 3533200,
+    "authorName": "Emilio Dávola",
+    "authorUrl": "",
+    "postDate": "2026-10-05T17:59:10.723Z",
+    "content": "<p>Confirming this from a local host trial. Initial exploration, not exhaustive.</p>\n<p>Run:\nfour fastapi tasks died in Phase 2 collection with <code>ModuleNotFoundError: No module named 'inline_snapshot'</code> (fastapi_14246, fastapi_14262, fastapi_14266, fastapi_14978).</p>\n<p>The public <code>wheels/</code> set (124 wheels) is missing several test-only deps. I resolved the full test-dependency closure for fastapi/requests/rich into a supplemental wheel directory and verified in a sandbox-like py3.13 venv (install --no-deps, then <code>pytest --collect-only</code>):</p>\n<p>fastapi : 2648 tests collected, 0 errors\n  requests:  633 tests collected, 0 errors; a real <code>httpbin</code> fixture test passes\n  rich    :  788 tests collected, 1 error (<code>pkg_resources</code>, setuptools 82+ removed it;\n            that file is outside the required test nodes)</p>\n<p>Missing distributions that had to be added: inline-snapshot, asttokens, executing, typing-extensions, dirty-equals, sqlmodel (+SQLAlchemy, greenlet), flask (+werkzeug, blinker), anyio/trio (+outcome, sortedcontainers), PyJWT, pyyaml, pwdlib (+argon2-cffi, cffi), python-multipart, itsdangerous, ujson, orjson, email-validator (+dnspython), uvicorn[standard] (+uvloop, httptools, watchfiles, websockets, python-dotenv),\nfastapi-cli, pydantic-settings, pydantic-extra-types, pytest-httpbin (+httpbin), trustme, PySocks, attrs.</p>\n<p>Caveat: initial exploration on a subset of tasks, not an exhaustive audit of all 129.</p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3533462,
+        "authorName": "babycare",
+        "authorUrl": "",
+        "postDate": "2026-10-06T05:54:41.667Z",
+        "content": "<p>We saw similar collection failures locally, and adding supplemental dependencies helped.</p>\n<p>One additional issue we confirmed is <strong>dependency-version compatibility</strong>, even when collection succeeds. For <code>rich_3296</code>, the same model patch and reference patch both passed all 24 syntax tests with Pygments 2.17.2, but failed with 2.13.0 and 2.21.0 because the expected ANSI colors and token highlighting differed.</p>\n<p>It would be helpful if the organizers could publish a validated dependency set, including compatible versions, and clarify how supplemental dependencies should be handled during final evaluation. Your subset caveat is important—we also wouldn't treat these checks as a complete audit of all 129 tasks.</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  },
+  {
+    "id": 3532723,
+    "authorName": "babycare",
+    "authorUrl": "",
+    "postDate": "2026-10-04T14:04:30.363Z",
+    "content": "<p>Update: 35 tasks were affected by missing test dependencies</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:45:40.515698+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 6,
+  "body_present": true,
+  "topic_sha256": "8ef738867b6c83cba012bc361472a9147f2fdb8dfe669c32f4495de46eb690c8",
+  "comments_sha256": "2a9523c786f9ece7bc3c5005dacb8998167031b4a29c705988d5f04067e3a9f8",
+  "error": null,
+  "listed_metadata": {
+    "id": 744354,
+    "title": "Thinking mode drops the model's thoughts between tool calls (vLLM ignores `reasoning_content`). Will the scoring environment be patched?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744354",
+    "authorName": null,
+    "commentCount": 6,
+    "votes": 10,
+    "postDate": "2026-09-29T14:05:56.996Z",
+    "lastCommentPostDate": "2026-10-01T21:35:47.470Z",
+    "isSticky": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:47:34.382853+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "5e8409e00e3ef73f7e00408bbf5938a8f15de2010455345bf2f6e260985b30ed",
+  "comments_sha256": "e1614f23c04ada71cf32b2122cff18993ba2cba66fdad1788d64ba78cd9524e9",
+  "error": null,
+  "listed_metadata": {
+    "id": 743263,
+    "title": "Title: 13-year-old participant eligibility with parental consent",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743263",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-09-25T12:42:30.835Z",
+    "lastCommentPostDate": "2026-09-25T14:18:23.503Z",
+    "isSticky": false
+  }
+}

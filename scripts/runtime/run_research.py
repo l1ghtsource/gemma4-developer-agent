@@ -2,6 +2,7 @@ import argparse
 import asyncio
 import fcntl
 import importlib.metadata
+import inspect
 import json
 import logging
 import os
@@ -15,6 +16,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
+import httpx
+
 from scripts import ROOT
 from scripts.runtime.diagnostics import create_diagnostic
 from scripts.runtime.request_audit import RequestAudit
@@ -23,8 +26,6 @@ from scripts.runtime.research_state import (
     frozen_dev_ids,
     next_attempt,
     observations,
-    seed_candidate,
-    stripped_sample,
     tree_digest,
     tree_hashes,
     verify_snapshot,
@@ -46,21 +47,11 @@ from scripts.runtime.runtime_tools import (
     verify_py312_companions,
 )
 from scripts.runtime.sandbox_storage import enable_data_storage
+from scripts.runtime.serving_overlay import apply_serving_overlay, verified_serving_overlay
+from scripts.runtime.submission_settings import sample_settings
 from scripts.validation.summarize_eval import EvaluationRow, summarize
 
-SAMPLING = {
-    "temperature": 0.2,
-    "top_p": 0.95,
-    "max_output_tokens": 16384,
-    "thinking_config": {"thinking_budget": 4096, "include_thoughts": True},
-}
-CAPS = {
-    "max_model_len": 32768,
-    "max_tool_calls": 50,
-    "max_turns": 100,
-    "max_time_minutes": 30,
-    "timeout_seconds": 300,
-}
+MODEL_CONTEXT = 32768
 CONTEXT = (
     "SKILL.md",
     "startup.md",
@@ -70,16 +61,51 @@ CONTEXT = (
     "optimization.md",
     "reference.md",
 )
+LOCAL_DISTRIBUTED_ENV = {
+    "GLOO_SOCKET_IFNAME": "lo",
+    "NCCL_SOCKET_IFNAME": "lo",
+    "VLLM_HOST_IP": "127.0.0.1",
+}
 
 
 def timestamp() -> str:
     return datetime.now(UTC).isoformat()
 
 
+def official_compaction() -> dict[str, Any]:
+    from google.adk.apps.llm_event_summarizer import (  # ty: ignore[unresolved-import]
+        LlmEventSummarizer,
+    )
+
+    template = LlmEventSummarizer._DEFAULT_PROMPT_TEMPLATE
+    generation = json.loads((MODEL / "generation_config.json").read_text())
+    return {
+        "type": "google.adk.apps.llm_event_summarizer.LlmEventSummarizer",
+        "source_sha256": sha256(Path(inspect.getfile(LlmEventSummarizer))),
+        "prompt_template": template,
+        "http_prompt_prefix": template.split("{conversation_history}")[0],
+        "sampling": {
+            "temperature": None,
+            "top_p": None,
+            "max_output_tokens": None,
+            "seed": "Unchanged sample policy; HTTP seed unspecified",
+            "thinking_token_budget": 4096,
+            "enable_thinking": True,
+        },
+        "omitted_sampling_policy": "Unchanged ADK defaults resolved by vLLM/model generation config",
+        "resolved_generation_defaults": {
+            key: generation[key] for key in ("temperature", "top_p", "top_k")
+        },
+        "output_limit_policy": "Unspecified; unchanged vLLM remaining-context limit",
+    }
+
+
 def preflight() -> tuple[dict[str, Any], list[dict[str, int]]]:
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "7":
         raise ValueError("This research runner requires CUDA_VISIBLE_DEVICES=7 and TP=1")
+    os.environ.update(LOCAL_DISTRIBUTED_ENV)
     gpu = check_gpus(1)
+    verified_serving_overlay()
     verify_manifest(MODEL)
     verify_manifest(ROOT / "third_party/wheelhouse")
     verify_manifest(ROOT / "third_party/health-wheelhouse")
@@ -103,9 +129,12 @@ def populate(
     for name in ("config", "splits", "logs", "artifacts"):
         (run / name).mkdir()
     submission = run / "config/submission"
-    stripped_sample(ROOT / "data/sample_submission", submission)
-    for seed in (0, 1):
-        seed_candidate(submission, run / f"config/seed-{seed}/submission", seed)
+    shutil.copytree(
+        ROOT / "data/sample_submission", submission, ignore=shutil.ignore_patterns("__pycache__")
+    )
+    if tree_digest(submission) != tree_digest(ROOT / "data/sample_submission"):
+        raise ValueError("Official sample snapshot must be byte-identical")
+    settings = sample_settings(submission)
     split = ROOT / "experiments/_splits/cv_v1"
     shutil.copyfile(split / "manifest.json", run / "splits/manifest.json")
     (run / "splits/eval_ids.txt").write_text("\n".join(ids) + "\n")
@@ -123,6 +152,7 @@ def populate(
         "third_party/getting_started/source_manifest.json",
         "third_party/task-wheel-profiles-all-v1/manifest.json",
         "models/gemma-4-31b-it-qat-w4a16-ct/download_manifest.json",
+        "models/gemma-4-31b-it-qat-w4a16-ct/generation_config.json",
     ):
         source = ROOT / relative
         if source.is_file():
@@ -133,7 +163,9 @@ def populate(
         ROOT / "scripts/__init__.py",
         ROOT / "scripts/validation/__init__.py",
         ROOT / "scripts/validation/summarize_eval.py",
+        ROOT / "src/gemma4_agent/__init__.py",
         *sorted((ROOT / "scripts/runtime").glob("*.py")),
+        *sorted((ROOT / "src/gemma4_agent/evaluation").glob("*.py")),
     ]
     for source in code:
         target = run / "config" / source.relative_to(ROOT)
@@ -152,6 +184,9 @@ def populate(
         "transformers",
         "xgrammar",
         "httpx",
+        "fastapi",
+        "starlette",
+        "prometheus-fastapi-instrumentator",
     )
     versions = {name: importlib.metadata.version(name) for name in packages}
     versions["python"] = sys.version
@@ -161,13 +196,16 @@ def populate(
             "source_path": "data/sample_submission/" + path,
             "snapshot_path": "config/submission/" + path,
             "submission_path": path,
-            "yaml_reference": "Official sample artifact; adapter declarations removed",
+            "yaml_reference": "Unmodified official sample artifact",
             "sha256": digest,
         }
         for path, digest in tree_hashes(submission).items()
     ]
     if evidence is not None:
         shutil.copyfile(evidence / "status.json", run / "config/compatibility.json")
+        shutil.copyfile(
+            evidence / "runtime_loading.json", run / "config/compatibility_loading.json"
+        )
     model = json.loads((MODEL / "download_manifest.json").read_text())
     input_hashes = {"config/" + k: v for k, v in tree_hashes(run / "config").items()}
     input_hashes.update({"splits/" + k: v for k, v in tree_hashes(run / "splits").items()})
@@ -200,16 +238,19 @@ def populate(
         "parent_exp": None,
         "phase": "A",
         "run_type": "evaluation",
-        "hypothesis": "Establish execution resolution and cost of the official untrained Gemma harness",
-        "single_change": "Remove official sample adapter references and weights; otherwise retain sample",
+        "hypothesis": "Measure execution resolution and cost of the unmodified official sample",
+        "single_change": "None in the submission; retain prompts, YAML, sampling and both sample adapters",
         "split_id": "cv_v1",
         "eval_protocol": "smoke" if diagnostic else "dev",
         "dataset_sha256": sha256(ROOT / "data/tasks.jsonl"),
         "split_manifest_sha256": sha256(split / "manifest.json"),
         "task_ids_sha256": sha256(run / "splits/eval_ids.txt"),
         "health_manifest_sha256": sha256(run / "config/health_manifest.json"),
-        "seeds": [0, 1],
-        "planned_observations": len(ids) * 2,
+        "seeds": [],
+        "replicates": [0],
+        "observation_key": "replicate_id",
+        "effective_http_seed": settings.sampling.get("seed"),
+        "planned_observations": len(ids),
         "model": "gemma-4-31b-it-qat-w4a16-ct",
         "model_revision": model["model_handle"],
         "git_commit": checked_output("git", "rev-parse", "HEAD"),
@@ -218,22 +259,16 @@ def populate(
         "solver_artifacts": artifacts,
         "research_context": context,
         "input_hashes": input_hashes,
-        "candidate_trees": {
-            str(p.relative_to(run)): tree_digest(p)
-            for p in (
-                submission,
-                run / "config/seed-0/submission",
-                run / "config/seed-1/submission",
-            )
-        },
+        "candidate_trees": {"config/submission": tree_digest(submission)},
         "source_hashes": {str(p.relative_to(ROOT)): sha256(p) for p in code},
         "harness": {
             **versions,
             "docker_digest": binding["docker_digest"],
             "wheelhouse": "Kaggle version 28",
-            "adapters_registered": [],
+            "adapters_registered": ["main_lora", "tool_lora"],
             "local_environment_binding": binding,
             "verifier": "Unchanged swegemma.harness.verification.verify_task",
+            "serving_overlay": verified_serving_overlay()[1],
         },
         "hardware": {
             "gpu_devices": gpu,
@@ -241,29 +276,35 @@ def populate(
             "logical_device": "cuda:0",
             "gpu_count": 1,
             "tp": 1,
+            "local_distributed_environment": LOCAL_DISTRIBUTED_ENV,
             "gpu_identity": checked_output(
                 "nvidia-smi", "-i", "7", "--query-gpu=name,uuid", "--format=csv,noheader"
             ),
         },
         "effective_config": {
-            **CAPS,
-            **SAMPLING,
-            "top_k": None,
-            "seed_verified_at_http": evidence is not None,
+            "max_model_len": MODEL_CONTEXT,
+            **settings.budgets,
+            **settings.sampling,
+            "top_k": json.loads((MODEL / "generation_config.json").read_text())["top_k"],
+            "http_top_k": None,
+            "seed_verified_at_http": False,
+            "unmodified_seed_policy_verified_at_http": evidence is not None,
             "thinking_mode_verified": evidence is not None,
             "sampling_verified_at_http": evidence is not None,
             "events_compaction": {
-                "compaction_interval": 15,
+                "compaction_interval": 5,
                 "overlap_size": 2,
                 "token_threshold": 14336,
                 "event_retention_size": 5,
+                "summarizer": official_compaction(),
+                "source": "data/HARNESS_README.md section 7.2, scoring entrypoint settings",
             },
             "context_cache": {"min_tokens": 2048, "ttl_seconds": 1800, "cache_intervals": 10},
             "sandbox_storage": "isolated /data bind mounts",
             "httpbin_policy": "Exact base plugin pin on Requests; excluded elsewhere",
         },
         "compatibility_evidence": str(evidence) if evidence else None,
-        "selection_rule": "Baseline only after every planned task x seed observation exists",
+        "selection_rule": "Baseline only after every planned development task observation exists",
         "stop_conditions": "Abort on serving failure, input drift or HTTP sampling mismatch; retain completed rows",
         "search_budget": None,
         "l4_replay_gate": "pending; H200 TP=1 is not L4 parity",
@@ -301,23 +342,73 @@ def register_baseline(evidence: Path) -> Path:
         raise ValueError("Compatibility health binding changed")
     now = datetime.now(UTC)
     index = 1
-    while (run := ROOT / "experiments" / f"{now:%Y-%m-%d}_{index:03d}_official-no-lora").exists():
+    while list((ROOT / "experiments").glob(f"{now:%Y-%m-%d}_{index:03d}_*")):
         index += 1
+    run = ROOT / "experiments" / f"{now:%Y-%m-%d}_{index:03d}_official-sample"
     run.mkdir()
     populate(run, frozen_dev_ids(ROOT), binding, gpu, diagnostic=False, evidence=evidence)
     if tree_digest(run / "config/submission") != tree_digest(evidence / "config/submission"):
         raise ValueError("Baseline candidate differs from compatibility candidate")
     template = (ROOT / "skills/gemma4-developer-agent/experiment-template.md").read_text()
     template = template.replace("{{EXP_ID}}", run.name).replace(
-        "{{TITLE}}", "Official harness without adapters"
+        "{{TITLE}}", "Unmodified official sample"
+    )
+    plan = json.loads((run / "run.json").read_text())
+    fields = {
+        "exp_id / UTC date / phase / run_type": f"{run.name}; {now:%Y-%m-%d}; A; evaluation",
+        "parent_exp / candidate_hash": f"None; {plan['candidate_sha256']}",
+        "hypothesis": plan["hypothesis"],
+        "intentional change; bundled component changes": plan["single_change"],
+        "split_id / eval_protocol / manifest + ID hashes": (
+            f"cv_v1 / dev; {plan['split_manifest_sha256']}; {plan['task_ids_sha256']}"
+        ),
+        "dataset + frozen health manifest hashes": (
+            f"{plan['dataset_sha256']}; {plan['health_manifest_sha256']}"
+        ),
+        "model revision / adapter / tool schema": (
+            f"{plan['model_revision']}; main_lora and tool_lora; pinned official ADK tools"
+        ),
+        "research_context paths/hashes and purpose": "run.json research_context; consulted, solver-excluded",
+        "solver_artifacts source/snapshot/submission paths and hashes": (
+            "run.json solver_artifacts; byte-identical data/sample_submission snapshot"
+        ),
+        "exact wheels / Docker / hardware / effective sampling+budgets": (
+            "v28 / frozen health digest / H200 GPU 7 TP=1; 32768 context; "
+            "sample YAML: 10 tools, 50 turns, 1 minute/task, 60 seconds/command; "
+            "T=0.2, top_p=0.95, output=16384, thinking=4096 enabled; "
+            "scoring compaction interval=5. Full versions and exceptions in run.json"
+        ),
+        "seeds / search budget / expected task \u00d7 seed count": (
+            "No seed injected; one unseeded replicate; no search; 75 observations"
+        ),
+        "paired selection rule / runtime reserve / stop conditions": (
+            "Baseline only; all 75 rows required; L4/reserve gate pending; "
+            "stop on source, environment or HTTP drift and retain completed rows"
+        ),
+    }
+    for field, value in fields.items():
+        template = template.replace(f"| {field} | |", f"| {field} | {value} |")
+    for condition in (
+        "A concrete research hypothesis",
+        "Appropriate protocol",
+        "Final candidate/model feedback",
+        "Solver cannot access",
+        "Versions and effective settings",
+        "Selected prompts/skills",
+        "Research sources",
+        "No independent-gain claim",
+    ):
+        template = template.replace(f"- [ ] {condition}", f"- [x] {condition}")
+    template = template.replace(
+        "- [ ] Paired baseline/candidate use identical tasks, seeds, health mask and runtime.",
+        "- Not applicable: initial unseeded baseline, without a paired candidate or gain claim.",
     )
     template += (
-        "\nRegistration: see immutable [run.json](run.json). All 75 frozen dev tasks, seeds 0 then 1; "
-        "150 observations planned. Official sample prompts/tools/sampling; only adapter declarations "
-        "and weights removed. Budgets: 50 tools, 100 turns, 30 minutes, 300 seconds per command, "
-        "32768 context. Physical GPU 7, logical cuda:0, TP=1. PASS uses the unchanged verifier. "
-        "Primary denominator includes every planned observation. Frozen healthy-only is secondary. "
-        "No quality or runtime result exists at registration; L4 and external gates remain pending.\n"
+        "\nStatus at registration: no research observations or quality metrics. Primary denominator "
+        "is all 75 tasks; frozen strict healthy-only denominator is 59. Keep official PASS even "
+        "outside that mask. Unchanged SDK verifier; local offline sandbox and serving metadata "
+        "exceptions are explicit in run.json. Hidden-entrypoint, Kaggle hardware, L4/runtime and "
+        "external repository parity remain unverified. Final and selection stay closed.\n"
     )
     (run / "experiment.md").write_text(template)
     path = ROOT / "experiments/README.md"
@@ -327,14 +418,14 @@ def register_baseline(evidence: Path) -> Path:
     )
     text += (
         f"\n| Experiment | Protocol | Observations | Status | Decision |\n|---|---|---:|---|---|\n"
-        f"| [{run.name}]({run.name}/experiment.md) | cv_v1 dev, seeds 0/1 | 0/150 | planned | pending |\n"
+        f"| [{run.name}]({run.name}/experiment.md) | cv_v1 dev, unseeded replicate | 0/75 | planned | pending |\n"
     )
     path.write_text(text)
     return run
 
 
-def rebuild_rows(run: Path, ids: list[str], seeds: list[int]) -> list[dict[str, Any]]:
-    rows = observations(run, ids, seeds)
+def rebuild_rows(run: Path, ids: list[str], replicates: list[int]) -> list[dict[str, Any]]:
+    rows = observations(run, ids, replicates, key_name="replicate_id")
     temporary = run / "per_task.jsonl.tmp"
     temporary.write_text("".join(json.dumps(row) + "\n" for row in rows))
     temporary.replace(run / "per_task.jsonl")
@@ -342,7 +433,7 @@ def rebuild_rows(run: Path, ids: list[str], seeds: list[int]) -> list[dict[str, 
 
 
 async def evaluate_observation(
-    run: Path, task: Any, seed: int, models: Any, audit: RequestAudit
+    run: Path, task: Any, replicate: int, models: Any, audit: RequestAudit, adapters: Any
 ) -> dict[str, Any]:
     from google.adk.agents.context_cache_config import (  # ty: ignore[unresolved-import]
         ContextCacheConfig,
@@ -353,32 +444,32 @@ async def evaluate_observation(
     from swegemma.evaluate import Evaluator  # ty: ignore[unresolved-import]
     from swegemma.results import append_task_result  # ty: ignore[unresolved-import]
 
-    directory = run / f"artifacts/seed-{seed}" / task.instance_id
+    directory = run / f"artifacts/replicate-{replicate}" / task.instance_id
     attempt = next_attempt(directory)
     wheels, fingerprint = verified_task_wheels(task.instance_id, WHEEL_PROFILES)
     configure_wheel_cache(fingerprint)
-    audit.activate(attempt / "http_requests.jsonl", seed)
+    submission = run / "config/submission"
+    settings = sample_settings(submission)
+    audit.activate(attempt / "http_requests.jsonl", settings.sampling.get("seed"))
     config = EvalConfig(
         tasks_path=run / "artifacts/evaluator_tasks.jsonl",
         snapshots_dir=ROOT / "data/snapshots",
         results_dir=attempt / "evaluator",
-        submission_dir=run / f"config/seed-{seed}/submission",
+        submission_dir=submission,
         models=models,
         image=HEALTH_IMAGE,
         sandbox="docker",
         wheels_dir=wheels,
         graph_dir=str(ROOT / "data/graphs"),
         embeddings_dir=str(ROOT / "data/embeddings"),
-        timeout_seconds=300,
-        max_time_minutes=30,
-        max_tool_calls=50,
-        max_turns=100,
+        **settings.budgets,
+        adapter_manifest=adapters,
         display_mode="quiet",
         context_cache_config=ContextCacheConfig(
             min_tokens=2048, ttl_seconds=1800, cache_intervals=10
         ),
         events_compaction_config=EventsCompactionConfig(
-            compaction_interval=15, overlap_size=2, token_threshold=14336, event_retention_size=5
+            compaction_interval=5, overlap_size=2, token_threshold=14336, event_retention_size=5
         ),
     )
     evaluator = Evaluator(config)
@@ -405,7 +496,8 @@ async def evaluate_observation(
         attempt / "started.json",
         {
             "instance_id": task.instance_id,
-            "seed": seed,
+            "replicate_id": replicate,
+            "effective_http_seed": settings.sampling.get("seed"),
             "started_at_utc": timestamp(),
             "pid": os.getpid(),
         },
@@ -463,7 +555,9 @@ async def evaluate_observation(
         "instance_id": task.instance_id,
         "repo": task.repo,
         "base_commit": task.base_commit,
-        "seed": seed,
+        "seed": None,
+        "replicate_id": replicate,
+        "effective_http_seed": settings.sampling.get("seed"),
         "resolved": bool(raw["resolved"]),
         "outcome": outcome,
         "env_healthy": health["env_healthy"],
@@ -487,6 +581,7 @@ async def evaluate_observation(
             (attempt / ("exception.json" if exception else "result.json")).relative_to(run)
         ),
         "http_request_count": audit.requests,
+        "http_requests_by_kind": dict(audit.requests_by_kind),
         "http_sampling_errors": list(audit.errors),
         "finished_at_utc": timestamp(),
         "attempt": attempt.name,
@@ -511,7 +606,7 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
     diagnostic = plan["schema_version"] == "runtime_diagnostic_v1"
     status_path = run / ("status.json" if diagnostic else "metrics.json")
     ids = (run / "splits/eval_ids.txt").read_text().splitlines()
-    rows = rebuild_rows(run, ids, plan["seeds"])
+    rows = rebuild_rows(run, ids, plan["replicates"])
     if len(rows) == plan["planned_observations"]:
         print("All planned observations already exist; no inference launched.")
         return
@@ -524,8 +619,8 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
             probe.bind(("127.0.0.1", number))
     submission = run / "config/submission"
     adapters = discover_adapters(str(submission))
-    if (submission / "adapters").exists() or adapters.adapters:
-        raise ValueError("No adapter assets are permitted in this baseline")
+    if sorted(adapters.adapters) != ["main_lora", "tool_lora"]:
+        raise ValueError("Untouched sample must retain both official adapters")
     alias = validate_single_declared_model(submission)
     # Explicit environment defaults match the official notebook's serving lifecycle.
     defaults = {
@@ -550,7 +645,7 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
             port=port,
             tool_call_parser="gemma4",
             reasoning_parser="gemma4",
-            max_model_len=32768,
+            max_model_len=MODEL_CONTEXT,
             dtype="bfloat16",
             gpu_memory_utilization=0.90,
             enable_auto_tool_choice=True,
@@ -563,7 +658,17 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
         adapter_manifest=adapters,
     )
     server.log_path = str(session / "vllm.log")
-    audit = RequestAudit(audit_port, f"http://127.0.0.1:{port}")
+    overlay_wheel, overlay_record = verified_serving_overlay()
+    apply_serving_overlay(server, overlay_wheel)
+    write_json(session / "serving_overlay.json", overlay_record, exclusive=True)
+    compaction = official_compaction()
+    if compaction != plan["effective_config"]["events_compaction"]["summarizer"]:
+        raise ValueError("Installed ADK compaction changed since registration")
+    audit = RequestAudit(
+        audit_port,
+        f"http://127.0.0.1:{port}",
+        compaction_prefix=compaction["http_prompt_prefix"],
+    )
     status = json.loads(status_path.read_text())
     status.update(status="running", incomplete=True, pid=os.getpid(), current_observation=None)
     status["started_at_utc"] = status.get("started_at_utc") or timestamp()
@@ -583,6 +688,12 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
     try:
         server.start()
         startup_s = time.perf_counter() - startup
+        with httpx.Client(trust_env=False) as client:
+            response = client.get(f"http://127.0.0.1:{port}/v1/models")
+            response.raise_for_status()
+            served_models = sorted(model["id"] for model in response.json()["data"])
+        if not set(adapters.adapters).issubset(served_models):
+            raise ValueError("Official sample adapters are absent from the live model registry")
         audit.start()
         # Official registry construction, routed through an observer that forwards unchanged bytes.
         original_port = server.config.port
@@ -599,19 +710,22 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
                 "startup_s": startup_s,
                 "gpu_mapping": "7 -> cuda:0",
                 "tp": 1,
-                "adapters": [],
+                "adapters": sorted(adapters.adapters),
+                "served_model_ids": served_models,
                 "server_pid": server.process.pid,
             },
         )
-        seen = {(row["instance_id"], row["seed"]) for row in rows}
-        for seed in plan["seeds"]:
+        seen = {(row["instance_id"], row["replicate_id"]) for row in rows}
+        for replicate in plan["replicates"]:
             for iid in ids:
-                if (iid, seed) in seen:
+                if (iid, replicate) in seen:
                     continue
-                status["current_observation"] = {"instance_id": iid, "seed": seed}
+                status["current_observation"] = {"instance_id": iid, "replicate_id": replicate}
                 write_json(status_path, status)
-                row = asyncio.run(evaluate_observation(run, tasks[iid], seed, models, audit))
-                rows = rebuild_rows(run, ids, plan["seeds"])
+                row = asyncio.run(
+                    evaluate_observation(run, tasks[iid], replicate, models, audit, adapters)
+                )
+                rows = rebuild_rows(run, ids, plan["replicates"])
                 status["progress"] = {
                     "completed": len(rows),
                     "planned": plan["planned_observations"],
@@ -623,7 +737,7 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
                     json.dumps(
                         {
                             "instance_id": iid,
-                            "seed": seed,
+                            "replicate_id": replicate,
                             "outcome": row["outcome"],
                             "completed": len(rows),
                             "planned": plan["planned_observations"],
@@ -637,7 +751,12 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
                     raise RuntimeError("Inference server exited; completed observations retained")
         health = json.loads((run / "config/health_manifest.json").read_text())
         derived = summarize(
-            cast(list[EvaluationRow], rows), ids, plan["seeds"], ["encode/httpx"], health
+            cast(list[EvaluationRow], rows),
+            ids,
+            [],
+            ["encode/httpx"],
+            health,
+            replicates=plan["replicates"],
         )
         status.update(
             status="done",
@@ -646,10 +765,16 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
             decision="inconclusive" if diagnostic else "baseline",
             current_observation=None,
             finished_at_utc=timestamp(),
+            progress={
+                "completed": len(rows),
+                "planned": plan["planned_observations"],
+                "observed_passes": sum(row["resolved"] for row in rows),
+                "partial": False,
+            },
         )
         if diagnostic:
             status["compatibility_passed"] = all(
-                row["http_request_count"] > 0
+                row["http_requests_by_kind"].get("agent", 0) > 0
                 and not row["http_sampling_errors"]
                 and row["n_tool_calls"] > 0
                 for row in rows
@@ -657,7 +782,7 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
         else:
             write_json(run / "derived_metrics.json", derived, exclusive=True)
             status["decision_reason"] = (
-                "Complete official no-adapter baseline; no comparison gain claimed"
+                "Complete unmodified official sample baseline; no comparison gain claimed"
             )
     except BaseException as error:
         status.update(
@@ -682,7 +807,7 @@ def main() -> None:
         description="Probe, register and resume sequential frozen dev research."
     )
     sub = parser.add_subparsers(dest="command", required=True)
-    probe = sub.add_parser("probe", help="Record TP=1 official no-adapter smoke in .runtime only")
+    probe = sub.add_parser("probe", help="Record TP=1 untouched official sample in .runtime only")
     probe.add_argument("--task-id", default="httpx_3672")
     register = sub.add_parser("register-baseline")
     register.add_argument("--compatibility", type=Path, required=True)

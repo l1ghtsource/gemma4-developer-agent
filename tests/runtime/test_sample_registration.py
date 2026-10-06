@@ -21,6 +21,10 @@ def registration_args(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> argpar
         "scripts/runtime/runtime_tools.py",
         "scripts/runtime/diagnostics.py",
         "scripts/runtime/sandbox_storage.py",
+        "scripts/runtime/submission_settings.py",
+        "src/gemma4_agent/__init__.py",
+        "src/gemma4_agent/evaluation/__init__.py",
+        "src/gemma4_agent/evaluation/submission.py",
         "experiments/README.md",
     ):
         target = tmp_path / relative
@@ -32,6 +36,12 @@ def registration_args(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> argpar
         ("experiments/_splits/cv_v1/manifest.json", "{}\n"),
         ("data/tasks.jsonl", '{"instance_id": "requests_6589"}\n'),
         ("submission/agent.yaml", "name: synthetic\n"),
+        (
+            "submission/eval_config.yaml",
+            "evaluation:\n  timeout_seconds: 60\n  max_tool_calls: 10\n"
+            "  max_time_minutes: 1\n  max_turns: 50\n",
+        ),
+        ("submission/configs/sampling.yaml", "temperature: 0.2\n"),
         ("model/download_manifest.json", '{"model_handle": "synthetic-model/2"}\n'),
         ("skills/gemma4-developer-agent/validation.md", "Declared validation\n"),
         ("skills/gemma4-developer-agent/experiments.md", "Declared experiment contract\n"),
@@ -51,8 +61,6 @@ def registration_args(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> argpar
         image="synthetic-image",
         stock_environment=True,
         tp=4,
-        max_tool_calls=50,
-        max_time_minutes=30,
     )
 
 
@@ -71,6 +79,12 @@ def test_registration_retains_importable_hashed_inputs_without_starting_inferenc
     assert index.read_bytes() == original_index
     assert not (run / "experiment.md").exists()
     assert plan["schema_version"] == "runtime_diagnostic_v1"
+    assert plan["seeds"] == []
+    assert plan["effective_http_seed"] is None
+    assert plan["effective_config"]["max_tool_calls"] == 10
+    assert plan["effective_config"]["max_turns"] == 50
+    assert plan["effective_config"]["max_time_minutes"] == 1
+    assert plan["effective_config"]["timeout_seconds"] == 60
     subprocess.run(
         [
             sys.executable,

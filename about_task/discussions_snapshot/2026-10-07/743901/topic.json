@@ -1,0 +1,14 @@
+{
+  "id": 743901,
+  "title": "L4 x4 sessions stuck in \"Queued\" for 8+ hours",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743901",
+  "postDate": "2026-09-27T16:14:21.372Z",
+  "lastCommentDate": null,
+  "authorName": "Ahmed Almarwani",
+  "authorUrl": "https://www.kaggle.com/ahmedalmarwani",
+  "votes": 6,
+  "commentCount": 1,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Two notebooks (Version #1 and #2) with GPU L4 x4 have been queued for about 8 hours without starting. Is anyone else seeing long L4 queue times, or is there a known capacity issue? Any guidance on expected wait times before the deadline would help. Thanks</p>"
+}

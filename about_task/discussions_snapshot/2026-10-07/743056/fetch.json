@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:47:54.596783+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 4,
+  "body_present": true,
+  "topic_sha256": "0b09bff1aac99aa8395135352f45513e85fb8a53cb66f2ab7168b79c30ac5272",
+  "comments_sha256": "c09026c7ff9e053e1c6925a65682df666038fb39ca6252e7e9b7ab645759e803",
+  "error": null,
+  "listed_metadata": {
+    "id": 743056,
+    "title": "Gemma4 allowed variant",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743056",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 0,
+    "postDate": "2026-09-24T19:01:33.990Z",
+    "lastCommentPostDate": "2026-09-25T13:37:58.260Z",
+    "isSticky": false
+  }
+}

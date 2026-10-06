@@ -40,19 +40,22 @@ Example planned evaluation; replace every placeholder with actual values:
 ```json
 {
   "schema_version": "experiment_v2",
-  "exp_id": "2026-10-04_001_baseline-no-lora",
+  "exp_id": "2026-10-06_001_official-sample",
   "parent_exp": null,
   "phase": "A",
   "run_type": "evaluation",
-  "hypothesis": "Establish stripped official baseline",
-  "single_change": "baseline",
+  "hypothesis": "Measure the unmodified official sample baseline",
+  "single_change": "None; retain both sample adapters and all source files",
   "split_id": "cv_v1",
   "eval_protocol": "dev",
   "dataset_sha256": "<actual hash>",
   "split_manifest_sha256": "<actual hash>",
   "task_ids_sha256": "<actual hash>",
   "health_manifest_sha256": "<actual hash>",
-  "seeds": [0, 1],
+  "seeds": [],
+  "replicates": [0],
+  "observation_key": "replicate_id",
+  "effective_http_seed": null,
   "model": "gemma-4-31b-it-qat-w4a16-ct",
   "model_revision": "<actual revision>",
   "git_commit": "<actual commit>",
@@ -107,7 +110,7 @@ Record effective loading in runtime traces/compatibility results; do not place
 research documents, split metadata or evaluator labels in the solver package.
 The baseline example retains the official prompt. A custom candidate such as
 [root_v0.md](assets/prompts/root_v0.md) requires its own declared source/hash and
-paired experiment; it is not a stripped official baseline.
+paired experiment after the unmodified sample baseline is complete.
 
 Copy effective HTTP sampling and actual evaluator caps, not merely requested YAML.
 Before execution starts, a registration correction may replace the planned revision
@@ -123,6 +126,8 @@ about individual components until component ablations.
 
 Exactly one row per planned `instance_id × seed`. Repeats use distinct seeds or
 explicit replicate IDs in a separate experiment, never overwrite a task row.
+The unchanged sample omits seed: use seed=null, an explicit replicate_id, seeds=[]
+and replicates=[0]. Do not label this as HTTP seed 0 or a paired RNG experiment.
 
 ```json
 {

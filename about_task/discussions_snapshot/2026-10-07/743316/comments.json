@@ -1,0 +1,48 @@
+[
+  {
+    "id": 3528212,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-25T16:42:04.003Z",
+    "content": "<p>Hi <a href=\"/lordfirlefans\" target=\"_blank\">@lordfirlefans</a>,</p>\n<p>Thanks for your feedback. We're working on adding support for the other Gemma 4 dense variants (e2b, e4b, and 12b) and possibly the 26b MoE and diffusion models as well. Those should hopefully be working early next week. We're also providing 4xL4 GPU (4x24GB) machines for competition participants. I hope you'll participate!</p>",
+    "votes": 10,
+    "replies": [
+      {
+        "id": 3528449,
+        "authorName": "JohnParkerson",
+        "authorUrl": "",
+        "postDate": "2026-09-26T05:00:12.550Z",
+        "content": "<p>Is QLora feasible? I have a 64gb vram rig</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  },
+  {
+    "id": 3528219,
+    "authorName": "mikelou1",
+    "authorUrl": "",
+    "postDate": "2026-09-25T16:49:42.297Z",
+    "content": "<ol>\n<li>Kaggle provides free L4x4 and you can also use the TPUs.</li>\n<li>5090 is a consumer GPU.</li>\n<li>Competing in this competition does not break your GPU.</li>\n<li>You can literally buy like 10 5090s with $65k.</li>\n</ol>",
+    "votes": 1,
+    "replies": []
+  },
+  {
+    "id": 3528521,
+    "authorName": "Pavel Orlov",
+    "authorUrl": "",
+    "postDate": "2026-09-26T06:21:55.717Z",
+    "content": "<p>The organizers are backed by Google DeepMind, and Google’s HQ is in Mountain View, California. California is, of course, the homeland of startups. And in surveys of startup/Big Tech developers, macOS often takes the majority. A Mac with 48–64 GB of unified memory can comfortably run gemma-4-31b-it-qat-w4a16-ct with an agent around it. So maybe that’s what “consumer hardware” means in the fine print. 😄</p>",
+    "votes": -2,
+    "replies": []
+  },
+  {
+    "id": 3528944,
+    "authorName": "Dat LQ.",
+    "authorUrl": "",
+    "postDate": "2026-09-26T23:47:32.207Z",
+    "content": "<p>1) Well, at least you have a single 16GB GPU! I'm crying over here being GPU-poor. </p>\n<p>2) The more challenging, the better. </p>\n<p>3) Small models will be supported. The goal of the competition is to have a setup that works for inference on consumer hardware, not about how to train it. </p>",
+    "votes": 0,
+    "replies": []
+  }
+]

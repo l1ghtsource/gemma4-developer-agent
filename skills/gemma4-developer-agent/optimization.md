@@ -5,11 +5,10 @@ Stages A+B do not train Gemma. Primary sources: [registry](reference.md).
 
 ## Compatibility before optimization
 
-Use a stripped official sample without main_lora/tool_lora as baseline. Pin wheels,
-Docker, Gemma revision and compiler. The pinned v28 wheelhouse and evaluator are installed on stage-h200-node2.
-Model loading, adapter effects and scored-runtime behavior still require verification.
-Store compatibility probes in `.runtime/diagnostics/`; register baseline and method
-comparisons in `experiments/`.
+Follow the [plan's baseline gate](../../about_task/gpt_research/deep-research-report.md#a--establish-and-improve-the-harness)
+before changing the submission. Pin the compiler/runtime and compare only mechanisms
+expressible through supported ADK tools, prompts or packaged skills. Installation and
+environment differences are in the [runtime guide](../../runtime/README.md).
 
 Probe supported agent classes/tools/skills and actual sequential execution.
 Generic ParallelAgent availability does not establish supported parallel inference.
@@ -116,8 +115,8 @@ this worth early investigation. Local frequency and solve contribution remain un
 | Budget exhaustion | Early diff review and checkpoint outside production tree | patch_survived, no_patch and deadline hits |
 | Invalid tool/empty graph | One concise lexical/test fallback | Repeated invalid calls and useful next action |
 
-submit_patch terminates the task; it is not a checkpoint. A saved /tmp diff does not
-guarantee evaluator recovery: test survival. Unsupported callbacks cannot enforce
+Verify when the pinned harness terminates after submit_patch; do not treat it as
+a reusable checkpoint. A saved /tmp diff does not guarantee evaluator recovery: test survival. Unsupported callbacks cannot enforce
 early-stop/retry hooks. Compare prompt compliance with enforceable skill scripts.
 Later stage D uses student-mistake continuations, verified rollback/repair and PivotOPD.
 

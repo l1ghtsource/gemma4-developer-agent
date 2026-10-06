@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:42:47.614136+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 6,
+  "body_present": true,
+  "topic_sha256": "44e2e839217cfae37b7c0c9206cef0f992d4efb3148c5a2feb02cbf6533ae788",
+  "comments_sha256": "3b57111192c99926ab4e86888e6e870f0885aec69b0ca35402bbe0cc127315fc",
+  "error": null,
+  "listed_metadata": {
+    "id": 746169,
+    "title": "Waiting 12 hours just for notebook timeout -> maybe they should show a bit more logs? Also 60 or 120 Tasks?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746169",
+    "authorName": null,
+    "commentCount": 6,
+    "votes": 2,
+    "postDate": "2026-10-06T09:21:06.324Z",
+    "lastCommentPostDate": "2026-10-06T12:12:19.613Z",
+    "isSticky": false
+  }
+}

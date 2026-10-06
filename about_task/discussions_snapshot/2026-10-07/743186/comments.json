@@ -1,0 +1,20 @@
+[
+  {
+    "id": 3530722,
+    "authorName": "Amanie El-Hajj",
+    "authorUrl": "",
+    "postDate": "2026-09-30T19:03:22.687Z",
+    "content": "<p>Usually I would say Google Colab, and Kaggle. </p>\n<p>Guide from unsloth : <a href=\"https://unsloth.ai/docs/models/gemma-4/qat\" target=\"_blank\">https://unsloth.ai/docs/models/gemma-4/qat</a> </p>\n<p>You can also test it out without training, helping you optimize quite a bit, on HuggingFace inference endpoints, there's several hosts for this model.</p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3528160,
+    "authorName": "",
+    "authorUrl": "",
+    "postDate": "2026-09-25T14:27:53.970Z",
+    "content": "",
+    "votes": 0,
+    "replies": []
+  }
+]

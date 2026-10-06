@@ -1,0 +1,40 @@
+[
+  {
+    "id": 3533064,
+    "authorName": "Ayush Thakur",
+    "authorUrl": "",
+    "postDate": "2026-10-05T11:10:53.070Z",
+    "content": "<p>a sub part of this competition is to post train the base gemma model using PEFT (lora) -- so yes it is allowed. </p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3533207,
+        "authorName": "THEODOROS ISLAMIDIS",
+        "authorUrl": "",
+        "postDate": "2026-10-05T18:07:34.623Z",
+        "content": "<p>for data can i use the golden patches that everyone is talking about?</p>",
+        "votes": 0,
+        "replies": [
+          {
+            "id": 3533245,
+            "authorName": "Ayush Thakur",
+            "authorUrl": "",
+            "postDate": "2026-10-05T19:08:53.960Z",
+            "content": "<p>can you please point me to a link or something to take a look so I can comment on it?</p>",
+            "votes": 0,
+            "replies": []
+          },
+          {
+            "id": 3533460,
+            "authorName": "THEODOROS ISLAMIDIS",
+            "authorUrl": "",
+            "postDate": "2026-10-06T05:41:25.777Z",
+            "content": "<p>i cannot find it, do they provide the dataset for finetuning or that is something we have to find?</p>",
+            "votes": 0,
+            "replies": []
+          }
+        ]
+      }
+    ]
+  }
+]

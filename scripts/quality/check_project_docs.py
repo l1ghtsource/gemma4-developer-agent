@@ -190,6 +190,7 @@ def check() -> dict[str, Any]:
             "AGENTS.md",
             "README.md",
             "skills/README.md",
+            "runtime/README.md",
             "about_task/README.md",
             "about_task/gpt_research/deep-research-report.md",
         )

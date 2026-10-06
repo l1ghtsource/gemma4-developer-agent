@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:43:38.497791+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 4,
+  "body_present": true,
+  "topic_sha256": "9502553b5428f3cac1903a92df85ecebd219f5037eb3beea9ca966cad4f657f2",
+  "comments_sha256": "ee0b7db218b9af1cfe4c775365089856ac2b21e1e2dc4b79ea5364c1666a3e08",
+  "error": null,
+  "listed_metadata": {
+    "id": 745774,
+    "title": "The baseline agent repeats the same command up to 69 times (local eval, 10 tasks)",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745774",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 3,
+    "postDate": "2026-10-04T10:19:07.574Z",
+    "lastCommentPostDate": "2026-10-05T19:38:46.083Z",
+    "isSticky": false
+  }
+}

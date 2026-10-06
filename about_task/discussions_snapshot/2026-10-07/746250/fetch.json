@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:42:34.961822+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 4,
+  "body_present": true,
+  "topic_sha256": "98d37e35580957c4857dbeca55928aae338411a90f26370957122ba65928523f",
+  "comments_sha256": "af5d61e200e17285d50c18d0d14a853af477897a2ba184bed30c7671436abf71",
+  "error": null,
+  "listed_metadata": {
+    "id": 746250,
+    "title": "Gemma 4 agent experiments: sampling, thinking, time limits, and tool ablations",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746250",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 4,
+    "postDate": "2026-10-06T16:00:14.547Z",
+    "lastCommentPostDate": "2026-10-06T20:39:27.776Z",
+    "isSticky": false
+  }
+}

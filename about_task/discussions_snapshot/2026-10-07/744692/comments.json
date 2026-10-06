@@ -1,0 +1,30 @@
+[
+  {
+    "id": 3530752,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-30T19:58:49.873Z",
+    "content": "<p>Thanks, I will look into it.</p>",
+    "votes": 3,
+    "replies": [
+      {
+        "id": 3530866,
+        "authorName": "Oleksii Zhukov",
+        "authorUrl": "",
+        "postDate": "2026-10-01T00:00:31.713Z",
+        "content": "<p>Any update? Current harness readme says (since sep 25 update).</p>\n<blockquote>\n  <p>Compaction (EventsCompactionConfig):</p>\n  <p>compaction_interval = 5</p>\n  <p>token_threshold = 14,336</p>\n</blockquote>\n<p>Which matches public notebook and that's the value I used in local runs.</p>\n<p>But yeah +1 on confirmation. Would be great if you can tell which value scorer matches, updated 14,336 or still 32,768</p>",
+        "votes": 2,
+        "replies": []
+      },
+      {
+        "id": 3530875,
+        "authorName": "Dat LQ.",
+        "authorUrl": "",
+        "postDate": "2026-10-01T00:23:18.813Z",
+        "content": "<p>I got the same issue. Wasted a daily submission 😭</p>",
+        "votes": 1,
+        "replies": []
+      }
+    ]
+  }
+]

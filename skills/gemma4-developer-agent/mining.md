@@ -30,7 +30,6 @@ Collect many Python repo/task families, including features and API changes.
 
 First pilot measures acceptance funnel, setup cost and problem-family coverage on
 a small diverse repo pool; then choose corpus scale from accepted verified tasks/GPU-hour.
-A target such as 1–3k tasks/week is capacity planning, not measured throughput.
 Execution requires Linux Docker workers; the Mac checkout is suitable for orchestration.
 SWE-smith upstream does not support Mac/Windows execution environments.
 
@@ -151,16 +150,12 @@ No recovery training until stage D is authorized by passed gates.
 
 ## Tool adoption gate
 
-The first local pilot uses Repo2RLEnv's released collector/emitter with pinned manual
-Docker profiles and a stricter verifier; [implementation](../../src/gemma4_agent/data_pipeline/README.md).
-Compare RepoLaunch/SWE-rebench-V2/OpenSWE builders with those profiles on matched
-new candidates in a preregistered dataset_build experiment. SWE-smith supplies a
-separate synthetic branch. DataTrove/Curator/Data-Juicer handle curation, while
-distilabel or builder prompts can orchestrate annotations; none replaces the verifier.
-Record source commit, license, native/competition compatibility, accepted-task yield,
-cost and rejection reasons before scaling. Tool details and current maintenance
-caveats are in data-tools.md. The bounded pilot collected 120 PRs and exported three
-reviewed executable tasks. A broad metadata crawl and bounded historical normalization
-wave are now available through the controller; no teacher rollout has run.
-Candidate volume cannot substitute for a completed functional verifier or benchmark
-overlap audit. Mass teacher collection remains behind A+B.
+Use [data-tools.md](data-tools.md) for component adoption and source-audit findings;
+use the [pipeline guide](../../src/gemma4_agent/data_pipeline/README.md) for current
+commands, measured acceptance and implementation limits. Compare ready builders
+with pinned manual profiles on matched candidates in a registered dataset_build
+experiment. Synthetic construction remains a separate branch.
+
+Record accepted functional-task yield, setup/verification cost, leakage/flake rejects,
+compatibility and diversity before scaling. Mass teacher collection follows the
+research plan's A+B gate.

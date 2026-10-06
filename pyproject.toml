@@ -11,6 +11,7 @@ dependencies = [
     "nbformat>=5.11.1",
     "packaging==26.3",
     "pydantic>=2.13.5",
+    "pyyaml==6.0.3",
     "python-dotenv>=1.2.4",
     "rich>=15.0.0",
     "datasketch==1.9.0",

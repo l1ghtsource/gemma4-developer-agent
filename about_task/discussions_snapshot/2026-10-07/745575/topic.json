@@ -1,0 +1,14 @@
+{
+  "id": 745575,
+  "title": "Can TPU be used?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/745575",
+  "postDate": "2026-10-03T09:41:18.156Z",
+  "lastCommentDate": null,
+  "authorName": "Anabasis",
+  "authorUrl": "https://www.kaggle.com/tcristea",
+  "votes": 0,
+  "commentCount": 0,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Can one use TPU end-to-end, including for submission in this competition?</p>\n<p>Thanks.</p>"
+}

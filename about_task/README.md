@@ -6,7 +6,7 @@ Project: [Gemma 4 Developer Agent](https://www.kaggle.com/competitions/gemma-4-d
 |---|---|
 | [overview.md](overview.md) / [data-description.md](data-description.md) / [rules.md](rules.md) | Cached official source pages; recheck upstream before changing constraints |
 | [discussions_index.md](discussions_index.md) / [JSON](discussions_index.json) | Topic lookup for the dated snapshot |
-| [Snapshot manifest](discussions_snapshot/2026-10-04/manifest.json) | Full bodies, paginated nested comments, fetch metadata and completeness hashes |
+| [Snapshot manifest](discussions_snapshot/2026-10-07/manifest.json) | Full bodies, paginated nested comments, fetch metadata and completeness hashes |
 | [Active research](gpt_research/deep-research-report.md) | English plan using cv_v1 and harness/prompts before traces/train |
 
 Canonical [validation](../skills/gemma4-developer-agent/validation.md): cv_v1.
@@ -30,9 +30,11 @@ task-specific discussions or labelled data to a solver, prompt optimizer or trai
 Refresh using the existing authenticated environment; do not print or paste tokens:
 
 ```bash
-uv run --locked python -m scripts.discussions.refresh_discussions --resume
+uv run --locked python -m scripts.discussions.refresh_discussions --out about_task/discussions_snapshot/2026-10-07
 ```
 
+Choose a new dated output directory for a full refresh. Add `--resume` when resuming
+an interrupted pull; it reuses cached topics whose listing metadata is unchanged.
 KAGGLE_API_TOKEN is read from ignored .env. The downloader retries rate limits,
 preserves original source text as JSON and records failures instead of claiming success.
 Prefer latest organizer replies plus the exact pinned runtime; participant reports are

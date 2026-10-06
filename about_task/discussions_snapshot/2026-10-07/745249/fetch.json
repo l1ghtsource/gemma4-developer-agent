@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:44:19.212872+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "cdb5c930cfd94c94866c2664f8c7aab2f7bb73ef7a3e8a4cc6ed7a2808db1305",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 745249,
+    "title": "Missing python-multipart dependency in the FastAPI task environment",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745249",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-02T19:56:12.582Z",
+    "lastCommentPostDate": "2026-10-02T19:56:12.583Z",
+    "isSticky": false
+  }
+}

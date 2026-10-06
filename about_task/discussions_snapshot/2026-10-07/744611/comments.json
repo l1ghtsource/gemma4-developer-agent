@@ -1,0 +1,11 @@
+[
+  {
+    "id": 3530900,
+    "authorName": "Jacek Poplawski",
+    "authorUrl": "",
+    "postDate": "2026-10-01T01:13:17.733Z",
+    "content": "<p>I use llama.cpp instead vllm, I use two setups, 2x3060 and 4x3090. In most cases my 4x3090 is busy with my local agent that's the reason to use 2x3060 for Kaggle models.</p>",
+    "votes": 1,
+    "replies": []
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "id": 745904,
+  "title": "LoRA Adapters",
+  "url": "/competitions/gemma-4-developer-agent/discussion/745904",
+  "postDate": "2026-10-05T07:06:08.508Z",
+  "lastCommentDate": null,
+  "authorName": "THEODOROS ISLAMIDIS",
+  "authorUrl": "https://www.kaggle.com/tislamidis",
+  "votes": -1,
+  "commentCount": 4,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hi everyone, is it allowed to finetune LoRA adapters or i should leave as they are?</p>"
+}

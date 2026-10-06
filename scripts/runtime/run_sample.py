@@ -31,6 +31,7 @@ from scripts.runtime.runtime_tools import (
     verify_py312_companions,
 )
 from scripts.runtime.sandbox_storage import enable_data_storage
+from scripts.runtime.submission_settings import sample_settings
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -44,6 +45,7 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
     for name in ("config", "splits", "logs", "artifacts"):
         (run / name).mkdir()
     shutil.copytree(args.submission, run / "config/submission")
+    settings = sample_settings(run / "config/submission")
     for source in (
         "scripts/__init__.py",
         "scripts/runtime/__init__.py",
@@ -51,6 +53,10 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
         "scripts/runtime/runtime_tools.py",
         "scripts/runtime/diagnostics.py",
         "scripts/runtime/sandbox_storage.py",
+        "scripts/runtime/submission_settings.py",
+        "src/gemma4_agent/__init__.py",
+        "src/gemma4_agent/evaluation/__init__.py",
+        "src/gemma4_agent/evaluation/submission.py",
     ):
         target = run / "config" / source
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -117,7 +123,9 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
         "health_manifest_reason": "Frozen development environment evidence; compatibility only"
         if getattr(args, "health_manifest", None)
         else "Stock compatibility probe without a matching health manifest",
-        "seeds": [0],
+        "seeds": [],
+        "replicates": [0],
+        "effective_http_seed": settings.sampling.get("seed"),
         "seed_verified_at_http": False,
         "model": "gemma-4-31b-it-qat-w4a16-ct",
         "model_revision": model["model_handle"],
@@ -144,10 +152,7 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
         "hardware": {"gpu_devices": gpu_info, "tp": args.tp},
         "effective_config": {
             "max_model_len": 32768,
-            "max_tool_calls": args.max_tool_calls,
-            "max_time_minutes": args.max_time_minutes,
-            "max_turns": 100,
-            "timeout_seconds": 300,
+            **settings.budgets,
             "sampling_source": "config/submission/configs/sampling.yaml",
             "sampling_verified_at_http": False,
             "thinking_mode_verified": False,
@@ -194,6 +199,7 @@ def execute(args: argparse.Namespace, run: Path) -> None:
     )
 
     submission = run / "config/submission"
+    settings = sample_settings(submission)
     adapters = discover_adapters(str(submission), adapter_extensions=ALLOWED_ADAPTER_EXTENSIONS)
     model_alias = validate_single_declared_model(submission)
     vars(litellm)["drop_params"] = True
@@ -234,10 +240,7 @@ def execute(args: argparse.Namespace, run: Path) -> None:
             wheels_dir=args.wheels_dir,
             graph_dir=str(ROOT / "data/graphs"),
             embeddings_dir=str(ROOT / "data/embeddings"),
-            timeout_seconds=300,
-            max_time_minutes=args.max_time_minutes,
-            max_tool_calls=args.max_tool_calls,
-            max_turns=100,
+            **settings.budgets,
             adapter_manifest=adapters,
             display_mode="quiet",
             context_cache_config=ContextCacheConfig(
@@ -278,7 +281,9 @@ def execute(args: argparse.Namespace, run: Path) -> None:
             json.dumps(
                 {
                     "instance_id": args.task_id,
-                    "seed": 0,
+                    "seed": None,
+                    "replicate_id": 0,
+                    "effective_http_seed": settings.sampling.get("seed"),
                     "resolved": result.resolved,
                     "error": result.error,
                     "tool_calls": result.tool_calls,
@@ -306,8 +311,6 @@ def main() -> None:
     parser.add_argument("--stock-environment", action="store_true")
     parser.add_argument("--tp", type=int, default=4)
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--max-tool-calls", type=int, default=50)
-    parser.add_argument("--max-time-minutes", type=int, default=30)
     parser.add_argument("--run-id")
     args = parser.parse_args()
     require_smoke_task(args.task_id)

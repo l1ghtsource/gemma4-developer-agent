@@ -1,0 +1,14 @@
+{
+  "id": 746008,
+  "title": "60 tasks or 120 tasks",
+  "url": "/competitions/gemma-4-developer-agent/discussion/746008",
+  "postDate": "2026-10-05T18:05:58.273Z",
+  "lastCommentDate": null,
+  "authorName": "Ayush Thakur",
+  "authorUrl": "https://www.kaggle.com/ayuraj",
+  "votes": 1,
+  "commentCount": 10,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>The data page says this:</p>\n<blockquote>\n  <p>There are about 120 tasks in the test set, evenly divided between the public and private splits. The test set was curated from a set of private repositories.</p>\n</blockquote>\n<p>Which I am reading as 60 in the public LB and 60 in the private LB. So do we design the sampling config and importantly the evaluation config such that the 12 hour deadline is to solve 60 private tasks?</p>\n<p>Also this is a bit frustrating to make a submission and see it error out without any info other than the fact that the notebook timed out. I think most of us are flying blind here.</p>\n<p>Yes we can always make a submission by going defensive but at least a base/default configuration to start off of or some verbose stdout from the submission will go a very long way in ensuring healthy participation. :)</p>"
+}

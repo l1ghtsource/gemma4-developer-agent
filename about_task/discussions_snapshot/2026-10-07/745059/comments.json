@@ -1,0 +1,20 @@
+[
+  {
+    "id": 3533365,
+    "authorName": "Narendar Kumar Ale",
+    "authorUrl": "",
+    "postDate": "2026-10-05T23:29:13.627Z",
+    "content": "<p>We tested <code>include_thoughts: true</code> with <code>thinking_budget: 2048</code> locally against the current wheelhouse, using the same vLLM server flags HARNESS_README documents (--tool-call-parser gemma4 --reasoning-parser gemma4, no --reasoning-config). Every one of 24 tasks failed immediately (0 tool calls) with:</p>\n<p>litellm.BadRequestError: OpenAIException - thinking_token_budget is set but reasoning_config is not configured. Please set --reasoning-config to use thinking_token_budget.</p>\n<p>Traced it to apply_thinking_config_to_model() in adk_submission/resolvers/generation.py (the function cited above): once enable_thinking is true and thinking_budget&gt;0, it sends extra_body[\"thinking_token_budget\"]= to vLLM's OpenAI-compatible endpoint, and vLLM itself rejects that unless the server process was started with --reasoning-config. That's a server-launch argument, not something agent.yaml or generate_content_config can reach, and it isn't among the VllmServer flags HARNESS_README documents (tool_call_parser, reasoning_parser, max_model_len).</p>\n<p>If the scorer's own VllmServer doesn't pass --reasoning-config either, then even with the include_thoughts/enable_thinking decoupling proposed above, setting thinking_budget&gt;0 with thinking enabled would crash every task on the scorer too, not just locally -- the two fixes may need to land together. Would appreciate confirmation either way: right now there's no way for a submission to find this out except by risking a full submission on it.</p>",
+    "votes": 2,
+    "replies": []
+  },
+  {
+    "id": 3532303,
+    "authorName": "Syurolh",
+    "authorUrl": "",
+    "postDate": "2026-10-03T09:08:31.697Z",
+    "content": "<p>Thanks for reporting this, I also found this issue this afternoon when I was reviewing \"metric/gemma-4-developer-agent-wheelhouss/adk_submission-0.2.12-py3-none-any.whl/adk_submission/resolvers/generation.py\", hope your suggestion can be supported promptly.</p>",
+    "votes": 1,
+    "replies": []
+  }
+]

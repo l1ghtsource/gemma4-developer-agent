@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:46:33.863145+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 2,
+  "body_present": true,
+  "topic_sha256": "40c1dceebf97508fcbff5edb70435e51efc31899d912f005ffca69ba230bb143",
+  "comments_sha256": "d367cf3ef67873fee9e0b11a29fa35f8e921550c42f7b514fa1b33795d6c45b7",
+  "error": null,
+  "listed_metadata": {
+    "id": 743800,
+    "title": "Which google-adk versions and YAML features does the official evaluator support?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743800",
+    "authorName": null,
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-09-27T06:28:38.330Z",
+    "lastCommentPostDate": "2026-09-27T11:05:56.893Z",
+    "isSticky": false
+  }
+}

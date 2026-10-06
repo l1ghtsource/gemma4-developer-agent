@@ -1,0 +1,14 @@
+{
+  "id": 744807,
+  "title": "Submission errors after the Sep 30 wheelhouse update",
+  "url": "/competitions/gemma-4-developer-agent/discussion/744807",
+  "postDate": "2026-10-01T02:01:14.842Z",
+  "lastCommentDate": null,
+  "authorName": "Asim Ersoy",
+  "authorUrl": "https://www.kaggle.com/asemokby",
+  "votes": 20,
+  "commentCount": 21,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hello <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>, </p>\n<p>My submission, 56722615, stopped after about 20 minutes with \"Your notebook hit an unhandled error while rerunning your code.\" It's my first upload since the September 30 wheelhouse update. My earlier submissions scored normally, and this one validates and runs fine locally. Any idea what went wrong? </p>"
+}

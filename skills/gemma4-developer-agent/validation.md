@@ -137,7 +137,7 @@ audit supplies aggregates, qualifies local blindness and never supplies solver l
 The supplied public dependencies are not automatically a healthy environment.
 Use the evaluator-only [gold runner](../../scripts/validation/gold_health.py) under `gold_all`
 and retain stock failures. Local dependency supplements and historical base-metadata
-wheel profiles are documented in [startup.md](startup.md); these are explicit local
+wheel profiles are documented in the [runtime guide](../../runtime/README.md); these are explicit local
 environment changes, not proof of Kaggle parity. Do not repair tests, regenerate
 snapshots, accept skipped required nodes or change the official scorer to obtain 100%.
 Keep incompatible public cases in the primary denominator and report measured

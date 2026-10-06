@@ -24,5 +24,6 @@ responsible code, current diff, test results and remaining uncertainty.
 Check get_status after major phases and leave time for verification and submission.
 It reports this task's status; do not assume a global time allocator. Run targeted
 tests first, then cheap relevant regressions if time allows. Inspect the final diff
-for accidental edits and consistency with the requested behavior. submit_patch
-ends the task: call it after final review, with the best supported patch you have.
+for accidental edits and consistency with the requested behavior. Call submit_patch
+after final review to record the best supported patch you have. Inspect the tool
+response; do not assume it terminates execution.

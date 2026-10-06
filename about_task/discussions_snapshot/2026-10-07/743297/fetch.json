@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-06T21:47:29.031340+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "790bb04c984848a02d304b8e6b9162d89258b83a301be34399e68f4a9956594a",
+  "comments_sha256": "5278f1439bc57cf42bc3451e7b8a5dbc5fa54f6f26041db96e4b941c3c2f3f38",
+  "error": null,
+  "listed_metadata": {
+    "id": 743297,
+    "title": "Prize payout eligibility for participants residing in Russia",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743297",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-09-25T14:50:34.506Z",
+    "lastCommentPostDate": "2026-09-28T17:25:32.773Z",
+    "isSticky": false
+  }
+}

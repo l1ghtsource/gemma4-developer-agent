@@ -1,0 +1,14 @@
+{
+  "id": 744794,
+  "title": "Several harness issues make results hard to trust: request for fixes and a status update",
+  "url": "/competitions/gemma-4-developer-agent/discussion/744794",
+  "postDate": "2026-10-01T00:38:13.461Z",
+  "lastCommentDate": null,
+  "authorName": "mahmoud al-ghraibeh",
+  "authorUrl": "https://www.kaggle.com/mahmoudalghraibeh",
+  "votes": 3,
+  "commentCount": 2,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Several harness issues make results hard to trust: request for fixes and a status update</p>\n<p>While testing locally with the official wheels, we ran into several problems that come from the scoring environment, not from the agent:</p>\n<ol>\n<li>Compaction loses tool results. The ADK summary keeps only text parts, and Gemma-4 rarely writes text next to its tool calls. So after compaction the model loses its context, and it often repeats its last call until it times out.</li>\n<li>LoRA on 4×L4. Enabling LoRA reduces the KV cache a lot, and long requests hang (#744331). This makes any adapter risky to submit.</li>\n<li>Double-encoded tool output (#744272). This makes many edit_file calls fail with \"old_string not found\".</li>\n<li>Thoughts dropped between tool calls (#744354), and thinking_budget / seed not sent (#744566).</li>\n<li>No way to measure speed. We cannot measure the scorer's real speed, so choosing max_time_minutes is a guess. A wrong guess either cuts solvable tasks or risks the 12-hour limit.</li>\n</ol>\n<p>What we are asking for:</p>\n<ul>\n<li>Include tool calls and short tool results in the compaction summary, or keep the last few tool results as they are.</li>\n<li>Fix the KV-cache drop with LoRA, or tell us it will stay as it is.</li>\n<li>Confirm which of the fixes above are live in the scorer now, and whether earlier submissions will be re-scored.</li>\n<li>Share the approximate time per model call on 4×L4, so we can set time limits safely.</li>\n</ul>\n<p>Thanks for the work on the competition.</p>"
+}

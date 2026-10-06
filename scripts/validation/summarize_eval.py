@@ -6,7 +6,7 @@ import statistics
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 OUTCOMES = {"pass", "fail", "no_patch", "invalid_patch", "timeout", "env_error", "agent_error"}
 
@@ -14,7 +14,8 @@ OUTCOMES = {"pass", "fail", "no_patch", "invalid_patch", "timeout", "env_error",
 class EvaluationRow(TypedDict):
     instance_id: str
     repo: str
-    seed: int
+    seed: int | None
+    replicate_id: NotRequired[int]
     resolved: bool
     outcome: str
     env_healthy: bool
@@ -46,14 +47,22 @@ def summarize(
     seeds: list[int],
     diagnostic_repos: Sequence[str] = (),
     health_manifest: HealthManifest | None = None,
+    *,
+    replicates: list[int] | None = None,
 ) -> dict[str, Any]:
-    if not ids or len(ids) != len(set(ids)) or not seeds or len(seeds) != len(set(seeds)):
-        raise ValueError("IDs and seeds must be nonempty and unique")
-    expected = {(iid, seed) for iid in ids for seed in seeds}
+    units = replicates if replicates is not None else seeds
+    key_name = "replicate_id" if replicates is not None else "seed"
+    if seeds and replicates is not None:
+        raise ValueError("Choose seeded observations or unseeded replicates, not both")
+    if not ids or len(ids) != len(set(ids)) or not units or len(units) != len(set(units)):
+        raise ValueError("IDs and observation units must be nonempty and unique")
+    expected = {(iid, unit) for iid in ids for unit in units}
     seen = set()
     repos = {}
     for row in rows:
-        key = (row["instance_id"], row["seed"])
+        if replicates is not None and row["seed"] is not None:
+            raise ValueError("Unseeded replicate cannot claim a fixed seed")
+        key = (row["instance_id"], row.get(key_name))
         if key not in expected or key in seen:
             raise ValueError(f"Duplicate or unplanned task/seed: {key}")
         seen.add(key)
@@ -100,8 +109,8 @@ def summarize(
     by_repo = defaultdict(list)
     for row in rows:
         by_repo[row["repo"]].append(row)
-    for seed in seeds:
-        run = [r for r in rows if r["seed"] == seed]
+    for seed in units:
+        run = [r for r in rows if r.get(key_name) == seed]
         by_seed[str(seed)] = {
             "n_eval": len(run),
             "n_solved": sum(r["resolved"] for r in run),
@@ -142,10 +151,16 @@ def summarize(
         "max_agent_wall_s": max(wall),
         "mean_tool_calls": statistics.mean(r["n_tool_calls"] for r in rows),
         "seeds": seeds,
-        "by_seed": by_seed,
+        "replicates": replicates,
+        "by_seed": by_seed if replicates is None else {},
+        "by_replicate": by_seed if replicates is not None else {},
         "by_repo": repo_rates,
         "pass_at_k": None,
-        "statistical_note": "Descriptive only. Seeds repeat tasks; not independent tasks. Paired clustered uncertainty required separately.",
+        "statistical_note": (
+            "Descriptive unseeded replicates; no fixed HTTP seed or paired RNG claim."
+            if replicates is not None
+            else "Descriptive only. Seeds repeat tasks; not independent tasks. Paired clustered uncertainty required separately."
+        ),
     }
 
 
@@ -155,7 +170,9 @@ def main() -> None:
     )
     parser.add_argument("--per-task", type=Path, required=True)
     parser.add_argument("--ids", type=Path, required=True)
-    parser.add_argument("--seeds", type=int, nargs="+", required=True)
+    units = parser.add_mutually_exclusive_group(required=True)
+    units.add_argument("--seeds", type=int, nargs="+")
+    units.add_argument("--replicates", type=int, nargs="+")
     parser.add_argument("--diagnostic-repos", nargs="*", default=[])
     parser.add_argument("--health-manifest", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
@@ -163,7 +180,14 @@ def main() -> None:
     rows = [json.loads(line) for line in args.per_task.read_text().splitlines() if line.strip()]
     ids = args.ids.read_text().splitlines()
     health_manifest = json.loads(args.health_manifest.read_text())
-    result = summarize(rows, ids, args.seeds, args.diagnostic_repos, health_manifest)
+    result = summarize(
+        rows,
+        ids,
+        args.seeds or [],
+        args.diagnostic_repos,
+        health_manifest,
+        replicates=args.replicates,
+    )
     # Never silently replace previous metrics.
     with args.out.open("x") as output:
         output.write(json.dumps(result, indent=2) + "\n")
