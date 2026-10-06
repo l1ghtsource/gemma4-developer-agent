@@ -1,6 +1,7 @@
 import argparse
 import asyncio
 import hashlib
+import importlib
 import json
 import logging
 import os
@@ -172,7 +173,7 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
 
 def execute(args: argparse.Namespace, run: Path) -> None:
     # These dependencies exist only in the isolated Linux evaluator environment.
-    import litellm  # ty: ignore[unresolved-import]
+    litellm = importlib.import_module("litellm")
     from adk_submission import (  # ty: ignore[unresolved-import]
         VllmConfig,
         VllmServer,
@@ -195,7 +196,7 @@ def execute(args: argparse.Namespace, run: Path) -> None:
     submission = run / "config/submission"
     adapters = discover_adapters(str(submission), adapter_extensions=ALLOWED_ADAPTER_EXTENSIONS)
     model_alias = validate_single_declared_model(submission)
-    litellm.drop_params = True
+    vars(litellm)["drop_params"] = True
     server = VllmServer(
         VllmConfig(
             model=str(args.model.resolve()),
