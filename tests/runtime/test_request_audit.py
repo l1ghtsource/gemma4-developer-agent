@@ -54,6 +54,42 @@ def test_unchanged_sample_accepts_absent_seed_and_rejects_seed_injection(
         validate_sampling(official_payload, None)
 
 
+@pytest.mark.parametrize("actual_limit", [8192, 16384])
+def test_candidate_output_limit_is_checked_against_its_own_yaml(
+    official_payload: dict, actual_limit: int
+) -> None:
+    official_payload["max_tokens"] = actual_limit
+    policy = {
+        "temperature": 0.2,
+        "top_p": 0.95,
+        "top_k": 40,
+        "max_output_tokens": 8192,
+        "thinking_config": {"include_thoughts": True, "thinking_budget": 4096},
+    }
+    if actual_limit == 8192:
+        assert validate_sampling(official_payload, 0, sampling=policy) == "agent"
+    else:
+        with pytest.raises(ValueError, match="max output"):
+            validate_sampling(official_payload, 0, sampling=policy)
+
+
+def test_compaction_keeps_default_omissions_with_a_custom_agent_policy(
+    compaction_payload: dict,
+) -> None:
+    policy = {
+        "temperature": 0.2,
+        "top_p": 0.95,
+        "max_output_tokens": 8192,
+        "thinking_config": {"include_thoughts": True, "thinking_budget": 2048},
+    }
+    assert (
+        validate_sampling(
+            compaction_payload, 0, compaction_prefix="Pinned summary: ", sampling=policy
+        )
+        == "official_compaction"
+    )
+
+
 @pytest.mark.parametrize("legacy_value", [4096, 32768])
 def test_audit_uses_completion_limit_precedence_from_pinned_vllm(
     official_payload: dict, legacy_value: int

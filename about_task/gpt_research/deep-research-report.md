@@ -12,10 +12,11 @@ Measured run outcomes belong in [experiments](../../experiments/README.md).
 
 ## A — Establish and improve the harness
 
-First complete the unmodified official sample baseline: both sample LoRAs, original
-prompts, sampling and evaluation YAML. Preserve its unspecified seed and read limits
-from the supplied configuration. Record wrapper/environment differences explicitly.
-Change the submission only after this full baseline measurement.
+First complete the user-selected [no-LoRA sample baseline](../../submissions/README.md),
+copied from Andrey's `gemma_kaggle` agent. Preserve its prompt, tools, sampling and
+evaluation YAML, including its unspecified seed. Record source hashes and local
+wrapper/environment differences. The earlier unchanged organizer sample was stopped
+by the user and is no longer a prerequisite for harness work.
 
 Then reproduce relevant public mechanisms through the supported competition ADK.
 The public corpus is concentrated in a few repositories, so local improvements need
@@ -90,7 +91,7 @@ mechanisms and limits. Do not force every method into one sequence.
 
 | Transition | Required evidence |
 |---|---|
-| Baseline → harness changes | Complete unchanged-sample development evaluation with official outcomes and cost |
+| Baseline → harness changes | Complete no-LoRA sample development evaluation with official outcomes and cost |
 | A+B → mass teacher rollouts | Paired multi-seed selection solve/time benefit, external repository transfer, valid ADK package and sequential L4 replay with reserve |
 | Accepted tasks → training | Frozen data lineage/pools, functional verifiers, leakage review and compatible verified trajectories |
 | Training → finalist | Paired downstream execution and external_selection, compatible export and measured runtime |
@@ -103,8 +104,8 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
-- The unchanged official sample baseline is registered and running; its status and
-  eventual metrics belong in the [run index](../../experiments/README.md).
+- The no-LoRA sample baseline is being prepared; its registered status and measured
+  outcomes belong in the [run index](../../experiments/README.md).
 - Frozen local validation and execution tooling are available. Broad external
   executable validation remains unfinished and blocks transfer claims.
 - The [GitHub pipeline](../../src/gemma4_agent/data_pipeline/README.md) has a verified

@@ -1,0 +1,19 @@
+{
+  "candidate": "no-lora-sample",
+  "source_host": "stage-h200-node2",
+  "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/gemma_kaggle",
+  "borrowed_at_utc": "2026-10-06T22:12:41.807161+00:00",
+  "files_sha256": {
+    "agent.yaml": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9",
+    "eval_config.yaml": "9c2eb266cf70c9834e3e88c9d8ef5b9929d076f48ff075d96bd4cbf75eb79570",
+    "configs/sampling.yaml": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6",
+    "prompts/system.md": "fc11ccf221349d9a243285a4ccb087f317d91fa696caefa48618e3e12321c253"
+  },
+  "source_run_directories": [
+    "/data/projects/a_akifev/gemma4-agent/results/gk-base-s1",
+    "/data/projects/a_akifev/gemma4-agent/results/gk-base-s2"
+  ],
+  "results_imported": false,
+  "adapter_policy": "No adapter declarations or weights",
+  "local_environment_policy": "Use this project's pinned model and frozen cv_v1 Docker health environment; source subprocess/Python 3.13 sandbox, sharding and optional L4 pacing are not adopted"
+}

@@ -7,40 +7,7 @@ from typing import Any
 
 import httpx
 
-
-def validate_sampling(
-    payload: dict[str, Any], seed: int | None, *, compaction_prefix: str | None = None
-) -> str:
-    expected = {"seed": seed}
-    for key, value in expected.items():
-        if payload.get(key) != value:
-            raise ValueError(f"Effective HTTP {key} differs: {payload.get(key)!r} != {value!r}")
-    if payload.get("chat_template_kwargs", {}).get("enable_thinking") is not True:
-        raise ValueError("Effective HTTP thinking is not enabled")
-    if payload.get("thinking_token_budget") != 4096:
-        raise ValueError("Effective HTTP thinking budget differs")
-    messages = payload.get("messages", [])
-    if (
-        compaction_prefix
-        and not payload.get("tools")
-        and len(messages) == 1
-        and messages[0].get("role") == "user"
-        and isinstance(messages[0].get("content"), str)
-        and messages[0]["content"].startswith(compaction_prefix)
-    ):
-        for key in ("temperature", "top_p", "max_tokens", "max_completion_tokens"):
-            if payload.get(key) is not None:
-                raise ValueError(f"Effective HTTP compaction {key} differs from ADK default")
-        return "official_compaction"
-    for key, value in {"temperature": 0.2, "top_p": 0.95}.items():
-        if payload.get(key) != value:
-            raise ValueError(f"Effective HTTP {key} differs: {payload.get(key)!r} != {value!r}")
-    maximum = payload.get("max_completion_tokens")
-    if maximum is None:
-        maximum = payload.get("max_tokens")
-    if maximum != 16384:
-        raise ValueError(f"Effective HTTP max output tokens differs: {maximum!r} != 16384")
-    return "agent"
+from gemma4_agent.evaluation.sampling import validate_sampling as validate_sampling
 
 
 class RequestAudit:
@@ -51,6 +18,7 @@ class RequestAudit:
         self.compaction_prefix = compaction_prefix
         self.log: Path | None = None
         self.seed: int | None = None
+        self.sampling: dict[str, Any] | None = None
         self.active = False
         self.require_sample = True
         self.requests = 0
@@ -82,7 +50,10 @@ class RequestAudit:
                             raise ValueError("HTTP audit has no active observation")
                         if audit.require_sample:
                             request_kind = validate_sampling(
-                                payload, audit.seed, compaction_prefix=audit.compaction_prefix
+                                payload,
+                                audit.seed,
+                                compaction_prefix=audit.compaction_prefix,
+                                sampling=audit.sampling,
                             )
                         elif payload.get("seed") != audit.seed:
                             raise ValueError("Effective HTTP seed differs")
@@ -140,8 +111,16 @@ class RequestAudit:
     def start(self) -> None:
         self.thread.start()
 
-    def activate(self, log: Path, seed: int | None, *, require_sample: bool = True) -> None:
+    def activate(
+        self,
+        log: Path,
+        seed: int | None,
+        *,
+        require_sample: bool = True,
+        sampling: dict[str, Any] | None = None,
+    ) -> None:
         self.log, self.seed, self.require_sample = log, seed, require_sample
+        self.sampling = sampling
         self.active = True
         self.requests, self.errors = 0, []
         self.requests_by_kind = {}

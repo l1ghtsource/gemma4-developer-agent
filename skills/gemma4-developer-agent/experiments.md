@@ -108,9 +108,10 @@ hashes and purpose; it is an audit declaration, not automatic context injection.
 submission paths/hashes. Use an empty list with a reason for runs without a solver.
 Record effective loading in runtime traces/compatibility results; do not place
 research documents, split metadata or evaluator labels in the solver package.
-The baseline example retains the official prompt. A custom candidate such as
-[root_v0.md](assets/prompts/root_v0.md) requires its own declared source/hash and
-paired experiment after the unmodified sample baseline is complete.
+The active baseline is defined by the [research plan](../../about_task/gpt_research/deep-research-report.md#current-completion-status).
+The official-sample schema above is an example, not a required candidate. A custom
+candidate such as [root_v0.md](assets/prompts/root_v0.md) requires its own declared
+source/hash and a paired experiment after the active baseline is complete.
 
 Copy effective HTTP sampling and actual evaluator caps, not merely requested YAML.
 Before execution starts, a registration correction may replace the planned revision

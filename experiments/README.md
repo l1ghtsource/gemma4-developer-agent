@@ -22,9 +22,15 @@ index. Unit tests and documentation checks also do not create experiments.
 
 ## Run index
 
-No research experiments have run yet. Add a planned row when a baseline or method
-comparison starts; update that row with its completed metrics and decision.
-Technical preparation is described in [startup.md](../skills/gemma4-developer-agent/startup.md).
+Registered research evaluations are listed below. Partial runs cannot establish gains.
+Setup and environment differences are in the [runtime guide](../runtime/README.md).
+
+| Experiment | Protocol | Observations | Status | Decision |
+|---|---|---:|---|---|
+
+The user-stopped organizer sample is retained in ignored `.runtime/stopped-runs/`.
+The active baseline is the [no-LoRA sample](../submissions/README.md).
+Its results cannot reuse the stopped sample's rows.
 
 ## Frozen split
 

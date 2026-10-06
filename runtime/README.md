@@ -73,7 +73,9 @@ CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research \
 ```
 
 Registration and interpretation follow [experiment_v2](../skills/gemma4-developer-agent/experiments.md).
-The runner snapshots the entire official sample, including both adapters. Operational
+The runner snapshots the declared candidate. Its CLI defaults to the
+[no-LoRA sample](../submissions/README.md); use `probe --submission data/sample_submission
+--label official-sample` for a separate organizer-sample diagnostic. Operational
 budgets come from `eval_config.yaml`, sampling from `configs/sampling.yaml`; no seed
 or task cap is injected. `run.json` records actual wrapper settings and source hashes.
 Completed observations survive restart, and changed inputs are rejected.
@@ -87,7 +89,7 @@ so hidden-entrypoint parity cannot be independently established from this SDK ru
 
 `swegemma eval` expects an existing inference endpoint. The legacy `make sample-smoke`
 launcher follows the notebook's TP=4 lifecycle; it does not expand current GPU
-authorization. Prefer the TP=1 research runner for the registered sample baseline.
+authorization. Prefer the TP=1 research runner for the registered baseline.
 H200 execution does not establish the L4 sequential runtime/reserve gate.
 
 ## Local environment differences
