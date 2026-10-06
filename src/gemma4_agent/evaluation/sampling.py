@@ -43,9 +43,13 @@ def validate_sampling(
     if payload.get("thinking_token_budget") != thinking["thinking_budget"]:
         raise ValueError("Effective HTTP thinking budget differs")
     if compaction:
-        for key in ("temperature", "top_p", "top_k", "max_tokens", "max_completion_tokens"):
+        for key in ("temperature", "top_p", "max_tokens", "max_completion_tokens"):
             if payload.get(key) is not None:
                 raise ValueError(f"Effective HTTP compaction {key} differs from ADK default")
+        if payload.get("top_k") not in (None, policy.get("top_k")):
+            raise ValueError(
+                "Effective HTTP compaction top_k differs from the candidate model route"
+            )
         return "official_compaction"
     for key in ("temperature", "top_p"):
         if key in policy and payload.get(key) != policy[key]:

@@ -73,21 +73,31 @@ def test_candidate_output_limit_is_checked_against_its_own_yaml(
             validate_sampling(official_payload, 0, sampling=policy)
 
 
-def test_compaction_keeps_default_omissions_with_a_custom_agent_policy(
+@pytest.mark.parametrize("top_k", [None, 40.0, 64.0])
+def test_compaction_keeps_standard_omissions_and_inherited_candidate_top_k(
     compaction_payload: dict,
+    top_k: float | None,
 ) -> None:
     policy = {
         "temperature": 0.2,
         "top_p": 0.95,
+        "top_k": 40,
         "max_output_tokens": 8192,
-        "thinking_config": {"include_thoughts": True, "thinking_budget": 2048},
+        "thinking_config": {"include_thoughts": True, "thinking_budget": 4096},
     }
-    assert (
-        validate_sampling(
-            compaction_payload, 0, compaction_prefix="Pinned summary: ", sampling=policy
+    compaction_payload["top_k"] = top_k
+    if top_k == 64:
+        with pytest.raises(ValueError, match="compaction top_k"):
+            validate_sampling(
+                compaction_payload, 0, compaction_prefix="Pinned summary: ", sampling=policy
+            )
+    else:
+        assert (
+            validate_sampling(
+                compaction_payload, 0, compaction_prefix="Pinned summary: ", sampling=policy
+            )
+            == "official_compaction"
         )
-        == "official_compaction"
-    )
 
 
 @pytest.mark.parametrize("legacy_value", [4096, 32768])

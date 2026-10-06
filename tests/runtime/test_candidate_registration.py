@@ -45,7 +45,7 @@ def candidate_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(runner, "ROOT", tmp_path)
     monkeypatch.setattr(runner, "MODEL", tmp_path / "model")
     monkeypatch.setattr(runner, "adapter_names", lambda submission: [])
-    monkeypatch.setattr(runner, "official_compaction", lambda: {})
+    monkeypatch.setattr(runner, "official_compaction", lambda sampling=None: {})
     monkeypatch.setattr(runner, "verified_serving_overlay", lambda: (Path("synthetic"), {}))
     monkeypatch.setattr(runner, "checked_output", lambda *args: "synthetic-id")
     monkeypatch.setattr(runner.subprocess, "check_output", lambda *args, **kwargs: b"")

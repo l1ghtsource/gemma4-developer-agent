@@ -68,7 +68,7 @@ def timestamp() -> str:
     return datetime.now(UTC).isoformat()
 
 
-def official_compaction() -> dict[str, Any]:
+def official_compaction(sampling: dict[str, Any] | None = None) -> dict[str, Any]:
     from google.adk.apps.llm_event_summarizer import (  # ty: ignore[unresolved-import]
         LlmEventSummarizer,
     )
@@ -83,12 +83,13 @@ def official_compaction() -> dict[str, Any]:
         "sampling": {
             "temperature": None,
             "top_p": None,
+            "top_k": sampling.get("top_k") if sampling else None,
             "max_output_tokens": None,
             "seed": "Unchanged sample policy; HTTP seed unspecified",
             "thinking_token_budget": 4096,
             "enable_thinking": True,
         },
-        "omitted_sampling_policy": "Unchanged ADK defaults resolved by vLLM/model generation config",
+        "omitted_sampling_policy": "ADK omits standard generation fields; top_k can persist in the candidate model route's provider kwargs",
         "resolved_generation_defaults": {
             key: generation[key] for key in ("temperature", "top_p", "top_k")
         },
@@ -302,7 +303,7 @@ def populate(
                 "overlap_size": 2,
                 "token_threshold": 14336,
                 "event_retention_size": 5,
-                "summarizer": official_compaction(),
+                "summarizer": official_compaction(settings.sampling),
                 "source": "data/HARNESS_README.md section 7.2, scoring entrypoint settings",
             },
             "context_cache": {"min_tokens": 2048, "ttl_seconds": 1800, "cache_intervals": 10},
@@ -706,7 +707,7 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
     overlay_wheel, overlay_record = verified_serving_overlay()
     apply_serving_overlay(server, overlay_wheel)
     write_json(session / "serving_overlay.json", overlay_record, exclusive=True)
-    compaction = official_compaction()
+    compaction = official_compaction(sample_settings(submission).sampling)
     if compaction != plan["effective_config"]["events_compaction"]["summarizer"]:
         raise ValueError("Installed ADK compaction changed since registration")
     audit = RequestAudit(
