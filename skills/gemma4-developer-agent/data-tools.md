@@ -118,7 +118,10 @@ Measured technical pilot: 120 PRs listed, 16 normalized, six considered by the
 verification stage (one duplicate excluded; five executed), four execution PASS,
 three after original-issue/test alignment and explicit solution-leakage review.
 Artifacts and failed attempts remain in ignored data/diagnostic storage. This is
-not a builder-comparison experiment or measured model gain. Broad external validation,
+not a builder-comparison experiment or measured model gain. The controller now also
+implements partitioned broad discovery, frozen owner pools, a metadata PR queue and
+bounded resumable normalization; its broad crawl has no verified corpus claim yet.
+Broad external validation,
 submodule/LFS support, code-semantic dedup, benchmark overlap auditing and automated
 builder comparisons remain scale gates. Selection/blind repositories stayed closed.
 

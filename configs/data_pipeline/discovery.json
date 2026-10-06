@@ -1,0 +1,13 @@
+{
+  "version": "github_discovery_v1",
+  "min_stars": 200,
+  "max_stars": 1000000,
+  "pushed_since": "2024-10-06",
+  "created_until": "2026-10-06",
+  "min_closed_issues": 10,
+  "min_merged_prs": 10,
+  "max_size_kib": 500000,
+  "selection_percent": 10,
+  "blind_percent": 10,
+  "split_salt": "github-owner-pools-v1"
+}

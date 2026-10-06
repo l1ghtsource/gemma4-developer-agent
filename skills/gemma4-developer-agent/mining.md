@@ -160,4 +160,7 @@ distilabel or builder prompts can orchestrate annotations; none replaces the ver
 Record source commit, license, native/competition compatibility, accepted-task yield,
 cost and rejection reasons before scaling. Tool details and current maintenance
 caveats are in data-tools.md. The bounded pilot collected 120 PRs and exported three
-reviewed executable tasks; no mass crawl or teacher rollout ran.
+reviewed executable tasks. A broad metadata crawl and bounded historical normalization
+wave are now available through the controller; no teacher rollout has run.
+Candidate volume cannot substitute for a completed functional verifier or benchmark
+overlap audit. Mass teacher collection remains behind A+B.

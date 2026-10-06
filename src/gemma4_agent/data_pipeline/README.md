@@ -12,6 +12,75 @@ describes adoption choices and [source pins](../../../configs/data_pipeline/tool
 
 ## Execution
 
+Broad collection uses [discovery.json](../../../configs/data_pipeline/discovery.json):
+primary Python, 200–1,000,000 stars, pushed since 2024-10-06, at least ten closed
+issues and ten merged PRs, a supported permissive head license, no forks/archives,
+and at most 500,000 KiB reported repository size. Obvious `awesome*` catalogs are
+excluded. These are candidate filters, not executable-task or training acceptance.
+The activity filter checks pushes on any branch. Head license metadata still needs
+the historical base-license check. The star upper bound is a declared search bound.
+
+Repository search recursively partitions star counts and, when necessary, creation
+dates to avoid GitHub's 1,000-result cap. Four independent read workers fetch the
+result pages, shrinking page size when GraphQL resource limits require it;
+failed/partial GraphQL responses cannot enter the cache. Queries,
+fetch timestamps, response hashes, shard counts and count mismatches are retained.
+This is a dated API-visible inventory; mutable search does not guarantee every
+repository was found. Topics are omitted from the production discovery request
+after the initial nested-topic query exceeded GitHub resource limits.
+
+The pilot's owner reservations are preserved. Other owners receive deterministic
+80/10/10 development/selection/blind assignments before PR/issue/test reads.
+Related-owner/mirror and benchmark component audits remain pending; these owner
+groups are conservative discovery families, not a completed semantic dedup audit.
+Selection/blind receive repository metadata only; `queue` and `collect` never fetch
+their task content. All discovered records remain `training_eligible=false`.
+
+Start a persistent CPU crawl from the repository root:
+
+```bash
+uv run --locked --extra mining python -m scripts.data_pipeline.launch \
+  --output data/pipelines/github-scale-v1 --pr-limit 100 --max-tasks 2000
+```
+
+The launcher freezes source/config copies under `.runtime/diagnostics/data-pipeline/`,
+records the PID/log in `active-launch.json`, and prevents duplicate active launches
+for the same output. It discovers the full configured pool, indexes up to 100
+recently updated merged PRs per development repository within 2023-10-06 through
+2026-10-06, then attempts at most 2,000 historical normalizations in total. This is
+a bounded first normalization wave, not a claim that every PR in the pool is read.
+PR metadata prefiltering requires Python production/test changes, an original issue
+link, bounded file count and a non-mechanical title. Full hydration and provenance
+checks still run in `collect`. Native environment recipes for new repos are pending.
+No automatic Docker build, LLM call, teacher trajectory or training starts here.
+
+Rate limits pause the worker with a recorded retry time and a bounded retry count;
+short transient failures have bounded retries; authentication/query errors stop it.
+Rerun the same launch after a stopped job to
+reuse cached discovery, indexed repos and per-task checkpoints. Frozen thresholds,
+date/PR windows and pools cannot change in place. Increase only the normalization
+budget for a subsequent wave, or use a new output for changed selection methods.
+
+Stage commands and reports:
+
+```bash
+uv run --locked python -m scripts.data_pipeline.run discover \
+  --output data/pipelines/github-scale-v1
+uv run --locked python -m scripts.data_pipeline.run queue \
+  --config data/pipelines/github-scale-v1/pipeline-config.json \
+  --output data/pipelines/github-scale-v1/tasks --pr-limit 100
+uv run --locked --extra mining python -m scripts.data_pipeline.run collect \
+  --config data/pipelines/github-scale-v1/pipeline-config.json \
+  --output data/pipelines/github-scale-v1/tasks --queued --max-tasks 2000
+```
+
+`discovery-report.json`, `tasks/queue-report.json`, `tasks/collection-report.json`,
+`build-status.json` and `build-report.json` distinguish repositories, PR candidates
+and historical tasks. `queue-report` updates every 25 new repos and at stage end;
+the process log records every completed repo. Candidate collection completion is
+separate from execution acceptance, leakage review and solver export. Broad crawl
+outputs live in ignored data storage, not the research experiment index.
+
 Run from the repository root with GitHub CLI authentication and Docker Desktop:
 
 ```bash
@@ -100,7 +169,9 @@ This is a technical pilot, not an experiment comparing builders, a model score o
 a completed external validation set. Diagnostic failures remain in
 `.runtime/diagnostics/data-pipeline/` and ignored pilot storage. Selection/blind
 pools, model inference, training and mass teacher trajectories remain closed.
-Graphs/embeddings, benchmark-overlap catalogs, semantic code deduplication,
-automated environment builders and broad repository discovery are next scale gates.
+Broad repository discovery and resumable PR indexing are implemented; the first
+large crawl is running and has no completed corpus acceptance claim.
+Graphs/embeddings, benchmark-overlap catalogs, semantic code deduplication and
+automated environment builders remain scale gates.
 Native Python 3.12 validity has been tested; the official competition harness and
 its protected-file restoration have not yet been audited on these exported tasks.

@@ -254,7 +254,12 @@ a CPU pilot: 120 listed PRs, 16 normalized candidates, five executed, four execu
 PASS and three reviewed exported tasks. Two repo families are represented; Lark's
 test submodule remains unsupported. Repository/owner pools were frozen, with no
 selection/blind issue or verifier access. This is technical construction evidence,
-not a measured model gain or a completed external validation set.
+not a measured model gain or a completed external validation set. Broad Python
+repository discovery, owner-disjoint pools, resumable PR indexing and bounded
+historical normalization are implemented. A persistent CPU crawl is running under
+`data/pipelines/github-scale-v1`; its live reports distinguish candidate counts from
+execution acceptance. New environment profiles, benchmark/component audits and
+mass teacher trajectories remain separate gates.
 
 Not completed: agent execution, baseline solve scores, broad external executable
 validation, mined training corpus, teacher trajectories, training and submissions.

@@ -10,6 +10,12 @@ from gemma4_agent.data_pipeline.models import sha256, write_json
 from gemma4_agent.data_pipeline.quality import Quarantine
 
 
+class GitHubUnavailable(RuntimeError):
+    def __init__(self, message: str, *, kind: str = "unknown") -> None:
+        super().__init__(message)
+        self.kind = kind
+
+
 class GitHub:
     def __init__(self, cache: Path) -> None:
         self.cache = cache
@@ -23,17 +29,55 @@ class GitHub:
                 raise ValueError("GitHub cache integrity failure")
             return envelope["response"]
         for attempt in range(3):
-            result = subprocess.run(
-                ["gh", "api", *args], capture_output=True, text=True, timeout=60, check=False
-            )
+            try:
+                result = subprocess.run(
+                    ["gh", "api", *args], capture_output=True, text=True, timeout=60, check=False
+                )
+            except subprocess.TimeoutExpired:
+                if attempt == 2:
+                    raise GitHubUnavailable("GitHub request timeout", kind="transient") from None
+                continue
             if result.returncode == 0:
                 break
+            try:
+                failure = json.loads(result.stdout)
+            except ValueError:
+                failure = {}
+            messages = " ".join(
+                str(error.get("message", "")) for error in failure.get("errors", [])
+            )
+            if "resource limit" in (result.stderr + messages).lower():
+                raise GitHubUnavailable("GraphQL query resource limit", kind="resource_limit")
+            if "rate limit" in (result.stderr + messages).lower():
+                raise GitHubUnavailable(
+                    "GitHub rate limit; resume this run after reset", kind="rate_limit"
+                )
             if attempt == 2:
-                raise RuntimeError("GitHub read failed; check authentication and rate limits")
-            time.sleep(0.5 * 2**attempt)
+                kind = (
+                    "transient"
+                    if any(
+                        value in result.stderr.lower()
+                        for value in ("502", "503", "504", "connecting", "timeout")
+                    )
+                    else "unknown"
+                )
+                raise GitHubUnavailable(
+                    "GitHub read failed; check authentication or query limits", kind=kind
+                )
+            time.sleep(2**attempt)
         data = json.loads(result.stdout)
         if isinstance(data, dict) and data.get("errors"):
-            raise RuntimeError("GraphQL returned errors")
+            kind = (
+                "resource_limit"
+                if any(
+                    "resource limit" in str(error.get("message", "")).lower()
+                    for error in data["errors"]
+                )
+                else "unknown"
+            )
+            raise GitHubUnavailable(
+                "GraphQL returned errors; partial responses cannot be used", kind=kind
+            )
         write_json(
             path,
             {

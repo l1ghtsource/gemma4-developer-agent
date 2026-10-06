@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := help
 DATA_OUTPUT ?= data/pipelines/pilot-v2
 DATA_LIMIT ?= 40
+SCALE_OUTPUT ?= data/pipelines/github-scale-v1
 
 ifeq ($(shell uname -s),Linux)
 UV ?= $(if $(wildcard third_party/tools/uv/uv-x86_64-unknown-linux-gnu/uv),third_party/tools/uv/uv-x86_64-unknown-linux-gnu/uv,uv)
@@ -55,6 +56,12 @@ data-verify: ## Verify normalized tasks in offline Linux CPU containers.
 
 data-export: ## Export reviewed tasks with separate solver and evaluator payloads.
 	$(RUN) --extra mining python -m scripts.data_pipeline.run export --output $(DATA_OUTPUT)
+
+data-discover: ## Discover a broad Python repository pool with frozen owner splits.
+	$(RUN) python -m scripts.data_pipeline.run discover --output $(SCALE_OUTPUT)
+
+data-build: ## Launch persistent discovery, PR indexing and 2000 task-normalization attempts.
+	$(RUN) --extra mining python -m scripts.data_pipeline.launch --output $(SCALE_OUTPUT) --pr-limit 100 --max-tasks 2000
 
 pre-commit: ## Run the configured Git checks over the repository.
 	$(RUN) pre-commit run --all-files

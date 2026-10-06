@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from gemma4_agent.data_pipeline.github import GitHub
+from gemma4_agent.data_pipeline.github import GitHub, GitHubUnavailable
 from gemma4_agent.data_pipeline.models import (
     Candidate,
     PipelineConfig,
@@ -143,22 +143,44 @@ def normalize(
     return candidate
 
 
-def collect(config: PipelineConfig, root: Path, *, limit: int) -> dict[str, Any]:
+def collect(
+    config: PipelineConfig, root: Path, *, limit: int, queued: bool = False, max_tasks: int = 0
+) -> dict[str, Any]:
     if not 1 <= limit <= 300:
         raise ValueError("Pilot limit must be between 1 and 300 PRs per repository")
     freeze(config, root)
     api = GitHub(root / "github-cache")
-    for repository in config.repositories:
+    completed = 0
+    if max_tasks < 0:
+        raise ValueError("max_tasks must be nonnegative")
+    repositories = config.repositories
+    if queued:
+        repositories = sorted(repositories, key=lambda repo: sha256(repo.repo.lower()))
+    for repository in repositories:
         # Held-out pools are reserved without reading their issues, diffs or test outcomes.
         if repository.pool != "external_dev":
             continue
-        metadata = api.query([f"repos/{repository.repo}"])
-        for row in api.merged(repository.repo, limit):
+        if queued:
+            index_path = root / "pr-index" / (repository.repo.replace("/", "__") + ".json")
+            if not index_path.exists():
+                continue
+            index = json.loads(index_path.read_text())
+            if index["repo"] != repository.repo or index["pool"] != repository.pool:
+                raise ValueError("PR index does not match the frozen repository pool")
+            rows = index["rows"]
+        else:
+            rows = api.merged(repository.repo, limit)
+        metadata = None
+        for row in rows:
             task_id = f"{repository.repo.replace('/', '__')}-{row['number']}"
             status_path = root / "status" / (task_id + ".json")
             if status_path.exists():
                 continue
+            if max_tasks and completed >= max_tasks:
+                return collection_report(root)
             try:
+                if metadata is None:
+                    metadata = api.query([f"repos/{repository.repo}"])
                 candidate = normalize(api, repository, row, metadata, config, root)
                 record = {
                     "task_id": task_id,
@@ -167,6 +189,9 @@ def collect(config: PipelineConfig, root: Path, *, limit: int) -> dict[str, Any]
                     "reasons": [],
                     "candidate_sha256": sha256(candidate.model_dump_json()),
                 }
+            except GitHubUnavailable:
+                collection_report(root)
+                raise
             except (Quarantine, RuntimeError, ValueError) as error:
                 record = {
                     "task_id": task_id,
@@ -175,6 +200,8 @@ def collect(config: PipelineConfig, root: Path, *, limit: int) -> dict[str, Any]
                     "reasons": [str(error)],
                 }
             write_json(status_path, record)
+            completed += 1
+            collection_report(root)
             print(
                 json.dumps(
                     {"task_id": task_id, "stage": record["stage"], "reasons": record["reasons"]}
