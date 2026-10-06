@@ -6,8 +6,10 @@ Stages A+B do not train Gemma. Primary sources: [registry](reference.md).
 ## Compatibility before optimization
 
 Use a stripped official sample without main_lora/tool_lora as baseline. Pin wheels,
-Docker, Gemma revision and compiler. The local wheel folder does not contain the
-full swegemma/adk-submission/vLLM stack; exact-runtime reproduction remains outstanding.
+Docker, Gemma revision and compiler. The pinned v28 wheelhouse and evaluator are installed on stage-h200-node2.
+Model loading, adapter effects and scored-runtime behavior still require verification.
+Store compatibility probes in `.runtime/diagnostics/`; register baseline and method
+comparisons in `experiments/`.
 
 Probe supported agent classes/tools/skills and actual sequential execution.
 Generic ParallelAgent availability does not establish supported parallel inference.
@@ -143,7 +145,7 @@ not patch similarity or judge preference. Shortlist on dev, use limited paired s
 and external_selection, then freeze A+B. Joint harness/prompt search follows isolated
 reproductions and interaction ablations.
 
-Initial candidate: [root_v0.md](assets/prompts/root_v0.md); it is not a measured champion.
+Initial candidate: [root_v0.md](assets/prompts/root_v0.md); it has not been evaluated.
 A prompt changed after SFT becomes a new registered paired experiment.
 
 ## Connect a candidate to the scored runtime

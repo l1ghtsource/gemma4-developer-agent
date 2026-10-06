@@ -19,6 +19,7 @@ def registration_args(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> argpar
         "scripts/runtime/__init__.py",
         "scripts/runtime/run_sample.py",
         "scripts/runtime/runtime_tools.py",
+        "scripts/runtime/diagnostics.py",
         "scripts/runtime/sandbox_storage.py",
         "experiments/README.md",
     ):
@@ -43,7 +44,7 @@ def registration_args(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> argpar
     monkeypatch.setattr(run_sample, "checked_output", lambda *args: "synthetic-id")
     monkeypatch.setattr(run_sample.subprocess, "check_output", lambda *args, **kwargs: b"")
     return argparse.Namespace(
-        exp_id=None,
+        run_id=None,
         task_id="requests_6589",
         submission=tmp_path / "submission",
         model=tmp_path / "model",
@@ -58,17 +59,18 @@ def registration_args(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> argpar
 def test_registration_retains_importable_hashed_inputs_without_starting_inference(
     registration_args: argparse.Namespace,
 ) -> None:
+    index = run_sample.ROOT / "experiments/README.md"
+    original_index = index.read_bytes()
     run = run_sample.register(registration_args, [])
     plan = json.loads((run / "run.json").read_text())
     for relative, expected in plan["config_hashes"].items():
         assert sha256(run / relative) == expected
     assert (run / "splits/eval_ids.txt").read_text() == "requests_6589\n"
-    assert json.loads((run / "metrics.json").read_text())["status"] == "planned"
-    assert run.name in (run.parent / "README.md").read_text()
-    assert (
-        "No model inference or task evaluation has run yet."
-        not in (run.parent / "README.md").read_text()
-    )
+    assert json.loads((run / "status.json").read_text())["status"] == "planned"
+    assert run.parent == run_sample.ROOT / ".runtime/diagnostics/sample-smoke"
+    assert index.read_bytes() == original_index
+    assert not (run / "experiment.md").exists()
+    assert plan["schema_version"] == "runtime_diagnostic_v1"
     subprocess.run(
         [
             sys.executable,
@@ -90,7 +92,7 @@ def test_registration_never_replaces_an_existing_run(
     registration_args: argparse.Namespace,
 ) -> None:
     run = run_sample.register(registration_args, [])
-    registration_args.exp_id = run.name
+    registration_args.run_id = run.name
     original = (run / "run.json").read_bytes()
     with pytest.raises(FileExistsError):
         run_sample.register(registration_args, [])

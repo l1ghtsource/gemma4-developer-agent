@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from scripts import ROOT
+from scripts.runtime.diagnostics import create_diagnostic
 from scripts.runtime.runtime_tools import (
     HEALTH_IMAGE,
     IMAGE,
@@ -131,9 +132,6 @@ def health_outcome(base: dict[str, Any], gold: dict[str, Any]) -> tuple[bool, st
 
 def register(args: argparse.Namespace, ids: list[str]) -> Path:
     now = datetime.now(UTC)
-    exp_id = args.exp_id or f"{now:%Y-%m-%d}_001_gold-health-{now:%H%M%S}"
-    if Path(exp_id).name != exp_id or not exp_id.startswith(f"{now:%Y-%m-%d}_"):
-        raise ValueError("exp_id must be a single directory name with today's UTC date prefix")
     verify_manifest(ROOT / "third_party/wheelhouse")
     if args.image == HEALTH_IMAGE:
         verify_py312_companions()
@@ -157,14 +155,15 @@ def register(args: argparse.Namespace, ids: list[str]) -> Path:
                     seen[key] = sha256(path)
                 if seen[key] != expected:
                     raise ValueError(f"Wheel profile content changed: {iid}/{name}")
-    run = ROOT / "experiments" / exp_id
-    run.mkdir()
+    run = create_diagnostic("gold-health", args.run_id, root=ROOT)
+    run_id = run.name
     for name in ("config", "splits", "logs", "artifacts"):
         (run / name).mkdir()
     sources = (
         "scripts/__init__.py",
         "scripts/runtime/__init__.py",
         "scripts/runtime/runtime_tools.py",
+        "scripts/runtime/diagnostics.py",
         "scripts/runtime/sandbox_storage.py",
         "scripts/validation/__init__.py",
         "scripts/validation/gold_health.py",
@@ -205,17 +204,15 @@ def register(args: argparse.Namespace, ids: list[str]) -> Path:
         for name in ("swegemma", "adk-eval-core", "adk-submission", "google-adk", "docker")
     }
     plan = {
-        "schema_version": "experiment_v2",
-        "exp_id": exp_id,
-        "parent_exp": args.parent_exp,
-        "phase": "A",
-        "run_type": "compatibility",
+        "schema_version": "runtime_diagnostic_v1",
+        "run_id": run_id,
+        "parent_run": args.parent_run,
+        "diagnostic_kind": "gold-health",
         "split_id": "cv_v1",
         "eval_protocol": args.protocol,
         "task_ids": ids,
         "seeds": [],
-        "hypothesis": "Measure official gold-patch PASS and functional base rejection on every planned task",
-        "single_change": "Evaluator-only environment health; no model, optimizer or training",
+        "purpose": "Check official gold-patch PASS and functional base rejection on every planned task",
         "dataset_sha256": sha256(ROOT / "data/tasks.jsonl"),
         "split_manifest_sha256": sha256(split / "manifest.json"),
         "task_ids_sha256": sha256(run / "splits/eval_ids.txt"),
@@ -250,7 +247,7 @@ def register(args: argparse.Namespace, ids: list[str]) -> Path:
             if args.wheel_profiles
             else None,
         },
-        "selection_rule": "Keep only infrastructure readiness; never infer a solver gain or drop failed IDs",
+        "success_criteria": "Record environment outcomes for all planned tasks without dropping failures",
         "base_rule": "Nonzero test exit with a JUnit assertion failure and no collection errors; gold must pass official JUnit validation",
         "research_context": [
             {"path": str(p.relative_to(ROOT)), "sha256": sha256(p)}
@@ -277,7 +274,7 @@ def register(args: argparse.Namespace, ids: list[str]) -> Path:
                 json.dumps(
                     {
                         "timestamp_utc": now.isoformat(),
-                        "exp_id": exp_id,
+                        "run_id": run_id,
                         "purpose": "User-authorized all129 gold environment audit, no solver or model",
                         "candidate_hashes": [],
                         "revealed_fields": [
@@ -293,46 +290,14 @@ def register(args: argparse.Namespace, ids: list[str]) -> Path:
                 + "\n"
             )
     write_json(
-        run / "metrics.json",
+        run / "status.json",
         {
-            "schema_version": "experiment_v2",
+            "schema_version": "runtime_diagnostic_v1",
             "status": "planned",
             "incomplete": True,
             "derived": None,
             "decision": "pending",
         },
-    )
-    (run / "experiment.md").write_text(
-        f"# {exp_id} — Gold-patch environment health\n\n"
-        "Contract: [experiment_v2](../../skills/gemma4-developer-agent/experiments.md). "
-        "Validation: [cv_v1](../../skills/gemma4-developer-agent/validation.md).\n\n"
-        "## Registered before execution\n\n"
-        f"Phase A; compatibility; protocol `{args.protocol}`; {len(ids)} planned base/gold pairs. "
-        f"Parent: `{args.parent_exp}`. No model, seed, optimizer, teacher or training.\n\n"
-        f"Docker: `{args.image}`, digest `{image_digest}`. "
-        f"{args.jobs} isolated CPU workers, network none, 4 GiB and 2 CPUs per container; "
-        f"{args.timeout}s command timeout. "
-        f"Data storage: `{args.data_storage}`; HTTPBin-extra isolation: `{args.isolate_httpbin_extras}`.\n\n"
-        "Measure official gold PASS and strict functional base FAIL-to-gold PASS. "
-        "Never count skipped required nodes as passing, modify tests/scorer, or drop failed IDs. "
-        "No solver-gain or Kaggle-parity claim.\n\n"
-        "[run.json](run.json) freezes dataset/snapshot/ID hashes, source and dependency "
-        "manifests, versions, wheel profiles, consulted documents and effective settings. "
-        "Inputs are copied into config/ and splits/.\n\n"
-        "## Evidence and feedback\n\n"
-        "[metrics.json](metrics.json) records lifecycle and aggregates; per_item.jsonl "
-        "and artifacts/ retain development verification and JUnit. All129 held-out raw "
-        "evidence stays under `.runtime/closed-health/<exp_id>/`; access is logged first. "
-        "No hidden-test or gold fields enter a solver or tuning/training input. "
-        "The all129 environment audit is not the final model audit and qualifies local blindness.\n"
-    )
-    index = ROOT / "experiments/README.md"
-    index.write_text(
-        index.read_text().replace(
-            "No model inference or task evaluation has run yet.",
-            "Evaluator-only health work is registered below; no model inference or solver baseline has run yet.",
-        )
-        + f"\n- [{exp_id}]({exp_id}/experiment.md): registered {args.protocol} gold health; lifecycle in metrics.json.\n"
     )
     return run
 
@@ -473,9 +438,9 @@ def execute(run: Path, args: argparse.Namespace, ids: list[str]) -> None:
         raise ValueError("Planned tasks are missing from the dataset")
     started = datetime.now(UTC).isoformat()
     write_json(
-        run / "metrics.json",
+        run / "status.json",
         {
-            "schema_version": "experiment_v2",
+            "schema_version": "runtime_diagnostic_v1",
             "status": "running",
             "incomplete": True,
             "started_at_utc": started,
@@ -545,7 +510,7 @@ def execute(run: Path, args: argparse.Namespace, ids: list[str]) -> None:
             }
     manifest = {
         "schema_version": "gold_health_v1",
-        "exp_id": run.name,
+        "run_id": run.name,
         "split_id": "cv_v1",
         "eval_protocol": "dev" if args.protocol == "gold_all" else args.protocol,
         "provenance_sha256": sha256(run / "run.json"),
@@ -578,9 +543,9 @@ def execute(run: Path, args: argparse.Namespace, ids: list[str]) -> None:
             },
         )
     write_json(
-        run / "metrics.json",
+        run / "status.json",
         {
-            "schema_version": "experiment_v2",
+            "schema_version": "runtime_diagnostic_v1",
             "status": "done",
             "incomplete": False,
             "started_at_utc": started,
@@ -591,19 +556,12 @@ def execute(run: Path, args: argparse.Namespace, ids: list[str]) -> None:
             "decision_reason": "Environment evidence only; no solver gain",
         },
     )
-    with (run / "experiment.md").open("a") as stream:
-        stream.write(
-            f"\nMeasured gold PASS: {gold_passed}/{len(ids)}. "
-            f"Strict functional FAIL-to-PASS: {healthy}/{len(ids)}. "
-            "See metrics.json for complete aggregates and per_item.jsonl for dev evidence; "
-            "held-out details remain closed. Denominator retained.\n"
-        )
     print(json.dumps(report), flush=True)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Register evaluator-only gold/base environment checks without model inference."
+        description="Run evaluator-only gold/base environment checks and record diagnostics in .runtime."
     )
     parser.add_argument("--protocol", choices=("smoke", "dev", "gold_all"), default="dev")
     parser.add_argument("--allow-heldout-health", action="store_true")
@@ -611,8 +569,8 @@ def main() -> None:
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--image", default=IMAGE)
-    parser.add_argument("--exp-id")
-    parser.add_argument("--parent-exp")
+    parser.add_argument("--run-id")
+    parser.add_argument("--parent-run")
     parser.add_argument("--wheel-profiles", type=Path)
     parser.add_argument("--verbose-test-output", action="store_true")
     parser.add_argument("--data-storage", action="store_true")
@@ -636,15 +594,16 @@ def main() -> None:
     ids = health_ids(args.protocol, args.task_id, allow_heldout_health=args.allow_heldout_health)
     run = register(args, ids)
     print(
-        f"Registered {run.name}: {len(ids)} {args.protocol} tasks; no model inference", flush=True
+        f"Recorded diagnostic {run.name}: {len(ids)} {args.protocol} tasks; no model inference",
+        flush=True,
     )
     try:
         execute(run, args, ids)
     except BaseException as exc:
         write_json(
-            run / "metrics.json",
+            run / "status.json",
             {
-                "schema_version": "experiment_v2",
+                "schema_version": "runtime_diagnostic_v1",
                 "status": "aborted",
                 "incomplete": True,
                 "derived": None,

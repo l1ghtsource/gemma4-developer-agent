@@ -100,6 +100,6 @@ Do not prescribe length/rank ladders or a compulsory SFT→DPO→KTO→RL chain.
 If RL infrastructure misses its resource/time stop rule, retain verified iterative SFT
 or justified preferences. Troubleshooting never consumes final.
 
-Last gate: exact QAT+LoRA L4 replay versus prompt-only champion, identical tasks/seeds/caps,
+Last gate: exact QAT+LoRA L4 replay versus the best validated prompt-only configuration, identical tasks/seeds/caps,
 paired external_selection, reserve and artifact size. Freeze finalists, then one final
 audit. Training reward improvement alone does not pass.

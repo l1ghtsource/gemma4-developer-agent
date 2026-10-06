@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from scripts.runtime.diagnostics import create_diagnostic
 from scripts.runtime.runtime_tools import (
     HEALTH_IMAGE,
     IMAGE,
@@ -37,11 +38,8 @@ def write_json(path: Path, value: Any) -> None:
 
 def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
     now = datetime.now(UTC)
-    exp_id = args.exp_id or f"{now:%Y-%m-%d}_001_sample-smoke-{now:%H%M%S}"
-    if Path(exp_id).name != exp_id or not exp_id.startswith(f"{now:%Y-%m-%d}_"):
-        raise ValueError("exp_id must be a single directory name with today's UTC date prefix")
-    run = ROOT / "experiments" / exp_id
-    run.mkdir()
+    run = create_diagnostic("sample-smoke", args.run_id, root=ROOT)
+    run_id = run.name
     for name in ("config", "splits", "logs", "artifacts"):
         (run / name).mkdir()
     shutil.copytree(args.submission, run / "config/submission")
@@ -50,6 +48,7 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
         "scripts/runtime/__init__.py",
         "scripts/runtime/run_sample.py",
         "scripts/runtime/runtime_tools.py",
+        "scripts/runtime/diagnostics.py",
         "scripts/runtime/sandbox_storage.py",
     ):
         target = run / "config" / source
@@ -102,13 +101,10 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
         path = ROOT / "skills/gemma4-developer-agent" / source
         context.append({"path": str(path.relative_to(ROOT)), "sha256": sha256(path)})
     plan = {
-        "schema_version": "experiment_v2",
-        "exp_id": exp_id,
-        "parent_exp": None,
-        "phase": "A",
-        "run_type": "compatibility",
-        "hypothesis": "Official sample can serve and execute under the pinned Linux runtime",
-        "single_change": "Initial sample/runtime compatibility probe; bundled infrastructure",
+        "schema_version": "runtime_diagnostic_v1",
+        "run_id": run_id,
+        "diagnostic_kind": "sample-smoke",
+        "purpose": "Check official sample serving and execution under the pinned Linux runtime",
         "split_id": "cv_v1",
         "eval_protocol": "smoke",
         "dataset_sha256": sha256(ROOT / "data/tasks.jsonl"),
@@ -157,33 +153,19 @@ def register(args: argparse.Namespace, gpu_info: list[dict[str, int]]) -> Path:
             "sandbox_storage": "isolated /data bind mounts",
             "isolate_httpbin_extras": not args.stock_environment,
         },
-        "selection_rule": "Infrastructure diagnostic only; cannot promote a candidate or claim gains",
+        "success_criteria": "Model starts and the official sample completes the selected dev task",
         "registered_at_utc": now.isoformat(),
     }
     write_json(run / "run.json", plan)
     write_json(
-        run / "metrics.json",
+        run / "status.json",
         {
-            "schema_version": "experiment_v2",
+            "schema_version": "runtime_diagnostic_v1",
             "status": "planned",
             "derived": None,
             "decision": "pending",
             "incomplete": True,
         },
-    )
-    (run / "experiment.md").write_text(
-        f"# {exp_id}\n\nRegistered compatibility probe; see run.json for exact inputs.\n\n"
-        "One frozen dev smoke task, official sample with bundled adapters retained. "
-        "Effective HTTP sampling and LoRA effects are not established. "
-        "This run cannot establish a baseline or solve-rate improvement.\n"
-    )
-    index = ROOT / "experiments/README.md"
-    index.write_text(
-        index.read_text().replace(
-            "No model inference or task evaluation has run yet.",
-            "Registered compatibility work is listed below; no model baseline has run yet.",
-        )
-        + f"\n- [{exp_id}]({exp_id}/experiment.md): registered sample compatibility; see metrics.json for lifecycle.\n"
     )
     return run
 
@@ -325,7 +307,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--max-tool-calls", type=int, default=50)
     parser.add_argument("--max-time-minutes", type=int, default=30)
-    parser.add_argument("--exp-id")
+    parser.add_argument("--run-id")
     args = parser.parse_args()
     require_smoke_task(args.task_id)
     verify_manifest(args.model)
@@ -379,14 +361,14 @@ def main() -> None:
     for key, value in defaults.items():
         os.environ.setdefault(key, value)
     metrics: dict[str, Any] = {
-        "schema_version": "experiment_v2",
+        "schema_version": "runtime_diagnostic_v1",
         "status": "running",
         "started_at_utc": datetime.now(UTC).isoformat(),
         "derived": None,
         "decision": "pending",
         "incomplete": True,
     }
-    write_json(run / "metrics.json", metrics)
+    write_json(run / "status.json", metrics)
     try:
         execute(args, run)
     except BaseException as error:
@@ -402,8 +384,8 @@ def main() -> None:
         )
     finally:
         metrics["finished_at_utc"] = datetime.now(UTC).isoformat()
-        write_json(run / "metrics.json", metrics)
-        print(f"Run artifacts: {run}")
+        write_json(run / "status.json", metrics)
+        print(f"Diagnostic artifacts: {run}")
 
 
 if __name__ == "__main__":

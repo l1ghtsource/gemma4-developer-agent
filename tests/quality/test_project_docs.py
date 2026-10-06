@@ -7,6 +7,52 @@ from scripts.quality import check_project_docs as docs
 
 
 @pytest.mark.parametrize(
+    ("run_type", "protocol", "valid"),
+    [
+        ("evaluation", "dev", True),
+        ("training", "none", True),
+        ("compatibility", "none", False),
+        ("evaluation", "smoke", False),
+        ("evaluation", "gold_all", False),
+    ],
+)
+def test_experiment_index_excludes_technical_diagnostics(
+    tmp_path: Path, run_type: str, protocol: str, valid: bool
+) -> None:
+    run = tmp_path / "experiments/run"
+    run.mkdir(parents=True)
+    (run / "run.json").write_text(
+        json.dumps(
+            {
+                "run_type": run_type,
+                "eval_protocol": protocol,
+                "hypothesis": "Recovery improves resolution within the same budget",
+                "single_change": "Add recovery after a failed test",
+            }
+        )
+    )
+    assert (not docs.experiment_errors(tmp_path)) == valid
+
+
+@pytest.mark.parametrize("missing", ["run.json", "hypothesis", "single_change"])
+def test_research_experiments_require_registration_and_an_idea(
+    tmp_path: Path, missing: str
+) -> None:
+    run = tmp_path / "experiments/run"
+    run.mkdir(parents=True)
+    if missing != "run.json":
+        record = {
+            "run_type": "evaluation",
+            "eval_protocol": "dev",
+            "hypothesis": "Recovery improves resolution within the same budget",
+            "single_change": "Add recovery after a failed test",
+        }
+        del record[missing]
+        (run / "run.json").write_text(json.dumps(record))
+    assert docs.experiment_errors(tmp_path)
+
+
+@pytest.mark.parametrize(
     ("fragment", "valid"),
     [("repeat", True), ("repeat-1", True), ("example", False), ("missing", False)],
 )

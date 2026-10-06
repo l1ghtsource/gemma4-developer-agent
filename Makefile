@@ -54,13 +54,13 @@ runtime-setup: ## Install the pinned Linux evaluator using the configured packag
 runtime-check: ## Verify runtime assets and the complete model without inference.
 	$(EVAL_PYTHON) -m scripts.runtime.runtime_tools
 
-runtime-probe: ## Register native import, sample compiler and Docker compatibility checks.
+runtime-probe: ## Record native import, sample compiler and Docker checks in .runtime.
 	$(RUN) python -m scripts.runtime.check_eval_runtime
 
 sandbox-build: ## Build the organizer-equivalent sandbox from verified offline assets.
 	bash runtime/build_sandbox.sh
 
-sample-smoke: ## Register and run one official-sample dev smoke compatibility probe.
+sample-smoke: ## Run one official-sample dev compatibility probe and record it in .runtime.
 	CUDA_VISIBLE_DEVICES=$(CUDA_VISIBLE_DEVICES) $(EVAL_PYTHON) -m scripts.runtime.run_sample
 
 health-build: ## Build base-metadata dependency profiles and the supplemented local sandbox.

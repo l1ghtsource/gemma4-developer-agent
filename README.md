@@ -1,13 +1,13 @@
-# Gemma 4 Developer Agent — Kaggle gold campaign
+# Gemma 4 Developer Agent — Kaggle competition
 
-Order: **harness → prompts/skills → executable GitHub tasks → verified top-teacher
+Order: **harness → prompts/skills → executable GitHub tasks → verified teacher
 trajectories → Gemma training**. Early SFT is currently disabled.
 
 | Working document | Purpose |
 |---|---|
 | [Main skill](skills/gemma4-developer-agent/SKILL.md) | Competition constraints, phase order and gates |
-| [Linux startup](skills/gemma4-developer-agent/startup.md) | Pinned runtime, explicit vLLM serving and registered dev smoke |
-| [Active plan](about_task/gpt_research/deep-research-report.md) | Strategy grounded in actual data; reviewed 2026-10-05 |
+| [Linux startup](skills/gemma4-developer-agent/startup.md) | Pinned runtime, explicit vLLM serving and sample compatibility check |
+| [Active plan](about_task/gpt_research/deep-research-report.md) | Strategy grounded in actual data; reviewed 2026-10-06 |
 | [Validation cv_v1](skills/gemma4-developer-agent/validation.md) | Dev75 / selection27 / final27; smoke13; external repo gate |
 | [Experiments](experiments/README.md) | Canonical experiment_v2 contract and run index |
 | [Harness/prompts/recovery](skills/gemma4-developer-agent/optimization.md) | Reproductions, improvements and corrected retrieval |
@@ -19,7 +19,7 @@ trajectories → Gemma training**. Early SFT is currently disabled.
 
 Actual `cv_v1` IDs are frozen. Unused original placeholders were removed; the real
 split was renamed without resampling or changing ID hashes. Final remains closed
-throughout training and opens once after the whole campaign freezes.
+throughout training and opens once after all configurations are frozen.
 External executable validation, baseline model scores, mining, trajectories, training
 and submissions are **not completed**. Execution evidence determines competitiveness.
 Public metadata and authorized all129 gold/base environment audits are recorded in
@@ -50,7 +50,10 @@ consistency. They do not establish solver performance or effective runtime loadi
 
 Keep functions focused and interfaces typed. Validate external data at boundaries,
 use normal module imports, and test behavior with pytest fixtures/parameterization.
-Routine edits update files in place. Real experiments retain exact inputs and outcomes.
+Routine edits update files in place. Experiments test a concrete idea and retain
+exact inputs, metrics and outcomes. Installation, dependency resolution, smoke/debug
+checks and gold-patch audits use ignored `.runtime/diagnostics/`; they never enter
+the experiment index. `make docs-check` enforces this distinction.
 
 Project scripts and tests are grouped by responsibility:
 

@@ -1,34 +1,37 @@
 # Experiment contract — `experiment_v2`
 
-One contract covers harnesses, prompts, compatibility, mining, trajectories and training.
-Validation is defined by [validation.md](validation.md), **cv_v1**.
-Create `experiments/YYYY-MM-DD_NNN_short-slug/` before execution; use UTC dates.
-Copy [experiment-template.md](experiment-template.md) into experiment.md and fill its
-registration first. Read [the run index](../../experiments/README.md) for parent evidence
-and [the split manifest](../../experiments/_splits/cv_v1/manifest.json) for actual IDs/hashes.
+An experiment tests a concrete idea and measures its result: a model baseline,
+harness or prompt comparison, training objective, teacher strategy, or data-method
+comparison. State the hypothesis, intentional change, evaluation budget and decision
+rule before execution. Validation follows [cv_v1](validation.md).
+
+Installation, dependency resolution, smoke/debug checks, package compilation,
+model downloads and gold-patch environment audits are technical work. Keep any
+needed logs and input hashes in ignored `.runtime/diagnostics/<kind>/<run_id>/`.
+They do not create experiment folders, use `experiment_v2`, or enter the run index.
+Ordinary data downloads/conversions also do not become experiments unless they test
+a declared data method. Routine edits update maintained files in place.
+
+Create `experiments/YYYY-MM-DD_NNN_short-slug/` before a research comparison; use UTC.
+Copy [experiment-template.md](experiment-template.md), fill the registration, and add
+an entry to [the run index](../../experiments/README.md). Preserve failed comparisons
+as well as successful ones.
 
 ```text
-experiment.md             Hypothesis, registered budget/rule, outcome and limitations
+experiment.md             Hypothesis, budget, decision rule, result and limitations
 run.json                  Immutable plan: versions, hashes, seeds and effective config
 metrics.json              Actual aggregates; null until measured
-per_task.jsonl            Task×seed observations for evaluation/teacher rollouts
+per_task.jsonl            Task × seed observations
 config/                   Exact prompts, YAML, scripts, sampling and adapter config
-splits/                   Actual ID copies and manifest hash
-logs/                     Raw agent/tool/evaluator logs by task and seed
-artifacts/                Patches, export hashes and data reports where applicable
+splits/                   Actual IDs and manifest hash
+logs/                     Agent/tool/evaluator or training logs
+artifacts/                Patches, exports and data-method reports
 ```
 
-Dataset builds use `per_item.jsonl` mining/verifier statuses. Training preserves loss,
-throughput/checkpoint logs, data provenance and separate downstream evaluation links;
-loss is not a solve score. Compatibility uses probe rows/logs and gate outcomes with
-null resolve metrics. Empty folders are valid before execution, but done requires
-the artifacts appropriate to the run type.
-
-Routine document edits, cleanup and project integrity checks do not create experiment
-folders. Update maintained files in place and run the relevant checks. Register actual
-data builds, compatibility probes, prompt searches, model evaluations, trajectory
-collection and training under this contract. Preserve their inputs/results; never
-pretend a past run tested newer code or turn maintenance checks into solve-gain claims.
+Data-method experiments use `per_item.jsonl` for curation/verifier outcomes.
+Training preserves data lineage, loss and throughput logs, checkpoints and linked
+execution evaluations. Loss is not a solve score. A completed comparison requires
+the outputs appropriate to its declared run type.
 
 ## run.json — register before execution
 
@@ -44,12 +47,12 @@ Example planned evaluation; replace every placeholder with actual values:
   "hypothesis": "Establish stripped official baseline",
   "single_change": "baseline",
   "split_id": "cv_v1",
-  "eval_protocol": "smoke",
+  "eval_protocol": "dev",
   "dataset_sha256": "<actual hash>",
   "split_manifest_sha256": "<actual hash>",
   "task_ids_sha256": "<actual hash>",
   "health_manifest_sha256": "<actual hash>",
-  "seeds": [0],
+  "seeds": [0, 1],
   "model": "gemma-4-31b-it-qat-w4a16-ct",
   "model_revision": "<actual revision>",
   "git_commit": "<actual commit>",
@@ -78,18 +81,19 @@ Example planned evaluation; replace every placeholder with actual values:
     "seed_verified_at_http": false, "thinking_mode_verified": false
   },
   "search_budget": null,
-  "selection_rule": "smoke infra pass only; no solve improvement claim",
+  "selection_rule": "Establish complete dev pass@1 and runtime under the declared budgets",
   "registered_at_utc": "<timestamp>"
 }
 ```
 
-`run_type`: `evaluation|compatibility|dataset_build|trace_collection|training|prompt_search`.
+`run_type`: `evaluation|dataset_build|trace_collection|training|prompt_search`.
+Dataset and trajectory runs require a declared research comparison.
 `phase`: A harness / B prompts / C tasks+trajectories / D training.
-`eval_protocol`: `smoke|dev|selection|external_dev|external_selection|final_holdout|external_blind|nested_loro|none`.
-`gold_all` is an evaluator-only `compatibility` exception for the user-authorized
-all129 environment audit. It never evaluates a candidate/model or supplies holdout
-feedback to tuning. Register access in final_access.jsonl; held-out detailed outputs
-stay under `.runtime/closed-health`, and the published health mask contains dev75 only.
+`eval_protocol`: `dev|selection|external_dev|external_selection|final_holdout|external_blind|nested_loro|none`.
+`smoke` and `gold_all` are technical protocols stored in `.runtime/diagnostics/`,
+not experiment protocols. Held-out gold-health access remains logged before execution
+in final_access.jsonl; raw held-out details remain in `.runtime/closed-health`.
+Only the dev mask may be frozen into a research comparison.
 Not all run types require serving fields: explicitly `null` / `not_applicable` with reason.
 For prompt_search record optimizer version, reflection teacher/license, search seed,
 candidate budget/number, evaluation-task budget and every candidate's ancestry/score.

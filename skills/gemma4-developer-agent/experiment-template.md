@@ -24,8 +24,9 @@ Validation: [validation.md](../../skills/gemma4-developer-agent/validation.md), 
 
 ## Validity
 
-- [ ] Appropriate protocol: smoke is infra, dev is tuning, selection is adaptive choice.
-- [ ] Final candidate/model feedback stays closed until the campaign audit; authorized gold_all environment access is separately logged.
+- [ ] A concrete research hypothesis and intended change are stated; this is not a technical check.
+- [ ] Appropriate protocol: dev is tuning, selection is adaptive choice; smoke/gold_all use `.runtime/`.
+- [ ] Final candidate/model feedback stays closed until the final audit; authorized gold_all environment access is separately logged.
 - [ ] Solver cannot access gold patch/test_patch/evaluator-only labels.
 - [ ] Paired baseline/candidate use identical tasks, seeds, health mask and runtime.
 - [ ] Versions and effective settings measured, changes documented.
@@ -48,7 +49,7 @@ Validation: [validation.md](../../skills/gemma4-developer-agent/validation.md), 
 | no_patch / invalid / timeout / context overflow | | | |
 | tool calls / loops / recovery success | | | |
 
-For data/train/compatibility runs replace evaluation table with the appropriate
+For data-method and training runs replace evaluation table with the appropriate
 metrics from experiments.md and link downstream evaluation exp_id. Never use loss
 as evidence of solve-rate gain.
 

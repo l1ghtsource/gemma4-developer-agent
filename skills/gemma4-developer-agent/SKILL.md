@@ -8,11 +8,14 @@ description: >-
 
 # Gemma 4 Developer Agent
 
-Aim for gold through measured execution performance in the competition runtime.
-Never guarantee a medal from a plan or another model's SWE-bench score.
+Improve execution-based resolution under the competition runtime constraints.
 User order: **strong harness → strong prompts/skills → executable GitHub tasks →
-verified top-teacher trajectories → Gemma training. No early SFT.**
+verified teacher trajectories → Gemma training. No early SFT.**
 Write all maintained files, prompts, comments and reports in English.
+Use plain, factual names and descriptions.
+Research comparisons belong in `experiments/`; smoke/debug checks, installation,
+dependency resolution and gold-patch audits belong in ignored `.runtime/diagnostics/`.
+Technical checks never create an experiment folder or an experiment-index entry.
 
 ## Entry and execution context
 
@@ -38,13 +41,13 @@ their presence here does not load them into the competition runtime.
 |---|---|
 | Linux installation, serving and first sample smoke | [startup.md](startup.md) |
 | Comparison, validation, candidate selection | [validation.md](validation.md): `cv_v1` only |
-| Run registration and reporting | [experiments.md](experiments.md), [experiment-template.md](experiment-template.md) |
+| Research experiment registration and reporting | [experiments.md](experiments.md), [experiment-template.md](experiment-template.md) |
 | Harness, retrieval, recovery and prompts | [optimization.md](optimization.md) |
 | GitHub tasks, verifier and teacher trajectories | [mining.md](mining.md) |
 | Ready dataset construction/curation tools | [data-tools.md](data-tools.md) |
 | SFT/distillation/RL after the gates | [training.md](training.md) |
 | Papers, repositories, teachers and applicability | [reference.md](reference.md) |
-| Campaign strategy | [Active research](../../about_task/gpt_research/deep-research-report.md) |
+| Implementation plan | [Active research](../../about_task/gpt_research/deep-research-report.md) |
 | Current status and remaining execution gates | [Completion status](../../about_task/gpt_research/deep-research-report.md#current-completion-status) |
 | Competition/data pages and discussion lookup | [Primary source index](../../about_task/README.md) |
 | Registered run index and frozen IDs | [Experiments](../../experiments/README.md) |
@@ -83,7 +86,7 @@ IDs/hashes: `experiments/_splits/cv_v1/`; check with
 - Dev supports adaptive diagnosis, ablations and prompt optimization.
   Selection supports limited aggregate candidate/checkpoint choice. Reused selection
   feedback is adaptive and cannot establish an independent final gain.
-- Final opens once after the entire campaign freezes, for a registered paired
+- Final opens once after all configurations are frozen, for a registered paired
   baseline/finalist batch. It stays closed through every training checkpoint sweep.
 - Public metadata exposure and user-authorized all129 gold/base environment audits
   qualify local-final blindness. Those audits use `gold_all` compatibility only;
@@ -97,15 +100,17 @@ IDs/hashes: `experiments/_splits/cv_v1/`; check with
   LORO repeats all search/training without the outer repo or any of its feedback.
 - Primary resolve rate includes every planned task×seed, including environment failures.
   Healthy-only results use the same frozen pre-run health manifest and remain diagnostic.
-- Create `experiments/<exp_id>/` before a research run. Copy the linked experiment
+- Create `experiments/<exp_id>/` before a hypothesis-driven research comparison. Copy the linked experiment
   template and fill its registration before execution. Preserve config/ID/version hashes,
   effective sampling/budgets, all per-task outcomes and raw logs. Smoke, incomplete
   runs, oracle pass@k and lucky seeds cannot establish a win.
 
 ## A — Harness, without training
 
-Reproduce the exact wheelhouse/Docker/serving path. Run the authorized all129
-gold-patch environment audit; freeze its dev75 evidence before model comparisons.
+Reproduce the pinned wheelhouse/Docker/serving path. Verify the retained dev75 health
+mask and environment hashes before model comparisons. Repeat environment checks only
+when their inputs change or a specific failure requires diagnosis; keep them in
+`.runtime/diagnostics/`. Held-out health checks require access logging before execution.
 Evaluate a stripped official baseline without adapters. Probe tools, seed/thinking
 propagation, limits and patch survival. Compare relevant ready mechanisms on common
 budgets: thin loop, localization stages, lexical/symbol/graph retrieval, verification,
@@ -114,7 +119,7 @@ then isolate component effects. Recovery is P0, but its gain is currently unmeas
 
 ## B — Prompts and skills, without training
 
-Hold the champion harness fixed. Compare official/open prompts, short/structured
+Hold the selected harness fixed. Compare official/open prompts, short/structured
 policies, tool examples, skill compression and recovery instructions. Evaluate GEPA,
 MIPROv2, gskill and corpus-scale CASD-style reflection where applicable. Optimizers
 see dev/external_dev only; log full search histories and cost. Test effective sampling
@@ -122,7 +127,7 @@ and thinking instead of assuming YAML values reach inference.
 
 A+B gate: reproducible solve or solve/time Pareto gain, paired multi-seed selection,
 external repository transfer, valid ADK package and sequential L4 replay with reserve.
-“Top” means the strongest measured candidate in our declared matrix.
+Select candidates using the declared comparison matrix and measured results.
 
 ## C — Executable tasks and teacher trajectories
 
@@ -143,12 +148,12 @@ Compatibility/export parity → verified action/skill/trajectory SFT baseline �
 controlled rejection sampling, preferences, student-on-policy recovery distillation
 and outcome RL. The 2026 queue and data/loss contracts are in training.md/reference.md.
 Do not force SFT→DPO→KTO→RL or every paper into one chain. Checkpoints use selection
-and external_selection; final remains closed until the single campaign audit.
+and external_selection; final remains closed until the single final audit.
 
 ## Definition of done
 
 Every executed research experiment has a complete record, verified outputs and a
-keep/reject/inconclusive decision. Campaign readiness requires local/external
+keep/reject/inconclusive decision. Submission readiness requires local/external
 selection evidence, exact-runtime replay, a compatible <3 GiB artifact, one frozen
 final audit and runtime reserve. Distinguish implemented, measured and proposed work.
 Routine document edits use project checks and update files in place, without run folders.

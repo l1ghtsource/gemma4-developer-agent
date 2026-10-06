@@ -1,7 +1,7 @@
 [project]
 name = "gemma4-developer-agent"
 version = "0.1.0"
-description = "Reproducible research and tooling for the Gemma 4 Developer Agent campaign"
+description = "Research and evaluation tools for the Gemma 4 Developer Agent competition"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

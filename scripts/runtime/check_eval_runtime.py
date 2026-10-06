@@ -4,6 +4,7 @@ import shutil
 import subprocess
 from datetime import UTC, datetime
 
+from scripts.runtime.diagnostics import create_diagnostic
 from scripts.runtime.runtime_tools import IMAGE, ROOT, checked_output, sha256
 
 IMPORT_PROBE = """
@@ -56,9 +57,8 @@ print('No endpoint, CUDA model, real issue or gold/test patch was loaded.')
 
 def main() -> None:
     now = datetime.now(UTC)
-    exp_id = f"{now:%Y-%m-%d}_001_runtime-readiness-{now:%H%M%S}"
-    run = ROOT / "experiments" / exp_id
-    run.mkdir()
+    run = create_diagnostic("runtime-readiness", root=ROOT)
+    run_id = run.name
     for name in ("config", "logs", "artifacts", "splits"):
         (run / name).mkdir()
     shutil.copytree(ROOT / "data/sample_submission", run / "config/sample_submission")
@@ -72,6 +72,7 @@ def main() -> None:
         "scripts/runtime/__init__.py",
         "scripts/runtime/check_eval_runtime.py",
         "scripts/runtime/runtime_tools.py",
+        "scripts/runtime/diagnostics.py",
         "third_party/wheelhouse/download_manifest.json",
     ):
         target = run / "config" / relative
@@ -101,15 +102,12 @@ def main() -> None:
         ],
     }
     registration = {
-        "schema_version": "experiment_v2",
-        "exp_id": exp_id,
-        "phase": "A",
-        "run_type": "compatibility",
+        "schema_version": "runtime_diagnostic_v1",
+        "run_id": run_id,
+        "diagnostic_kind": "runtime-readiness",
         "eval_protocol": "none",
         "split_id": "cv_v1",
-        "hypothesis": "Pinned offline runtime imports, compiles sample and provides sandbox tools",
-        "single_change": "Bundled initial Linux environment; no solve-gain claim",
-        "parent_exp": None,
+        "purpose": "Check pinned runtime imports, sample compilation and sandbox tools",
         "seeds": [],
         "task_ids": [],
         "health_manifest_sha256": None,
@@ -129,14 +127,14 @@ def main() -> None:
             for name in ("startup.md", "experiments.md", "validation.md")
             if (p := ROOT / "skills/gemma4-developer-agent" / name).is_file()
         ],
-        "selection_rule": "All probes pass; permit only the declared XGrammar metadata exception",
+        "success_criteria": "All probes pass; permit only the declared XGrammar metadata exception",
         "registered_at_utc": now.isoformat(),
     }
     (run / "run.json").write_text(json.dumps(registration, indent=2) + "\n")
-    (run / "metrics.json").write_text(
+    (run / "status.json").write_text(
         json.dumps(
             {
-                "schema_version": "experiment_v2",
+                "schema_version": "runtime_diagnostic_v1",
                 "status": "planned",
                 "derived": None,
                 "incomplete": True,
@@ -144,21 +142,10 @@ def main() -> None:
         )
         + "\n"
     )
-    (run / "experiment.md").write_text(
-        f"# {exp_id}\n\nRegistered offline runtime compatibility probes. "
-        "See run.json for input hashes and commands, probes.jsonl for observations and logs/ for outputs. "
-        "No model inference, task feedback, environment health mask, LoRA effect or solve gain is established.\n"
-    )
-    index = ROOT / "experiments/README.md"
-    text = index.read_text()
-    index.write_text(
-        text
-        + f"\n- [{exp_id}]({exp_id}/experiment.md): runtime readiness; lifecycle and decision in metrics.json.\n"
-    )
-    (run / "metrics.json").write_text(
+    (run / "status.json").write_text(
         json.dumps(
             {
-                "schema_version": "experiment_v2",
+                "schema_version": "runtime_diagnostic_v1",
                 "status": "running",
                 "derived": None,
                 "incomplete": True,
@@ -213,7 +200,7 @@ def main() -> None:
         print(name, status)
     passed = all(row["outcome"] != "fail" for row in observations)
     metrics = {
-        "schema_version": "experiment_v2",
+        "schema_version": "runtime_diagnostic_v1",
         "status": "done",
         "incomplete": False,
         "derived": None,
@@ -221,8 +208,8 @@ def main() -> None:
         "decision_reason": "Infrastructure gates only; model/task/HTTP sampling/adapter effects remain untested",
         "finished_at_utc": datetime.now(UTC).isoformat(),
     }
-    (run / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
-    print("Run artifacts:", run)
+    (run / "status.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    print("Diagnostic artifacts:", run)
     if not passed:
         raise SystemExit(1)
 

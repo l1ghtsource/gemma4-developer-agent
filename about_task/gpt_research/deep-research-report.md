@@ -1,9 +1,9 @@
-# Gold campaign plan — Gemma 4 Developer Agent
+# Gemma 4 Developer Agent — implementation plan
 
-Reviewed 2026-10-05. User order is fixed: **strong harness → strong prompts/skills →
-executable GitHub tasks → verified top-teacher trajectories → Gemma training**.
-Early small SFT is disabled. Gold is the objective; a plan, public benchmark score
-or document audit cannot establish that we will win.
+Reviewed 2026-10-06. User order is fixed: **strong harness → strong prompts/skills →
+executable GitHub tasks → verified teacher trajectories → Gemma training**.
+Early small SFT is disabled. Choose methods by execution results under the competition
+budgets and the frozen validation protocol.
 
 The [main skill](../../skills/gemma4-developer-agent/SKILL.md) is the operational entry.
 Canonical definitions: [cv_v1](../../skills/gemma4-developer-agent/validation.md),
@@ -62,7 +62,7 @@ renamed without resampling or changing any ID checksum.
 
 Dev exposes full diagnostic feedback offline. Selection supports a limited preregistered
 candidate/checkpoint choice using aggregates; repeated feedback is adaptive.
-Final remains closed throughout the entire campaign, including all training checkpoint
+Final remains closed throughout development, including all training checkpoint
 sweeps. One paired baseline/finalist batch follows full freeze. There is no final check
 at A→B→C transitions or after each SFT/RL stage. Tuning after access exposes final.
 Unknown historical label exposure must be recorded, not erased by renaming.
@@ -88,7 +88,7 @@ Healthy-only uses the same frozen pre-run mask. Report paired solved deltas, per
 grouped uncertainty, seeds inside task/base clusters, and time/error/recovery metrics.
 One extra solve among 27 is about 3.7 percentage points, not alone a robust improvement.
 
-## A — Build the strongest measured harness, without training
+## A — Harness optimization, without training
 
 First deliverable: exact-runtime stripped official baseline, gold-patch health,
 tool/seed/thinking/timeout/context/patch-survival probes and L4 profile.
@@ -116,7 +116,7 @@ empty graphs, failed tests, overflow, budget exit and patch survival. Its local
 frequency/value is not measured. Compare prompt compliance against enforceable skills.
 submit_patch is terminal, not a checkpoint; saved diffs require survival testing.
 
-## B — Build the strongest measured prompts/skills, without training
+## B — Prompt and skill optimization, without training
 
 Freeze the harness during isolated prompt tests: official/open policies, short versus
 structured root/analyzer prompts, tool examples, reasoning/thinking/sampling controls,
@@ -132,9 +132,9 @@ data only. Log full search/reflection/rollout budgets, ancestry and rejected can
 Optimize execution solve/time under caps, not patch similarity or judge impressions.
 
 A+B gate: paired multi-seed selection solve or Pareto win, external repository transfer,
-valid ADK package and sequential L4 replay with reserve. “Top” means the best measured
-candidate in this campaign's declared matrix. Preserve a reproducible champion and
-freeze its tools/prompts before mass teacher collection; final stays closed.
+valid ADK package and sequential L4 replay with reserve. Select from the measured
+comparison matrix and freeze the chosen tools/prompts before mass teacher collection;
+final stays closed.
 
 ## C — GitHub tasks and top-model trajectories
 
@@ -209,13 +209,13 @@ speed does not prove L4 scoring fit. Every branch has a registered cost/time sto
 | Window from October 4 | Deliverable |
 |---|---|
 | Initial work | Exact-kit baseline/health/probes, cv_v1 checks and L4 profiling |
-| A+B | Ready-method reproductions, improvements/recovery, external validation, champion freeze |
+| A+B | Method reproductions, recovery, external validation and configuration freeze |
 | After A+B | Verified GitHub pilot→scale, matched teacher bake-off→trajectories |
 | After C | Compatible SFT baseline, selected training branches and external selection |
 | Before deadline | Freeze shortlist, one final audit, sequential replay and packaged artifact |
 
 Gates determine progress, not a promise to train every algorithm by a calendar date.
-Keep the measured prompt-only/SFT champion if an expensive branch misses its stop rule.
+Keep the best validated prompt-only/SFT configuration if a branch misses its stop rule.
 Do not sacrifice final integrity or change denominators to make progress look better.
 
 Competition deadlines: December 2 23:59 UTC = December 3 02:59 Moscow;
@@ -242,14 +242,17 @@ CPU-only official gold/base verification is implemented and registered. Stock de
 health was 23/75 gold PASS; dependency/source-path/base-version corrections reached
 67/75 on Python 3.13. The completed Python 3.12.15 audit reached **114/129 gold PASS**
 (dev69/75, selection26/27, final19/27), with **92/129** strict functional FAIL-to-PASS.
-The active dev mask and environment are bound by runtime/dev_health.json. All129 evidence
-are in [the run index](../../experiments/README.md) and
-[startup.md](../../skills/gemma4-developer-agent/startup.md). Public gold health is not
+The dev75 mask was recovered with its original SHA256 after technical run folders
+were removed; no tests were rerun. Its environment and recovery provenance are bound
+by [runtime/dev_health.json](../../runtime/dev_health.json). The original audit
+registration/summary are unavailable; the aggregate counts remain historical.
+Details are in [startup.md](../../skills/gemma4-developer-agent/startup.md). Public gold health is not
 a model solve score. Keep known incompatible cases in the primary denominator.
 
 Not completed: agent execution, baseline solve scores, external executable validation,
 mined corpus, teacher trajectories, training and submissions.
-Next: finish/verify the model copy, run
-the official sample compatibility smoke, then register the stripped baseline and
-tool/runtime probes on dev smoke.
+The full server-side model copy matches the original Kaggle download hashes.
+Next: run the official sample compatibility check under `.runtime/diagnostics/`,
+then register the stripped baseline. Tool/runtime probes are technical checks,
+not research experiments.
 Documented policy and infrastructure are not measured solve gains.

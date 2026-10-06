@@ -162,6 +162,27 @@ def discussion_errors(root: Path) -> tuple[list[str], dict[str, Any]]:
     return errors, coverage
 
 
+def experiment_errors(root: Path) -> list[str]:
+    errors = []
+    allowed = {"evaluation", "dataset_build", "trace_collection", "training", "prompt_search"}
+    for run in sorted((root / "experiments").iterdir()):
+        if not run.is_dir() or run.name == "_splits":
+            continue
+        registration = run / "run.json"
+        if not registration.is_file():
+            errors.append(f"Research experiment has no registration: {run.name}")
+            continue
+        value = json.loads(registration.read_text())
+        if value.get("run_type") not in allowed or value.get("eval_protocol") in {
+            "smoke",
+            "gold_all",
+        }:
+            errors.append(f"Technical diagnostic belongs in .runtime/diagnostics: {run.name}")
+        if not value.get("hypothesis") or not value.get("single_change"):
+            errors.append(f"Research experiment needs a hypothesis and intended change: {run.name}")
+    return errors
+
+
 def check() -> dict[str, Any]:
     paths = {
         ROOT / p
@@ -186,7 +207,7 @@ def check() -> dict[str, Any]:
         for p in (ROOT / "about_task").rglob("*.md")
         if "discussions_snapshot" not in p.parts and p.name not in source_pages
     )
-    errors = []
+    errors = experiment_errors(ROOT)
     for path in sorted(paths):
         text = path.read_text()
         if (
@@ -232,6 +253,7 @@ def check() -> dict[str, Any]:
         "skill_discovery": "canonical symlink verified",
         "reachable_skill_resources": len(list(skill.rglob("*.md"))),
         "frozen_id_hashes": "passed",
+        "experiment_categories": "research comparisons only; technical diagnostics excluded",
         "discussion_topics": coverage["api_visible_topics"],
         "discussion_comments": coverage["unique_comments"],
         "discussion_index_and_fetch_metadata": "passed",

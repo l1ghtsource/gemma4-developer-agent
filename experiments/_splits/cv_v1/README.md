@@ -14,7 +14,7 @@ make split-check
 ```
 
 Do not edit the pools. Final candidate/model feedback stays closed throughout training,
-until one preregistered campaign-end paired batch. The
+until one preregistered final paired batch. The
 [access log](final_access.jsonl) is append-only. External executable validation is not built.
 The log records public discussion metadata and user-authorized all129 evaluator-only
 gold/base environment audits. Their detailed held-out results stay in

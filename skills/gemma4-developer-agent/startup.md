@@ -64,23 +64,24 @@ The installer is [runtime/setup.sh](../../runtime/setup.sh). Make automatically
 uses the bundled Linux uv when present. Project commands ignore the host's global
 index configuration to preserve the root lock's provenance; offline-installed
 packages still have the exact root lock versions. No GPU inference occurs during setup.
-The registered [runtime probe](../../scripts/runtime/check_eval_runtime.py) records native
+The [runtime probe](../../scripts/runtime/check_eval_runtime.py) records native
 imports, sample compilation, declared metadata exceptions and Docker tool checks.
 It does not load model weights or evaluate any real task. Retain failed probe runs;
-changed code or packages require a new registration. The sandbox reproduces the
+changed probe inputs require a new diagnostic record. The sandbox reproduces the
 official Dockerfile's tools and Python shims with a
 pinned Debian base and locally downloaded packages; Docker builds with network
 disabled. Task wheels are copied separately by the evaluator from `data/wheels/`.
 
-## All129 verifier health before inference
+## Environment health
 
 `make gold-health-stock` reproduces the supplied task-wheel selection without
-supplemental packages. `make gold-health` registers a full CPU-only **all129** base/gold
-audit: dev75 + selection27 + final27. This is the explicitly authorized environment
+supplemental packages. `make gold-health` runs a full CPU-only **all129** base/gold
+audit: dev75 + selection27 + final27. Use the retained dev health mask when its input
+hashes still match; do not repeat the audit for routine edits. This is the authorized environment
 audit, not a model/candidate final evaluation. Every pair uses fresh containers and the
 unchanged `swegemma.harness.verification.verify_task`, including protected-test restore
 and required JUnit-node checks. Register held-out access before execution; detailed
-selection/final results stay under `.runtime/closed-health/<exp_id>/`. Publish dev
+selection/final results stay under `.runtime/closed-health/<run_id>/`. Publish dev
 evidence and aggregate environment counts only. Failed/incomplete runs are retained.
 
 The original image remains `swebench-sandbox:gemma4-v28`. The separate
@@ -125,7 +126,7 @@ Active local readiness is bound to measured evidence by
 [dev_health.json](../../runtime/dev_health.json), with input hashes and Docker digest.
 The sample launcher verifies this record, the actual wheel bytes and a functional
 gold-checked smoke task before GPU allocation. It copies the frozen health manifest
-into its registration. `--stock-environment` explicitly reproduces the original
+into its technical record. `--stock-environment` explicitly reproduces the original
 image/wheels for a compatibility diagnostic; it does not inherit local health claims.
 
 The organizer's [100% gold confirmation](https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/744259)
@@ -136,13 +137,18 @@ Keep every planned task in the primary model-score denominator. A functional hea
 mask is a secondary diagnostic and may exclude base-already-PASS or base-collection
 cases even when their gold patch passes the official scorer.
 
-Current completed evidence:
-[all129 audit](../../experiments/2026-10-05_009_gold-health-all129-ready/experiment.md),
-CPython 3.12.15, image digest recorded in dev_health.json. Gold PASS is **114/129**
+Historical all129 environment audit, CPython 3.12.15, image digest recorded in
+dev_health.json: gold PASS was **114/129**
 (dev69/75, selection26/27, final19/27); strict functional FAIL-to-PASS is **92/129**
 (dev59/75). Stock dev gold health was 23/75; the corrected Python 3.13 run was 67/75.
 These are environment observations, not model scores or proof that every alternative
 patch on a gold-failing task must fail.
+
+The original diagnostic folders were removed. The dev75 mask was recovered from
+retained evaluator data and matches its original SHA256 byte-for-byte. Its binding
+includes the recovery record and environment hashes. The original audit registration
+and summary are unavailable; the aggregate counts above remain historical observations.
+Recovery did not rerun tests or publish held-out task details.
 
 Known remaining development constraints:
 
@@ -186,16 +192,17 @@ BF16 activations, Gemma4 tool/reasoning parsers, LoRA enabled, 50 tool calls,
 100 turns, 30 minutes and 300 seconds per shell command. These H200 runs do not
 establish L4 throughput or the competition's 12-hour sequential runtime gate.
 
-Before any model process starts, the launcher creates an `experiment_v2`
-compatibility registration, submission snapshot, input/version hashes and index
-entry. It preserves vLLM logs, evaluator artifacts, a raw result and probe record,
-including aborted launches. Never rerun into an existing experiment directory.
+Before any model process starts, the launcher creates a `runtime_diagnostic_v1`
+record under `.runtime/diagnostics/sample-smoke/`, with a submission snapshot and
+input/version hashes. It does not change the experiment index. It preserves vLLM
+logs, evaluator artifacts, a raw result and probe record,
+including aborted launches. Never overwrite an existing diagnostic record.
 Solver-visible inputs are the selected official submission, sanitized issue and
 base repository; the evaluator-only task record remains outside the sandbox.
 
 The first model probe does not establish effective HTTP seeds,
 thinking/sampling propagation, adapter effects, or a solve-rate gain. Those remain
-registered Phase A gates. Inspect actual traces and failures before moving to
+Phase A checks. Inspect actual traces and failures before moving to
 the stripped baseline, frozen dev health evidence and A/B comparisons under
 [validation.md](validation.md) and [experiments.md](experiments.md).
 
@@ -210,17 +217,26 @@ and frozen cv_v1 hashes also passed. Official wheels, 206 transitive wheels,
 
 The initial installation probe record is retained on the node in
 `.runtime/runtime-readiness/2026-10-05_001_runtime-readiness-034131/`, outside the
-active experiment index. It contains no model inference or task evaluation.
-Future registered compatibility and competition runs follow the experiment contract.
+experiment index. It contains no model inference or task evaluation.
+New compatibility probes use `.runtime/diagnostics/`. Baseline and method comparisons
+follow the experiment contract.
 
-All129 CPU gold/base health and the safe isolated storage/dependency bootstrap are
-complete. The sample defaults to the measured environment and copies its dev mask
-and active binding into registration. Maintained Python module headers have no
+The all129 CPU gold/base audit and isolated storage/dependency bootstrap are complete.
+The sample defaults to the measured environment and copies its dev mask
+and active binding into its technical record. Maintained Python module headers have no
 docstrings or future-annotations imports; downloaded sources and frozen run inputs
 remain unchanged.
 
-Preparation is distinct from a model baseline. Model transfer readiness must be
-checked at launch;
+All eight model files on the node match the original Kaggle download hashes.
 `make runtime-check` must pass before launch. Preparation does not establish
 model-serving or sample task success. Keep the final holdout closed and
 keep the user phase order: harness/prompts first, no early SFT.
+
+## Where outputs belong
+
+Technical records use `.runtime/diagnostics/runtime-readiness/`,
+`.runtime/diagnostics/sample-smoke/` and `.runtime/diagnostics/gold-health/`.
+These helpers never create `experiments/` folders or index entries. Keep the active
+dev health mask and its provenance available under `.runtime/`; removing those
+files invalidates preflight even if the Docker image is unchanged.
+Research experiments start with the stripped official baseline and method comparisons.

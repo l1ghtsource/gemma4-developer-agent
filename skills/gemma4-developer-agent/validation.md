@@ -1,6 +1,6 @@
 # Canonical validation — `cv_v1`
 
-Reviewed 2026-10-05. All active skills, research and experiment documents use this
+Reviewed 2026-10-06. All active skills, research and experiment documents use this
 protocol. The unused original LORO placeholders were removed; the actual frozen
 split was renamed without resampling, changing IDs or resetting exposure history.
 The objective is to separate adaptive development/selection from final assessment
@@ -52,7 +52,7 @@ a new split ID and a registered migration; renaming never restores blindness.
 | selection | Limited registered candidate/checkpoint choice | Aggregate solve/time/error metrics; no task-level solutions for tuning |
 | external_dev | Search/debug on diverse executable repos | Full development traces |
 | external_selection | Transfer and candidate/checkpoint choice | Aggregates; repositories/forks excluded from search/train |
-| final_holdout + external_blind | One audit after campaign freeze | Closed evaluator first; feedback after the registered batch |
+| final_holdout + external_blind | One audit after configuration freeze | Closed evaluator first; feedback after the registered batch |
 | gold_all, compatibility only | User-authorized CPU environment audit of all129 public tasks | Aggregate environment health; held-out raw results remain closed |
 
 Repeated aggregate selection feedback is adaptive even when traces are withheld.
@@ -60,7 +60,7 @@ Preregister search budget, shortlist, metrics and decision rule; record every qu
 If selection traces inform improvements, mark the pool development-exposed and
 record the protocol violation. Do not manufacture a blind pool from remaining hard tasks.
 
-## One final audit for the whole campaign
+## Final evaluation
 
 Current information-isolation status: **qualified due to public metadata and environment audits**.
 During the competition discussion review, a public title/task identity and organizer
@@ -78,7 +78,7 @@ compatibility/runtime gates. They never consume final candidate feedback.
 The user separately authorized evaluator-only gold/base environment checks on all
 129 public tasks, including selection/final. Register every such access before execution.
 Keep their raw patches, hidden-test output and per-task outcomes under
-`.runtime/closed-health/<exp_id>/`, outside published development artifacts and
+`.runtime/closed-health/<run_id>/`, outside published development artifacts and
 optimizer/training inputs. Publish aggregate environment counts and the dev75 mask.
 This exception is not a final model audit. Environment debugging is adaptive feedback,
 so local-final blindness remains qualified and independent external_blind is mandatory.
@@ -93,7 +93,7 @@ Public LB is a limited adaptive signal, not a reliable private medal cutoff esti
 Access log: `experiments/_splits/cv_v1/final_access.jsonl`, append-only; it now contains
 the public-source metadata record and evaluator-only all129 environment accesses;
 no model has run. Register
-`timestamp_utc, exp_id, purpose, candidate_hashes, revealed_fields, tuning_after_access,
+`timestamp_utc, exp_id` (or diagnostic `run_id`), `purpose, candidate_hashes, revealed_fields, tuning_after_access,
 final_still_blind` before evaluator access. An empty log means no registered access;
 it is not proof of technical isolation or unknown historical non-exposure. Source
 downloads are not themselves solver feedback, but public task analyses must never
