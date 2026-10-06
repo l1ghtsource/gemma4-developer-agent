@@ -46,26 +46,32 @@ class GitHub:
             messages = " ".join(
                 str(error.get("message", "")) for error in failure.get("errors", [])
             )
+            messages += " " + str(failure.get("message", ""))
             if "resource limit" in (result.stderr + messages).lower():
                 raise GitHubUnavailable("GraphQL query resource limit", kind="resource_limit")
             if "rate limit" in (result.stderr + messages).lower():
                 raise GitHubUnavailable(
                     "GitHub rate limit; resume this run after reset", kind="rate_limit"
                 )
-            if attempt == 2:
-                kind = (
-                    "transient"
-                    if any(
-                        value in result.stderr.lower()
-                        for value in ("502", "503", "504", "connecting", "timeout")
-                    )
-                    else "unknown"
+            kind = (
+                "transient"
+                if any(
+                    value in result.stderr.lower()
+                    for value in ("500", "502", "503", "504", "connecting", "timeout")
                 )
+                else "unknown"
+            )
+            if kind == "transient" or attempt == 2:
                 raise GitHubUnavailable(
                     "GitHub read failed; check authentication or query limits", kind=kind
                 )
             time.sleep(2**attempt)
-        data = json.loads(result.stdout)
+        try:
+            data = json.loads(result.stdout)
+        except ValueError:
+            raise GitHubUnavailable(
+                "GitHub returned a non-JSON response", kind="transient"
+            ) from None
         if isinstance(data, dict) and data.get("errors"):
             kind = (
                 "resource_limit"
@@ -73,6 +79,8 @@ class GitHub:
                     "resource limit" in str(error.get("message", "")).lower()
                     for error in data["errors"]
                 )
+                else "transient"
+                if any(error.get("type") == "INTERNAL" for error in data["errors"])
                 else "unknown"
             )
             raise GitHubUnavailable(

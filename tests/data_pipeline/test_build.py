@@ -9,7 +9,7 @@ import pytest
 from gemma4_agent.data_pipeline import build as builder
 from gemma4_agent.data_pipeline.discovery import DiscoveryConfig
 from gemma4_agent.data_pipeline.github import GitHub, GitHubUnavailable
-from gemma4_agent.data_pipeline.models import PipelineConfig
+from gemma4_agent.data_pipeline.models import PipelineConfig, sha256, write_json
 
 
 def test_partial_graphql_response_is_not_cached(
@@ -29,6 +29,27 @@ def test_partial_graphql_response_is_not_cached(
     )
     with pytest.raises(GitHubUnavailable, match="partial"):
         GitHub(tmp_path).query(["graphql", "-f", "query={viewer{login}}"])
+    assert not list(tmp_path.glob("*.json"))
+
+
+@pytest.mark.parametrize("returncode", [0, 1])
+def test_non_json_server_response_is_transient(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, returncode: int
+) -> None:
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            args=[],
+            returncode=returncode,
+            stdout="Bad Gateway",
+            stderr="HTTP 500" if returncode else "",
+        ),
+    )
+    monkeypatch.setattr("gemma4_agent.data_pipeline.github.time.sleep", lambda delay: None)
+    with pytest.raises(GitHubUnavailable) as error:
+        GitHub(tmp_path).query(["graphql", "-f", "query={viewer{login}}"])
+    assert error.value.kind == "transient"
     assert not list(tmp_path.glob("*.json"))
 
 
@@ -88,3 +109,35 @@ def test_build_keeps_total_budget_across_rate_limit_resume(
     assert result["collection"]["listed"] == 5
     assert result["training_eligible"] is False
     assert result["execution_verification"] == "separate_Linux_worker_required"
+
+
+def test_completed_discovery_reused_only_with_identical_verified_inputs(tmp_path: Path) -> None:
+    config = DiscoveryConfig(pushed_since=date(2024, 10, 6), created_until=date(2026, 10, 6))
+    reservations = PipelineConfig(blocked_owners=[], repositories=[])
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}")
+    inputs = tmp_path / "discovery-config.json"
+    pipeline = tmp_path / "pipeline-config.json"
+    write_json(
+        inputs,
+        {
+            "discovery": config.model_dump(mode="json"),
+            "reservations": reservations.model_dump(mode="json"),
+            "competition_manifest_sha256": sha256(manifest.read_bytes()),
+        },
+    )
+    write_json(pipeline, reservations.model_dump(mode="json"))
+    report = {
+        "status": "complete",
+        "discovery_config_sha256": sha256(inputs.read_bytes()),
+        "pipeline_config_sha256": sha256(pipeline.read_bytes()),
+    }
+    write_json(tmp_path / "discovery-report.json", report)
+    assert builder.load_completed_discovery(config, reservations, manifest, tmp_path) == report
+    with pytest.raises(ValueError, match="frozen"):
+        builder.load_completed_discovery(
+            config.model_copy(update={"min_stars": 201}), reservations, manifest, tmp_path
+        )
+    pipeline.write_text("{}")
+    with pytest.raises(ValueError, match="integrity"):
+        builder.load_completed_discovery(config, reservations, manifest, tmp_path)

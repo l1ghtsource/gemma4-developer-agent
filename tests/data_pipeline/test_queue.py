@@ -5,9 +5,9 @@ from typing import Any
 
 import pytest
 
-from gemma4_agent.data_pipeline.github import GitHub
+from gemma4_agent.data_pipeline.github import GitHub, GitHubUnavailable
 from gemma4_agent.data_pipeline.models import PipelineConfig, Pool, Repository
-from gemma4_agent.data_pipeline.queue import build_queue, index_repository, prefilter
+from gemma4_agent.data_pipeline.queue import build_queue, index_repository, prefilter, pull_page
 
 
 @pytest.fixture
@@ -36,6 +36,43 @@ def test_pr_prefilter_requires_code_test_and_issue(pull_node: dict[str, Any]) ->
         "no_python_test_change",
         "missing_original_issue_link",
     }
+
+
+@pytest.mark.parametrize("files", [None, {"nodes": None}, {"nodes": [None]}])
+def test_unavailable_pr_files_are_rejected_without_stopping_repository(
+    pull_node: dict[str, Any], files: Any
+) -> None:
+    pull_node["files"] = files
+    assert prefilter(
+        pull_node, "owner/package", PipelineConfig(blocked_owners=[], repositories=[])
+    ) == ["unavailable_pr_files"]
+
+
+def test_transient_large_page_failure_retries_same_cursor_with_smaller_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pull_node: dict[str, Any]
+) -> None:
+    requests: list[str] = []
+
+    def query(self: GitHub, args: list[str]) -> dict[str, Any]:
+        requests.append(args[-1])
+        if "first:50" in args[-1]:
+            raise GitHubUnavailable("GitHub server failure", kind="transient")
+        return {
+            "data": {
+                "repository": {
+                    "pullRequests": {
+                        "nodes": [pull_node],
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    }
+                }
+            }
+        }
+
+    monkeypatch.setattr(GitHub, "query", query)
+    result = pull_page(GitHub(tmp_path), "owner/package", "cursor-50")
+    assert result["_page_size"] == 25
+    assert len(requests) == 2
+    assert all('after:"cursor-50"' in request for request in requests)
 
 
 def test_late_merge_is_not_missed_using_updated_order(

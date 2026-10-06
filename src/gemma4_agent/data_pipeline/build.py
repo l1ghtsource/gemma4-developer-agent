@@ -9,7 +9,7 @@ from typing import Any
 from gemma4_agent.data_pipeline.collection import collect, collection_report
 from gemma4_agent.data_pipeline.discovery import DiscoveryConfig, discover
 from gemma4_agent.data_pipeline.github import GitHubUnavailable
-from gemma4_agent.data_pipeline.models import PipelineConfig, load_config, write_json
+from gemma4_agent.data_pipeline.models import PipelineConfig, load_config, sha256, write_json
 from gemma4_agent.data_pipeline.queue import build_queue
 
 
@@ -52,6 +52,31 @@ def retry_rate_limit(action: Callable[[], Any], root: Path, stage: str) -> Any:
     raise RuntimeError("Rate-limit retry budget exhausted")
 
 
+def load_completed_discovery(
+    config: DiscoveryConfig, reservations: PipelineConfig, manifest: Path, root: Path
+) -> dict[str, Any] | None:
+    report_path = root / "discovery-report.json"
+    if not report_path.exists():
+        return None
+    report = json.loads(report_path.read_text())
+    if report.get("status") != "complete":
+        return None
+    inputs = root / "discovery-config.json"
+    pipeline = root / "pipeline-config.json"
+    expected = {
+        "discovery": config.model_dump(mode="json"),
+        "reservations": reservations.model_dump(mode="json"),
+        "competition_manifest_sha256": sha256(manifest.read_bytes()),
+    }
+    if json.loads(inputs.read_text()) != expected:
+        raise ValueError("Completed discovery inputs are frozen; use a new output directory")
+    if report["discovery_config_sha256"] != sha256(inputs.read_bytes()) or report[
+        "pipeline_config_sha256"
+    ] != sha256(pipeline.read_bytes()):
+        raise ValueError("Completed discovery integrity failure")
+    return report
+
+
 def build(
     config: DiscoveryConfig,
     reservations: PipelineConfig,
@@ -66,9 +91,11 @@ def build(
     if max_tasks < 1:
         raise ValueError("Build requires a positive total normalization budget")
     try:
-        discovery = retry_rate_limit(
-            lambda: discover(config, reservations, manifest, root), root, "discovery"
-        )
+        discovery = load_completed_discovery(config, reservations, manifest, root)
+        if discovery is None:
+            discovery = retry_rate_limit(
+                lambda: discover(config, reservations, manifest, root), root, "discovery"
+            )
         pipeline = load_config(root / "pipeline-config.json")
         tasks = root / "tasks"
         index = retry_rate_limit(

@@ -25,7 +25,7 @@ def pull_page(api: GitHub, repo: str, cursor: str | None, *, size: int = 50) -> 
     try:
         repository = api.query(["graphql", "-f", "query=" + query])["data"]["repository"]
     except GitHubUnavailable as error:
-        if error.kind != "resource_limit" or size <= 1:
+        if error.kind not in {"resource_limit", "transient"} or size <= 1:
             raise
         return pull_page(api, repo, cursor, size=max(1, size // 2))
     if repository is None:
@@ -34,6 +34,16 @@ def pull_page(api: GitHub, repo: str, cursor: str | None, *, size: int = 50) -> 
 
 
 def prefilter(row: dict[str, Any], repo: str, config: PipelineConfig) -> list[str]:
+    files = row.get("files")
+    if (
+        not isinstance(files, dict)
+        or not isinstance(files.get("nodes"), list)
+        or any(
+            not isinstance(node, dict) or not isinstance(node.get("path"), str)
+            for node in files["nodes"]
+        )
+    ):
+        return ["unavailable_pr_files"]
     reasons = []
     if row["isDraft"] or (row["author"] or {}).get("__typename") == "Bot":
         reasons.append("draft_or_bot")
