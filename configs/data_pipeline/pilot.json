@@ -1,0 +1,13 @@
+{
+  "version": "github_tasks_v1",
+  "blocked_owners": ["fastapi", "Textualize", "psf", "encode"],
+  "repositories": [
+    {"repo": "pallets/click", "family": "pallets", "pool": "external_dev", "domain": "cli", "install": ["flit-core==3.12.0", "colorama==0.4.6"], "pytest_args": ["tests"]},
+    {"repo": "more-itertools/more-itertools", "family": "more-itertools", "pool": "external_dev", "domain": "iteration", "install": ["flit-core==3.12.0"], "pytest_args": ["tests"]},
+    {"repo": "lark-parser/lark", "family": "lark-parser", "pool": "external_dev", "domain": "parsing", "install": ["regex==2025.9.18"], "pytest_args": ["tests"]},
+    {"repo": "agronholm/anyio", "family": "agronholm", "pool": "external_selection", "domain": "async"},
+    {"repo": "pyparsing/pyparsing", "family": "pyparsing", "pool": "external_selection", "domain": "parsing"},
+    {"repo": "python-jsonschema/jsonschema", "family": "python-jsonschema", "pool": "external_blind", "domain": "validation"},
+    {"repo": "marshmallow-code/marshmallow", "family": "marshmallow-code", "pool": "external_blind", "domain": "serialization"}
+  ]
+}

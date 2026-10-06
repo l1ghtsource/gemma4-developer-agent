@@ -151,10 +151,13 @@ No recovery training until stage D is authorized by passed gates.
 
 ## Tool adoption gate
 
-Start the pilot with existing SWE-bench collectors and SWE-rebench-V2/OpenSWE builders,
-then compare manual pinned templates on matched candidates. SWE-smith supplies a
+The first local pilot uses Repo2RLEnv's released collector/emitter with pinned manual
+Docker profiles and a stricter verifier; [implementation](../../src/gemma4_agent/data_pipeline/README.md).
+Compare RepoLaunch/SWE-rebench-V2/OpenSWE builders with those profiles on matched
+new candidates in a preregistered dataset_build experiment. SWE-smith supplies a
 separate synthetic branch. DataTrove/Curator/Data-Juicer handle curation, while
 distilabel or builder prompts can orchestrate annotations; none replaces the verifier.
 Record source commit, license, native/competition compatibility, accepted-task yield,
 cost and rejection reasons before scaling. Tool details and current maintenance
-caveats are in data-tools.md. No mass GitHub crawl or teacher rollout was run by this audit.
+caveats are in data-tools.md. The bounded pilot collected 120 PRs and exported three
+reviewed executable tasks; no mass crawl or teacher rollout ran.

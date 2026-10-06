@@ -20,8 +20,10 @@ trajectories → Gemma training**. Early SFT is currently disabled.
 Actual `cv_v1` IDs are frozen. Unused original placeholders were removed; the real
 split was renamed without resampling or changing ID hashes. Final remains closed
 throughout training and opens once after all configurations are frozen.
-External executable validation, baseline model scores, mining, trajectories, training
-and submissions are **not completed**. Execution evidence determines competitiveness.
+The [GitHub collection pipeline](src/gemma4_agent/data_pipeline/README.md) has a local
+CPU pilot: 120 listed PRs, 16 normalized candidates and three reviewed execution-verified
+tasks. Broad external validation, baseline model scores, a mined training corpus,
+trajectories, training and submissions are **not completed**.
 Public metadata and authorized all129 gold/base environment audits are recorded in
 the access log; local-final claims are qualified. Held-out health details stay outside
 published development artifacts. Independent external_blind confirmation remains mandatory.
@@ -55,7 +57,9 @@ exact inputs, metrics and outcomes. Installation, dependency resolution, smoke/d
 checks and gold-patch audits use ignored `.runtime/diagnostics/`; they never enter
 the experiment index. `make docs-check` enforces this distinction.
 
-Project scripts and tests are grouped by responsibility:
+Reusable data/training/validation/trajectory logic grows under `src/gemma4_agent/`;
+`scripts/` contains CLI entry points and small operational helpers. Existing helpers
+migrate when their responsibilities change. Project entry points and tests include:
 
 | Scripts | Tests | Responsibility |
 |---|---|---|
@@ -63,6 +67,7 @@ Project scripts and tests are grouped by responsibility:
 | [scripts/validation/](scripts/validation/) | [tests/validation/](tests/validation/) | Frozen splits and evaluation metrics |
 | [scripts/discussions/](scripts/discussions/) | [tests/discussions/](tests/discussions/) | Discussion collection and snapshot integrity |
 | [scripts/quality/](scripts/quality/) | [tests/quality/](tests/quality/) | Maintained documents, links and skill integrity |
+| [scripts/data_pipeline/](scripts/data_pipeline/) | [tests/data_pipeline/](tests/data_pipeline/) | Thin entry point for [data pipeline logic](src/gemma4_agent/data_pipeline/) |
 
 Reuse an existing topic for new helpers and tests; add a topic when its responsibility
 is new. Keep standalone files out of the directory roots. Run project CLIs from the

@@ -194,7 +194,7 @@ def check() -> dict[str, Any]:
             "about_task/gpt_research/deep-research-report.md",
         )
     }
-    for directory in ("skills", "experiments", "scripts", "tests"):
+    for directory in ("skills", "experiments", "src", "configs", "scripts", "tests"):
         paths.update(
             p
             for p in (ROOT / directory).rglob("*")

@@ -1,0 +1,113 @@
+import importlib
+import json
+import subprocess
+import time
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from gemma4_agent.data_pipeline.models import sha256, write_json
+from gemma4_agent.data_pipeline.quality import Quarantine
+
+
+class GitHub:
+    def __init__(self, cache: Path) -> None:
+        self.cache = cache
+
+    def query(self, args: list[str]) -> Any:
+        key = sha256(json.dumps(args))
+        path = self.cache / (key + ".json")
+        if path.exists():
+            envelope = json.loads(path.read_text())
+            if sha256(json.dumps(envelope["response"], sort_keys=True)) != envelope["sha256"]:
+                raise ValueError("GitHub cache integrity failure")
+            return envelope["response"]
+        for attempt in range(3):
+            result = subprocess.run(
+                ["gh", "api", *args], capture_output=True, text=True, timeout=60, check=False
+            )
+            if result.returncode == 0:
+                break
+            if attempt == 2:
+                raise RuntimeError("GitHub read failed; check authentication and rate limits")
+            time.sleep(0.5 * 2**attempt)
+        data = json.loads(result.stdout)
+        if isinstance(data, dict) and data.get("errors"):
+            raise RuntimeError("GraphQL returned errors")
+        write_json(
+            path,
+            {
+                "args": args,
+                "response": data,
+                "sha256": sha256(json.dumps(data, sort_keys=True)),
+                "fetched_at_unix": time.time(),
+            },
+        )
+        return data
+
+    def pages(self, endpoint: str) -> list[dict[str, Any]]:
+        rows = []
+        for page in range(1, 101):
+            data = self.query([f"{endpoint}?per_page=100&page={page}"])
+            if not isinstance(data, list):
+                raise ValueError("Expected a paginated list")
+            rows.extend(data)
+            if len(data) < 100:
+                return rows
+        raise Quarantine("pagination_limit")
+
+    def merged(self, repo: str, limit: int) -> list[dict[str, Any]]:
+        path = self.cache / f"merged-{repo.replace('/', '__')}-{limit}.json"
+        if path.exists():
+            return json.loads(path.read_text())
+        # Reuse the released collector; hydrate selected rows with complete REST/GraphQL data.
+        upstream = importlib.import_module("repo2rlenv.github")
+        owner, name = repo.split("/")
+        rows = [asdict(row) for row in upstream.list_merged_prs(owner, name, limit=limit)]
+        write_json(path, rows)
+        return rows
+
+    def linked_issues(self, repo: str, number: int) -> list[int]:
+        owner, name = repo.split("/")
+        cursor: str | None = None
+        numbers = []
+        while True:
+            after = f",after:{json.dumps(cursor)}" if cursor else ""
+            query = (
+                f"query {{ repository(owner:{json.dumps(owner)},name:{json.dumps(name)}) {{ "
+                f"pullRequest(number:{number}) {{ closingIssuesReferences(first:100{after}) {{ "
+                "nodes { number repository { nameWithOwner } } "
+                "pageInfo { hasNextPage endCursor } } } } }"
+            )
+            connection = self.query(["graphql", "-f", f"query={query}"])["data"]["repository"][
+                "pullRequest"
+            ]["closingIssuesReferences"]
+            for node in connection["nodes"]:
+                if node["repository"]["nameWithOwner"].lower() != repo.lower():
+                    raise Quarantine("cross_repo_issue")
+                numbers.append(node["number"])
+            if not connection["pageInfo"]["hasNextPage"]:
+                return sorted(set(numbers))
+            cursor = connection["pageInfo"]["endCursor"]
+
+    def issue(self, repo: str, number: int) -> dict[str, Any]:
+        owner, name = repo.split("/")
+        cursor: str | None = None
+        renames = []
+        while True:
+            after = f",after:{json.dumps(cursor)}" if cursor else ""
+            query = (
+                f"query {{ repository(owner:{json.dumps(owner)},name:{json.dumps(name)}) {{ "
+                f"issue(number:{number}) {{ number title body createdAt lastEditedAt url "
+                f"timelineItems(first:100,itemTypes:[RENAMED_TITLE_EVENT]{after}) {{ "
+                "nodes { ... on RenamedTitleEvent { createdAt previousTitle currentTitle } } "
+                "pageInfo { hasNextPage endCursor } } } } }"
+            )
+            issue = self.query(["graphql", "-f", f"query={query}"])["data"]["repository"]["issue"]
+            if issue is None:
+                raise Quarantine("linked_reference_not_issue")
+            timeline = issue.pop("timelineItems")
+            renames.extend(timeline["nodes"])
+            if not timeline["pageInfo"]["hasNextPage"]:
+                return {**issue, "renames": renames}
+            cursor = timeline["pageInfo"]["endCursor"]

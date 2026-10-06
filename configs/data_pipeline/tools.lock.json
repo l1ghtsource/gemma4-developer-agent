@@ -1,0 +1,213 @@
+{
+  "reviewed_at": "2026-10-06",
+  "sources": [
+    {
+      "name": "Curator",
+      "url": "https://github.com/NVIDIA-NeMo/Curator",
+      "commit": "73e83f4165d849e123770d4d9e621b62202d6a35",
+      "commit_date": "2026-10-05T22:37:05+00:00",
+      "license_files": {
+        "LICENSE": "5ec35ae50c7dd084f7e18d375305012159dccf9bb77ddb3f488061d7fc2abdef"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "DataDesigner",
+      "url": "https://github.com/NVIDIA-NeMo/DataDesigner",
+      "commit": "f9aff6ea5f81f913111f76ded3684330bf25beac",
+      "commit_date": "2026-10-05T15:50:56-07:00",
+      "license_files": {
+        "LICENSE": "7125890f056a1f2420972f199adde9a972767906d9558c0df6a77434cb2cc576"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "OpenEnv",
+      "url": "https://github.com/meta-pytorch/OpenEnv",
+      "commit": "7ccc57acc7b70fd6361ee08b2db0e7a7c44203dc",
+      "commit_date": "2026-10-06T11:24:44+02:00",
+      "license_files": {
+        "LICENSE": "c6f0790f35e2dc8fff3e6d6a39ed9937ed6eebb8738c75fd0805d7c757165145"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "OpenSWE",
+      "url": "https://github.com/GAIR-NLP/OpenSWE",
+      "commit": "c2294ce55b9eda60078ca6e69123f21705883bd4",
+      "commit_date": "2026-03-16T20:52:31+08:00",
+      "license_files": {
+        "LICENSE": "92490f7cb870527fdd418fe1ad2cb0cbef973006e1af366da09978c8eefabea3"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "PyDriller",
+      "url": "https://github.com/ishepard/pydriller",
+      "commit": "9729e010b0a07378e20382dabeda5d5dfb5d40de",
+      "commit_date": "2026-09-26T15:51:58+02:00",
+      "license_files": {
+        "LICENSE": "0cec06e0e55fbc3dc5cee4fca9b607f66cb8f4e4dbcf3b3c013594dd156732e9"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "R2E-Gym",
+      "url": "https://github.com/R2E-Gym/R2E-Gym",
+      "commit": "0d94c4eb9431cd195c55a7ea3abd54006c9a1735",
+      "commit_date": "2025-07-13T04:46:03+00:00",
+      "license_files": {
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "Repo2RLEnv",
+      "url": "https://github.com/huggingface/Repo2RLEnv",
+      "commit": "55554430cd724efded1f5ad0ff98ebca5d88c0a6",
+      "commit_date": "2026-09-30T12:42:39+05:30",
+      "license_files": {
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "RepoLaunch",
+      "url": "https://github.com/microsoft/RepoLaunch",
+      "commit": "099857f37e87e7bf09a2baa1c78809518c485c53",
+      "commit_date": "2026-09-25T11:37:02+08:00",
+      "license_files": {
+        "LICENSE": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "SWE-Gym",
+      "url": "https://github.com/SWE-Gym/SWE-Gym",
+      "commit": "b681068ca20628c6987b7416cc4cf03f06b77ba5",
+      "commit_date": "2025-07-29T13:38:25-04:00",
+      "license_files": {
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "SWE-Next",
+      "url": "https://github.com/TIGER-AI-Lab/SWE-Next",
+      "commit": "b55c0841f364f9fe7363b2012cd0ae8d8afdf872",
+      "commit_date": "2026-05-28T01:23:36-04:00",
+      "license_files": {
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "SWE-bench",
+      "url": "https://github.com/SWE-bench/SWE-bench",
+      "commit": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
+      "commit_date": "2026-09-02T01:50:34+00:00",
+      "license_files": {
+        "LICENSE": "2bd2e08df7147f67a69b42c10efae09bd4bf119df397371036187d5dd1b02f57"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "SWE-bench-Live",
+      "url": "https://github.com/microsoft/SWE-bench-Live",
+      "commit": "62d02936a0726fbf4597b05bd07b09fb99eddae6",
+      "commit_date": "2026-09-25T11:52:49+08:00",
+      "license_files": {
+        "LICENSE": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "SWE-rebench-V2",
+      "url": "https://github.com/SWE-rebench/SWE-rebench-V2",
+      "commit": "c71902a8cf8d2b725f63d51f199f4d3e56f68d2d",
+      "commit_date": "2026-03-12T12:49:01+00:00",
+      "license_files": {
+        "LICENSE": "a40ff05d694f7e0ac735502c1261d5a942da7c0d2355b0a287f15fe09cf4cbed"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "SWE-smith",
+      "url": "https://github.com/SWE-bench/SWE-smith",
+      "commit": "9b74ac08118a85c39c356802f7961893af73e07f",
+      "commit_date": "2026-03-22T12:39:59+13:00",
+      "license_files": {
+        "LICENSE": "f5485bde0430fdbecd6efc6b704ab330257f4581e51d90687cc265b92c35202b"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "data-juicer",
+      "url": "https://github.com/datajuicer/data-juicer",
+      "commit": "1f3dd5f04aeee1adf9abde3014949205204afa2b",
+      "commit_date": "2026-09-28T16:51:23+08:00",
+      "license_files": {
+        "LICENSE": "210c424889b0dcbf937be493d01fbf290e3e8bd6cad38445fef686116289f793"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "datatrove",
+      "url": "https://github.com/huggingface/datatrove",
+      "commit": "1977fbb0f3c163d43cace334b073dda17fa3ef26",
+      "commit_date": "2026-09-30T09:12:03+01:00",
+      "license_files": {
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "distilabel",
+      "url": "https://github.com/argilla-io/distilabel",
+      "commit": "313fac85b1a2472dd88db1a31c2b754599f46476",
+      "commit_date": "2025-12-15T16:22:50+00:00",
+      "license_files": {
+        "LICENSE": "c7fe111b594f1e5d0e20edc35c8779490c76125484987b241c07ebac93c25ed7",
+        "LICENSE_HEADER": "b2e366e55d927949540d1699b78a37e27aa2b8612c937071e76b26d686546ec1"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "harbor",
+      "url": "https://github.com/laude-institute/harbor",
+      "commit": "1537850ff2e89ae3c0a3c376e7bc753d9c6e7fe4",
+      "commit_date": "2026-10-06T10:49:14-07:00",
+      "license_files": {
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "mini-swe-agent",
+      "url": "https://github.com/SWE-agent/mini-swe-agent",
+      "commit": "04d809ceab9df28f9adaed044884180159172930",
+      "commit_date": "2026-09-03T01:05:59-04:00",
+      "license_files": {
+        "LICENSE.md": "0f796e58f91d1c07bb2c1b1d0f8bf3a83017c3a5dec1bdc6fae733b2cd2e875b"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    },
+    {
+      "name": "swe-factory",
+      "url": "https://github.com/DeepSoftwareAnalytics/swe-factory",
+      "commit": "760b1758c04ba61885972fe8f635c9db3b2c3232",
+      "commit_date": "2026-05-12T09:06:45+00:00",
+      "license_files": {
+        "LICENSE": "a46114fb16bd5f51d9cf62a9966de15cd2c1358557d5cd24628c6ae6734b1a51"
+      },
+      "review": "selected source entry points; not full end-to-end reproduction"
+    }
+  ],
+  "executed_components": [
+    "repo2rlenv.github@0.9.3",
+    "repo2rlenv.emitter.harbor@0.9.3",
+    "unidiff@0.7.5",
+    "datasketch@1.9.0"
+  ],
+  "runtime_package_artifacts": "uv.lock"
+}

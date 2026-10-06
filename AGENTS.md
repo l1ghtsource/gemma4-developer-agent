@@ -56,11 +56,12 @@ The evaluator host uses the official Python 3.12 wheel environment. Sandbox Pyth
 version comparisons must be explicit environment diagnostics in `.runtime/`; do not
 confuse host Python with the Python executing repository tests.
 
-Place project Python scripts in `scripts/<topic>/` and their tests in the matching
-`tests/<topic>/`. Reuse `runtime`, `validation`, `discussions` or `quality` when they
-fit; create a new topic only for a distinct responsibility. Keep the directory roots
-for package initialization and genuinely shared test fixtures, not standalone scripts
-or tests. Bundled skill tools stay inside their owning skill. Invoke project CLIs
+Place reusable pipeline, data, validation, training and trajectory logic in
+`src/gemma4_agent/<topic>/`. Keep `scripts/<topic>/` for thin CLI entry points and
+small operational helpers, with behavioral tests in `tests/<topic>/`. Existing
+operational modules can migrate when their responsibility changes; do not move
+them solely for layout cleanup. Keep directory roots for package initialization
+and shared test fixtures. Bundled skill tools stay inside their owning skill. Invoke project CLIs
 from the repository root with `python -m scripts.<topic>.<module>` or Makefile targets.
 Use `scripts.ROOT` when a helper needs the repository root, and preserve package paths
 when snapshotting source files into an experiment.

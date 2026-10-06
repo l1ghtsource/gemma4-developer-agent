@@ -249,10 +249,21 @@ registration/summary are unavailable; the aggregate counts remain historical.
 Details are in [startup.md](../../skills/gemma4-developer-agent/startup.md). Public gold health is not
 a model solve score. Keep known incompatible cases in the primary denominator.
 
-Not completed: agent execution, baseline solve scores, external executable validation,
-mined corpus, teacher trajectories, training and submissions.
+The [local GitHub pipeline](../../src/gemma4_agent/data_pipeline/README.md) now has
+a CPU pilot: 120 listed PRs, 16 normalized candidates, five executed, four execution
+PASS and three reviewed exported tasks. Two repo families are represented; Lark's
+test submodule remains unsupported. Repository/owner pools were frozen, with no
+selection/blind issue or verifier access. This is technical construction evidence,
+not a measured model gain or a completed external validation set.
+
+Not completed: agent execution, baseline solve scores, broad external executable
+validation, mined training corpus, teacher trajectories, training and submissions.
 The full server-side model copy matches the original Kaggle download hashes.
-Next: run the official sample compatibility check under `.runtime/diagnostics/`,
-then register the stripped baseline. Tool/runtime probes are technical checks,
+The 2026-10-06 sample probe stopped before inference with CUDA error 802; the matching
+Fabric Manager service was failed and GPU 7 fabric initialization was incomplete.
+No system services were changed. Per user direction, GPU work is stopped while the
+Mac controller develops the data pipeline. After node CUDA recovery, run the official
+sample compatibility check under `.runtime/diagnostics/`, then register the stripped
+baseline. Tool/runtime probes are technical checks,
 not research experiments.
 Documented policy and infrastructure are not measured solve gains.

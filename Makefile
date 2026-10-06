@@ -1,4 +1,6 @@
 .DEFAULT_GOAL := help
+DATA_OUTPUT ?= data/pipelines/pilot-v2
+DATA_LIMIT ?= 40
 
 ifeq ($(shell uname -s),Linux)
 UV ?= $(if $(wildcard third_party/tools/uv/uv-x86_64-unknown-linux-gnu/uv),third_party/tools/uv/uv-x86_64-unknown-linux-gnu/uv,uv)
@@ -44,6 +46,15 @@ split-check: ## Verify the frozen split against local task data.
 	$(RUN) python -m scripts.validation.build_splits --check
 
 check: lint format-check typecheck test docs-check ## Run all checks that do not need local task data.
+
+data-collect: ## Collect a bounded external-dev GitHub task pilot on the Mac.
+	$(RUN) --extra mining python -m scripts.data_pipeline.run collect --output $(DATA_OUTPUT) --limit $(DATA_LIMIT)
+
+data-verify: ## Verify normalized tasks in offline Linux CPU containers.
+	$(RUN) --extra mining python -m scripts.data_pipeline.run verify --output $(DATA_OUTPUT) --limit 6
+
+data-export: ## Export reviewed tasks with separate solver and evaluator payloads.
+	$(RUN) --extra mining python -m scripts.data_pipeline.run export --output $(DATA_OUTPUT)
 
 pre-commit: ## Run the configured Git checks over the repository.
 	$(RUN) pre-commit run --all-files
