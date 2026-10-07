@@ -1,0 +1,52 @@
+{
+  "upstream_config": "config/default.yaml",
+  "model_name": "openai//data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+  "worker_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-native/bin/python",
+  "max_model_len": 32768,
+  "batch_phase_one_limit_s": 43200,
+  "per_task_time_limit_s": null,
+  "adk_solver": false,
+  "changes": [
+    "Gemma and its local OpenAI endpoint replace the provider/model; original temperature=0 and top_p=1 are retained",
+    "Original SWE-ReX server/client use a Unix-socket connector to the official prepared network-disabled task container",
+    "Original registry, editor/file map and review-on-submit tool bundles are installed unchanged",
+    "Native supported preexisting repository configuration points to /workspace; original prompts are unchanged",
+    "Native missing-price dollar caps are disabled through supported cost-limit configuration fields",
+    "Native custom-tokenizer factory loads the frozen local Gemma tokenizer instead of fetching it from Hugging Face",
+    "Tool install commands use transferred pinned tree-sitter wheels with PIP_NO_INDEX; task Python packages are isolated from the ReX server dependencies",
+    "RemoteDeployment.is_alive forwards the timeout argument required by SWE-agent to the original runtime",
+    "The ReX server runs from its isolated dependency directory to prevent task modules shadowing server packages",
+    "Only issue problem_statement reaches the solver; official hidden tests remain evaluator-only",
+    "32k context and 12-hour batch phase-one cap; original command/execution/requery policies retained",
+    "Declared context-v1 improvement: exact server chat-template token counting, bounded API observations, and oldest complete action-group eviction; full native traces retained",
+    "Explicit 8192 output tokens and 4096 thinking tokens reserve space within 32768; original temperature/top_p and parser are retained",
+    "Gemma's reasoning_content populates the original SWE-agent thought field; outgoing API history restores the original final content and a reasoning alias accepted by the pinned vLLM parser. Raw provider responses are retained before adaptation. This declared provider-memory change is bundled with context management, not a component gain.",
+    "A transparent completion observer records actual response token usage, including reasoning and tool arguments; original native estimates are retained separately",
+    "Declared heredoc-v1 repair: heredoc syntax selects ReX's existing raw-command/unique-terminator fallback instead of AST splitting that discards heredoc bodies; original commands and persistent shell semantics are preserved"
+  ],
+  "sampling": "Retain upstream temperature/top_p; explicitly reserve output and thinking tokens",
+  "submission_policy": "Only upstream submission output; no custom diff fallback or hidden-test reranking",
+  "assets_sha256": "217f91de38d04c76988e9a5d8b15122d50aefb91111ceffb98d15a2f996cf14d",
+  "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+  "context_policy": {
+    "name": "context-v1",
+    "context_tokens": 32768,
+    "output_tokens": 8192,
+    "thinking_tokens": 4096,
+    "prompt_margin_tokens": 128,
+    "observation_chars": 6000,
+    "older_observation_chars": 1200,
+    "preserved_initial_messages": 2,
+    "history_policy": "Shorten observations, then remove oldest complete action/observation groups; preserve the issue and latest group",
+    "sampling_policy": "Retain upstream temperature/top_p; explicitly reserve output and thinking tokens"
+  },
+  "gemma_reasoning_bridge": true,
+  "policy": "swe-context-v1",
+  "heredoc_patch": {
+    "path": "swerex/runtime/local.py",
+    "original_sha256": "d56f22b48b02d4df6644cfa04cc16c979b0498ef1c26058b82fb2d4a60bf9ac7",
+    "patched_sha256": "47de40b68f3e3fde52d6c86a5afb6de76aeb34c7ae2fc4e3598c558ed56a5bb1",
+    "change": "Heredoc syntax selects the existing raw-command/unique-terminator fallback instead of lossy AST command splitting",
+    "upstream": "https://github.com/SWE-agent/SWE-ReX/blob/v1.4.0/src/swerex/runtime/local.py"
+  }
+}

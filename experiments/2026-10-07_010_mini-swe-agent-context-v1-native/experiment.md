@@ -18,3 +18,5 @@ Declared substitutions:
 The native recipe retains its sampling, step and command limits. Missing local dollar costs cannot enforce provider dollar caps. A 32k server context and 12-hour phase-one batch cap apply; there is no added five-minute per-task cap. Costs differ from the previous baseline, so this is a full-system measurement without an equal-budget component claim.
 
 All dev75 observations are required for a complete result. Selection/final are excluded. L4 replay, 120-task timing and deployability under the competition ADK remain separate pending gates.
+
+Stopped at the user's request after slow native loops persisted in the context-v1 bundle. Preserve immutable inputs and all recorded outcomes; no complete comparison or component gain is claimed.

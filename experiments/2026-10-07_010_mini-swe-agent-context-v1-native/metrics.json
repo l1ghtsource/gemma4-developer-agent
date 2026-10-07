@@ -1,18 +1,20 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-07_010_mini-swe-agent-context-v1-native",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 325.6305276649946,
+  "decision": "inconclusive",
+  "phase_one_used_s": 13750.82455879399,
   "started_at_utc": "2026-10-07T18:34:44.815099+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-07T22:39:54.389640+00:00",
   "pid": 1423227,
-  "current_observation": "fastapi_11355",
+  "current_observation": "fastapi_14266",
   "progress": {
-    "completed": 1,
+    "completed": 12,
     "planned": 75,
     "partial": true
-  }
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 15",
+  "decision_reason": "Stopped at the user's request: the context-v1 bundle produced slow native loops. The incomplete run retains 12/75 observations and 4 evaluator PASS outcomes; it establishes no complete gain."
 }

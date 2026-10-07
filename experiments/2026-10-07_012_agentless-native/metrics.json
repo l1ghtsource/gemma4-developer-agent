@@ -5,13 +5,13 @@
   "incomplete": true,
   "derived": null,
   "decision": "pending",
-  "phase_one_used_s": 1883.1882847259985,
+  "phase_one_used_s": 2803.437865278989,
   "started_at_utc": "2026-10-07T21:51:15.353157+00:00",
   "finished_at_utc": null,
   "pid": 40113,
-  "current_observation": "fastapi_13537",
+  "current_observation": "fastapi_14077",
   "progress": {
-    "completed": 4,
+    "completed": 7,
     "planned": 75,
     "partial": true
   }

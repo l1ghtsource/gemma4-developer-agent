@@ -26,3 +26,18 @@ Declared substitutions:
 The native recipe retains its sampling, step and command limits. Missing local dollar costs cannot enforce provider dollar caps. A 32k server context and 12-hour phase-one batch cap apply; there is no added five-minute per-task cap. Costs differ from the previous baseline, so this is a full-system measurement without an equal-budget component claim.
 
 All dev75 observations are required for a complete result. Selection/final are excluded. L4 replay, 120-task timing and deployability under the competition ADK remain separate pending gates.
+
+## Partial native-recipe diagnosis
+
+A development-only trace audit on 2026-10-07 found valid, nonempty visible-test
+baselines in completed normal tasks. Low early solve results are not attributed
+to the earlier missing-dependency or vacuous-test defects. In the first seven
+observations, two tasks had all 40 repair completions stop at the upstream
+1024-token output ceiling, including truncated SEARCH/REPLACE blocks; one
+of them produced no final patch. Another empty patch followed localization
+that identified no editable locations. One task failed in the upstream
+compressed-file localization reducer because its last remaining skeleton
+exceeded the declared 32k prompt allowance. These are native recipe/model
+limitations under this connector, not evidence of a complete score. The
+registration and frozen solver inputs remain unchanged. Changes to generation
+or file reduction require a separately registered variant.
