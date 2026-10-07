@@ -1,6 +1,8 @@
+import hashlib
 import importlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +21,56 @@ from gemma4_agent.harnesses.native_transport import NativeTransportError
 MODEL_PORT = 39127
 SERVER_PORT = 39128
 SERVER_ROOT = "/opt/native-openhands"
+
+
+def release_owned_runtime(output: Path) -> None:
+    """Release recorded private Docker resources even after the native worker is killed."""
+    registry = output / "runtime_resources.json"
+    if not registry.exists():
+        return
+    resources = json.loads(registry.read_text())
+    image = resources["image"]
+    if not re.fullmatch(r"g4-native-openhands-[0-9a-f]{32}", image):
+        raise NativeTransportError("OpenHands cleanup registry has an unexpected image")
+    for row in resources["workspaces"]:
+        container = row["container"]
+        directory = Path(row["transport_dir"])
+        if (
+            not re.fullmatch(r"g4-oh-task-[0-9a-f]{32}", container)
+            or directory.parent != Path("/tmp")
+            or not directory.name.startswith("g4oh-")
+            or directory.is_symlink()
+        ):
+            raise NativeTransportError("OpenHands cleanup registry has unexpected resources")
+        inspected = subprocess.run(["docker", "inspect", container], capture_output=True, text=True)
+        if inspected.returncode == 0:
+            actual = json.loads(inspected.stdout)[0]
+            mounts = {item["Destination"]: item["Source"] for item in actual["Mounts"]}
+            if actual["Config"]["Image"] != image or mounts.get("/tmp") != str(directory):
+                raise NativeTransportError("OpenHands cleanup registry does not own this container")
+            subprocess.run(
+                [
+                    "docker",
+                    "exec",
+                    container,
+                    "chown",
+                    "-R",
+                    "-h",
+                    f"{os.getuid()}:{os.getgid()}",
+                    "/tmp",
+                ],
+                capture_output=True,
+            )
+            subprocess.run(["docker", "rm", "-f", container], check=True, capture_output=True)
+        elif "no such" not in inspected.stderr.lower():
+            raise NativeTransportError(
+                f"OpenHands cleanup cannot inspect its Docker container: {inspected.stderr.strip()}"
+            )
+        if directory.exists():
+            if directory.stat().st_uid != os.getuid():
+                raise NativeTransportError("OpenHands transport directory has a different owner")
+            shutil.rmtree(directory)
+    subprocess.run(["docker", "image", "rm", image], capture_output=True)
 
 
 def clone_bundle(bundle: Path, target: Path, commit: str) -> None:
@@ -114,6 +166,8 @@ class PreparedOpenHandsRuntime:
         self.image = "g4-native-openhands-" + uuid.uuid4().hex
         self.created_image = False
         self.attempts: list[dict[str, Any]] = []
+        self.package_snapshots: list[tuple[str, str]] = []
+        self.python_path = ""
         endpoint = urlsplit(request["api_base"])
         if (
             endpoint.scheme != "http"
@@ -130,6 +184,20 @@ class PreparedOpenHandsRuntime:
             ["docker", "exec", "-w", "/workspace", container, "git", "rev-parse", "HEAD"],
             text=True,
         ).strip()
+        mounts = json.loads(subprocess.check_output(["docker", "inspect", container]))[0]["Mounts"]
+        self.python_path = subprocess.check_output(
+            [
+                "docker",
+                "exec",
+                container,
+                "python",
+                "-I",
+                "-S",
+                "-c",
+                "import os;print(os.environ.get('PYTHONPATH',''))",
+            ],
+            text=True,
+        ).strip()
         subprocess.run(
             [
                 "docker",
@@ -142,15 +210,20 @@ class PreparedOpenHandsRuntime:
             ],
             check=True,
         )
-        subprocess.run(
-            [
-                "docker",
-                "cp",
-                self.request["openhands_site"] + "/.",
-                f"{container}:{SERVER_ROOT}/site",
-            ],
-            check=True,
-        )
+        for mount in mounts:
+            destination = mount["Destination"]
+            if not destination.endswith("/site-packages"):
+                continue
+            snapshot = f"{SERVER_ROOT}/task-sites/{len(self.package_snapshots)}"
+            code = (
+                "import pathlib,shutil; "
+                f"pathlib.Path({snapshot!r}).parent.mkdir(parents=True,exist_ok=True); "
+                f"shutil.copytree({destination!r},{snapshot!r},symlinks=True)"
+            )
+            subprocess.run(
+                ["docker", "exec", container, "python", "-I", "-S", "-c", code], check=True
+            )
+            self.package_snapshots.append((snapshot, destination))
         for name in ("native_openhands.py", "native_transport.py", "native_socket.py"):
             subprocess.run(
                 [
@@ -161,8 +234,9 @@ class PreparedOpenHandsRuntime:
                 ],
                 check=True,
             )
-        subprocess.run(["docker", "commit", container, self.image], check=True)
         self.created_image = True
+        self.write_resources()
+        subprocess.run(["docker", "commit", container, self.image], check=True)
         return baseline
 
     def workspace(self) -> Any:
@@ -171,14 +245,20 @@ class PreparedOpenHandsRuntime:
         model = SocketRelay(transport_dir / "model.sock", self.endpoint)
         api = SocketRelay(("127.0.0.1", 0), transport_dir / "agent.sock")
         container = "g4-oh-task-" + uuid.uuid4().hex
-        record: dict[str, Any] = {"container": container, "server_image": self.image}
+        record: dict[str, Any] = {
+            "container": container,
+            "server_image": self.image,
+            "transport_dir": str(transport_dir),
+        }
         self.attempts.append(record)
         model.start()
         api.start()
         paths = [str(SERVER_ROOT + "/site"), str(SERVER_ROOT + "/connector")]
+        repository = "/workspace/" + self.request["repo"].split("/")[-1]
         bootstrap = (
             "import sys; sys.path[:0]=" + repr(paths) + "; "
-            "from gemma4_agent.harnesses.native_openhands import run_server; run_server()"
+            "from gemma4_agent.harnesses.native_openhands import run_server,restore_task_environment; "
+            f"restore_task_environment({self.package_snapshots!r},{repository!r}); run_server()"
         )
         command = [
             "docker",
@@ -192,6 +272,8 @@ class PreparedOpenHandsRuntime:
             "--mount",
             f"type=bind,src={transport_dir},dst=/tmp",
             "--mount",
+            f"type=bind,src={self.request['openhands_site']},dst={SERVER_ROOT}/site,readonly",
+            "--mount",
             f"type=bind,src={self.skills},dst={self.skills},readonly",
             "--env",
             "LITELLM_LOCAL_MODEL_COST_MAP=True",
@@ -201,11 +283,14 @@ class PreparedOpenHandsRuntime:
             "OH_CONVERSATIONS_PATH=/workspace/conversations",
             "--env",
             "OH_WORKSPACE_PATH=/workspace",
+            "--env",
+            "PYTHONPATH=" + relocated_python_path(self.python_path, repository),
         ]
         if self.tokenizer is not None:
             command += ["--mount", f"type=bind,src={self.tokenizer},dst={self.tokenizer},readonly"]
         command += [self.image, "python", "-I", "-S", "-c", bootstrap]
         record["command"] = command
+        self.write_resources()
 
         def cleanup() -> None:
             logs = subprocess.run(["docker", "logs", container], capture_output=True, text=True)
@@ -249,6 +334,7 @@ class PreparedOpenHandsRuntime:
                     response = httpx.get(host + "/server_info", timeout=2, trust_env=False)
                     if response.status_code == 200:
                         record["server_info"] = response.json()
+                        self.write_resources()
                         return PreparedWorkspace(host=host, working_dir="/workspace")
                 except httpx.HTTPError:
                     pass
@@ -258,12 +344,18 @@ class PreparedOpenHandsRuntime:
             cleanup()
             raise
 
-    def close(self) -> None:
+    def write_resources(self) -> None:
+        temporary = self.output / "runtime_resources.tmp"
+        temporary.write_text(json.dumps({"image": self.image, "workspaces": self.attempts}) + "\n")
+        temporary.replace(self.output / "runtime_resources.json")
         (self.output / "native_workspaces.json").write_text(
             json.dumps(self.attempts, indent=2) + "\n"
         )
+
+    def close(self) -> None:
+        self.write_resources()
         if self.created_image:
-            subprocess.run(["docker", "image", "rm", self.image], capture_output=True)
+            release_owned_runtime(self.output)
 
 
 def run_openhands(request: dict[str, Any], output: Path) -> dict[str, Any]:
@@ -324,7 +416,18 @@ def run_openhands(request: dict[str, Any], output: Path) -> dict[str, Any]:
                 ]
 
             def prepare_workspace(self, instance: Any, **kwargs: Any) -> Any:
-                return runtime.workspace()
+                workspace = runtime.workspace()
+                try:
+                    for command in self.metadata.env_setup_commands or []:
+                        result = workspace.execute_command(command)
+                        if result.exit_code != 0:
+                            raise NativeTransportError(
+                                f"Original OpenHands environment command failed: {command}"
+                            )
+                    return workspace
+                except BaseException:
+                    workspace.__exit__(None, None, None)
+                    raise
 
         original_evaluator = module.SWEBenchEvaluation
         module.SWEBenchEvaluation = PreparedEvaluation
@@ -371,6 +474,13 @@ def run_openhands(request: dict[str, Any], output: Path) -> dict[str, Any]:
         )
         return {
             **original_result(final[0], attempts),
+            "prompt_sha256": {
+                str(path.relative_to(source)): hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in [
+                    source / "benchmarks/swebench/prompts/default.j2",
+                    *backend.glob("openhands-sdk/openhands/sdk/**/*.j2"),
+                ]
+            },
             "prepared_base_commit": prepared_base,
             "native_workspace_attempts": len(runtime.attempts),
             "public_skills_count": len(skills),
@@ -384,3 +494,35 @@ def run_openhands(request: dict[str, Any], output: Path) -> dict[str, Any]:
                 os.environ[key] = value
         skills_module.get_skills_cache_dir = original_cache
         runtime.close()
+
+
+def relocated_python_path(value: str, destination: str) -> str:
+    """Point prepared project imports at the repository copy used by the native agent."""
+    paths = [destination, destination + "/src"]
+    for path in value.split(os.pathsep):
+        if path == "/workspace" or path.startswith("/workspace/"):
+            paths.append(destination + path[len("/workspace") :])
+        elif path:
+            paths.append(path)
+    return os.pathsep.join(dict.fromkeys(paths))
+
+
+def restore_task_environment(snapshots: list[tuple[str, str]], repository: str) -> None:
+    """Restore prepared bind-mounted dependencies and relocate generated editable metadata."""
+    import site
+
+    for source, destination in snapshots:
+        target = Path(destination)
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(source, target, symlinks=True)
+    directories = {*site.getsitepackages(), *(target for _, target in snapshots)}
+    for directory in directories:
+        root = Path(directory)
+        for pattern in ("*.pth", "*.egg-link", "__editable__*.py"):
+            for path in root.glob(pattern):
+                before = path.read_text()
+                if "/workspace" in before:
+                    path.write_text(
+                        re.sub(r"/workspace(?=/|[\s'\"]|$)", lambda match: repository, before)
+                    )

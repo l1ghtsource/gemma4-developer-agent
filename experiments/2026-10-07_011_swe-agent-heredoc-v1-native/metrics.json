@@ -1,13 +1,20 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-07_011_swe-agent-heredoc-v1-native",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 0.0,
+  "decision": "inconclusive",
+  "phase_one_used_s": 3353.2573575740244,
   "started_at_utc": "2026-10-07T21:28:12.903126+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-07T22:31:01.083719+00:00",
   "pid": 1840926,
-  "current_observation": "fastapi_11194"
+  "current_observation": "fastapi_14262",
+  "progress": {
+    "completed": 11,
+    "planned": 75,
+    "partial": true
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 15",
+  "decision_reason": "Stopped after confirmed repeated native context exits; the heredoc-only repair does not preserve Gemma reasoning or bound history. A separately registered swe-context-v1 bundle must pass its own real Gemma compatibility gate. Existing inputs and observations remain unchanged."
 }

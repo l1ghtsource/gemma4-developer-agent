@@ -22,7 +22,7 @@ def main() -> None:
         command.add_argument("--method", choices=sorted(NATIVE_METHODS), required=True)
         command.add_argument("--port", type=int, required=True)
         command.add_argument("--audit-port", type=int, required=True)
-        command.add_argument("--policy", choices=["context-v1", "heredoc-v1"])
+        command.add_argument("--policy", choices=["context-v1", "heredoc-v1", "swe-context-v1"])
         command.add_argument(
             "--probe-id", action="append", help="Development task for native compatibility"
         )

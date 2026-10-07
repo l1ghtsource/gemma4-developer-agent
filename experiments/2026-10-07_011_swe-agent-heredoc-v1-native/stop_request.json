@@ -1,0 +1,6 @@
+{
+  "timestamp_utc": "2026-10-07T22:30:58.289542+00:00",
+  "pid": 1840926,
+  "observations_at_request": 11,
+  "reason": "Stopped after confirmed repeated native context exits; the heredoc-only repair does not preserve Gemma reasoning or bound history. A separately registered swe-context-v1 bundle must pass its own real Gemma compatibility gate. Existing inputs and observations remain unchanged."
+}

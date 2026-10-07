@@ -22,3 +22,5 @@ Declared substitutions:
 The native recipe retains its sampling, step and command limits. Missing local dollar costs cannot enforce provider dollar caps. A 32k server context and 12-hour phase-one batch cap apply; there is no added five-minute per-task cap. Costs differ from the previous baseline, so this is a full-system measurement without an equal-budget component claim.
 
 All dev75 observations are required for a complete result. Selection/final are excluded. L4 replay, 120-task timing and deployability under the competition ADK remain separate pending gates.
+
+Stopped after confirmed repeated native context exits; the heredoc-only repair does not preserve Gemma reasoning or bound history. A separately registered swe-context-v1 bundle must pass its own real Gemma compatibility gate. Existing inputs and observations remain unchanged.

@@ -1,0 +1,18 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-07_012_agentless-native",
+  "status": "running",
+  "incomplete": true,
+  "derived": null,
+  "decision": "pending",
+  "phase_one_used_s": 1883.1882847259985,
+  "started_at_utc": "2026-10-07T21:51:15.353157+00:00",
+  "finished_at_utc": null,
+  "pid": 40113,
+  "current_observation": "fastapi_13537",
+  "progress": {
+    "completed": 4,
+    "planned": 75,
+    "partial": true
+  }
+}

@@ -76,6 +76,12 @@ NATIVE_METHODS = {
         "config": "package.json",
         "mechanism": "Complete original headless CLI, system prompts, native tools, subagents, history and compaction in the authors' standalone Linux package",
     },
+    "openhands": {
+        "source": "openhands-benchmarks",
+        "url": "https://github.com/OpenHands/benchmarks",
+        "config": "benchmarks/swebench/prompts/default.j2",
+        "mechanism": "Complete original SWE-bench main(), SDK agent, native tools, public skills, critic, retries, fake-user continuation, condenser and patch aggregation",
+    },
 }
 
 
@@ -92,16 +98,24 @@ def freeze_source(source: Path, target: Path) -> str:
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=source, text=True).strip():
         raise ValueError("Native upstream checkout must be clean")
-    files = subprocess.check_output(["git", "ls-files", "-z"], cwd=source).split(b"\0")
+    files = subprocess.check_output(["git", "ls-files", "--stage", "-z"], cwd=source).split(b"\0")
     target.mkdir()
     for raw in files:
         if not raw:
             continue
-        relative = Path(os.fsdecode(raw))
+        metadata, name = raw.split(b"\t", 1)
+        mode, object_id, stage = metadata.split()
+        if stage != b"0":
+            raise ValueError("Native upstream checkout has an unresolved index entry")
+        relative = Path(os.fsdecode(name))
         path = source / relative
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        if path.is_symlink():
+        if mode == b"160000":
+            actual = freeze_source(path, destination)
+            if actual != object_id.decode():
+                raise ValueError(f"Native submodule differs from its Git link: {relative}")
+        elif path.is_symlink():
             if not path.resolve().is_relative_to(source.resolve()):
                 raise ValueError(f"Native upstream symlink escapes the source checkout: {relative}")
             destination.symlink_to(os.readlink(path))
@@ -122,6 +136,7 @@ def populate_native(
     supported_policies = {
         "context-v1": {"mini-swe-agent", "live-swe-agent"},
         "heredoc-v1": {"swe-agent"},
+        "swe-context-v1": {"swe-agent"},
     }
     if policy is not None and method not in supported_policies.get(policy, set()):
         raise ValueError(f"Unsupported native method/policy combination: {method}/{policy}")
@@ -260,7 +275,50 @@ def populate_native(
         connector["submission_policy"] = (
             "Prepared-base workspace diff only after original CLI successful completion; no error salvage or custom candidate reranking"
         )
-    if policy == "context-v1":
+    if method == "openhands":
+        payload = ROOT / "third_party/openhands-runtime"
+        manifest = json.loads((payload / "manifest.json").read_text())
+        if manifest["sources"]["benchmark"] != commit:
+            raise ValueError("OpenHands benchmark bundle differs from its frozen upstream")
+        sdk_source = ROOT / "data/harness_sources/openhands-benchmarks/vendor/software-agent-sdk"
+        sdk_commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=sdk_source, text=True
+        ).strip()
+        if manifest["sources"]["sdk"] != sdk_commit:
+            raise ValueError("OpenHands SDK bundle differs from the author's Git submodule")
+        shutil.copytree(payload, run / "config/assets/openhands")
+        copied = run / "config/assets/openhands"
+        for name, digest in manifest["bundles"].items():
+            if sha256(copied / name) != digest:
+                raise ValueError(f"OpenHands bundle differs from its manifest: {name}")
+        if tree_digest(copied / "site") != manifest["site_sha256"]:
+            raise ValueError("OpenHands runtime dependencies differ from their manifest")
+        shutil.copytree(ROOT / "runtime/native/openhands", run / "config/runtime/native/openhands")
+        shutil.copyfile(MODEL / "tokenizer.json", run / "config/model-tokenizer.json")
+        connector.update(
+            worker_python=str(ROOT / ".runtime/native-openhands/bin/python"),
+            openhands_sources=manifest["sources"],
+            assets_sha256=tree_digest(copied),
+            tokenizer_sha256=sha256(run / "config/model-tokenizer.json"),
+            submission_policy="Original main() aggregate choice, including its native error-patch recovery; no additional salvage or hidden-test selection",
+        )
+        connector["changes"] = [
+            "Gemma and its local OpenAI endpoint replace the provider/model; upstream LLM defaults remain with a 32768 input ceiling",
+            "The complete authors' SWE-bench main() runs with the exact Git-pinned SDK 1.27.0 submodule and runtime dependency versions",
+            "A sanitized issue/repository adapter replaces dataset downloads; the prepared SDK synthetic baseline SHA replaces historical base_commit inside the original repository setup",
+            "Fresh network-disabled clones of the official prepared task replace authors' Docker image builds; original agent-server API, HTTP/SSE/WebSocket clients and tools remain",
+            "Only frozen native runtime packages, original public skills, local tokenizer and private transport sockets are mounted; the native site is read-only and task test Python dependencies are retained",
+            "Prepared bind-mounted site-packages are snapshotted into the private image and restored per native attempt; PYTHONPATH and generated editable-install metadata point to the active repository copy",
+            "Original benchmark environment setup commands run against each fresh native workspace",
+            "Local tokenizer JSON supplies the original LiteLLM token counter without fetching tokenizer data from the Hub; no Transformers chat-template counting claim",
+            "Immutable Git bundles supply original version lookup and public skill loading offline; EXTENSIONS_REF pins the declared public extension revision with the original selection behavior",
+            "Other benchmark-domain and development packages excluded by the declared runtime export are not used by the selected original SWE-bench inference entry point",
+            "The default upstream instruction mentions a Conda environment absent from the official prepared task; the original prompt is retained",
+            "Only issue problem_statement, repo and prepared baseline metadata enter the solver; official hidden tests remain evaluator-only",
+            "32k server context and 12-hour batch phase-one cap; original iterations, critic/retry, fake-user and timeout policies are retained without added per-task caps",
+            "One original benchmark worker operates on each task recipe; cross-task original benchmark concurrency is not reproduced",
+        ]
+    if policy in {"context-v1", "swe-context-v1"}:
         connector["context_policy"] = CONTEXT_POLICY
         connector["changes"].append(
             "Declared context-v1 improvement: exact server chat-template token counting, bounded API observations, and oldest complete action-group eviction; full native traces retained"
@@ -269,7 +327,16 @@ def populate_native(
             "Explicit 8192 output tokens and 4096 thinking tokens reserve space within 32768; original temperature/top_p and parser are retained"
         )
         connector["sampling"] = CONTEXT_POLICY["sampling_policy"]
-    if policy == "heredoc-v1":
+    if policy == "swe-context-v1":
+        connector["gemma_reasoning_bridge"] = True
+        connector["changes"].append(
+            "Gemma's reasoning_content populates the original SWE-agent thought field; outgoing API history restores the original final content and a reasoning alias accepted by the pinned vLLM parser. Raw provider responses are retained before adaptation. This declared provider-memory change is bundled with context management, not a component gain."
+        )
+    if method == "swe-agent":
+        connector["changes"].append(
+            "A transparent completion observer records actual response token usage, including reasoning and tool arguments; original native estimates are retained separately"
+        )
+    if policy in {"heredoc-v1", "swe-context-v1"}:
         connector["policy"] = policy
         connector["heredoc_patch"] = patch_rex_heredocs(run / "config/assets/rex-site")
         connector["assets_sha256"] = tree_digest(run / "config/assets")
@@ -335,7 +402,9 @@ def populate_native(
         "phase": "A",
         "run_type": "evaluation",
         "parent_exp": (
-            "2026-10-07_007_swe-agent-native"
+            "2026-10-07_011_swe-agent-heredoc-v1-native"
+            if policy == "swe-context-v1"
+            else "2026-10-07_007_swe-agent-native"
             if policy == "heredoc-v1"
             else "2026-10-07_003_mini-swe-agent-native"
             if policy is not None and method == "mini-swe-agent"
@@ -344,14 +413,18 @@ def populate_native(
             else "2026-10-06_001_no-lora-sample"
         ),
         "hypothesis": (
-            "Restore complete heredoc execution in native SWE-agent using the existing ReX raw-command fallback; measure quality and costs with unchanged prompts, sampling and limits"
+            "Preserve Gemma reasoning history and prevent context overflow in native SWE-agent while retaining the heredoc repair; measure the bundled system against the no-LoRA baseline"
+            if policy == "swe-context-v1"
+            else "Restore complete heredoc execution in native SWE-agent using the existing ReX raw-command fallback; measure quality and costs with unchanged prompts, sampling and limits"
             if policy == "heredoc-v1"
             else f"Prevent context overflow in native {method} using a bounded API history and explicit output/thinking reserves; measure whether the complete system exceeds the no-LoRA baseline"
             if policy is not None
             else f"Measure full native {method} on Gemma and the frozen local task environment"
         ),
         "single_change": (
-            "Heredoc AST splitting uses the original raw-command fallback; no history, model sampling, prompt, tool or limit changes"
+            "Bundled heredoc repair, bounded API history, explicit thinking/output reserves and Gemma reasoning-field bridge; original prompts, tools, parser, temperature and submission retained"
+            if policy == "swe-context-v1"
+            else "Heredoc AST splitting uses the original raw-command fallback; no history, model sampling, prompt, tool or limit changes"
             if policy == "heredoc-v1"
             else "Bundled context/output management policy; upstream prompts, tools, parser, temperature and submission retained"
             if policy is not None
@@ -449,7 +522,9 @@ def populate_native(
         "Complete upstream source, original configuration, connector changes, model, environment and wrapper hashes "
         "are frozen before inference. "
         + (
-            "The declared heredoc-v1 repair preserves complete command bytes through the original ReX raw-command fallback; its before/after source hashes are frozen. "
+            "The declared swe-context-v1 bundle retains the heredoc repair, bounds the API history, reserves output/thinking tokens and restores Gemma reasoning history. Original prompts, tools, parser and full native traces remain. "
+            if policy == "swe-context-v1"
+            else "The declared heredoc-v1 repair preserves complete command bytes through the original ReX raw-command fallback; its before/after source hashes are frozen. "
             if policy == "heredoc-v1"
             else "The declared context-v1 API view bounds observations and evicts complete old action groups; original prompts, tools, parser and full native traces remain. "
             if policy is not None
@@ -788,22 +863,37 @@ def native_probe(
         )
     result_path = run / rows[0]["log_path"]
     result = json.loads((result_path.parent / "result.json").read_text())
-    if policy == "context-v1":
+    if policy in {"context-v1", "swe-context-v1"}:
         for row in rows:
             attempt = run / row["evaluator_result_path"]
             measured = json.loads((attempt.parent / "native/result.json").read_text())
             stats = measured.get("context_policy_stats", {})
-            maximum = CONTEXT_POLICY["context_tokens"] - CONTEXT_POLICY["output_tokens"]
+            maximum = (
+                CONTEXT_POLICY["context_tokens"]
+                - CONTEXT_POLICY["output_tokens"]
+                - CONTEXT_POLICY["prompt_margin_tokens"]
+            )
             if stats.get("queries", 0) < 1 or stats.get("max_prompt_tokens", maximum + 1) > maximum:
                 raise ValueError("Context compatibility needs an observed bounded native query")
-            for line in (attempt.parent / "http_requests.jsonl").read_text().splitlines():
-                payload = json.loads(line)["request"]
+            payloads = [
+                json.loads(line)["request"]
+                for line in (attempt.parent / "http_requests.jsonl").read_text().splitlines()
+            ]
+            for payload in payloads:
                 if (
                     payload.get("max_tokens") != CONTEXT_POLICY["output_tokens"]
                     or payload.get("thinking_token_budget") != CONTEXT_POLICY["thinking_tokens"]
                     or payload.get("chat_template_kwargs", {}).get("enable_thinking") is not True
                 ):
                     raise ValueError("Context policy output/thinking settings did not reach HTTP")
+            if policy == "swe-context-v1":
+                bridge_stats = measured.get("gemma_reasoning_bridge_stats", {})
+                if bridge_stats.get("reasoning_responses", 0) < 1 or not any(
+                    message.get("role") == "assistant" and message.get("reasoning")
+                    for payload in payloads
+                    for message in payload["messages"]
+                ):
+                    raise ValueError("SWE Gemma reasoning must round-trip into actual HTTP history")
     if method == "agentless":
         for row in rows:
             measured = json.loads((run / row["log_path"]).with_name("result.json").read_text())
@@ -828,6 +918,21 @@ def native_probe(
                 payload = json.loads(line)["request"]
                 if payload.get("model") != str(MODEL):
                     raise ValueError("Every Qwen Code model request must use the local Gemma model")
+    if method == "openhands":
+        for row in rows:
+            attempt = run / row["evaluator_result_path"]
+            measured = json.loads((attempt.parent / "native/result.json").read_text())
+            if (
+                not measured.get("native_recipe_complete")
+                or measured.get("native_critic_attempts", 0) < 1
+                or measured.get("public_skills_count", 0) < 1
+                or measured.get("native_workspace_attempts", 0) < 1
+                or measured.get("error") is not None
+            ):
+                raise ValueError("OpenHands compatibility requires the complete original recipe")
+            for line in (attempt.parent / "http_requests.jsonl").read_text().splitlines():
+                if json.loads(line)["request"].get("model") != str(MODEL):
+                    raise ValueError("Every OpenHands model request must use local Gemma")
     plan = json.loads((run / "run.json").read_text())
     proof = {
         "method": method,

@@ -118,7 +118,37 @@ parent status. Queue diagnostics stay in `.runtime/diagnostics/`; they are not s
 
 Offline runtime preparation is owned by [runtime/README.md](../../../runtime/README.md).
 
-## OpenHands preparation
+## SWE-agent Gemma context variant
+
+`--method swe-agent --policy swe-context-v1` bundles the heredoc repair with the
+declared context policy and a Gemma reasoning-field bridge. The original SWE-agent
+model reads assistant content as its thought and ignores Gemma's separate
+`reasoning_content`. The bridge exposes that reasoning to the original thought
+field and restores the original final content plus a `reasoning` alias for the next
+provider request. On the pinned vLLM protocol, that alias reaches the Gemma template;
+`reasoning_content` alone is dropped. Original tool calls and prompts remain.
+
+`native_swe_context.py` bounds only the API view of the native history. It counts the
+actual tool schemas and prepared reasoning view through the server's `/tokenize`
+endpoint, reserves 8192 output tokens and 128 prompt margin tokens within 32768,
+and enables thinking with a 4096-token budget. It preserves upstream retries,
+temperature, top_p, parser, tools, review and submission. The full original history
+and raw provider responses remain available in the trace.
+
+A CPU fixture exercised five original tool-loop requests with the real Gemma token
+counter and reasoning round-trip. A separate long-history fixture exercised complete
+action-group eviction without mutating native history. These are compatibility
+checks, not solve improvements. Before development registration, a real Gemma probe
+must observe bounded queries, effective HTTP generation settings and reasoning in
+the next provider history. This bundle needs its own comparison; it cannot establish
+a causal gain for an individual component.
+
+SWE-agent's native output-token estimate omits tool arguments and separate reasoning.
+The transparent completion observer records actual provider usage for future runs,
+archives responses before adaptation, and retains native estimates separately.
+Requests that fail without returning usage have unknown token cost.
+
+## OpenHands native runtime
 
 `native_openhands.run_openhands(request, output)` invokes the pinned authors'
 `benchmarks.swebench.run_infer.main()` with its original agent, prompts, tools,
@@ -143,8 +173,17 @@ substitutions must be recorded when this adapter enters the campaign. The offici
 task image has no Conda environment matching the default upstream instruction;
 that environment difference is retained and must be disclosed in a scored run.
 
-A CPU fake-model check exercised the original entry point, native file editor,
-terminal and finish tools, and loaded 68 public skills. It is a transport check.
-This adapter is not yet a `native` CLI method; Gemma compatibility and registered
-development evaluation remain pending. Pinned packages and payload construction
-are described in [runtime/README.md](../../../runtime/README.md).
+Prepared bind-mounted site-packages are snapshotted into the private image and
+restored for each native attempt. PYTHONPATH and generated editable-install metadata
+point to the active cloned repository; the test interpreter retains task dependencies.
+The native SDK site is mounted read-only. The original benchmark environment setup
+commands run on each fresh workspace. The parent evaluator can release recorded
+private containers, sockets and images after a worker exits or is killed.
+
+CPU fake-model checks exercised the complete original entry point, native file editor,
+terminal, finish and aggregation, and loaded 68 public skills. Both flat and `src`
+repository fixtures imported edited code and prepared bind-mounted dependencies.
+These are compatibility checks. `--method openhands` is integrated with source and
+Git-submodule freezing; real Gemma compatibility and a registered development result
+remain pending. Pinned packages and payload construction are described in
+[runtime/README.md](../../../runtime/README.md).

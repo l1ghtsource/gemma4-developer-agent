@@ -15,6 +15,11 @@ from typing import Any
 
 import yaml
 
+from gemma4_agent.harnesses.native_gemma import GemmaReasoningBridge
+from gemma4_agent.harnesses.native_swe_context import (
+    install_completion_audit,
+    install_swe_context_policy,
+)
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 
 
@@ -90,6 +95,8 @@ def run_swe(request: dict[str, Any], output: Path) -> dict[str, Any]:
     repositories = importlib.import_module("sweagent.environment.repo")
     problems = importlib.import_module("sweagent.agent.problem_statement")
     litellm: Any = importlib.import_module("litellm")
+    reasoning_bridge = GemmaReasoningBridge() if request.get("gemma_reasoning_bridge") else None
+    provider_usage = install_completion_audit(litellm, output, bridge=reasoning_bridge)
     original_factory = litellm.utils.create_pretrained_tokenizer
 
     def local_tokenizer(identifier: str, **kwargs: Any) -> dict[str, Any]:
@@ -112,7 +119,19 @@ def run_swe(request: dict[str, Any], output: Path) -> dict[str, Any]:
         "custom_tokenizer": {"identifier": request["tokenizer_path"]},
     }
     config = agents.DefaultAgentConfig(**effective["agent"])
-    (output / "effective_config.json").write_text(config.model_dump_json(indent=2))
+    agent = agents.DefaultAgent.from_config(config)
+    context_stats = install_swe_context_policy(
+        agent.model,
+        request,
+        output,
+        prepare_messages=reasoning_bridge.prepare_messages if reasoning_bridge else None,
+    )
+    effective_config = config.model_dump(mode="json")
+    effective_config["model"] = agent.model.config.model_dump(mode="json")
+    (output / "effective_config.json").write_text(json.dumps(effective_config, indent=2) + "\n")
+    problem = problems.TextProblemStatement(
+        text=request["problem_statement"], id=request["instance_id"]
+    )
     deployment, link_dir = attach_rex(request)
     env = environments.SWEEnv(
         deployment=deployment,
@@ -120,10 +139,6 @@ def run_swe(request: dict[str, Any], output: Path) -> dict[str, Any]:
         post_startup_commands=[
             "export PIP_NO_INDEX=1 PIP_FIND_LINKS=/opt/native-tool-wheels",
         ],
-    )
-    agent = agents.DefaultAgent.from_config(config)
-    problem = problems.TextProblemStatement(
-        text=request["problem_statement"], id=request["instance_id"]
     )
     failure = None
     info: dict[str, Any] = {}
@@ -147,12 +162,26 @@ def run_swe(request: dict[str, Any], output: Path) -> dict[str, Any]:
         "patch": info.get("submission") or "",
         "error": failure or (None if info.get("submission") else info.get("exit_status")),
         "native_exit_status": info.get("exit_status"),
+        "context_policy_stats": context_stats,
+        "gemma_reasoning_bridge_stats": reasoning_bridge.stats if reasoning_bridge else {},
         "n_tool_calls": len(agent.trajectory),
-        "n_model_calls": stats.api_calls,
-        "input_tokens": stats.tokens_sent,
-        "output_tokens": stats.tokens_received,
-        "max_context_tokens": None,
-        "token_usage_note": "Native SWE-agent token-counter estimates with the local Gemma tokenizer",
+        "n_model_calls": provider_usage["requests"],
+        "input_tokens": provider_usage["input_tokens"]
+        if provider_usage["responses_with_usage"]
+        else None,
+        "output_tokens": provider_usage["output_tokens"]
+        if provider_usage["responses_with_usage"]
+        else None,
+        "max_context_tokens": provider_usage["max_context_tokens"]
+        if provider_usage["responses_with_usage"]
+        else None,
+        "provider_usage": provider_usage,
+        "native_token_estimates": {
+            "input_tokens": stats.tokens_sent,
+            "output_tokens": stats.tokens_received,
+            "api_calls": stats.api_calls,
+        },
+        "token_usage_note": "Actual completion response usage includes tool arguments and thinking; failed requests without a usage response have unknown token cost. Native estimates are retained separately.",
         "native_classes": {
             "agent": agents.DefaultAgent.__module__ + ".DefaultAgent",
             "environment": environments.SWEEnv.__module__ + ".SWEEnv",

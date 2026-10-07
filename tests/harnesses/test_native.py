@@ -1,4 +1,5 @@
 import json
+import subprocess
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
@@ -166,7 +167,8 @@ def test_agentless_gate_checks_every_repository_probe(
     assert not (native_probe_fixture / "proof.json").exists()
 
 
-def test_native_solver_input_excludes_evaluator_secrets(tmp_path: Path) -> None:
+@pytest.mark.parametrize("method", ["mini-swe-agent", "openhands"])
+def test_native_solver_input_excludes_evaluator_secrets(tmp_path: Path, method: str) -> None:
     task = SimpleNamespace(
         instance_id="example",
         problem_statement="Public issue",
@@ -174,10 +176,15 @@ def test_native_solver_input_excludes_evaluator_secrets(tmp_path: Path) -> None:
         test_patch="SECRET_TEST",
         FAIL_TO_PASS=["SECRET_ID"],
         hints_text="SECRET_HINT",
+        repo="local/example",
     )
     plan = {
-        "method": "mini-swe-agent",
-        "native_connector": {"upstream_config": "config.yaml", "model_name": "local"},
+        "method": method,
+        "native_connector": {
+            "upstream_config": "config.yaml",
+            "model_name": "local",
+            "openhands_sources": {"benchmark": "a", "sdk": "b", "extensions": "c"},
+        },
     }
     request = solver_input(task, plan, tmp_path, "container", "image", "endpoint")
     assert request["problem_statement"] == "Public issue"
@@ -200,7 +207,14 @@ def test_freeze_preserves_complete_tool_tree_and_executable_mode(
             return "a" * 40 + "\n"
         if "status" in args:
             return ""
-        return b"tools/submit\0LICENSE\0"
+        return (
+            b"100755 "
+            + b"a" * 40
+            + b" 0\ttools/submit\0"
+            + b"100644 "
+            + b"b" * 40
+            + b" 0\tLICENSE\0"
+        )
 
     monkeypatch.setattr(
         "gemma4_agent.harnesses.native_campaign.subprocess.check_output", git_output
@@ -210,6 +224,53 @@ def test_freeze_preserves_complete_tool_tree_and_executable_mode(
     assert (target / "tools/submit").read_bytes() == tool.read_bytes()
     assert (target / "tools/submit").stat().st_mode & 0o111 == 0o111
     assert (target / "LICENSE").read_bytes() == (source / "LICENSE").read_bytes()
+
+
+def test_freeze_includes_pinned_submodule_tools_and_rejects_dirty_dependencies(
+    tmp_path: Path,
+) -> None:
+    def git(repository: Path, *args: str) -> None:
+        subprocess.run(
+            ["git", "-C", str(repository), *args],
+            check=True,
+            capture_output=True,
+        )
+
+    backend = tmp_path / "backend"
+    backend.mkdir()
+    git(backend, "init")
+    (backend / "agent.py").write_text("ORIGINAL_POLICY = True\n")
+    git(backend, "add", "agent.py")
+    git(
+        backend,
+        "-c",
+        "user.name=fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "commit",
+        "-m",
+        "backend",
+    )
+    source = tmp_path / "source"
+    source.mkdir()
+    git(source, "init")
+    git(source, "-c", "protocol.file.allow=always", "submodule", "add", str(backend), "vendor/sdk")
+    git(
+        source,
+        "-c",
+        "user.name=fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "commit",
+        "-m",
+        "source",
+    )
+    frozen = tmp_path / "frozen"
+    freeze_source(source, frozen)
+    assert (frozen / "vendor/sdk/agent.py").read_bytes() == (backend / "agent.py").read_bytes()
+    (source / "vendor/sdk/agent.py").write_text("ORIGINAL_POLICY = False\n")
+    with pytest.raises(ValueError, match="clean"):
+        freeze_source(source, tmp_path / "dirty")
 
 
 def test_native_symlink_hash_tracks_target_and_rejects_escape(tmp_path: Path) -> None:

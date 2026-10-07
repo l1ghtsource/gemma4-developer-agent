@@ -243,10 +243,17 @@ HTTP, streaming and WebSocket traffic cross private Unix sockets. Loopback reque
 bypass configured HTTP proxies. Task subprocesses retain their prepared Python
 environment. See [the connector](../src/gemma4_agent/harnesses/native_openhands.py).
 
-The complete original entry point has a CPU fake-model compatibility check covering
+The complete original entry point has CPU fake-model compatibility checks covering
 native file editing, shell execution, finish, patch aggregation and public skills.
-Gemma compatibility, source freezing in the campaign and a registered dev75 score
-remain pending; this preparation is not a research result.
+Flat and `src` fixtures import the active repository and prepared dependencies after
+the workspace relocation. The connector snapshots bind-mounted site-packages and
+restores them per native attempt, relocates PYTHONPATH and generated editable metadata,
+and runs original benchmark environment setup commands. Private containers and images
+are recorded for parent cleanup when the native worker exits or is killed.
+
+The campaign freezes the benchmark's Git-pinned SDK submodule along with its tracked
+source. Gemma compatibility and a registered dev75 score remain pending; preparation
+and CPU checks are not research results.
 
 Agentless visible regression checks need the isolated extras declared in
 [native/visible-tests/pyproject.toml](native/visible-tests/pyproject.toml) and its lock.

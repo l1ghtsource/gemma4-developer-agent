@@ -28,6 +28,8 @@ def solver_input(
     }
     if connector.get("context_policy") is not None:
         result["context_policy"] = connector["context_policy"]
+    if connector.get("gemma_reasoning_bridge"):
+        result["gemma_reasoning_bridge"] = True
     if plan["method"] == "live-swe-agent":
         result["backend_source"] = str(run / "config/backend")
     if plan["method"] == "swe-agent":
@@ -45,6 +47,16 @@ def solver_input(
         )
     if plan["method"] == "qwen-code":
         result["qwen_archive"] = str(run / "config/assets/qwen-code/qwen-code-linux-x64.tar.gz")
+    if plan["method"] == "openhands":
+        payload = run / "config/assets/openhands"
+        result.update(
+            repo=task.repo,
+            openhands_site=str(payload / "site"),
+            tokenizer_path=str(run / "config/model-tokenizer.json"),
+        )
+        for name, commit in connector["openhands_sources"].items():
+            result[name + "_bundle"] = str(payload / (name + ".bundle"))
+            result[name + "_commit"] = commit
     return result
 
 
@@ -163,5 +175,11 @@ async def native_phase_one(
             except TimeoutError:
                 os.killpg(process.pid, signal.SIGKILL)
                 await process.wait()
-        await sandbox_stop(evaluator.sandbox, container_id)
-        write_json(attempt / "phase_one.json", {"wall_s": time.perf_counter() - start})
+        try:
+            if plan["method"] == "openhands":
+                from gemma4_agent.harnesses.native_openhands import release_owned_runtime
+
+                await asyncio.to_thread(release_owned_runtime, attempt / "native")
+        finally:
+            await sandbox_stop(evaluator.sandbox, container_id)
+            write_json(attempt / "phase_one.json", {"wall_s": time.perf_counter() - start})

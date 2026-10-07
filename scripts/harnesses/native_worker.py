@@ -35,6 +35,10 @@ def main() -> None:
             from gemma4_agent.harnesses.native_qwen import run_qwen
 
             result = run_qwen(request, args.output)
+        elif request["method"] == "openhands":
+            from gemma4_agent.harnesses.native_openhands import run_openhands
+
+            result = run_openhands(request, args.output)
         else:
             raise ValueError(f"Unsupported native worker method: {request['method']}")
     except Exception as error:
