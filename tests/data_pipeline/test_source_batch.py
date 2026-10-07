@@ -1,0 +1,64 @@
+import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from gemma4_agent.data_pipeline.github import GitHub, GitHubUnavailable
+from gemma4_agent.data_pipeline.source_batch import SourceBatcher, repository_fragment
+
+
+class BatchAPI(GitHub):
+    def __init__(self, root: Path, *, fail_batch: bool = False) -> None:
+        super().__init__(root)
+        self.calls = 0
+        self.lock = threading.Lock()
+        self.fail_batch = fail_batch
+
+    def query(self, args: list[str]) -> Any:
+        with self.lock:
+            self.calls += 1
+        query = args[-1]
+        aliases = re.findall(r"(t\d+): repository", query)
+        if aliases:
+            if self.fail_batch:
+                raise GitHubUnavailable("one reference unavailable", kind="not_found")
+            return {"data": {alias: {"identity": alias} for alias in aliases}}
+        if 'name:"bad"' in query:
+            raise GitHubUnavailable("missing", kind="not_found")
+        return {"data": {"repository": {"identity": "good"}}}
+
+
+def test_sources_batch_concurrent_requests_and_complete_every_future(tmp_path: Path) -> None:
+    api = BatchAPI(tmp_path)
+    batcher = SourceBatcher(api)
+    barrier = threading.Barrier(32)
+
+    def fetch(number: int) -> dict[str, Any] | None:
+        barrier.wait(timeout=5)
+        return batcher.fetch(repository_fragment("owner/repo", number))
+
+    try:
+        with ThreadPoolExecutor(max_workers=32) as pool:
+            results = list(pool.map(fetch, range(32)))
+        assert len(results) == 32
+        assert all(result and "identity" in result for result in results)
+        assert api.calls < 32
+    finally:
+        batcher.close()
+
+
+def test_batch_failure_isolates_unavailable_reference(tmp_path: Path) -> None:
+    api = BatchAPI(tmp_path, fail_batch=True)
+    batcher = SourceBatcher(api)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            good = pool.submit(batcher.fetch, repository_fragment("owner/good", 1))
+            bad = pool.submit(batcher.fetch, repository_fragment("owner/bad", 1))
+            assert good.result(timeout=5) == {"identity": "good"}
+            with pytest.raises(GitHubUnavailable):
+                bad.result(timeout=5)
+    finally:
+        batcher.close()

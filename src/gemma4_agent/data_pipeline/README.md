@@ -36,7 +36,7 @@ Selection/blind receive repository metadata only; task collection excludes their
 
 ```bash
 uv run --locked --extra mining python -m scripts.data_pipeline.launch \
-  --output data/pipelines/github-scale-v1 --pr-limit 100 --max-tasks 2000
+  --output data/pipelines/github-scale-v1 --pr-limit 100 --max-tasks 2000 --workers 128
 ```
 
 The persistent launcher runs discovery, development PR indexing and bounded historical
@@ -45,6 +45,46 @@ PID/log paths in `active-launch.json`, and prevents duplicate active launches fo
 output. Rate limits and transient errors have recorded retry policies; stopped runs
 resume from caches/checkpoints. Increasing only the normalization budget is supported;
 changed selection methods require a new output.
+
+With more than one worker, normalization uses pooled authenticated HTTP connections and
+an SQLite WAL queue. Up to `--workers` repositories run concurrently (default 128); only one task
+per repository owns its Git cache at a time. Task status files remain the terminal
+checkpoints. Interrupted claims return to pending on restart. Network and quota
+failures are deferred with persisted backoff, never counted as invalid tasks. Quota
+cooldowns apply to every worker sharing the token. Unexpected implementation or
+permission errors park individual tasks in `blocked` for diagnosis, rather than
+silently rejecting them or stopping unrelated work. The launcher supervises worker
+processes and restarts nonzero exits with backoff; SIGTERM stops supervisor and worker.
+
+`tasks/miner-status.json` reports the heartbeat, active workers, durable queue states,
+HTTP request/cache counts and the acceptance funnel. `supervisor-status.json` records
+process restarts. `blocked` jobs require an operator repair; inspect their `error`
+column in `tasks/work.sqlite3`, repair the cause, then reset only those jobs to
+`pending`. No successful task or source artifact should be deleted to resume.
+The task budget is a total terminal-candidate target, not a promised accepted count.
+Use `mine --config <frozen-pipeline-config> --output <tasks-directory> --max-tasks N`
+for an existing index. Snapshot tar/gzip creation streams to disk with fast compression;
+base-only history, license and leakage checks stay mandatory.
+
+For an existing index on a worker host, use the supervised launcher from an
+isolated copy of the controller source and the uv-managed Python 3.13 environment:
+
+```bash
+uv run --locked python -m scripts.data_pipeline.launch_existing \
+  --config data/pipelines/github-scale-v1/pipeline-config.json \
+  --output data/pipelines/github-scale-v1/tasks --workers 128 --max-tasks 21550
+```
+
+`--token-file` loads credentials into the worker environment without writing them
+to launch records. `--https-proxy` configures both API and Git transport. On hosts
+without GitHub egress, `scripts.data_pipeline.proxy` provides a loopback-only
+CONNECT relay restricted to GitHub HTTPS endpoints; an SSH reverse forward connects
+the worker to this relay. Run both relay and tunnel through the supervisor so
+connection loss recovers automatically. Transport failures impose a shared cooldown
+instead of hammering every queued task. The relay still needs its controller host
+awake and connected. A migrated run's ignored `controller.json` records its active
+host/output, source code location, and archive-copy process; status on that host is
+the live source of truth.
 
 Individual stages are available through `scripts.data_pipeline.run discover`, `queue`
 and `collect --queued`. See CLI help for their configuration/output arguments.
@@ -57,7 +97,8 @@ teacher trajectories or mark tasks training-eligible.
 |---|---|
 | `discovery-report.json` | Repository inventory and discovery completeness diagnostics |
 | `tasks/queue-report.json` | Indexed development repositories and PR candidates |
-| `tasks/collection-report.json` | Normalized historical tasks and rejection reasons |
+| `tasks/collection-report.json` | Full reconciliation at startup/completion; live counts are in `miner-status.json` |
+| `tasks/miner-status.json`, `supervisor-status.json` | Worker heartbeat, retries and queue progress |
 | `build-status.json`, `build-report.json` | Controller stage/progress and completion |
 | `export/solver/` | Sanitized tasks, base-only snapshots and AST symbols |
 | `export/evaluator/` | Gold, withheld tests, required F2P/P2P and verifier metadata |
@@ -91,3 +132,25 @@ not provide code-semantic deduplication; related-owner/mirror and benchmark-comp
 audits are unfinished. New repository environment profiles and competition protected-file
 restoration need validation. Harbor export was smoke-tested, but full orchestration,
 solver egress control and process isolation remain gates before teacher collection.
+
+### Collection throughput
+
+The scheduler prioritizes smaller discovery `diskUsage` values while preserving the
+complete frozen development queue. Reserved selection/blind metadata and tasks are
+not read. Four archive slots bound CPU and disk activity independently of network
+workers; HTTP connections are limited to 16. Pool waiting does not count as a network
+outage. Heartbeat counters update incrementally rather than rescanning every status
+file. Existing SQLite queues migrate automatically and preserve terminal records.
+
+Source hydration batches up to eight PRs per GraphQL query across four request
+workers. It retrieves repository license/fork metadata, PR fields, changed paths,
+commit timestamps, linked issue bodies and title-edit history together. Truncated
+connections fall back to complete pagination. Batch errors trigger independent reads
+so one unavailable reference cannot reject unrelated tasks. Partial responses are
+never accepted. API envelopes preserve the actual query and fetch time.
+
+`miner-status.json` includes `active_phases`, cumulative `phase_seconds`,
+`phase_completed`, `oldest_phase_seconds` and the last live `graphql_quota`. A short
+small-repository window is a diagnostic measurement, not a whole-corpus ETA or an
+execution acceptance rate. Normalized candidates still require leakage/dedup review
+and independent FAIL-to-PASS verification.

@@ -8,6 +8,7 @@ from typing import Any
 
 from gemma4_agent.data_pipeline.collection import collect, collection_report
 from gemma4_agent.data_pipeline.discovery import DiscoveryConfig, discover
+from gemma4_agent.data_pipeline.fast_collection import fast_collect
 from gemma4_agent.data_pipeline.github import GitHubUnavailable
 from gemma4_agent.data_pipeline.models import PipelineConfig, load_config, sha256, write_json
 from gemma4_agent.data_pipeline.queue import build_queue
@@ -87,6 +88,7 @@ def build(
     until: date,
     pr_limit: int,
     max_tasks: int,
+    workers: int = 1,
 ) -> dict[str, Any]:
     if max_tasks < 1:
         raise ValueError("Build requires a positive total normalization budget")
@@ -111,7 +113,14 @@ def build(
                 return prior
             return collect(pipeline, tasks, limit=300, queued=True, max_tasks=remaining)
 
-        collection = retry_rate_limit(normalize_budget, root, "normalization")
+        if workers > 1:
+            write_json(
+                root / "build-status.json",
+                {"status": "running", "stage": "normalization", "workers": workers},
+            )
+            collection = fast_collect(pipeline, tasks, max_tasks=max_tasks, workers=workers)
+        else:
+            collection = retry_rate_limit(normalize_budget, root, "normalization")
         result = {
             "discovery": discovery,
             "queue": index,

@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from gemma4_agent.data_pipeline.activity import activity
 from gemma4_agent.data_pipeline.github import GitHub, GitHubUnavailable
 from gemma4_agent.data_pipeline.models import (
     Candidate,
@@ -17,6 +18,7 @@ from gemma4_agent.data_pipeline.quality import (
     historical_problem,
     is_test,
     issue_links,
+    path_role,
     split_patch,
 )
 from gemma4_agent.data_pipeline.snapshot import build_snapshot, fetch_fix, git, resolve_base
@@ -66,6 +68,8 @@ def normalize(
         raise Quarantine("incomplete_file_list")
     if not any(is_test(f["filename"]) for f in files):
         raise Quarantine("no_python_test_change")
+    for file in files:
+        path_role(file["filename"])
     numbers = sorted(
         set(api.linked_issues(repo, number)) | set(issue_links(pr["body"] or "", repo))
     )
@@ -80,7 +84,8 @@ def normalize(
     issues = [api.issue(repo, issue) for issue in numbers]
     problem = historical_problem(issues, cutoff, config.min_problem_chars)
     fix = pr["merge_commit_sha"]
-    cache = fetch_fix(root / "git", repo, fix)
+    with activity.phase("git_fetch"):
+        cache = fetch_fix(root / "git", repo, fix)
     base = resolve_base(cache, fix, [commit["sha"] for commit in commits])
     diff = git(cache, "diff", "--no-ext-diff", "--binary", base, fix)
     paths = git(cache, "diff", "--name-only", base, fix).splitlines()
@@ -89,7 +94,13 @@ def normalize(
     parts = split_patch(diff, max_files=config.max_files, max_lines=config.max_changed_lines)
     (directory / "patch.diff").write_text(parts.production)
     (directory / "test_patch.diff").write_text(parts.tests)
-    snapshot_hash, license_hash = build_snapshot(cache, base, directory / "snapshot.tgz")
+    with activity.phase("archive_wait"):
+        activity.archives.acquire()
+    try:
+        with activity.phase("snapshot"):
+            snapshot_hash, license_hash = build_snapshot(cache, base, directory / "snapshot.tgz")
+    finally:
+        activity.archives.release()
     license_files = [
         p
         for p in (directory / "checkout").iterdir()
@@ -129,7 +140,7 @@ def normalize(
         snapshot_sha256=snapshot_hash,
         license_at_base_sha256=license_hash,
         provenance={
-            "collector": "repo2rlenv.github@0.9.3",
+            "collector": "gemma4_agent.data_pipeline",
             "text_source": "original_issue_body",
             "comments_used": False,
             "base_rule": "merged_fix_first_parent",

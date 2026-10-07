@@ -1,10 +1,11 @@
 import gzip
-import io
+import hashlib
 import re
 import subprocess
 import tarfile
 from pathlib import Path
 
+from gemma4_agent.data_pipeline.github import GitHubUnavailable
 from gemma4_agent.data_pipeline.models import sha256
 from gemma4_agent.data_pipeline.quality import Quarantine
 
@@ -19,15 +20,28 @@ def command(args: list[str], *, cwd: Path | None = None, timeout: int = 120) -> 
 
 
 def git(repo: Path, *args: str) -> str:
-    return command(["git", "-C", str(repo), *args])
+    try:
+        return command(
+            ["git", "-c", "fetch.fsckObjects=true", "-C", str(repo), *args],
+            timeout=600 if args and args[0] == "fetch" else 120,
+        )
+    except (RuntimeError, subprocess.TimeoutExpired) as error:
+        if args and args[0] == "fetch":
+            if any(
+                value in str(error)
+                for value in ("couldn't find remote ref", "not our ref", "unadvertised object")
+            ):
+                raise Quarantine("unavailable_commit") from error
+            raise GitHubUnavailable("Git fetch failed; retry task", kind="transient") from error
+        raise
 
 
 def fetch_fix(cache: Path, repo: str, fix: str) -> Path:
     if not re.fullmatch(r"[0-9a-f]{40}", fix):
         raise Quarantine("invalid_commit_sha")
     path = cache / repo.replace("/", "__")
-    if not path.exists():
-        path.mkdir(parents=True)
+    if not (path / "HEAD").exists():
+        path.mkdir(parents=True, exist_ok=True)
         git(path, "init", "--bare", "--quiet")
         git(path, "remote", "add", "origin", f"https://github.com/{repo}.git")
     try:
@@ -37,11 +51,30 @@ def fetch_fix(cache: Path, repo: str, fix: str) -> Path:
             git(path, "fetch", "--depth=2", "origin", fix)
     except RuntimeError:
         git(path, "fetch", "--depth=2", "origin", fix)
+    try:
+        validate_fix_trees(path, fix)
+    except RuntimeError:
+        # Restored caches can have commits with missing parent or nested trees.
+        git(path, "fetch", "--refetch", "--depth=2", "origin", fix)
+        validate_fix_trees(path, fix)
     return path
 
 
+def commit_parents(cache: Path, fix: str) -> list[str]:
+    header = git(cache, "cat-file", "-p", fix).split("\n\n", 1)[0]
+    return [
+        line.removeprefix("parent ") for line in header.splitlines() if line.startswith("parent ")
+    ]
+
+
+def validate_fix_trees(cache: Path, fix: str) -> None:
+    for commit in [fix, *commit_parents(cache, fix)]:
+        git(cache, "cat-file", "-e", f"{commit}^{{tree}}")
+        git(cache, "ls-tree", "-r", "--name-only", commit)
+
+
 def resolve_base(cache: Path, fix: str, pr_commits: list[str]) -> str:
-    parents = git(cache, "show", "-s", "--format=%P", fix).strip().split()
+    parents = commit_parents(cache, fix)
     if not parents or len(parents) > 2:
         raise Quarantine("ambiguous_merge_parent")
     if len(parents) == 1 and len(pr_commits) > 1 and fix in pr_commits:
@@ -51,8 +84,13 @@ def resolve_base(cache: Path, fix: str, pr_commits: list[str]) -> str:
 
 def deterministic_archive(checkout: Path, destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode="w") as archive:
+    with (
+        destination.open("wb") as output,
+        gzip.GzipFile(
+            filename="", fileobj=output, mode="wb", compresslevel=1, mtime=0
+        ) as compressed,
+        tarfile.open(fileobj=compressed, mode="w|") as archive,
+    ):
         for path in sorted(checkout.rglob("*")):
             relative = path.relative_to(checkout).as_posix()
             if relative.startswith((".git/logs", ".git/hooks")) or relative in {
@@ -75,17 +113,20 @@ def deterministic_archive(checkout: Path, destination: Path) -> None:
                     archive.addfile(info, source)
             else:
                 archive.addfile(info)
-    destination.write_bytes(gzip.compress(buffer.getvalue(), mtime=0))
 
 
 def build_snapshot(cache: Path, base: str, destination: Path) -> tuple[str, str]:
     checkout = destination.parent / "checkout"
-    if not checkout.exists():
-        checkout.mkdir()
+    if not (checkout / ".git").exists():
+        checkout.mkdir(exist_ok=True)
         git(checkout, "init", "--quiet")
+    try:
+        head = git(checkout, "rev-parse", "HEAD").strip()
+    except RuntimeError:
         git(checkout, "fetch", "--depth=1", f"file://{cache.resolve()}", base)
         git(checkout, "checkout", "--detach", "--quiet", base)
-    if git(checkout, "rev-parse", "HEAD").strip() != base:
+        head = git(checkout, "rev-parse", "HEAD").strip()
+    if head != base:
         raise ValueError("Snapshot checkpoint does not match base")
     if git(checkout, "rev-list", "--count", "HEAD").strip() != "1":
         raise ValueError("Snapshot contains non-base history")
@@ -112,4 +153,8 @@ def build_snapshot(cache: Path, base: str, destination: Path) -> tuple[str, str]
         raise Quarantine("missing_license_at_base")
     license_text = "\n".join(path.read_text() for path in sorted(licenses))
     deterministic_archive(checkout, destination)
-    return sha256(destination.read_bytes()), sha256(license_text)
+    digest = hashlib.sha256()
+    with destination.open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest(), sha256(license_text)

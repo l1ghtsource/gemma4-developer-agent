@@ -16,6 +16,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("data/pipelines/github-scale-v1"))
     parser.add_argument("--pr-limit", type=int, default=100)
     parser.add_argument("--max-tasks", type=int, default=2000)
+    parser.add_argument("--workers", type=int, default=128)
     args = parser.parse_args()
     if args.pr_limit < 1 or args.max_tasks < 1:
         parser.error("Positive PR and normalization budgets are required")
@@ -62,6 +63,17 @@ def main() -> None:
         str(args.pr_limit),
         "--max-tasks",
         str(args.max_tasks),
+        "--workers",
+        str(args.workers),
+    ]
+    command = [
+        sys.executable,
+        "-m",
+        "scripts.data_pipeline.supervise",
+        "--output",
+        str(output),
+        "--",
+        *command,
     ]
     environment = os.environ.copy()
     environment["PYTHONPATH"] = str(source.parent) + os.pathsep + str(ROOT)

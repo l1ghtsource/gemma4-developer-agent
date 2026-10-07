@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass
 from pathlib import PurePosixPath
-from typing import Any
+from typing import Any, Literal
 
 from unidiff import PatchSet
 
@@ -33,6 +33,27 @@ def safe_path(path: str) -> bool:
     return not value.is_absolute() and ".." not in value.parts and ".git" not in value.parts
 
 
+def path_role(path: str) -> Literal["test", "production", "ignored"]:
+    if not safe_path(path):
+        raise Quarantine("unsafe_patch_path")
+    if path.endswith("conftest.py"):
+        raise Quarantine("shared_fixture_change")
+    if is_test(path):
+        return "test"
+    value = PurePosixPath(path)
+    if (
+        path.endswith(".py")
+        and not any(part in {"docs", "examples", "benchmarks", "scripts"} for part in value.parts)
+        and value.name not in {"setup.py", "noxfile.py", "sitecustomize.py", "usercustomize.py"}
+    ):
+        return "production"
+    if path.lower().endswith((".md", ".rst", ".txt")) and (
+        "docs" in value.parts or value.name.lower().startswith(("readme", "change", "news"))
+    ):
+        return "ignored"
+    raise Quarantine("unclassified_or_protected_change")
+
+
 def split_patch(diff: str, *, max_files: int, max_lines: int) -> PatchParts:
     if "GIT binary patch" in diff or "Binary files " in diff:
         raise Quarantine("binary_patch")
@@ -52,27 +73,13 @@ def split_patch(diff: str, *, max_files: int, max_lines: int) -> PatchParts:
             raise Quarantine("unsupported_delete_rename_or_binary")
         if not file or path.endswith("conftest.py"):
             raise Quarantine("shared_fixture_change")
-        if is_test(path):
+        role = path_role(path)
+        if role == "test":
             tests.append(str(file))
             test_paths.append(path)
-        elif (
-            path.endswith(".py")
-            and not any(
-                part in {"docs", "examples", "benchmarks", "scripts"}
-                for part in PurePosixPath(path).parts
-            )
-            and PurePosixPath(path).name
-            not in {"setup.py", "noxfile.py", "sitecustomize.py", "usercustomize.py"}
-        ):
+        elif role == "production":
             production.append(str(file))
             production_paths.append(path)
-        elif path.lower().endswith((".md", ".rst", ".txt")) and (
-            "docs" in PurePosixPath(path).parts
-            or PurePosixPath(path).name.lower().startswith(("readme", "change", "news"))
-        ):
-            continue
-        else:
-            raise Quarantine("unclassified_or_protected_change")
     if not production or not tests:
         raise Quarantine("missing_production_or_test_patch")
     return PatchParts("".join(production), "".join(tests), production_paths, test_paths)
