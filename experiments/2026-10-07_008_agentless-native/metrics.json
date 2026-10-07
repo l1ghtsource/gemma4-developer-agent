@@ -1,18 +1,21 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-07_008_agentless-native",
-  "status": "running",
+  "status": "invalid",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 4301.986417221997,
+  "decision": "inconclusive",
+  "phase_one_used_s": 6368.396666349974,
   "started_at_utc": "2026-10-07T17:43:51.609945+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-07T19:38:14.989504+00:00",
   "pid": 1688714,
-  "current_observation": "fastapi_14246",
+  "current_observation": "fastapi_14306",
   "progress": {
-    "completed": 10,
+    "completed": 16,
     "planned": 75,
     "partial": true
-  }
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 2",
+  "decision_reason": "Visible regression baseline failed collection and supplied zero passing tests on all 15 completed baseline audits; native candidate filtering was vacuous",
+  "invalid_reason": "native_visible_test_collection"
 }

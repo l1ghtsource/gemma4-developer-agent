@@ -5,6 +5,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from gemma4_agent.harnesses.native_campaign import NATIVE_METHODS
 from scripts import ROOT
 from scripts.runtime.diagnostics import create_diagnostic
 from scripts.runtime.research_state import write_json
@@ -24,8 +25,8 @@ def main() -> None:
     )
     parser.add_argument("--after-experiment", type=Path, required=True)
     parser.add_argument("--gpu", choices=["4", "5", "6", "7"], required=True)
-    parser.add_argument("--method", choices=["swe-agent"], required=True)
-    parser.add_argument("--policy", choices=["heredoc-v1"], required=True)
+    parser.add_argument("--method", choices=sorted(NATIVE_METHODS), required=True)
+    parser.add_argument("--policy", choices=["context-v1", "heredoc-v1"])
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--audit-port", type=int, required=True)
     args = parser.parse_args()
@@ -79,13 +80,13 @@ def main() -> None:
         "evaluate",
         "--method",
         args.method,
-        "--policy",
-        args.policy,
         "--port",
         str(args.port),
         "--audit-port",
         str(args.audit_port),
     ]
+    if args.policy is not None:
+        command.extend(["--policy", args.policy])
     with (diagnostic / "launch.log").open("w") as log:
         result = subprocess.run(
             command, cwd=ROOT, env=environment, stdout=log, stderr=subprocess.STDOUT

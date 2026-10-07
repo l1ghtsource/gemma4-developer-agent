@@ -38,10 +38,13 @@ def solver_input(
         )
     if plan["method"] == "agentless":
         result.update(
+            visible_extra_site=str(run / "config/assets/visible-extras"),
             repo=task.repo,
             base_commit=task.base_commit,
             tokenizer_path=str(run / "config/model-tokenizer.json"),
         )
+    if plan["method"] == "qwen-code":
+        result["qwen_archive"] = str(run / "config/assets/qwen-code/qwen-code-linux-x64.tar.gz")
     return result
 
 

@@ -202,6 +202,44 @@ pinned even though the upstream requirements omit it. Native workers regenerate
 that console entry point from installed package metadata with the Linux interpreter,
 because transferred Mac-generated executable shebangs cannot run on Linux.
 
+Agentless visible regression checks need the isolated extras declared in
+[native/visible-tests/pyproject.toml](native/visible-tests/pyproject.toml) and its lock.
+Prepare the Linux/Python3.12 payload without replacing the task's Pydantic or other
+core dependencies:
+
+```bash
+uv pip install --target third_party/native-visible-extras/site --python-platform x86_64-manylinux_2_28 \
+  --python-version 3.12 --only-binary :all: --no-deps --link-mode copy \
+  pydantic-settings==2.2.1 orjson==3.11.3 python-dotenv==1.2.2 \
+  PyJWT==2.9.0 email-validator==2.2.0 dnspython==2.7.0 PyYAML==6.0.2 \
+  passlib==1.7.4 bcrypt==4.0.1
+```
+
+Only cloned visible-test subprocesses add this site to PYTHONPATH. The official
+verifier retains its prepared task environment. A baseline must complete pytest
+collection and contain passing test cases; genuine baseline test failures are retained.
+Collection failures or empty baselines invalidate the native recipe instead of
+silently disabling regression checks. Compatibility probes cover all four dev
+repository families before a new Agentless quality registration.
+
+Qwen Code uses the complete Linux standalone archive made by its original packager.
+Prepare it on the network-connected Mac from a clean, pinned checkout: install the
+exact `packageManager` version with Corepack, run frozen-lockfile installation,
+`node scripts/build.js --cli-only`, `npm run bundle`,
+`node scripts/prepare-package.js`, and `node scripts/create-standalone-package.js`.
+The packager accepts `--target linux-x64`, a verified official Node archive via
+`--node-archive`, and Linux optional native packages via `--native-modules-dir`.
+Require the Linux PTY prebuild with `QWEN_STANDALONE_REQUIRE_NODE_PTY_PREBUILD=1`.
+Verify native package archive integrities against the source pnpm lock before packaging.
+
+Transfer the archive and `SHA256SUMS` into `third_party/qwen-runtime/standalone/`,
+the build's source/runtime provenance into `third_party/qwen-runtime/download-manifest.json`,
+and native package provenance into `third_party/qwen-runtime/linux-modules/manifest.json`.
+Native registration verifies the archive checksum and matching source commit before
+freezing these assets. The container runs the archive's original CLI and bundled
+Node; no system npm install or Internet connection is required. A CPU transport
+probe exercises the original file and shell tools before a Gemma compatibility probe.
+
 The [harness component](../src/gemma4_agent/harnesses/README.md) owns commands and
 method differences. Native local evaluation is distinct from competition ADK
 packaging and L4 replay. Runtime probes stay in `.runtime/diagnostics/`.

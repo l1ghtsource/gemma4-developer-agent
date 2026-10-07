@@ -8,8 +8,9 @@ labels remain outside the solver input and sandbox.
 
 Native recipes retain their prompts, tools, history and sampling. Model/provider,
 task-environment, transport and dependency substitutions are listed in each frozen
-`config/connector.json`. Only the upstream solver's submission is scored. Native
-fallbacks remain part of the upstream policy; the connector adds no diff fallback.
+`config/connector.json`. Explicit-submit agents score their native submission;
+Qwen Code exports workspace edits after its original successful CLI completion.
+Native fallbacks remain part of the upstream policy; the connector adds no error salvage.
 Declared improvement runs change only the policy described in their registration.
 
 | Method | Native implementation | Declared substitutions |
@@ -18,6 +19,7 @@ Declared improvement runs change only the policy described in their registration
 | live-SWE-agent | Complete original SWE-bench configuration, native mini v1 text/bash loop and tool-creation reminders | Same environment/model bridge; compatible mini v1.17.2 is pinned because the authors do not specify a backend version |
 | SWE-agent | Original agent, history, SWE-ReX client/server, persistent bash, registry, editor/file map and review-on-submit | Unix-socket transport, prepared repository, pinned offline editor wheels, local Gemma tokenizer and supported disabling of provider dollar caps |
 | Agentless | Original full 40-patch/40-reproducer recipe and visible-test reranking | Sanitized local dataset, BM25 retrieval in place of OpenAI embeddings, prepared task execution and visible pytest JUnit statuses |
+| Qwen Code | Original standalone headless CLI, prompts, tools, built-in skills, history and compaction | Local Gemma provider and supported 32k context setting, isolated task settings, model-only socket relay and successful-workspace patch export |
 
 These are implementations awaiting or undergoing execution, not completed scores.
 Compatibility diagnostics cannot establish quality. The [experiment index](../../../experiments/README.md)
@@ -41,6 +43,25 @@ Workers import the frozen upstream and connector snapshot, not the working tree.
 Use repeated `--probe-id` arguments for compatibility checks across development
 repository families. A native transport startup failure stops the campaign and
 marks it invalid; it cannot become a solver quality score.
+
+Agentless compatibility checks also require a nonempty visible-regression baseline
+without pytest collection errors. Supplemental visible-test dependencies are isolated
+from the official verifier; their setup is in the runtime guide. Native localization
+and test selection reserve completion tokens and chat framing within the 32k ceiling.
+The original prompts, sample counts and reranker remain. The gate reads its effective
+IDs from the frozen split and requires the complete recipe and valid baseline for
+every repository probe.
+
+Qwen Code keeps the original headless CLI and its supported model-provider configuration.
+Its original token clamping and compaction use `contextWindowSize=32768`; sampling and
+thinking overrides are omitted. `native_socket.py` forwards raw model HTTP/SSE bytes
+through the prepared container's temporary-directory mount without external networking.
+The native terminal result must report success before a disposable Git index exports
+committed, staged, unstaged and new nonignored files against the prepared base. This
+does not alter the agent's actual index. Native errors yield no recovered patch.
+The Gemma compatibility gate checks all observed main and side-model requests.
+Original stream messages and the terminal result remain in the run artifacts; CLI
+turn counts are distinguished from the actual audited API request count.
 
 Each method uses 32,768 server context tokens and a recorded 12-hour phase-one batch
 budget, including model startup and task setup. There is no added per-task deadline.
@@ -91,7 +112,7 @@ command limits and submission remain. The original native comparison is retained
 the repair is a separate comparison, not a silent change to its results.
 
 `scripts.harnesses.queue_native` can wait for the preceding owned runner on the same
-GPU to exit, then run the repaired compatibility gate and register dev75. It pins
+GPU to exit, then run a selected native method's compatibility gate and register dev75. It pins
 the prepared implementation hashes and refuses source drift or a missing terminal
 parent status. Queue diagnostics stay in `.runtime/diagnostics/`; they are not scores.
 

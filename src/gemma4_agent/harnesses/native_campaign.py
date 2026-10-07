@@ -70,6 +70,12 @@ NATIVE_METHODS = {
         "config": "README_swebench.md",
         "mechanism": "Original localization/repair/test-generation/selection/rerank scripts; complete 40-patch and 40-reproducer recipe with declared BM25 and local execution substitutions",
     },
+    "qwen-code": {
+        "source": "qwen-code",
+        "url": "https://github.com/QwenLM/qwen-code",
+        "config": "package.json",
+        "mechanism": "Complete original headless CLI, system prompts, native tools, subagents, history and compaction in the authors' standalone Linux package",
+    },
 }
 
 
@@ -121,7 +127,12 @@ def populate_native(
         raise ValueError(f"Unsupported native method/policy combination: {method}/{policy}")
     binding, gpu = preflight()
     spec = NATIVE_METHODS[method]
-    ids = (probe_ids or ["httpx_3672"]) if diagnostic else frozen_dev_ids(ROOT)
+    default_probes = (
+        ["fastapi_11194", "httpx_3672", "requests_6589", "rich_2725"]
+        if method == "agentless"
+        else ["httpx_3672"]
+    )
+    ids = (probe_ids or default_probes) if diagnostic else frozen_dev_ids(ROOT)
     if not set(ids).issubset(frozen_dev_ids(ROOT)) or len(ids) != len(set(ids)):
         raise ValueError("Native diagnostics require unique development task IDs")
     for name in ("config", "splits", "logs", "artifacts"):
@@ -197,6 +208,58 @@ def populate_native(
         ]
         shutil.copyfile(MODEL / "tokenizer.json", run / "config/model-tokenizer.json")
         connector["tokenizer_sha256"] = sha256(run / "config/model-tokenizer.json")
+        shutil.copytree(
+            ROOT / "third_party/native-visible-extras/site", run / "config/assets/visible-extras"
+        )
+        connector["visible_extras_sha256"] = tree_digest(run / "config/assets/visible-extras")
+        shutil.copytree(
+            ROOT / "runtime/native/visible-tests", run / "config/runtime/native/visible-tests"
+        )
+        connector["changes"].extend(
+            [
+                "Only visible-test subprocesses receive isolated optional dependencies pinned in runtime/native/visible-tests/uv.lock; the task interpreter, core dependencies and official verifier remain unchanged",
+                "Visible baseline must complete collection and contain passing test cases; empty or broken regression execution is a compatibility failure",
+                "Native file localization and regression selection reserve their original completion allowance plus chat framing inside the 32768-token context ceiling",
+                "Original regression-selection main() is invoked directly so runpy does not reset the adapted module context constant",
+            ]
+        )
+    if method == "qwen-code":
+        payload = ROOT / "third_party/qwen-runtime"
+        archive = payload / "standalone/qwen-code-linux-x64.tar.gz"
+        expected = (archive.parent / "SHA256SUMS").read_text().split()[0]
+        if sha256(archive) != expected:
+            raise ValueError("Qwen Code standalone archive checksum differs")
+        downloads = json.loads((payload / "download-manifest.json").read_text())
+        if downloads["qwen_source_commit"] != commit:
+            raise ValueError("Qwen Code standalone build source differs from the frozen checkout")
+        assets = run / "config/assets/qwen-code"
+        assets.mkdir(parents=True)
+        for source in (
+            archive,
+            archive.parent / "SHA256SUMS",
+            payload / "download-manifest.json",
+            payload / "linux-modules/manifest.json",
+        ):
+            target = (
+                "linux-modules-manifest.json" if source.name == "manifest.json" else source.name
+            )
+            shutil.copyfile(source, assets / target)
+        connector["assets_sha256"] = tree_digest(assets)
+        connector["changes"] = [
+            "The original CLI is built with the pinned project pnpm version and the authors' build, bundle, prepare-package and standalone-package scripts; Linux Node and native modules are transferred from verified upstream archives",
+            "Gemma replaces the provider/model through the original OpenAI adapter; one local model provider handles main, compaction and inherited side-model requests",
+            "Native generationConfig.contextWindowSize=32768 selects the original token clamping and compaction policy; no custom sampling, thinking or output limits are added",
+            "The complete CLI runs inside the official prepared task container; a byte-preserving TCP/Unix relay exposes only the audited local model endpoint without external networking",
+            "Fresh QWEN_HOME settings avoid cross-task memory and operator configuration; original repository context loading, tools, prompts and built-in skills remain",
+            "Original headless --approval-mode yolo permits native actions in the isolated task container; no additional task, turn or tool-call cap is added",
+            "Only the sanitized issue is passed as --prompt; original CLI stream-json messages and terminal envelope are retained",
+            "After native successful completion, a disposable Git index exports tracked, committed and untracked nonignored edits against the prepared base; native errors produce no patch fallback",
+            "The original standalone packager has no Linux audio-capture prebuild in this source; headless coding does not use streaming voice",
+            "32k server context and a 12-hour phase-one batch cap apply; original tool, retry and generation policies remain",
+        ]
+        connector["submission_policy"] = (
+            "Prepared-base workspace diff only after original CLI successful completion; no error salvage or custom candidate reranking"
+        )
     if policy == "context-v1":
         connector["context_policy"] = CONTEXT_POLICY
         connector["changes"].append(
@@ -712,8 +775,8 @@ def native_probe(
     policy: str | None = None,
 ) -> Path:
     run = create_diagnostic("native-harness")
-    ids = probe_ids or ["httpx_3672"]
-    populate_native(run, method, diagnostic=True, probe_ids=ids, policy=policy)
+    populate_native(run, method, diagnostic=True, probe_ids=probe_ids, policy=policy)
+    ids = (run / "splits/eval_ids.txt").read_text().splitlines()
     print(json.dumps({"method": method, "probe": str(run)}), flush=True)
     execute_native(run, port=port, audit_port=audit_port)
     rows = observations(run, ids, [0], key_name="replicate_id")
@@ -741,10 +804,30 @@ def native_probe(
                     or payload.get("chat_template_kwargs", {}).get("enable_thinking") is not True
                 ):
                     raise ValueError("Context policy output/thinking settings did not reach HTTP")
-    if method == "agentless" and not result.get("native_recipe_complete"):
-        raise ValueError(
-            "Agentless compatibility requires the entire documented sampling/reranking recipe"
-        )
+    if method == "agentless":
+        for row in rows:
+            measured = json.loads((run / row["log_path"]).with_name("result.json").read_text())
+            baseline = measured.get("visible_regression_baseline", {})
+            if (
+                not measured.get("native_recipe_complete")
+                or baseline.get("passing_tests", 0) < 1
+                or baseline.get("returncode") not in {0, 1}
+            ):
+                raise ValueError(
+                    "Agentless compatibility requires the entire sampling/reranking recipe and a nonempty collected baseline for every probe task"
+                )
+    if method == "qwen-code":
+        for row in rows:
+            attempt = run / row["evaluator_result_path"]
+            measured = json.loads((attempt.parent / "native/result.json").read_text())
+            if measured.get("native_exit_status") != "success":
+                raise ValueError(
+                    "Qwen Code compatibility requires original CLI successful completion"
+                )
+            for line in (attempt.parent / "http_requests.jsonl").read_text().splitlines():
+                payload = json.loads(line)["request"]
+                if payload.get("model") != str(MODEL):
+                    raise ValueError("Every Qwen Code model request must use the local Gemma model")
     plan = json.loads((run / "run.json").read_text())
     proof = {
         "method": method,

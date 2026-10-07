@@ -22,3 +22,7 @@ Declared substitutions:
 The native recipe retains its sampling, step and command limits. Missing local dollar costs cannot enforce provider dollar caps. A 32k server context and 12-hour phase-one batch cap apply; there is no added five-minute per-task cap. Costs differ from the previous baseline, so this is a full-system measurement without an equal-budget component claim.
 
 All dev75 observations are required for a complete result. Selection/final are excluded. L4 replay, 120-task timing and deployability under the competition ADK remain separate pending gates.
+
+## Invalid visible-regression execution
+
+The run was stopped after 16/75 observations. All 15 available visible-baseline audits exited with pytest collection errors and zero passing tests, chiefly missing pydantic_settings and orjson. The empty base-passing list made regression candidate filtering vacuous. Original observations are retained, but this is not a complete native Agentless quality score. Repair requires isolated visible-test dependencies, a nonempty/collection-success baseline gate and probes across development repository families. The official verifier and its frozen health mask remain unchanged.

@@ -29,7 +29,7 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 |---|---|---:|---|---|
 | [2026-10-07_010_mini-swe-agent-context-v1-native](2026-10-07_010_mini-swe-agent-context-v1-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_010_mini-swe-agent-context-v1-native/metrics.json) | pending |
 | [2026-10-07_009_live-swe-agent-context-v1-native](2026-10-07_009_live-swe-agent-context-v1-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_009_live-swe-agent-context-v1-native/metrics.json) | pending |
-| [2026-10-07_008_agentless-native](2026-10-07_008_agentless-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_008_agentless-native/metrics.json) | pending |
+| [2026-10-07_008_agentless-native](2026-10-07_008_agentless-native/experiment.md) | cv_v1 dev, native unseeded | 16/75; invalid visible-test collection | [Invalid](2026-10-07_008_agentless-native/metrics.json) | inconclusive |
 | [2026-10-07_007_swe-agent-native](2026-10-07_007_swe-agent-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_007_swe-agent-native/metrics.json) | pending |
 | [2026-10-07_006_agentless-native](2026-10-07_006_agentless-native/experiment.md) | cv_v1 dev, native unseeded | 3/75; invalid transport | [Invalid](2026-10-07_006_agentless-native/metrics.json) | inconclusive |
 | [2026-10-07_005_swe-agent-native](2026-10-07_005_swe-agent-native/experiment.md) | cv_v1 dev, native unseeded | 20/75; invalid transport | [Invalid](2026-10-07_005_swe-agent-native/metrics.json) | inconclusive |

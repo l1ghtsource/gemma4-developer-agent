@@ -31,6 +31,10 @@ def main() -> None:
             from gemma4_agent.harnesses.native_agentless import run_agentless
 
             result = run_agentless(request, args.output)
+        elif request["method"] == "qwen-code":
+            from gemma4_agent.harnesses.native_qwen import run_qwen
+
+            result = run_qwen(request, args.output)
         else:
             raise ValueError(f"Unsupported native worker method: {request['method']}")
     except Exception as error:

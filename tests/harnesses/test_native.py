@@ -1,11 +1,19 @@
+import json
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from gemma4_agent.harnesses.native_agentless import LocalTaskDataset, junit_states
+from gemma4_agent.harnesses import native_campaign
+from gemma4_agent.harnesses.native_agentless import (
+    LocalTaskDataset,
+    invoke_native_stage,
+    junit_states,
+    passing_baseline_tests,
+)
 from gemma4_agent.harnesses.native_campaign import freeze_source
 from gemma4_agent.harnesses.native_sandbox import solver_input
+from gemma4_agent.harnesses.native_transport import NativeTransportError
 from scripts.runtime.research_state import tree_digest
 
 
@@ -35,6 +43,127 @@ def test_visible_junit_keeps_failures_skips_and_parameterized_nodeids() -> None:
         "tests/test_client.py::test_error": False,
     }
     assert junit_states(None) == {}
+
+
+@pytest.mark.parametrize("returncode", [2, 3, 4, 5, -1])
+def test_visible_baseline_rejects_failed_collection_even_with_junit(returncode: int) -> None:
+    xml = '<testsuite><testcase classname="tests.test_client" name="test_get" /></testsuite>'
+    with pytest.raises(NativeTransportError, match="complete collection"):
+        passing_baseline_tests({"returncode": returncode, "junit": xml})
+
+
+@pytest.mark.parametrize(
+    "xml",
+    [
+        None,
+        "<testsuite/>",
+        '<testsuite><testcase classname="tests.client" name="test_get"><error/></testcase></testsuite>',
+    ],
+)
+def test_visible_baseline_cannot_disable_regression_on_empty_results(xml: str | None) -> None:
+    with pytest.raises(NativeTransportError):
+        passing_baseline_tests({"returncode": 0, "junit": xml})
+
+
+def test_visible_baseline_retains_passing_nodes_when_real_tests_fail() -> None:
+    xml = '<testsuite><testcase classname="tests.client" name="test_get"/><testcase classname="tests.client" name="test_post"><failure/></testcase></testsuite>'
+    assert passing_baseline_tests({"returncode": 1, "junit": xml}) == ["tests/client.py::test_get"]
+
+
+def test_regression_entry_point_preserves_adapted_context_constant(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = ModuleType("agentless.test.select_regression_tests")
+    exec(
+        "MAX_CONTEXT_LENGTH = 128000\n"
+        "def main():\n"
+        "    global observed_limit\n"
+        "    observed_limit = MAX_CONTEXT_LENGTH\n",
+        module.__dict__,
+    )
+    module.__dict__["MAX_CONTEXT_LENGTH"] = 32768 - 1024 - 256
+    monkeypatch.setattr(
+        "gemma4_agent.harnesses.native_agentless.importlib.import_module", lambda name: module
+    )
+    invoke_native_stage(module.__name__)
+    assert module.__dict__["observed_limit"] == 31488
+
+
+@pytest.fixture
+def native_probe_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    ids = ["fastapi_probe", "httpx_probe", "requests_probe", "rich_probe"]
+    rows = []
+    for instance in ids:
+        directory = tmp_path / "logs" / instance
+        directory.mkdir(parents=True)
+        (directory / "trajectory.json").write_text("[]")
+        (directory / "result.json").write_text(
+            json.dumps(
+                {
+                    "native_recipe_complete": True,
+                    "visible_regression_baseline": {"passing_tests": 10, "returncode": 1},
+                    "native_classes": {},
+                    "prompt_sha256": {},
+                }
+            )
+        )
+        rows.append(
+            {
+                "log_path": f"logs/{instance}/trajectory.json",
+                "http_request_count": 1,
+                "n_tool_calls": 1,
+            }
+        )
+    (tmp_path / "run.json").write_text(
+        json.dumps(
+            {
+                "upstream": {"tree_sha256": "source"},
+                "native_connector": {},
+                "source_hashes": {},
+            }
+        )
+    )
+
+    def populate(run: Path, method: str, **kwargs: object) -> None:
+        assert method == "agentless"
+        assert kwargs["probe_ids"] is None
+        (run / "splits").mkdir()
+        (run / "splits/eval_ids.txt").write_text("\n".join(ids) + "\n")
+
+    def observations(run: Path, actual_ids: list[str], *args: object, **kwargs: object) -> list:
+        assert actual_ids == ids
+        return rows
+
+    monkeypatch.setattr(native_campaign, "create_diagnostic", lambda kind: tmp_path)
+    monkeypatch.setattr(native_campaign, "populate_native", populate)
+    monkeypatch.setattr(native_campaign, "execute_native", lambda *args, **kwargs: None)
+    monkeypatch.setattr(native_campaign, "observations", observations)
+    return tmp_path
+
+
+def test_native_probe_uses_frozen_effective_ids(native_probe_fixture: Path) -> None:
+    native_campaign.native_probe("agentless", port=1, audit_port=2)
+    proof = json.loads((native_probe_fixture / "proof.json").read_text())
+    assert len(proof["task_ids"]) == 4
+    assert proof["http_request_count"] == 4
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"native_recipe_complete": False},
+        {"visible_regression_baseline": {"passing_tests": 0, "returncode": 0}},
+        {"visible_regression_baseline": {"passing_tests": 10, "returncode": 2}},
+    ],
+)
+def test_agentless_gate_checks_every_repository_probe(
+    native_probe_fixture: Path, change: dict[str, object]
+) -> None:
+    path = native_probe_fixture / "logs/rich_probe/result.json"
+    path.write_text(json.dumps(json.loads(path.read_text()) | change))
+    with pytest.raises(ValueError, match="every probe task"):
+        native_campaign.native_probe("agentless", port=1, audit_port=2)
+    assert not (native_probe_fixture / "proof.json").exists()
 
 
 def test_native_solver_input_excludes_evaluator_secrets(tmp_path: Path) -> None:

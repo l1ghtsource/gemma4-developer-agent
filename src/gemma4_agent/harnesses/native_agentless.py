@@ -100,7 +100,8 @@ try:
                 paths.append(str(directory)+path[len('/workspace'):])
             elif path:
                 paths.append(path)
-        environment['PYTHONPATH']=os.pathsep.join([str(directory),str(directory/'src'),*paths])
+        extras=[data['extra_site']] if data.get('extra_site') else []
+        environment['PYTHONPATH']=os.pathsep.join([str(directory),str(directory/'src'),*extras,*paths])
         result=subprocess.run(data['command'],cwd=directory,env=environment,capture_output=True,text=True,timeout=data['timeout_s'])
         junit=directory/'native-visible.xml'
         print(json.dumps({'returncode':result.returncode,'stdout':result.stdout,'stderr':result.stderr,
@@ -113,10 +114,11 @@ finally:
 
 
 class VisibleExecutor:
-    def __init__(self, container: str, output: Path) -> None:
+    def __init__(self, container: str, output: Path, *, extra_site: str | None = None) -> None:
         self.container = container
         self.output = output
         self.calls = 0
+        self.extra_site = extra_site
 
     def run(
         self, patches: list[str], command: list[str], *, timeout_s: int = 600
@@ -131,6 +133,7 @@ class VisibleExecutor:
             "patches": patches,
             "command": command,
             "timeout_s": timeout_s,
+            "extra_site": self.extra_site,
         }
         process = subprocess.run(
             [
@@ -179,6 +182,19 @@ def junit_states(xml: str | None) -> dict[str, bool]:
     return states
 
 
+def passing_baseline_tests(result: dict[str, Any]) -> list[str]:
+    """Reject collection/setup failures instead of silently disabling regression checks."""
+    if result.get("junit") is None or result.get("returncode") not in {0, 1}:
+        raise NativeTransportError(
+            "Visible regression baseline did not complete collection: "
+            + json.dumps(result, ensure_ascii=False)
+        )
+    passing = [node for node, passed in junit_states(result["junit"]).items() if passed]
+    if not passing:
+        raise NativeTransportError("Visible regression baseline contains no passing test cases")
+    return passing
+
+
 def reproduction_checker(source: Path) -> Any:
     """Load the unchanged upstream stdout acceptance functions without its benchmark image builder."""
     path = source / "agentless/test/run_tests.py"
@@ -194,6 +210,14 @@ def reproduction_checker(source: Path) -> Any:
     namespace: dict[str, Any] = {"re": re}
     exec(compile(ast.Module(body=functions, type_ignores=[]), str(path), "exec"), namespace)
     return namespace["txt_file_contains_string"]
+
+
+def invoke_native_stage(module: str) -> None:
+    """Keep the adapted context constant in the original regression-selection entry point."""
+    if module == "agentless.test.select_regression_tests":
+        importlib.import_module(module).main()
+    else:
+        runpy.run_module(module, run_name="__main__")
 
 
 def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
@@ -264,9 +288,10 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
         json.dumps(task | {"structure": structure})
     )
     fl: Any = importlib.import_module("agentless.fl.FL")
-    fl.MAX_CONTEXT_LENGTH = 32768
+    # Upstream reduction compares prompt text alone; reserve completion and chat framing.
+    fl.MAX_CONTEXT_LENGTH = 32768 - 2048 - 256
     select: Any = importlib.import_module("agentless.test.select_regression_tests")
-    select.MAX_CONTEXT_LENGTH = 32768
+    select.MAX_CONTEXT_LENGTH = 32768 - 1024 - 256
     stages = []
 
     def stage(module: str, arguments: list[str]) -> None:
@@ -276,7 +301,7 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
         (output / "trajectory.json").write_text(
             json.dumps({"stages": stages, "usage": usage}, indent=2)
         )
-        runpy.run_module(module, run_name="__main__")
+        invoke_native_stage(module)
 
     paths = {
         name: output / name
@@ -389,15 +414,26 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
                 "--gen_and_process",
             ],
         )
-    executor = VisibleExecutor(request["container_id"], output)
+    subprocess.run(
+        [
+            "docker",
+            "cp",
+            request["visible_extra_site"],
+            request["container_id"] + ":/opt/native-visible-extras",
+        ],
+        check=True,
+    )
+    executor = VisibleExecutor(
+        request["container_id"], output, extra_site="/opt/native-visible-extras"
+    )
     baseline = executor.run(
         [], ["python", "-m", "pytest", "--junitxml=native-visible.xml", "-q"], timeout_s=1200
     )
-    if baseline.get("junit") is None:
-        raise NativeTransportError(
-            f"Visible regression baseline produced no JUnit: {json.dumps(baseline)}"
-        )
-    passing = [node for node, passed in junit_states(baseline.get("junit")).items() if passed]
+    passing = passing_baseline_tests(baseline)
+    (output / "baseline_validation.json").write_text(
+        json.dumps({"passing_tests": len(passing), "returncode": baseline["returncode"]}, indent=2)
+        + "\n"
+    )
     passing_file = output / "passing-tests.jsonl"
     write_rows(
         passing_file,
@@ -452,7 +488,12 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
             )
             states = junit_states(result.get("junit"))
             failed = [node for node in selected_tests if not states.get(node, False)]
-            if result.get("apply_error") or result.get("timeout"):
+            if (
+                result.get("apply_error")
+                or result.get("timeout")
+                or result.get("junit") is None
+                or result.get("returncode") not in {0, 1}
+            ):
                 failed = selected_tests or ["native-execution-failure"]
             write_rows(
                 path.with_name(f"output_{index}_regression_test_results.jsonl"),
@@ -500,6 +541,10 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
         "patch": prediction["model_patch"],
         "error": None,
         "native_recipe_complete": True,
+        "visible_regression_baseline": {
+            "passing_tests": len(passing),
+            "returncode": baseline["returncode"],
+        },
         "n_tool_calls": executor.calls,
         "n_model_calls": len(usage),
         "input_tokens": sum(item.get("prompt_tokens", 0) for item in usage),
