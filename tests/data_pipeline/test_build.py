@@ -10,6 +10,7 @@ from gemma4_agent.data_pipeline import build as builder
 from gemma4_agent.data_pipeline.discovery import DiscoveryConfig
 from gemma4_agent.data_pipeline.github import GitHub, GitHubUnavailable
 from gemma4_agent.data_pipeline.models import PipelineConfig, sha256, write_json
+from gemma4_agent.data_pipeline.quality import Quarantine
 
 
 def test_partial_graphql_response_is_not_cached(
@@ -50,6 +51,26 @@ def test_non_json_server_response_is_transient(
     with pytest.raises(GitHubUnavailable) as error:
         GitHub(tmp_path).query(["graphql", "-f", "query={viewer{login}}"])
     assert error.value.kind == "transient"
+    assert not list(tmp_path.glob("*.json"))
+
+
+@pytest.mark.parametrize("returncode", [0, 1])
+def test_missing_original_issue_quarantines_task_instead_of_stopping_collection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, returncode: int
+) -> None:
+    response = {
+        "data": {"repository": {"issue": None}},
+        "errors": [{"type": "NOT_FOUND", "message": "Could not resolve to an Issue"}],
+    }
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            args=[], returncode=returncode, stdout=json.dumps(response), stderr="Issue not found"
+        ),
+    )
+    with pytest.raises(Quarantine, match="linked_reference_not_issue"):
+        GitHub(tmp_path).issue("owner/repository", 1)
     assert not list(tmp_path.glob("*.json"))
 
 

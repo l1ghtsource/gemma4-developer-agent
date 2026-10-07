@@ -53,6 +53,10 @@ class GitHub:
                 raise GitHubUnavailable(
                     "GitHub rate limit; resume this run after reset", kind="rate_limit"
                 )
+            if failure.get("errors") and all(
+                error.get("type") == "NOT_FOUND" for error in failure["errors"]
+            ):
+                raise GitHubUnavailable("GitHub reference not found", kind="not_found")
             kind = (
                 "transient"
                 if any(
@@ -81,6 +85,8 @@ class GitHub:
                 )
                 else "transient"
                 if any(error.get("type") == "INTERNAL" for error in data["errors"])
+                else "not_found"
+                if all(error.get("type") == "NOT_FOUND" for error in data["errors"])
                 else "unknown"
             )
             raise GitHubUnavailable(
@@ -155,7 +161,14 @@ class GitHub:
                 "nodes { ... on RenamedTitleEvent { createdAt previousTitle currentTitle } } "
                 "pageInfo { hasNextPage endCursor } } } } }"
             )
-            issue = self.query(["graphql", "-f", f"query={query}"])["data"]["repository"]["issue"]
+            try:
+                issue = self.query(["graphql", "-f", f"query={query}"])["data"]["repository"][
+                    "issue"
+                ]
+            except GitHubUnavailable as error:
+                if error.kind == "not_found":
+                    raise Quarantine("linked_reference_not_issue") from error
+                raise
             if issue is None:
                 raise Quarantine("linked_reference_not_issue")
             timeline = issue.pop("timelineItems")
