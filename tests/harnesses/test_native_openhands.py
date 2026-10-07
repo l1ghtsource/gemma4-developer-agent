@@ -37,6 +37,13 @@ def test_task_dependencies_and_editable_imports_follow_the_active_repository(
     restored = tmp_path / "restored-site"
     restored.mkdir()
     (restored / "stale.py").write_text("value = 'leftover from another native attempt'\n")
+    original_remove = __import__("shutil").rmtree
+
+    def remove_child(path: Any) -> None:
+        assert Path(path) != restored, "A Docker volume root cannot be removed"
+        original_remove(path)
+
+    monkeypatch.setattr("gemma4_agent.harnesses.native_openhands.shutil.rmtree", remove_child)
     monkeypatch.setattr(site, "getsitepackages", lambda: [str(restored)])
 
     restore_task_environment([(str(snapshot), str(restored))], str(active))

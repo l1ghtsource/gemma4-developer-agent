@@ -88,6 +88,24 @@ The compatibility gate checks effective HTTP propagation and observed prompt siz
 `context_events.jsonl` and `context_policy_stats` record shortening, eviction and size.
 Native step/command limits remain; no new per-task or tool-call cap is added.
 
+The --method agentless --policy agentless-context-v1 configuration is a separate
+bundled adaptation of the full native recipe. Repair output grows from 1024 to
+4096 tokens and reproducer output from 1024 to 2048. Original prompts, four
+localization samples, 40 patch candidates, 40 reproducer candidates, sampling,
+parser and reranker remain. Every request is counted through the actual server
+chat template with its native system/user messages and actual stage output
+allowance inside 32768 tokens. Provider responses and request hashes are recorded,
+including native retries.
+
+Oversized localization skeletons compact long string payloads, then signature
+annotations/defaults when necessary, to a 7000-token file view. Declared class,
+method, function, argument and assigned-variable identifiers remain. Oversized
+fine-localization views shorten long string values while keeping every original
+source line number. The issue, executable files and editable repair SEARCH context
+are not truncated. Residual oversized requests fail explicitly. No thinking,
+task, turn or tool-call limit is added. This is a system variant, not a causal
+claim about any one of the bundled changes.
+
 ```bash
 CUDA_VISIBLE_DEVICES=4 PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.native evaluate \
   --method mini-swe-agent --policy context-v1 --port 8180 --audit-port 8181
@@ -176,6 +194,9 @@ that environment difference is retained and must be disclosed in a scored run.
 Prepared bind-mounted site-packages are snapshotted into the private image and
 restored for each native attempt. PYTHONPATH and generated editable-install metadata
 point to the active cloned repository; the test interpreter retains task dependencies.
+Restoration replaces directory contents while preserving a mounted directory root.
+Private containers retain startup logs until owned cleanup removes them and their
+anonymous volumes.
 The native SDK site is mounted read-only. The original benchmark environment setup
 commands run on each fresh workspace. The parent evaluator can release recorded
 private containers, sockets and images after a worker exits or is killed.

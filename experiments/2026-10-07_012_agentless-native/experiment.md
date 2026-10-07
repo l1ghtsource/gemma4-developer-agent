@@ -41,3 +41,5 @@ exceeded the declared 32k prompt allowance. These are native recipe/model
 limitations under this connector, not evidence of a complete score. The
 registration and frozen solver inputs remain unchanged. Changes to generation
 or file reduction require a separately registered variant.
+
+Stopped at the user's request to prepare a separate generation/context repair. Immutable solver inputs and partial outcomes are retained; no complete comparison is claimed.

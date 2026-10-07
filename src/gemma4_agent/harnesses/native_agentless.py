@@ -17,6 +17,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from gemma4_agent.harnesses.native_agentless_context import AgentlessContext
 from gemma4_agent.harnesses.native_assets import install_console_scripts
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 
@@ -249,11 +250,23 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
         tokenizer.encode(message[0]["content"] if isinstance(message, list) else message).ids
     )
     usage = []
+    context = (
+        AgentlessContext(request, output, api)
+        if request.get("agentless_context_policy") is not None
+        else None
+    )
     original_request = api.request_chatgpt_engine
 
     def observed_request(*args: Any, **kwargs: Any) -> Any:
+        if context is not None:
+            if args:
+                args = (context.prepare(args[0], sys.argv[0]), *args[1:])
+            else:
+                kwargs = kwargs | {"config": context.prepare(kwargs["config"], sys.argv[0])}
         response = original_request(*args, **kwargs)
         if response is not None:
+            if context is not None:
+                context.observe_response(response)
             usage.append(response.usage.model_dump())
             stats_path = output / "execution_stats.json"
             stats = json.loads(stats_path.read_text()) if stats_path.exists() else {}
@@ -262,6 +275,8 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
                 input_tokens=sum(item.get("prompt_tokens", 0) for item in usage),
                 output_tokens=sum(item.get("completion_tokens", 0) for item in usage),
             )
+            if context is not None:
+                stats["agentless_context_stats"] = context.stats
             stats_path.write_text(json.dumps(stats))
         return response
 
@@ -292,6 +307,8 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
     fl.MAX_CONTEXT_LENGTH = 32768 - 2048 - 256
     select: Any = importlib.import_module("agentless.test.select_regression_tests")
     select.MAX_CONTEXT_LENGTH = 32768 - 1024 - 256
+    if context is not None:
+        context.install_localization(fl, select)
     stages = []
 
     def stage(module: str, arguments: list[str]) -> None:
@@ -541,6 +558,7 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
         "patch": prediction["model_patch"],
         "error": None,
         "native_recipe_complete": True,
+        "agentless_context_stats": context.stats if context is not None else {},
         "visible_regression_baseline": {
             "passing_tests": len(passing),
             "returncode": baseline["returncode"],

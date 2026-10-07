@@ -1,5 +1,6 @@
 import asyncio
 import fcntl
+import hashlib
 import importlib.metadata
 import json
 import os
@@ -14,6 +15,7 @@ from typing import Any, cast
 import httpx
 
 from gemma4_agent.evaluation.runner import LOCAL_DISTRIBUTED_ENV, preflight, timestamp
+from gemma4_agent.harnesses.native_agentless_context import AGENTLESS_CONTEXT_POLICY
 from gemma4_agent.harnesses.native_context import CONTEXT_POLICY
 from gemma4_agent.harnesses.native_sandbox import native_phase_one
 from gemma4_agent.harnesses.native_transport import NativeTransportError
@@ -137,6 +139,7 @@ def populate_native(
         "context-v1": {"mini-swe-agent", "live-swe-agent"},
         "heredoc-v1": {"swe-agent"},
         "swe-context-v1": {"swe-agent"},
+        "agentless-context-v1": {"agentless"},
     }
     if policy is not None and method not in supported_policies.get(policy, set()):
         raise ValueError(f"Unsupported native method/policy combination: {method}/{policy}")
@@ -332,6 +335,18 @@ def populate_native(
         connector["changes"].append(
             "Gemma's reasoning_content populates the original SWE-agent thought field; outgoing API history restores the original final content and a reasoning alias accepted by the pinned vLLM parser. Raw provider responses are retained before adaptation. This declared provider-memory change is bundled with context management, not a component gain."
         )
+    if policy == "agentless-context-v1":
+        connector["policy"] = policy
+        connector["agentless_context_policy"] = AGENTLESS_CONTEXT_POLICY
+        connector["changes"].extend(
+            [
+                "Declared Agentless output repair: original 40-patch/40-reproducer recipe, prompts, temperature and reranker remain; repair output grows from 1024 to 4096 tokens and reproducer output from 1024 to 2048",
+                "Exact server tokenization includes the native system/user messages and reserves each actual stage output plus 128 framing tokens inside 32768; the issue and editable repair context are never silently truncated",
+                "Oversized localization skeletons compact long literal payloads, then annotations/default values if necessary; class, method, function, argument and assigned variable identifiers remain",
+                "Oversized fine-localization code views shorten long string literals while preserving original source line numbers; executable repository files and repair SEARCH context remain unchanged",
+                "No additional thinking, tool, turn or per-task limit is introduced; native stage sampling and all recorded raw provider responses remain",
+            ]
+        )
     if method == "swe-agent":
         connector["changes"].append(
             "A transparent completion observer records actual response token usage, including reasoning and tool arguments; original native estimates are retained separately"
@@ -402,7 +417,9 @@ def populate_native(
         "phase": "A",
         "run_type": "evaluation",
         "parent_exp": (
-            "2026-10-07_011_swe-agent-heredoc-v1-native"
+            "2026-10-07_012_agentless-native"
+            if policy == "agentless-context-v1"
+            else "2026-10-07_011_swe-agent-heredoc-v1-native"
             if policy == "swe-context-v1"
             else "2026-10-07_007_swe-agent-native"
             if policy == "heredoc-v1"
@@ -413,7 +430,9 @@ def populate_native(
             else "2026-10-06_001_no-lora-sample"
         ),
         "hypothesis": (
-            "Preserve Gemma reasoning history and prevent context overflow in native SWE-agent while retaining the heredoc repair; measure the bundled system against the no-LoRA baseline"
+            "Reduce truncated repair completions and oversized localization failures in full native Agentless on Gemma; measure the declared bundled adaptation against the no-LoRA baseline"
+            if policy == "agentless-context-v1"
+            else "Preserve Gemma reasoning history and prevent context overflow in native SWE-agent while retaining the heredoc repair; measure the bundled system against the no-LoRA baseline"
             if policy == "swe-context-v1"
             else "Restore complete heredoc execution in native SWE-agent using the existing ReX raw-command fallback; measure quality and costs with unchanged prompts, sampling and limits"
             if policy == "heredoc-v1"
@@ -422,7 +441,9 @@ def populate_native(
             else f"Measure full native {method} on Gemma and the frozen local task environment"
         ),
         "single_change": (
-            "Bundled heredoc repair, bounded API history, explicit thinking/output reserves and Gemma reasoning-field bridge; original prompts, tools, parser, temperature and submission retained"
+            "Bundled stage output allowances, exact request token counting and oversized localization views; original prompts, 40-patch/40-reproducer sampling, parser and reranking retained"
+            if policy == "agentless-context-v1"
+            else "Bundled heredoc repair, bounded API history, explicit thinking/output reserves and Gemma reasoning-field bridge; original prompts, tools, parser, temperature and submission retained"
             if policy == "swe-context-v1"
             else "Heredoc AST splitting uses the original raw-command fallback; no history, model sampling, prompt, tool or limit changes"
             if policy == "heredoc-v1"
@@ -522,7 +543,9 @@ def populate_native(
         "Complete upstream source, original configuration, connector changes, model, environment and wrapper hashes "
         "are frozen before inference. "
         + (
-            "The declared swe-context-v1 bundle retains the heredoc repair, bounds the API history, reserves output/thinking tokens and restores Gemma reasoning history. Original prompts, tools, parser and full native traces remain. "
+            "The declared Agentless bundle increases repair/reproducer output and bounds oversized localization views with exact request token counting. Original prompts, native stages, 40-patch/40-reproducer sampling and reranking remain. "
+            if policy == "agentless-context-v1"
+            else "The declared swe-context-v1 bundle retains the heredoc repair, bounds the API history, reserves output/thinking tokens and restores Gemma reasoning history. Original prompts, tools, parser and full native traces remain. "
             if policy == "swe-context-v1"
             else "The declared heredoc-v1 repair preserves complete command bytes through the original ReX raw-command fallback; its before/after source hashes are frozen. "
             if policy == "heredoc-v1"
@@ -906,6 +929,49 @@ def native_probe(
                 raise ValueError(
                     "Agentless compatibility requires the entire sampling/reranking recipe and a nonempty collected baseline for every probe task"
                 )
+            if policy == "agentless-context-v1":
+                stats = measured.get("agentless_context_stats", {})
+                if (
+                    stats.get("queries", 0) < 1
+                    or stats.get("max_reserved_context_tokens", 32769) > 32768
+                ):
+                    raise ValueError(
+                        "Agentless context compatibility requires bounded native queries"
+                    )
+                attempt = run / row["log_path"]
+                events = [
+                    json.loads(line)
+                    for line in (attempt.parent / "context_events.jsonl").read_text().splitlines()
+                ]
+                payloads = [
+                    json.loads(line)["request"]
+                    for line in (attempt.parent.parent / "http_requests.jsonl")
+                    .read_text()
+                    .splitlines()
+                ]
+                by_hash = {event["request_sha256"]: event for event in events}
+                seen = set()
+                for payload in payloads:
+                    digest = hashlib.sha256(
+                        json.dumps(payload, sort_keys=True).encode()
+                    ).hexdigest()
+                    if digest not in by_hash or payload.get("model") != str(MODEL):
+                        raise ValueError(
+                            "Agentless context events must match actual Gemma HTTP requests"
+                        )
+                    event = by_hash[digest]
+                    seen.add(digest)
+                    expected = (
+                        AGENTLESS_CONTEXT_POLICY["repair_output_tokens"]
+                        if event["stage"] == "agentless.repair.repair"
+                        else AGENTLESS_CONTEXT_POLICY["reproduction_output_tokens"]
+                        if event["stage"] == "agentless.test.generate_reproduction_tests"
+                        else event["native_output_tokens"]
+                    )
+                    if payload.get("max_tokens") != expected:
+                        raise ValueError("Agentless stage output allowance did not reach HTTP")
+                if seen != set(by_hash):
+                    raise ValueError("Agentless prepared query never reached actual HTTP")
     if method == "qwen-code":
         for row in rows:
             attempt = run / row["evaluator_result_path"]

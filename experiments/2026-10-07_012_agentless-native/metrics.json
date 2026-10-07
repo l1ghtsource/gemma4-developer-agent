@@ -1,18 +1,20 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-07_012_agentless-native",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 2803.437865278989,
+  "decision": "inconclusive",
+  "phase_one_used_s": 3160.7009718069894,
   "started_at_utc": "2026-10-07T21:51:15.353157+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-07T22:48:22.019884+00:00",
   "pid": 40113,
-  "current_observation": "fastapi_14077",
+  "current_observation": "fastapi_14186",
   "progress": {
-    "completed": 7,
+    "completed": 9,
     "planned": 75,
     "partial": true
-  }
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 15",
+  "decision_reason": "Stopped at the user's request after diagnosing native repair output truncation and oversized localization views. Partial outcomes are retained; corrections require a separate immutable registration."
 }

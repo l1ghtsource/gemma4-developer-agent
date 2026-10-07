@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -165,6 +166,45 @@ def test_agentless_gate_checks_every_repository_probe(
     with pytest.raises(ValueError, match="every probe task"):
         native_campaign.native_probe("agentless", port=1, audit_port=2)
     assert not (native_probe_fixture / "proof.json").exists()
+
+
+@pytest.mark.parametrize("effective_output", [4096, 1024])
+def test_agentless_context_gate_checks_effective_output_and_allows_native_http_retries(
+    native_probe_fixture: Path, effective_output: int
+) -> None:
+    payload = {
+        "model": str(native_campaign.MODEL),
+        "messages": [{"role": "user", "content": "Original issue and code"}],
+        "max_tokens": effective_output,
+        "temperature": 0.8,
+        "n": 9,
+    }
+    event = {
+        "stage": "agentless.repair.repair",
+        "native_output_tokens": 1024,
+        "request_sha256": hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest(),
+    }
+    logs = native_probe_fixture / "logs"
+    (logs / "http_requests.jsonl").write_text((json.dumps({"request": payload}) + "\n") * 2)
+    for path in logs.glob("*/result.json"):
+        measured = json.loads(path.read_text())
+        measured["agentless_context_stats"] = {
+            "queries": 1,
+            "max_reserved_context_tokens": 5000,
+        }
+        path.write_text(json.dumps(measured))
+        (path.parent / "context_events.jsonl").write_text(json.dumps(event) + "\n")
+    if effective_output == 4096:
+        native_campaign.native_probe(
+            "agentless", port=1, audit_port=2, policy="agentless-context-v1"
+        )
+        assert (native_probe_fixture / "proof.json").exists()
+    else:
+        with pytest.raises(ValueError, match="allowance did not reach HTTP"):
+            native_campaign.native_probe(
+                "agentless", port=1, audit_port=2, policy="agentless-context-v1"
+            )
+        assert not (native_probe_fixture / "proof.json").exists()
 
 
 @pytest.mark.parametrize("method", ["mini-swe-agent", "openhands"])

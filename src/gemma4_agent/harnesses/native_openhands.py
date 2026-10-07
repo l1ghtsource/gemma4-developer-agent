@@ -61,7 +61,7 @@ def release_owned_runtime(output: Path) -> None:
                 ],
                 capture_output=True,
             )
-            subprocess.run(["docker", "rm", "-f", container], check=True, capture_output=True)
+            subprocess.run(["docker", "rm", "-fv", container], check=True, capture_output=True)
         elif "no such" not in inspected.stderr.lower():
             raise NativeTransportError(
                 f"OpenHands cleanup cannot inspect its Docker container: {inspected.stderr.strip()}"
@@ -264,7 +264,6 @@ class PreparedOpenHandsRuntime:
             "docker",
             "run",
             "-d",
-            "--rm",
             "--network",
             "none",
             "--name",
@@ -311,7 +310,7 @@ class PreparedOpenHandsRuntime:
                 ],
                 capture_output=True,
             )
-            subprocess.run(["docker", "rm", "-f", container], capture_output=True)
+            subprocess.run(["docker", "rm", "-fv", container], capture_output=True)
             api.stop()
             model.stop()
             record["relay_errors"] = api.errors + model.errors
@@ -514,8 +513,12 @@ def restore_task_environment(snapshots: list[tuple[str, str]], repository: str) 
     for source, destination in snapshots:
         target = Path(destination)
         if target.exists():
-            shutil.rmtree(target)
-        shutil.copytree(source, target, symlinks=True)
+            for child in target.iterdir():
+                if child.is_dir() and not child.is_symlink():
+                    shutil.rmtree(child)
+                else:
+                    child.unlink()
+        shutil.copytree(source, target, symlinks=True, dirs_exist_ok=True)
     directories = {*site.getsitepackages(), *(target for _, target in snapshots)}
     for directory in directories:
         root = Path(directory)
