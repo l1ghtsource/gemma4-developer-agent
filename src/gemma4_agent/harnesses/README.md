@@ -117,3 +117,34 @@ the prepared implementation hashes and refuses source drift or a missing termina
 parent status. Queue diagnostics stay in `.runtime/diagnostics/`; they are not scores.
 
 Offline runtime preparation is owned by [runtime/README.md](../../../runtime/README.md).
+
+## OpenHands preparation
+
+`native_openhands.run_openhands(request, output)` invokes the pinned authors'
+`benchmarks.swebench.run_infer.main()` with its original agent, prompts, tools,
+critic, retries, fake-user continuation, condenser and patch aggregation. The
+adapter supplies a sanitized issue/repository row, a local model endpoint and fresh
+network-disabled agent-server workspaces built from the official prepared task.
+The prepared repository's synthetic Git baseline replaces the historical base SHA
+inside this adapter. No new per-task limit or generation override is introduced.
+
+The request supplies `container_id`, `api_base`, `instance_id`, `repo`,
+`problem_statement`, `model_name`, `openhands_site`, and the three bundle paths and
+pinned commits (`benchmark_bundle`/`benchmark_commit`, `sdk_bundle`/`sdk_commit`,
+`extensions_bundle`/`extensions_commit`). `tokenizer_path` optionally supplies a
+local tokenizer JSON to the original SDK token counter. The model input ceiling
+is 32768. Upstream LLM and benchmark defaults otherwise remain in force.
+
+The connector preserves the original aggregated patch and all available critic
+attempt metrics. A native error-recovered patch follows upstream selection;
+there is no additional salvage rule. Audited HTTP counts are still needed because
+upstream metrics may omit failed inner retries. Runtime transport and setup
+substitutions must be recorded when this adapter enters the campaign. The official
+task image has no Conda environment matching the default upstream instruction;
+that environment difference is retained and must be disclosed in a scored run.
+
+A CPU fake-model check exercised the original entry point, native file editor,
+terminal and finish tools, and loaded 68 public skills. It is a transport check.
+This adapter is not yet a `native` CLI method; Gemma compatibility and registered
+development evaluation remain pending. Pinned packages and payload construction
+are described in [runtime/README.md](../../../runtime/README.md).

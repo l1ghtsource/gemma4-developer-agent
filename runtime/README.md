@@ -202,6 +202,52 @@ pinned even though the upstream requirements omit it. Native workers regenerate
 that console entry point from installed package metadata with the Linux interpreter,
 because transferred Mac-generated executable shebangs cannot run on Linux.
 
+### OpenHands benchmark runtime preparation
+
+[native/openhands/pyproject.toml](native/openhands/pyproject.toml) and its lock pin
+the original OpenHands SWE-bench benchmark at `405bae7140d7e961a75f4910a0b2e7069731db96`
+and the benchmark's SDK Git submodule at `43376f1868ffd702746080714a59c16d3f69ec12`
+(SDK, tools, agent-server and workspace 1.27.0). Runtime versions match the authors'
+benchmark lock for Linux/Python3.12. This environment remains separate from both
+the organizer evaluator and task test dependencies.
+
+The header of [dependencies.lock](native/openhands/dependencies.lock) records the
+exact export command. Its excluded packages belong to other benchmark domains
+or development tooling: multi-SWE-bench, ProgramBench, Commit0, SWE-smith, SWT-bench
+and Pyright. The selected SWE-bench inference entry point uses the retained runtime.
+Build the four SDK package wheels from the pinned submodule with the authors'
+`uv build --wheel` packaging, then install them without resolving new dependencies.
+Prepare the dependency payload on the Mac:
+
+```bash
+uv pip install --target third_party/openhands-runtime/site \
+  --python-platform x86_64-manylinux_2_28 --python-version 3.12 \
+  --only-binary :all: \
+  --no-binary func-timeout,jws,docker-registry-client,uncalled-for,tom-swe \
+  --link-mode copy --requirements runtime/native/openhands/dependencies.lock
+```
+
+Retain the original benchmark, SDK and public-extension Git objects as
+`benchmark.bundle`, `sdk.bundle` and `extensions.bundle` beside `site/`. Git objects
+are needed by the original benchmark version lookup and offline skill loader.
+Record bundle, wheel, installed-site and lock hashes plus package versions in that
+payload's `manifest.json`. The prepared extension revision is
+`d008b81c44ae4d56d319e3b8f28ca35fc40aacbc`; the original pinned SDK loader selects
+its skills without a custom filter.
+
+Transfer the ignored payload to Linux. Create `.runtime/native-openhands` with the
+evaluator's Python3.12 interpreter and add a site-packages `.pth` pointing only to
+the transferred OpenHands site directory. The connector invokes the original
+agent-server inside fresh, network-disabled copies of the prepared task image;
+HTTP, streaming and WebSocket traffic cross private Unix sockets. Loopback requests
+bypass configured HTTP proxies. Task subprocesses retain their prepared Python
+environment. See [the connector](../src/gemma4_agent/harnesses/native_openhands.py).
+
+The complete original entry point has a CPU fake-model compatibility check covering
+native file editing, shell execution, finish, patch aggregation and public skills.
+Gemma compatibility, source freezing in the campaign and a registered dev75 score
+remain pending; this preparation is not a research result.
+
 Agentless visible regression checks need the isolated extras declared in
 [native/visible-tests/pyproject.toml](native/visible-tests/pyproject.toml) and its lock.
 Prepare the Linux/Python3.12 payload without replacing the task's Pydantic or other
