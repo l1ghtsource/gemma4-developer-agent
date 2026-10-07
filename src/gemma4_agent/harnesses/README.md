@@ -9,7 +9,7 @@ labels remain outside the solver input and sandbox.
 Native recipes retain their prompts, tools, history and sampling. Model/provider,
 task-environment, transport and dependency substitutions are listed in each frozen
 `config/connector.json`. Explicit-submit agents score their native submission;
-Qwen Code exports workspace edits after its original successful CLI completion.
+Qwen Code and OpenCode export workspace edits after original successful CLI completion.
 Native fallbacks remain part of the upstream policy; the connector adds no error salvage.
 Declared improvement runs change only the policy described in their registration.
 
@@ -20,6 +20,8 @@ Declared improvement runs change only the policy described in their registration
 | SWE-agent | Original agent, history, SWE-ReX client/server, persistent bash, registry, editor/file map and review-on-submit | Unix-socket transport, prepared repository, pinned offline editor wheels, local Gemma tokenizer and supported disabling of provider dollar caps |
 | Agentless | Original full 40-patch/40-reproducer recipe and visible-test reranking | Sanitized local dataset, BM25 retrieval in place of OpenAI embeddings, prepared task execution and visible pytest JUnit statuses |
 | Qwen Code | Original standalone headless CLI, prompts, tools, built-in skills, history and compaction | Local Gemma provider and supported 32k context setting, isolated task settings, model-only socket relay and successful-workspace patch export |
+| OpenHands | Original SWE-bench main, SDK tools, public skills, critic, retries and condenser | Pinned SDK dependencies, prepared task clones, offline source/skills bundles and original aggregate patch choice |
+| OpenCode | Original release CLI, build agent, tools, child agents, history and compaction | Local Gemma provider, 32k context metadata, offline native ripgrep, isolated task settings and original session exports |
 
 These are implementations awaiting or undergoing execution, not completed scores.
 Compatibility diagnostics cannot establish quality. The [experiment index](../../../experiments/README.md)
@@ -62,6 +64,23 @@ does not alter the agent's actual index. Native errors yield no recovered patch.
 The Gemma compatibility gate checks all observed main and side-model requests.
 Original stream messages and the terminal result remain in the run artifacts; CLI
 turn counts are distinguished from the actual audited API request count.
+
+OpenCode uses the authors' `v1.18.35` Linux release and matching source commit.
+The original OpenAI-compatible adapter routes its main, small and child-agent
+roles to the same Gemma endpoint. Provider context metadata is 32768; output
+metadata is 16384, matching the NVIDIA Gemma entry in the pinned upstream
+model-catalog fixture. Original prompts, tool schemas, sampling, pruning and
+compaction remain. Native `--auto` handles permissions in the isolated task;
+offline operation disables update, catalog refresh, sharing and LSP downloads.
+The pinned native ripgrep 15.1.0 binary is preloaded in its usual cache location.
+The release's native search backend selection remains unchanged.
+
+The original JSON event stream has no terminal result envelope. Successful CLI
+exit, no session-error event and a completed native assistant response are
+required before patch export. Unfinished native tool calls cannot count as
+completion. The main session and task-tool child sessions are exported through
+the original CLI; side-model requests are additionally measured by the HTTP
+audit. CPU fake-model probes test tools and transport, not solve quality.
 
 Each method uses 32,768 server context tokens and a recorded 12-hour phase-one batch
 budget, including model startup and task setup. There is no added per-task deadline.

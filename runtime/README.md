@@ -255,6 +255,25 @@ The campaign freezes the benchmark's Git-pinned SDK submodule along with its tra
 source. Gemma compatibility and a registered dev75 score remain pending; preparation
 and CPU checks are not research results.
 
+### OpenCode release preparation
+
+Use a clean source checkout matching the release pinned by
+[the asset preparer](../src/gemma4_agent/harnesses/native_opencode_assets.py).
+On the network-enabled controller:
+
+```bash
+uv run --locked python -m scripts.harnesses.native_assets --opencode-release \
+  --source data/harness_sources/opencode --output third_party/opencode-runtime
+```
+
+The preparer checks the GitHub tag against the checkout, verifies release-asset
+digests and acquires the ripgrep version declared by that source. Transfer the
+ignored payload and complete source checkout to Linux. The campaign freezes the
+archive, search binary and manifests; Python workers use the existing native
+environment. The original standalone CLI runs inside the prepared task container.
+Provider configuration, offline behavior and native completion checks belong to
+[the harness component](../src/gemma4_agent/harnesses/README.md).
+
 Agentless visible regression checks need the isolated extras declared in
 [native/visible-tests/pyproject.toml](native/visible-tests/pyproject.toml) and its lock.
 Prepare the Linux/Python3.12 payload without replacing the task's Pydantic or other

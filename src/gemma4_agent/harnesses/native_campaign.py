@@ -84,6 +84,12 @@ NATIVE_METHODS = {
         "config": "benchmarks/swebench/prompts/default.j2",
         "mechanism": "Complete original SWE-bench main(), SDK agent, native tools, public skills, critic, retries, fake-user continuation, condenser and patch aggregation",
     },
+    "opencode": {
+        "source": "opencode",
+        "url": "https://github.com/anomalyco/opencode",
+        "config": "packages/opencode/src/session/prompt/default.txt",
+        "mechanism": "Complete authors' release CLI, native build agent, prompts, tools, child agents, history, compaction and session export",
+    },
 }
 
 
@@ -277,6 +283,41 @@ def populate_native(
         ]
         connector["submission_policy"] = (
             "Prepared-base workspace diff only after original CLI successful completion; no error salvage or custom candidate reranking"
+        )
+    if method == "opencode":
+        payload = ROOT / "third_party/opencode-runtime"
+        manifest = json.loads((payload / "manifest.json").read_text())
+        archive = payload / "opencode-linux-x64.tar.gz"
+        if manifest["source_commit"] != commit or sha256(archive) != manifest["asset_sha256"]:
+            raise ValueError("OpenCode release differs from its frozen source or archive digest")
+        dependencies = json.loads((payload / "dependency-manifest.json").read_text())
+        ripgrep = next(item for item in dependencies if item["package"] == "ripgrep")
+        if ripgrep["version"] != "15.1.0" or sha256(payload / "rg") != ripgrep["binary_sha256"]:
+            raise ValueError("OpenCode offline ripgrep differs from its upstream pin")
+        assets = run / "config/assets/opencode"
+        assets.mkdir(parents=True)
+        for name in (
+            "opencode-linux-x64.tar.gz",
+            "manifest.json",
+            "dependency-manifest.json",
+            "rg",
+        ):
+            shutil.copy2(payload / name, assets / name)
+        connector["assets_sha256"] = tree_digest(assets)
+        connector["changes"] = [
+            "The complete original Linux x64 release binary is pinned by its GitHub release digest and the release tag's source commit",
+            "A supported local OpenAI-compatible provider uses Gemma for main, small and inherited child-agent requests; sampling and thinking overrides are omitted",
+            "Model context metadata is 32768; output metadata is 16384, matching the NVIDIA Gemma 4 31B entry in the pinned authors' model-catalog fixture; native clamping and compaction remain",
+            "The original CLI runs in the official prepared task container with a byte-preserving model-only Unix/TCP relay and no external networking",
+            "Fresh native home and XDG directories isolate task state; original repository instructions, tools, agents, built-in plugins and context processing remain",
+            "The original --auto option approves native permission requests inside the isolated container; no task, turn or tool-call limit is added",
+            "The authors' ripgrep 15.1.0 binary is preloaded in its original cache location; update, catalog refresh, sharing and LSP downloads are disabled for offline execution",
+            "Only the sanitized issue enters the run command; original JSON events, native main-session export and task-tool child-session exports are retained",
+            "Successful original CLI completion and a completed native session precede prepared-base diff export through a disposable Git index; no failed-run patch fallback is added",
+            "32k server context and a 12-hour phase-one batch cap apply; original native tools, retries and compaction policies remain",
+        ]
+        connector["submission_policy"] = (
+            "Prepared-base workspace diff after original CLI and native session completion; no error salvage or custom reranking"
         )
     if method == "openhands":
         payload = ROOT / "third_party/openhands-runtime"
@@ -984,6 +1025,33 @@ def native_probe(
                 payload = json.loads(line)["request"]
                 if payload.get("model") != str(MODEL):
                     raise ValueError("Every Qwen Code model request must use the local Gemma model")
+    if method == "opencode":
+        for row in rows:
+            attempt = run / row["evaluator_result_path"]
+            measured = json.loads((attempt.parent / "native/result.json").read_text())
+            if (
+                not measured.get("native_recipe_complete")
+                or measured.get("native_exit_status") != "success"
+            ):
+                raise ValueError(
+                    "OpenCode compatibility requires completed original CLI and session"
+                )
+            payloads = [
+                json.loads(line)["request"]
+                for line in (attempt.parent / "http_requests.jsonl").read_text().splitlines()
+            ]
+            for payload in payloads:
+                if payload.get("model") != str(MODEL):
+                    raise ValueError("Every OpenCode model request must use the local Gemma model")
+            prompt_path = "packages/opencode/src/session/prompt/default.txt"
+            original = run / "config/upstream" / prompt_path
+            if measured.get("prompt_sha256", {}).get(prompt_path) != sha256(original) or not any(
+                original.read_text().strip() in message.get("content", "")
+                for payload in payloads
+                for message in payload["messages"]
+                if isinstance(message.get("content"), str)
+            ):
+                raise ValueError("OpenCode original default prompt did not reach actual HTTP")
     if method == "openhands":
         for row in rows:
             attempt = run / row["evaluator_result_path"]

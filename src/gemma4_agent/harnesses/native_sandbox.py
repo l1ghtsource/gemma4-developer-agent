@@ -49,6 +49,10 @@ def solver_input(
         )
     if plan["method"] == "qwen-code":
         result["qwen_archive"] = str(run / "config/assets/qwen-code/qwen-code-linux-x64.tar.gz")
+    if plan["method"] == "opencode":
+        assets = run / "config/assets/opencode"
+        result["opencode_archive"] = str(assets / "opencode-linux-x64.tar.gz")
+        result["opencode_ripgrep"] = str(assets / "rg")
     if plan["method"] == "openhands":
         payload = run / "config/assets/openhands"
         result.update(

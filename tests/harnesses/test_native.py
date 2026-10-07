@@ -207,7 +207,7 @@ def test_agentless_context_gate_checks_effective_output_and_allows_native_http_r
         assert not (native_probe_fixture / "proof.json").exists()
 
 
-@pytest.mark.parametrize("method", ["mini-swe-agent", "openhands"])
+@pytest.mark.parametrize("method", ["mini-swe-agent", "openhands", "opencode"])
 def test_native_solver_input_excludes_evaluator_secrets(tmp_path: Path, method: str) -> None:
     task = SimpleNamespace(
         instance_id="example",
