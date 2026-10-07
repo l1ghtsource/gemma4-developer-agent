@@ -1,0 +1,84 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-07_002_no-lora-selection",
+  "status": "done",
+  "incomplete": false,
+  "decision": "baseline",
+  "started_at_utc": "2026-10-07T06:36:46.793925+00:00",
+  "finished_at_utc": "2026-10-07T08:08:17.875847+00:00",
+  "stage1_replay": {
+    "startup_s": null,
+    "overhead_s": null,
+    "reserve_s": null,
+    "total_s": null
+  },
+  "paired_comparison": null,
+  "progress": {
+    "completed": 27,
+    "planned": 27,
+    "observed_passes": 11,
+    "partial": false
+  },
+  "pid": 763082,
+  "decision_reason": "Complete declared baseline; no comparison gain claimed",
+  "derived": {
+    "n_tasks": 27,
+    "n_eval": 27,
+    "n_solved": 11,
+    "resolve_rate_all": 0.4074074074074074,
+    "n_env_healthy": 19,
+    "n_health_mask_excluded": 8,
+    "n_env_error": 0,
+    "resolve_rate_healthy": 0.5263157894736842,
+    "resolve_rate_macro_repos": 0.4746031746031746,
+    "diagnostic_only_repos": [
+      "encode/httpx"
+    ],
+    "resolve_rate_macro_repos_min5": 0.37857142857142856,
+    "outcome_counts": {
+      "agent_error": 1,
+      "fail": 8,
+      "no_patch": 1,
+      "pass": 11,
+      "timeout": 6
+    },
+    "mean_agent_wall_s": 163.7033300322224,
+    "median_agent_wall_s": 141.60058517400466,
+    "p90_agent_wall_s": 300.0008811702006,
+    "p95_agent_wall_s": 300.0149641643999,
+    "max_agent_wall_s": 300.0233931850016,
+    "mean_tool_calls": 27.444444444444443,
+    "seeds": [],
+    "replicates": [
+      0
+    ],
+    "by_seed": {},
+    "by_replicate": {
+      "0": {
+        "n_eval": 27,
+        "n_solved": 11,
+        "resolve_rate_all": 0.4074074074074074,
+        "sum_setup_plus_agent_wall_s": 4567.359305335005
+      }
+    },
+    "by_repo": {
+      "Textualize/rich": {
+        "n_tasks": 10,
+        "n_eval": 10,
+        "resolve_rate_all": 0.4
+      },
+      "fastapi/fastapi": {
+        "n_tasks": 14,
+        "n_eval": 14,
+        "resolve_rate_all": 0.35714285714285715
+      },
+      "psf/requests": {
+        "n_tasks": 3,
+        "n_eval": 3,
+        "resolve_rate_all": 0.6666666666666666
+      }
+    },
+    "pass_at_k": null,
+    "statistical_note": "Descriptive unseeded replicates; no fixed HTTP seed or paired RNG claim."
+  }
+}

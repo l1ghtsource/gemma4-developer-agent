@@ -1,0 +1,80 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-07_004_live-swe-agent-native",
+  "status": "done",
+  "incomplete": false,
+  "derived": {
+    "n_tasks": 75,
+    "n_eval": 75,
+    "n_solved": 30,
+    "resolve_rate_all": 0.4,
+    "n_env_healthy": 59,
+    "n_health_mask_excluded": 16,
+    "n_env_error": 0,
+    "resolve_rate_healthy": 0.423728813559322,
+    "resolve_rate_macro_repos": 0.3663003663003663,
+    "diagnostic_only_repos": [
+      "encode/httpx"
+    ],
+    "resolve_rate_macro_repos_min5": 0.3663003663003663,
+    "outcome_counts": {
+      "agent_error": 11,
+      "fail": 34,
+      "pass": 30
+    },
+    "mean_agent_wall_s": 93.30457201859875,
+    "median_agent_wall_s": 73.2906567530008,
+    "p90_agent_wall_s": 162.96629516159894,
+    "p95_agent_wall_s": 216.35162977029964,
+    "max_agent_wall_s": 362.0369240799919,
+    "mean_tool_calls": 15.346666666666666,
+    "seeds": [],
+    "replicates": [
+      0
+    ],
+    "by_seed": {},
+    "by_replicate": {
+      "0": {
+        "n_eval": 75,
+        "n_solved": 30,
+        "resolve_rate_all": 0.4,
+        "sum_setup_plus_agent_wall_s": 7595.756310608951
+      }
+    },
+    "by_repo": {
+      "Textualize/rich": {
+        "n_tasks": 28,
+        "n_eval": 28,
+        "resolve_rate_all": 0.42857142857142855
+      },
+      "encode/httpx": {
+        "n_tasks": 1,
+        "n_eval": 1,
+        "resolve_rate_all": 1.0
+      },
+      "fastapi/fastapi": {
+        "n_tasks": 39,
+        "n_eval": 39,
+        "resolve_rate_all": 0.38461538461538464
+      },
+      "psf/requests": {
+        "n_tasks": 7,
+        "n_eval": 7,
+        "resolve_rate_all": 0.2857142857142857
+      }
+    },
+    "pass_at_k": null,
+    "statistical_note": "Descriptive unseeded replicates; no fixed HTTP seed or paired RNG claim."
+  },
+  "decision": "inconclusive",
+  "phase_one_used_s": 7682.999639590955,
+  "started_at_utc": "2026-10-07T12:30:20.190469+00:00",
+  "finished_at_utc": "2026-10-07T15:00:37.101735+00:00",
+  "pid": 1018589,
+  "current_observation": "rich_3676",
+  "progress": {
+    "completed": 75,
+    "planned": 75,
+    "partial": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "swegemma": "0.2.7",
+  "adk-submission": "0.2.12",
+  "adk-eval-core": "0.1.0",
+  "google-adk": "1.36.1",
+  "litellm": "1.83.14",
+  "vllm": "0.19.1",
+  "torch": "2.10.0+cu128",
+  "transformers": "5.13.1",
+  "xgrammar": "0.2.5.post1",
+  "httpx": "0.28.1",
+  "fastapi": "0.141.1",
+  "starlette": "0.52.1",
+  "prometheus-fastapi-instrumentator": "7.1.0",
+  "python": "3.12.15 (main, Oct  3 2026, 01:03:07) [Clang 22.1.3 ]"
+}

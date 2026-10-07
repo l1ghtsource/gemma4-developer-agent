@@ -1,0 +1,628 @@
+import asyncio
+import fcntl
+import importlib.metadata
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, cast
+
+import httpx
+
+from gemma4_agent.evaluation.runner import LOCAL_DISTRIBUTED_ENV, preflight, timestamp
+from gemma4_agent.harnesses.native_sandbox import native_phase_one
+from scripts import ROOT
+from scripts.runtime.diagnostics import create_diagnostic
+from scripts.runtime.request_audit import RequestAudit
+from scripts.runtime.research_state import (
+    classify_result,
+    frozen_dev_ids,
+    next_attempt,
+    observations,
+    tree_digest,
+    tree_hashes,
+    verify_snapshot,
+    write_json,
+)
+from scripts.runtime.runtime_tools import (
+    HEALTH_IMAGE,
+    MODEL,
+    WHEEL_PROFILES,
+    configure_wheel_cache,
+    pinned_httpbin_wheel,
+    sha256,
+    verified_task_wheels,
+)
+from scripts.runtime.sandbox_storage import enable_data_storage
+from scripts.runtime.serving_overlay import apply_serving_overlay, verified_serving_overlay
+from scripts.validation.summarize_eval import EvaluationRow, summarize
+
+NATIVE_METHODS = {
+    "mini-swe-agent": {
+        "source": "mini-swe-agent",
+        "url": "https://github.com/SWE-agent/mini-swe-agent",
+        "config": "src/minisweagent/config/benchmarks/swebench.yaml",
+        "mechanism": "Unmodified upstream DefaultAgent, LitellmModel, bash tool, parser and history",
+    },
+    "live-swe-agent": {
+        "source": "live-swe-agent",
+        "url": "https://github.com/OpenAutoCoder/live-swe-agent",
+        "config": "config/livesweagent_swebench.yaml",
+        "backend": "mini-swe-agent-v1",
+        "mechanism": "Complete original live-SWE configuration on native mini v1.17.2, including tool creation and observation reminders",
+    },
+    "swe-agent": {
+        "source": "swe-agent",
+        "url": "https://github.com/SWE-agent/SWE-agent",
+        "config": "config/default.yaml",
+        "mechanism": "Unmodified upstream DefaultAgent, SWEEnv, SWE-ReX, editor, file map, registry and review-on-submit",
+    },
+}
+
+
+def freeze_source(source: Path, target: Path) -> str:
+    """Copy the complete tracked upstream checkout, preserving executable tools."""
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=source, text=True).strip():
+        raise ValueError("Native upstream checkout must be clean")
+    files = subprocess.check_output(["git", "ls-files", "-z"], cwd=source).split(b"\0")
+    target.mkdir()
+    for raw in files:
+        if not raw:
+            continue
+        relative = Path(os.fsdecode(raw))
+        path = source / relative
+        if path.is_symlink():
+            raise ValueError(f"Native source needs explicit symlink handling: {relative}")
+        destination = target / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, destination)
+    return commit
+
+
+def populate_native(
+    run: Path, method: str, *, diagnostic: bool, evidence: Path | None = None
+) -> None:
+    binding, gpu = preflight()
+    spec = NATIVE_METHODS[method]
+    ids = ["httpx_3672"] if diagnostic else frozen_dev_ids(ROOT)
+    for name in ("config", "splits", "logs", "artifacts"):
+        (run / name).mkdir()
+    commit = freeze_source(ROOT / "data/harness_sources" / spec["source"], run / "config/upstream")
+    backend = None
+    if "backend" in spec:
+        backend = freeze_source(
+            ROOT / "data/harness_sources" / spec["backend"], run / "config/backend"
+        )
+    shutil.copyfile(ROOT / binding["health_manifest"], run / "config/health_manifest.json")
+    shutil.copyfile(ROOT / "experiments/_splits/cv_v1/manifest.json", run / "splits/manifest.json")
+    (run / "splits/eval_ids.txt").write_text("\n".join(ids) + "\n")
+    connector = {
+        "upstream_config": spec["config"],
+        "model_name": "openai/" + str(MODEL),
+        "worker_python": str(ROOT / ".venv-native/bin/python"),
+        "max_model_len": 32768,
+        "batch_phase_one_limit_s": 43200,
+        "per_task_time_limit_s": None,
+        "adk_solver": False,
+        "changes": [
+            "Gemma model and local OpenAI-compatible endpoint replace the example model/provider",
+            "Native Docker execution attaches to the official prepared task container instead of creating a SWE-bench image",
+            "/testbed is a symlink to /workspace; upstream prompt text is unchanged",
+            "Missing local Gemma dollar prices ignored using the upstream supported cost_tracking option",
+            "Only the issue problem_statement reaches the solver, matching native SWE-bench task input",
+            "32k server context and 12-hour batch phase-one cap; original native step/command limits retained",
+        ],
+        "sampling": "Native configuration; omitted fields inherit the pinned Gemma server defaults",
+        "submission_policy": "Only upstream submission output; no custom diff fallback or hidden-test reranking",
+    }
+    if method == "live-swe-agent":
+        connector["backend_commit"] = backend
+        connector["changes"].append(
+            "mini v1.17.2 is pinned for the original live-SWE v1 configuration ABI; the authors do not pin a backend version"
+        )
+    if method == "swe-agent":
+        connector["changes"] = [
+            "Gemma and its local OpenAI endpoint replace the provider/model; original temperature=0 and top_p=1 are retained",
+            "Original SWE-ReX server/client use a Unix-socket connector to the official prepared network-disabled task container",
+            "Original registry, editor/file map and review-on-submit tool bundles are installed unchanged",
+            "Native supported preexisting repository configuration points to /workspace; original prompts are unchanged",
+            "Native missing-price dollar caps are disabled through supported cost-limit configuration fields",
+            "Native custom-tokenizer factory loads the frozen local Gemma tokenizer instead of fetching it from Hugging Face",
+            "Tool install commands use transferred pinned tree-sitter wheels with PIP_NO_INDEX; task Python packages are isolated from the ReX server dependencies",
+            "RemoteDeployment.is_alive forwards the timeout argument required by SWE-agent to the original runtime",
+            "Only issue problem_statement reaches the solver; official hidden tests remain evaluator-only",
+            "32k context and 12-hour batch phase-one cap; original command/execution/requery policies retained",
+        ]
+        for name in ("rex-site", "tool-wheels"):
+            shutil.copytree(
+                ROOT / "third_party/native-runtime" / name, run / "config/assets" / name
+            )
+        connector["assets_sha256"] = tree_digest(run / "config/assets")
+        shutil.copyfile(MODEL / "tokenizer.json", run / "config/model-tokenizer.json")
+        connector["tokenizer_sha256"] = sha256(run / "config/model-tokenizer.json")
+    write_json(run / "config/connector.json", connector, exclusive=True)
+    if evidence is not None:
+        proof = verify_native_probe(evidence, method)
+        shutil.copyfile(evidence / "proof.json", run / "config/compatibility.json")
+        if proof["upstream_sha256"] != tree_digest(run / "config/upstream"):
+            raise ValueError("Upstream source differs from the native compatibility probe")
+        if proof["connector"] != connector:
+            raise ValueError("Native connector differs from the compatibility probe")
+    source_paths = [
+        *(ROOT / "src/gemma4_agent/harnesses").glob("native*.py"),
+        ROOT / "scripts/harnesses/native.py",
+        ROOT / "scripts/harnesses/native_worker.py",
+        ROOT / "scripts/__init__.py",
+        ROOT / "scripts/harnesses/__init__.py",
+        ROOT / "src/gemma4_agent/__init__.py",
+        ROOT / "src/gemma4_agent/harnesses/__init__.py",
+        ROOT / "src/gemma4_agent/evaluation/runner.py",
+        ROOT / "scripts/validation/summarize_eval.py",
+    ]
+    source_paths += [
+        ROOT / "scripts/runtime" / name
+        for name in (
+            "request_audit.py",
+            "runtime_tools.py",
+            "sandbox_storage.py",
+            "serving_overlay.py",
+            "research_state.py",
+            "diagnostics.py",
+        )
+    ]
+    for path in source_paths:
+        target = run / "config/wrapper" / path.relative_to(ROOT)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+    for relative in (
+        "runtime/native/pyproject.toml",
+        "runtime/native/uv.lock",
+        "runtime/native/dependencies.lock",
+    ):
+        target = run / "config" / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, target)
+    if evidence is not None:
+        for relative, digest in proof["source_hashes"].items():
+            if sha256(ROOT / relative) != digest:
+                raise ValueError(f"Native implementation differs from the probe: {relative}")
+    for name in ("download_manifest.json", "generation_config.json", "config.json"):
+        shutil.copyfile(MODEL / name, run / "config" / ("model-" + name))
+    versions = {}
+    for package in ("swegemma", "adk-submission", "adk-eval-core", "litellm", "vllm", "pydantic"):
+        versions[package] = importlib.metadata.version(package)
+    plan = {
+        "schema_version": "runtime_diagnostic_v1" if diagnostic else "experiment_v2",
+        "exp_id": None if diagnostic else run.name,
+        "run_id": run.name,
+        "phase": "A",
+        "run_type": "evaluation",
+        "parent_exp": "2026-10-06_001_no-lora-sample",
+        "hypothesis": f"Measure full native {method} on Gemma and the frozen local task environment",
+        "single_change": "Complete native system comparison; model/provider and task environment substitutions declared",
+        "method": method,
+        "campaign": "public-native-v1",
+        "native_connector": connector,
+        "upstream": {
+            **spec,
+            "commit": commit,
+            "backend_commit": backend,
+            "tree_sha256": tree_digest(run / "config/upstream"),
+        },
+        "candidate_sha256": tree_digest(run / "config"),
+        "candidate_trees": {"config/upstream": tree_digest(run / "config/upstream")},
+        "input_hashes": {"config/" + k: v for k, v in tree_hashes(run / "config").items()}
+        | {"splits/" + k: v for k, v in tree_hashes(run / "splits").items()},
+        "source_hashes": {str(p.relative_to(ROOT)): sha256(p) for p in source_paths},
+        "split_id": "cv_v1",
+        "eval_protocol": "smoke" if diagnostic else "dev",
+        "dataset_sha256": sha256(ROOT / "data/tasks.jsonl"),
+        "split_manifest_sha256": sha256(run / "splits/manifest.json"),
+        "task_ids_sha256": sha256(run / "splits/eval_ids.txt"),
+        "health_manifest_sha256": sha256(run / "config/health_manifest.json"),
+        "planned_observations": len(ids),
+        "seeds": [],
+        "replicates": [0],
+        "observation_key": "replicate_id",
+        "effective_http_seed": None,
+        "model": MODEL.name,
+        "git_commit": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip(),
+        "model_revision": json.loads((MODEL / "download_manifest.json").read_text())[
+            "model_handle"
+        ],
+        "harness": {
+            **versions,
+            "docker_digest": binding["docker_digest"],
+            "local_environment_binding": binding,
+        },
+        "hardware": {
+            "gpu_devices": gpu,
+            "cuda_visible_devices": os.environ["CUDA_VISIBLE_DEVICES"],
+            "tp": 1,
+        },
+        "effective_config": connector,
+        "search_budget": None,
+        "selection_rule": "Require all dev75 observations; report native system quality and measured cost without component or paired RNG claims",
+        "l4_replay_gate": "pending; native local runtime is not an ADK submission or an L4 replay",
+        "solver_artifacts": [{"path": "config/upstream", "purpose": spec["mechanism"]}],
+        "research_context": [
+            {"path": p, "sha256": sha256(ROOT / p)}
+            for p in (
+                "skills/gemma4-developer-agent/validation.md",
+                "skills/gemma4-developer-agent/experiments.md",
+            )
+        ],
+        "registered_at_utc": timestamp(),
+        "compatibility_evidence": str(evidence) if evidence is not None else None,
+    }
+    write_json(run / "run.json", plan, exclusive=True)
+    write_json(
+        run / ("status.json" if diagnostic else "metrics.json"),
+        {
+            "schema_version": plan["schema_version"],
+            "exp_id": plan["exp_id"],
+            "status": "planned",
+            "incomplete": True,
+            "derived": None,
+            "decision": "pending",
+            "phase_one_used_s": 0.0,
+            "started_at_utc": None,
+            "finished_at_utc": None,
+        },
+        exclusive=True,
+    )
+    (run / "experiment.md").write_text(
+        f"# {run.name} — native {method}\n\n"
+        f"{spec['mechanism']}. Source: [{spec['url']}]({spec['url']}), commit `{commit}`.\n\n"
+        "Complete upstream source, original configuration, connector changes, model, environment and wrapper hashes "
+        "are frozen before inference. No ADK prompt, tool loop, compaction or continuation is injected. "
+        "The official local task setup and verifier remain unchanged.\n\n"
+        "The native recipe retains its sampling, step and command limits. Missing local dollar costs cannot "
+        "enforce provider dollar caps. A 32k server context and 12-hour phase-one batch cap apply; "
+        "there is no added five-minute per-task cap. Costs differ from the previous baseline, so this is "
+        "a full-system measurement without an equal-budget component claim.\n\n"
+        "All dev75 observations are required for a complete result. Selection/final are excluded. "
+        "L4 replay, 120-task timing and deployability under the competition ADK remain separate pending gates.\n"
+    )
+
+
+def register_native(method: str, evidence: Path) -> Path:
+    verify_native_probe(evidence, method)
+    with (ROOT / ".runtime/harness-registration.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        indices = [
+            int(m[1])
+            for path in (ROOT / "experiments").iterdir()
+            if (m := re.fullmatch(r"\d{4}-\d{2}-\d{2}_(\d{3})_[a-z0-9-]+", path.name))
+        ]
+        name = f"{datetime.now(UTC):%Y-%m-%d}_{max(indices, default=0) + 1:03d}_{method}-native"
+        run = ROOT / "experiments" / name
+        run.mkdir()
+        populate_native(run, method, diagnostic=False, evidence=evidence)
+        index = ROOT / "experiments/README.md"
+        row = f"| [{name}]({name}/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status]({name}/metrics.json) | pending |\n"
+        index.write_text(
+            index.read_text().replace(
+                "|---|---|---:|---|---|\n", "|---|---|---:|---|---|\n" + row, 1
+            )
+        )
+        return run
+
+
+async def evaluate_native_task(
+    run: Path, task: Any, audit: RequestAudit, remaining_s: float
+) -> dict[str, Any]:
+    from swegemma.config import EvalConfig  # ty: ignore[unresolved-import]
+    from swegemma.context import SwegemmaContext  # ty: ignore[unresolved-import]
+    from swegemma.evaluate import Evaluator  # ty: ignore[unresolved-import]
+
+    directory = run / "artifacts/replicate-0" / task.instance_id
+    attempt = next_attempt(directory)
+    wheels, fingerprint = verified_task_wheels(task.instance_id, WHEEL_PROFILES)
+    configure_wheel_cache(fingerprint)
+    audit.activate(attempt / "http_requests.jsonl", None, require_sample=False)
+    config = EvalConfig(
+        tasks_path=run / "artifacts/evaluator_tasks.jsonl",
+        snapshots_dir=ROOT / "data/snapshots",
+        results_dir=attempt / "evaluator",
+        submission_dir=run / "config",
+        models=None,
+        image=HEALTH_IMAGE,
+        sandbox="docker",
+        wheels_dir=wheels,
+        max_time_minutes=None,
+        max_tool_calls=None,
+        max_turns=None,
+        display_mode="quiet",
+    )
+    evaluator = Evaluator(config)
+    enable_data_storage(
+        evaluator.sandbox,
+        exclude_httpbin_extras=task.repo != "psf/requests",
+        httpbin_wheel=pinned_httpbin_wheel(task.instance_id, WHEEL_PROFILES),
+    )
+    context = SwegemmaContext(
+        docker_manager=evaluator.sandbox,
+        container_id="",
+        task=task,
+        problem_statement=task.problem_statement,
+        repo=task.repo,
+        budget=config.budget,
+        harness=config.harness,
+    )
+
+    async def phase_one(*args: Any, **kwargs: Any) -> Any:
+        return await native_phase_one(
+            evaluator,
+            *args,
+            run=run,
+            attempt=attempt,
+            api_base=f"http://127.0.0.1:{audit.server.server_port}/v1",
+            remaining_s=remaining_s,
+            **kwargs,
+        )
+
+    evaluator._run_agent_sandbox = phase_one
+    start = time.perf_counter()
+    try:
+        result = await evaluator.evaluate_task(task, context=context)
+        raw = result.model_dump(mode="json", exclude={"trace"})
+    except Exception as error:
+        raw = {
+            "instance_id": task.instance_id,
+            "resolved": False,
+            "agent_patch": "",
+            "test_exit_code": -1,
+            "error_message": f"Container setup/evaluator exception: {type(error).__name__}: {error}",
+        }
+    finally:
+        evaluator.sandbox.cleanup_all()
+        evaluator.sandbox.client.close()
+    write_json(attempt / "result.json", raw, exclusive=True)
+    phase_path = attempt / "phase_one.json"
+    phase = (
+        json.loads(phase_path.read_text())["wall_s"]
+        if phase_path.exists()
+        else time.perf_counter() - start
+    )
+    native_path = attempt / "native/result.json"
+    native = json.loads(native_path.read_text()) if native_path.exists() else {}
+    outcome, bucket = classify_result(raw)
+    health = json.loads((run / "config/health_manifest.json").read_text())["tasks"][
+        task.instance_id
+    ]
+    row = {
+        "instance_id": task.instance_id,
+        "repo": task.repo,
+        "base_commit": task.base_commit,
+        "seed": None,
+        "replicate_id": 0,
+        "resolved": bool(raw["resolved"]),
+        "outcome": outcome,
+        "env_healthy": health["env_healthy"],
+        "agent_wall_s": context.agent_elapsed_seconds,
+        "setup_wall_s": max(0.0, phase - context.agent_elapsed_seconds),
+        "phase1_wall_s": phase,
+        "total_wall_s": time.perf_counter() - start,
+        "n_tool_calls": context.tool_calls_used,
+        "n_model_calls": context.llm_calls_used,
+        "input_tokens": native.get("input_tokens"),
+        "output_tokens": native.get("output_tokens"),
+        "max_context_tokens": native.get("max_context_tokens"),
+        "failure_bucket": bucket,
+        "error": raw.get("error_message") or raw.get("error"),
+        "log_path": str((attempt / "native/trajectory.json").relative_to(run)),
+        "evaluator_result_path": str((attempt / "result.json").relative_to(run)),
+        "http_request_count": audit.requests,
+        "http_sampling_errors": list(audit.errors),
+        "finished_at_utc": timestamp(),
+    }
+    write_json(directory / "observation.json", row, exclusive=True)
+    return row
+
+
+def execute_native(run: Path, *, port: int, audit_port: int) -> None:
+    with (run / ".runner.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _execute_native(run, port=port, audit_port=audit_port)
+
+
+def _execute_native(run: Path, *, port: int, audit_port: int) -> None:
+    from adk_submission import VllmConfig, VllmServer  # ty: ignore[unresolved-import]
+    from swegemma.models import load_tasks  # ty: ignore[unresolved-import]
+
+    plan = verify_snapshot(run)
+    preflight()
+    if os.environ["CUDA_VISIBLE_DEVICES"] != plan["hardware"]["cuda_visible_devices"]:
+        raise ValueError("Native GPU differs from registration")
+    for relative, digest in plan["source_hashes"].items():
+        if sha256(ROOT / relative) != digest:
+            raise ValueError(f"Native connector changed after registration: {relative}")
+    os.environ.update(LOCAL_DISTRIBUTED_ENV)
+    os.environ.setdefault("VLLM_RPC_BASE_PATH", "/tmp")
+    os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
+    os.environ.setdefault("VLLM_HOST_IP", "127.0.0.1")
+    os.environ.setdefault("OTEL_SDK_DISABLED", "true")
+    os.environ.setdefault("VLLM_NO_USAGE_STATS", "1")
+    status_path = run / ("status.json" if plan["eval_protocol"] == "smoke" else "metrics.json")
+    status = json.loads(status_path.read_text())
+    ids = (run / "splits/eval_ids.txt").read_text().splitlines()
+    rows = observations(run, ids, [0], key_name="replicate_id")
+    selected = [
+        line
+        for line in (ROOT / "data/tasks.jsonl").read_text().splitlines()
+        if json.loads(line)["instance_id"] in ids
+    ]
+    task_file = run / "artifacts/evaluator_tasks.jsonl"
+    if not task_file.exists():
+        task_file.write_text("\n".join(selected) + "\n")
+    tasks = {task.instance_id: task for task in load_tasks(task_file)}
+    server = VllmServer(
+        VllmConfig(
+            model=str(MODEL),
+            host="127.0.0.1",
+            port=port,
+            max_model_len=32768,
+            dtype="bfloat16",
+            gpu_memory_utilization=0.90,
+            enable_lora=False,
+            tensor_parallel_size=1,
+            startup_timeout=1200,
+            tool_call_parser="gemma4",
+            reasoning_parser="gemma4",
+            enable_auto_tool_choice=True,
+        )
+    )
+    session = run / "logs" / f"session-{datetime.now(UTC):%Y%m%dT%H%M%S%f}"
+    session.mkdir()
+    server.log_path = str(session / "vllm.log")
+    overlay, record = verified_serving_overlay()
+    apply_serving_overlay(server, overlay)
+    write_json(session / "serving_overlay.json", record, exclusive=True)
+    audit = RequestAudit(audit_port, f"http://127.0.0.1:{port}")
+    status.update(
+        status="running",
+        pid=os.getpid(),
+        started_at_utc=status.get("started_at_utc") or timestamp(),
+    )
+    write_json(status_path, status)
+    used = float(status.get("phase_one_used_s", 0.0))
+    try:
+        start = time.perf_counter()
+        server.start()
+        used += time.perf_counter() - start
+        audit.start()
+        with httpx.Client(trust_env=False) as client:
+            served = client.get(f"http://127.0.0.1:{port}/v1/models").json()["data"]
+        if str(MODEL) not in [model["id"] for model in served]:
+            raise ValueError("Native connector model is not served")
+        seen = {row["instance_id"] for row in rows}
+        for iid in ids:
+            if iid in seen:
+                continue
+            remaining = plan["native_connector"]["batch_phase_one_limit_s"] - used
+            if remaining <= 0:
+                raise TimeoutError("Native phase-one batch cap exhausted")
+            status["current_observation"] = iid
+            write_json(status_path, status)
+            row = asyncio.run(evaluate_native_task(run, tasks[iid], audit, remaining))
+            rows.append(row)
+            used += row["phase1_wall_s"]
+            (run / "per_task.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+            status.update(
+                phase_one_used_s=used,
+                progress={"completed": len(rows), "planned": len(ids), "partial": True},
+            )
+            write_json(status_path, status)
+            print(
+                json.dumps(
+                    {
+                        "instance_id": iid,
+                        "outcome": row["outcome"],
+                        "completed": len(rows),
+                        "planned": len(ids),
+                    }
+                ),
+                flush=True,
+            )
+        health = json.loads((run / "config/health_manifest.json").read_text())
+        derived = summarize(
+            cast(list[EvaluationRow], rows),
+            ids,
+            [],
+            health_manifest=health,
+            diagnostic_repos=["encode/httpx"],
+            replicates=[0],
+        )
+        status.update(
+            status="done",
+            incomplete=False,
+            derived=derived,
+            decision="inconclusive",
+            finished_at_utc=timestamp(),
+            phase_one_used_s=used,
+            progress={"completed": len(rows), "planned": len(ids), "partial": False},
+        )
+        if plan["eval_protocol"] == "dev":
+            with (run / "experiment.md").open("a") as report:
+                report.write(
+                    "\nCompleted all dev75 observations. Execution outcomes and native token/tool/time "
+                    "costs are in metrics.json and per_task.jsonl. This full-system comparison is "
+                    "descriptive; differing recipes and unseeded sampling do not establish a component gain.\n"
+                )
+            index = ROOT / "experiments/README.md"
+            index.write_text(
+                index.read_text().replace(
+                    f"| 75 planned | [Status]({run.name}/metrics.json) | pending |",
+                    f"| 75/75 | [Metrics]({run.name}/metrics.json) | inconclusive |",
+                )
+            )
+    except BaseException as error:
+        status.update(
+            status="aborted",
+            incomplete=True,
+            decision="inconclusive",
+            error=f"{type(error).__name__}: {error}",
+            finished_at_utc=timestamp(),
+        )
+        raise
+    finally:
+        write_json(status_path, status)
+        if audit.thread.is_alive():
+            audit.stop()
+        else:
+            audit.server.server_close()
+        server.stop()
+
+
+def native_probe(method: str, *, port: int, audit_port: int) -> Path:
+    run = create_diagnostic("native-harness")
+    populate_native(run, method, diagnostic=True)
+    print(json.dumps({"method": method, "probe": str(run)}), flush=True)
+    execute_native(run, port=port, audit_port=audit_port)
+    rows = observations(run, ["httpx_3672"], [0], key_name="replicate_id")
+    if len(rows) != 1 or rows[0]["http_request_count"] == 0 or rows[0]["n_tool_calls"] == 0:
+        raise ValueError(
+            "Native compatibility needs an observed model request and native tool action"
+        )
+    result_path = run / rows[0]["log_path"]
+    result = json.loads((result_path.parent / "result.json").read_text())
+    plan = json.loads((run / "run.json").read_text())
+    proof = {
+        "method": method,
+        "upstream_sha256": plan["upstream"]["tree_sha256"],
+        "connector": plan["native_connector"],
+        "source_hashes": plan["source_hashes"],
+        "native_classes": result["native_classes"],
+        "prompt_sha256": result["prompt_sha256"],
+        "http_request_count": rows[0]["http_request_count"],
+        "n_tool_calls": rows[0]["n_tool_calls"],
+        "status": "passed",
+        "result_sha256": sha256(result_path.parent / "result.json"),
+        "trajectory_sha256": sha256(result_path),
+        "scope": "Runtime compatibility only; no quality or transfer claim",
+    }
+    write_json(run / "proof.json", proof, exclusive=True)
+    return run
+
+
+def verify_native_probe(run: Path, method: str) -> dict[str, Any]:
+    plan = verify_snapshot(run)
+    proof = json.loads((run / "proof.json").read_text())
+    if (
+        plan["eval_protocol"] != "smoke"
+        or plan["method"] != method
+        or proof["method"] != method
+        or proof["status"] != "passed"
+        or proof["http_request_count"] < 1
+        or proof["n_tool_calls"] < 1
+    ):
+        raise ValueError("Missing matching native compatibility evidence")
+    return proof

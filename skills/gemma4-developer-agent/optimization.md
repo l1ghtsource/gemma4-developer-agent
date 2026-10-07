@@ -6,9 +6,17 @@ Stages A+B do not train Gemma. Primary sources: [registry](reference.md).
 ## Compatibility before optimization
 
 Follow the [plan's baseline gate](../../about_task/gpt_research/deep-research-report.md#a--establish-and-improve-the-harness)
-before changing the submission. Pin the compiler/runtime and compare only mechanisms
-expressible through supported ADK tools, prompts or packaged skills. Installation and
+before changing the submission. First reproduce complete upstream agents: original
+control flow, tools, prompts, history processing, sampling and patch selection. Pin
+the upstream source and dependencies. Declare necessary model, task-environment and
+execution-transport substitutions before inference; do not label a prompt or tool
+fragment port as the full agent. Native comparisons use the unchanged local task
+verifier and frozen dev75. Installation and
 environment differences are in the [runtime guide](../../runtime/README.md).
+
+ADK packaging and L4 replay are later portability gates. A faithful native local
+measurement need not already be a Kaggle submission. Implementations and their
+declared differences are in [the harness component](../../src/gemma4_agent/harnesses/README.md).
 
 Probe supported agent classes/tools/skills and actual sequential execution.
 Generic ParallelAgent availability does not establish supported parallel inference.
@@ -82,19 +90,24 @@ supply selection/final-derived learned skills or inference localization hints.
 
 | Ready mechanism | Faithful baseline | Proposed improvement to test separately |
 |---|---|---|
-| mini-SWE thin loop | Minimal shell/read/edit/test/submit policy | Bounded state summary and cheap targeted verification |
-| Agentless stages | Localize→repair→validate | Evidence-driven stage transitions |
-| SWE-agent ACI | Exact tool examples, edit errors and output controls | Concise actionable errors and repeated-action detection |
+| mini-SWE thin loop | Native agent/model/parser/Docker tools and benchmark configuration | Bounded state summary and cheap targeted verification |
+| Agentless stages | Full upstream localization, multi-patch repair, generated reproduction tests, visible regression tests and reranking | Evidence-driven stage transitions |
+| SWE-agent ACI | Native SWE-ReX shell, complete tool bundles, prompts, history and review/submit | Concise actionable errors and repeated-action detection |
 | RepoGraph/Repoformer | Selective structured retrieval | Lexical-first async fallback and bounded neighbors |
-| live-SWE | Runtime-adaptive policy | Only adaptation expressible in supported ADK skills/prompts |
-| OpenHands/Qwen Code/OpenCode | Navigation/edit/context/recovery policies | Port action contract; richer scaffold is an offline ablation |
+| live-SWE | Entire upstream configuration on a compatible pinned native mini backend | Port validated adaptation to supported ADK skills/scripts |
+| OpenHands/Qwen Code/OpenCode | Native runtime, tools, original prompts and context policy | Port the validated action contract to the competition runtime |
 | Conditional analyzer | Trigger on ambiguity/cross-file evidence | Compact report; measure solve per extra second |
 | Bounded critic/retry | Sequential same-Gemma review/repair | Equal cap, no oracle hidden-test candidate selection |
 
 Every relevant method receives a source/version, compatibility disposition, hypothesis,
 reproduction run, improvement run and keep/reject/blocked/pending evidence.
 New methods enter on transferability and expected solve/time value. Rejects remain
-in the registry. Use common budgets first, then Pareto analysis and component ablations.
+in the registry. First measure complete native recipes and their resource use.
+Recipes with different patch counts or limits are full-system comparisons; they
+cannot establish an equal-budget component gain. Then match budgets for Pareto
+analysis and component ablations. Preserve the 32k context limit and record the
+12-hour batch budget separately from upstream step and command limits. Do not
+invent a per-task competition deadline from the 120-task total.
 
 An analyzer is a candidate, not a mandatory default. A read/graph-only analyzer cannot
 run rg; unrestricted run_command is not technically read-only because of a prompt.
@@ -104,7 +117,9 @@ Every scored role uses Gemma. Parallel inference requires exact-kit evidence.
 ## Recovery is a P0 research direction
 
 Tool-loop reports, long-horizon mistakes, tight budgets and recovery literature make
-this worth early investigation. Local frequency and solve contribution remain unmeasured.
+this worth early investigation. Native mini/live comparisons have measured context
+and format exits; their diagnoses belong in the [experiments](../../experiments/README.md).
+Recovery variants are under evaluation; their solve contribution remains unproven.
 
 | Failure | Recovery candidate | Measure |
 |---|---|---|

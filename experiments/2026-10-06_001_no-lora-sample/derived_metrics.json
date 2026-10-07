@@ -1,0 +1,65 @@
+{
+  "n_tasks": 75,
+  "n_eval": 75,
+  "n_solved": 38,
+  "resolve_rate_all": 0.5066666666666667,
+  "n_env_healthy": 59,
+  "n_health_mask_excluded": 16,
+  "n_env_error": 0,
+  "resolve_rate_healthy": 0.559322033898305,
+  "resolve_rate_macro_repos": 0.4804639804639804,
+  "diagnostic_only_repos": [
+    "encode/httpx"
+  ],
+  "resolve_rate_macro_repos_min5": 0.4804639804639804,
+  "outcome_counts": {
+    "agent_error": 2,
+    "fail": 21,
+    "no_patch": 4,
+    "pass": 38,
+    "timeout": 10
+  },
+  "mean_agent_wall_s": 163.8009280249063,
+  "median_agent_wall_s": 159.4087645740001,
+  "p90_agent_wall_s": 300.0042132987961,
+  "p95_agent_wall_s": 300.01941482509903,
+  "max_agent_wall_s": 300.0516682250018,
+  "mean_tool_calls": 26.373333333333335,
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "by_seed": {},
+  "by_replicate": {
+    "0": {
+      "n_eval": 75,
+      "n_solved": 38,
+      "resolve_rate_all": 0.5066666666666667,
+      "sum_setup_plus_agent_wall_s": 12696.685459193985
+    }
+  },
+  "by_repo": {
+    "Textualize/rich": {
+      "n_tasks": 28,
+      "n_eval": 28,
+      "resolve_rate_all": 0.5
+    },
+    "encode/httpx": {
+      "n_tasks": 1,
+      "n_eval": 1,
+      "resolve_rate_all": 1.0
+    },
+    "fastapi/fastapi": {
+      "n_tasks": 39,
+      "n_eval": 39,
+      "resolve_rate_all": 0.5128205128205128
+    },
+    "psf/requests": {
+      "n_tasks": 7,
+      "n_eval": 7,
+      "resolve_rate_all": 0.42857142857142855
+    }
+  },
+  "pass_at_k": null,
+  "statistical_note": "Descriptive unseeded replicates; no fixed HTTP seed or paired RNG claim."
+}

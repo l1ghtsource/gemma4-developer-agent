@@ -1,0 +1,63 @@
+{
+  "method": "live-swe-agent",
+  "upstream_sha256": "dd0c89c9d8e6b90776448cd724e79d5b42645636f3d97e70df2a94085355df38",
+  "connector": {
+    "upstream_config": "config/livesweagent_swebench.yaml",
+    "model_name": "openai//data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+    "worker_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-native/bin/python",
+    "max_model_len": 32768,
+    "batch_phase_one_limit_s": 43200,
+    "per_task_time_limit_s": null,
+    "adk_solver": false,
+    "changes": [
+      "Gemma model and local OpenAI-compatible endpoint replace the example model/provider",
+      "Native Docker execution attaches to the official prepared task container instead of creating a SWE-bench image",
+      "/testbed is a symlink to /workspace; upstream prompt text is unchanged",
+      "Missing local Gemma dollar prices ignored using the upstream supported cost_tracking option",
+      "Only the issue problem_statement reaches the solver, matching native SWE-bench task input",
+      "32k server context and 12-hour batch phase-one cap; original native step/command limits retained",
+      "mini v1.17.2 is pinned for the original live-SWE v1 configuration ABI; the authors do not pin a backend version"
+    ],
+    "sampling": "Native configuration; omitted fields inherit the pinned Gemma server defaults",
+    "submission_policy": "Only upstream submission output; no custom diff fallback or hidden-test reranking",
+    "backend_commit": "5e16d8cafa6aa7acbd325c656bbaca6b7cd4d964"
+  },
+  "source_hashes": {
+    "src/gemma4_agent/harnesses/native_campaign.py": "b4d66259678776b3789061e2a25d5c79ef0b392edcff65c496b52bf77243bc68",
+    "src/gemma4_agent/harnesses/native_mini.py": "6c3a804e0369d39d4a3ea03d1fcb8a3accabffd1fe771375055f5c41444c9035",
+    "src/gemma4_agent/harnesses/native_sandbox.py": "2bd8d6d10ee492a3da5cc00bb7e9aa9266edc0d029997bdd98dea3f9cc6c15bd",
+    "src/gemma4_agent/harnesses/native_assets.py": "d9e742af4b718b6217c586031cc4ef192db50e521d92a79941f5cf037a74ed41",
+    "src/gemma4_agent/harnesses/native_live.py": "71ac39d19a6dae6799b7a38c448ced51d5bddfa3af2cf81e53109cdfb954016c",
+    "src/gemma4_agent/harnesses/native_swe.py": "22a6686d1ac0f290e83f4c2f4fd3f66fa0ed40214848b8ae41833c6e18f14b3d",
+    "scripts/harnesses/native.py": "367bc11f6e99227b10558b0d7bf23a047471df0509c346af112c22b2c76e8c43",
+    "scripts/harnesses/native_worker.py": "c510df8650c7694a302cf6e69732ba4fdfe51816123f6fda72c1cb419da837a4",
+    "scripts/__init__.py": "390c367fbae0b18b195eb8c5f0f4d9347059edcf48d6eed5252a130435e2513a",
+    "scripts/harnesses/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/harnesses/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/evaluation/runner.py": "872e56580cc680ea799ca5bd606e4ef4b45310d1b14fcfe474e2b6a5ce2460ac",
+    "scripts/validation/summarize_eval.py": "4fc400746869ab2cfb1c0b6bc99d5b9d87a0d18062df93d52256f4e2a33e3c8d",
+    "scripts/runtime/request_audit.py": "3fc268540117f5764134aa8fc86e6f183d8ca507b20875b92488477f7c359720",
+    "scripts/runtime/runtime_tools.py": "62cfb5bcf94e66ad4cbbe32d870891fa53a830b35b14e84f33e7f7a105c32332",
+    "scripts/runtime/sandbox_storage.py": "ac60a1a2d30856637946224f90ff8fb3ea3e6f2060879fdcfa63171dfd98edbb",
+    "scripts/runtime/serving_overlay.py": "feba8625dd0b570f550724cf07eaba11484ece9a2c8973c28c5b19ebb2e7bc99",
+    "scripts/runtime/research_state.py": "35f78ed5533cb6bce4bee72c191a2808189a6f17058a22478250abb918f9d479",
+    "scripts/runtime/diagnostics.py": "b642dcd3abaa8a97baddbd637d2fae3ef5a8092e420c55d9466bb471d60536f2"
+  },
+  "native_classes": {
+    "agent": "minisweagent.agents.default.DefaultAgent (v1.17.2)",
+    "model": "minisweagent.models.litellm_model.LitellmModel",
+    "environment_execute": "minisweagent.environments.docker.DockerEnvironment.execute"
+  },
+  "prompt_sha256": {
+    "system_template": "75434201e849f434256fd3ad6cc5c936b4ac41dec988c3546e8532fc6fa73098",
+    "instance_template": "f1305cca25440ff78909bb497230387fea7a90e88e2023986fbd3fbef3166f8c",
+    "action_observation_template": "22c8e65c7685cf8943ddfdcb6856c96368db0fda3abd468fa76f213be064e5b5"
+  },
+  "http_request_count": 16,
+  "n_tool_calls": 15,
+  "status": "passed",
+  "result_sha256": "fd300f397e2d4a54155553ca37a207fc748e37a438032301392b418cd2f294bd",
+  "trajectory_sha256": "924e561c914c870f0ff6b2feab530505527f6d4c6c42ed84172ba45f3a2cb440",
+  "scope": "Runtime compatibility only; no quality or transfer claim"
+}

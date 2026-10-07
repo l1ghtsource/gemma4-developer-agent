@@ -1,0 +1,98 @@
+# Public agent evaluation
+
+`native_campaign.py` freezes complete upstream sources and connectors before
+inference. `native_sandbox.py` preserves the official local task setup and verifier,
+then launches a separate Python worker. The worker receives a whitelisted issue
+and container reference. Gold patches, verifier test patches and hidden acceptance
+labels remain outside the solver input and sandbox.
+
+Native recipes retain their prompts, tools, history and sampling. Model/provider,
+task-environment, transport and dependency substitutions are listed in each frozen
+`config/connector.json`. Only the upstream solver's submission is scored. Native
+fallbacks remain part of the upstream policy; the connector adds no diff fallback.
+Declared improvement runs change only the policy described in their registration.
+
+| Method | Native implementation | Declared substitutions |
+|---|---|---|
+| mini-SWE-agent | Original `DefaultAgent`, model, tool-call parser, Docker command execution and SWE-bench YAML | Gemma endpoint, prepared task container, `/testbed` alias and supported missing-price handling |
+| live-SWE-agent | Complete original SWE-bench configuration, native mini v1 text/bash loop and tool-creation reminders | Same environment/model bridge; compatible mini v1.17.2 is pinned because the authors do not specify a backend version |
+| SWE-agent | Original agent, history, SWE-ReX client/server, persistent bash, registry, editor/file map and review-on-submit | Unix-socket transport, prepared repository, pinned offline editor wheels, local Gemma tokenizer and supported disabling of provider dollar caps |
+| Agentless | Original full 40-patch/40-reproducer recipe and visible-test reranking | Sanitized local dataset, BM25 retrieval in place of OpenAI embeddings, prepared task execution and visible pytest JUnit statuses |
+
+These are implementations awaiting or undergoing execution, not completed scores.
+Compatibility diagnostics cannot establish quality. The [experiment index](../../../experiments/README.md)
+owns run status and metrics. ADK adapters in `candidates.py` are separate portability
+experiments; they are not reproductions of complete upstream agents.
+
+Run from the repository root in the official evaluator environment with the project
+package available through `PYTHONPATH=src`:
+
+```bash
+CUDA_VISIBLE_DEVICES=4 PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.native evaluate \
+  --method mini-swe-agent --port 8140 --audit-port 8141
+```
+
+`evaluate` first records an ignored runtime diagnostic with an actual Gemma request
+and native tool action, then registers the next experiment and runs dev75. Request
+bytes are forwarded unchanged by the audit proxy. Seeds are not injected. A failed
+compatibility gate cannot create a research score. `probe` runs only that gate;
+`run --experiment <path>` resumes a frozen registration and rejects source drift.
+Workers import the frozen upstream and connector snapshot, not the working tree.
+Use repeated `--probe-id` arguments for compatibility checks across development
+repository families. A native transport startup failure stops the campaign and
+marks it invalid; it cannot become a solver quality score.
+
+Each method uses 32,768 server context tokens and a recorded 12-hour phase-one batch
+budget, including model startup and task setup. There is no added per-task deadline.
+Original native step/command limits remain in the source configuration. Dollar caps
+cannot represent local GPU cost; elapsed time, calls and token usage are recorded.
+Different native sampling/patch counts make these full-system comparisons. H200
+timing does not establish fit on four L4 GPUs or under competition ADK packaging.
+
+## Context management variants
+
+`--policy context-v1` evaluates a declared adaptation of native mini-SWE or live-SWE.
+The original prompts, action parser, shell tools, temperature and submission remain.
+The model query receives an API view of the history; the saved native trajectory is
+complete. Exact server `/tokenize` counting includes the native tools and Gemma chat
+template. Observations are capped at 6000 characters; older observations can shrink
+to 1200 characters before complete old action/observation groups are removed.
+The original issue and latest complete group are retained. There are no orphan tool
+results and no hidden-test inputs or extra summary-model calls.
+
+The view reserves 8192 output tokens and a 128-token prompt margin inside 32768.
+Thinking is explicitly enabled with a 4096-token budget. This bundles history and
+generation management, so its results cannot isolate their individual effects.
+The compatibility gate checks effective HTTP propagation and observed prompt sizes.
+`context_events.jsonl` and `context_policy_stats` record shortening, eviction and size.
+Native step/command limits remain; no new per-task or tool-call cap is added.
+
+```bash
+CUDA_VISIBLE_DEVICES=4 PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.native evaluate \
+  --method mini-swe-agent --policy context-v1 --port 8180 --audit-port 8181
+```
+
+The initial search is two variants on dev75, one per native backend. Completed
+all-task and healthy-task outcomes are compared with the originals and the no-LoRA
+baseline. Selection feedback and L4 replay remain subsequent gates.
+
+## ReX heredoc repair
+
+`--method swe-agent --policy heredoc-v1` preserves complete heredoc commands through
+ReX 1.4's existing raw-command/unique-terminator fallback. The original AST splitter
+can discard an unquoted heredoc body, producing an incomplete command that waits
+for input. A Docker/ReX CPU comparison reproduced this with a model-written dev
+reproducer; both completed after the patch. The affected code is in the
+[pinned upstream implementation](https://github.com/SWE-agent/SWE-ReX/blob/v1.4.0/src/swerex/runtime/local.py).
+
+`rex_compatibility.py` patches only the run's isolated dependency copy and records
+before/after hashes. Prompts, tools, persistent shell, sampling, history, native
+command limits and submission remain. The original native comparison is retained;
+the repair is a separate comparison, not a silent change to its results.
+
+`scripts.harnesses.queue_native` can wait for the preceding owned runner on the same
+GPU to exit, then run the repaired compatibility gate and register dev75. It pins
+the prepared implementation hashes and refuses source drift or a missing terminal
+parent status. Queue diagnostics stay in `.runtime/diagnostics/`; they are not scores.
+
+Offline runtime preparation is owned by [runtime/README.md](../../../runtime/README.md).

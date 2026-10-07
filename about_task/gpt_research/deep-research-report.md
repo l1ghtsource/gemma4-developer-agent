@@ -12,13 +12,17 @@ Measured run outcomes belong in [experiments](../../experiments/README.md).
 
 ## A — Establish and improve the harness
 
-First complete the user-selected [no-LoRA sample baseline](../../submissions/README.md),
+First complete the user-selected [no-LoRA sample baseline](../../experiments/2026-10-06_001_no-lora-sample/experiment.md),
 copied from Andrey's `gemma_kaggle` agent. Preserve its prompt, tools, sampling and
 evaluation YAML, including its unspecified seed. Record source hashes and local
 wrapper/environment differences. The earlier unchanged organizer sample was stopped
 by the user and is no longer a prerequisite for harness work.
 
-Then reproduce relevant public mechanisms through the supported competition ADK.
+Then reproduce complete public agents using their original harnesses, tools,
+prompts, history and patch-selection recipes. Declare unavoidable substitutions
+for Gemma and the local tasks. A prompt fragment or an ADK adapter is a separate
+candidate and cannot establish the upstream agent's native result. Port the
+validated methods to supported competition ADK after native measurements.
 The public corpus is concentrated in a few repositories, so local improvements need
 external repository validation. The detailed comparison matrix and retrieval contract
 are in [optimization.md](../../skills/gemma4-developer-agent/optimization.md).
@@ -32,7 +36,7 @@ are in [optimization.md](../../skills/gemma4-developer-agent/optimization.md).
 | P1 | Conditional analyzer and sequential review | Extra analysis pays for itself on ambiguous or cross-file tasks |
 | P1 | Context and verification policy | Bounded reads, useful summaries and targeted tests improve completion without losing necessary evidence |
 
-OpenHands, Qwen Code, OpenCode and live-SWE supply further transferable mechanisms.
+OpenHands, Qwen Code, OpenCode and live-SWE are additional native system candidates.
 Reproduce first, improve second, then isolate component effects. Recovery is a research
 priority whose frequency and solve contribution still require measurement.
 
@@ -104,8 +108,14 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
-- The no-LoRA sample baseline is being prepared; its registered status and measured
+- The no-LoRA sample baseline completed its development evaluation and aggregate
+  selection reference. Registrations and measured
   outcomes belong in the [run index](../../experiments/README.md).
+- Native mini-SWE and live-SWE completed dev75. SWE-agent and Agentless remain
+  under evaluation. Separate context-management variants are under evaluation,
+  and a ReX command-preservation repair has passed its CPU compatibility check.
+  Detailed scores, costs and invalid
+  attempts belong in experiments; no broad public-method winner is selected yet.
 - Frozen local validation and execution tooling are available. Broad external
   executable validation remains unfinished and blocks transfer claims.
 - The [GitHub pipeline](../../src/gemma4_agent/data_pipeline/README.md) has a verified
@@ -113,6 +123,7 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
   execution acceptance and training eligibility.
 - Mass teacher trajectories, Gemma training and submission selection have not started.
 
-Next: complete the baseline, inspect development failures, then register the first
-public harness/prompt reproductions. Runtime setup and technical history stay outside
+Next: complete source-pinned native public-agent evaluations on dev75, with original
+recipes and explicit substitutions; then compare solve, token and time costs before
+budget ablations or ADK adaptations. Runtime setup and technical history stay outside
 this plan; use the runtime guide and `.runtime/diagnostics/` when needed.

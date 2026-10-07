@@ -7,6 +7,28 @@ from scripts.quality import check_project_docs as docs
 
 
 @pytest.mark.parametrize(
+    ("relative", "maintained"),
+    [
+        ("experiments/run/config/upstream/README.md", False),
+        ("experiments/run/config/backend/tool.py", False),
+        ("experiments/run/config/assets/server.py", False),
+        ("experiments/run/config/model-tokenizer.json", False),
+        ("experiments/run/artifacts/task/trajectory.json", False),
+        ("experiments/run/logs/task.txt", False),
+        ("experiments/run/config/wrapper/src/solver.py", True),
+        ("experiments/run/config/connector.json", True),
+        ("experiments/run/run.json", True),
+        ("experiments/run/experiment.md", True),
+        ("src/component/README.md", True),
+    ],
+)
+def test_raw_native_evidence_is_not_maintained_prose(
+    tmp_path: Path, relative: str, maintained: bool
+) -> None:
+    assert docs.maintained_file(tmp_path / relative, tmp_path) == maintained
+
+
+@pytest.mark.parametrize(
     ("run_type", "protocol", "valid"),
     [
         ("evaluation", "dev", True),

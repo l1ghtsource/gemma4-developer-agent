@@ -1,0 +1,15 @@
+{
+  "source": "https://www.kaggle.com/code/ryanholbrook/getting-started-gemma-4-developer-agent",
+  "files": [
+    {
+      "path": "getting-started-gemma-4-developer-agent.ipynb",
+      "sha256": "0c54c3bac3269e422b1d48ac8087ff26b49fe764231b7983c90ef842382f9a87",
+      "bytes": 14112
+    },
+    {
+      "path": "kernel-metadata.json",
+      "sha256": "e493bf40490a98615ab68afb223f7cb32218277894e913d74e876c138c9e267e",
+      "bytes": 791
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "upstream_config": "config/livesweagent_swebench.yaml",
+  "model_name": "openai//data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+  "worker_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-native/bin/python",
+  "max_model_len": 32768,
+  "batch_phase_one_limit_s": 43200,
+  "per_task_time_limit_s": null,
+  "adk_solver": false,
+  "changes": [
+    "Gemma model and local OpenAI-compatible endpoint replace the example model/provider",
+    "Native Docker execution attaches to the official prepared task container instead of creating a SWE-bench image",
+    "/testbed is a symlink to /workspace; upstream prompt text is unchanged",
+    "Missing local Gemma dollar prices ignored using the upstream supported cost_tracking option",
+    "Only the issue problem_statement reaches the solver, matching native SWE-bench task input",
+    "32k server context and 12-hour batch phase-one cap; original native step/command limits retained",
+    "mini v1.17.2 is pinned for the original live-SWE v1 configuration ABI; the authors do not pin a backend version",
+    "Declared context-v1 improvement: exact server chat-template token counting, bounded API observations, and oldest complete action-group eviction; full native traces retained",
+    "Explicit 8192 output tokens and 4096 thinking tokens reserve space within 32768; original temperature/top_p and parser are retained"
+  ],
+  "sampling": "Retain upstream temperature/top_p; explicitly reserve output and thinking tokens",
+  "submission_policy": "Only upstream submission output; no custom diff fallback or hidden-test reranking",
+  "backend_commit": "5e16d8cafa6aa7acbd325c656bbaca6b7cd4d964",
+  "context_policy": {
+    "name": "context-v1",
+    "context_tokens": 32768,
+    "output_tokens": 8192,
+    "thinking_tokens": 4096,
+    "prompt_margin_tokens": 128,
+    "observation_chars": 6000,
+    "older_observation_chars": 1200,
+    "preserved_initial_messages": 2,
+    "history_policy": "Shorten observations, then remove oldest complete action/observation groups; preserve the issue and latest group",
+    "sampling_policy": "Retain upstream temperature/top_p; explicitly reserve output and thinking tokens"
+  }
+}

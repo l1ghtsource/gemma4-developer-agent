@@ -22,18 +22,29 @@ def write_json(path: Path, value: Any, *, exclusive: bool = False) -> None:
         temporary.replace(path)
 
 
-def tree_hashes(directory: Path) -> dict[str, str]:
+def tree_hashes(directory: Path, *, allow_internal_symlinks: bool = False) -> dict[str, str]:
     files = {}
     for path in sorted(directory.rglob("*")):
         if path.is_symlink():
-            raise ValueError(f"Snapshot cannot contain symlinks: {path}")
+            if not allow_internal_symlinks or not path.resolve().is_relative_to(
+                directory.resolve()
+            ):
+                raise ValueError(f"Snapshot cannot contain external or undeclared symlinks: {path}")
+            files[str(path.relative_to(directory))] = hashlib.sha256(
+                b"symlink\0" + os.fsencode(os.readlink(path))
+            ).hexdigest()
+            continue
         if path.is_file() and "__pycache__" not in path.parts:
             files[str(path.relative_to(directory))] = sha256(path)
     return files
 
 
-def tree_digest(directory: Path) -> str:
-    return hashlib.sha256(json.dumps(tree_hashes(directory), sort_keys=True).encode()).hexdigest()
+def tree_digest(directory: Path, *, allow_internal_symlinks: bool = False) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            tree_hashes(directory, allow_internal_symlinks=allow_internal_symlinks), sort_keys=True
+        ).encode()
+    ).hexdigest()
 
 
 def stripped_sample(source: Path, target: Path) -> None:
@@ -70,10 +81,20 @@ def verify_snapshot(run: Path) -> dict[str, Any]:
     plan = json.loads((run / "run.json").read_text())
     for relative, expected in plan["input_hashes"].items():
         path = run / relative
-        if not path.resolve().is_relative_to(run.resolve()) or sha256(path) != expected:
+        digest = (
+            hashlib.sha256(b"symlink\0" + os.fsencode(os.readlink(path))).hexdigest()
+            if path.is_symlink() and plan.get("allow_internal_symlinks", False)
+            else sha256(path)
+        )
+        if not path.resolve().is_relative_to(run.resolve()) or digest != expected:
             raise ValueError(f"Registered input changed: {relative}")
     for relative, expected in plan["candidate_trees"].items():
-        if tree_digest(run / relative) != expected:
+        if (
+            tree_digest(
+                run / relative, allow_internal_symlinks=plan.get("allow_internal_symlinks", False)
+            )
+            != expected
+        ):
             raise ValueError(f"Candidate file set changed: {relative}")
     return plan
 

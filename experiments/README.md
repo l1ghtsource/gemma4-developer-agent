@@ -27,9 +27,19 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-07_010_mini-swe-agent-context-v1-native](2026-10-07_010_mini-swe-agent-context-v1-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_010_mini-swe-agent-context-v1-native/metrics.json) | pending |
+| [2026-10-07_009_live-swe-agent-context-v1-native](2026-10-07_009_live-swe-agent-context-v1-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_009_live-swe-agent-context-v1-native/metrics.json) | pending |
+| [2026-10-07_008_agentless-native](2026-10-07_008_agentless-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_008_agentless-native/metrics.json) | pending |
+| [2026-10-07_007_swe-agent-native](2026-10-07_007_swe-agent-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_007_swe-agent-native/metrics.json) | pending |
+| [2026-10-07_006_agentless-native](2026-10-07_006_agentless-native/experiment.md) | cv_v1 dev, native unseeded | 3/75; invalid transport | [Invalid](2026-10-07_006_agentless-native/metrics.json) | inconclusive |
+| [2026-10-07_005_swe-agent-native](2026-10-07_005_swe-agent-native/experiment.md) | cv_v1 dev, native unseeded | 20/75; invalid transport | [Invalid](2026-10-07_005_swe-agent-native/metrics.json) | inconclusive |
+| [2026-10-07_004_live-swe-agent-native](2026-10-07_004_live-swe-agent-native/experiment.md) | cv_v1 dev, native unseeded | 75/75; 30 PASS | [Done; 40.00% all / 42.37% healthy](2026-10-07_004_live-swe-agent-native/metrics.json) | inconclusive |
+| [2026-10-07_003_mini-swe-agent-native](2026-10-07_003_mini-swe-agent-native/experiment.md) | cv_v1 dev, native unseeded | 75/75; 31 PASS | [Done; 41.33% all / 47.46% healthy](2026-10-07_003_mini-swe-agent-native/metrics.json) | inconclusive |
+| [2026-10-07_002_no-lora-selection](2026-10-07_002_no-lora-selection/experiment.md) | cv_v1 selection, aggregate only | 27/27 | [Metrics](2026-10-07_002_no-lora-selection/metrics.json) | baseline |
+| [2026-10-06_001_no-lora-sample](2026-10-06_001_no-lora-sample/experiment.md) | cv_v1 dev, unseeded replicate | 75/75; 38 PASS | [Done; 50.67% all / 55.93% healthy](2026-10-06_001_no-lora-sample/metrics.json) | baseline |
 
 The user-stopped organizer sample is retained in ignored `.runtime/stopped-runs/`.
-The active baseline is the [no-LoRA sample](../submissions/README.md).
+The active baseline is the [no-LoRA sample](2026-10-06_001_no-lora-sample/experiment.md).
 Its results cannot reuse the stopped sample's rows.
 
 ## Frozen split

@@ -132,6 +132,9 @@ def configure_wheel_cache(fingerprint: str, root: Path = ROOT) -> Path:
     if len(fingerprint) != 64 or any(c not in "0123456789abcdef" for c in fingerprint):
         raise ValueError("Wheel cache requires a SHA256 fingerprint")
     directory = root / ".runtime/wheel-cache" / fingerprint
+    device = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if device in {"4", "5", "6"}:
+        directory = directory / ("gpu-" + device)
     directory.mkdir(parents=True, exist_ok=True)
     os.environ["TMPDIR"] = str(directory)
     tempfile.tempdir = None

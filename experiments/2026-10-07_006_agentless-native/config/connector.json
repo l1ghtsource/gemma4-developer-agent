@@ -1,0 +1,25 @@
+{
+  "upstream_config": "README_swebench.md",
+  "model_name": "openai//data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+  "worker_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-native/bin/python",
+  "max_model_len": 32768,
+  "batch_phase_one_limit_s": 43200,
+  "per_task_time_limit_s": null,
+  "adk_solver": false,
+  "changes": [
+    "Gemma and its local OpenAI endpoint replace the model/provider; original stage prompts and sampling are retained",
+    "Native argparse defaults/README commands are used; the parsed model field is replaced with the local Gemma model ID",
+    "A sanitized local row/column dataset adapter replaces SWE-bench downloads; original AST structure is built from the prepared base repository",
+    "OpenAI text-embedding-3-small retrieval is replaced by deterministic BM25 over the same filtered Python files; original file-combination policy is retained",
+    "Local Gemma token counting and 32768 replace GPT token counting and the original 128000 context constant",
+    "Visible base regression tests and generated reproducers execute in isolated copies of the prepared SDK task container instead of SWE-bench-specific images",
+    "Visible pytest JUnit results supply regression statuses; unchanged upstream stdout criteria supply reproduction statuses",
+    "Original 4 location samples, 40 repair samples, 40 reproduction samples, normalization and final voting are retained",
+    "The flake8 dependency called by the original patch checks is pinned; its native console entry point is installed with the Linux worker interpreter",
+    "Only the issue and base repository metadata reach the solver; official hidden tests never enter candidate selection",
+    "32k context and 12-hour batch phase-one cap; original 600-second visible-test timeout retained"
+  ],
+  "sampling": "Native configuration; omitted fields inherit the pinned Gemma server defaults",
+  "submission_policy": "Only upstream submission output; no custom diff fallback or hidden-test reranking",
+  "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"
+}

@@ -96,7 +96,9 @@ Dataset and trajectory runs require a declared research comparison.
 `smoke` and `gold_all` are technical protocols stored in `.runtime/diagnostics/`,
 not experiment protocols. Held-out gold-health access remains logged before execution
 in final_access.jsonl; raw held-out details remain in `.runtime/closed-health`.
-Only the dev mask may be frozen into a research comparison.
+Only dev task-level health masks may be published. Selection/final masks and raw
+evaluation outputs remain in closed storage; registered aggregate health diagnostics
+use the pre-run mask without publishing task-level feedback.
 Not all run types require serving fields: explicitly `null` / `not_applicable` with reason.
 For prompt_search record optimizer version, reflection teacher/license, search seed,
 candidate budget/number, evaluation-task budget and every candidate's ancestry/score.

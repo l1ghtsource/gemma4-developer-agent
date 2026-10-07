@@ -1,0 +1,20 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-07_006_agentless-native",
+  "status": "invalid",
+  "incomplete": true,
+  "derived": null,
+  "decision": "inconclusive",
+  "phase_one_used_s": 780.5006442170125,
+  "started_at_utc": "2026-10-07T14:09:51.362234+00:00",
+  "finished_at_utc": "2026-10-07T14:24:24.266880+00:00",
+  "pid": 4087426,
+  "current_observation": "fastapi_13207",
+  "progress": {
+    "completed": 3,
+    "planned": 75,
+    "partial": true
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 15",
+  "decision_reason": "Visible regression runner selected /usr/local/bin/python without pytest. The compatibility probe falsely passed despite an unavailable visible-test environment; no solver quality score is valid."
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": "model_download_v1",
+  "source_url": "https://www.kaggle.com/models/google/gemma-4/Other/gemma-4-31b-it-qat-w4a16-ct",
+  "model_handle": "google/gemma-4/other/gemma-4-31b-it-qat-w4a16-ct/2",
+  "version_number": 2,
+  "version_id": 897258,
+  "verified_at_utc": "2026-10-04T15:59:56.980421+00:00",
+  "total_bytes": 23297590856,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 28499,
+      "sha256": "b68c4f66b6bbe75f72f54a5aed65ed08a7faf6ca056bdf11beefedf8591adad3"
+    },
+    {
+      "path": "chat_template.jinja",
+      "bytes": 16934,
+      "sha256": "94899c0f917d93f6fe81c95744d1e8ddab2d21d39228d2e4aec1fb2a25bff413"
+    },
+    {
+      "path": "config.json",
+      "bytes": 18711,
+      "sha256": "b100d85e571c25b688e82919d819253063a1defb0e6cee3b9b1c1fbad99bd0c2"
+    },
+    {
+      "path": "generation_config.json",
+      "bytes": 208,
+      "sha256": "70110aa886fa7ee25ce47346d102dd29ca5f967500490b4362fc72068e1db70a"
+    },
+    {
+      "path": "model.safetensors",
+      "bytes": 23265352448,
+      "sha256": "1b9b1d622a93f02c0d33f98e502f233b5d707443af6ddc464ed0bf5498506c20"
+    },
+    {
+      "path": "processor_config.json",
+      "bytes": 1689,
+      "sha256": "32bdf45d2ad4cc29a0822ddd157a182de76644f0419a6228d151495256e9813c"
+    },
+    {
+      "path": "tokenizer.json",
+      "bytes": 32169626,
+      "sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "bytes": 2741,
+      "sha256": "a284d1243b62be31faa9c13e1c28cece940c4abaa7bd9ad87b94f61b40687200"
+    }
+  ],
+  "verification": {
+    "file_inventory_and_sizes_match_kaggle": true,
+    "safetensors_structure_valid": true,
+    "tensor_count": 2009,
+    "local_sha256_recorded": true,
+    "remote_file_sha256_available": false,
+    "inference_tested": false
+  }
+}

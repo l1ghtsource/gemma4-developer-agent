@@ -228,6 +228,7 @@ __marimo__/
 # Downloaded Linux evaluation runtime and its isolated environment
 /third_party/
 /.venv-eval/
+/.venv-native/
 /.runtime/
 
 .DS_Store
@@ -238,5 +239,12 @@ __marimo__/
 **/__pycache__/
 about_task/nvidia_research/data/*.db
 
-# Preserve real experiment evidence despite the generic log exclusion above.
-!experiments/**/logs/**
+# Experiment registrations, configuration and summaries are versioned. Full run
+# evidence and downloaded native runtime payloads remain on the execution hosts.
+/experiments/**/.runner.lock
+/experiments/**/logs/
+/experiments/**/artifacts/
+/experiments/**/config/upstream/
+/experiments/**/config/backend/
+/experiments/**/config/assets/
+/experiments/**/config/model-tokenizer.json

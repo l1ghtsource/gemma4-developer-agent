@@ -98,8 +98,8 @@ def official_compaction(sampling: dict[str, Any] | None = None) -> dict[str, Any
 
 
 def preflight() -> tuple[dict[str, Any], list[dict[str, int]]]:
-    if os.environ.get("CUDA_VISIBLE_DEVICES") != "7":
-        raise ValueError("This research runner requires CUDA_VISIBLE_DEVICES=7 and TP=1")
+    if os.environ.get("CUDA_VISIBLE_DEVICES") not in {"4", "5", "6", "7"}:
+        raise ValueError("This research runner requires one authorized GPU in 4,5,6,7 and TP=1")
     os.environ.update(LOCAL_DISTRIBUTED_ENV)
     gpu = check_gpus(1)
     verified_serving_overlay()
@@ -124,6 +124,7 @@ def populate(
     evidence: Path | None,
     submission_source: Path,
     candidate_label: str,
+    registration: dict[str, Any] | None = None,
 ) -> None:
     for name in ("config", "splits", "logs", "artifacts"):
         (run / name).mkdir()
@@ -134,9 +135,12 @@ def populate(
     settings = sample_settings(submission)
     source_relative = str(submission_source.relative_to(ROOT))
     declared_adapters = adapter_names(submission)
-    provenance = submission_source.with_name(submission_source.name + ".source.json")
+    provenance = submission_source.parent / "candidate_source.json"
     if provenance.is_file():
         shutil.copyfile(provenance, run / "config/candidate_source.json")
+    upstream = submission_source.parent / "upstream"
+    if upstream.is_dir():
+        shutil.copytree(upstream, run / "config/upstream")
     split = ROOT / "experiments/_splits/cv_v1"
     shutil.copyfile(split / "manifest.json", run / "splits/manifest.json")
     (run / "splits/eval_ids.txt").write_text("\n".join(ids) + "\n")
@@ -276,13 +280,17 @@ def populate(
         },
         "hardware": {
             "gpu_devices": gpu,
-            "cuda_visible_devices": "7",
+            "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "7"),
             "logical_device": "cuda:0",
             "gpu_count": 1,
             "tp": 1,
             "local_distributed_environment": LOCAL_DISTRIBUTED_ENV,
             "gpu_identity": checked_output(
-                "nvidia-smi", "-i", "7", "--query-gpu=name,uuid", "--format=csv,noheader"
+                "nvidia-smi",
+                "-i",
+                os.environ.get("CUDA_VISIBLE_DEVICES", "7"),
+                "--query-gpu=name,uuid",
+                "--format=csv,noheader",
             ),
         },
         "effective_config": {
@@ -317,6 +325,20 @@ def populate(
         "l4_replay_gate": "pending; H200 TP=1 is not L4 parity",
         "registered_at_utc": timestamp(),
     }
+    if registration:
+        allowed = {
+            "parent_exp",
+            "hypothesis",
+            "single_change",
+            "selection_rule",
+            "search_budget",
+            "method",
+            "campaign",
+            "completion_decision",
+        }
+        if unknown := registration.keys() - allowed:
+            raise ValueError(f"Unsupported comparison registration fields: {sorted(unknown)}")
+        plan.update(registration)
     write_json(run / "run.json", plan, exclusive=True)
     write_json(
         run / "status.json" if diagnostic else run / "metrics.json",
@@ -346,7 +368,7 @@ def adapter_names(submission: Path) -> list[str]:
     return sorted(discover_adapters(str(submission)).adapters)
 
 
-def register_baseline(evidence: Path) -> Path:
+def register_baseline(evidence: Path, *, registration: dict[str, Any] | None = None) -> Path:
     proof = json.loads((evidence / "status.json").read_text())
     if proof.get("status") != "done" or not proof.get("compatibility_passed"):
         raise ValueError("Baseline requires completed TP=1 tool/HTTP compatibility evidence")
@@ -364,16 +386,16 @@ def register_baseline(evidence: Path) -> Path:
         if sha256(ROOT / relative) != digest:
             raise ValueError(f"Runner changed after compatibility evidence: {relative}")
     now = datetime.now(UTC)
-    index = 1
-    while any(
-        list(folder.glob(f"{now:%Y-%m-%d}_{index:03d}_*"))
+    indexes = [
+        int(path.name.split("_")[1])
         for folder in (
             ROOT / "experiments",
             ROOT / ".runtime/stopped-runs",
             ROOT / ".runtime/superseded-registrations",
         )
-    ):
-        index += 1
+        for path in folder.glob("????-??-??_???_*")
+    ]
+    index = max(indexes, default=0) + 1
     run = ROOT / "experiments" / f"{now:%Y-%m-%d}_{index:03d}_{candidate_label}"
     run.mkdir()
     populate(
@@ -385,17 +407,18 @@ def register_baseline(evidence: Path) -> Path:
         evidence=evidence,
         submission_source=source,
         candidate_label=candidate_label,
+        registration=registration,
     )
     if tree_digest(run / "config/submission") != tree_digest(evidence / "config/submission"):
         raise ValueError("Baseline candidate differs from compatibility candidate")
     template = (ROOT / "skills/gemma4-developer-agent/experiment-template.md").read_text()
     template = template.replace("{{EXP_ID}}", run.name).replace(
-        "{{TITLE}}", candidate_label + " baseline"
+        "{{TITLE}}", candidate_label + (" comparison" if registration else " baseline")
     )
     plan = json.loads((run / "run.json").read_text())
     fields = {
         "exp_id / UTC date / phase / run_type": f"{run.name}; {now:%Y-%m-%d}; A; evaluation",
-        "parent_exp / candidate_hash": f"None; {plan['candidate_sha256']}",
+        "parent_exp / candidate_hash": f"{plan['parent_exp']}; {plan['candidate_sha256']}",
         "hypothesis": plan["hypothesis"],
         "intentional change; bundled component changes": plan["single_change"],
         "split_id / eval_protocol / manifest + ID hashes": (
@@ -412,7 +435,7 @@ def register_baseline(evidence: Path) -> Path:
             "run.json solver_artifacts; byte-identical declared candidate snapshot"
         ),
         "exact wheels / Docker / hardware / effective sampling+budgets": (
-            "v28 / frozen health digest / H200 GPU 7 TP=1; 32768 context; "
+            f"v28 / frozen health digest / H200 GPU {plan['hardware']['cuda_visible_devices']} TP=1; 32768 context; "
             f"candidate YAML: {sample_settings(run / 'config/submission').budgets}; "
             f"sampling: {sample_settings(run / 'config/submission').sampling}; "
             "scoring compaction interval=5. Full versions and exceptions in run.json"
@@ -421,7 +444,7 @@ def register_baseline(evidence: Path) -> Path:
             "No seed injected; one unseeded replicate; no search; 75 observations"
         ),
         "paired selection rule / runtime reserve / stop conditions": (
-            "Baseline only; all 75 rows required; L4/reserve gate pending; "
+            plan["selection_rule"] + "; L4/reserve gate pending; "
             "stop on source, environment or HTTP drift and retain completed rows"
         ),
     }
@@ -650,13 +673,29 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
 
     plan = verify_snapshot(run)
     diagnostic = plan["schema_version"] == "runtime_diagnostic_v1"
+    selection = plan["eval_protocol"] == "selection"
     status_path = run / ("status.json" if diagnostic else "metrics.json")
     ids = (run / "splits/eval_ids.txt").read_text().splitlines()
+    if selection:
+        from gemma4_agent.evaluation.selection import frozen_selection_ids, publish_status
+
+        if run != ROOT / ".runtime/closed-selection" / run.name or ids != frozen_selection_ids(
+            ROOT
+        ):
+            raise ValueError("Selection must execute the complete frozen pool in closed storage")
+
+    def save_status(status: dict[str, Any]) -> None:
+        write_json(status_path, status)
+        if selection:
+            publish_status(run, ROOT)
+
     rows = rebuild_rows(run, ids, plan["replicates"])
     if len(rows) == plan["planned_observations"]:
         print("All planned observations already exist; no inference launched.")
         return
     preflight()
+    if os.environ["CUDA_VISIBLE_DEVICES"] != plan["hardware"]["cuda_visible_devices"]:
+        raise ValueError("Physical GPU differs from the registered assignment")
     for relative, digest in plan["source_hashes"].items():
         if sha256(ROOT / relative) != digest:
             raise ValueError(f"Runner source changed since registration: {relative}")
@@ -718,8 +757,8 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
     status = json.loads(status_path.read_text())
     status.update(status="running", incomplete=True, pid=os.getpid(), current_observation=None)
     status["started_at_utc"] = status.get("started_at_utc") or timestamp()
-    write_json(status_path, status)
-    # Load only dev rows; labels remain host-side evaluator inputs, outside solver artifacts.
+    save_status(status)
+    # Load only registered rows; labels remain evaluator inputs, outside solver artifacts.
     selected = []
     with (ROOT / "data/tasks.jsonl").open() as stream:
         for line in stream:
@@ -754,7 +793,7 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
             session / "serving.json",
             {
                 "startup_s": startup_s,
-                "gpu_mapping": "7 -> cuda:0",
+                "gpu_mapping": plan["hardware"]["cuda_visible_devices"] + " -> cuda:0",
                 "tp": 1,
                 "adapters": sorted(adapters.adapters),
                 "served_model_ids": served_models,
@@ -767,7 +806,7 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
                 if (iid, replicate) in seen:
                     continue
                 status["current_observation"] = {"instance_id": iid, "replicate_id": replicate}
-                write_json(status_path, status)
+                save_status(status)
                 row = asyncio.run(
                     evaluate_observation(run, tasks[iid], replicate, models, audit, adapters)
                 )
@@ -778,13 +817,13 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
                     "observed_passes": sum(r["resolved"] for r in rows),
                     "partial": True,
                 }
-                write_json(status_path, status)
+                save_status(status)
                 print(
                     json.dumps(
                         {
-                            "instance_id": iid,
+                            **({} if selection else {"instance_id": iid}),
                             "replicate_id": replicate,
-                            "outcome": row["outcome"],
+                            **({} if selection else {"outcome": row["outcome"]}),
                             "completed": len(rows),
                             "planned": plan["planned_observations"],
                         }
@@ -809,7 +848,7 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
             status="done",
             incomplete=False,
             derived=derived,
-            decision="inconclusive" if diagnostic else "baseline",
+            decision="inconclusive" if diagnostic else plan.get("completion_decision", "baseline"),
             current_observation=None,
             finished_at_utc=timestamp(),
             progress={
@@ -828,7 +867,11 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
             )
         else:
             write_json(run / "derived_metrics.json", derived, exclusive=True)
-            status["decision_reason"] = "Complete declared baseline; no comparison gain claimed"
+            status["decision_reason"] = (
+                "Complete common-protocol system measurement; no paired RNG or component gain claimed"
+                if plan.get("campaign")
+                else "Complete declared baseline; no comparison gain claimed"
+            )
     except BaseException as error:
         status.update(
             status="invalid" if audit.errors else "aborted",
@@ -839,7 +882,7 @@ def execute(run: Path, *, port: int, audit_port: int) -> None:
         )
         raise
     finally:
-        write_json(status_path, status)
+        save_status(status)
         if audit.thread.is_alive():
             audit.stop()
         else:

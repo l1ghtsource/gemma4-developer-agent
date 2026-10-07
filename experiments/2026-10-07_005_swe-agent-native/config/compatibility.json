@@ -1,0 +1,70 @@
+{
+  "method": "swe-agent",
+  "upstream_sha256": "d3ec54656668491310ffba500ab77b3b42e786def21be6cba49a0c860b8def1a",
+  "connector": {
+    "upstream_config": "config/default.yaml",
+    "model_name": "openai//data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+    "worker_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-native/bin/python",
+    "max_model_len": 32768,
+    "batch_phase_one_limit_s": 43200,
+    "per_task_time_limit_s": null,
+    "adk_solver": false,
+    "changes": [
+      "Gemma and its local OpenAI endpoint replace the provider/model; original temperature=0 and top_p=1 are retained",
+      "Original SWE-ReX server/client use a Unix-socket connector to the official prepared network-disabled task container",
+      "Original registry, editor/file map and review-on-submit tool bundles are installed unchanged",
+      "Native supported preexisting repository configuration points to /workspace; original prompts are unchanged",
+      "Native missing-price dollar caps are disabled through supported cost-limit configuration fields",
+      "Native custom-tokenizer factory loads the frozen local Gemma tokenizer instead of fetching it from Hugging Face",
+      "Tool install commands use transferred pinned tree-sitter wheels with PIP_NO_INDEX; task Python packages are isolated from the ReX server dependencies",
+      "RemoteDeployment.is_alive forwards the timeout argument required by SWE-agent to the original runtime",
+      "Only issue problem_statement reaches the solver; official hidden tests remain evaluator-only",
+      "32k context and 12-hour batch phase-one cap; original command/execution/requery policies retained"
+    ],
+    "sampling": "Native configuration; omitted fields inherit the pinned Gemma server defaults",
+    "submission_policy": "Only upstream submission output; no custom diff fallback or hidden-test reranking",
+    "assets_sha256": "a29cc6d0b8bb1e1d236143b9270a035722c961c852c4c099ee624a85568d370f",
+    "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"
+  },
+  "source_hashes": {
+    "src/gemma4_agent/harnesses/native_campaign.py": "002ccfe6b1c419b2af14186307a883ee2058ba5bbbb23bb12471c12e979e16b4",
+    "src/gemma4_agent/harnesses/native_mini.py": "6c3a804e0369d39d4a3ea03d1fcb8a3accabffd1fe771375055f5c41444c9035",
+    "src/gemma4_agent/harnesses/native_sandbox.py": "97811ad9c385a605edeb3536f768b084c77df89f13a387b0ee019508f4e3e485",
+    "src/gemma4_agent/harnesses/native_assets.py": "d9e742af4b718b6217c586031cc4ef192db50e521d92a79941f5cf037a74ed41",
+    "src/gemma4_agent/harnesses/native_live.py": "71ac39d19a6dae6799b7a38c448ced51d5bddfa3af2cf81e53109cdfb954016c",
+    "src/gemma4_agent/harnesses/native_swe.py": "c3d1e4426de4414d39d5bc6f71c28e6254fb93b2ccd48b729541dacf0993c85b",
+    "src/gemma4_agent/harnesses/native_agentless.py": "cfeb1886efbc974f903c1c3cae40e33a7999b88432da356910b53435d6051189",
+    "scripts/harnesses/native.py": "367bc11f6e99227b10558b0d7bf23a047471df0509c346af112c22b2c76e8c43",
+    "scripts/harnesses/native_worker.py": "ce293696c524dc98571b10b644385c6a203cae6c8f7bc93f421b75d672d15abb",
+    "scripts/__init__.py": "390c367fbae0b18b195eb8c5f0f4d9347059edcf48d6eed5252a130435e2513a",
+    "scripts/harnesses/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/harnesses/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/evaluation/runner.py": "872e56580cc680ea799ca5bd606e4ef4b45310d1b14fcfe474e2b6a5ce2460ac",
+    "scripts/validation/summarize_eval.py": "4fc400746869ab2cfb1c0b6bc99d5b9d87a0d18062df93d52256f4e2a33e3c8d",
+    "scripts/runtime/request_audit.py": "3fc268540117f5764134aa8fc86e6f183d8ca507b20875b92488477f7c359720",
+    "scripts/runtime/runtime_tools.py": "62cfb5bcf94e66ad4cbbe32d870891fa53a830b35b14e84f33e7f7a105c32332",
+    "scripts/runtime/sandbox_storage.py": "ac60a1a2d30856637946224f90ff8fb3ea3e6f2060879fdcfa63171dfd98edbb",
+    "scripts/runtime/serving_overlay.py": "feba8625dd0b570f550724cf07eaba11484ece9a2c8973c28c5b19ebb2e7bc99",
+    "scripts/runtime/research_state.py": "71e9f90f0722277cdb0a5435d0c9d35f3933d8339d1766d0575ff9d541089e55",
+    "scripts/runtime/diagnostics.py": "b642dcd3abaa8a97baddbd637d2fae3ef5a8092e420c55d9466bb471d60536f2"
+  },
+  "native_classes": {
+    "agent": "sweagent.agent.agents.DefaultAgent",
+    "environment": "sweagent.environment.swe_env.SWEEnv",
+    "tools": "sweagent.tools.tools.ToolHandler",
+    "runtime": "swerex.runtime.remote.RemoteRuntime + original server.LocalRuntime"
+  },
+  "prompt_sha256": {
+    "system_template": "e7a65166e677948370c7c674f6d0dd64bc49d1fccb3e2f09fad56458143a19c8",
+    "instance_template": "10de1455c0139004a0bee751fcd2bda2e44b97abe3ba8454a71b0b49d3678e98",
+    "next_step_template": "a2f68b58202cc68011ea05006cd7c60f3211bc9029b206364f67836f6879094e",
+    "next_step_no_output_template": "e79c62d8f1dda2f8394a316ebf74dccfd5b630a4899ab6b8938f696cbdd58cfd"
+  },
+  "http_request_count": 26,
+  "n_tool_calls": 26,
+  "status": "passed",
+  "result_sha256": "1c7b62af5590b3a2b27841fa15ab79e03989990ba75ad7c72cb3306c07218c4e",
+  "trajectory_sha256": "d7b240d28a678ccbecb2454957089cf2fed74f6e3daf3b5009399d64301882f2",
+  "scope": "Runtime compatibility only; no quality or transfer claim"
+}

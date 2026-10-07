@@ -1,0 +1,26 @@
+{
+  "upstream_config": "config/default.yaml",
+  "model_name": "openai//data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+  "worker_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-native/bin/python",
+  "max_model_len": 32768,
+  "batch_phase_one_limit_s": 43200,
+  "per_task_time_limit_s": null,
+  "adk_solver": false,
+  "changes": [
+    "Gemma and its local OpenAI endpoint replace the provider/model; original temperature=0 and top_p=1 are retained",
+    "Original SWE-ReX server/client use a Unix-socket connector to the official prepared network-disabled task container",
+    "Original registry, editor/file map and review-on-submit tool bundles are installed unchanged",
+    "Native supported preexisting repository configuration points to /workspace; original prompts are unchanged",
+    "Native missing-price dollar caps are disabled through supported cost-limit configuration fields",
+    "Native custom-tokenizer factory loads the frozen local Gemma tokenizer instead of fetching it from Hugging Face",
+    "Tool install commands use transferred pinned tree-sitter wheels with PIP_NO_INDEX; task Python packages are isolated from the ReX server dependencies",
+    "RemoteDeployment.is_alive forwards the timeout argument required by SWE-agent to the original runtime",
+    "The ReX server runs from its isolated dependency directory to prevent task modules shadowing server packages",
+    "Only issue problem_statement reaches the solver; official hidden tests remain evaluator-only",
+    "32k context and 12-hour batch phase-one cap; original command/execution/requery policies retained"
+  ],
+  "sampling": "Native configuration; omitted fields inherit the pinned Gemma server defaults",
+  "submission_policy": "Only upstream submission output; no custom diff fallback or hidden-test reranking",
+  "assets_sha256": "a29cc6d0b8bb1e1d236143b9270a035722c961c852c4c099ee624a85568d370f",
+  "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": "runtime_diagnostic_v1",
+  "exp_id": null,
+  "status": "done",
+  "incomplete": false,
+  "derived": {
+    "n_tasks": 1,
+    "n_eval": 1,
+    "n_solved": 1,
+    "resolve_rate_all": 1.0,
+    "n_env_healthy": 1,
+    "n_health_mask_excluded": 0,
+    "n_env_error": 0,
+    "resolve_rate_healthy": 1.0,
+    "resolve_rate_macro_repos": null,
+    "diagnostic_only_repos": [
+      "encode/httpx"
+    ],
+    "resolve_rate_macro_repos_min5": null,
+    "outcome_counts": {
+      "pass": 1
+    },
+    "mean_agent_wall_s": 299.9936889929995,
+    "median_agent_wall_s": 299.9936889929995,
+    "p90_agent_wall_s": 299.9936889929995,
+    "p95_agent_wall_s": 299.9936889929995,
+    "max_agent_wall_s": 299.9936889929995,
+    "mean_tool_calls": 25,
+    "seeds": [],
+    "replicates": [
+      0
+    ],
+    "by_seed": {},
+    "by_replicate": {
+      "0": {
+        "n_eval": 1,
+        "n_solved": 1,
+        "resolve_rate_all": 1.0,
+        "sum_setup_plus_agent_wall_s": 304.0640264210015
+      }
+    },
+    "by_repo": {
+      "encode/httpx": {
+        "n_tasks": 1,
+        "n_eval": 1,
+        "resolve_rate_all": 1.0
+      }
+    },
+    "pass_at_k": null,
+    "statistical_note": "Descriptive unseeded replicates; no fixed HTTP seed or paired RNG claim."
+  },
+  "decision": "inconclusive",
+  "started_at_utc": "2026-10-06T22:29:37.737050+00:00",
+  "finished_at_utc": "2026-10-06T22:36:54.637983+00:00",
+  "paired_comparison": null,
+  "stage1_replay": {
+    "startup_s": null,
+    "overhead_s": null,
+    "reserve_s": null,
+    "total_s": null
+  },
+  "pid": 200501,
+  "current_observation": null,
+  "progress": {
+    "completed": 1,
+    "planned": 1,
+    "observed_passes": 1,
+    "partial": false
+  },
+  "compatibility_passed": true
+}

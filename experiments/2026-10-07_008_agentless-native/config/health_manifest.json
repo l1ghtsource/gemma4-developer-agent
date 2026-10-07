@@ -1,0 +1,384 @@
+{
+  "schema_version": "gold_health_v1",
+  "exp_id": "2026-10-05_009_gold-health-all129-ready",
+  "split_id": "cv_v1",
+  "eval_protocol": "dev",
+  "provenance_sha256": "348fafd6988d41757873c757ad8a64731a137efe6a705f23f36edfaa02bc4773",
+  "tasks": {
+    "fastapi_11194": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_11355": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_12942": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_13207": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_13537": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_13713": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_13786": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14077": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": false,
+      "reason": "base_already_passes"
+    },
+    "fastapi_14099": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14186": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": false,
+      "reason": "gold_failed"
+    },
+    "fastapi_14246": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": false,
+      "reason": "base_environment_or_collection_error"
+    },
+    "fastapi_14262": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": false,
+      "reason": "base_environment_or_collection_error"
+    },
+    "fastapi_14266": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": false,
+      "reason": "base_environment_or_collection_error"
+    },
+    "fastapi_14297": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14301": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14303": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14306": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14349": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14356": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": false,
+      "reason": "base_environment_or_collection_error"
+    },
+    "fastapi_14360": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14361": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14371": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14372": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14419": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14430": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14448": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14455": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": false,
+      "reason": "base_environment_or_collection_error"
+    },
+    "fastapi_14458": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14459": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": false,
+      "reason": "base_environment_or_collection_error"
+    },
+    "fastapi_14482": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14485": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": false,
+      "reason": "base_environment_or_collection_error"
+    },
+    "fastapi_14487": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_14512": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": false,
+      "reason": "base_environment_or_collection_error"
+    },
+    "fastapi_14583": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_5077": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_5624": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_9425": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_9555": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "fastapi_9753": {
+      "repo": "fastapi/fastapi",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "httpx_3672": {
+      "repo": "encode/httpx",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "requests_6589": {
+      "repo": "psf/requests",
+      "env_healthy": false,
+      "reason": "gold_failed"
+    },
+    "requests_6592": {
+      "repo": "psf/requests",
+      "env_healthy": false,
+      "reason": "gold_failed"
+    },
+    "requests_6629": {
+      "repo": "psf/requests",
+      "env_healthy": false,
+      "reason": "gold_failed"
+    },
+    "requests_6644": {
+      "repo": "psf/requests",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "requests_6757": {
+      "repo": "psf/requests",
+      "env_healthy": false,
+      "reason": "gold_failed"
+    },
+    "requests_7205": {
+      "repo": "psf/requests",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "requests_7309": {
+      "repo": "psf/requests",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_2725": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_2943": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3006": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3043": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3052": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3061": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3063": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3064": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3067": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3105": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3130": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3180": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3278": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3296": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3454": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3468": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3469": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3470": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3471": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3472": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3480": {
+      "repo": "Textualize/rich",
+      "env_healthy": false,
+      "reason": "base_environment_or_collection_error"
+    },
+    "rich_3486": {
+      "repo": "Textualize/rich",
+      "env_healthy": false,
+      "reason": "gold_failed"
+    },
+    "rich_3506": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3518": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3521": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3535": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3675": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    },
+    "rich_3676": {
+      "repo": "Textualize/rich",
+      "env_healthy": true,
+      "reason": "functional_fail_to_pass"
+    }
+  }
+}

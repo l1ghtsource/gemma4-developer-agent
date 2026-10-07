@@ -1,0 +1,80 @@
+{
+  "method": "mini-swe-agent",
+  "upstream_sha256": "87a651d96dbccf04654e115658732b48bdbfaf4a059b74314c336b831fae853d",
+  "connector": {
+    "upstream_config": "src/minisweagent/config/benchmarks/swebench.yaml",
+    "model_name": "openai//data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+    "worker_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-native/bin/python",
+    "max_model_len": 32768,
+    "batch_phase_one_limit_s": 43200,
+    "per_task_time_limit_s": null,
+    "adk_solver": false,
+    "changes": [
+      "Gemma model and local OpenAI-compatible endpoint replace the example model/provider",
+      "Native Docker execution attaches to the official prepared task container instead of creating a SWE-bench image",
+      "/testbed is a symlink to /workspace; upstream prompt text is unchanged",
+      "Missing local Gemma dollar prices ignored using the upstream supported cost_tracking option",
+      "Only the issue problem_statement reaches the solver, matching native SWE-bench task input",
+      "32k server context and 12-hour batch phase-one cap; original native step/command limits retained",
+      "Declared context-v1 improvement: exact server chat-template token counting, bounded API observations, and oldest complete action-group eviction; full native traces retained",
+      "Explicit 8192 output tokens and 4096 thinking tokens reserve space within 32768; original temperature/top_p and parser are retained"
+    ],
+    "sampling": "Retain upstream temperature/top_p; explicitly reserve output and thinking tokens",
+    "submission_policy": "Only upstream submission output; no custom diff fallback or hidden-test reranking",
+    "context_policy": {
+      "name": "context-v1",
+      "context_tokens": 32768,
+      "output_tokens": 8192,
+      "thinking_tokens": 4096,
+      "prompt_margin_tokens": 128,
+      "observation_chars": 6000,
+      "older_observation_chars": 1200,
+      "preserved_initial_messages": 2,
+      "history_policy": "Shorten observations, then remove oldest complete action/observation groups; preserve the issue and latest group",
+      "sampling_policy": "Retain upstream temperature/top_p; explicitly reserve output and thinking tokens"
+    }
+  },
+  "source_hashes": {
+    "src/gemma4_agent/harnesses/native_campaign.py": "200144a9135b2a17d3fa8ac18c7bec5715b90912d443d21e861316acfca8eac0",
+    "src/gemma4_agent/harnesses/native_mini.py": "687eaa7b7443e8b84ebd034c0f6b68edc754b2b601af2eddb620504fc8737c1e",
+    "src/gemma4_agent/harnesses/native_sandbox.py": "26d2d3f6ead1e4f641ec03579d00783c068377e4891a51703b9d7a73f395cb67",
+    "src/gemma4_agent/harnesses/native_assets.py": "f8d8011da556c3b25d0bf80ef92049c0dd15692618507acb5b2d0672099f4cdb",
+    "src/gemma4_agent/harnesses/native_live.py": "8470a97ceb453b7735ef3c2b5ce12f2349ddbafe2af6d2d6e2a27a8ed0ede165",
+    "src/gemma4_agent/harnesses/native_swe.py": "8101a4aaedc36b701b818a269c973be7afe40f92404ba17a9f6ac19e08b893fe",
+    "src/gemma4_agent/harnesses/native_agentless.py": "fb0b52e30f2f8a8ac4f5f8bed499d3e136e70b8c9a68072f7a670e0def637a65",
+    "src/gemma4_agent/harnesses/native_transport.py": "1299eea951874e4bb1a52cdcad89cbbcdbaa5385e75235cdf5926df7cd49c0e4",
+    "src/gemma4_agent/harnesses/native_context.py": "65ff4b674c87df2045f9ea5b2037aac841e8163771a61cba13f23dc8517cc0c6",
+    "scripts/harnesses/native.py": "1261d45b233de5b6f3b49e96651908b993eca4e08984d424c47e35dd4df8898b",
+    "scripts/harnesses/native_worker.py": "2cea5694f6c946380a58fc3a29a3f1a4876349ed3ec78ea95b079bcaa6d580c2",
+    "scripts/__init__.py": "390c367fbae0b18b195eb8c5f0f4d9347059edcf48d6eed5252a130435e2513a",
+    "scripts/harnesses/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/harnesses/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/evaluation/runner.py": "872e56580cc680ea799ca5bd606e4ef4b45310d1b14fcfe474e2b6a5ce2460ac",
+    "scripts/validation/summarize_eval.py": "4fc400746869ab2cfb1c0b6bc99d5b9d87a0d18062df93d52256f4e2a33e3c8d",
+    "scripts/runtime/request_audit.py": "3fc268540117f5764134aa8fc86e6f183d8ca507b20875b92488477f7c359720",
+    "scripts/runtime/runtime_tools.py": "62cfb5bcf94e66ad4cbbe32d870891fa53a830b35b14e84f33e7f7a105c32332",
+    "scripts/runtime/sandbox_storage.py": "ac60a1a2d30856637946224f90ff8fb3ea3e6f2060879fdcfa63171dfd98edbb",
+    "scripts/runtime/serving_overlay.py": "feba8625dd0b570f550724cf07eaba11484ece9a2c8973c28c5b19ebb2e7bc99",
+    "scripts/runtime/research_state.py": "71e9f90f0722277cdb0a5435d0c9d35f3933d8339d1766d0575ff9d541089e55",
+    "scripts/runtime/diagnostics.py": "b642dcd3abaa8a97baddbd637d2fae3ef5a8092e420c55d9466bb471d60536f2"
+  },
+  "native_classes": {
+    "agent": "minisweagent.agents.default.DefaultAgent",
+    "model": "minisweagent.models.litellm_model.LitellmModel",
+    "environment_execute": "minisweagent.environments.docker.DockerEnvironment.execute"
+  },
+  "prompt_sha256": {
+    "system_template": "06f6dd6ea8671220762ff4a4916bd0aeb4fb2adfb084469a803e2fa841018efe",
+    "instance_template": "8826e3fbabc7733ad4d118654bbd392c2a4e0f1931d55f9c62235d33bd494196"
+  },
+  "http_request_count": 20,
+  "n_tool_calls": 17,
+  "task_ids": [
+    "httpx_3672"
+  ],
+  "status": "passed",
+  "result_sha256": "417a9593ac73b655381f246177f64291be19f278940d49a1075c95c3ea942115",
+  "trajectory_sha256": "cf361fa628201bca0b3c5c52744d1ab9a4f1282e0cbf41d468301f88308a063a",
+  "scope": "Runtime compatibility only; no quality or transfer claim"
+}

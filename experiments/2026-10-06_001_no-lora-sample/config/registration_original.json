@@ -1,0 +1,353 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-06_002_no-lora-sample",
+  "run_id": "2026-10-06_002_no-lora-sample",
+  "parent_exp": null,
+  "phase": "A",
+  "run_type": "evaluation",
+  "hypothesis": "Measure execution resolution and cost of the no-lora-sample baseline",
+  "single_change": "Establish the user-selected baseline; retain the declared candidate's prompts, YAML, sampling and adapter policy",
+  "candidate_label": "no-lora-sample",
+  "candidate_source": "submissions/no-lora-sample",
+  "split_id": "cv_v1",
+  "eval_protocol": "dev",
+  "dataset_sha256": "e4b3fd60f69dbc2b9213e54eeb9636db78aefe92c1d06269d73d9f5f8f3c8ad6",
+  "split_manifest_sha256": "655fa91f964819152ac5641e1ed93d0bbb41489db2fe9717f109eb234e087e7c",
+  "task_ids_sha256": "ae11c920205f8ccdf17d8ece2e59127fc950db9e860b6625711af0378a7c5927",
+  "health_manifest_sha256": "4b8fa5aeaad9805fb06b8c64ee467d3bb1c970454aa0cd496e6372973aa72312",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "replicate_id",
+  "effective_http_seed": null,
+  "planned_observations": 75,
+  "model": "gemma-4-31b-it-qat-w4a16-ct",
+  "model_revision": "google/gemma-4/other/gemma-4-31b-it-qat-w4a16-ct/2",
+  "git_commit": "59ea5bc4c027114a8c9c6050e48311c6768434c8",
+  "dirty_diff_sha256": "177ca693090660a1ff631d2d98110daf7f8790f4b0d3eea4626973623f8d93de",
+  "candidate_sha256": "82b470cc119307a5cb98b050256bf1fa4f9980f783293620b7ce099ed27e4dde",
+  "solver_artifacts": [
+    {
+      "source_path": "submissions/no-lora-sample/agent.yaml",
+      "snapshot_path": "config/submission/agent.yaml",
+      "submission_path": "agent.yaml",
+      "yaml_reference": "Unmodified declared candidate artifact",
+      "sha256": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9"
+    },
+    {
+      "source_path": "submissions/no-lora-sample/configs/sampling.yaml",
+      "snapshot_path": "config/submission/configs/sampling.yaml",
+      "submission_path": "configs/sampling.yaml",
+      "yaml_reference": "Unmodified declared candidate artifact",
+      "sha256": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6"
+    },
+    {
+      "source_path": "submissions/no-lora-sample/eval_config.yaml",
+      "snapshot_path": "config/submission/eval_config.yaml",
+      "submission_path": "eval_config.yaml",
+      "yaml_reference": "Unmodified declared candidate artifact",
+      "sha256": "9c2eb266cf70c9834e3e88c9d8ef5b9929d076f48ff075d96bd4cbf75eb79570"
+    },
+    {
+      "source_path": "submissions/no-lora-sample/prompts/system.md",
+      "snapshot_path": "config/submission/prompts/system.md",
+      "submission_path": "prompts/system.md",
+      "yaml_reference": "Unmodified declared candidate artifact",
+      "sha256": "fc11ccf221349d9a243285a4ccb087f317d91fa696caefa48618e3e12321c253"
+    }
+  ],
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "73f607d3252a58335b62fe8f8a472cb00c088fc99b9dbc6d0d0a27f04491448f",
+      "purpose": "Consulted research and execution contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/startup.md",
+      "sha256": "c21edda403b50c8b2268ddedc2725964aec232484c6ba5a014b1df4bbba3c41d",
+      "purpose": "Consulted research and execution contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "154bcb1d49419d60745f01253baaf16b80ec034b9cca30f3f543f611ab795b3e",
+      "purpose": "Consulted research and execution contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "e9cc99c1992dbab7d558239155c581289575b15a2c28ba1328f48528ad307b34",
+      "purpose": "Consulted research and execution contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiment-template.md",
+      "sha256": "ef9f9ab9a14a50fc07517e6b8eaec9d434c4ff364f336ed1512c870a4c2db13e",
+      "purpose": "Consulted research and execution contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/optimization.md",
+      "sha256": "25da4d2503357fbdb1fa0ac21d97073276ae18a9afcfc7f0bdbd20df10da92d0",
+      "purpose": "Consulted research and execution contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/reference.md",
+      "sha256": "8c2e356a623fd88c22c6b89de8f575763e3fe7e11e521f3ff69e4107439e0140",
+      "purpose": "Consulted research and execution contract"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "96492b795e323c63a91c939398f97020c29118d3e4aaaaad7c0e59cd667a76e5",
+      "purpose": "Consulted current project state and primary runtime sources"
+    },
+    {
+      "path": "about_task/README.md",
+      "sha256": "eab62024035439d3dddaf705681a58cdbf299ba7f4a586ed3f3fa88e257ba5b8",
+      "purpose": "Consulted current project state and primary runtime sources"
+    },
+    {
+      "path": "data/HARNESS_README.md",
+      "sha256": "3d6e57a13234cb4e783ba24eaab486459af76e0923ea4c6607cd41cc8961bbbb",
+      "purpose": "Consulted current project state and primary runtime sources"
+    },
+    {
+      "path": "experiments/README.md",
+      "sha256": "d58d49c3acf0f03ee81677adbccf8849992a5c007f0c337ea67a994919307649",
+      "purpose": "Consulted current project state and primary runtime sources"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "c74afc282f84c53a2da4006c7f6369c6831470e1cffa4f5bee4fa3dd17debcd6",
+      "purpose": "Consulted current project state and primary runtime sources"
+    }
+  ],
+  "input_hashes": {
+    "config/candidate_source.json": "e3c6b0dd9324bc54077d6167dd0133f750706476f12822125e225ad567350d65",
+    "config/compatibility.json": "4c6095a1f629a8c70c1d578f69bdd3b1c10c99fe0e5db240f6161b1ab45587e4",
+    "config/compatibility_loading.json": "abb75880a17ee65d7c48cc7c039904330905164551d5e03854ad2908190d7cdd",
+    "config/dev_health.json": "c5bd4a757c31ad73cadb77612fc9e23b70114cdc6195324f6341aaa5ca7d8d7b",
+    "config/health_manifest.json": "4b8fa5aeaad9805fb06b8c64ee467d3bb1c970454aa0cd496e6372973aa72312",
+    "config/models/gemma-4-31b-it-qat-w4a16-ct/download_manifest.json": "13eba09e3051f078dc9d41b196b67c0ba19aacbe898c9b65f8b1281ddf18b109",
+    "config/models/gemma-4-31b-it-qat-w4a16-ct/generation_config.json": "70110aa886fa7ee25ce47346d102dd29ca5f967500490b4362fc72068e1db70a",
+    "config/packages.json": "90da86ac55aa26a741621ce920cb6e5a3154c4f6a7d91b753976d70817bfff6d",
+    "config/pyproject.toml": "378aa1f948e0fd31a57680d25b23be77661673052ea0e12c8c788cd557cf4ff4",
+    "config/runtime/eval.lock": "bcda4ec163c4b1a5eeb0e3591b593409b9e1d43194cbb15720b6266d612bcf55",
+    "config/runtime/health.lock": "d00f8b8c9f0ff7619b3a53712d6a0608ae049bfeff14c3829408942a0799b740",
+    "config/runtime/official.constraints": "b7f2ae39ba06fa143210d1e4798b712f16f9c0b09b69f93a3457377da9d94ebb",
+    "config/runtime/overrides.txt": "42d814a0315e69ec12a3d8405615f3dab619c5e3b19a17c0000facb619c156a0",
+    "config/scripts/__init__.py": "390c367fbae0b18b195eb8c5f0f4d9347059edcf48d6eed5252a130435e2513a",
+    "config/scripts/runtime/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "config/scripts/runtime/build_task_wheels.py": "c04a87263e29f21fc0b7c91838aac9e0f8904e2919dfe31e7bf26bb7a647452e",
+    "config/scripts/runtime/check_eval_runtime.py": "badc27cc45494d543fd0f0f103511c9632b9c9528f100a58d91e0f63e485d663",
+    "config/scripts/runtime/diagnostics.py": "b642dcd3abaa8a97baddbd637d2fae3ef5a8092e420c55d9466bb471d60536f2",
+    "config/scripts/runtime/fetch_mirrored_wheels.py": "705ac54fad25b93b85e25eed3b5bfa7538bc0be3b8706d5fabff076985ecb0b6",
+    "config/scripts/runtime/request_audit.py": "3fc268540117f5764134aa8fc86e6f183d8ca507b20875b92488477f7c359720",
+    "config/scripts/runtime/research_state.py": "35f78ed5533cb6bce4bee72c191a2808189a6f17058a22478250abb918f9d479",
+    "config/scripts/runtime/run_research.py": "6b2f52e393a4a6dc0340f3407c358dfd48643f63f08e327aa6ee433af8e76968",
+    "config/scripts/runtime/run_sample.py": "d0ecc01cc7b4e998fb9cc0f499526068c4bbe0bcba29b0cafcd90c88d1a421a1",
+    "config/scripts/runtime/runtime_tools.py": "af41bb657013fbb41b7c637636b66472aceb9b229023c55d543ddd7d8641c0d0",
+    "config/scripts/runtime/sandbox_storage.py": "ac60a1a2d30856637946224f90ff8fb3ea3e6f2060879fdcfa63171dfd98edbb",
+    "config/scripts/runtime/serving_overlay.py": "feba8625dd0b570f550724cf07eaba11484ece9a2c8973c28c5b19ebb2e7bc99",
+    "config/scripts/runtime/submission_settings.py": "ef846faa338334ff1f84ae36a9f42d89c4143c50e7b62510e6e0ef2ac48ed5a9",
+    "config/scripts/validation/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "config/scripts/validation/summarize_eval.py": "4fc400746869ab2cfb1c0b6bc99d5b9d87a0d18062df93d52256f4e2a33e3c8d",
+    "config/src/gemma4_agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "config/src/gemma4_agent/evaluation/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "config/src/gemma4_agent/evaluation/runner.py": "20432455420c9aff477cdba22cc7aed52b52e4904f84602269642e5611a9b42a",
+    "config/src/gemma4_agent/evaluation/sampling.py": "cb47f484f79444ccf6ba0c983e6c4a33511b320d26e19e7bb9ee55c8ae9950c5",
+    "config/src/gemma4_agent/evaluation/submission.py": "92494e33d525de69917385884838bd6bd776acb00de114a11098fe81200464ba",
+    "config/submission/agent.yaml": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9",
+    "config/submission/configs/sampling.yaml": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6",
+    "config/submission/eval_config.yaml": "9c2eb266cf70c9834e3e88c9d8ef5b9929d076f48ff075d96bd4cbf75eb79570",
+    "config/submission/prompts/system.md": "fc11ccf221349d9a243285a4ccb087f317d91fa696caefa48618e3e12321c253",
+    "config/third_party/getting_started/source_manifest.json": "15f6a2e0a7a318cc1e20a3f38ddb17fb1ee5511b6abb747b5754cf4447511857",
+    "config/third_party/task-wheel-profiles-all-v1/manifest.json": "41edbdc6c3989a2bd4baeb3efeb4da6acd39ebb4e0f2a5866ee7e5f59c6986ee",
+    "config/third_party/wheelhouse/download_manifest.json": "bf30a383a13ce52b77c57e1d0c1a6d33f2450780be48adc91f35d4855e36f8ce",
+    "config/uv.lock": "3f1a99314618eb9f46dbdd5c2e75d7aa8fa64beb370aa0bba7f19b43e8554432",
+    "config/working_tree.diff": "177ca693090660a1ff631d2d98110daf7f8790f4b0d3eea4626973623f8d93de",
+    "splits/eval_ids.txt": "ae11c920205f8ccdf17d8ece2e59127fc950db9e860b6625711af0378a7c5927",
+    "splits/manifest.json": "655fa91f964819152ac5641e1ed93d0bbb41489db2fe9717f109eb234e087e7c"
+  },
+  "candidate_trees": {
+    "config/submission": "82b470cc119307a5cb98b050256bf1fa4f9980f783293620b7ce099ed27e4dde"
+  },
+  "source_hashes": {
+    "scripts/__init__.py": "390c367fbae0b18b195eb8c5f0f4d9347059edcf48d6eed5252a130435e2513a",
+    "scripts/validation/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "scripts/validation/summarize_eval.py": "4fc400746869ab2cfb1c0b6bc99d5b9d87a0d18062df93d52256f4e2a33e3c8d",
+    "src/gemma4_agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scripts/runtime/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "scripts/runtime/build_task_wheels.py": "c04a87263e29f21fc0b7c91838aac9e0f8904e2919dfe31e7bf26bb7a647452e",
+    "scripts/runtime/check_eval_runtime.py": "badc27cc45494d543fd0f0f103511c9632b9c9528f100a58d91e0f63e485d663",
+    "scripts/runtime/diagnostics.py": "b642dcd3abaa8a97baddbd637d2fae3ef5a8092e420c55d9466bb471d60536f2",
+    "scripts/runtime/fetch_mirrored_wheels.py": "705ac54fad25b93b85e25eed3b5bfa7538bc0be3b8706d5fabff076985ecb0b6",
+    "scripts/runtime/request_audit.py": "3fc268540117f5764134aa8fc86e6f183d8ca507b20875b92488477f7c359720",
+    "scripts/runtime/research_state.py": "35f78ed5533cb6bce4bee72c191a2808189a6f17058a22478250abb918f9d479",
+    "scripts/runtime/run_research.py": "6b2f52e393a4a6dc0340f3407c358dfd48643f63f08e327aa6ee433af8e76968",
+    "scripts/runtime/run_sample.py": "d0ecc01cc7b4e998fb9cc0f499526068c4bbe0bcba29b0cafcd90c88d1a421a1",
+    "scripts/runtime/runtime_tools.py": "af41bb657013fbb41b7c637636b66472aceb9b229023c55d543ddd7d8641c0d0",
+    "scripts/runtime/sandbox_storage.py": "ac60a1a2d30856637946224f90ff8fb3ea3e6f2060879fdcfa63171dfd98edbb",
+    "scripts/runtime/serving_overlay.py": "feba8625dd0b570f550724cf07eaba11484ece9a2c8973c28c5b19ebb2e7bc99",
+    "scripts/runtime/submission_settings.py": "ef846faa338334ff1f84ae36a9f42d89c4143c50e7b62510e6e0ef2ac48ed5a9",
+    "src/gemma4_agent/evaluation/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src/gemma4_agent/evaluation/runner.py": "20432455420c9aff477cdba22cc7aed52b52e4904f84602269642e5611a9b42a",
+    "src/gemma4_agent/evaluation/sampling.py": "cb47f484f79444ccf6ba0c983e6c4a33511b320d26e19e7bb9ee55c8ae9950c5",
+    "src/gemma4_agent/evaluation/submission.py": "92494e33d525de69917385884838bd6bd776acb00de114a11098fe81200464ba"
+  },
+  "harness": {
+    "swegemma": "0.2.7",
+    "adk-submission": "0.2.12",
+    "adk-eval-core": "0.1.0",
+    "google-adk": "1.36.1",
+    "litellm": "1.83.14",
+    "vllm": "0.19.1",
+    "torch": "2.10.0+cu128",
+    "transformers": "5.13.1",
+    "xgrammar": "0.2.5.post1",
+    "httpx": "0.28.1",
+    "fastapi": "0.141.1",
+    "starlette": "0.52.1",
+    "prometheus-fastapi-instrumentator": "7.1.0",
+    "python": "3.12.15 (main, Oct  3 2026, 01:03:07) [Clang 22.1.3 ]",
+    "docker_digest": "sha256:b1981c89656fcb831fc5b32bc9e3976ac221707069a09cb591c2b37ffe34f4f0",
+    "wheelhouse": "Kaggle version 28",
+    "adapters_registered": [],
+    "local_environment_binding": {
+      "schema_version": "active_dev_health_v1",
+      "health_manifest": ".runtime/diagnostics/gold-health/2026-10-05_009_gold-health-all129-ready/artifacts/health_manifest.json",
+      "docker_image": "swebench-sandbox:gemma4-v28-health-py312",
+      "docker_digest": "sha256:b1981c89656fcb831fc5b32bc9e3976ac221707069a09cb591c2b37ffe34f4f0",
+      "n_planned": 75,
+      "gold_passed": 69,
+      "functional_fail_to_pass": 59,
+      "audit_n_planned": 129,
+      "audit_gold_passed": 114,
+      "audit_functional_fail_to_pass": 92,
+      "sandbox_python": "3.12.15",
+      "sandbox_storage": "isolated /data bind mounts",
+      "dependency_policy": "Base wheel pins, CP313-version-matched CP312 companions; HTTPBin stack only for Requests",
+      "limits": "Original dev mask recovered byte-for-byte from retained evaluator data. Original audit registration/summary were removed; aggregates are historical. Environment hashes remain bound; model inference is untested.",
+      "input_hashes": {
+        "experiments/_splits/cv_v1/manifest.json": "655fa91f964819152ac5641e1ed93d0bbb41489db2fe9717f109eb234e087e7c",
+        "data/tasks.jsonl": "e4b3fd60f69dbc2b9213e54eeb9636db78aefe92c1d06269d73d9f5f8f3c8ad6",
+        "data/sandbox/setup.py": "0263995ade90f83c8efa0ab5c7c9b7629696f39bc75274d58fc27ab774568409",
+        "third_party/task-wheel-profiles-all-v1/manifest.json": "41edbdc6c3989a2bd4baeb3efeb4da6acd39ebb4e0f2a5866ee7e5f59c6986ee",
+        "third_party/wheelhouse/download_manifest.json": "bf30a383a13ce52b77c57e1d0c1a6d33f2450780be48adc91f35d4855e36f8ce",
+        "third_party/health-wheelhouse/download_manifest.json": "30ffcf8653c86df9294a7be627614820a35c5c21dd453d6ea3ad8e421ff506c6",
+        "third_party/health-py312-wheelhouse/download_manifest.json": "7b596676a923927220ca6734a4d69f71309ec4a9901d7e6a638097067a40b586",
+        "runtime/eval.lock": "bcda4ec163c4b1a5eeb0e3591b593409b9e1d43194cbb15720b6266d612bcf55",
+        "runtime/health.lock": "d00f8b8c9f0ff7619b3a53712d6a0608ae049bfeff14c3829408942a0799b740",
+        "runtime/Dockerfile.health": "0d450c866383a6b8ff935703665bdedde840962b0a65a69927e1dcf1f54963a3",
+        "runtime/Dockerfile.health-py312": "32e11e1abd99116971860887e60d2673266b0c696b8a2b159f28db9ff5e9bc0e",
+        "runtime/build_health_py312.sh": "575b43bc9566eb762fecf286fed40ecc7de12bb08a98d36fb6b8f65ed1330993",
+        "scripts/runtime/sandbox_storage.py": "ac60a1a2d30856637946224f90ff8fb3ea3e6f2060879fdcfa63171dfd98edbb",
+        ".runtime/diagnostics/gold-health/2026-10-05_009_gold-health-all129-ready/artifacts/health_manifest.json": "4b8fa5aeaad9805fb06b8c64ee467d3bb1c970454aa0cd496e6372973aa72312",
+        ".runtime/diagnostics/gold-health/2026-10-05_009_gold-health-all129-ready/config/original_binding.json": "9c426fe269cc5dca66c42130e98f356706db8e05ec4be747173fd24be0c0453f",
+        ".runtime/diagnostics/gold-health/2026-10-05_009_gold-health-all129-ready/config/recovery.json": "76f744ab313c048c7429ea254680815b932d061ef268a5b5e6a54b2ebe6ba61d"
+      },
+      "audit_run_id": "2026-10-05_009_gold-health-all129-ready",
+      "evidence_recovery": ".runtime/diagnostics/gold-health/2026-10-05_009_gold-health-all129-ready/config/recovery.json"
+    },
+    "verifier": "Unchanged swegemma.harness.verification.verify_task",
+    "serving_overlay": {
+      "package": "prometheus-fastapi-instrumentator",
+      "version": "8.1.0",
+      "wheel": "third_party/wheelhouse/prometheus_fastapi_instrumentator-8.1.0-py3-none-any.whl",
+      "sha256": "b9f40b2cff3f7891ca0610b3ae4fc6ec723fd326b04bb659819aaeb821a0fc7d",
+      "scope": "vLLM child process import path only; evaluator environment unchanged",
+      "purpose": "Resolve FastAPI included-router HTTP 500 in Instrumentator 7.1",
+      "source": "https://github.com/trallnag/prometheus-fastapi-instrumentator/pull/371",
+      "metadata_exception": "Instrumentator 8.1 declares Starlette >=1; retained Starlette is 0.52.1. Functional serving compatibility is checked separately; no clean dependency claim."
+    }
+  },
+  "hardware": {
+    "gpu_devices": [
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "memory_total_mib": 143771
+      }
+    ],
+    "cuda_visible_devices": "7",
+    "logical_device": "cuda:0",
+    "gpu_count": 1,
+    "tp": 1,
+    "local_distributed_environment": {
+      "GLOO_SOCKET_IFNAME": "lo",
+      "NCCL_SOCKET_IFNAME": "lo",
+      "VLLM_HOST_IP": "127.0.0.1"
+    },
+    "gpu_identity": "NVIDIA H200, GPU-d237564c-77c2-b222-9229-4a5c2bca8dac"
+  },
+  "effective_config": {
+    "max_model_len": 32768,
+    "timeout_seconds": 300,
+    "max_tool_calls": 45,
+    "max_time_minutes": 5,
+    "max_turns": 80,
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "top_k": 40,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 4096
+    },
+    "requested_sampling": {
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "top_k": 40,
+      "max_output_tokens": 8192,
+      "thinking_config": {
+        "include_thoughts": true,
+        "thinking_budget": 4096
+      }
+    },
+    "model_default_top_k": 64,
+    "http_top_k": null,
+    "seed_verified_at_http": false,
+    "unmodified_seed_policy_verified_at_http": true,
+    "thinking_mode_verified": true,
+    "sampling_verified_at_http": true,
+    "events_compaction": {
+      "compaction_interval": 5,
+      "overlap_size": 2,
+      "token_threshold": 14336,
+      "event_retention_size": 5,
+      "summarizer": {
+        "type": "google.adk.apps.llm_event_summarizer.LlmEventSummarizer",
+        "source_sha256": "51ca4af8bda8b7d2a547ca1c85008a43eb63b8213fdee68f7a250b03413cd9e4",
+        "prompt_template": "The following is a conversation history between a user and an AI agent. Please summarize the conversation, focusing on key information and decisions made, as well as any unresolved questions or tasks. The summary should be concise and capture the essence of the interaction.\\n\\n{conversation_history}",
+        "http_prompt_prefix": "The following is a conversation history between a user and an AI agent. Please summarize the conversation, focusing on key information and decisions made, as well as any unresolved questions or tasks. The summary should be concise and capture the essence of the interaction.\\n\\n",
+        "sampling": {
+          "temperature": null,
+          "top_p": null,
+          "top_k": 40,
+          "max_output_tokens": null,
+          "seed": "Unchanged sample policy; HTTP seed unspecified",
+          "thinking_token_budget": 4096,
+          "enable_thinking": true
+        },
+        "omitted_sampling_policy": "ADK omits standard generation fields; top_k can persist in the candidate model route's provider kwargs",
+        "resolved_generation_defaults": {
+          "temperature": 1.0,
+          "top_p": 0.95,
+          "top_k": 64
+        },
+        "output_limit_policy": "Unspecified; unchanged vLLM remaining-context limit"
+      },
+      "source": "data/HARNESS_README.md section 7.2, scoring entrypoint settings"
+    },
+    "context_cache": {
+      "min_tokens": 2048,
+      "ttl_seconds": 1800,
+      "cache_intervals": 10
+    },
+    "sandbox_storage": "isolated /data bind mounts",
+    "httpbin_policy": "Exact base plugin pin on Requests; excluded elsewhere"
+  },
+  "compatibility_evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/research-compatibility/2026-10-06_222919284251_research-compatibility",
+  "selection_rule": "Baseline only after every planned development task observation exists",
+  "stop_conditions": "Abort on serving failure, input drift or HTTP sampling mismatch; retain completed rows",
+  "search_budget": null,
+  "l4_replay_gate": "pending; H200 TP=1 is not L4 parity",
+  "registered_at_utc": "2026-10-06T22:52:27.551963+00:00"
+}

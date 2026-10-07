@@ -1,0 +1,18 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-07_007_swe-agent-native",
+  "status": "running",
+  "incomplete": true,
+  "derived": null,
+  "decision": "pending",
+  "phase_one_used_s": 7722.778670249027,
+  "started_at_utc": "2026-10-07T16:46:41.885254+00:00",
+  "finished_at_utc": null,
+  "pid": 849139,
+  "current_observation": "fastapi_14485",
+  "progress": {
+    "completed": 30,
+    "planned": 75,
+    "partial": true
+  }
+}

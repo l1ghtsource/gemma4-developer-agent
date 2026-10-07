@@ -183,6 +183,18 @@ def experiment_errors(root: Path) -> list[str]:
     return errors
 
 
+def maintained_file(path: Path, root: Path) -> bool:
+    """Raw frozen upstream sources and execution evidence keep their original text."""
+    parts = path.relative_to(root).parts
+    if len(parts) < 3 or parts[0] != "experiments":
+        return True
+    if parts[2] in {"artifacts", "logs"}:
+        return False
+    if parts[2] == "config" and len(parts) > 3:
+        return parts[3] not in {"upstream", "backend", "assets", "model-tokenizer.json"}
+    return True
+
+
 def check() -> dict[str, Any]:
     paths = {
         ROOT / p
@@ -199,7 +211,9 @@ def check() -> dict[str, Any]:
         paths.update(
             p
             for p in (ROOT / directory).rglob("*")
-            if p.suffix in (".md", ".py", ".json", ".jsonl", ".txt") and p.is_file()
+            if p.suffix in (".md", ".py", ".json", ".jsonl", ".txt")
+            and p.is_file()
+            and maintained_file(p, ROOT)
         )
     # Cached official pages and forum titles are original source data.
     source_pages = {"overview.md", "data-description.md", "rules.md", "discussions_index.md"}

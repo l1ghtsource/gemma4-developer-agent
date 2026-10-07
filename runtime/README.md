@@ -65,7 +65,8 @@ starts the official server/registry and invokes the unchanged SDK evaluator.
 The example below uses that runner; it is not a general claim that GPU 7 is free.
 
 ```bash
-CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research probe
+CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research \
+  probe --submission experiments/<baseline-run>/config/submission
 CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research \
   register-baseline --compatibility .runtime/diagnostics/research-compatibility/<completed-probe>
 CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research \
@@ -73,12 +74,27 @@ CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research \
 ```
 
 Registration and interpretation follow [experiment_v2](../skills/gemma4-developer-agent/experiments.md).
-The runner snapshots the declared candidate. Its CLI defaults to the
-[no-LoRA sample](../submissions/README.md); use `probe --submission data/sample_submission
+The runner snapshots the explicitly supplied candidate directory. The current
+[no-LoRA baseline](../experiments/2026-10-06_001_no-lora-sample/experiment.md) owns its
+package in `config/submission/`; use `probe --submission data/sample_submission
 --label official-sample` for a separate organizer-sample diagnostic. Operational
 budgets come from `eval_config.yaml`, sampling from `configs/sampling.yaml`; no seed
 or task cap is injected. `run.json` records actual wrapper settings and source hashes.
 Completed observations survive restart, and changed inputs are rejected.
+
+For the user-authorized selection baseline, register from a completed dev parent:
+
+```bash
+CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research \
+  register-selection --parent experiments/<completed-dev-baseline>
+CUDA_VISIBLE_DEVICES=7 .venv-eval/bin/python -m scripts.runtime.run_research \
+  run --experiment experiments/<registered-selection-run>
+```
+
+Selection execution uses the parent's unchanged candidate and runtime configuration.
+The public experiment stores registration/configuration and aggregate metrics;
+per-task evidence, health flags and detailed logs stay in ignored node-local
+`.runtime/closed-selection/<run>/`. Final IDs cannot enter this runner.
 
 The HTTP observer records actual sampling/model routing and forwards unchanged
 request bytes. Native ADK compaction has its own omitted sampling fields; these
@@ -144,3 +160,48 @@ Do not alter protected tests, the clock or required-skip semantics to repair the
 Technical logs stay in `.runtime/diagnostics/`; research results stay in
 `experiments/`. Consult the specific retained diagnostic when investigating a
 failure rather than adding its chronology to the research plan.
+
+## Native public-agent runtime
+
+Keep upstream agent dependencies separate from the organizer evaluator and task
+environments. [native/pyproject.toml](native/pyproject.toml) and [native/uv.lock](native/uv.lock)
+pin the dependency resolution. Complete upstream code is frozen from clean Git
+checkouts at registration; only its dependency closure is installed in the native
+worker runtime. Original provider examples are replaced by the local Gemma endpoint.
+
+Git retains registrations, source commits and file hashes, effective configuration,
+frozen project connectors, dependency locks and result summaries. Complete downloaded
+upstream/backend trees, runtime assets, tokenizer payloads and raw logs/artifacts are
+ignored and retained on the execution hosts. A Git checkout alone does not contain
+those payloads; restore the registered source revisions and pinned runtime/model
+assets before replay. The running Linux experiment directory owns the complete
+evidence while a run is active.
+
+With network access on the Mac, prepare the Linux/Python3.12 dependency payload:
+
+```bash
+uv export --locked --project runtime/native --no-dev --no-emit-package sweagent \
+  --no-emit-package mini-swe-agent --format requirements-txt --output-file runtime/native/dependencies.lock
+uv pip install --target third_party/native-runtime/site --python-platform x86_64-manylinux_2_28 \
+  --python-version 3.12 --only-binary :all: --link-mode copy --requirements runtime/native/dependencies.lock
+uv run --locked python -m scripts.harnesses.native_assets --source third_party/native-runtime/site \
+  --output third_party/native-runtime/rex-site
+uv run --locked python -m scripts.harnesses.native_assets --tool-wheels \
+  --output third_party/native-runtime/tool-wheels
+```
+
+Transfer these ignored payloads and the complete upstream checkouts to Linux.
+Create `.venv-native` using the evaluator's Python3.12 interpreter and add a
+`native_runtime.pth` in its site-packages pointing to the transferred `site` directory.
+Set `LITELLM_LOCAL_MODEL_COST_MAP=True` and `HF_HUB_OFFLINE=1` for offline workers.
+Keep `.venv-eval` unchanged. The ReX server imports only its isolated dependency
+closure inside `/opt/native-rex`; shell/test processes retain the task environment.
+The editor's unchanged install script uses pinned transferred wheels.
+Agentless's original patch checks invoke `flake8`; its dependency is explicitly
+pinned even though the upstream requirements omit it. Native workers regenerate
+that console entry point from installed package metadata with the Linux interpreter,
+because transferred Mac-generated executable shebangs cannot run on Linux.
+
+The [harness component](../src/gemma4_agent/harnesses/README.md) owns commands and
+method differences. Native local evaluation is distinct from competition ADK
+packaging and L4 replay. Runtime probes stay in `.runtime/diagnostics/`.
