@@ -25,3 +25,9 @@ All dev75 observations are required for a complete result. Selection/final are e
 ## Development execution diagnosis
 
 A model-written unquoted heredoc reproducer completed directly in the prepared Docker container, but ReX 1.4 discarded its body during AST command splitting and waited for input until the native command timeout. The declared heredoc-v1 repair selects the existing raw-command/unique-terminator fallback. A CPU before/after comparison reproduced the original timeout and confirmed matching successful Docker/ReX output after repair. This original registered system remains unchanged; repaired execution is a separate comparison. Logs and source hashes are in .runtime/diagnostics/native-swe-shell/. No original rows are rescored.
+
+## Stopped development run
+
+Stopped at the user's request at 2026-10-07T21:23:42Z after 66 of 75 observations. Outcomes: 14 pass, 25 fail, 16 timeout and 11 agent_error. Nine tasks remain unmeasured; derived complete-run scores are null and the decision is inconclusive. Partial successes cannot establish a gain against the 75-task baseline. Existing inputs, observations and unfinished-attempt diagnostics are retained.
+
+Of the 11 native agent errors, eight report exit_context and three report exit_format. The heredoc-v1 repair addresses command transport only; it does not change native context handling or parsing. It runs as a separate frozen comparison after compatibility verification.

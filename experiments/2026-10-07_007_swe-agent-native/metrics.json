@@ -1,18 +1,20 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-07_007_swe-agent-native",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 7722.778670249027,
+  "decision": "inconclusive",
+  "phase_one_used_s": 15617.237822437091,
   "started_at_utc": "2026-10-07T16:46:41.885254+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-07T21:23:42.724914+00:00",
   "pid": 849139,
-  "current_observation": "fastapi_14485",
+  "current_observation": "rich_3472",
   "progress": {
-    "completed": 30,
+    "completed": 66,
     "planned": 75,
     "partial": true
-  }
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 15",
+  "decision_reason": "Stopped at the user's request after 66 of 75 observations. Original ReX heredoc execution failure is confirmed; a separate heredoc-v1 compatibility probe and comparison preserve this run's immutable inputs and rows."
 }
