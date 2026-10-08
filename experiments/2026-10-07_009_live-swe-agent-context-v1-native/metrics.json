@@ -1,18 +1,81 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-07_009_live-swe-agent-context-v1-native",
-  "status": "running",
-  "incomplete": true,
-  "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 1166.9366085979855,
+  "status": "done",
+  "incomplete": false,
+  "derived": {
+    "n_tasks": 75,
+    "n_eval": 75,
+    "n_solved": 40,
+    "resolve_rate_all": 0.5333333333333333,
+    "n_env_healthy": 59,
+    "n_health_mask_excluded": 16,
+    "n_env_error": 0,
+    "resolve_rate_healthy": 0.576271186440678,
+    "resolve_rate_macro_repos": 0.4942002442002442,
+    "diagnostic_only_repos": [
+      "encode/httpx"
+    ],
+    "resolve_rate_macro_repos_min5": 0.4942002442002442,
+    "outcome_counts": {
+      "agent_error": 2,
+      "fail": 32,
+      "no_patch": 1,
+      "pass": 40
+    },
+    "mean_agent_wall_s": 284.4875816888137,
+    "median_agent_wall_s": 144.56473001799895,
+    "p90_agent_wall_s": 592.3654699472013,
+    "p95_agent_wall_s": 773.7385494563039,
+    "max_agent_wall_s": 2995.5895094709995,
+    "mean_tool_calls": 34.53333333333333,
+    "seeds": [],
+    "replicates": [
+      0
+    ],
+    "by_seed": {},
+    "by_replicate": {
+      "0": {
+        "n_eval": 75,
+        "n_solved": 40,
+        "resolve_rate_all": 0.5333333333333333,
+        "sum_setup_plus_agent_wall_s": 21937.594866554922
+      }
+    },
+    "by_repo": {
+      "Textualize/rich": {
+        "n_tasks": 28,
+        "n_eval": 28,
+        "resolve_rate_all": 0.4642857142857143
+      },
+      "encode/httpx": {
+        "n_tasks": 1,
+        "n_eval": 1,
+        "resolve_rate_all": 1.0
+      },
+      "fastapi/fastapi": {
+        "n_tasks": 39,
+        "n_eval": 39,
+        "resolve_rate_all": 0.5897435897435898
+      },
+      "psf/requests": {
+        "n_tasks": 7,
+        "n_eval": 7,
+        "resolve_rate_all": 0.42857142857142855
+      }
+    },
+    "pass_at_k": null,
+    "statistical_note": "Descriptive unseeded replicates; no fixed HTTP seed or paired RNG claim."
+  },
+  "decision": "inconclusive",
+  "phase_one_used_s": 22030.877368390924,
   "started_at_utc": "2026-10-07T18:34:22.186549+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-08T01:06:55.016773+00:00",
   "pid": 1423228,
-  "current_observation": "fastapi_13786",
+  "current_observation": "rich_3676",
   "progress": {
-    "completed": 6,
+    "completed": 75,
     "planned": 75,
-    "partial": true
+    "partial": false
   }
 }

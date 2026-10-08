@@ -27,11 +27,12 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-08_014_openhands-native](2026-10-08_014_openhands-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-08_014_openhands-native/metrics.json) | pending |
 | [2026-10-07_013_swe-agent-swe-context-v1-native](2026-10-07_013_swe-agent-swe-context-v1-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_013_swe-agent-swe-context-v1-native/metrics.json) | pending |
 | [2026-10-07_012_agentless-native](2026-10-07_012_agentless-native/experiment.md) | cv_v1 dev, native unseeded | 9/75; 1 PASS, user-stopped | [Aborted](2026-10-07_012_agentless-native/metrics.json) | inconclusive |
 | [2026-10-07_011_swe-agent-heredoc-v1-native](2026-10-07_011_swe-agent-heredoc-v1-native/experiment.md) | cv_v1 dev, native unseeded | 11/75; 2 PASS, stopped after context exits | [Aborted](2026-10-07_011_swe-agent-heredoc-v1-native/metrics.json) | inconclusive |
 | [2026-10-07_010_mini-swe-agent-context-v1-native](2026-10-07_010_mini-swe-agent-context-v1-native/experiment.md) | cv_v1 dev, native unseeded | 12/75; 4 PASS, user-stopped | [Aborted](2026-10-07_010_mini-swe-agent-context-v1-native/metrics.json) | inconclusive |
-| [2026-10-07_009_live-swe-agent-context-v1-native](2026-10-07_009_live-swe-agent-context-v1-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_009_live-swe-agent-context-v1-native/metrics.json) | pending |
+| [2026-10-07_009_live-swe-agent-context-v1-native](2026-10-07_009_live-swe-agent-context-v1-native/experiment.md) | cv_v1 dev, native unseeded | 75/75 | [Metrics](2026-10-07_009_live-swe-agent-context-v1-native/metrics.json) | inconclusive |
 | [2026-10-07_008_agentless-native](2026-10-07_008_agentless-native/experiment.md) | cv_v1 dev, native unseeded | 16/75; invalid visible-test collection | [Invalid](2026-10-07_008_agentless-native/metrics.json) | inconclusive |
 | [2026-10-07_007_swe-agent-native](2026-10-07_007_swe-agent-native/experiment.md) | cv_v1 dev, native unseeded | 66/75; 14 PASS, user-stopped | [Aborted](2026-10-07_007_swe-agent-native/metrics.json) | inconclusive |
 | [2026-10-07_006_agentless-native](2026-10-07_006_agentless-native/experiment.md) | cv_v1 dev, native unseeded | 3/75; invalid transport | [Invalid](2026-10-07_006_agentless-native/metrics.json) | inconclusive |

@@ -19,3 +19,26 @@ Declared substitutions:
 The native recipe retains its sampling, step and command limits. Missing local dollar costs cannot enforce provider dollar caps. A 32k server context and 12-hour phase-one batch cap apply; there is no added five-minute per-task cap. Costs differ from the previous baseline, so this is a full-system measurement without an equal-budget component claim.
 
 All dev75 observations are required for a complete result. Selection/final are excluded. L4 replay, 120-task timing and deployability under the competition ADK remain separate pending gates.
+
+Completed all dev75 observations: 40/75 PASS (53.33%), including 34/59 on the
+frozen healthy mask (57.63%). Major-repository macro resolve rate is 49.42%.
+Outcomes are 40 pass, 32 fail, two agent_error and one no_patch, with no observed
+env_error. Compared with native live-SWE exp004, the complete count increases
+from 30 to 40; this bundled context/output/thinking change does not isolate a
+component effect.
+
+Against no-LoRA exp001, the observed difference is +2 solves: 40/75 versus 38/75,
+and 34/59 versus 33/59 on the same healthy mask. Task alignment has six live-only
+solves and four baseline-only solves; the two-sided exact McNemar probability is
+0.75390625. This single unseeded full-system comparison does not establish a
+reliable quality gain, and its task/recipe budgets differ.
+
+Setup plus agent time sums to 21937.59 seconds (6.09 hours) on H200, compared with
+12696.69 seconds (3.53 hours) for exp001. Mean/p95/max agent time is
+284.49/773.74/2995.59 seconds. Batch phase-one time including startup is 22030.88
+seconds. These native H200 measurements do not establish 120-task compliance
+on four L4s. Retain the candidate for measured cost comparisons and repeatability
+checks; ADK portability, L4 replay and external transfer remain pending.
+
+Generated aggregates and the measured observations are in metrics.json and
+per_task.jsonl. Selection and final model evaluation were not used.

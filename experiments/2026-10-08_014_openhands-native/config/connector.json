@@ -1,0 +1,34 @@
+{
+  "upstream_config": "benchmarks/swebench/prompts/default.j2",
+  "model_name": "openai//data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+  "worker_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/native-openhands/bin/python",
+  "max_model_len": 32768,
+  "batch_phase_one_limit_s": 43200,
+  "per_task_time_limit_s": null,
+  "adk_solver": false,
+  "changes": [
+    "Gemma and its local OpenAI endpoint replace the provider/model; upstream LLM defaults remain with a 32768 input ceiling",
+    "The complete authors' SWE-bench main() runs with the exact Git-pinned SDK 1.27.0 submodule and runtime dependency versions",
+    "A sanitized issue/repository adapter replaces dataset downloads; the prepared SDK synthetic baseline SHA replaces historical base_commit inside the original repository setup",
+    "Fresh network-disabled clones of the official prepared task replace authors' Docker image builds; original agent-server API, HTTP/SSE/WebSocket clients and tools remain",
+    "Only frozen native runtime packages, original public skills, local tokenizer and private transport sockets are mounted; the native site is read-only and task test Python dependencies are retained",
+    "Prepared bind-mounted site-packages are snapshotted into the private image and restored per native attempt; PYTHONPATH and generated editable-install metadata point to the active repository copy",
+    "Original benchmark environment setup commands run against each fresh native workspace",
+    "Local tokenizer JSON supplies the original LiteLLM token counter without fetching tokenizer data from the Hub; no Transformers chat-template counting claim",
+    "Immutable Git bundles supply original version lookup and public skill loading offline; EXTENSIONS_REF pins the declared public extension revision with the original selection behavior",
+    "Other benchmark-domain and development packages excluded by the declared runtime export are not used by the selected original SWE-bench inference entry point",
+    "The default upstream instruction mentions a Conda environment absent from the official prepared task; the original prompt is retained",
+    "Only issue problem_statement, repo and prepared baseline metadata enter the solver; official hidden tests remain evaluator-only",
+    "32k server context and 12-hour batch phase-one cap; original iterations, critic/retry, fake-user and timeout policies are retained without added per-task caps",
+    "One original benchmark worker operates on each task recipe; cross-task original benchmark concurrency is not reproduced"
+  ],
+  "sampling": "Native configuration; omitted fields inherit the pinned Gemma server defaults",
+  "submission_policy": "Original main() aggregate choice, including its native error-patch recovery; no additional salvage or hidden-test selection",
+  "openhands_sources": {
+    "benchmark": "405bae7140d7e961a75f4910a0b2e7069731db96",
+    "sdk": "43376f1868ffd702746080714a59c16d3f69ec12",
+    "extensions": "d008b81c44ae4d56d319e3b8f28ca35fc40aacbc"
+  },
+  "assets_sha256": "e1c6999e3105f8088f086e2347edef54812a10a8788cc567f7f35d81f12207ee",
+  "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"
+}

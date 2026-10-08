@@ -1,0 +1,18 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-08_014_openhands-native",
+  "status": "running",
+  "incomplete": true,
+  "derived": null,
+  "decision": "pending",
+  "phase_one_used_s": 3074.883609437995,
+  "started_at_utc": "2026-10-08T00:14:25.018092+00:00",
+  "finished_at_utc": null,
+  "pid": 2551896,
+  "current_observation": "fastapi_13537",
+  "progress": {
+    "completed": 4,
+    "planned": 75,
+    "partial": true
+  }
+}
