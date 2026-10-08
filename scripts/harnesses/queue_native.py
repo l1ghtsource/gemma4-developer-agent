@@ -28,7 +28,13 @@ def main() -> None:
     parser.add_argument("--method", choices=sorted(NATIVE_METHODS), required=True)
     parser.add_argument(
         "--policy",
-        choices=["context-v1", "heredoc-v1", "swe-context-v1", "agentless-context-v1"],
+        choices=[
+            "context-v1",
+            "heredoc-v1",
+            "swe-context-v1",
+            "agentless-context-v1",
+            "provider-budget-v1",
+        ],
     )
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--audit-port", type=int, required=True)

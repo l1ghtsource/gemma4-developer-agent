@@ -11,6 +11,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from gemma4_agent.harnesses import native_socket
+from gemma4_agent.harnesses.native_provider_budget import ProviderBudgetBridge
 from gemma4_agent.harnesses.native_socket import SocketRelay
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 
@@ -111,8 +112,18 @@ def run_qwen(request: dict[str, Any], output: Path) -> dict[str, Any]:
     ).strip()
     link_dir = Path(tempfile.mkdtemp(prefix="g4qwen-", dir="/tmp"))
     (link_dir / "data").symlink_to(temporary, target_is_directory=True)
-    relay = SocketRelay(link_dir / "data/model.sock", (endpoint.hostname, endpoint.port))
+    budget = (
+        ProviderBudgetBridge(request["api_base"], output, request["provider_budget_policy"])
+        if request.get("provider_budget_policy") is not None
+        else None
+    )
+    relay = SocketRelay(
+        link_dir / "data/model.sock",
+        budget.address if budget is not None else (endpoint.hostname, endpoint.port),
+    )
     try:
+        if budget is not None:
+            budget.start()
         relay.start()
         code = (
             f"import sys; sys.path.insert(0,{CONTAINER_RUNTIME!r}); "
@@ -185,7 +196,10 @@ def run_qwen(request: dict[str, Any], output: Path) -> dict[str, Any]:
             "n_model_calls": terminal.get("num_turns", 0),
             "input_tokens": usage.get("input_tokens"),
             "output_tokens": usage.get("output_tokens"),
-            "max_context_tokens": None,
+            "max_context_tokens": budget.stats()["max_reserved_context_tokens"]
+            if budget is not None
+            else None,
+            "provider_budget_stats": budget.stats() if budget is not None else None,
             "token_usage_note": "Original CLI usage; num_turns counts native turns, not all side-model API requests. The audited HTTP count records actual requests.",
             "relay_errors": relay.errors,
             "native_classes": {
@@ -198,4 +212,6 @@ def run_qwen(request: dict[str, Any], output: Path) -> dict[str, Any]:
         }
     finally:
         relay.stop()
+        if budget is not None:
+            budget.stop()
         shutil.rmtree(link_dir)

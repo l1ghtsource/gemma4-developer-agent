@@ -12,6 +12,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from gemma4_agent.harnesses import native_socket
+from gemma4_agent.harnesses.native_provider_budget import ProviderBudgetBridge
 from gemma4_agent.harnesses.native_socket import SocketRelay
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 
@@ -211,8 +212,18 @@ def run_opencode(request: dict[str, Any], output: Path) -> dict[str, Any]:
     ).strip()
     link_dir = Path(tempfile.mkdtemp(prefix="g4opencode-", dir="/tmp"))
     (link_dir / "data").symlink_to(temporary, target_is_directory=True)
-    relay = SocketRelay(link_dir / "data/model.sock", (endpoint.hostname, endpoint.port))
+    budget = (
+        ProviderBudgetBridge(request["api_base"], output, request["provider_budget_policy"])
+        if request.get("provider_budget_policy") is not None
+        else None
+    )
+    relay = SocketRelay(
+        link_dir / "data/model.sock",
+        budget.address if budget is not None else (endpoint.hostname, endpoint.port),
+    )
     try:
+        if budget is not None:
+            budget.start()
         relay.start()
         code = (
             f"import sys; sys.path.insert(0,{CONTAINER_RUNTIME!r}); "
@@ -324,7 +335,10 @@ def run_opencode(request: dict[str, Any], output: Path) -> dict[str, Any]:
             "n_model_calls": len(assistants),
             "input_tokens": sum(m.get("tokens", {}).get("input", 0) for m in assistants),
             "output_tokens": sum(m.get("tokens", {}).get("output", 0) for m in assistants),
-            "max_context_tokens": None,
+            "max_context_tokens": budget.stats()["max_reserved_context_tokens"]
+            if budget is not None
+            else None,
+            "provider_budget_stats": budget.stats() if budget is not None else None,
             "native_sessions": len(sessions),
             "token_usage_note": "Original main and child session exports; side-model requests are additionally counted by the HTTP audit.",
             "relay_errors": relay.errors,
@@ -342,4 +356,6 @@ def run_opencode(request: dict[str, Any], output: Path) -> dict[str, Any]:
         }
     finally:
         relay.stop()
+        if budget is not None:
+            budget.stop()
         shutil.rmtree(link_dir)

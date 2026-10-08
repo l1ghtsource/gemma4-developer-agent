@@ -85,6 +85,15 @@ container before CLI exit; the complete original JSON bytes are retained before
 parsing. This avoids losing large exports through the CLI's stdout pipe.
 CPU fake-model probes test tools and transport, not solve quality.
 
+The optional `provider-budget-v1` adaptation for Qwen Code and OpenCode counts
+the actual serving chat template before inference and decreases only completion
+allowance to available context, reserving 128 framing tokens. It preserves native
+messages, tool schemas, sampling, reasoning and compaction. Oversized inputs fail
+explicitly without truncation. Original requests and output-change events remain
+beside the byte-preserving auditor's forwarded requests; the compatibility gate
+matches every actual request and checks that only output allowance changed.
+This is a declared provider adaptation, distinct from an unchanged native run.
+
 Each method uses 32,768 server context tokens and a recorded 12-hour phase-one batch
 budget, including model startup and task setup. There is no added per-task deadline.
 Original native step/command limits remain in the source configuration. Dollar caps

@@ -17,6 +17,10 @@ import httpx
 from gemma4_agent.evaluation.runner import LOCAL_DISTRIBUTED_ENV, preflight, timestamp
 from gemma4_agent.harnesses.native_agentless_context import AGENTLESS_CONTEXT_POLICY
 from gemma4_agent.harnesses.native_context import CONTEXT_POLICY
+from gemma4_agent.harnesses.native_provider_budget import (
+    PROVIDER_BUDGET_POLICY,
+    verify_provider_budget_audit,
+)
 from gemma4_agent.harnesses.native_sandbox import native_phase_one
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 from gemma4_agent.harnesses.rex_compatibility import patch_rex_heredocs
@@ -146,6 +150,7 @@ def populate_native(
         "heredoc-v1": {"swe-agent"},
         "swe-context-v1": {"swe-agent"},
         "agentless-context-v1": {"agentless"},
+        "provider-budget-v1": {"qwen-code", "opencode"},
     }
     if policy is not None and method not in supported_policies.get(policy, set()):
         raise ValueError(f"Unsupported native method/policy combination: {method}/{policy}")
@@ -388,6 +393,16 @@ def populate_native(
                 "No additional thinking, tool, turn or per-task limit is introduced; native stage sampling and all recorded raw provider responses remain",
             ]
         )
+    if policy == "provider-budget-v1":
+        connector["policy"] = policy
+        connector["provider_budget_policy"] = PROVIDER_BUDGET_POLICY
+        connector["changes"].extend(
+            [
+                "Declared provider-budget-v1 adaptation: count the exact native chat template through the serving tokenizer before every model request; decrease only requested completion allowance to remaining context with 128 framing tokens reserved",
+                "Original messages, tools, sampling, reasoning, pruning and compaction remain; an input exceeding available context fails explicitly without issue/history truncation",
+                "A separate provider bridge preserves original request payloads and hashes beside output-change events; the byte-preserving research auditor records actual forwarded model requests",
+            ]
+        )
     if method == "swe-agent":
         connector["changes"].append(
             "A transparent completion observer records actual response token usage, including reasoning and tool arguments; original native estimates are retained separately"
@@ -458,7 +473,9 @@ def populate_native(
         "phase": "A",
         "run_type": "evaluation",
         "parent_exp": (
-            "2026-10-07_012_agentless-native"
+            "2026-10-06_001_no-lora-sample"
+            if policy == "provider-budget-v1"
+            else "2026-10-07_012_agentless-native"
             if policy == "agentless-context-v1"
             else "2026-10-07_011_swe-agent-heredoc-v1-native"
             if policy == "swe-context-v1"
@@ -471,7 +488,9 @@ def populate_native(
             else "2026-10-06_001_no-lora-sample"
         ),
         "hypothesis": (
-            "Reduce truncated repair completions and oversized localization failures in full native Agentless on Gemma; measure the declared bundled adaptation against the no-LoRA baseline"
+            f"Make native {method} completion reservations compatible with the actual Gemma 32k chat template; measure original agent quality and costs with an output-only provider adaptation"
+            if policy == "provider-budget-v1"
+            else "Reduce truncated repair completions and oversized localization failures in full native Agentless on Gemma; measure the declared bundled adaptation against the no-LoRA baseline"
             if policy == "agentless-context-v1"
             else "Preserve Gemma reasoning history and prevent context overflow in native SWE-agent while retaining the heredoc repair; measure the bundled system against the no-LoRA baseline"
             if policy == "swe-context-v1"
@@ -482,7 +501,9 @@ def populate_native(
             else f"Measure full native {method} on Gemma and the frozen local task environment"
         ),
         "single_change": (
-            "Bundled stage output allowances, exact request token counting and oversized localization views; original prompts, 40-patch/40-reproducer sampling, parser and reranking retained"
+            "Exact provider chat token counting and output-only clamping; original prompts, tools, native context policy and sampling retained"
+            if policy == "provider-budget-v1"
+            else "Bundled stage output allowances, exact request token counting and oversized localization views; original prompts, 40-patch/40-reproducer sampling, parser and reranking retained"
             if policy == "agentless-context-v1"
             else "Bundled heredoc repair, bounded API history, explicit thinking/output reserves and Gemma reasoning-field bridge; original prompts, tools, parser, temperature and submission retained"
             if policy == "swe-context-v1"
@@ -584,7 +605,9 @@ def populate_native(
         "Complete upstream source, original configuration, connector changes, model, environment and wrapper hashes "
         "are frozen before inference. "
         + (
-            "The declared Agentless bundle increases repair/reproducer output and bounds oversized localization views with exact request token counting. Original prompts, native stages, 40-patch/40-reproducer sampling and reranking remain. "
+            "The declared provider-budget-v1 adaptation counts actual chat-template tokens and clamps only output allowance. Original prompts, tools, sampling, reasoning and native context processing remain; original and forwarded requests are audited separately. "
+            if policy == "provider-budget-v1"
+            else "The declared Agentless bundle increases repair/reproducer output and bounds oversized localization views with exact request token counting. Original prompts, native stages, 40-patch/40-reproducer sampling and reranking remain. "
             if policy == "agentless-context-v1"
             else "The declared swe-context-v1 bundle retains the heredoc repair, bounds the API history, reserves output/thinking tokens and restores Gemma reasoning history. Original prompts, tools, parser and full native traces remain. "
             if policy == "swe-context-v1"
@@ -1067,6 +1090,14 @@ def native_probe(
             for line in (attempt.parent / "http_requests.jsonl").read_text().splitlines():
                 if json.loads(line)["request"].get("model") != str(MODEL):
                     raise ValueError("Every OpenHands model request must use local Gemma")
+    if policy == "provider-budget-v1":
+        for row in rows:
+            attempt = (run / row["evaluator_result_path"]).parent
+            payloads = [
+                json.loads(line)["request"]
+                for line in (attempt / "http_requests.jsonl").read_text().splitlines()
+            ]
+            verify_provider_budget_audit(attempt / "native", payloads)
     plan = json.loads((run / "run.json").read_text())
     proof = {
         "method": method,

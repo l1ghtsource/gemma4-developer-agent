@@ -32,6 +32,8 @@ def solver_input(
         result["gemma_reasoning_bridge"] = True
     if connector.get("agentless_context_policy") is not None:
         result["agentless_context_policy"] = connector["agentless_context_policy"]
+    if connector.get("provider_budget_policy") is not None:
+        result["provider_budget_policy"] = connector["provider_budget_policy"]
     if plan["method"] == "live-swe-agent":
         result["backend_source"] = str(run / "config/backend")
     if plan["method"] == "swe-agent":
