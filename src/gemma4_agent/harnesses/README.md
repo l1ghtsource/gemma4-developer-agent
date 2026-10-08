@@ -29,6 +29,18 @@ Compatibility diagnostics cannot establish quality. The [experiment index](../..
 owns run status and metrics. ADK adapters in `candidates.py` are separate portability
 experiments; they are not reproductions of complete upstream agents.
 
+`kaggle_recovery.py` builds optimized descendants of completed cv_v2 experiments
+040–046 and repeats 047 byte-for-byte as a control. It freezes compact method-specific
+instructions, a standard-library repair-helper skill and declared generation settings.
+Agentless uses a tool-free issue-query planner followed by one repair/validation agent.
+The helper applies only unique exact edits; fuzzy matches suggest locations and never
+change source. All task IDs, scorer/backend bytes and common task budgets are retained.
+These bundled candidates require complete new measurements before gains can be claimed.
+
+In the Linux evaluator environment, launch the comparison from the repository root:
+`PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.kaggle_pool launch --variant recovery-v1`.
+The shared pool performs technical fixtures before registering research experiments.
+
 Run from the repository root in the official evaluator environment with the project
 package available through `PYTHONPATH=src`:
 

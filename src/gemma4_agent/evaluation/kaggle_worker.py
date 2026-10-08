@@ -68,6 +68,7 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
         output,
         plan["effective_config"]["sampling"],
         LlmEventSummarizer._DEFAULT_PROMPT_TEMPLATE.split("{conversation_history}")[0],
+        plan["effective_config"].get("stage_sampling"),
     )
     http_client = audit.client()
 

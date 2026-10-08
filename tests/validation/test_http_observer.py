@@ -71,6 +71,33 @@ def test_changed_sampling_is_rejected_before_the_provider(
     assert observer.errors
 
 
+def test_declared_stage_sampling_is_observed_without_mutating_the_request(
+    observer: HttpObserver, payload: dict
+) -> None:
+    observer.stage_sampling = {
+        "query_plan": observer.sampling
+        | {
+            "max_output_tokens": 512,
+            "thinking_config": {"include_thoughts": True, "thinking_budget": 128},
+        }
+    }
+    payload.update(max_tokens=512, thinking_token_budget=128)
+    body = json.dumps(payload).encode()
+    request = httpx.Request("POST", "http://localhost/v1/chat/completions", content=body)
+    asyncio.run(observer.request(request))
+    assert request.content == body
+    row = json.loads((observer.output / "http_requests.jsonl").read_text())
+    assert row["sampling_role"] == "query_plan"
+    assert not observer.errors
+    payload["thinking_token_budget"] = 256
+    with pytest.raises(ValueError, match="HTTP"):
+        asyncio.run(
+            observer.request(
+                httpx.Request("POST", "http://localhost/v1/chat/completions", json=payload)
+            )
+        )
+
+
 def test_cancelled_sdk_request_closes_upstream_connection(
     observer: HttpObserver, payload: dict
 ) -> None:
@@ -106,3 +133,40 @@ def test_cancelled_sdk_request_closes_upstream_connection(
             await asyncio.wait_for(disconnected.wait(), 2)
 
     asyncio.run(check())
+
+
+@pytest.mark.parametrize("budget", [128, 1024, 4096])
+def test_compaction_inherits_the_registered_model_thinking_route(
+    observer: HttpObserver, budget: int
+) -> None:
+    observer.sampling = observer.sampling | {
+        "thinking_config": {"include_thoughts": True, "thinking_budget": budget}
+    }
+    payload = {
+        "model": "gemma",
+        "messages": [{"role": "user", "content": "Pinned summary: previous actions"}],
+        "chat_template_kwargs": {"enable_thinking": True},
+        "thinking_token_budget": budget,
+    }
+    body = json.dumps(payload).encode()
+    request = httpx.Request("POST", "http://localhost/v1/chat/completions", content=body)
+    asyncio.run(observer.request(request))
+    assert request.content == body
+    assert not observer.errors
+    row = json.loads((observer.output / "http_requests.jsonl").read_text())
+    assert row["request_kind"] == "official_compaction"
+    payload["thinking_token_budget"] = budget + 1
+    with pytest.raises(ValueError, match="HTTP thinking budget"):
+        asyncio.run(
+            observer.request(
+                httpx.Request("POST", "http://localhost/v1/chat/completions", json=payload)
+            )
+        )
+    payload["thinking_token_budget"] = budget
+    payload["max_tokens"] = 4096
+    with pytest.raises(ValueError, match="compaction max_tokens"):
+        asyncio.run(
+            observer.request(
+                httpx.Request("POST", "http://localhost/v1/chat/completions", json=payload)
+            )
+        )

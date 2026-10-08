@@ -19,6 +19,7 @@ from scripts.quality import check_project_docs as docs
         ("experiments/run/logs/task.txt", False),
         ("experiments/run/config/wrapper/src/solver.py", True),
         ("experiments/run/config/connector.json", True),
+        ("experiments/run/config/src/._worker.py", False),
         ("experiments/run/run.json", True),
         ("experiments/run/experiment.md", True),
         ("src/component/README.md", True),

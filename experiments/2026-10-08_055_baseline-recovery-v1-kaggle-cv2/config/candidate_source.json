@@ -1,0 +1,51 @@
+{
+  "source_directory": "/data/projects/a_akifev/gemma4-agent/submissions/sub1",
+  "borrowed_at_utc": "2026-10-08T10:39:12.617200+00:00",
+  "files_sha256": {
+    "agent.yaml": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9",
+    "eval_config.yaml": "fb417d066f755f851cdc7e049a3a2cb63241635bd773278087791797478780e1",
+    "prompts/system.md": "b89f290982e493c600942589e489e97644da6a0abbc09f3022e9360cafbf4485",
+    "configs/sampling.yaml": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6"
+  },
+  "adapter_policy": "No LoRA",
+  "source_parent": "001 with refreshed exact sub1 budget/prompt",
+  "method": "baseline",
+  "parent_exp": "2026-10-08_047_baseline-kaggle-cv2",
+  "reproduction_scope": "Exact pinned Andrey sub1 solver package; common external317 evaluator and serving",
+  "candidate_sha256": "17be54b6ecc7f863524963ccc285a47de5b230551ea6375977cba8353bff9219",
+  "solver_files_sha256": {
+    "agent.yaml": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9",
+    "configs/sampling.yaml": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6",
+    "eval_config.yaml": "fb417d066f755f851cdc7e049a3a2cb63241635bd773278087791797478780e1",
+    "prompts/system.md": "b89f290982e493c600942589e489e97644da6a0abbc09f3022e9360cafbf4485"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "top_k": 40,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 4096
+    }
+  },
+  "budget_profile": "andrey",
+  "evaluation_budgets": {
+    "timeout_seconds": 300,
+    "max_tool_calls": 45,
+    "max_time_minutes": 4.5,
+    "max_turns": 80
+  },
+  "compatibility_limitations": [
+    "H200 batched research inference with virtual TP4 L4 timing; real L4 runtime is not certified"
+  ],
+  "variant": "baseline-repeat",
+  "campaign": "kaggle-external317-recovery-v1",
+  "hypothesis": "Measure repeat variation of the unchanged sub1 control",
+  "single_change": "Unchanged pinned sub1 solver package repeated as the common-protocol control",
+  "method_strategy": null,
+  "stage_sampling": {},
+  "parent_candidate_sha256": "17be54b6ecc7f863524963ccc285a47de5b230551ea6375977cba8353bff9219",
+  "failure_analysis_path": "experiments/2026-10-08_047_baseline-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "d06414b617bd5f62af0fa5f65bf0af3dafc5a6f7558d41958416c26b32bef077"
+}

@@ -11,12 +11,19 @@ from gemma4_agent.evaluation.sampling import validate_sampling
 class HttpObserver:
     """Audit the actual asynchronous SDK connection without a forwarding HTTP server."""
 
-    def __init__(self, output: Path, sampling: dict[str, Any], compaction_prefix: str) -> None:
+    def __init__(
+        self,
+        output: Path,
+        sampling: dict[str, Any],
+        compaction_prefix: str,
+        stage_sampling: dict[str, dict[str, Any]] | None = None,
+    ) -> None:
         self.output = output
         self.sampling = sampling
         self.compaction_prefix = compaction_prefix
         self.errors: list[str] = []
         self.requests = 0
+        self.stage_sampling = stage_sampling or {}
 
     async def request(self, request: httpx.Request) -> None:
         if not request.url.path.endswith("/chat/completions"):
@@ -24,12 +31,18 @@ class HttpObserver:
         payload = json.loads(request.content)
         error = None
         kind = "unchecked"
-        try:
-            kind = validate_sampling(
-                payload, None, sampling=self.sampling, compaction_prefix=self.compaction_prefix
-            )
-        except ValueError as exc:
-            error = str(exc)
+        role = None
+        for name, policy in {"main": self.sampling, **self.stage_sampling}.items():
+            try:
+                kind = validate_sampling(
+                    payload, None, sampling=policy, compaction_prefix=self.compaction_prefix
+                )
+                role = name
+                error = None
+                break
+            except ValueError as exc:
+                error = str(exc)
+        if error:
             self.errors.append(error)
         self.requests += 1
         request.extensions["audit_started"] = time.perf_counter()
@@ -41,6 +54,7 @@ class HttpObserver:
                         "time": time.time(),
                         "request": payload,
                         "request_kind": kind,
+                        "sampling_role": role,
                         "sampling_error": error,
                         "request_number": self.requests,
                     }

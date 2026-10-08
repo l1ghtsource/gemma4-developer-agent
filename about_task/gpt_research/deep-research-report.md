@@ -134,11 +134,17 @@ Experiments 032–039 passed tiny technical fixtures but were stopped when real
 their partial outcomes. The corrected transport observes direct SDK connections,
 closes them on cancellation and starts with Andrey's 12 workers per GPU. Agentless
 localization stages now receive localization-only budget guidance. Experiments
-040–047 passed fresh technical gates for all eight packages and are running with
+040–047 completed all 317 observations per method with
 12 workers per GPU. The baseline package remains byte-for-byte identical to the
 captured current sub1; the seven other packages retain declared ADK substitutions.
-Next gate: complete all 317 observations per method, compare resolution, errors and
-measured task throughput, then qualify the sequential virtual L4 cost. Preserve
+The outcome and trace analyses are recorded beside each experiment. Experiments
+056–063 evaluate one recovery descendant per method plus an unchanged baseline
+repeat: compact instructions, bounded reads/exact edits, source-only repair and
+prompt termination after submission. Agentless replaces unbounded localization
+loops with a tool-free query planner and one repair/validation stage. Generation
+budgets change explicitly; task caps, task order, scorer and backend stay fixed.
+Next gate: complete the descendants, compare paired development outcomes, errors
+and measured throughput, then qualify sequential virtual L4 cost. Preserve
 package hashes and declared substitutions; ADK ports are not native reproductions
 and the H200 token fit does not certify real L4 compliance.
 

@@ -1,0 +1,75 @@
+{
+  "method": "opencode",
+  "source_url": "https://github.com/anomalyco/opencode",
+  "source_commit": "53d1eabb61e21162157817bf677da0a4ad3332e3",
+  "native_prompt_capture": {
+    "native_run": "2026-10-08_016_opencode-provider-budget-v1-native",
+    "native_request_path": "experiments/2026-10-08_016_opencode-provider-budget-v1-native/artifacts/replicate-0/fastapi_11194/attempt-0001/http_requests.jsonl",
+    "system_sha256": "e81a73c0a54e847fd3c1d35daced04e4a4fc6266cfa774f524e84c60537a8187",
+    "tool_names": [
+      "bash",
+      "edit",
+      "glob",
+      "grep",
+      "read",
+      "skill",
+      "task",
+      "todowrite",
+      "webfetch",
+      "write"
+    ],
+    "sampling": {
+      "temperature": null,
+      "top_p": null,
+      "top_k": null,
+      "max_tokens": 16384,
+      "chat_template_kwargs": null
+    }
+  },
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory"
+  ],
+  "parent_exp": "2026-10-08_045_opencode-kaggle-cv2",
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-recovery-v1",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "candidate_sha256": "54117b23ff81504917db8d7f94c90e00550a426de6b362ecff31a3a1b84e6dff",
+  "solver_files_sha256": {
+    "agent.yaml": "755c4bf42bcf44418afcc919c02e8961b782e5d21b4587d339b3b00ca7c628b0",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "281f11431e1b4873be1efbbac8ab6bb3d6b470f8d1c7688aa24d3372f674e9d5",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "budget_profile": "andrey",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.5,
+    "max_tool_calls": 45,
+    "max_turns": 80,
+    "timeout_seconds": 300
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score",
+  "variant": "recovery-v1",
+  "hypothesis": "Reduce observed exploration, summarization, test-edit and post-submit losses under the unchanged common budget",
+  "single_change": "Bundled compact method-specific recovery policy, bounded lexical/exact-edit skill, 1024 thinking / 4096 output allowance; Agentless uses a tool-free query planner followed by one repair/validation agent",
+  "method_strategy": "Read the nearby implementation conventions and the most relevant existing test before editing. Repair the reported behavior, including exact public API names and edge cases. Verify once, inspect the diff once and submit; do not investigate file-count differences caused by harness scaffolding.",
+  "stage_sampling": {},
+  "parent_candidate_sha256": "4858426ac8464a181342313ee0f3565d343802bcb8728717e3704e50d04fc689",
+  "failure_analysis_path": "experiments/2026-10-08_045_opencode-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "1b7ea66f67dccfb507f63a977323f151d1d310d24a7d5244eb3fb843b28dc23a"
+}

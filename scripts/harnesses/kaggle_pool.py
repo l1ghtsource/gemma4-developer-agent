@@ -19,6 +19,7 @@ def main() -> None:
         "--profile-request", type=Path, help="Profile concurrency using a recorded dev request."
     )
     launch.add_argument("--budget-profile", choices=["andrey", "unlimited"], default="andrey")
+    launch.add_argument("--variant", choices=["original", "recovery-v1"], default="original")
     resume = sub.add_parser(
         "resume", help="Continue unchanged aborted runs, retaining completed outcomes."
     )
@@ -52,6 +53,7 @@ def main() -> None:
             args.reuse_probes,
             args.profile_request,
             args.budget_profile,
+            args.variant,
         )
     else:
         from gemma4_agent.evaluation.kaggle_worker import worker

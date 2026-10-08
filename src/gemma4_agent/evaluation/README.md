@@ -61,6 +61,15 @@ is reported separately from incomplete infrastructure attempts; the latter preve
 a complete end-to-end research clock claim. Recovery startups enter the conservative
 projection, and original solver inputs remain unchanged.
 
+Development failure inspection uses `python -m scripts.validation.analyze_failures <run>`.
+The report covers observed tools, localization-stage activity, edits, repeated actions,
+compaction usage and verification conflicts. These are heuristic signals rather than
+causal labels. Full request/trace bytes remain on the evaluation host. Explicitly
+registered per-stage generation settings are audited at HTTP without modifying them.
+ADK compaction omits its generation limits but inherits the compiled model route's
+thinking settings. The audit validates that route against registered sampling;
+it does not assume every candidate uses the baseline's 4096-token thinking budget.
+
 The original backend bytes remain frozen. The execution overlay opens existing shared
 CPU-slot files for reading before flock, allowing both users to share the same core
 locks without changing their permissions. Sandbox installs use a private copy-on-write

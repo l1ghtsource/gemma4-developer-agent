@@ -30,11 +30,9 @@ def validate_sampling(
         and isinstance(messages[0].get("content"), str)
         and messages[0]["content"].startswith(compaction_prefix)
     )
-    thinking = (
-        {"include_thoughts": True, "thinking_budget": 4096}
-        if compaction
-        else policy["thinking_config"]
-    )
+    # ADK's summarizer reuses the compiled model route, including its thinking settings.
+    # Its generation config omits temperature and output limits, but not route extras.
+    thinking = policy["thinking_config"]
     if (
         payload.get("chat_template_kwargs", {}).get("enable_thinking")
         != thinking["include_thoughts"]

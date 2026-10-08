@@ -185,6 +185,9 @@ def experiment_errors(root: Path) -> list[str]:
 
 def maintained_file(path: Path, root: Path) -> bool:
     """Raw frozen upstream sources and execution evidence keep their original text."""
+    if path.name.startswith("._"):
+        # AppleDouble sidecars in frozen inputs are binary filesystem metadata.
+        return False
     parts = path.relative_to(root).parts
     if len(parts) < 3 or parts[0] != "experiments":
         return True

@@ -130,8 +130,19 @@ def prepare(
         "parent_exp": source["parent_exp"],
         "phase": "A",
         "run_type": "evaluation",
-        "hypothesis": f"Measure the declared Kaggle port of {source['method']} on exact external317 with shared batched Gemma inference",
-        "single_change": "Bundled declarative ADK transfer, sandbox skill tools and common batched runner; substitutions recorded, no individual causal claim",
+        "hypothesis": source.get(
+            "hypothesis",
+            f"Measure the declared Kaggle port of {source['method']} on exact external317 with shared batched Gemma inference",
+        ),
+        "single_change": source.get(
+            "single_change",
+            "Bundled declarative ADK transfer, sandbox skill tools and common batched runner; substitutions recorded, no individual causal claim",
+        ),
+        "variant": source.get("variant", "original"),
+        "failure_analysis": {
+            "path": source.get("failure_analysis_path"),
+            "sha256": source.get("failure_analysis_sha256"),
+        },
         "split_id": "cv_v2",
         "eval_protocol": "external_dev",
         "seeds": [],
@@ -190,6 +201,7 @@ def prepare(
         "effective_config": {
             "max_model_len": 32768,
             "sampling": source["sampling"],
+            "stage_sampling": source.get("stage_sampling", {}),
             "max_tool_calls": budgets["max_tool_calls"],
             "max_turns": budgets["max_turns"],
             "max_time_minutes": budgets["max_time_minutes"],
@@ -531,7 +543,12 @@ def campaign(
     reuse_probes: Path | None = None,
     profile_request: Path | None = None,
     budget_profile: str = "andrey",
+    variant: str = "original",
 ) -> None:
+    if variant not in {"original", "recovery-v1"}:
+        raise ValueError("Unknown campaign variant")
+    if variant == "recovery-v1" and budget_profile != "andrey":
+        raise ValueError("Recovery comparisons retain the registered Andrey budget profile")
     freeze_external(root, root / "data/external317", check=True)
     diagnostic = (
         root / ".runtime/diagnostics/kaggle-pool" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
@@ -539,12 +556,19 @@ def campaign(
     diagnostic.mkdir(parents=True, exist_ok=False)
     backend = root / ".runtime/diagnostics/cv2-migration/backend"
     ids = (root / "experiments/_splits/cv_v2/external_dev_ids.txt").read_text().splitlines()
-    candidates = [
-        build_kaggle(
-            root, method, diagnostic / "candidates" / method, budget_profile=budget_profile
-        )
-        for method in METHODS
-    ]
+    if variant == "recovery-v1":
+        from gemma4_agent.harnesses.kaggle_recovery import build_recovery
+
+        candidates = [
+            build_recovery(root, method, diagnostic / "candidates" / method) for method in METHODS
+        ]
+    else:
+        candidates = [
+            build_kaggle(
+                root, method, diagnostic / "candidates" / method, budget_profile=budget_profile
+            )
+            for method in METHODS
+        ]
     fixture, fixture_id = create_fixture(diagnostic / "technical-fixture")
     probes = []
     pending = []
@@ -615,7 +639,7 @@ def campaign(
                 run = (
                     root
                     / "experiments"
-                    / f"{datetime.now(UTC):%Y-%m-%d}_{number:03d}_{method}-kaggle-cv2"
+                    / f"{datetime.now(UTC):%Y-%m-%d}_{number:03d}_{method}-{'recovery-v1-' if variant == 'recovery-v1' else ''}kaggle-cv2"
                 )
                 prepare(root, run, candidate, ids, backend, diagnostic=False)
                 shutil.copy2(

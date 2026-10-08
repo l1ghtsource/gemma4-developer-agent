@@ -1,0 +1,71 @@
+{
+  "method": "openhands",
+  "source_url": "https://github.com/OpenHands/software-agent-sdk",
+  "source_commit": "43376f1868ffd702746080714a59c16d3f69ec12",
+  "native_prompt_capture": {
+    "native_run": "2026-10-08_014_openhands-native",
+    "native_request_path": "experiments/2026-10-08_014_openhands-native/artifacts/replicate-0/fastapi_11194/attempt-0001/http_requests.jsonl",
+    "system_sha256": "b5e5281fa897b6a668ef8fa89ced28e04ece17a7df2ce25640d9dba5656de3eb",
+    "tool_names": [
+      "terminal",
+      "file_editor",
+      "task_tracker",
+      "finish",
+      "think",
+      "invoke_skill"
+    ],
+    "sampling": {
+      "temperature": null,
+      "top_p": null,
+      "top_k": null,
+      "max_tokens": null,
+      "chat_template_kwargs": null
+    }
+  },
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory"
+  ],
+  "parent_exp": "2026-10-08_044_openhands-kaggle-cv2",
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-recovery-v1",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "candidate_sha256": "cd26cdcb242d8375ed0613509a7cb7e804c6b5c892d9d6690e62a52ba36fbca6",
+  "solver_files_sha256": {
+    "agent.yaml": "ba58a1e1b9632b71192dcf5c08ff1801c3e05c0a8d38ca15c08e22cc8a0d6a8e",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "1a1dc74c7c69abe2eaa35ae829eff722c6afa6ac49658b809c7d6f46bef42fb6",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "budget_profile": "andrey",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.5,
+    "max_tool_calls": 45,
+    "max_turns": 80,
+    "timeout_seconds": 300
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score",
+  "variant": "recovery-v1",
+  "hypothesis": "Reduce observed exploration, summarization, test-edit and post-submit losses under the unchanged common budget",
+  "single_change": "Bundled compact method-specific recovery policy, bounded lexical/exact-edit skill, 1024 thinking / 4096 output allowance; Agentless uses a tool-free query planner followed by one repair/validation agent",
+  "method_strategy": "Use a compact CodeAct cycle: state one causal hypothesis, execute one action, inspect its observation and refine the hypothesis only if contradicted. Apply the source fix before building an elaborate reproducer. Repeated setup or fixture failures are a reason to use an inline check, not to rewrite the test environment.",
+  "stage_sampling": {},
+  "parent_candidate_sha256": "91f5f080dc0d0bcde0c73f18dd4b082e29556d200e8ce6f795c33b4271dbf905",
+  "failure_analysis_path": "experiments/2026-10-08_044_openhands-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "8552dd1d038a04c474fbfee6aac86d32180699bffc57f7f09aa209bf3181e290"
+}
