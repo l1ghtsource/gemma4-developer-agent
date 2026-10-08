@@ -1,0 +1,13 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-08_015_agentless-agentless-context-v1-native",
+  "status": "running",
+  "incomplete": true,
+  "derived": null,
+  "decision": "pending",
+  "phase_one_used_s": 0.0,
+  "started_at_utc": "2026-10-08T01:18:48.941860+00:00",
+  "finished_at_utc": null,
+  "pid": 2551893,
+  "current_observation": "fastapi_11194"
+}

@@ -1,0 +1,23 @@
+[project]
+name = "gemma4-native-harness-runtime"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "mini-swe-agent==2.4.6",
+    "sweagent==1.1.0",
+    "httpx==0.28.1",
+    "libcst",
+    "anthropic",
+    "jsonlines",
+    "llama-index",
+    "swebench",
+    "defusedxml==0.7.1",
+    "flake8==7.3.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+mini-swe-agent = { git = "https://github.com/SWE-agent/mini-swe-agent", rev = "04d809ceab9df28f9adaed044884180159172930" }
+sweagent = { git = "https://github.com/SWE-agent/SWE-agent", rev = "3ea751c087f32b16e039a2233dd6eefecef325d5" }
