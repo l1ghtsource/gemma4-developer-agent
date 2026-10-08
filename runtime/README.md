@@ -2,7 +2,7 @@
 
 Use this guide for Linux installation, serving and environment diagnosis. Research
 priorities are in the [plan](../about_task/gpt_research/deep-research-report.md);
-feedback access follows [cv_v1](../skills/gemma4-developer-agent/validation.md).
+feedback access follows [cv_v2](../skills/gemma4-developer-agent/validation.md).
 
 ## Environments and assets
 
@@ -351,3 +351,16 @@ probe exercises the original file and shell tools before a Gemma compatibility p
 The [harness component](../src/gemma4_agent/harnesses/README.md) owns commands and
 method differences. Native local evaluation is distinct from competition ADK
 packaging and L4 replay. Runtime probes stay in `.runtime/diagnostics/`.
+
+## External317 shared serving
+
+The active validation uses Andrey's unchanged external backend, snapshots and locks.
+Its source bytes are pinned under .runtime/diagnostics/cv2-migration/backend before
+execution. The pool imports that backend with the same swegemma/adk-submission/
+adk-eval-core/google-adk versions (0.2.7/0.2.12/0.1.0/1.36.1). Agent and verification
+commands retain its user/mount/network namespaces and two-CPU command allocation.
+Repository orchestration tests use Python 3.13; the evaluator uses Python 3.12 and
+external sandbox environments use Python 3.13.7. The isolated worker imports only its
+frozen source snapshot. Its package caches and temporary sandboxes remain on the node.
+
+Pool usage and timing interpretation: [evaluation component](../src/gemma4_agent/evaluation/README.md).

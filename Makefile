@@ -45,6 +45,7 @@ docs-check: ## Check maintained documents, links and source hashes.
 
 split-check: ## Verify the frozen split against local task data.
 	$(RUN) python -m scripts.validation.build_splits --check
+	@if [ -d data/external317/snapshots ]; then $(RUN) python -m scripts.validation.external_split --check; fi
 
 check: lint format-check typecheck test docs-check ## Run all checks that do not need local task data.
 

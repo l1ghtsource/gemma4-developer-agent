@@ -233,8 +233,6 @@ def check() -> dict[str, Any]:
             errors.append(f"Module docstring in maintained Python file: {path.relative_to(ROOT)}")
         if re.search(r"[\u0400-\u04ff]", text):
             errors.append(f"Non-English Cyrillic in maintained file: {path.relative_to(ROOT)}")
-        if re.search(r"cv_v[2]", text):
-            errors.append(f"Obsolete active split name: {path.relative_to(ROOT)}")
         if path.suffix == ".md":
             errors.extend(link_errors(path, source=link_source(path, ROOT)))
 
@@ -245,10 +243,13 @@ def check() -> dict[str, Any]:
     for path in unreachable_resources(skill):
         errors.append(f"Unreachable skill resource: {path.relative_to(ROOT)}")
 
-    split = ROOT / "experiments/_splits/cv_v1"
+    active_split = (
+        "cv_v2" if (ROOT / "experiments/_splits/cv_v2/manifest.json").exists() else "cv_v1"
+    )
+    split = ROOT / "experiments/_splits" / active_split
     manifest = json.loads((split / "manifest.json").read_text())
-    if manifest["split_id"] != "cv_v1" or not manifest["frozen"]:
-        errors.append("Active split is not frozen cv_v1")
+    if manifest["split_id"] != active_split or not manifest["frozen"]:
+        errors.append("Active split is not frozen " + active_split)
     for name, expected in manifest["files_sha256"].items():
         if digest(split / name) != expected:
             errors.append(f"Split ID checksum mismatch: {name}")
@@ -260,7 +261,7 @@ def check() -> dict[str, Any]:
     return {
         "status": "passed",
         "maintained_files_checked": len(paths),
-        "active_split": "cv_v1",
+        "active_split": active_split,
         "id_hashes_preserved": True,
         "english_cyrillic_check": "passed; raw source content excluded",
         "local_links": "passed",

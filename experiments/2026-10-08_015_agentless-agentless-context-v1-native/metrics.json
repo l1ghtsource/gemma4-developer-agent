@@ -1,13 +1,20 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-08_015_agentless-agentless-context-v1-native",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 0.0,
+  "decision": "inconclusive",
+  "phase_one_used_s": 15105.946504101012,
   "started_at_utc": "2026-10-08T01:18:48.941860+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-08T05:51:51.746383+00:00",
   "pid": 2551893,
-  "current_observation": "fastapi_11194"
+  "current_observation": "fastapi_14482",
+  "progress": {
+    "completed": 29,
+    "planned": 75,
+    "partial": true
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 15",
+  "decision_reason": "User stopped the historical native cv_v1 campaign before migrating every new comparison to packaged Kaggle solvers on exact external317. Partial artifacts are retained; no complete solve-rate claim."
 }

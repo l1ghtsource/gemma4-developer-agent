@@ -24,3 +24,11 @@ Declared substitutions:
 The native recipe retains its sampling, step and command limits. Missing local dollar costs cannot enforce provider dollar caps. A 32k server context and 12-hour phase-one batch cap apply; there is no added five-minute per-task cap. Costs differ from the previous baseline, so this is a full-system measurement without an equal-budget component claim.
 
 All dev75 observations are required for a complete result. Selection/final are excluded. L4 replay, 120-task timing and deployability under the competition ADK remain separate pending gates.
+
+## User-requested stop and diagnosis
+
+Stopped at the user's request to repair premature one-shot completion and investigate remaining context/provider failures before a separately registered rerun. Partial outcomes are retained; no complete solve-rate claim.
+
+## Migration to packaged external317 comparisons
+
+Stopped at the user's request. Partial outcomes remain inconclusive. New comparisons use separately registered Kaggle packages on cv_v2; their scores cannot be directly paired with these historical cv_v1 observations.

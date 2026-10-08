@@ -1,18 +1,20 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-08_014_openhands-native",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 3074.883609437995,
+  "decision": "inconclusive",
+  "phase_one_used_s": 20509.799068451015,
   "started_at_utc": "2026-10-08T00:14:25.018092+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-08T06:20:49.975865+00:00",
   "pid": 2551896,
-  "current_observation": "fastapi_13537",
+  "current_observation": "fastapi_14459",
   "progress": {
-    "completed": 4,
+    "completed": 28,
     "planned": 75,
     "partial": true
-  }
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 15",
+  "decision_reason": "User stopped the historical native cv_v1 campaign before migrating every new comparison to packaged Kaggle solvers on exact external317. Partial artifacts are retained; no complete solve-rate claim."
 }

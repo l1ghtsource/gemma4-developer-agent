@@ -1,13 +1,20 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-08_017_qwen-code-qwen-context-v1-native",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 0.0,
+  "decision": "inconclusive",
+  "phase_one_used_s": 6648.853109706994,
   "started_at_utc": "2026-10-08T03:42:04.958948+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-08T05:51:52.050729+00:00",
   "pid": 176468,
-  "current_observation": "fastapi_11194"
+  "current_observation": "rich_3067",
+  "progress": {
+    "completed": 55,
+    "planned": 75,
+    "partial": true
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 15",
+  "decision_reason": "User stopped the historical native cv_v1 campaign before migrating every new comparison to packaged Kaggle solvers on exact external317. Partial artifacts are retained; no complete solve-rate claim."
 }

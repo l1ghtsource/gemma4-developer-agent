@@ -101,29 +101,30 @@ mechanisms and limits. Do not force every method into one sequence.
 | Training → finalist | Paired downstream execution and external_selection, compatible export and measured runtime |
 | Finalist → submission | Configuration freeze, one registered final paired audit, independent external_blind confirmation and packaged replay |
 
-Final access and uncertainty follow cv_v1. Each branch registers a resource/time
+Validation access and uncertainty follow cv_v2; protected historical pools retain cv_v1. Each branch registers a resource/time
 budget and stop rule; retain the best validated configuration when a branch misses
 its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 [official dates and rules](../README.md) before submission.
 
 ## Current completion status
 
-- The no-LoRA sample baseline completed its development evaluation and aggregate
-  selection reference. Registrations and measured
-  outcomes belong in the [run index](../../experiments/README.md).
-- Native mini-SWE and live-SWE completed dev75. SWE-agent and Agentless remain
-  under evaluation. Separate context-management variants are under evaluation,
-  and a ReX command-preservation repair has passed its CPU compatibility check.
-  Detailed scores, costs and invalid
-  attempts belong in experiments; no broad public-method winner is selected yet.
-- Frozen local validation and execution tooling are available. Broad external
-  executable validation remains unfinished and blocks transfer claims.
-- The [GitHub pipeline](../../src/gemma4_agent/data_pipeline/README.md) has a verified
-  CPU pilot and resumable broad collection. Candidate volume is separate from
-  execution acceptance and training eligibility.
-- Mass teacher trajectories, Gemma training and submission selection have not started.
+The user changed the active evaluation campaign to exact external317 (cv_v2) and
+requires deployable Kaggle packages for every new comparison. All previous native
+runs and queues were stopped with their evidence retained. Completed native mini-SWE
+and live-SWE results provide source references; incomplete methods have no established
+best score. Their latest usable policies are references for explicitly declared ports.
 
-Next: complete source-pinned native public-agent evaluations on dev75, with original
-recipes and explicit substitutions; then compare solve, token and time costs before
-budget ablations or ADK adaptations. Runtime setup and technical history stay outside
-this plan; use the runtime guide and `.runtime/diagnostics/` when needed.
+Next gate: compile all seven Kaggle packages, exercise their registered tools/skills
+through the same official evaluator on Andrey's exact validation backend, then run the
+frozen external317 pool through shared vLLM servers on GPUs 4–7. Measure complete
+resolution, errors, throughput and virtual L4 cost. Record substitutions and package
+hashes; do not call ADK adaptations native reproductions or claim real L4 compliance
+from the H200 token-latency fit.
+
+Validation and protected historical pools belong in [validation.md](../../skills/gemma4-developer-agent/validation.md).
+Run registration belongs in [experiments.md](../../skills/gemma4-developer-agent/experiments.md).
+Technical compatibility checks stay in .runtime/diagnostics; measured research
+outcomes belong in the [run index](../../experiments/README.md).
+
+The GitHub data pipeline has a verified CPU pilot and resumable collection. Mass
+teacher trajectories, Gemma training and final submission selection have not started.

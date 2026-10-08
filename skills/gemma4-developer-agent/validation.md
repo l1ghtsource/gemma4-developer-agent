@@ -1,7 +1,53 @@
-# Canonical validation — `cv_v1`
+# Canonical validation — `cv_v2`
 
-Reviewed 2026-10-06. All active skills, research and experiment documents use this
-protocol. The unused original LORO placeholders were removed; the actual frozen
+Active from 2026-10-08 at the user's request. New comparisons use the exact external317
+validation already prepared by a_akifev: ext/tasks_hidden_like.jsonl, cleaned snapshots,
+per-task dependency locks and the pinned swegemma_eval.py/isolate.sh backend. We do not
+reselect tasks, change the scorer or independently rebuild this validation.
+The immutable [cv_v2 manifest](../../experiments/_splits/cv_v2/manifest.json) records
+317 IDs, 194 repositories, source bytes and environment bindings.
+
+All 317 tasks are external_dev: full development feedback is permitted. This is an
+adaptive validation set, not a blind final or proof of private-repository transfer.
+Inherited selection used gold-resolved/empty-patch-unresolved screening, at most three
+tasks per repository and limited async coverage. Strict independent JUnit health is
+unverified; primary scores include all 317 and healthy-only scores remain null.
+Gold patches, verification tests and evaluator results remain outside solver packages
+and sandboxes. A failed environment cannot be removed from the fixed denominator.
+
+New solvers must be deployable Kaggle directories: agent.yaml, prompts, supported ADK
+subagents/workflows and deterministic Python scripts in skills. Evaluate that exact
+package through compile_submission. Native agents are source references; declare
+unrepresentable loops, schedulers, sampling/reranking or context behavior. A wrapper
+outside the submission cannot supply additional solver behavior.
+
+The research scheduler uses independent per-task processes/sandboxes, a shared fair
+queue and four vLLM servers on authorized GPUs 4–7, initially eight workers per server.
+Batching accelerates research; it does not establish competition throughput on four L4.
+Context is 32768 including prompt, thinking and output. No candidate-specific task,
+turn or tool caps are added; explicitly disable the SDK's default session time cap.
+Record inherited command/output/continuation defaults actually applied. The private
+Kaggle eval-config loader is not shipped; its handling of null budgets requires a
+deployment check before claiming hidden-entrypoint parity.
+
+Virtual L4 model time follows Andrey's sequential TP4 fit: 0.0289×output_tokens +
+0.00069×new_prompt_tokens + 0.000055×prompt_tokens. Output includes thinking. New prompt
+is growth since the previous call, or the whole prompt when its size decreases after
+compaction. Replace measured model time; retain real setup, commands and tests.
+Keep actual H200 and virtual time separate, and mark missing usage unqualified.
+Compare projected stage1 cost for 120 tasks against 43200 seconds. Also report a fixed
+source-order prefix under the proportional 317-task budget, with uncompleted suffix
+included in the denominator. This estimate is not real L4 runtime/memory certification.
+No per-task share of the global budget is imposed.
+
+Old cv_v1 experiments are historical references and must not be ranked directly against
+cv_v2 scores. Preserve all frozen cv_v1 files and exposure logs. Its selection/final
+feedback restrictions remain in force; this migration does not reopen those tasks.
+
+## Historical cv_v1 protocol and protected feedback
+
+Reviewed 2026-10-06. This protocol describes the protected historical pools.
+The unused original LORO placeholders were removed; the actual frozen
 split was renamed without resampling, changing IDs or resetting exposure history.
 The objective is to separate adaptive development/selection from final assessment
 and evaluate transfer: [private tasks use other repositories](https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/744951).

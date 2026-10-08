@@ -3,7 +3,7 @@
 An experiment tests a concrete idea and measures its result: a model baseline,
 harness or prompt comparison, training objective, teacher strategy, or data-method
 comparison. State the hypothesis, intentional change, evaluation budget and decision
-rule before execution. Validation follows [cv_v1](validation.md).
+rule before execution. Validation follows [cv_v2](validation.md); historical cv_v1 runs retain their original protocol.
 
 Installation, dependency resolution, smoke/debug checks, package compilation,
 model downloads and gold-patch environment audits are technical work. Keep any
@@ -212,3 +212,20 @@ Before execution: add a planned row to the run index. After execution: fill the
 template's results/decision and update that row; retain rejects as well as winners.
 No row may invent a
 number before evaluation; use `—` / `null` and a clear status.
+
+## Active external317 Kaggle comparisons
+
+New comparisons use cv_v2 external_dev and a packaged config/submission, with an
+identical artifacts/submission.zip. The package contains only declared agent configs,
+prompts and allowed skill scripts. Preserve exact source pins and transfer limitations
+in config/candidate_source.json; a native parent does not imply native equivalence.
+Register complete 317-task unseeded replicates after technical compilation/tool gates.
+Every task retains an observation and the planned denominator includes all failures.
+
+The inherited Andrey environment screen is not a frozen strict healthy-only mask.
+For this campaign env_healthy is null and resolve_rate_healthy remains null; report
+all-task metrics and actual environment failures. The pool component generates its
+metrics with fixed-denominator checks rather than passing unknown health as false to
+the legacy cv_v1 summarizer. Actual H200 and virtual L4 time are separate. Budget
+qualification uses the 12-hour/120-task projection and fixed-order proportional
+external317 prefix; a complete functional solve score can exceed the runtime budget.

@@ -9,7 +9,7 @@ Project: [Gemma 4 Developer Agent](https://www.kaggle.com/competitions/gemma-4-d
 | [Snapshot manifest](discussions_snapshot/2026-10-07/manifest.json) | Full bodies, paginated nested comments, fetch metadata and completeness hashes |
 | [Active research](gpt_research/deep-research-report.md) | English plan using cv_v1 and harness/prompts before traces/train |
 
-Canonical [validation](../skills/gemma4-developer-agent/validation.md): cv_v1.
+Canonical [validation](../skills/gemma4-developer-agent/validation.md): cv_v2 external317; historical cv_v1 remains frozen.
 Discussion completeness means all API-visible topics for this account at the stable
 dated inventory, with full bodies, exhausted comment pagination and matching counts.
 Check the snapshot manifest; deleted/private content and future updates are outside scope.

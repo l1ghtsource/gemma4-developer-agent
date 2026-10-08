@@ -14,7 +14,7 @@ references relevant to that work; do not load the whole source or paper archive.
 
 | Work | Read |
 |---|---|
-| Evaluation, data access or candidate selection | [validation.md](validation.md), frozen cv_v1 |
+| Evaluation, data access or candidate selection | [validation.md](validation.md), active cv_v2; historical cv_v1 stays frozen |
 | Registering or interpreting a research run | [experiments.md](experiments.md), [run index](../../experiments/README.md) |
 | Linux installation, serving or environment diagnosis | [Runtime guide](startup.md) |
 | Harness, retrieval, prompts or recovery comparisons | [optimization.md](optimization.md) |

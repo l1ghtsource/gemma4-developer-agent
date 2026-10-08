@@ -1,18 +1,20 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-08_016_opencode-provider-budget-v1-native",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 432.2412490820134,
+  "decision": "inconclusive",
+  "phase_one_used_s": 12391.01116882202,
   "started_at_utc": "2026-10-08T02:25:00.498317+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-08T06:20:48.379874+00:00",
   "pid": 3767024,
-  "current_observation": "fastapi_11355",
+  "current_observation": "rich_3486",
   "progress": {
-    "completed": 1,
+    "completed": 68,
     "planned": 75,
     "partial": true
-  }
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 15",
+  "decision_reason": "User stopped the historical native cv_v1 campaign before migrating every new comparison to packaged Kaggle solvers on exact external317. Partial artifacts are retained; no complete solve-rate claim."
 }
