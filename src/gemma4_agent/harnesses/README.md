@@ -80,7 +80,10 @@ exit, no session-error event and a completed native assistant response are
 required before patch export. Unfinished native tool calls cannot count as
 completion. The main session and task-tool child sessions are exported through
 the original CLI; side-model requests are additionally measured by the HTTP
-audit. CPU fake-model probes test tools and transport, not solve quality.
+audit. Native session export redirects stdout to a regular file inside the task
+container before CLI exit; the complete original JSON bytes are retained before
+parsing. This avoids losing large exports through the CLI's stdout pipe.
+CPU fake-model probes test tools and transport, not solve quality.
 
 Each method uses 32,768 server context tokens and a recorded 12-hour phase-one batch
 budget, including model startup and task setup. There is no added per-task deadline.

@@ -115,6 +115,35 @@ def child_sessions(data: dict[str, Any]) -> set[str]:
     }
 
 
+def export_native_session(
+    command: list[str], session_id: str, directory: Path, output: Path
+) -> dict[str, Any]:
+    """Give the original CLI a regular stdout file before its native process exit."""
+    if not re.fullmatch(r"ses_[A-Za-z0-9]+", session_id):
+        raise NativeTransportError("OpenCode export has an invalid session ID")
+    name = session_id + ".export.json"
+    script = (
+        "exec "
+        + shlex.join([command[-1], "export", session_id])
+        + " > "
+        + shlex.quote(CONTAINER_RUNTIME + "/" + name)
+    )
+    exported = subprocess.run([*command[:-1], "sh", "-c", script], capture_output=True, text=True)
+    (output / (session_id + ".export.stderr.log")).write_text(exported.stderr)
+    path = directory / name
+    if exported.returncode or not path.is_file():
+        raise NativeTransportError("OpenCode could not export its executed native session")
+    raw = path.read_bytes()
+    (output / name).write_bytes(raw)
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise NativeTransportError("OpenCode native session export is incomplete JSON") from error
+    if not isinstance(data, dict):
+        raise NativeTransportError("OpenCode native session export is not an object")
+    return data
+
+
 def export_workspace_patch(container: str, base_commit: str) -> str:
     """Preserve the real index and include agent commits and untracked files."""
     program = (
@@ -237,11 +266,7 @@ def run_opencode(request: dict[str, Any], output: Path) -> dict[str, Any]:
             process = subprocess.run(inference, stdout=stream, stderr=errors)
         events, session_id = opencode_events(trajectory)
         (output / "cli_events.json").write_text(json.dumps(events, indent=2) + "\n")
-        export = subprocess.run([*command, "export", session_id], capture_output=True, text=True)
-        (output / "export.stderr.log").write_text(export.stderr)
-        if export.returncode:
-            raise NativeTransportError("OpenCode could not export its executed native session")
-        session = json.loads(export.stdout)
+        session = export_native_session(command, session_id, directory, output)
         (output / "trajectory.json").write_text(json.dumps(session, indent=2) + "\n")
         success = (
             process.returncode == 0
@@ -256,10 +281,7 @@ def run_opencode(request: dict[str, Any], output: Path) -> dict[str, Any]:
             pending.remove(child_id)
             if not re.fullmatch(r"ses_[A-Za-z0-9]+", child_id):
                 raise NativeTransportError("OpenCode task metadata has an invalid child session ID")
-            child = subprocess.run([*command, "export", child_id], capture_output=True, text=True)
-            if child.returncode:
-                raise NativeTransportError("OpenCode could not export its native child session")
-            data = json.loads(child.stdout)
+            data = export_native_session(command, child_id, directory, output)
             if data.get("info", {}).get("parentID") not in sessions:
                 raise NativeTransportError(
                     "OpenCode child export is outside the executed session tree"

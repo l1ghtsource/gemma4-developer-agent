@@ -9,6 +9,7 @@ from gemma4_agent.harnesses.native_opencode import (
     PROVIDER_ALIAS,
     child_sessions,
     completed_session,
+    export_native_session,
     export_workspace_patch,
     opencode_events,
 )
@@ -59,6 +60,47 @@ def test_original_events_do_not_need_an_invented_terminal_result(tmp_path: Path)
     path = tmp_path / "events.jsonl"
     path.write_text("".join(json.dumps(event) + "\n" for event in events))
     assert opencode_events(path) == (events, "ses_fixture")
+
+
+@pytest.mark.parametrize("content", [{"messages": ["x" * 1_000_000]}, {"messages": []}])
+def test_native_export_reads_full_regular_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: dict
+) -> None:
+    directory = tmp_path / "runtime"
+    directory.mkdir()
+    output = tmp_path / "output"
+    output.mkdir()
+    raw = json.dumps(content).encode()
+
+    def run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess:
+        assert command[-3:-1] == ["sh", "-c"]
+        assert " > /tmp/native-opencode/ses_fixture.export.json" in command[-1]
+        (directory / "ses_fixture.export.json").write_bytes(raw)
+        return subprocess.CompletedProcess(command, 0, stdout="truncated pipe", stderr="")
+
+    monkeypatch.setattr("gemma4_agent.harnesses.native_opencode.subprocess.run", run)
+    data = export_native_session(
+        ["docker", "exec", "container", "/tmp/native-opencode/opencode"],
+        "ses_fixture",
+        directory,
+        output,
+    )
+    assert data == content
+    assert (output / "ses_fixture.export.json").read_bytes() == raw
+
+
+def test_truncated_native_export_is_a_compatibility_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "ses_fixture.export.json").write_text('{"messages":')
+    monkeypatch.setattr(
+        "gemma4_agent.harnesses.native_opencode.subprocess.run",
+        lambda command, **kwargs: subprocess.CompletedProcess(command, 0, stdout="", stderr=""),
+    )
+    with pytest.raises(NativeTransportError, match="incomplete JSON"):
+        export_native_session(
+            ["docker", "exec", "container", "opencode"], "ses_fixture", tmp_path, tmp_path
+        )
 
 
 def test_incomplete_json_stream_is_a_transport_failure(tmp_path: Path) -> None:
