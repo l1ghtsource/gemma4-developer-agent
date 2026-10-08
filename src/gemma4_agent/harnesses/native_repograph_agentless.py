@@ -13,6 +13,7 @@ from types import ModuleType
 from typing import Any
 
 from gemma4_agent.harnesses.native_repograph import collect_repograph_outputs
+from gemma4_agent.harnesses.native_repograph_context import install_repograph_skeletons
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 
 CONTAINER_RUNTIME = "/tmp/native-repograph"
@@ -284,7 +285,15 @@ def run_repograph_agentless(request: dict[str, Any], output: Path) -> dict[str, 
     tokenizer = importlib.import_module("tokenizers").Tokenizer.from_file(request["tokenizer_path"])
     model_events = install_model_bridge(request, output, api, tokenizer)
     context_edits: list[dict[str, Any]] = []
-    load_context_module("agentless.fl.FL", assets / "agent/agentless/fl/FL.py", context_edits)
+    fl = load_context_module("agentless.fl.FL", assets / "agent/agentless/fl/FL.py", context_edits)
+    localization_views: dict[str, Any] = {}
+    if request.get("repograph_context_policy") is not None:
+        localization_views = install_repograph_skeletons(
+            fl,
+            request,
+            output,
+            lambda text: len(tokenizer.encode(text, add_special_tokens=False).ids),
+        )
     stages: list[dict[str, Any]] = []
     for name, arguments in native_recipe(output):
         sys.argv = [name, *arguments]
@@ -312,6 +321,7 @@ def run_repograph_agentless(request: dict[str, Any], output: Path) -> dict[str, 
         "patch": predictions[0]["model_patch"],
         "error": None,
         "native_recipe_complete": True,
+        "localization_views": localization_views,
         "native_classes": {"agent": "Original RepoGraph LLMFL and Agentless three-stage recipe"},
         "graph_manifest": graph,
         "token_usage_note": "Actual provider usage includes all ten repair samples. n_tool_calls counts the deterministic graph construction, not interactive model tools. Original plausible voting supplies no executed regression/reproduction tests.",

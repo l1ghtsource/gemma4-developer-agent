@@ -26,7 +26,12 @@ from gemma4_agent.harnesses.native_qwen_context import (
     verify_qwen_context_patch,
 )
 from gemma4_agent.harnesses.native_repograph import validate_repograph_runtime
+from gemma4_agent.harnesses.native_repograph_context import REPOGRAPH_CONTEXT_POLICY
 from gemma4_agent.harnesses.native_sandbox import native_phase_one
+from gemma4_agent.harnesses.native_swe_environment import (
+    SWE_ENVIRONMENT_POLICY,
+    verify_swe_environment,
+)
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 from gemma4_agent.harnesses.rex_compatibility import patch_rex_heredocs
 from scripts import ROOT
@@ -160,9 +165,11 @@ def populate_native(
         "context-v1": {"mini-swe-agent", "live-swe-agent"},
         "heredoc-v1": {"swe-agent"},
         "swe-context-v1": {"swe-agent"},
+        "swe-environment-v1": {"swe-agent"},
         "agentless-context-v1": {"agentless"},
         "provider-budget-v1": {"qwen-code", "opencode"},
         "qwen-context-v1": {"qwen-code"},
+        "repograph-context-v1": {"repograph-agentless"},
     }
     if policy is not None and method not in supported_policies.get(policy, set()):
         raise ValueError(f"Unsupported native method/policy combination: {method}/{policy}")
@@ -174,6 +181,8 @@ def populate_native(
         or (method == "qwen-code" and policy == "qwen-context-v1")
         else ["httpx_3672"]
     )
+    if policy == "swe-environment-v1":
+        default_probes = ["fastapi_11194", "httpx_3672", "requests_6629", "rich_2725"]
     ids = (probe_ids or default_probes) if diagnostic else frozen_dev_ids(ROOT)
     if not set(ids).issubset(frozen_dev_ids(ROOT)) or len(ids) != len(set(ids)):
         raise ValueError("Native diagnostics require unique development task IDs")
@@ -410,7 +419,7 @@ def populate_native(
             "32k server context and 12-hour batch phase-one cap; original iterations, critic/retry, fake-user and timeout policies are retained without added per-task caps",
             "One original benchmark worker operates on each task recipe; cross-task original benchmark concurrency is not reproduced",
         ]
-    if policy in {"context-v1", "swe-context-v1"}:
+    if policy in {"context-v1", "swe-context-v1", "swe-environment-v1"}:
         connector["context_policy"] = CONTEXT_POLICY
         connector["changes"].append(
             "Declared context-v1 improvement: exact server chat-template token counting, bounded API observations, and oldest complete action-group eviction; full native traces retained"
@@ -419,10 +428,23 @@ def populate_native(
             "Explicit 8192 output tokens and 4096 thinking tokens reserve space within 32768; original temperature/top_p and parser are retained"
         )
         connector["sampling"] = CONTEXT_POLICY["sampling_policy"]
-    if policy == "swe-context-v1":
+    if policy in {"swe-context-v1", "swe-environment-v1"}:
         connector["gemma_reasoning_bridge"] = True
         connector["changes"].append(
             "Gemma's reasoning_content populates the original SWE-agent thought field; outgoing API history restores the original final content and a reasoning alias accepted by the pinned vLLM parser. Raw provider responses are retained before adaptation. This declared provider-memory change is bundled with context management, not a component gain."
+        )
+    if policy == "swe-environment-v1":
+        if commit != SWE_ENVIRONMENT_POLICY["source_commit"]:
+            raise ValueError("SWE-agent environment adaptation requires its pinned source")
+        connector["swe_environment_policy"] = SWE_ENVIRONMENT_POLICY
+        connector["changes"].append(
+            "Declared swe-environment-v1 adapter: private PATH wrappers invoke the initial prepared task python/python3, adding original native tool libraries first and prepared dependency paths after the current PYTHONPATH. Persistent shell state, tool source, prompts and verifier environment remain; wrapper hashes and observed registry loading are retained"
+        )
+    if policy == "repograph-context-v1":
+        connector["policy"] = policy
+        connector["repograph_context_policy"] = REPOGRAPH_CONTEXT_POLICY
+        connector["changes"].append(
+            "Declared repograph-context-v1 adaptation: oversized disposable localization skeletons shorten long literals, then annotations/defaults if necessary, to 7000 Gemma text tokens per file. Original prompt strings, identifiers, graph, output allowances, ten-sample sampling and vote remain. The complete provider request still must fit 32768 without truncating the issue or editable repair context"
         )
     if policy == "agentless-context-v1":
         connector["policy"] = policy
@@ -457,7 +479,7 @@ def populate_native(
         connector["changes"].append(
             "A transparent completion observer records actual response token usage, including reasoning and tool arguments; original native estimates are retained separately"
         )
-    if policy in {"heredoc-v1", "swe-context-v1"}:
+    if policy in {"heredoc-v1", "swe-context-v1", "swe-environment-v1"}:
         connector["policy"] = policy
         connector["heredoc_patch"] = patch_rex_heredocs(run / "config/assets/rex-site")
         connector["assets_sha256"] = tree_digest(run / "config/assets")
@@ -523,7 +545,11 @@ def populate_native(
         "phase": "A",
         "run_type": "evaluation",
         "parent_exp": (
-            "2026-10-06_001_no-lora-sample"
+            "2026-10-07_013_swe-agent-swe-context-v1-native"
+            if policy == "swe-environment-v1"
+            else "2026-10-06_001_no-lora-sample"
+            if policy == "repograph-context-v1"
+            else "2026-10-06_001_no-lora-sample"
             if policy in {"provider-budget-v1", "qwen-context-v1"}
             else "2026-10-07_012_agentless-native"
             if policy == "agentless-context-v1"
@@ -538,7 +564,11 @@ def populate_native(
             else "2026-10-06_001_no-lora-sample"
         ),
         "hypothesis": (
-            "Prevent native Qwen estimate padding from requesting one-token replies inside a usable 32k Gemma window; measure the declared numeric context adaptation and exact provider bridge with original native prompts, tools and recipe"
+            "Keep native SWE-agent tools and prepared Python dependencies usable after a solver changes PYTHONPATH; retain the previous context/reasoning/heredoc adaptations and measure the separately registered system"
+            if policy == "swe-environment-v1"
+            else "Fit oversized RepoGraph localization skeletons into the Gemma 32k window while retaining original prompts, graph, ten-patch sampling and voting; measure the declared view adaptation"
+            if policy == "repograph-context-v1"
+            else "Prevent native Qwen estimate padding from requesting one-token replies inside a usable 32k Gemma window; measure the declared numeric context adaptation and exact provider bridge with original native prompts, tools and recipe"
             if policy == "qwen-context-v1"
             else f"Make native {method} completion reservations compatible with the actual Gemma 32k chat template; measure original agent quality and costs with an output-only provider adaptation"
             if policy == "provider-budget-v1"
@@ -553,7 +583,11 @@ def populate_native(
             else f"Measure full native {method} on Gemma and the frozen local task environment"
         ),
         "single_change": (
-            "Bundled removal of redundant native estimate padding and exact provider chat/output validation; original output ceiling, window clamp, prompts, tools, sampling and compaction retained"
+            "Private task Python PATH wrappers preserve original native tool and prepared dependency import paths; inherited swe-context-v1 context/reasoning/heredoc policies remain"
+            if policy == "swe-environment-v1"
+            else "Compact only oversized localization skeleton views; original RepoGraph graph, prompts, output allowances, ten-sample sampling and voting remain"
+            if policy == "repograph-context-v1"
+            else "Bundled removal of redundant native estimate padding and exact provider chat/output validation; original output ceiling, window clamp, prompts, tools, sampling and compaction retained"
             if policy == "qwen-context-v1"
             else "Exact provider chat token counting and output-only clamping; original prompts, tools, native context policy and sampling retained"
             if policy == "provider-budget-v1"
@@ -659,7 +693,11 @@ def populate_native(
         "Complete upstream source, original configuration, connector changes, model, environment and wrapper hashes "
         "are frozen before inference. "
         + (
-            "The declared qwen-context-v1 adaptation replaces the native estimate padding with exact provider request validation. One numeric bundle initializer changes; original window clamp, compaction, output ceiling, prompts, tools and sampling remain. Original and forwarded requests and bundle hashes are retained. "
+            "The declared swe-environment-v1 adapter retains the previous context/reasoning/heredoc bundle and preserves native tool and prepared dependency imports through private Python PATH wrappers. Original tools, prompts and evaluator environment remain. "
+            if policy == "swe-environment-v1"
+            else "The declared repograph-context-v1 adaptation compacts oversized disposable localization skeletons only. Original graph, prompt strings, ten-sample recipe, output allowances and voting remain; complete provider requests still must fit 32k. "
+            if policy == "repograph-context-v1"
+            else "The declared qwen-context-v1 adaptation replaces the native estimate padding with exact provider request validation. One numeric bundle initializer changes; original window clamp, compaction, output ceiling, prompts, tools and sampling remain. Original and forwarded requests and bundle hashes are retained. "
             if policy == "qwen-context-v1"
             else "The declared provider-budget-v1 adaptation counts actual chat-template tokens and clamps only output allowance. Original prompts, tools, sampling, reasoning and native context processing remain; original and forwarded requests are audited separately. "
             if policy == "provider-budget-v1"
@@ -1006,7 +1044,7 @@ def native_probe(
         )
     result_path = run / rows[0]["log_path"]
     result = json.loads((result_path.parent / "result.json").read_text())
-    if policy in {"context-v1", "swe-context-v1"}:
+    if policy in {"context-v1", "swe-context-v1", "swe-environment-v1"}:
         for row in rows:
             attempt = run / row["evaluator_result_path"]
             measured = json.loads((attempt.parent / "native/result.json").read_text())
@@ -1029,7 +1067,7 @@ def native_probe(
                     or payload.get("chat_template_kwargs", {}).get("enable_thinking") is not True
                 ):
                     raise ValueError("Context policy output/thinking settings did not reach HTTP")
-            if policy == "swe-context-v1":
+            if policy in {"swe-context-v1", "swe-environment-v1"}:
                 bridge_stats = measured.get("gemma_reasoning_bridge_stats", {})
                 if bridge_stats.get("reasoning_responses", 0) < 1 or not any(
                     message.get("role") == "assistant" and message.get("reasoning")
@@ -1037,6 +1075,8 @@ def native_probe(
                     for message in payload["messages"]
                 ):
                     raise ValueError("SWE Gemma reasoning must round-trip into actual HTTP history")
+            if policy == "swe-environment-v1":
+                verify_swe_environment(attempt.parent / "native")
     if method == "agentless":
         for row in rows:
             measured = json.loads((run / row["log_path"]).with_name("result.json").read_text())
@@ -1140,6 +1180,15 @@ def native_probe(
                 if digest != sha256(run / "config/upstream" / path):
                     raise ValueError(
                         "RepoGraph native prompt source differs from the frozen upstream"
+                    )
+            if policy == "repograph-context-v1":
+                views = measured.get("localization_views", {})
+                if views.get("policy") != REPOGRAPH_CONTEXT_POLICY or any(
+                    view["adapted_tokens"] > REPOGRAPH_CONTEXT_POLICY["skeleton_tokens"]
+                    for view in views.get("views", [])
+                ):
+                    raise ValueError(
+                        "RepoGraph localization adaptation lacks bounded view evidence"
                     )
     if method == "qwen-code":
         for row in rows:

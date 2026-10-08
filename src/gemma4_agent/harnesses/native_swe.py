@@ -20,6 +20,10 @@ from gemma4_agent.harnesses.native_swe_context import (
     install_completion_audit,
     install_swe_context_policy,
 )
+from gemma4_agent.harnesses.native_swe_environment import (
+    audit_swe_environment,
+    install_swe_environment,
+)
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 
 
@@ -142,8 +146,20 @@ def run_swe(request: dict[str, Any], output: Path) -> dict[str, Any]:
     )
     failure = None
     info: dict[str, Any] = {}
+    environment_adapter: dict[str, Any] = {}
     try:
         env.start()
+        if request.get("swe_environment_policy") is not None:
+            environment_adapter = install_swe_environment(
+                env, request, output, [bundle.path for bundle in config.tools.bundles]
+            )
+            hooks = importlib.import_module("sweagent.agent.hooks.abstract")
+
+            class EnvironmentAudit(hooks.AbstractAgentHook):
+                def on_setup_attempt(self) -> None:
+                    audit_swe_environment(env, output)
+
+            agent.add_hook(EnvironmentAudit())
         result = agent.run(env=env, problem_statement=problem, output_dir=output)
         info = result.info
     except Exception as error:
@@ -162,6 +178,7 @@ def run_swe(request: dict[str, Any], output: Path) -> dict[str, Any]:
         "patch": info.get("submission") or "",
         "error": failure or (None if info.get("submission") else info.get("exit_status")),
         "native_exit_status": info.get("exit_status"),
+        "environment_adapter": environment_adapter,
         "context_policy_stats": context_stats,
         "gemma_reasoning_bridge_stats": reasoning_bridge.stats if reasoning_bridge else {},
         "n_tool_calls": len(agent.trajectory),

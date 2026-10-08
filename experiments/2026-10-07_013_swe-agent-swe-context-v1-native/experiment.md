@@ -26,3 +26,11 @@ Declared substitutions:
 The native recipe retains its sampling, step and command limits. Missing local dollar costs cannot enforce provider dollar caps. A 32k server context and 12-hour phase-one batch cap apply; there is no added five-minute per-task cap. Costs differ from the previous baseline, so this is a full-system measurement without an equal-budget component claim.
 
 All dev75 observations are required for a complete result. Selection/final are excluded. L4 replay, 120-task timing and deployability under the competition ADK remain separate pending gates.
+
+## Result and disposition
+
+The run was stopped on 2026-10-08 at 03:16 UTC after 42 of 75 planned observations: 25 PASS and 17 fail. The current task had not produced a completed observation. The run is aborted and inconclusive; these partial counts are not a complete solve rate or an improvement claim. The original registration, source/config snapshots and raw task traces remain unchanged.
+
+On requests_6629, a native persistent-shell action replaced PYTHONPATH with /workspace/src. Subsequent imports of urllib3 and the original tool registry failed. The retained diagnostic counted 305 registry import errors in the observed worker-log prefix, including editor and submit failures. The driver received SIGTERM and its owned worker/server exited. This measured solver environment-recovery failure does not modify the frozen task-health mask. A repair must use a new registered variant.
+
+Diagnostic evidence remains under .runtime/diagnostics/native-failure-analysis/2026-10-08_031154068742_swe-shell-environment/ and .runtime/diagnostics/native-stops/2026-10-08_031617089099_swe-shell-environment/. H200 timing, incomplete task coverage and unseeded sampling prevent a complete comparison with the baseline; L4 replay and competition deployability remain pending.

@@ -1,13 +1,19 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-07_013_swe-agent-swe-context-v1-native",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
-  "phase_one_used_s": 0.0,
+  "decision": "inconclusive",
+  "phase_one_used_s": 11756.485096209042,
   "started_at_utc": "2026-10-07T22:39:30.836743+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-08T03:16:19.833208+00:00",
   "pid": 766475,
-  "current_observation": "fastapi_11194"
+  "current_observation": "requests_6629",
+  "progress": {
+    "completed": 42,
+    "planned": 75,
+    "partial": true
+  },
+  "error": "KeyboardInterrupt: Stop requested by signal 15"
 }

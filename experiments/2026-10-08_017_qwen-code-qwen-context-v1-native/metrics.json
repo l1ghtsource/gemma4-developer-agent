@@ -1,0 +1,13 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-08_017_qwen-code-qwen-context-v1-native",
+  "status": "running",
+  "incomplete": true,
+  "derived": null,
+  "decision": "pending",
+  "phase_one_used_s": 0.0,
+  "started_at_utc": "2026-10-08T03:42:04.958948+00:00",
+  "finished_at_utc": null,
+  "pid": 176468,
+  "current_observation": "fastapi_11194"
+}

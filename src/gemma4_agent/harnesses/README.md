@@ -218,6 +218,25 @@ The transparent completion observer records actual provider usage for future run
 archives responses before adaptation, and retains native estimates separately.
 Requests that fail without returning usage have unknown token cost.
 
+`--policy swe-environment-v1` retains that context/reasoning/heredoc bundle and
+adds private `python`/`python3` PATH wrappers in the native persistent shell.
+The wrappers invoke the initial prepared task interpreter, prepend original native
+tool libraries, preserve the current model-set PYTHONPATH and append the prepared
+dependency paths. The native tool sources and persistent shell variable are not
+rewritten. ReX's isolated server and the official verifier environment remain.
+The adapter records wrapper hashes and observes the original registry after tool
+installation. Explicit interpreter paths and a replacement PATH can bypass these
+wrappers; this is a declared environment adaptation, not complete shell isolation.
+
+`--method repograph-agentless --policy repograph-context-v1` compacts only
+oversized disposable localization skeletons to 7000 Gemma text tokens per file.
+It first shortens long literals, then removes annotations/default payloads if
+necessary while preserving identifiers. Original prompt strings, graph, ten-patch
+recipe, output allowances and voting remain. The exact full provider request still
+must fit 32768; oversized issues, identifiers or editable repair views fail explicitly.
+Source/view hashes and token counts are retained. Both variants require complete
+real-Gemma compatibility probes before separate dev75 registration.
+
 ## Qwen estimate padding adaptation
 
 `qwen-context-v1` retains the complete pinned standalone Qwen Code CLI and the

@@ -1,0 +1,108 @@
+{
+  "method": "qwen-code",
+  "upstream_sha256": "ce9e6753d16f81839df6bdf4a89e454da306bfbd6197210908146225f8ee5062",
+  "connector": {
+    "upstream_config": "package.json",
+    "model_name": "openai//data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+    "worker_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-native/bin/python",
+    "max_model_len": 32768,
+    "batch_phase_one_limit_s": 43200,
+    "per_task_time_limit_s": null,
+    "adk_solver": false,
+    "changes": [
+      "The original CLI is built with the pinned project pnpm version and the authors' build, bundle, prepare-package and standalone-package scripts; Linux Node and native modules are transferred from verified upstream archives",
+      "Gemma replaces the provider/model through the original OpenAI adapter; one local model provider handles main, compaction and inherited side-model requests",
+      "Native generationConfig.contextWindowSize=32768 selects the original token clamping and compaction policy; no custom sampling, thinking or output limits are added",
+      "The complete CLI runs inside the official prepared task container; a byte-preserving TCP/Unix relay exposes only the audited local model endpoint without external networking",
+      "Fresh QWEN_HOME settings avoid cross-task memory and operator configuration; original repository context loading, tools, prompts and built-in skills remain",
+      "Original headless --approval-mode yolo permits native actions in the isolated task container; no additional task, turn or tool-call cap is added",
+      "Only the sanitized issue is passed as --prompt; original CLI stream-json messages and terminal envelope are retained",
+      "After native successful completion, a disposable Git index exports tracked, committed and untracked nonignored edits against the prepared base; native errors produce no patch fallback",
+      "The original standalone packager has no Linux audio-capture prebuild in this source; headless coding does not use streaming voice",
+      "32k server context and a 12-hour phase-one batch cap apply; original tool, retry and generation policies remain",
+      "The provider-budget-v1 bridge counts the exact native chat template through the serving tokenizer before every model request; it decreases only requested completion allowance to remaining context with 128 framing tokens reserved",
+      "Original messages, tools, sampling, reasoning, pruning and compaction remain; an input exceeding available context fails explicitly without issue/history truncation",
+      "A separate provider bridge preserves original request payloads and hashes beside output-change events and unchanged raw response bytes with completion/status metadata; the byte-preserving research auditor records actual forwarded model requests",
+      "Declared qwen-context-v1 adaptation: only the pinned bundle's ESTIMATE_CLAMP_OVERHEAD_PAD initializer changes from 20000 to zero because the exact provider tokenizer validates the complete request. Native output ceiling, 10000-token window-clamp margin, 4000-token room floor, compaction thresholds, recovery, prompts, tools and sampling remain; source/bundle bytes and the one substitution are hashed"
+    ],
+    "sampling": "Native configuration; omitted fields inherit the pinned Gemma server defaults",
+    "submission_policy": "Prepared-base workspace diff only after original CLI successful completion; no error salvage or custom candidate reranking",
+    "assets_sha256": "ed9fbd6db7f3f9ea47eb681f69da1e94249f16db6bfd27ca98f58c6970539af5",
+    "policy": "qwen-context-v1",
+    "provider_budget_policy": {
+      "name": "provider-budget-v1",
+      "context_tokens": 32768,
+      "framing_reserve_tokens": 128,
+      "changes": "Exact provider token counting and output-only clamping; native messages, tools, sampling, reasoning and compaction remain"
+    },
+    "qwen_context_policy": {
+      "name": "qwen-context-v1",
+      "source_commit": "1aba19c87889e8bd55f5249b81e21d8de3f056dd",
+      "estimate_padding_tokens": 0,
+      "provider_budget_policy": {
+        "name": "provider-budget-v1",
+        "context_tokens": 32768,
+        "framing_reserve_tokens": 128,
+        "changes": "Exact provider token counting and output-only clamping; native messages, tools, sampling, reasoning and compaction remain"
+      },
+      "changes": "Replace the native estimate-derived 20000-token padding with exact provider request validation; preserve native output ceiling, window clamp, compaction, prompts, tools and sampling"
+    }
+  },
+  "source_hashes": {
+    "src/gemma4_agent/harnesses/native_campaign.py": "b7aa933600f2410734a5521c5afd93f049a43af94b3c76cfe9b051fbe9ff6782",
+    "src/gemma4_agent/harnesses/native_mini.py": "687eaa7b7443e8b84ebd034c0f6b68edc754b2b601af2eddb620504fc8737c1e",
+    "src/gemma4_agent/harnesses/native_sandbox.py": "a4bd43e7dae3f117a5bb0cca7c38d468d6bdbe4f060b909acf21fb6a4c6e5551",
+    "src/gemma4_agent/harnesses/native_assets.py": "84b98537f537e2f248f9ebf43496a14def454f5d482fa180bf73a08b70c19a32",
+    "src/gemma4_agent/harnesses/native_live.py": "8470a97ceb453b7735ef3c2b5ce12f2349ddbafe2af6d2d6e2a27a8ed0ede165",
+    "src/gemma4_agent/harnesses/native_swe.py": "b6036a70a31d0f08da2f4107b5f9759da3e14dca3fac7e1175a394a339c74742",
+    "src/gemma4_agent/harnesses/native_agentless.py": "16e270b109c7c0b664b8c019c8bcd689efacd28b32d2b8f982ec691e3f5648de",
+    "src/gemma4_agent/harnesses/native_transport.py": "1299eea951874e4bb1a52cdcad89cbbcdbaa5385e75235cdf5926df7cd49c0e4",
+    "src/gemma4_agent/harnesses/native_context.py": "65ff4b674c87df2045f9ea5b2037aac841e8163771a61cba13f23dc8517cc0c6",
+    "src/gemma4_agent/harnesses/native_socket.py": "6ac77f9c36811390da17e296355efc5d8e7451fcbb118da026e6ceb070d1c229",
+    "src/gemma4_agent/harnesses/native_qwen.py": "10e01fbb6c84eba4fc6e3338fc0f923a57368ffca5921d90f69dbe5d0edb8689",
+    "src/gemma4_agent/harnesses/native_gemma.py": "16f9400933efa2e31b81bea4b5689192ea1c7a0b4439f5893ca594f01f9180dc",
+    "src/gemma4_agent/harnesses/native_openhands.py": "dd46145e86e401e102f70e639ad42a9e90a14a1d4df4e88887ad404c05bdbd97",
+    "src/gemma4_agent/harnesses/native_swe_context.py": "a76b4546dd6caad1ca0c5dd999dc656f8b6c5323ee3eb8da303a89564fdb96d3",
+    "src/gemma4_agent/harnesses/native_agentless_context.py": "b4707e698a5d452f292069f85a914e2f0df2679ca31d1dc7bbad09f6e17036dd",
+    "src/gemma4_agent/harnesses/native_opencode.py": "3d31c2f7a91b239385a5dea85f8af261fa624498633bb92be3f6f223310c400d",
+    "src/gemma4_agent/harnesses/native_opencode_assets.py": "0b9f50d33a5f0449ed12ee74bdc87891251151153d72f56f2e89921bb7bccc32",
+    "src/gemma4_agent/harnesses/native_repograph.py": "90adb94407f1df50bcb80e517f3a0fa25b9562fdf4cdd8eb68587144cf14ada6",
+    "src/gemma4_agent/harnesses/native_provider_budget.py": "f1e2d30d4e2302010cf60958f22fbbd8a8e45879fef74b8c2e609d32e9b019e2",
+    "src/gemma4_agent/harnesses/native_repograph_agentless.py": "63413b3c2999e8b5a8edc8403e7261958a0f68f1655c30446c46f695b15c2515",
+    "src/gemma4_agent/harnesses/native_qwen_context.py": "f10393e5727346bfea6a63c4c875e4678a3b2ffd7898e2ea8a8202b6cdb55bf1",
+    "src/gemma4_agent/harnesses/rex_compatibility.py": "9f603f34462efb39c842071eb8dff8bac02ab910192135c85fc42833419c05f6",
+    "scripts/harnesses/native.py": "22136c7b72754339f90af0b6ba3ae499de897bddd3fe576a15e5ee71836fe7e9",
+    "scripts/harnesses/native_worker.py": "bfc12241f0b2a7395e8797457b4a0d8dc8eb086061cfafa65ac24475975b2c21",
+    "scripts/__init__.py": "390c367fbae0b18b195eb8c5f0f4d9347059edcf48d6eed5252a130435e2513a",
+    "scripts/harnesses/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/harnesses/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/evaluation/runner.py": "872e56580cc680ea799ca5bd606e4ef4b45310d1b14fcfe474e2b6a5ce2460ac",
+    "scripts/validation/summarize_eval.py": "4fc400746869ab2cfb1c0b6bc99d5b9d87a0d18062df93d52256f4e2a33e3c8d",
+    "scripts/runtime/request_audit.py": "3fc268540117f5764134aa8fc86e6f183d8ca507b20875b92488477f7c359720",
+    "scripts/runtime/runtime_tools.py": "62cfb5bcf94e66ad4cbbe32d870891fa53a830b35b14e84f33e7f7a105c32332",
+    "scripts/runtime/sandbox_storage.py": "ac60a1a2d30856637946224f90ff8fb3ea3e6f2060879fdcfa63171dfd98edbb",
+    "scripts/runtime/serving_overlay.py": "feba8625dd0b570f550724cf07eaba11484ece9a2c8973c28c5b19ebb2e7bc99",
+    "scripts/runtime/research_state.py": "71e9f90f0722277cdb0a5435d0c9d35f3933d8339d1766d0575ff9d541089e55",
+    "scripts/runtime/diagnostics.py": "b642dcd3abaa8a97baddbd637d2fae3ef5a8092e420c55d9466bb471d60536f2"
+  },
+  "native_classes": {
+    "agent": "Original Qwen Code headless CLI",
+    "runtime": "Original standalone Node.js bundle and native tools"
+  },
+  "prompt_sha256": {
+    "issue": "e7e1f699804253b082c3fdfa77900c9f2e8fb3daeb2c33ce4e1ff6203e647906"
+  },
+  "http_request_count": 46,
+  "n_tool_calls": 33,
+  "task_ids": [
+    "fastapi_11194",
+    "httpx_3672",
+    "requests_6589",
+    "rich_2725"
+  ],
+  "status": "passed",
+  "result_sha256": "5c432c1d0b5d7f3f737c5d2c540fb433384f43ab55f38aecd4cfc6b31564b5e3",
+  "trajectory_sha256": "49d5656d70710a9a2ade928ec090f1a8044689dda557028210b0c6ab7ede977f",
+  "scope": "Runtime compatibility only; no quality or transfer claim"
+}
