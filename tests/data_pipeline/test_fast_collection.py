@@ -335,8 +335,9 @@ def test_protected_change_rejected_before_issue_queries_and_git_fetch(
         )
 
 
+@pytest.mark.parametrize("needs_refetch", [False, True])
 def test_incomplete_restored_git_cache_is_refetched(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, needs_refetch: bool
 ) -> None:
     from gemma4_agent.data_pipeline import snapshot
 
@@ -350,7 +351,9 @@ def test_incomplete_restored_git_cache_is_refetched(
     def command(path: Path, *args: str) -> str:
         nonlocal repaired
         calls.append(args)
-        if args[:2] == ("fetch", "--refetch"):
+        if args[:2] == ("fetch", "--refetch") or (
+            not needs_refetch and args[:2] == ("fetch", "--depth=2")
+        ):
             repaired = True
         if args == ("cat-file", "-e", fix + "^{tree}") and not repaired:
             raise RuntimeError("fatal: unable to read tree")
@@ -361,15 +364,23 @@ def test_incomplete_restored_git_cache_is_refetched(
     assert repaired
     assert ("ls-tree", "-r", "--name-only", fix) in calls
     assert calls[-1] == ("update-ref", f"refs/miner/fixes/{fix}", fix)
-    assert ("fetch", "--refetch", "--depth=2", "origin", f"{fix}:refs/miner/fixes/{fix}") in calls
+    assert ("fetch", "--depth=2", "origin", f"{fix}:refs/miner/fixes/{fix}") in calls
+    refetch = ("fetch", "--refetch", "--depth=2", "origin", f"{fix}:refs/miner/fixes/{fix}")
+    assert (refetch in calls) == needs_refetch
 
 
-def test_existing_cache_pins_fetch_head_for_future_negotiation(tmp_path: Path) -> None:
+@pytest.mark.parametrize("mark_shallow", [False, True])
+def test_existing_cache_pins_fetch_head_for_future_negotiation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mark_shallow: bool
+) -> None:
+    from gemma4_agent.data_pipeline import snapshot
     from gemma4_agent.data_pipeline.snapshot import command, fetch_fix
 
     source = tmp_path / "source"
     source.mkdir()
     command(["git", "init", "--quiet", str(source)])
+    (source / "LICENSE").write_text("MIT License\nPermission is hereby granted.\n")
+    git(source, "add", "LICENSE")
     command(
         [
             "git",
@@ -386,15 +397,44 @@ def test_existing_cache_pins_fetch_head_for_future_negotiation(tmp_path: Path) -
             "initial",
         ]
     )
+    if mark_shallow:
+        git(
+            source,
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "--allow-empty",
+            "--quiet",
+            "-m",
+            "fix",
+        )
     fix = git(source, "rev-parse", "HEAD").strip()
     cache = tmp_path / "owner__repo"
     cache.mkdir()
     git(cache, "init", "--bare", "--quiet")
     git(cache, "fetch", str(source), fix)
+    if mark_shallow:
+        (cache / "shallow").write_text(fix + "\n")
+    original_git = snapshot.git
+
+    def cached_git(path: Path, *args: str) -> str:
+        if args and args[0] == "fetch" and "origin" in args:
+            pytest.fail("Complete cached trees must not trigger a remote fetch")
+        return original_git(path, *args)
+
+    monkeypatch.setattr(snapshot, "git", cached_git)
     with pytest.raises(RuntimeError):
         git(cache, "show-ref")
     assert fetch_fix(tmp_path, "owner/repo", fix) == cache
     assert git(cache, "show-ref").strip() == f"{fix} refs/miner/fixes/{fix}"
+    if mark_shallow:
+        parent = snapshot.commit_parents(cache, fix)[0]
+        destination = tmp_path / "candidate/snapshot.tgz"
+        destination.parent.mkdir()
+        snapshot.build_snapshot(cache, parent, destination)
+        assert git(destination.parent / "checkout", "rev-list", "--count", "HEAD").strip() == "1"
 
 
 def test_queue_prioritizes_small_repos_without_dropping_large_or_reading_heldout(

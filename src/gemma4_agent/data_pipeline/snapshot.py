@@ -133,18 +133,15 @@ def fetch_fix(cache: Path, repo: str, fix: str) -> Path:
                 git(path, "update-ref", f"refs/miner/fixes/{commit}", commit)
     target = f"{fix}:refs/miner/fixes/{fix}"
     try:
-        git(path, "cat-file", "-e", fix)
-        shallow = path / "shallow"
-        if shallow.exists() and fix in shallow.read_text().splitlines():
-            git(path, "fetch", "--depth=2", "origin", target)
+        validate_fix_trees(path, fix)
     except RuntimeError:
         git(path, "fetch", "--depth=2", "origin", target)
-    try:
-        validate_fix_trees(path, fix)
-    except RuntimeError:
-        # Restored caches can have commits with missing parent or nested trees.
-        git(path, "fetch", "--refetch", "--depth=2", "origin", target)
-        validate_fix_trees(path, fix)
+        try:
+            validate_fix_trees(path, fix)
+        except RuntimeError:
+            # Repair missing nested trees only after ordinary negotiation fails.
+            git(path, "fetch", "--refetch", "--depth=2", "origin", target)
+            validate_fix_trees(path, fix)
     git(path, "update-ref", f"refs/miner/fixes/{fix}", fix)
     return path
 

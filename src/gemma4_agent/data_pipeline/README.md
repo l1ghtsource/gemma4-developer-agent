@@ -184,3 +184,7 @@ Fetched fixes retain `refs/miner/fixes/<sha>` in the private bare cache so subse
 PR fetches can negotiate already downloaded objects. Existing `FETCH_HEAD` commits
 are pinned when a cache is reused. Candidate snapshots still contain only the base
 commit and pass the existing object-isolation checks.
+Cache reuse checks the fix and parent trees before fetching, including caches with
+shallow boundary markers. Missing objects first use ordinary depth-two negotiation;
+only trees still missing after that fetch trigger `--refetch`. Valid cached objects
+therefore avoid redundant network transfers while corrupted caches remain repairable.
