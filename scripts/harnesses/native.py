@@ -30,6 +30,7 @@ def main() -> None:
                 "swe-context-v1",
                 "agentless-context-v1",
                 "provider-budget-v1",
+                "qwen-context-v1",
             ],
         )
         command.add_argument(

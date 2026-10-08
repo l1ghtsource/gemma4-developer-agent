@@ -218,6 +218,27 @@ The transparent completion observer records actual provider usage for future run
 archives responses before adaptation, and retains native estimates separately.
 Requests that fail without returning usage have unknown token cost.
 
+## Qwen estimate padding adaptation
+
+`qwen-context-v1` retains the complete pinned standalone Qwen Code CLI and the
+`provider-budget-v1` exact request guard. Its only native bundle edit changes
+`ESTIMATE_CLAMP_OVERHEAD_PAD` from 20000 to zero. The native 10000-token clamp
+margin, 4000-token room floor, output ceiling, compaction thresholds and recovery
+remain. The provider bridge counts the complete messages and tools through the
+serving tokenizer before every request and reserves 128 framing tokens within
+32768; input overflow remains an explicit failure without truncation.
+
+The adaptation accepts only the recorded original bundle hash and requires the
+exact provider bridge. Every attempt records the original/adapted hashes and the
+single changed initializer. The original source/archive stays unchanged. This is
+a declared context adaptation, not an unchanged-native measurement or a proved
+quality gain. Registration requires a complete real-Gemma compatibility probe;
+CPU checks alone do not establish solve performance.
+
+The provider observer saves unchanged raw response bytes and their request/body
+hashes, HTTP status and complete-stream flag. These records distinguish native
+parsing or premature completion from provider truncation without changing responses.
+
 ## RepoGraph graph preparation
 
 The [original RepoGraph integrations](https://github.com/ozyyshr/RepoGraph) include

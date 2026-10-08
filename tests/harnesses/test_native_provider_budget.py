@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -121,6 +122,13 @@ def test_http_bridge_preserves_stream_and_audits_actual_requests(
         else:
             assert response.status_code == 200
             assert response.content == stream
+            captures = list((tmp_path / "provider-responses").glob("*.bin"))
+            assert len(captures) == 1
+            assert captures[0].read_bytes() == stream
+            metadata = json.loads(captures[0].with_suffix(".json").read_text())
+            assert metadata["body_sha256"] == hashlib.sha256(stream).hexdigest()
+            assert metadata["complete"] is True
+            assert metadata["status_code"] == 200
             assert (
                 observed[0] == fit_provider_output(native_request, count, PROVIDER_BUDGET_POLICY)[0]
             )

@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 from gemma4_agent.harnesses import native_socket
 from gemma4_agent.harnesses.native_provider_budget import ProviderBudgetBridge
+from gemma4_agent.harnesses.native_qwen_context import apply_qwen_context
 from gemma4_agent.harnesses.native_socket import SocketRelay
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 
@@ -99,6 +100,16 @@ def run_qwen(request: dict[str, Any], output: Path) -> dict[str, Any]:
     directory.mkdir()
     with tarfile.open(request["qwen_archive"]) as archive:
         archive.extractall(directory, filter="data")
+    context_patch = (
+        apply_qwen_context(
+            directory / "qwen-code",
+            output,
+            request["qwen_context_policy"],
+            request.get("provider_budget_policy"),
+        )
+        if request.get("qwen_context_policy") is not None
+        else None
+    )
     shutil.copyfile(native_socket.__file__, directory / "native_socket.py")
     home = directory / "home"
     home.mkdir()
@@ -200,6 +211,7 @@ def run_qwen(request: dict[str, Any], output: Path) -> dict[str, Any]:
             if budget is not None
             else None,
             "provider_budget_stats": budget.stats() if budget is not None else None,
+            "qwen_context_patch": context_patch,
             "token_usage_note": "Original CLI usage; num_turns counts native turns, not all side-model API requests. The audited HTTP count records actual requests.",
             "relay_errors": relay.errors,
             "native_classes": {

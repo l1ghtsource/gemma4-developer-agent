@@ -41,6 +41,7 @@ def main() -> None:
             "swe-context-v1",
             "agentless-context-v1",
             "provider-budget-v1",
+            "qwen-context-v1",
         ],
     )
     parser.add_argument("--port", type=int, required=True)

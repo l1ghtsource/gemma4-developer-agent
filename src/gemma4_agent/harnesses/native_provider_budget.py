@@ -102,6 +102,7 @@ class ProviderBudgetBridge:
         self.policy = policy
         self._lock = threading.Lock()
         self._events: list[dict[str, Any]] = []
+        self._response_number = 0
         self._client = httpx.Client(timeout=1900, trust_env=False)
         bridge = self
 
@@ -210,9 +211,39 @@ class ProviderBudgetBridge:
                 handler.end_headers()
                 headers_sent = True
                 handler.close_connection = True
-                for chunk in response.iter_raw():
-                    handler.wfile.write(chunk)
-                    handler.wfile.flush()
+                with self._lock:
+                    number = self._response_number
+                    self._response_number += 1
+                directory = self.output / "provider-responses"
+                directory.mkdir(exist_ok=True)
+                capture = directory / f"response-{number:05d}.bin"
+                digest = hashlib.sha256()
+                complete = False
+                try:
+                    with capture.open("wb") as stream:
+                        for chunk in response.iter_raw():
+                            stream.write(chunk)
+                            digest.update(chunk)
+                            handler.wfile.write(chunk)
+                            handler.wfile.flush()
+                    complete = True
+                finally:
+                    capture.with_suffix(".json").write_text(
+                        json.dumps(
+                            {
+                                "forwarded_request_sha256": request_digest(json.loads(content))
+                                if content is not None
+                                else None,
+                                "endpoint": handler.path,
+                                "status_code": response.status_code,
+                                "content_type": response.headers.get("Content-Type"),
+                                "body_sha256": digest.hexdigest(),
+                                "complete": complete,
+                            },
+                            indent=2,
+                        )
+                        + "\n"
+                    )
         except (ValueError, httpx.HTTPError) as error:
             if headers_sent:
                 handler.close_connection = True

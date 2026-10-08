@@ -21,6 +21,10 @@ from gemma4_agent.harnesses.native_provider_budget import (
     PROVIDER_BUDGET_POLICY,
     verify_provider_budget_audit,
 )
+from gemma4_agent.harnesses.native_qwen_context import (
+    QWEN_CONTEXT_POLICY,
+    verify_qwen_context_patch,
+)
 from gemma4_agent.harnesses.native_repograph import validate_repograph_runtime
 from gemma4_agent.harnesses.native_sandbox import native_phase_one
 from gemma4_agent.harnesses.native_transport import NativeTransportError
@@ -158,6 +162,7 @@ def populate_native(
         "swe-context-v1": {"swe-agent"},
         "agentless-context-v1": {"agentless"},
         "provider-budget-v1": {"qwen-code", "opencode"},
+        "qwen-context-v1": {"qwen-code"},
     }
     if policy is not None and method not in supported_policies.get(policy, set()):
         raise ValueError(f"Unsupported native method/policy combination: {method}/{policy}")
@@ -166,6 +171,7 @@ def populate_native(
     default_probes = (
         ["fastapi_11194", "httpx_3672", "requests_6589", "rich_2725"]
         if method in {"agentless", "repograph-agentless"}
+        or (method == "qwen-code" and policy == "qwen-context-v1")
         else ["httpx_3672"]
     )
     ids = (probe_ids or default_probes) if diagnostic else frozen_dev_ids(ROOT)
@@ -430,15 +436,22 @@ def populate_native(
                 "No additional thinking, tool, turn or per-task limit is introduced; native stage sampling and all recorded raw provider responses remain",
             ]
         )
-    if policy == "provider-budget-v1":
+    if policy in {"provider-budget-v1", "qwen-context-v1"}:
         connector["policy"] = policy
         connector["provider_budget_policy"] = PROVIDER_BUDGET_POLICY
         connector["changes"].extend(
             [
-                "Declared provider-budget-v1 adaptation: count the exact native chat template through the serving tokenizer before every model request; decrease only requested completion allowance to remaining context with 128 framing tokens reserved",
+                "The provider-budget-v1 bridge counts the exact native chat template through the serving tokenizer before every model request; it decreases only requested completion allowance to remaining context with 128 framing tokens reserved",
                 "Original messages, tools, sampling, reasoning, pruning and compaction remain; an input exceeding available context fails explicitly without issue/history truncation",
-                "A separate provider bridge preserves original request payloads and hashes beside output-change events; the byte-preserving research auditor records actual forwarded model requests",
+                "A separate provider bridge preserves original request payloads and hashes beside output-change events and unchanged raw response bytes with completion/status metadata; the byte-preserving research auditor records actual forwarded model requests",
             ]
+        )
+    if policy == "qwen-context-v1":
+        if commit != QWEN_CONTEXT_POLICY["source_commit"]:
+            raise ValueError("Qwen context adaptation requires its pinned original source")
+        connector["qwen_context_policy"] = QWEN_CONTEXT_POLICY
+        connector["changes"].append(
+            "Declared qwen-context-v1 adaptation: only the pinned bundle's ESTIMATE_CLAMP_OVERHEAD_PAD initializer changes from 20000 to zero because the exact provider tokenizer validates the complete request. Native output ceiling, 10000-token window-clamp margin, 4000-token room floor, compaction thresholds, recovery, prompts, tools and sampling remain; source/bundle bytes and the one substitution are hashed"
         )
     if method == "swe-agent":
         connector["changes"].append(
@@ -511,7 +524,7 @@ def populate_native(
         "run_type": "evaluation",
         "parent_exp": (
             "2026-10-06_001_no-lora-sample"
-            if policy == "provider-budget-v1"
+            if policy in {"provider-budget-v1", "qwen-context-v1"}
             else "2026-10-07_012_agentless-native"
             if policy == "agentless-context-v1"
             else "2026-10-07_011_swe-agent-heredoc-v1-native"
@@ -525,7 +538,9 @@ def populate_native(
             else "2026-10-06_001_no-lora-sample"
         ),
         "hypothesis": (
-            f"Make native {method} completion reservations compatible with the actual Gemma 32k chat template; measure original agent quality and costs with an output-only provider adaptation"
+            "Prevent native Qwen estimate padding from requesting one-token replies inside a usable 32k Gemma window; measure the declared numeric context adaptation and exact provider bridge with original native prompts, tools and recipe"
+            if policy == "qwen-context-v1"
+            else f"Make native {method} completion reservations compatible with the actual Gemma 32k chat template; measure original agent quality and costs with an output-only provider adaptation"
             if policy == "provider-budget-v1"
             else "Reduce truncated repair completions and oversized localization failures in full native Agentless on Gemma; measure the declared bundled adaptation against the no-LoRA baseline"
             if policy == "agentless-context-v1"
@@ -538,7 +553,9 @@ def populate_native(
             else f"Measure full native {method} on Gemma and the frozen local task environment"
         ),
         "single_change": (
-            "Exact provider chat token counting and output-only clamping; original prompts, tools, native context policy and sampling retained"
+            "Bundled removal of redundant native estimate padding and exact provider chat/output validation; original output ceiling, window clamp, prompts, tools, sampling and compaction retained"
+            if policy == "qwen-context-v1"
+            else "Exact provider chat token counting and output-only clamping; original prompts, tools, native context policy and sampling retained"
             if policy == "provider-budget-v1"
             else "Bundled stage output allowances, exact request token counting and oversized localization views; original prompts, 40-patch/40-reproducer sampling, parser and reranking retained"
             if policy == "agentless-context-v1"
@@ -642,7 +659,9 @@ def populate_native(
         "Complete upstream source, original configuration, connector changes, model, environment and wrapper hashes "
         "are frozen before inference. "
         + (
-            "The declared provider-budget-v1 adaptation counts actual chat-template tokens and clamps only output allowance. Original prompts, tools, sampling, reasoning and native context processing remain; original and forwarded requests are audited separately. "
+            "The declared qwen-context-v1 adaptation replaces the native estimate padding with exact provider request validation. One numeric bundle initializer changes; original window clamp, compaction, output ceiling, prompts, tools and sampling remain. Original and forwarded requests and bundle hashes are retained. "
+            if policy == "qwen-context-v1"
+            else "The declared provider-budget-v1 adaptation counts actual chat-template tokens and clamps only output allowance. Original prompts, tools, sampling, reasoning and native context processing remain; original and forwarded requests are audited separately. "
             if policy == "provider-budget-v1"
             else "The declared Agentless bundle increases repair/reproducer output and bounds oversized localization views with exact request token counting. Original prompts, native stages, 40-patch/40-reproducer sampling and reranking remain. "
             if policy == "agentless-context-v1"
@@ -1130,6 +1149,15 @@ def native_probe(
                 raise ValueError(
                     "Qwen Code compatibility requires original CLI successful completion"
                 )
+            if policy == "qwen-context-v1":
+                manifest = json.loads(
+                    (attempt.parent / "native/qwen_context_patch.json").read_text()
+                )
+                if measured.get("qwen_context_patch") != manifest:
+                    raise ValueError("Qwen context result differs from its observed bundle patch")
+                verify_qwen_context_patch(
+                    run / "config/assets/qwen-code/qwen-code-linux-x64.tar.gz", manifest
+                )
             for line in (attempt.parent / "http_requests.jsonl").read_text().splitlines():
                 payload = json.loads(line)["request"]
                 if payload.get("model") != str(MODEL):
@@ -1176,7 +1204,7 @@ def native_probe(
             for line in (attempt.parent / "http_requests.jsonl").read_text().splitlines():
                 if json.loads(line)["request"].get("model") != str(MODEL):
                     raise ValueError("Every OpenHands model request must use local Gemma")
-    if policy == "provider-budget-v1":
+    if policy in {"provider-budget-v1", "qwen-context-v1"}:
         for row in rows:
             attempt = (run / row["evaluator_result_path"]).parent
             payloads = [

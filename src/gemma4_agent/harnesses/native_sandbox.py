@@ -34,6 +34,8 @@ def solver_input(
         result["agentless_context_policy"] = connector["agentless_context_policy"]
     if connector.get("provider_budget_policy") is not None:
         result["provider_budget_policy"] = connector["provider_budget_policy"]
+    if connector.get("qwen_context_policy") is not None:
+        result["qwen_context_policy"] = connector["qwen_context_policy"]
     if plan["method"] == "live-swe-agent":
         result["backend_source"] = str(run / "config/backend")
     if plan["method"] == "swe-agent":
