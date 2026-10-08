@@ -114,8 +114,10 @@ def test_http_bridge_preserves_stream_and_audits_actual_requests(
             )
         if count >= 32640:
             assert response.status_code == 400
+            assert response.json()["error"]["code"] == "context_length_exceeded"
             assert not observed
             assert bridge.stats()["rejected_queries"] == 1
+            assert bridge.stats()["max_native_prompt_tokens"] == count
         else:
             assert response.status_code == 200
             assert response.content == stream

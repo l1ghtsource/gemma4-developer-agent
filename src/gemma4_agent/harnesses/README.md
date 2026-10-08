@@ -89,7 +89,8 @@ The optional `provider-budget-v1` adaptation for Qwen Code and OpenCode counts
 the actual serving chat template before inference and decreases only completion
 allowance to available context, reserving 128 framing tokens. It preserves native
 messages, tool schemas, sampling, reasoning and compaction. Oversized inputs fail
-explicitly without truncation. Original requests and output-change events remain
+explicitly without truncation, with the native `context_length_exceeded` error
+code so the original recovery policy can recognize them. Original requests and output-change events remain
 beside the byte-preserving auditor's forwarded requests; the compatibility gate
 matches every actual request and checks that only output allowance changed.
 This is a declared provider adaptation, distinct from an unchanged native run.

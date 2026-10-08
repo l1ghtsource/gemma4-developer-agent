@@ -16,6 +16,10 @@ PROVIDER_BUDGET_POLICY = {
 }
 
 
+class ProviderContextOverflow(ValueError):
+    """Expose the provider's native context error so upstream recovery can handle it."""
+
+
 def request_digest(request: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
 
@@ -30,7 +34,10 @@ def fit_provider_output(
     reserve = policy["framing_reserve_tokens"]
     remaining = ceiling - reserve - prompt_tokens
     if remaining < 1:
-        raise ValueError(f"Native prompt requires {prompt_tokens} tokens within {ceiling} context")
+        raise ProviderContextOverflow(
+            f"Native prompt requires {prompt_tokens} tokens within {ceiling} context "
+            f"with {reserve} framing tokens reserved"
+        )
     fields = [key for key in ("max_tokens", "max_completion_tokens") if key in request]
     if len(fields) > 1:
         raise ValueError("Native provider request has ambiguous output allowances")
@@ -134,6 +141,9 @@ class ProviderBudgetBridge:
             "max_reserved_context_tokens": max(
                 (event.get("reserved_context_tokens", 0) for event in events), default=0
             ),
+            "max_native_prompt_tokens": max(
+                (event.get("prompt_tokens", 0) for event in events), default=0
+            ),
         }
 
     def prepare(self, raw: bytes) -> bytes:
@@ -155,11 +165,14 @@ class ProviderBudgetBridge:
                 self.api_base.removesuffix("/v1") + "/tokenize", json=payload, timeout=60
             )
             response.raise_for_status()
-            forwarded, measured = fit_provider_output(
-                request, response.json()["count"], self.policy
-            )
+            count = response.json()["count"]
+            event["prompt_tokens"] = count
+            forwarded, measured = fit_provider_output(request, count, self.policy)
             event.update(measured, forwarded=True)
             return json.dumps(forwarded).encode() if measured["changed"] else raw
+        except ProviderContextOverflow as error:
+            event.update(error=str(error), error_code="context_length_exceeded")
+            raise
         except (ValueError, KeyError, httpx.HTTPError) as error:
             event["error"] = str(error)
             raise ValueError("Native provider token budget failed: " + str(error)) from error
@@ -205,7 +218,15 @@ class ProviderBudgetBridge:
                 handler.close_connection = True
                 return
             body = json.dumps(
-                {"error": {"message": str(error), "type": "BadRequestError", "code": 400}}
+                {
+                    "error": {
+                        "message": str(error),
+                        "type": "BadRequestError",
+                        "code": "context_length_exceeded"
+                        if isinstance(error, ProviderContextOverflow)
+                        else "native_provider_error",
+                    }
+                }
             ).encode()
             handler.send_response(400)
             handler.send_header("Content-Type", "application/json")

@@ -23,7 +23,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run a native comparison after an owned GPU job exits."
     )
-    parser.add_argument("--after-experiment", type=Path, required=True)
+    parser.add_argument(
+        "--after-experiment",
+        "--after-run",
+        dest="after_run",
+        type=Path,
+        required=True,
+        help="Owned native comparison or compatibility diagnostic whose driver uses this GPU",
+    )
     parser.add_argument("--gpu", choices=["4", "5", "6", "7"], required=True)
     parser.add_argument("--method", choices=sorted(NATIVE_METHODS), required=True)
     parser.add_argument(
@@ -38,12 +45,16 @@ def main() -> None:
     )
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--audit-port", type=int, required=True)
+    parser.add_argument("--probe-id", action="append")
     args = parser.parse_args()
-    parent = args.after_experiment.resolve()
+    parent = args.after_run.resolve()
     plan = json.loads((parent / "run.json").read_text())
     if plan["hardware"]["cuda_visible_devices"] != args.gpu:
         raise ValueError("Queued GPU must match the preceding experiment")
-    state = json.loads((parent / "metrics.json").read_text())
+    status_path = parent / (
+        "status.json" if plan["schema_version"] == "runtime_diagnostic_v1" else "metrics.json"
+    )
+    state = json.loads(status_path.read_text())
     parent_pid = state.get("pid")
     if not isinstance(parent_pid, int):
         raise ValueError("Preceding experiment has no runner PID")
@@ -63,6 +74,7 @@ def main() -> None:
             "gpu": args.gpu,
             "method": args.method,
             "policy": args.policy,
+            "probe_ids": args.probe_id,
             "source_hashes": hashes,
             "quality_registration": "Only after the native compatibility probe; this file is an operational queue",
         },
@@ -71,7 +83,7 @@ def main() -> None:
     print(json.dumps({"queue": str(diagnostic), "waiting_for_pid": parent_pid}), flush=True)
     while start is not None and process_start(parent_pid) == start:
         time.sleep(30)
-    state = json.loads((parent / "metrics.json").read_text())
+    state = json.loads(status_path.read_text())
     if state["status"] not in {"done", "aborted", "invalid"}:
         raise RuntimeError(
             "Preceding runner exited without a terminal status; inspect its GPU cleanup"
@@ -96,6 +108,8 @@ def main() -> None:
     ]
     if args.policy is not None:
         command.extend(["--policy", args.policy])
+    for instance_id in args.probe_id or []:
+        command.extend(["--probe-id", instance_id])
     with (diagnostic / "launch.log").open("w") as log:
         result = subprocess.run(
             command, cwd=ROOT, env=environment, stdout=log, stderr=subprocess.STDOUT
