@@ -168,6 +168,9 @@ Git downloads share eight slots independently of API workers. `git_wait` reports
 workers waiting for a slot; `git_fetch` reports active downloads. Git aborts transfers
 below 1 KiB/s for 30 seconds. Command timeouts kill descendants before reaping the
 parent, so Git helpers cannot retain output pipes and strand a worker after timeout.
+`phase_errors` distinguishes fetch timeouts, slow transfers, cache locks and other
+Git failures. The durable queue orders eligible work by attempt count, then repository
+size, so repeated failures cannot monopolize workers while fresh candidates remain.
 Fetched fixes retain `refs/miner/fixes/<sha>` in the private bare cache so subsequent
 PR fetches can negotiate already downloaded objects. Existing `FETCH_HEAD` commits
 are pinned when a cache is reused. Candidate snapshots still contain only the base

@@ -55,7 +55,14 @@ def test_durable_queue_recovers_claim_and_never_reads_heldout(tmp_path: Path) ->
     assert queue.counts() == {"pending": 3}
     recovered = queue.claim(set())
     assert recovered is not None
-    assert recovered[0] == first[0]
+    assert recovered[0] not in {first[0], other[0]}
+    resumed_ids = {recovered[0]}
+    for _ in range(2):
+        resumed = queue.claim(set())
+        assert resumed is not None
+        resumed_ids.add(resumed[0])
+    assert {first[0], other[0]} <= resumed_ids
+    assert len(resumed_ids) == 3
     queue.close()
 
 
@@ -152,16 +159,31 @@ def test_http_cache_and_graphql_share_original_keys(tmp_path: Path) -> None:
     api.close()
 
 
-def test_git_fetch_failure_is_retryable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("failure", "reason"),
+    [
+        (RuntimeError("Could not resolve host: github.com"), "git_fetch_failed"),
+        (RuntimeError("Operation too slow"), "git_fetch_slow_transfer"),
+        (RuntimeError("Unable to create shallow.lock"), "git_fetch_cache_lock"),
+        (subprocess.TimeoutExpired("git", 600), "git_fetch_timeout"),
+    ],
+)
+def test_git_fetch_failure_is_retryable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: Exception, reason: str
+) -> None:
     from gemma4_agent.data_pipeline import snapshot
+    from gemma4_agent.data_pipeline.activity import Activity
+
+    monkeypatch.setattr(snapshot, "activity", Activity())
 
     def fail(*args: object, **kwargs: object) -> str:
-        raise RuntimeError("Could not resolve host: github.com")
+        raise failure
 
     monkeypatch.setattr(snapshot, "command", fail)
     with pytest.raises(GitHubUnavailable) as error:
         git(tmp_path, "fetch", "origin", "a" * 40)
     assert error.value.kind == "transient"
+    assert snapshot.activity.report()["phase_errors"] == {reason: 1}
 
 
 def test_command_timeout_stops_child_holding_output_pipe(tmp_path: Path) -> None:
@@ -404,6 +426,25 @@ def test_queue_prioritizes_small_repos_without_dropping_large_or_reading_heldout
     second = queue.claim({"owner1/repo"})
     assert second is not None
     assert second[1] == "owner0/repo"
+    assert sum(queue.counts().values()) == 4
+    queue.close()
+
+
+def test_repeated_failures_do_not_starve_fresh_candidates(tmp_path: Path) -> None:
+    config = inventory(tmp_path)
+    queue = miner.WorkQueue(tmp_path)
+    queue.seed(config, 4)
+    queue.db.execute(
+        "UPDATE jobs SET attempts=125,priority=1,error='transient' WHERE repo='owner0/repo'"
+    )
+    queue.db.execute("UPDATE jobs SET priority=90000 WHERE repo='owner1/repo'")
+    queue.db.commit()
+    fresh = queue.claim(set())
+    assert fresh is not None
+    assert fresh[1] == "owner1/repo"
+    retry = queue.claim({"owner1/repo"})
+    assert retry is not None
+    assert retry[1] == "owner0/repo"
     assert sum(queue.counts().values()) == 4
     queue.close()
 

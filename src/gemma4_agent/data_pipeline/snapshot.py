@@ -8,6 +8,7 @@ import tarfile
 from contextlib import suppress
 from pathlib import Path
 
+from gemma4_agent.data_pipeline.activity import activity
 from gemma4_agent.data_pipeline.github import GitHubUnavailable
 from gemma4_agent.data_pipeline.models import sha256
 from gemma4_agent.data_pipeline.quality import Quarantine
@@ -69,6 +70,14 @@ def git(repo: Path, *args: str) -> str:
         )
     except (RuntimeError, subprocess.TimeoutExpired) as error:
         if args and args[0] == "fetch":
+            reason = "git_fetch_failed"
+            if isinstance(error, subprocess.TimeoutExpired):
+                reason = "git_fetch_timeout"
+            elif "Operation too slow" in str(error):
+                reason = "git_fetch_slow_transfer"
+            elif "lock" in str(error).lower():
+                reason = "git_fetch_cache_lock"
+            activity.failed(reason)
             if any(
                 value in str(error)
                 for value in ("couldn't find remote ref", "not our ref", "unadvertised object")

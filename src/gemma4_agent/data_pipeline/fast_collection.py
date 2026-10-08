@@ -74,7 +74,8 @@ class WorkQueue:
 
     def claim(self, busy: set[str]) -> tuple[str, str, dict[str, Any]] | None:
         rows = self.db.execute(
-            "SELECT id,repo,row FROM jobs WHERE state='pending' AND due<=? ORDER BY priority,rowid",
+            "SELECT id,repo,row FROM jobs WHERE state='pending' AND due<=? "
+            "ORDER BY attempts,priority,rowid",
             (time.time(),),
         )
         for task, repo, payload in rows:
