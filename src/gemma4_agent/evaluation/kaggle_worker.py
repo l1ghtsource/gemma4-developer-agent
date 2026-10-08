@@ -46,7 +46,8 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
     output = run / "artifacts" / iid
     output.mkdir(exist_ok=False)
     task_file = output / "evaluator_task.jsonl"
-    lines = (root / "data/external317/tasks.jsonl").read_text().splitlines()
+    validation_data = Path(plan["validation_data"])
+    lines = (validation_data / "tasks.jsonl").read_text().splitlines()
     line = next(line for line in lines if json.loads(line)["instance_id"] == iid)
     task_file.write_text(line + "\n")
     task = load_tasks(task_file)[0]
@@ -81,7 +82,7 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
     install_pacing(clock)
     config = EvalConfig(
         tasks_path=task_file,
-        snapshots_dir=root / "data/external317/snapshots",
+        snapshots_dir=validation_data / "snapshots",
         results_dir=output / "evaluator",
         submission_dir=submission,
         models=models,

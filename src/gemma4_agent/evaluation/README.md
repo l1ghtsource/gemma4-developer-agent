@@ -8,7 +8,10 @@ Validation access and inherited limitations belong in the [validation contract](
 PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.kaggle_pool launch --workers-per-gpu 8 --base-port 8440
 ```
 
-The pool first builds and compiles packages and runs per-method technical probes.
+The pool first builds and compiles packages and runs per-method technical probes on
+a tiny synthetic repository through the same backend. This fixture is outside cv_v2;
+its task, hidden test and reference patch never enter a solver package. Each package
+must execute tools, provide complete usage and solve that fixture through the scorer.
 After those gates it registers immutable experiments and fills a shared fair queue.
 Four TP1 H200 servers on physical GPUs 4–7 allow vLLM to batch overlapping requests;
 32 independent workers have separate processes, sandboxes and evaluator artifacts.

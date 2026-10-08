@@ -17,6 +17,7 @@ from typing import Any
 
 import httpx
 
+from gemma4_agent.evaluation.compatibility_fixture import create_fixture
 from gemma4_agent.evaluation.external_split import freeze_external
 from gemma4_agent.evaluation.process_cleanup import cleanup_workers
 from gemma4_agent.harnesses.kaggle_candidates import METHODS, build_kaggle
@@ -81,13 +82,24 @@ def metrics(rows: list[dict[str, Any]], ids: list[str], startup_s: float) -> dic
 
 
 def prepare(
-    root: Path, run: Path, candidate: Path, ids: list[str], backend: Path, *, diagnostic: bool
+    root: Path,
+    run: Path,
+    candidate: Path,
+    ids: list[str],
+    backend: Path,
+    *,
+    diagnostic: bool,
+    fixture: Path | None = None,
 ) -> None:
     for name in ("config", "splits", "logs", "artifacts"):
         (run / name).mkdir(parents=True, exist_ok=False)
     shutil.copytree(candidate, run / "config/submission")
     shutil.copy2(candidate.parent / "candidate_source.json", run / "config/candidate_source.json")
     shutil.copytree(backend, run / "config/validation-backend")
+    if fixture is not None:
+        if not diagnostic:
+            raise ValueError("Technical fixtures cannot enter research experiments")
+        shutil.copytree(fixture, run / "config/evaluator-fixture")
     isolation = run / "config/validation-backend/scripts/isolate.sh"
     original = isolation.read_text()
     lock_open = "      exec {LOCKFD}>$SLOTS/$c"
@@ -148,6 +160,10 @@ def prepare(
         },
         "planned_observations": len(ids),
         "method": source["method"],
+        "validation_data": str(run / "config/evaluator-fixture")
+        if fixture is not None
+        else str(root / "data/external317"),
+        "technical_fixture": fixture is not None,
         "candidate_sha256": tree_digest(candidate),
         "dataset_sha256": json.loads((run / "splits/manifest.json").read_text())["dataset_sha256"],
         "split_manifest_sha256": hashlib.sha256(
@@ -285,7 +301,9 @@ async def jobs(
                 "PYTHONPATH": str(run / "config/src") + os.pathsep + str(run / "config"),
                 "TMPDIR": str(temporary),
                 "SWE_DATA": str(root / "data"),
-                "SWE_EXT_LOCKS": str(root / "data/external317/locks"),
+                "SWE_EXT_LOCKS": str(
+                    Path(json.loads((run / "run.json").read_text())["validation_data"]) / "locks"
+                ),
                 "SANDBOX_PYTHON": "/home/ryzhichkin/.pyenv/versions/3.13.7/bin/python3.13",
                 "SANDBOX_CPUS": "2",
                 "UV_CACHE_DIR": str(root / ".runtime/external-uv-cache-v0816"),
@@ -379,10 +397,11 @@ def campaign(root: Path, workers_per_gpu: int = 8, base_port: int = 8440) -> Non
     candidates = [
         build_kaggle(root, method, diagnostic / "candidates" / method) for method in METHODS
     ]
+    fixture, fixture_id = create_fixture(diagnostic / "technical-fixture")
     probes = []
     for method, candidate in zip(METHODS, candidates, strict=True):
         probe = diagnostic / "probes" / method
-        prepare(root, probe, candidate, ids[:1], backend, diagnostic=True)
+        prepare(root, probe, candidate, [fixture_id], backend, diagnostic=True, fixture=fixture)
         probes.append(probe)
     servers = []
     ports = list(range(base_port, base_port + 4))
@@ -453,17 +472,24 @@ def campaign(root: Path, workers_per_gpu: int = 8, base_port: int = 8440) -> Non
         )
         asyncio.run(
             jobs(
-                root, probes, ids[:1], ports, workers_per_gpu, startup_s=startup_s, diagnostic=True
+                root,
+                probes,
+                [fixture_id],
+                ports,
+                workers_per_gpu,
+                startup_s=startup_s,
+                diagnostic=True,
             )
         )
         for probe in probes:
-            row = json.loads((probe / "artifacts" / ids[0] / "observation.json").read_text())
+            row = json.loads((probe / "artifacts" / fixture_id / "observation.json").read_text())
             if (
                 row["n_model_calls"] < 1
                 or row["n_tool_calls"] < 1
                 or row["http_sampling_errors"]
                 or not row["l4_clock_complete"]
                 or row["outcome"] in {"agent_error", "env_error", "timeout"}
+                or not row["resolved"]
             ):
                 raise ValueError(
                     f"Kaggle compatibility gate failed: {probe.name}; no research series launched"
@@ -484,7 +510,7 @@ def campaign(root: Path, workers_per_gpu: int = 8, base_port: int = 8440) -> Non
                 )
                 prepare(root, run, candidate, ids, backend, diagnostic=False)
                 shutil.copy2(
-                    probe / "artifacts" / ids[0] / "observation.json",
+                    probe / "artifacts" / fixture_id / "observation.json",
                     run / "artifacts/compatibility.json",
                 )
                 runs.append(run)
