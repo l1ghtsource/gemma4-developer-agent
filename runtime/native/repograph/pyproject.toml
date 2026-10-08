@@ -1,0 +1,15 @@
+[project]
+name = "gemma4-native-repograph-runtime"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "tree-sitter==0.21.3",
+    "tree-sitter-languages==1.10.2",
+    "grep-ast==0.3.2",
+    "networkx==3.2.1",
+    "pygments==2.18.0",
+    "tqdm",
+]
+
+[tool.uv]
+package = false

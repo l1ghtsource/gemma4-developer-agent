@@ -274,6 +274,32 @@ environment. The original standalone CLI runs inside the prepared task container
 Provider configuration, offline behavior and native completion checks belong to
 [the harness component](../src/gemma4_agent/harnesses/README.md).
 
+### RepoGraph builder preparation
+
+The graph builder has a separate Python3.12 environment with the authors' pinned
+parser versions in [its project](native/repograph/pyproject.toml) and uv lock.
+Repository tests continue to use Python3.13. Prepare Linux dependencies on the
+network-enabled controller:
+
+```bash
+mkdir -p third_party/repograph-runtime
+uv export --project runtime/native/repograph --locked --format requirements-txt \
+  --output-file third_party/repograph-runtime/dependencies.lock
+uv pip install --python-platform x86_64-unknown-linux-gnu --python-version 3.12 \
+  --target third_party/repograph-runtime/site --require-hashes --only-binary :all: \
+  --requirements third_party/repograph-runtime/dependencies.lock
+uv run --locked python -m scripts.harnesses.native_assets --repograph-builder \
+  --source data/harness_sources/repograph \
+  --output third_party/repograph-runtime/builder
+```
+
+Transfer the ignored payload to Linux and load its packages only in the graph
+builder process. The builder executes repository imports during inspection, so
+real base repositories must be processed inside their isolated task container.
+The original source, compatibility manifest and raw outputs are retained.
+Interface repairs and the pending full-agent gate belong to
+[the harness component](../src/gemma4_agent/harnesses/README.md).
+
 Agentless visible regression checks need the isolated extras declared in
 [native/visible-tests/pyproject.toml](native/visible-tests/pyproject.toml) and its lock.
 Prepare the Linux/Python3.12 payload without replacing the task's Pydantic or other

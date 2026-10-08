@@ -185,6 +185,37 @@ The transparent completion observer records actual provider usage for future run
 archives responses before adaptation, and retains native estimates separately.
 Requests that fail without returning usage have unknown token cost.
 
+## RepoGraph graph preparation
+
+The [original RepoGraph integrations](https://github.com/ozyyshr/RepoGraph) include
+their own vendored Agentless and SWE-agent recipes. A graph tool or an unrelated
+agent using its prompt is not a reproduction of either full integration.
+
+`native_repograph.prepare_repograph_source(source, target)` accepts the graph
+sources pinned at `6c3977d87845993bf2c0359b4ac752278d7f3c45`. It leaves the downloaded
+source untouched and records every compatibility edit with original/adapted hashes:
+root-relative file paths, namedtuple-to-dictionary tags, async AST entries that
+match tree-sitter captures, capture-based class categories, unchanged Python3
+identifier spellings, and the class-method separator expected by the graph reader.
+The original graph algorithm and neighborhood retrieval remain.
+
+`collect_repograph_outputs(raw, target, instance_id)` retains the original graph
+bytes and raw JSONL tags, converting those records to the JSON array required by
+the original Agentless consumer. It does not load downloaded graph pickles.
+Graph generation must run on the sanitized base checkout in its prepared task
+container: the original import-inspection code executes repository imports.
+Do not substitute cached SWE-bench graphs for locally generated task graphs.
+
+The locked graph environment and offline preparation command are in
+[the runtime guide](../../../runtime/README.md#repograph-builder-preparation).
+CPU fixtures cover root paths, nested packages, async functions/methods, native
+graph output and consumer serialization. The adapted builder also completed
+inside the Linux task container on development base snapshots from FastAPI,
+HTTPX, Requests and Rich, without changing their checkouts. Full original-agent compatibility and
+dev75 quality remain pending. Original symbol collisions and incomplete directed
+call relationships remain limitations; successful construction is not evidence of
+retrieval quality.
+
 ## OpenHands native runtime
 
 `native_openhands.run_openhands(request, output)` invokes the pinned authors'
