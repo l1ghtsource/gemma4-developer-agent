@@ -1,3 +1,4 @@
+import os
 import threading
 import time
 from collections import Counter
@@ -13,7 +14,13 @@ class Activity:
         self.completed: Counter[str] = Counter()
         self.errors: Counter[str] = Counter()
         self.archives = threading.Semaphore(4)
-        self.downloads = threading.Semaphore(8)
+        try:
+            self.download_limit = int(os.environ.get("GEMMA4_GIT_DOWNLOADS", "8"))
+        except ValueError:
+            raise ValueError("GEMMA4_GIT_DOWNLOADS must be between 1 and 128") from None
+        if not 1 <= self.download_limit <= 128:
+            raise ValueError("GEMMA4_GIT_DOWNLOADS must be between 1 and 128")
+        self.downloads = threading.Semaphore(self.download_limit)
 
     def failed(self, name: str) -> None:
         with self.lock:
@@ -40,6 +47,7 @@ class Activity:
                 "phase_seconds": {name: round(value, 1) for name, value in self.seconds.items()},
                 "phase_completed": dict(self.completed),
                 "phase_errors": dict(self.errors),
+                "git_download_limit": self.download_limit,
                 "oldest_phase_seconds": round(
                     max((time.monotonic() - start for _, start in self.active.values()), default=0),
                     1,

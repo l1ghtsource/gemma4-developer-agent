@@ -164,7 +164,9 @@ per-PR retries. Only reference/query failures trigger individual reads to isolat
 an unavailable member. The relay accepts a burst of 256 pending connections and
 bounds blocked writes while preserving opaque TLS traffic and half-close behavior.
 
-Git downloads share eight slots independently of API workers. `git_wait` reports
+Git downloads share eight slots by default, independently of API workers. Configure
+the limit with `launch_existing --git-downloads N` or `GEMMA4_GIT_DOWNLOADS` for direct
+CLI runs (1–128). `git_download_limit` records the effective limit. `git_wait` reports
 workers waiting for a slot; `git_fetch` reports active downloads. Git aborts transfers
 below 1 KiB/s for 30 seconds. Command timeouts kill descendants before reaping the
 parent, so Git helpers cannot retain output pipes and strand a worker after timeout.

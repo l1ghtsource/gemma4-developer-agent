@@ -466,6 +466,31 @@ def test_activity_records_phase_even_on_failure() -> None:
     assert report["phase_completed"] == {"git_fetch": 1}
 
 
+@pytest.mark.parametrize("limit", [1, 32, 128])
+def test_git_download_limit_bounds_slots(monkeypatch: pytest.MonkeyPatch, limit: int) -> None:
+    from gemma4_agent.data_pipeline.activity import Activity
+
+    monkeypatch.setenv("GEMMA4_GIT_DOWNLOADS", str(limit))
+    tracker = Activity()
+    for _ in range(limit):
+        assert tracker.downloads.acquire(blocking=False)
+    assert not tracker.downloads.acquire(blocking=False)
+    tracker.downloads.release()
+    assert tracker.downloads.acquire(blocking=False)
+    assert tracker.report()["git_download_limit"] == limit
+
+
+@pytest.mark.parametrize("limit", ["0", "129", "invalid"])
+def test_invalid_git_download_limit_fails_instead_of_stalling(
+    monkeypatch: pytest.MonkeyPatch, limit: str
+) -> None:
+    from gemma4_agent.data_pipeline.activity import Activity
+
+    monkeypatch.setenv("GEMMA4_GIT_DOWNLOADS", limit)
+    with pytest.raises(ValueError, match="GEMMA4_GIT_DOWNLOADS"):
+        Activity()
+
+
 def test_network_circuit_requires_consecutive_failures(tmp_path: Path) -> None:
     api = PooledGitHub(tmp_path, token="test")
     api.client.close()

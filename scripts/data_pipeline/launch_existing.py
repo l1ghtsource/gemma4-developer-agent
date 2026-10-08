@@ -19,6 +19,7 @@ def main() -> None:
     parser.add_argument("--https-proxy", help="HTTPS CONNECT proxy for API and Git downloads")
     parser.add_argument("--api-proxy", help="Separate HTTPS proxy for API requests")
     parser.add_argument("--workers", type=int, default=128)
+    parser.add_argument("--git-downloads", type=int, choices=range(1, 129), default=8)
     parser.add_argument("--max-tasks", type=int, required=True)
     args = parser.parse_args()
     output = args.output.resolve()
@@ -52,6 +53,7 @@ def main() -> None:
         str(args.max_tasks),
     ]
     environment = os.environ.copy()
+    environment["GEMMA4_GIT_DOWNLOADS"] = str(args.git_downloads)
     if args.https_proxy:
         for key in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"):
             environment[key] = args.https_proxy
@@ -97,6 +99,7 @@ def main() -> None:
             for p in sorted(source.rglob("*.py"))
         },
         "training_or_teacher_calls": False,
+        "git_downloads": args.git_downloads,
     }
     write_json(active, record)
     write_json(diagnostic / "launch.json", record)
