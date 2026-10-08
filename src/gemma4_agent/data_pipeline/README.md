@@ -188,3 +188,6 @@ Cache reuse checks the fix and parent trees before fetching, including caches wi
 shallow boundary markers. Missing objects first use ordinary depth-two negotiation;
 only trees still missing after that fetch trigger `--refetch`. Valid cached objects
 therefore avoid redundant network transfers while corrupted caches remain repairable.
+Complete cached fixes bypass the download semaphore. Only remote fetches wait for
+a download slot, so slow transfers do not block local cache reuse. Completed
+`git_cache_hit` phases count fixes served entirely from the private Git cache.

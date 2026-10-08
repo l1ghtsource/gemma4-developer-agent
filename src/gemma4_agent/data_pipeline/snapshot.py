@@ -135,13 +135,23 @@ def fetch_fix(cache: Path, repo: str, fix: str) -> Path:
     try:
         validate_fix_trees(path, fix)
     except RuntimeError:
-        git(path, "fetch", "--depth=2", "origin", target)
+        with activity.phase("git_wait"):
+            activity.downloads.acquire()
         try:
-            validate_fix_trees(path, fix)
-        except RuntimeError:
-            # Repair missing nested trees only after ordinary negotiation fails.
-            git(path, "fetch", "--refetch", "--depth=2", "origin", target)
-            validate_fix_trees(path, fix)
+            with activity.phase("git_fetch"):
+                git(path, "fetch", "--depth=2", "origin", target)
+                try:
+                    validate_fix_trees(path, fix)
+                except RuntimeError:
+                    # Repair missing nested trees only after ordinary negotiation fails.
+                    git(path, "fetch", "--refetch", "--depth=2", "origin", target)
+                    validate_fix_trees(path, fix)
+        finally:
+            activity.downloads.release()
+    else:
+        with activity.phase("git_cache_hit"):
+            git(path, "update-ref", f"refs/miner/fixes/{fix}", fix)
+        return path
     git(path, "update-ref", f"refs/miner/fixes/{fix}", fix)
     return path
 

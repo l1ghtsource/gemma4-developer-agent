@@ -425,6 +425,11 @@ def test_existing_cache_pins_fetch_head_for_future_negotiation(
         return original_git(path, *args)
 
     monkeypatch.setattr(snapshot, "git", cached_git)
+    monkeypatch.setattr(
+        snapshot.activity.downloads,
+        "acquire",
+        lambda *args, **kwargs: pytest.fail("Cached tasks must not wait for a download slot"),
+    )
     with pytest.raises(RuntimeError):
         git(cache, "show-ref")
     assert fetch_fix(tmp_path, "owner/repo", fix) == cache
@@ -435,6 +440,33 @@ def test_existing_cache_pins_fetch_head_for_future_negotiation(
         destination.parent.mkdir()
         snapshot.build_snapshot(cache, parent, destination)
         assert git(destination.parent / "checkout", "rev-list", "--count", "HEAD").strip() == "1"
+
+
+def test_failed_fetch_releases_download_slot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gemma4_agent.data_pipeline import snapshot
+    from gemma4_agent.data_pipeline.activity import Activity
+
+    tracker = Activity()
+    tracker.downloads = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(snapshot, "activity", tracker)
+
+    def missing(path: Path, *args: str) -> str:
+        if args[0] == "cat-file":
+            raise RuntimeError("Missing commit")
+        if args[0] == "fetch":
+            assert tracker.report()["active_phases"] == {"git_fetch": 1}
+            assert not tracker.downloads.acquire(blocking=False)
+            raise GitHubUnavailable("network", kind="transient")
+        return ""
+
+    monkeypatch.setattr(snapshot, "git", missing)
+    with pytest.raises(GitHubUnavailable):
+        snapshot.fetch_fix(tmp_path, "owner/repo", "a" * 40)
+    assert tracker.downloads.acquire(blocking=False)
+    tracker.downloads.release()
+    assert tracker.report()["active_phases"] == {}
 
 
 def test_queue_prioritizes_small_repos_without_dropping_large_or_reading_heldout(
