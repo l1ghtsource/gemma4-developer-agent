@@ -54,7 +54,7 @@ def create_fixture(output: Path) -> tuple[Path, str]:
         "base_commit": base,
         "problem_statement": (
             "fixture_value.answer() currently returns 1. Change it to return 2. "
-            "The implementation is in fixture_value.py at the repository root. "
+            "Locate the implementation with a repository search using run_command. "
             "Verify with python -c 'from fixture_value import answer; assert answer() == 2'. "
             "Keep unrelated files unchanged and submit the source patch."
         ),

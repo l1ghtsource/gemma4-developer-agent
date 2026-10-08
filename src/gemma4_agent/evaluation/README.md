@@ -12,6 +12,10 @@ The pool first builds and compiles packages and runs per-method technical probes
 a tiny synthetic repository through the same backend. This fixture is outside cv_v2;
 its task, hidden test and reference patch never enter a solver package. Each package
 must execute tools, provide complete usage and solve that fixture through the scorer.
+For a technical retry, --reuse-probes accepts a previous diagnostic campaign. It
+reuses passing evidence only when package, sampling, model, SDK, sandbox uv and
+backend hashes match, verifies frozen inputs and records the source evidence hash.
+Changed or failed packages must pass a fresh probe before research registration.
 After those gates it registers immutable experiments and fills a shared fair queue.
 Four TP1 H200 servers on physical GPUs 4–7 allow vLLM to batch overlapping requests;
 32 independent workers have separate processes, sandboxes and evaluator artifacts.
@@ -46,7 +50,12 @@ rate and projected 120-task cost are reported alongside a fixed-order proportion
 budget-prefix score on denominator 317. This prefix is a timing diagnostic, not a
 new filtered set or a real L4 benchmark. No additional per-task budget is imposed.
 The package explicitly declares null task/tool/turn budgets, and the SDK worker applies
-them with EvaluationBudget. The private Kaggle eval-config loader is not shipped;
+them with EvaluationBudget. Swegemma 0.2.7 nevertheless has a hardcoded 500-call
+fallback for null turns. A hash-pinned, in-memory budget overlay replaces that
+fallback with infinity and uses the documented ADK RunConfig(max_llm_calls=0).
+Explicit finite budgets retain their stock behavior. Installed SDK files, solver
+logic, scorer and validation backend are unchanged; overlay hashes are registered.
+This is a local runtime override, not a deployable solver feature. The private Kaggle eval-config loader is not shipped;
 its treatment of null values remains a deployment check. Official command timeouts,
 output caps and continuation behavior are retained and recorded.
 Missing provider usage prevents runtime qualification. Four-L4 memory/KV capacity and

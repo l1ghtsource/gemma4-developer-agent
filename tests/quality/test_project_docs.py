@@ -13,6 +13,8 @@ from scripts.quality import check_project_docs as docs
         ("experiments/run/config/backend/tool.py", False),
         ("experiments/run/config/assets/server.py", False),
         ("experiments/run/config/model-tokenizer.json", False),
+        ("experiments/run/config/submission/prompts/system.md", False),
+        ("src/component/prompts/system.md", True),
         ("experiments/run/artifacts/task/trajectory.json", False),
         ("experiments/run/logs/task.txt", False),
         ("experiments/run/config/wrapper/src/solver.py", True),

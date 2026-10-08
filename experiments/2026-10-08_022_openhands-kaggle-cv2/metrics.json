@@ -1,0 +1,16 @@
+{
+  "schema_version": "experiment_v2",
+  "status": "aborted",
+  "incomplete": true,
+  "derived": null,
+  "progress": {
+    "completed": 4,
+    "planned": 317,
+    "observed_passes": 1,
+    "partial": true
+  },
+  "decision": "inconclusive",
+  "started_at_utc": "2026-10-08T08:33:24.931863+00:00",
+  "pid": 2371751,
+  "error": "User requested campaign stop"
+}

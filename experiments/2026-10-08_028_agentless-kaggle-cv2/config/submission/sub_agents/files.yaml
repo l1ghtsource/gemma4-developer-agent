@@ -1,0 +1,12 @@
+name: agentless_files
+model: gemma-4-31b-it-qat-w4a16-ct
+output_key: selected_files
+instruction: !include ../prompts/files.md
+tools:
+- run_command
+- read_file
+- get_status
+skills:
+- skills/agentless-read
+generate_content_config: !include ../configs/sampling.yaml
+include_contents: none

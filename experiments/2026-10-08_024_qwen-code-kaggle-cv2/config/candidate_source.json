@@ -1,0 +1,60 @@
+{
+  "method": "qwen-code",
+  "source_url": "https://github.com/QwenLM/qwen-code",
+  "source_commit": "1aba19c87889e8bd55f5249b81e21d8de3f056dd",
+  "native_prompt_capture": {
+    "native_run": "2026-10-08_017_qwen-code-qwen-context-v1-native",
+    "native_request_path": "experiments/2026-10-08_017_qwen-code-qwen-context-v1-native/artifacts/replicate-0/fastapi_11194/attempt-0001/http_requests.jsonl",
+    "system_sha256": "4fc8290f645a53d0902cac52199dc9651c52b53ebde20c51876289c7db4b6c7d",
+    "tool_names": [
+      "edit",
+      "glob",
+      "grep_search",
+      "notebook_edit",
+      "read_file",
+      "run_shell_command",
+      "skill",
+      "tool_call",
+      "tool_search",
+      "write_file"
+    ],
+    "sampling": {
+      "temperature": null,
+      "top_p": null,
+      "top_k": null,
+      "max_tokens": 19024,
+      "chat_template_kwargs": null
+    }
+  },
+  "compatibility_limitations": [
+    "Native CLI/SDK loop, tool scheduler and history processors replaced by official ADK",
+    "Original effective native system instruction frozen; native interfaces mapped to registered tools",
+    "Browser/network, CLI question/permission and native subagent mechanisms unavailable",
+    "OpenHands critic retries and Qwen native goal manager are not represented by this first declarative port",
+    "Skill scripts locate the sandbox workspace independently of their dispatch directory and map /workspace file arguments; Agentless AST indexing includes async definitions",
+    "Common official ADK compaction; output allowance 8192; observed parent thinking setting retained; no native context-policy hooks"
+  ],
+  "parent_exp": "2026-10-08_017_qwen-code-qwen-context-v1-native",
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-v1",
+  "reproduction_scope": "Declared Kaggle ADK port; no native-equivalence claim",
+  "candidate_sha256": "f1dbf986efd7d9e47a42415543771e755266b9990f1c585df110b0e5e2513ecc",
+  "solver_files_sha256": {
+    "agent.yaml": "a52690b5dc23ff7078f9c236fc30a0f6ff21a9289394c1271f54eaabcc0667ef",
+    "configs/sampling.yaml": "f84ea38847f7ae443b0b3b94a36d544989a6941fafc667cc3520f89737b59b2f",
+    "eval_config.yaml": "a88253f1d132eedf8f7d3ee5d9b4d5aa7fc8578d4d0ec6556a5009b17e6300ea",
+    "prompts/system.md": "00558545746bc652656b925fa82da92f756574db4042a614c11c80f9c35ff4b8"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 4096
+    }
+  },
+  "limits": "Task/tool/turn budgets explicitly null; inherited official command/output/continuation defaults retained",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; null task/tool/turn budgets; one unseeded replicate",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score"
+}

@@ -31,8 +31,11 @@ ROUTING = """
 Competition tool routing (takes precedence over upstream interface instructions):
 Use ADK function calls to registered tools. Bash, bash, terminal and run_shell_command
 map to run_command. Native read/read_file maps to read_file; native edits map to
-edit_file or write_file. glob and grep_search map to targeted shell searches.
-Keep planning notes in /tmp when native task_tracker/todowrite is unavailable.
+edit_file or write_file. For file discovery and text search, call run_command with
+bounded shell commands, for example find . -name '*.py' or grep -n 'pattern' path.py.
+Choose function names only from the schemas in this request. Do not invent functions.
+Keep planning notes in a temporary repository file when native planning tools are unavailable;
+remove that file from the final diff.
 Native textual action blocks do not execute: issue a function call instead.
 Use get_status to review changes and submit_patch to finish; native echo/finish markers
 alone do not submit. No web, interactive questions, package installation or external
@@ -238,6 +241,17 @@ def build_kaggle(root: Path, method: str, output: Path) -> Path:
         )
         script.write_text(text)
     if method == "agentless":
+        for stage in (submission / "sub_agents").glob("*.yaml"):
+            stage.write_text(stage.read_text() + "include_contents: none\n")
+        for prompt in (submission / "prompts").glob("*.md"):
+            text = prompt.read_text()
+            for key in ("selected_files", "selected_locations", "repair_summary"):
+                text = text.replace("{" + key + "}", "{" + key + "?}")
+            prompt.write_text(
+                text + "\nIf a previous stage report is empty, inspect the repository evidence "
+                "and current diff to continue this stage. Always end this stage with a concise "
+                "text report after your tool calls.\n"
+            )
         for instruction in (submission / "skills").glob("*/SKILL.md"):
             text = instruction.read_text().replace(
                 "The native parser reports synchronous functions/classes and their line intervals. It does not provide LibCST skeleton compression or complete async symbol coverage.",
@@ -283,7 +297,7 @@ def build_kaggle(root: Path, method: str, output: Path) -> Path:
         )
     if method == "agentless":
         metadata["compatibility_limitations"].append(
-            "Localization and repair stages finish with textual state outputs; the submission tool is exposed only to final validation"
+            "Independent stage contexts receive the issue and prior output keys through their instructions; localization and repair finish with textual state outputs; the submission tool is exposed only to final validation"
         )
     metadata["compatibility_limitations"].append(
         "Common official ADK compaction; output allowance 8192; observed parent thinking setting retained; no native context-policy hooks"

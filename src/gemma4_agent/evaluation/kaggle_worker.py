@@ -10,6 +10,7 @@ from typing import Any
 
 import yaml
 
+from gemma4_agent.evaluation.budget_overlay import install_unlimited_turns
 from gemma4_agent.evaluation.l4_clock import L4Clock, install_pacing
 from scripts.runtime.request_audit import RequestAudit
 from scripts.runtime.research_state import classify_result, write_json
@@ -98,6 +99,9 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
             compaction_interval=5, overlap_size=2, token_threshold=14336, event_retention_size=5
         ),
     )
+    budget_override = install_unlimited_turns()
+    if budget_override != plan["budget_overlay"]:
+        raise ValueError("Pinned budget overlay changed")
     evaluator = Evaluator(config)
     context = SwegemmaContext(
         docker_manager=evaluator.sandbox,
@@ -176,6 +180,7 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
                 },
                 "budget": str(config.budget),
                 "harness": str(config.harness),
+                "budget_overlay": budget_override,
             },
             exclusive=True,
         )

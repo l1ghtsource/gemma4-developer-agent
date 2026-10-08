@@ -191,6 +191,9 @@ def maintained_file(path: Path, root: Path) -> bool:
     if parts[2] in {"artifacts", "logs"}:
         return False
     if parts[2] == "config" and len(parts) > 3:
+        if parts[3:5] == ("submission", "prompts"):
+            # Frozen native instructions can contain illustrative repository links.
+            return False
         return parts[3] not in {"upstream", "backend", "assets", "model-tokenizer.json"}
     return True
 

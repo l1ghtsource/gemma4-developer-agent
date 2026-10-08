@@ -27,6 +27,20 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-08_025_mini-swe-agent-kaggle-cv2](2026-10-08_025_mini-swe-agent-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 0/317 at sync | [Running metrics](2026-10-08_025_mini-swe-agent-kaggle-cv2/metrics.json) | pending |
+| [2026-10-08_026_live-swe-agent-kaggle-cv2](2026-10-08_026_live-swe-agent-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 0/317 at sync | [Running metrics](2026-10-08_026_live-swe-agent-kaggle-cv2/metrics.json) | pending |
+| [2026-10-08_027_swe-agent-kaggle-cv2](2026-10-08_027_swe-agent-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 0/317 at sync | [Running metrics](2026-10-08_027_swe-agent-kaggle-cv2/metrics.json) | pending |
+| [2026-10-08_028_agentless-kaggle-cv2](2026-10-08_028_agentless-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 0/317 at sync | [Running metrics](2026-10-08_028_agentless-kaggle-cv2/metrics.json) | pending |
+| [2026-10-08_029_openhands-kaggle-cv2](2026-10-08_029_openhands-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 0/317 at sync | [Running metrics](2026-10-08_029_openhands-kaggle-cv2/metrics.json) | pending |
+| [2026-10-08_030_opencode-kaggle-cv2](2026-10-08_030_opencode-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 0/317 at sync | [Running metrics](2026-10-08_030_opencode-kaggle-cv2/metrics.json) | pending |
+| [2026-10-08_031_qwen-code-kaggle-cv2](2026-10-08_031_qwen-code-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 0/317 at sync | [Running metrics](2026-10-08_031_qwen-code-kaggle-cv2/metrics.json) | pending |
+| [2026-10-08_018_mini-swe-agent-kaggle-cv2](2026-10-08_018_mini-swe-agent-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 8/317 partial | [Stopped metrics](2026-10-08_018_mini-swe-agent-kaggle-cv2/metrics.json) | aborted/inconclusive |
+| [2026-10-08_019_live-swe-agent-kaggle-cv2](2026-10-08_019_live-swe-agent-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 7/317 partial | [Stopped metrics](2026-10-08_019_live-swe-agent-kaggle-cv2/metrics.json) | aborted/inconclusive |
+| [2026-10-08_020_swe-agent-kaggle-cv2](2026-10-08_020_swe-agent-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 8/317 partial | [Stopped metrics](2026-10-08_020_swe-agent-kaggle-cv2/metrics.json) | aborted/inconclusive |
+| [2026-10-08_021_agentless-kaggle-cv2](2026-10-08_021_agentless-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 5/317 partial | [Stopped metrics](2026-10-08_021_agentless-kaggle-cv2/metrics.json) | aborted/inconclusive |
+| [2026-10-08_022_openhands-kaggle-cv2](2026-10-08_022_openhands-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 4/317 partial | [Stopped metrics](2026-10-08_022_openhands-kaggle-cv2/metrics.json) | aborted/inconclusive |
+| [2026-10-08_023_opencode-kaggle-cv2](2026-10-08_023_opencode-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 8/317 partial | [Stopped metrics](2026-10-08_023_opencode-kaggle-cv2/metrics.json) | aborted/inconclusive |
+| [2026-10-08_024_qwen-code-kaggle-cv2](2026-10-08_024_qwen-code-kaggle-cv2/experiment.md) | cv_v2 external317, Kaggle ADK | 5/317 partial | [Stopped metrics](2026-10-08_024_qwen-code-kaggle-cv2/metrics.json) | aborted/inconclusive |
 | [2026-10-08_017_qwen-code-qwen-context-v1-native](2026-10-08_017_qwen-code-qwen-context-v1-native/experiment.md) | cv_v1 dev, native | 55/75 partial | [Stopped metrics](2026-10-08_017_qwen-code-qwen-context-v1-native/metrics.json) | aborted/inconclusive |
 | [2026-10-08_016_opencode-provider-budget-v1-native](2026-10-08_016_opencode-provider-budget-v1-native/experiment.md) | cv_v1 dev, native | 68/75 partial | [Stopped metrics](2026-10-08_016_opencode-provider-budget-v1-native/metrics.json) | aborted/inconclusive |
 | [2026-10-08_015_agentless-agentless-context-v1-native](2026-10-08_015_agentless-agentless-context-v1-native/experiment.md) | cv_v1 dev, native | 29/75 partial | [Stopped metrics](2026-10-08_015_agentless-agentless-context-v1-native/metrics.json) | aborted/inconclusive |
@@ -46,13 +60,15 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 | [2026-10-06_001_no-lora-sample](2026-10-06_001_no-lora-sample/experiment.md) | cv_v1 dev, unseeded replicate | 75/75; 38 PASS | [Done; 50.67% all / 55.93% healthy](2026-10-06_001_no-lora-sample/metrics.json) | baseline |
 
 The user-stopped organizer sample is retained in ignored `.runtime/stopped-runs/`.
-The active baseline is the [no-LoRA sample](2026-10-06_001_no-lora-sample/experiment.md).
+The historical cv_v1 baseline is the [no-LoRA sample](2026-10-06_001_no-lora-sample/experiment.md).
 Its results cannot reuse the stopped sample's rows.
 
-## Frozen split
+## Frozen splits
+
+Active [cv_v2](_splits/cv_v2/manifest.json) uses Andrey's exact external317 across 194 repositories. New run scores use this set; historical cv_v1 scores are not directly comparable.
 
 [cv_v1](_splits/cv_v1/README.md): dev75 / selection27 / final27, with smoke13 inside dev.
-IDs and hashes are unchanged. External executable validation is not built.
+Historical IDs and hashes are unchanged.
 The append-only final access log retains public metadata exposure and earlier
 user-authorized all129 environment audits. Those records are not research experiments.
 Local-final blindness remains qualified; independent external_blind confirmation is required.

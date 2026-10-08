@@ -1,6 +1,11 @@
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
 import pytest
 
-from gemma4_agent.evaluation.kaggle_pool import metrics
+from gemma4_agent.evaluation.kaggle_pool import metrics, reusable_probe
 
 
 @pytest.fixture
@@ -39,3 +44,90 @@ def test_incomplete_or_unplanned_observations_cannot_be_promoted(
 def test_duplicate_results_cannot_overwrite_a_failure(rows: list[dict]) -> None:
     with pytest.raises(ValueError, match="duplicate"):
         metrics([*rows, rows[0]], ["0", "1", "2"], 0)
+
+
+@pytest.fixture
+def probes(tmp_path: Path) -> tuple[Path, Path]:
+    old, current = tmp_path / "old", tmp_path / "current"
+    for run in (old, current):
+        backend = run / "config/validation-backend/backend.py"
+        backend.parent.mkdir(parents=True)
+        backend.write_text("pinned backend")
+        plan: dict[str, Any] = dict.fromkeys(
+            (
+                "candidate_sha256",
+                "effective_config",
+                "harness",
+                "model_manifest_sha256",
+                "sandbox_uv",
+                "budget_overlay",
+            ),
+            "identical",
+        )
+        plan["input_hashes"] = {
+            "config/validation-backend/backend.py": hashlib.sha256(backend.read_bytes()).hexdigest()
+        }
+        (run / "run.json").write_text(json.dumps(plan))
+    result = old / "artifacts/fixture/observation.json"
+    result.parent.mkdir(parents=True)
+    result.write_text(
+        json.dumps({"resolved": True, "http_sampling_errors": [], "l4_clock_complete": True})
+    )
+    return old, current
+
+
+def test_passing_identical_probe_keeps_evidence_lineage(probes: tuple[Path, Path]) -> None:
+    old, current = probes
+    assert reusable_probe(old, current, "fixture")
+    evidence = json.loads((current / "reused_evidence.json").read_text())
+    assert evidence["source"] == str(old)
+    result = old / "artifacts/fixture/observation.json"
+    assert evidence["observation_sha256"] == hashlib.sha256(result.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "candidate_sha256",
+        "effective_config",
+        "harness",
+        "model_manifest_sha256",
+        "sandbox_uv",
+        "budget_overlay",
+    ],
+)
+def test_changed_runtime_or_solver_requires_fresh_probe(
+    probes: tuple[Path, Path], field: str
+) -> None:
+    old, current = probes
+    plan = json.loads((current / "run.json").read_text())
+    plan[field] = "changed"
+    (current / "run.json").write_text(json.dumps(plan))
+    assert not reusable_probe(old, current, "fixture")
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("resolved", False),
+        ("http_sampling_errors", ["missing temperature"]),
+        ("l4_clock_complete", False),
+    ],
+)
+def test_failed_or_unqualified_probe_cannot_be_reused(
+    probes: tuple[Path, Path], field: str, value: object
+) -> None:
+    old, current = probes
+    result = old / "artifacts/fixture/observation.json"
+    row = json.loads(result.read_text())
+    row[field] = value
+    result.write_text(json.dumps(row))
+    assert not reusable_probe(old, current, "fixture")
+
+
+def test_tampered_frozen_probe_inputs_are_rejected(probes: tuple[Path, Path]) -> None:
+    old, current = probes
+    for run in (old, current):
+        (run / "config/validation-backend/backend.py").write_text("tampered backend")
+    with pytest.raises(ValueError, match="input changed"):
+        reusable_probe(old, current, "fixture")

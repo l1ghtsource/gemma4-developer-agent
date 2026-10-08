@@ -1,0 +1,45 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-v1",
+  "method": "live-swe-agent",
+  "source_url": "https://github.com/OpenAutoCoder/live-swe-agent",
+  "source_commit": "8d7dd8634580d1e09320b4c27d70380bc9ae74a8",
+  "source_pin": "8d7dd8634580d1e09320b4c27d70380bc9ae74a8",
+  "source_files_sha256": {
+    "config/livesweagent_swebench.yaml": "4845ff775e4f216e2d2e20f1bcfa85487bc472bf31fdfa2e63724ff6c98dcfea",
+    "LICENSE": "5c21ee76aaf59b1abd1bd6337526e92a9b197560c1364d70bae48259ca3dc5f3"
+  },
+  "transferred_tool_files_sha256": {},
+  "mechanism": "Shell repair loop with task-specific Python tool creation and repeated adaptation",
+  "reproduction_scope": "Declared Kaggle ADK port; no native-equivalence claim",
+  "compatibility_limitations": [
+    "Native text parser and post-action template replaced by ADK function calling and persistent instructions",
+    "Offline sandbox cannot install arbitrary dependencies; generated helpers use available packages",
+    "Skill scripts locate the sandbox workspace independently of their dispatch directory and map /workspace file arguments; Agentless AST indexing includes async definitions",
+    "Native mandatory text action blocks and echo submission protocol replaced in the prompt by ADK function calls; upstream policy/workflow/tool-creation instructions retained",
+    "Common official ADK compaction; output allowance 8192; observed parent thinking setting retained; no native context-policy hooks"
+  ],
+  "parent_exp": "2026-10-07_009_live-swe-agent-context-v1-native",
+  "parent_candidate_sha256": "82b470cc119307a5cb98b050256bf1fa4f9980f783293620b7ce099ed27e4dde",
+  "candidate_sha256": "473ed06291de2c5d4c3dd3e13e7c22f1efd47dc1543874792e213aec453698a4",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; null task/tool/turn budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "7df37d7e503443a439f9cd215bca6fc596e409d75cc559bb392c402837226957",
+    "configs/sampling.yaml": "cdcb758cce473390c6c67ab8e3ca4dcf6a244204208d0427596484c3d6ab5060",
+    "eval_config.yaml": "a88253f1d132eedf8f7d3ee5d9b4d5aa7fc8578d4d0ec6556a5009b17e6300ea",
+    "prompts/system.md": "d81094df3d06d45f762aea0a1f11649d6198f3f8c9d100acf257936ff1209eba"
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 0.95,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 4096
+    }
+  },
+  "limits": "Task/tool/turn budgets explicitly null; inherited official command/output/continuation defaults retained",
+  "source_parent_quality": "Complete native reference"
+}

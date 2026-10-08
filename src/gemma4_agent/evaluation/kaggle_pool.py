@@ -17,6 +17,7 @@ from typing import Any
 
 import httpx
 
+from gemma4_agent.evaluation.budget_overlay import overlay_metadata
 from gemma4_agent.evaluation.compatibility_fixture import create_fixture
 from gemma4_agent.evaluation.external_split import freeze_external
 from gemma4_agent.evaluation.process_cleanup import cleanup_workers
@@ -151,6 +152,7 @@ def prepare(
                 "vllm",
             )
         },
+        "budget_overlay": overlay_metadata(),
         "sandbox_uv": {
             "path": str(root / ".runtime/external-tools/uv"),
             "sha256": hashlib.sha256(
@@ -384,7 +386,59 @@ async def jobs(
         await asyncio.gather(*tasks, return_exceptions=True)
 
 
-def campaign(root: Path, workers_per_gpu: int = 8, base_port: int = 8440) -> None:
+def reusable_probe(old: Path, current: Path, fixture_id: str) -> bool:
+    """Reuse only a passing technical probe of identical solver and runtime inputs."""
+    if not (old / "run.json").is_file():
+        return False
+    result = old / "artifacts" / fixture_id / "observation.json"
+    if not result.is_file():
+        return False
+    previous = json.loads((old / "run.json").read_text())
+    present = json.loads((current / "run.json").read_text())
+    keys = (
+        "candidate_sha256",
+        "effective_config",
+        "harness",
+        "model_manifest_sha256",
+        "sandbox_uv",
+        "budget_overlay",
+    )
+    if any(previous.get(k) != present.get(k) for k in keys):
+        return False
+    execution_files = (
+        "config/src/gemma4_agent/evaluation/kaggle_worker.py",
+        "config/src/gemma4_agent/evaluation/l4_clock.py",
+        "config/src/gemma4_agent/evaluation/budget_overlay.py",
+        "config/scripts/runtime/request_audit.py",
+    )
+    if any(
+        previous["input_hashes"].get(p) != present["input_hashes"].get(p) for p in execution_files
+    ):
+        return False
+    row = json.loads(result.read_text())
+    if not row["resolved"] or row["http_sampling_errors"] or not row["l4_clock_complete"]:
+        return False
+    if tree_digest(old / "config/validation-backend") != tree_digest(
+        current / "config/validation-backend"
+    ):
+        return False
+    for relative, expected in previous["input_hashes"].items():
+        if hashlib.sha256((old / relative).read_bytes()).hexdigest() != expected:
+            raise ValueError("Reused technical input changed: " + relative)
+    write_json(
+        current / "reused_evidence.json",
+        {
+            "source": str(old),
+            "observation_sha256": hashlib.sha256(result.read_bytes()).hexdigest(),
+            "reason": "Identical solver, sampling, model, SDK and backend; unrelated candidate changed",
+        },
+    )
+    return True
+
+
+def campaign(
+    root: Path, workers_per_gpu: int = 8, base_port: int = 8440, reuse_probes: Path | None = None
+) -> None:
     from adk_submission import VllmConfig, VllmServer  # ty: ignore[unresolved-import]
 
     freeze_external(root, root / "data/external317", check=True)
@@ -399,10 +453,16 @@ def campaign(root: Path, workers_per_gpu: int = 8, base_port: int = 8440) -> Non
     ]
     fixture, fixture_id = create_fixture(diagnostic / "technical-fixture")
     probes = []
+    pending = []
     for method, candidate in zip(METHODS, candidates, strict=True):
         probe = diagnostic / "probes" / method
         prepare(root, probe, candidate, [fixture_id], backend, diagnostic=True, fixture=fixture)
-        probes.append(probe)
+        old = reuse_probes / "probes" / method if reuse_probes is not None else None
+        if old is not None and reusable_probe(old, probe, fixture_id):
+            probes.append(old)
+        else:
+            probes.append(probe)
+            pending.append(probe)
     servers = []
     ports = list(range(base_port, base_port + 4))
     overlay, record = verified_serving_overlay(root)
@@ -473,7 +533,7 @@ def campaign(root: Path, workers_per_gpu: int = 8, base_port: int = 8440) -> Non
         asyncio.run(
             jobs(
                 root,
-                probes,
+                pending,
                 [fixture_id],
                 ports,
                 workers_per_gpu,
@@ -518,6 +578,23 @@ def campaign(root: Path, workers_per_gpu: int = 8, base_port: int = 8440) -> Non
                     stream.write(
                         f"| [{run.name}]({run.name}/experiment.md) | cv_v2 external317, Kaggle ADK | 317 planned | — | planned |\n"
                     )
+        pool_state = json.loads((diagnostic / "pool.json").read_text())
+        write_json(
+            diagnostic / "pool.json",
+            pool_state
+            | {
+                "status": "research",
+                "research_started_at_utc": timestamp(),
+                "experiments": [str(run) for run in runs],
+                "planned_observations": len(runs) * len(ids),
+            },
+        )
+        for run in runs:
+            state = json.loads((run / "metrics.json").read_text())
+            write_json(
+                run / "metrics.json",
+                state | {"status": "running", "started_at_utc": timestamp()},
+            )
         asyncio.run(
             jobs(root, runs, ids, ports, workers_per_gpu, startup_s=startup_s, diagnostic=False)
         )

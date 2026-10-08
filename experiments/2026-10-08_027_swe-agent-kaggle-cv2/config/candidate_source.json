@@ -1,0 +1,56 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-v1",
+  "method": "swe-agent",
+  "source_url": "https://github.com/SWE-agent/SWE-agent",
+  "source_commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+  "source_pin": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+  "source_files_sha256": {
+    "config/default.yaml": "96aeb863cbfaa768044527155f8555c9b401c6644e937b5b6b0bba5538b6eee4",
+    "LICENSE": "7610ed3916f6674e34b78417894abd57ff538b3cfdda3085e3643d82acbaf31f"
+  },
+  "transferred_tool_files_sha256": {
+    "tools/edit_anthropic/bin/str_replace_editor": "bb36c0d244c820b31d92ed46ced6ba2588a52b482058a71321175dfaba1b0ff3",
+    "tools/registry/lib/registry.py": "b0353815467e2f5562995e96039c4e1604475fe27b31daa51b064070df56e130",
+    "adapter/transfer.py": "44cd4fc59043c9ab3e1852d43555c5b7452a31007a54104d1f64621c759ed7bb"
+  },
+  "mechanism": "Current default repair workflow, bounded file navigation/editing, submit review; transferred native deterministic tools in sandbox skills",
+  "reproduction_scope": "Declared Kaggle ADK port; no native-equivalence claim",
+  "compatibility_limitations": [
+    "Review is instruction-driven; the native mandatory review-on-submit hook is not reproduced",
+    "Native history processors and tool error messages replaced by the scoring SDK",
+    "Native editor/registry preserved; tree-sitter filemap uses the native fallback because its binary dependencies are absent",
+    "Pinned native undo_edit does not persist history across CLI calls; rollback requires preserving old content",
+    "Skill activation and script-dispatch overhead are included in measured inference time",
+    "Skill scripts locate the sandbox workspace independently of their dispatch directory and map /workspace file arguments; Agentless AST indexing includes async definitions",
+    "Common official ADK compaction; output allowance 8192; observed parent thinking setting retained; no native context-policy hooks"
+  ],
+  "parent_exp": "2026-10-07_013_swe-agent-swe-context-v1-native",
+  "parent_candidate_sha256": "82b470cc119307a5cb98b050256bf1fa4f9980f783293620b7ce099ed27e4dde",
+  "candidate_sha256": "11afd0f0530b5866177a2da8190fe3fdc65cb4a74836371489cad1cc7c843f67",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; null task/tool/turn budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "fd4e5bdd0e60d3587b886cc7cc40c420dcbc1c3f74337537fdf84cf3f546abc9",
+    "configs/sampling.yaml": "13ca6dab7f033a5bf4711a1c8af49cc7c51cd422b58e2139401c371c16423974",
+    "eval_config.yaml": "a88253f1d132eedf8f7d3ee5d9b4d5aa7fc8578d4d0ec6556a5009b17e6300ea",
+    "prompts/system.md": "a5b89d8c84191c33b58940e19bf9a4ef2ca019e2a52a42d797e22d8661be2105",
+    "skills/swe-editor/SKILL.md": "e4c1ef7030ff3e36202479095db88fc478bcae0880261ff28fb8f61c8d5cd32f",
+    "skills/swe-editor/assets/editor_native.py": "bb36c0d244c820b31d92ed46ced6ba2588a52b482058a71321175dfaba1b0ff3",
+    "skills/swe-editor/assets/registry.py": "b0353815467e2f5562995e96039c4e1604475fe27b31daa51b064070df56e130",
+    "skills/swe-editor/references/LICENSE.md": "7610ed3916f6674e34b78417894abd57ff538b3cfdda3085e3643d82acbaf31f",
+    "skills/swe-editor/scripts/editor.py": "faaf20990d49bece46cccf763d02979de52253385f8f95d100b7ac3d7f945476"
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 4096
+    }
+  },
+  "limits": "Task/tool/turn budgets explicitly null; inherited official command/output/continuation defaults retained",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score"
+}

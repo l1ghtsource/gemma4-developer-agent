@@ -114,12 +114,21 @@ runs and queues were stopped with their evidence retained. Completed native mini
 and live-SWE results provide source references; incomplete methods have no established
 best score. Their latest usable policies are references for explicitly declared ports.
 
-Next gate: compile all seven Kaggle packages, exercise their registered tools/skills
-through the same official evaluator on Andrey's exact validation backend, then run the
-frozen external317 pool through shared vLLM servers on GPUs 4–7. Measure complete
-resolution, errors, throughput and virtual L4 cost. Record substitutions and package
-hashes; do not call ADK adaptations native reproductions or claim real L4 compliance
-from the H200 token-latency fit.
+All seven Kaggle packages passed compilation, registered tool/skill execution and a
+small synthetic end-to-end scoring fixture on Andrey's pinned backend. Agentless uses
+independent stage contexts with state outputs passed in instructions; final validation
+alone exposes submission. These technical checks establish compatibility, not quality.
+
+Experiments 018–024 were stopped after real tasks exposed missing stage reports,
+an unavailable search function name in our routing instruction and the SDK's implicit
+500-call cap despite null budgets. Preserve their partial outcomes as inconclusive.
+Experiments 025–031 passed fresh end-to-end technical probes and started with corrected
+package routing/state handling and an explicit override of that local SDK fallback.
+Four shared vLLM servers on GPUs 4–7 serve
+32 independent task workers. Next gate: finish all 317
+observations per method, then compare complete resolution, errors, throughput and
+virtual L4 cost. Preserve package hashes and declared substitutions; do not call ADK
+adaptations native reproductions or claim real L4 compliance from the H200 token fit.
 
 Validation and protected historical pools belong in [validation.md](../../skills/gemma4-developer-agent/validation.md).
 Run registration belongs in [experiments.md](../../skills/gemma4-developer-agent/experiments.md).

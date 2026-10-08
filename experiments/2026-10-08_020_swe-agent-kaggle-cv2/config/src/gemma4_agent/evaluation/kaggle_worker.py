@@ -1,0 +1,194 @@
+import asyncio
+import importlib.metadata
+import json
+import logging
+import os
+import runpy
+import time
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from gemma4_agent.evaluation.l4_clock import L4Clock, install_pacing
+from scripts.runtime.request_audit import RequestAudit
+from scripts.runtime.research_state import classify_result, write_json
+
+
+async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path) -> dict[str, Any]:
+    """Run a packaged solver through Andrey's unchanged external validation backend."""
+    os.environ.pop("SWE_L4_PACE", None)
+    namespace = runpy.run_path(str(backend), run_name="external_validation_backend")
+    namespace["_execute"].__globals__["ISOLATE"] = backend.with_name("isolate-shared-locks.sh")
+    from adk_submission import ModelRegistry, validate_directory  # ty: ignore[unresolved-import]
+    from google.adk.agents.context_cache_config import (  # ty: ignore[unresolved-import]
+        ContextCacheConfig,
+    )
+    from google.adk.apps._configs import EventsCompactionConfig  # ty: ignore[unresolved-import]
+    from google.adk.apps.llm_event_summarizer import (  # ty: ignore[unresolved-import]
+        LlmEventSummarizer,
+    )
+    from google.adk.models.lite_llm import LiteLlm  # ty: ignore[unresolved-import]
+    from swegemma.config import EvalConfig, EvaluationBudget  # ty: ignore[unresolved-import]
+    from swegemma.context import SwegemmaContext  # ty: ignore[unresolved-import]
+    from swegemma.evaluate import Evaluator  # ty: ignore[unresolved-import]
+    from swegemma.models import load_tasks  # ty: ignore[unresolved-import]
+    from swegemma.results import append_task_result  # ty: ignore[unresolved-import]
+
+    plan = json.loads((run / "run.json").read_text())
+    from gemma4_agent.evaluation.external_split import digest
+
+    for relative, expected in plan["input_hashes"].items():
+        if digest(run / relative) != expected:
+            raise ValueError("Immutable run input changed: " + relative)
+    if digest(Path(plan["sandbox_uv"]["path"])) != plan["sandbox_uv"]["sha256"]:
+        raise ValueError("Pinned sandbox uv changed")
+    output = run / "artifacts" / iid
+    output.mkdir(exist_ok=False)
+    task_file = output / "evaluator_task.jsonl"
+    validation_data = Path(plan["validation_data"])
+    lines = (validation_data / "tasks.jsonl").read_text().splitlines()
+    line = next(line for line in lines if json.loads(line)["instance_id"] == iid)
+    task_file.write_text(line + "\n")
+    task = load_tasks(task_file)[0]
+    submission = run / "config/submission"
+    validate_directory(submission)
+    budgets = yaml.safe_load((submission / "eval_config.yaml").read_text())["evaluation"]
+    if any(budgets[key] is not None for key in ("max_time_minutes", "max_tool_calls", "max_turns")):
+        raise ValueError("This campaign does not permit additional per-task budgets")
+    plan = json.loads((run / "run.json").read_text())
+    audit = RequestAudit(
+        0,
+        f"http://127.0.0.1:{port}",
+        compaction_prefix=LlmEventSummarizer._DEFAULT_PROMPT_TEMPLATE.split(
+            "{conversation_history}"
+        )[0],
+    )
+    audit.activate(
+        output / "http_requests.jsonl", None, sampling=plan["effective_config"]["sampling"]
+    )
+    audit.start()
+    models = ModelRegistry()
+    alias = "gemma-4-31b-it-qat-w4a16-ct"
+    models.register(
+        alias,
+        LiteLlm(
+            model="openai/" + alias,
+            api_base=f"http://127.0.0.1:{audit.server.server_address[1]}/v1",
+            api_key="EMPTY",
+        ),
+    )
+    clock = L4Clock()
+    install_pacing(clock)
+    config = EvalConfig(
+        tasks_path=task_file,
+        snapshots_dir=validation_data / "snapshots",
+        results_dir=output / "evaluator",
+        submission_dir=submission,
+        models=models,
+        budget=EvaluationBudget(time_minutes=None, tool_calls=None, turns=None),
+        sandbox="subprocess",
+        display_mode="quiet",
+        graph_dir=str(output / "no-graphs"),
+        embeddings_dir=str(output / "no-embeddings"),
+        context_cache_config=ContextCacheConfig(
+            min_tokens=2048, ttl_seconds=1800, cache_intervals=10
+        ),
+        events_compaction_config=EventsCompactionConfig(
+            compaction_interval=5, overlap_size=2, token_threshold=14336, event_retention_size=5
+        ),
+    )
+    evaluator = Evaluator(config)
+    context = SwegemmaContext(
+        docker_manager=evaluator.sandbox,
+        container_id="",
+        problem_statement=task.problem_statement,
+        hints_text=task.hints_text or "",
+        task=task,
+        repo=task.repo,
+        graph_dir=config.graph_dir,
+        embeddings_dir=config.embeddings_dir,
+        budget=config.budget,
+        harness=config.harness,
+    )
+    phase = {"real_s": 0.0}
+    original = evaluator._run_agent_sandbox
+
+    async def timed(*args: Any, **kwargs: Any) -> Any:
+        started = time.perf_counter()
+        try:
+            return await original(*args, **kwargs)
+        finally:
+            phase["real_s"] = time.perf_counter() - started
+
+    evaluator._run_agent_sandbox = timed
+    started = time.perf_counter()
+    handler = logging.FileHandler(output / "execution.log")
+    logging.getLogger().addHandler(handler)
+    try:
+        result = await evaluator.evaluate_task(task, context=context)
+        raw = result.model_dump(mode="json", exclude={"trace"})
+        append_task_result(result, config.results_dir, [result])
+        outcome, bucket = classify_result(raw)
+        write_json(output / "result.json", raw, exclusive=True)
+        row = {
+            "instance_id": iid,
+            "repo": task.repo,
+            "base_commit": task.base_commit,
+            "seed": None,
+            "replicate_id": 0,
+            "resolved": bool(raw["resolved"]),
+            "outcome": outcome,
+            "failure_bucket": bucket,
+            "env_healthy": None,
+            "health_status": "Andrey inherited gold/null screening; strict health not reaudited",
+            "n_tool_calls": raw.get("tool_calls", 0),
+            "agent_wall_s": context.agent_elapsed_seconds
+            if context.agent_start_time is not None
+            else 0.0,
+            "phase1_h200_wall_s": phase["real_s"],
+            "phase1_l4_virtual_s": clock.elapsed(phase["real_s"]),
+            "total_h200_wall_s": time.perf_counter() - started,
+            "l4_clock_complete": clock.complete,
+            "n_model_calls": len(clock.calls),
+            "input_tokens": sum(c["prompt_tokens"] for c in clock.calls),
+            "output_tokens": sum(c["output_tokens"] for c in clock.calls),
+            "error": raw.get("error_message"),
+            "http_sampling_errors": audit.errors,
+            "scorer_path": str((output / "result.json").relative_to(run)),
+            "pool_port": port,
+        }
+        write_json(
+            output / "l4_clock.json",
+            {
+                "formula": {"out": 0.0289, "new": 0.00069, "ctx": 0.000055},
+                "complete": clock.complete,
+                "calls": clock.calls,
+            },
+            exclusive=True,
+        )
+        write_json(
+            output / "runtime.json",
+            {
+                "packages": {
+                    n: importlib.metadata.version(n)
+                    for n in ("swegemma", "adk-submission", "adk-eval-core", "google-adk")
+                },
+                "budget": str(config.budget),
+                "harness": str(config.harness),
+            },
+            exclusive=True,
+        )
+        if audit.errors:
+            raise ValueError("Effective HTTP sampling verification failed")
+        write_json(output / "observation.json", row, exclusive=True)
+        return row
+    finally:
+        evaluator.sandbox.cleanup_all()
+        audit.stop()
+        logging.getLogger().removeHandler(handler)
+        handler.close()
+
+
+def worker(root: Path, run: Path, iid: str, port: int, backend: Path) -> None:
+    asyncio.run(evaluate_job(root, run, iid, port, backend))

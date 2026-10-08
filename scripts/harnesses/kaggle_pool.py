@@ -14,6 +14,7 @@ def main() -> None:
     launch.add_argument("--root", type=Path, default=ROOT)
     launch.add_argument("--workers-per-gpu", type=int, default=8)
     launch.add_argument("--base-port", type=int, default=8440)
+    launch.add_argument("--reuse-probes", type=Path)
     task = sub.add_parser("worker")
     task.add_argument("--root", type=Path, required=True)
     task.add_argument("--run", type=Path, required=True)
@@ -29,7 +30,7 @@ def main() -> None:
 
         signal.signal(signal.SIGTERM, stop)
         signal.signal(signal.SIGINT, stop)
-        campaign(args.root, args.workers_per_gpu, args.base_port)
+        campaign(args.root, args.workers_per_gpu, args.base_port, args.reuse_probes)
     else:
         from gemma4_agent.evaluation.kaggle_worker import worker
 

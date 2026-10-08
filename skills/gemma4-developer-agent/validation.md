@@ -26,6 +26,9 @@ queue and four vLLM servers on authorized GPUs 4–7, initially eight workers pe
 Batching accelerates research; it does not establish competition throughput on four L4.
 Context is 32768 including prompt, thinking and output. No candidate-specific task,
 turn or tool caps are added; explicitly disable the SDK's default session time cap.
+Also disable its implicit 500-call fallback when turns is null through the pinned
+local budget overlay, with documented ADK unbounded calls. Record this local runtime
+override; it does not establish the private competition entrypoint's behavior.
 Record inherited command/output/continuation defaults actually applied. The private
 Kaggle eval-config loader is not shipped; its handling of null budgets requires a
 deployment check before claiming hidden-entrypoint parity.
