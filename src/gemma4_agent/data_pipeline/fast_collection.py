@@ -193,6 +193,7 @@ def fast_collect(
                             active=len(futures),
                             queue=queue.counts(),
                             api_requests=api.requests,
+                            api_errors=api.error_counts(),
                             graphql_quota=api.graphql_quota,
                             cache_hits=api.cache_hits,
                             elapsed_seconds=round(time.time() - start, 1),

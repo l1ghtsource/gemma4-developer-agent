@@ -154,3 +154,21 @@ never accepted. API envelopes preserve the actual query and fetch time.
 small-repository window is a diagnostic measurement, not a whole-corpus ETA or an
 execution acceptance rate. Normalized candidates still require leakage/dedup review
 and independent FAIL-to-PASS verification.
+
+API requests can use a separate relay with `launch_existing --api-proxy URL`
+(`GEMMA4_GITHUB_API_PROXY` for direct CLI runs). Use a separate SSH connection
+from bulk Git downloads so channel congestion does not delay API requests.
+`api_errors` records transport exception types, HTTP failures and GraphQL errors.
+Shared network/quota failures defer a whole source batch without sequential
+per-PR retries. Only reference/query failures trigger individual reads to isolate
+an unavailable member. The relay accepts a burst of 256 pending connections and
+bounds blocked writes while preserving opaque TLS traffic and half-close behavior.
+
+Git downloads share eight slots independently of API workers. `git_wait` reports
+workers waiting for a slot; `git_fetch` reports active downloads. Git aborts transfers
+below 1 KiB/s for 30 seconds. Command timeouts kill descendants before reaping the
+parent, so Git helpers cannot retain output pipes and strand a worker after timeout.
+Fetched fixes retain `refs/miner/fixes/<sha>` in the private bare cache so subsequent
+PR fetches can negotiate already downloaded objects. Existing `FETCH_HEAD` commits
+are pinned when a cache is reused. Candidate snapshots still contain only the base
+commit and pass the existing object-isolation checks.

@@ -1,8 +1,11 @@
 import gzip
 import hashlib
+import os
 import re
+import signal
 import subprocess
 import tarfile
+from contextlib import suppress
 from pathlib import Path
 
 from gemma4_agent.data_pipeline.github import GitHubUnavailable
@@ -11,18 +14,57 @@ from gemma4_agent.data_pipeline.quality import Quarantine
 
 
 def command(args: list[str], *, cwd: Path | None = None, timeout: int = 120) -> str:
-    result = subprocess.run(
-        args, cwd=cwd, capture_output=True, text=True, timeout=timeout, check=False
+    with subprocess.Popen(
+        args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    ) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                kill_descendants(process.pid)
+            finally:
+                process.kill()
+                process.communicate()
+            raise
+        if process.returncode:
+            raise RuntimeError(f"{args[0]} failed ({process.returncode}): {stderr[-1200:]}")
+        return stdout
+
+
+def kill_descendants(parent: int) -> None:
+    listing = subprocess.run(
+        ["ps", "-eo", "pid=,ppid="], capture_output=True, text=True, check=True, timeout=5
     )
-    if result.returncode:
-        raise RuntimeError(f"{args[0]} failed ({result.returncode}): {result.stderr[-1200:]}")
-    return result.stdout
+    children: dict[int, list[int]] = {}
+    for row in listing.stdout.splitlines():
+        pid, ppid = map(int, row.split())
+        children.setdefault(ppid, []).append(pid)
+    pending = [parent]
+    descendants: list[int] = []
+    while pending:
+        pid = pending.pop()
+        descendants.extend(children.get(pid, []))
+        pending.extend(children.get(pid, []))
+    for pid in reversed(descendants):
+        with suppress(ProcessLookupError):
+            os.kill(pid, signal.SIGKILL)
 
 
 def git(repo: Path, *args: str) -> str:
     try:
         return command(
-            ["git", "-c", "fetch.fsckObjects=true", "-C", str(repo), *args],
+            [
+                "git",
+                "-c",
+                "fetch.fsckObjects=true",
+                "-c",
+                "http.lowSpeedLimit=1024",
+                "-c",
+                "http.lowSpeedTime=30",
+                "-C",
+                str(repo),
+                *args,
+            ],
             timeout=600 if args and args[0] == "fetch" else 120,
         )
     except (RuntimeError, subprocess.TimeoutExpired) as error:
@@ -44,19 +86,31 @@ def fetch_fix(cache: Path, repo: str, fix: str) -> Path:
         path.mkdir(parents=True, exist_ok=True)
         git(path, "init", "--bare", "--quiet")
         git(path, "remote", "add", "origin", f"https://github.com/{repo}.git")
+    previous = path / "FETCH_HEAD"
+    if previous.exists():
+        for line in previous.read_text().splitlines():
+            commit = line.split("\t", 1)[0]
+            if re.fullmatch(r"[0-9a-f]{40}", commit):
+                try:
+                    git(path, "cat-file", "-e", f"{commit}^{{commit}}")
+                except RuntimeError:
+                    continue
+                git(path, "update-ref", f"refs/miner/fixes/{commit}", commit)
+    target = f"{fix}:refs/miner/fixes/{fix}"
     try:
         git(path, "cat-file", "-e", fix)
         shallow = path / "shallow"
         if shallow.exists() and fix in shallow.read_text().splitlines():
-            git(path, "fetch", "--depth=2", "origin", fix)
+            git(path, "fetch", "--depth=2", "origin", target)
     except RuntimeError:
-        git(path, "fetch", "--depth=2", "origin", fix)
+        git(path, "fetch", "--depth=2", "origin", target)
     try:
         validate_fix_trees(path, fix)
     except RuntimeError:
         # Restored caches can have commits with missing parent or nested trees.
-        git(path, "fetch", "--refetch", "--depth=2", "origin", fix)
+        git(path, "fetch", "--refetch", "--depth=2", "origin", target)
         validate_fix_trees(path, fix)
+    git(path, "update-ref", f"refs/miner/fixes/{fix}", fix)
     return path
 
 

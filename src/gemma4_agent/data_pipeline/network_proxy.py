@@ -29,8 +29,10 @@ class GitHubTunnel(socketserver.BaseRequestHandler):
             return
         with upstream, selectors.DefaultSelector() as selector:
             self.request.sendall(b"HTTP/1.1 200 Connection Established\r\n\r\n")
-            self.request.settimeout(None)
-            upstream.settimeout(None)
+            for connection in (self.request, upstream):
+                if connection.family in {socket.AF_INET, socket.AF_INET6}:
+                    connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                connection.settimeout(30)
             selector.register(self.request, selectors.EVENT_READ, upstream)
             selector.register(upstream, selectors.EVENT_READ, self.request)
             while selector.get_map():
@@ -54,6 +56,7 @@ class GitHubTunnel(socketserver.BaseRequestHandler):
 
 
 class TunnelServer(socketserver.ThreadingTCPServer):
+    request_queue_size = 256
     allow_reuse_address = True
     daemon_threads = True
 

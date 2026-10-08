@@ -4,7 +4,7 @@ import threading
 from concurrent.futures import Future
 from typing import Any
 
-from gemma4_agent.data_pipeline.github import GitHub
+from gemma4_agent.data_pipeline.github import GitHub, GitHubUnavailable
 
 
 class SourceBatcher:
@@ -42,7 +42,15 @@ class SourceBatcher:
             )
             try:
                 result = self.api.query(["graphql", "-f", f"query={query}"])["data"]
-            except Exception:
+            except Exception as error:
+                if not isinstance(error, GitHubUnavailable) or error.kind not in {
+                    "not_found",
+                    "request",
+                    "resource_limit",
+                }:
+                    for _, future in batch:
+                        future.set_exception(error)
+                    continue
                 # An unavailable reference must not discard unrelated batch members.
                 # The transport rejects every partial response before it reaches here.
                 for fragment, future in batch:

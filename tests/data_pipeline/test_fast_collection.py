@@ -1,6 +1,8 @@
 import json
 import subprocess
+import sys
 import threading
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -151,16 +153,29 @@ def test_http_cache_and_graphql_share_original_keys(tmp_path: Path) -> None:
 
 
 def test_git_fetch_failure_is_retryable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        subprocess,
-        "run",
-        lambda *args, **kwargs: subprocess.CompletedProcess(
-            args=[], returncode=128, stdout="", stderr="Could not resolve host: github.com"
-        ),
-    )
+    from gemma4_agent.data_pipeline import snapshot
+
+    def fail(*args: object, **kwargs: object) -> str:
+        raise RuntimeError("Could not resolve host: github.com")
+
+    monkeypatch.setattr(snapshot, "command", fail)
     with pytest.raises(GitHubUnavailable) as error:
         git(tmp_path, "fetch", "origin", "a" * 40)
     assert error.value.kind == "transient"
+
+
+def test_command_timeout_stops_child_holding_output_pipe(tmp_path: Path) -> None:
+    from gemma4_agent.data_pipeline.snapshot import command
+
+    marker = tmp_path / "leaked-child"
+    child = f"import time; from pathlib import Path; time.sleep(3); Path({str(marker)!r}).touch()"
+    parent = f"import subprocess,time; subprocess.Popen([{sys.executable!r}, '-c', {child!r}]); time.sleep(30)"
+    started = time.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired):
+        command([sys.executable, "-c", parent], timeout=1)
+    assert time.monotonic() - started < 3
+    time.sleep(3)
+    assert not marker.exists()
 
 
 def test_supervisor_restarts_failed_child_and_stops_on_success(
@@ -322,7 +337,42 @@ def test_incomplete_restored_git_cache_is_refetched(
     monkeypatch.setattr(snapshot, "git", command)
     assert snapshot.fetch_fix(tmp_path, "owner/repo", fix) == cache
     assert repaired
-    assert calls[-1] == ("ls-tree", "-r", "--name-only", fix)
+    assert ("ls-tree", "-r", "--name-only", fix) in calls
+    assert calls[-1] == ("update-ref", f"refs/miner/fixes/{fix}", fix)
+    assert ("fetch", "--refetch", "--depth=2", "origin", f"{fix}:refs/miner/fixes/{fix}") in calls
+
+
+def test_existing_cache_pins_fetch_head_for_future_negotiation(tmp_path: Path) -> None:
+    from gemma4_agent.data_pipeline.snapshot import command, fetch_fix
+
+    source = tmp_path / "source"
+    source.mkdir()
+    command(["git", "init", "--quiet", str(source)])
+    command(
+        [
+            "git",
+            "-C",
+            str(source),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "--allow-empty",
+            "--quiet",
+            "-m",
+            "initial",
+        ]
+    )
+    fix = git(source, "rev-parse", "HEAD").strip()
+    cache = tmp_path / "owner__repo"
+    cache.mkdir()
+    git(cache, "init", "--bare", "--quiet")
+    git(cache, "fetch", str(source), fix)
+    with pytest.raises(RuntimeError):
+        git(cache, "show-ref")
+    assert fetch_fix(tmp_path, "owner/repo", fix) == cache
+    assert git(cache, "show-ref").strip() == f"{fix} refs/miner/fixes/{fix}"
 
 
 def test_queue_prioritizes_small_repos_without_dropping_large_or_reading_heldout(

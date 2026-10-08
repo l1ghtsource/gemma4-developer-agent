@@ -84,7 +84,7 @@ def normalize(
     issues = [api.issue(repo, issue) for issue in numbers]
     problem = historical_problem(issues, cutoff, config.min_problem_chars)
     fix = pr["merge_commit_sha"]
-    with activity.phase("git_fetch"):
+    with activity.phase("git_wait"), activity.downloads, activity.phase("git_fetch"):
         cache = fetch_fix(root / "git", repo, fix)
     base = resolve_base(cache, fix, [commit["sha"] for commit in commits])
     diff = git(cache, "diff", "--no-ext-diff", "--binary", base, fix)

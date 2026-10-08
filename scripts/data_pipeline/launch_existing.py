@@ -17,6 +17,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--token-file", type=Path)
     parser.add_argument("--https-proxy", help="HTTPS CONNECT proxy for API and Git downloads")
+    parser.add_argument("--api-proxy", help="Separate HTTPS proxy for API requests")
     parser.add_argument("--workers", type=int, default=128)
     parser.add_argument("--max-tasks", type=int, required=True)
     args = parser.parse_args()
@@ -56,6 +57,8 @@ def main() -> None:
             environment[key] = args.https_proxy
         environment["NO_PROXY"] = "127.0.0.1,localhost"
         environment["no_proxy"] = "127.0.0.1,localhost"
+    if args.api_proxy:
+        environment["GEMMA4_GITHUB_API_PROXY"] = args.api_proxy
     if args.token_file:
         environment["GH_TOKEN"] = args.token_file.read_text().strip()
     diagnostic = (

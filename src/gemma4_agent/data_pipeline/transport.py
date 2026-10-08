@@ -3,6 +3,7 @@ import os
 import subprocess
 import threading
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,7 @@ class PooledGitHub(GitHub):
         super().__init__(cache)
         self.client = httpx.Client(
             base_url="https://api.github.com/",
+            proxy=os.environ.get("GEMMA4_GITHUB_API_PROXY"),
             headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
             timeout=httpx.Timeout(60, pool=None),
             follow_redirects=True,
@@ -33,6 +35,11 @@ class PooledGitHub(GitHub):
         self.source_batcher: SourceBatcher | None = None
         self.graphql_quota: dict[str, Any] = {}
         self.network_failures = 0
+        self.errors: Counter[str] = Counter()
+
+    def error_counts(self) -> dict[str, int]:
+        with self.lock:
+            return dict(self.errors)
 
     def fetch_task_node(self, fragment: str) -> dict[str, Any] | None:
         with self.lock:
@@ -65,19 +72,26 @@ class PooledGitHub(GitHub):
                 response = self.client.post("graphql", json=fields)
             else:
                 response = self.client.get(args[0])
-        except httpx.TransportError:
+        except httpx.TransportError as error:
             with self.lock:
+                self.errors[type(error).__name__] += 1
                 self.network_failures += 1
                 if self.network_failures >= 3:
                     self.pause_until = max(self.pause_until, time.time() + 30)
                     self.pause_reason = "network"
             raise GitHubUnavailable("GitHub network transport failure", kind="transient") from None
+        if response.is_error:
+            with self.lock:
+                self.errors[f"HTTP_{response.status_code}"] += 1
         try:
             data = response.json()
         except ValueError:
             raise GitHubUnavailable("GitHub non-JSON response", kind="transient") from None
         message = str(data.get("message", "")) if isinstance(data, dict) else ""
         errors = data.get("errors", []) if isinstance(data, dict) else []
+        if errors:
+            with self.lock:
+                self.errors["graphql_error"] += 1
         if (
             response.status_code == 429
             or (

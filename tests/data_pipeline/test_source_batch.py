@@ -62,3 +62,38 @@ def test_batch_failure_isolates_unavailable_reference(tmp_path: Path) -> None:
                 bad.result(timeout=5)
     finally:
         batcher.close()
+
+
+@pytest.mark.parametrize("kind", ["transient", "rate_limit", "auth", "unknown"])
+def test_shared_failure_does_not_fan_out_requests(tmp_path: Path, kind: str) -> None:
+    class FailedAPI(GitHub):
+        def __init__(self) -> None:
+            super().__init__(tmp_path)
+            self.calls = 0
+
+        def query(self, args: list[str]) -> Any:
+            self.calls += 1
+            raise GitHubUnavailable("shared failure", kind=kind)
+
+    api = FailedAPI()
+    batcher = SourceBatcher(api)
+    try:
+        # A single consumer makes grouping deterministic for this regression.
+        for _ in batcher.threads:
+            batcher.jobs.put(None)
+        for thread in batcher.threads:
+            thread.join()
+        from concurrent.futures import Future
+
+        futures: list[Future[Any]] = [Future() for _ in range(8)]
+        for number, future in enumerate(futures):
+            batcher.jobs.put((repository_fragment("owner/repo", number), future))
+        batcher.jobs.put(None)
+        batcher.run()
+        assert api.calls == 1
+        for future in futures:
+            with pytest.raises(GitHubUnavailable) as error:
+                future.result()
+            assert error.value.kind == kind
+    finally:
+        batcher.close()

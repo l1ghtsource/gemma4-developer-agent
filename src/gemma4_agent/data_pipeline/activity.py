@@ -12,6 +12,7 @@ class Activity:
         self.seconds: dict[str, float] = {}
         self.completed: Counter[str] = Counter()
         self.archives = threading.Semaphore(4)
+        self.downloads = threading.Semaphore(8)
 
     @contextmanager
     def phase(self, name: str) -> Iterator[None]:
