@@ -21,6 +21,7 @@ from gemma4_agent.harnesses.native_provider_budget import (
     PROVIDER_BUDGET_POLICY,
     verify_provider_budget_audit,
 )
+from gemma4_agent.harnesses.native_repograph import validate_repograph_runtime
 from gemma4_agent.harnesses.native_sandbox import native_phase_one
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 from gemma4_agent.harnesses.rex_compatibility import patch_rex_heredocs
@@ -94,6 +95,12 @@ NATIVE_METHODS = {
         "config": "packages/opencode/src/session/prompt/default.txt",
         "mechanism": "Complete authors' release CLI, native build agent, prompts, tools, child agents, history, compaction and session export",
     },
+    "repograph-agentless": {
+        "source": "repograph",
+        "url": "https://github.com/ozyyshr/RepoGraph",
+        "config": "run_repograph_agentless.sh",
+        "mechanism": "Complete authors' original graph construction and three-stage Agentless localization, ten-patch repair, normalization and majority voting recipe",
+    },
 }
 
 
@@ -158,7 +165,7 @@ def populate_native(
     spec = NATIVE_METHODS[method]
     default_probes = (
         ["fastapi_11194", "httpx_3672", "requests_6589", "rich_2725"]
-        if method == "agentless"
+        if method in {"agentless", "repograph-agentless"}
         else ["httpx_3672"]
     )
     ids = (probe_ids or default_probes) if diagnostic else frozen_dev_ids(ROOT)
@@ -323,6 +330,36 @@ def populate_native(
         ]
         connector["submission_policy"] = (
             "Prepared-base workspace diff after original CLI and native session completion; no error salvage or custom reranking"
+        )
+    if method == "repograph-agentless":
+        for name in ("repograph-runtime", "repograph-agentless-runtime"):
+            payload = ROOT / "third_party" / name
+            validate_repograph_runtime(payload, commit)
+            copied = run / "config/assets" / name
+            shutil.copytree(payload, copied, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            connector[name + "_sha256"] = tree_digest(copied)
+        shutil.copytree(
+            ROOT / "runtime/native/repograph",
+            run / "config/runtime/native/repograph",
+            ignore=shutil.ignore_patterns(".venv", "__pycache__"),
+        )
+        shutil.copyfile(MODEL / "tokenizer.json", run / "config/model-tokenizer.json")
+        connector["tokenizer_sha256"] = sha256(run / "config/model-tokenizer.json")
+        connector["changes"] = [
+            "Gemma replaces the original GPT provider through the same OpenAI request engine; original temperatures, 300-token localization output, 1024-token repair output and ten-sample recipe remain",
+            "The original three-stage run_repograph_agentless.sh flags and native main() functions remain; repair consumes the actual default localization output instead of the script's mismatched filename",
+            "A sanitized single-task dataset and prepared base AST replace SWE-bench downloads and cached benchmark structures; the leftover first-55-task resume offset is removed",
+            "The pinned original CodeGraph builds definition/reference tags and its graph inside the network-disabled prepared task; the authors' scratch-graph filter excludes paths containing test unless the task ID begins pytest",
+            "Declared builder/consumer interface repairs preserve root paths, async AST lookup, tag records, reference start coordinates and class method serialization; original graph algorithms and prompts remain",
+            "The original graph pickle bytes and raw JSONL tags are retained; the same tags are serialized as the JSON array expected by the original consumer",
+            "Isolated locked CPython 3.12 graph and Agentless dependency payloads supply native parsers, OpenAI 1.42 with HTTPX 0.27, libcst and flake8; the official task interpreter and verifier remain unchanged",
+            "Gemma replaces GPT text token counting; numeric 128000 comparisons become 31232 to reserve native completion and framing. Prompt string constants remain unchanged. Each actual chat template is counted before generation with 128 framing tokens reserved within 32768; oversized input fails without issue or repair truncation",
+            "The original normalization and ten-sample majority vote remain. The authors' plausible flag marks every patch true and executes no regression or reproducer tests; no later Agentless test policy is injected",
+            "Only the original reranker's selected patch reaches the official verifier; hidden tests never select or repair candidates",
+            "32k context and a 12-hour phase-one batch cap apply; the original API retry/alarm policy remains without extra per-task, tool or turn caps",
+        ]
+        connector["submission_policy"] = (
+            "Original ten-sample normalization and majority vote, including its unchanged constant-true plausible flags"
         )
     if method == "openhands":
         payload = ROOT / "third_party/openhands-runtime"
@@ -1036,6 +1073,55 @@ def native_probe(
                         raise ValueError("Agentless stage output allowance did not reach HTTP")
                 if seen != set(by_hash):
                     raise ValueError("Agentless prepared query never reached actual HTTP")
+    if method == "repograph-agentless":
+        from gemma4_agent.harnesses.native_repograph_agentless import native_recipe
+
+        for row in rows:
+            attempt = (run / row["evaluator_result_path"]).parent
+            output = attempt / "native"
+            measured = json.loads((output / "result.json").read_text())
+            graph = measured.get("graph_manifest", {})
+            stages = json.loads((output / "stages.json").read_text())
+            expected = native_recipe(output)
+            if (
+                not measured.get("native_recipe_complete")
+                or graph.get("n_tags", 0) < 1
+                or graph.get("n_nodes", 0) < 1
+                or [(stage["module"], stage["arguments"]) for stage in stages] != expected
+                or not all(stage["completed"] for stage in stages)
+                or len(list((output / "repairs").glob("output_*_normalized.jsonl"))) != 10
+            ):
+                raise ValueError(
+                    "RepoGraph compatibility requires complete native graph and ten-sample recipe"
+                )
+            events = [
+                json.loads(line)
+                for line in (output / "context_events.jsonl").read_text().splitlines()
+            ]
+            payloads = [
+                json.loads(line)["request"]
+                for line in (attempt / "http_requests.jsonl").read_text().splitlines()
+            ]
+            by_hash = {event["request_sha256"]: event for event in events}
+            if not payloads or any(event["reserved_context_tokens"] > 32768 for event in events):
+                raise ValueError("RepoGraph compatibility requires actual requests bounded by 32k")
+            for payload in payloads:
+                event = by_hash.get(
+                    hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+                )
+                if (
+                    event is None
+                    or payload.get("model") != str(MODEL)
+                    or payload.get("max_tokens") != event["max_tokens"]
+                    or payload.get("n") != event["n"]
+                    or payload.get("temperature") != event["temperature"]
+                ):
+                    raise ValueError("RepoGraph stage requests must match actual Gemma HTTP")
+            for path, digest in measured["prompt_sha256"].items():
+                if digest != sha256(run / "config/upstream" / path):
+                    raise ValueError(
+                        "RepoGraph native prompt source differs from the frozen upstream"
+                    )
     if method == "qwen-code":
         for row in rows:
             attempt = run / row["evaluator_result_path"]

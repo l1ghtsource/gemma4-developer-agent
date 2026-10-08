@@ -2,6 +2,7 @@ import json
 import subprocess
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
@@ -12,6 +13,11 @@ from gemma4_agent.data_pipeline.github import GitHubUnavailable
 from gemma4_agent.data_pipeline.models import PipelineConfig, Pool, Repository, write_json
 from gemma4_agent.data_pipeline.snapshot import git
 from gemma4_agent.data_pipeline.transport import PooledGitHub
+
+
+@pytest.fixture(autouse=True)
+def available_test_storage(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(miner.shutil, "disk_usage", lambda root: SimpleNamespace(free=10 * 1024**3))
 
 
 def inventory(root: Path) -> PipelineConfig:

@@ -10,9 +10,20 @@ from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 
 
-def install_console_scripts(python: Path, target: Path, names: list[str]) -> dict[str, str]:
+def install_console_scripts(
+    python: Path, target: Path, names: list[str], *, site: Path | None = None
+) -> dict[str, str]:
     """Regenerate native entry points with the Linux worker interpreter after payload transfer."""
-    available = importlib.metadata.entry_points(group="console_scripts")
+    available = (
+        importlib.metadata.EntryPoints(
+            entry
+            for distribution in importlib.metadata.distributions(path=[str(site)])
+            for entry in distribution.entry_points
+            if entry.group == "console_scripts"
+        )
+        if site is not None
+        else importlib.metadata.entry_points(group="console_scripts")
+    )
     target.mkdir()
     selected = {}
     for name in names:
@@ -26,7 +37,8 @@ def install_console_scripts(python: Path, target: Path, names: list[str]) -> dic
         destination.write_text(
             f"#!{python}\n"
             "import importlib,sys\n"
-            f"function=importlib.import_module({entry.module!r})\n"
+            + (f"sys.path.insert(0,{str(site)!r})\n" if site is not None else "")
+            + f"function=importlib.import_module({entry.module!r})\n"
             f"for attribute in {entry.attr!r}.split('.'):\n"
             "    function=getattr(function,attribute)\n"
             "sys.exit(function())\n"

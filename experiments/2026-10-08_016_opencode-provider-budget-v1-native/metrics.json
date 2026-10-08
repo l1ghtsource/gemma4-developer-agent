@@ -1,0 +1,18 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-08_016_opencode-provider-budget-v1-native",
+  "status": "running",
+  "incomplete": true,
+  "derived": null,
+  "decision": "pending",
+  "phase_one_used_s": 432.2412490820134,
+  "started_at_utc": "2026-10-08T02:25:00.498317+00:00",
+  "finished_at_utc": null,
+  "pid": 3767024,
+  "current_observation": "fastapi_11355",
+  "progress": {
+    "completed": 1,
+    "planned": 75,
+    "partial": true
+  }
+}

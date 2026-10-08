@@ -22,6 +22,7 @@ Declared improvement runs change only the policy described in their registration
 | Qwen Code | Original standalone headless CLI, prompts, tools, built-in skills, history and compaction | Local Gemma provider and supported 32k context setting, isolated task settings, model-only socket relay and successful-workspace patch export |
 | OpenHands | Original SWE-bench main, SDK tools, public skills, critic, retries and condenser | Pinned SDK dependencies, prepared task clones, offline source/skills bundles and original aggregate patch choice |
 | OpenCode | Original release CLI, build agent, tools, child agents, history and compaction | Local Gemma provider, 32k context metadata, offline native ripgrep, isolated task settings and original session exports |
+| RepoGraph–Agentless | Authors' graph builder and three-stage localization, ten-patch repair, normalization and majority vote | Prepared-base filtered graph and AST, sanitized task, locked isolated dependencies, declared graph/consumer interfaces and 32k token counting |
 
 These are implementations awaiting or undergoing execution, not completed scores.
 Compatibility diagnostics cannot establish quality. The [experiment index](../../../experiments/README.md)
@@ -94,6 +95,25 @@ code so the original recovery policy can recognize them. Original requests and o
 beside the byte-preserving auditor's forwarded requests; the compatibility gate
 matches every actual request and checks that only output allowance changed.
 This is a declared provider adaptation, distinct from an unchanged native run.
+
+RepoGraph–Agentless uses the pinned authors' older Agentless integration and
+`run_repograph_agentless.sh` recipe. The graph builder runs inside the prepared
+network-disabled container, with the original scratch-graph test-path filter;
+the AST and graph use only that base. The consumer receives the original graph
+bytes and the same tag records. Declared root/async/tag-coordinate interface
+repairs are recorded by `native_repograph.py`. Localization consumes three
+native queries; repair retains one greedy and nine sampled patches, original
+output allowances and native normalization/voting. The script's repair input is
+wired to the actual localization filename. Its `plausible` flag marks all
+patches true and performs no visible regression or reproducer execution.
+
+Numeric 128000 context comparisons become 31232 while original prompt string
+constants remain. Gemma supplies text token counts; actual full chat requests
+are checked against 32768 before generation. The original ten-sample recipe is
+distinct from the newer Agentless 40-patch/40-reproducer comparison. CPU fake
+provider evidence verifies all three production stages, graph retrieval,
+sampling, native selection and patch application; actual Gemma evaluation is
+a separate gate.
 
 Each method uses 32,768 server context tokens and a recorded 12-hour phase-one batch
 budget, including model startup and task setup. There is no added per-task deadline.

@@ -1,0 +1,34 @@
+{
+  "upstream_config": "packages/opencode/src/session/prompt/default.txt",
+  "model_name": "openai//data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+  "worker_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-native/bin/python",
+  "max_model_len": 32768,
+  "batch_phase_one_limit_s": 43200,
+  "per_task_time_limit_s": null,
+  "adk_solver": false,
+  "changes": [
+    "The complete original Linux x64 release binary is pinned by its GitHub release digest and the release tag's source commit",
+    "A supported local OpenAI-compatible provider uses Gemma for main, small and inherited child-agent requests; sampling and thinking overrides are omitted",
+    "Model context metadata is 32768; output metadata is 16384, matching the NVIDIA Gemma 4 31B entry in the pinned authors' model-catalog fixture; native clamping and compaction remain",
+    "The original CLI runs in the official prepared task container with a byte-preserving model-only Unix/TCP relay and no external networking",
+    "Fresh native home and XDG directories isolate task state; original repository instructions, tools, agents, built-in plugins and context processing remain",
+    "The original --auto option approves native permission requests inside the isolated container; no task, turn or tool-call limit is added",
+    "The authors' ripgrep 15.1.0 binary is preloaded in its original cache location; update, catalog refresh, sharing and LSP downloads are disabled for offline execution",
+    "Only the sanitized issue enters the run command; original JSON events, native main-session export and task-tool child-session exports are retained",
+    "Successful original CLI completion and a completed native session precede prepared-base diff export through a disposable Git index; no failed-run patch fallback is added",
+    "32k server context and a 12-hour phase-one batch cap apply; original native tools, retries and compaction policies remain",
+    "Declared provider-budget-v1 adaptation: count the exact native chat template through the serving tokenizer before every model request; decrease only requested completion allowance to remaining context with 128 framing tokens reserved",
+    "Original messages, tools, sampling, reasoning, pruning and compaction remain; an input exceeding available context fails explicitly without issue/history truncation",
+    "A separate provider bridge preserves original request payloads and hashes beside output-change events; the byte-preserving research auditor records actual forwarded model requests"
+  ],
+  "sampling": "Native configuration; omitted fields inherit the pinned Gemma server defaults",
+  "submission_policy": "Prepared-base workspace diff after original CLI and native session completion; no error salvage or custom reranking",
+  "assets_sha256": "d34bb3a5598fab10daefffeeb2c1bbcb842770c94f40a9e502b3b15bf4354013",
+  "policy": "provider-budget-v1",
+  "provider_budget_policy": {
+    "name": "provider-budget-v1",
+    "context_tokens": 32768,
+    "framing_reserve_tokens": 128,
+    "changes": "Exact provider token counting and output-only clamping; native messages, tools, sampling, reasoning and compaction remain"
+  }
+}

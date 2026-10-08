@@ -43,6 +43,10 @@ def main() -> None:
             from gemma4_agent.harnesses.native_opencode import run_opencode
 
             result = run_opencode(request, args.output)
+        elif request["method"] == "repograph-agentless":
+            from gemma4_agent.harnesses.native_repograph_agentless import run_repograph_agentless
+
+            result = run_repograph_agentless(request, args.output)
         else:
             raise ValueError(f"Unsupported native worker method: {request['method']}")
     except Exception as error:

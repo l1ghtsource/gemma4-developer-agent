@@ -1,0 +1,84 @@
+{
+  "split_id": "cv_v1",
+  "generator": "cv_v1_grouped_temporal_60_20_20_v1",
+  "frozen": true,
+  "created_at_utc": "2026-10-04T12:28:41.406094+00:00",
+  "dataset_path": "data/tasks.jsonl",
+  "dataset_sha256": "e4b3fd60f69dbc2b9213e54eeb9636db78aefe92c1d06269d73d9f5f8f3c8ad6",
+  "group_key": [
+    "repo",
+    "base_commit"
+  ],
+  "ordering": "group max created_at ascending; base_commit tie-break",
+  "fractions_target": {
+    "dev": 0.6,
+    "selection": 0.2,
+    "final_holdout": 0.2
+  },
+  "allocation": "latest whole groups until ceil(0.2*n) final, then selection; remainder dev",
+  "smoke_seed": 42,
+  "smoke_rule": "up to four dev instances per repo",
+  "diagnostic_only_repos": [
+    "encode/httpx"
+  ],
+  "counts": {
+    "dev": {
+      "n": 75,
+      "by_repo": {
+        "Textualize/rich": 28,
+        "encode/httpx": 1,
+        "fastapi/fastapi": 39,
+        "psf/requests": 7
+      }
+    },
+    "selection": {
+      "n": 27,
+      "by_repo": {
+        "Textualize/rich": 10,
+        "fastapi/fastapi": 14,
+        "psf/requests": 3
+      }
+    },
+    "final_holdout": {
+      "n": 27,
+      "by_repo": {
+        "Textualize/rich": 10,
+        "fastapi/fastapi": 14,
+        "psf/requests": 3
+      }
+    },
+    "smoke": {
+      "n": 13,
+      "by_repo": {
+        "Textualize/rich": 4,
+        "encode/httpx": 1,
+        "fastapi/fastapi": 4,
+        "psf/requests": 4
+      }
+    }
+  },
+  "files_sha256": {
+    "dev_ids.txt": "ae11c920205f8ccdf17d8ece2e59127fc950db9e860b6625711af0378a7c5927",
+    "selection_ids.txt": "730abc9a8f06db282847a477108c76ac85cad74afdb38bcdf6ca660e2b2d0bd6",
+    "final_holdout_ids.txt": "7fb6dd03e9a94c014abe3453cd5486211d3bc760cc7bf6d0485b9f8036fbd3d3",
+    "smoke_ids.txt": "ad66ab7475be8b9802654e07f453b8b3137192f160a18be2b21793ca25b02890"
+  },
+  "label_or_problem_text_used_for_assignment": false,
+  "external_repo_disjoint_validation": "not_built",
+  "information_isolation_status": "qualified_due_to_public_metadata_and_environment_audits",
+  "known_information_exposure": [
+    {
+      "instance_id": "fastapi_15661",
+      "kind": "Public discussion title and task-information metadata; no evaluator/gold solution inspected",
+      "access_log": "final_access.jsonl"
+    },
+    {
+      "scope": "all129 public tasks",
+      "kind": "Authorized evaluator-only gold/base environment audits; aggregate feedback only, no candidate/model evaluation",
+      "access_log": "final_access.jsonl"
+    }
+  ],
+  "external_blind_requirement": "Mandatory independent repo-family/component-disjoint final confirmation; not built",
+  "final_candidate_model_audit": "not_performed",
+  "evaluator_environment_access": "User-authorized all129 gold/base audits; see final_access.jsonl; held-out raw evidence stays closed"
+}

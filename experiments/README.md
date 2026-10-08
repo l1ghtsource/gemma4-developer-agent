@@ -27,6 +27,7 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-08_016_opencode-provider-budget-v1-native](2026-10-08_016_opencode-provider-budget-v1-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-08_016_opencode-provider-budget-v1-native/metrics.json) | pending |
 | [2026-10-08_015_agentless-agentless-context-v1-native](2026-10-08_015_agentless-agentless-context-v1-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-08_015_agentless-agentless-context-v1-native/metrics.json) | pending |
 | [2026-10-08_014_openhands-native](2026-10-08_014_openhands-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-08_014_openhands-native/metrics.json) | pending |
 | [2026-10-07_013_swe-agent-swe-context-v1-native](2026-10-07_013_swe-agent-swe-context-v1-native/experiment.md) | cv_v1 dev, native unseeded | 75 planned | [Status](2026-10-07_013_swe-agent-swe-context-v1-native/metrics.json) | pending |

@@ -108,6 +108,32 @@ AGENTLESS_EDITS = (
 )
 
 
+def validate_repograph_runtime(payload: Path, commit: str) -> dict[str, Any]:
+    """Verify the pinned graph or full Agentless payload without trusting extra imports."""
+    manifest = json.loads((payload / "manifest.json").read_text())
+    if "builder" in manifest:
+        builder = manifest["builder"]
+        source_commit = builder["upstream_commit"]
+        if json.loads((payload / "builder/compatibility.json").read_text()) != builder:
+            raise ValueError("RepoGraph builder differs from its compatibility manifest")
+        hashes = {"site/" + key: value for key, value in manifest["site_hashes"].items()}
+        hashes |= {
+            "builder/" + key: value["adapted_sha256"] for key, value in builder["files"].items()
+        }
+    else:
+        source_commit = manifest["source_commit"]
+        hashes = manifest["files_sha256"]
+    if commit != REPOGRAPH_COMMIT or source_commit != commit:
+        raise ValueError("RepoGraph runtime differs from the pinned upstream source")
+    for relative, digest in hashes.items():
+        path = payload / relative
+        if not path.resolve().is_relative_to(payload.resolve()):
+            raise ValueError("RepoGraph runtime file escapes its payload")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"RepoGraph runtime file differs: {relative}")
+    return manifest
+
+
 def prepare_repograph_source(source: Path, target: Path) -> dict[str, Any]:
     """Copy the pinned graph builder with explicit repairs to its internal interfaces."""
     if target.exists():
