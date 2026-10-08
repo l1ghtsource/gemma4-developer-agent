@@ -44,6 +44,12 @@ verification inputs remain evaluator-only under artifacts; sandbox commands cann
 read their host paths. Source-order task IDs are frozen and never selected from model
 outcomes. Full metrics require all 317 observations. Infrastructure process failures
 abort the campaign with incomplete metrics; they cannot silently disappear.
+During active jobs the controller probes each server's HTTP health route every ten
+seconds, with a five-second response timeout. Three consecutive failures abort the
+campaign and retain technical evidence. A responsive server imposes no new task
+deadline. Serving parser changes are frozen separately as described in the
+[runtime guide](../../../runtime/README.md#local-environment-differences); old stock
+probes cannot qualify a patched server, and continuations retain the registered parser.
 For an unchanged interrupted campaign, use the continuation rules in the experiment
 contract. The controller verifies frozen input/runtime hashes, retains every completed
 outcome and moves incomplete attempts to artifacts/.interrupted before retrying them.

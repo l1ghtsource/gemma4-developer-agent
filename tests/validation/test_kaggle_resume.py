@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from gemma4_agent.evaluation.kaggle_resume import prepare_continuation
+from gemma4_agent.evaluation.kaggle_resume import continuation_parser, prepare_continuation
 from scripts.runtime.research_state import tree_digest, tree_hashes
 
 
@@ -84,3 +84,26 @@ def test_live_campaign_cannot_be_resumed(
     monkeypatch.setattr("gemma4_agent.evaluation.kaggle_resume.os.kill", lambda pid, sig: None)
     with pytest.raises(ValueError, match="still alive"):
         prepare_continuation(root, previous, diagnostic)
+
+
+def test_continuation_preserves_parser_bytes_and_rejects_different_runtime(tmp_path: Path) -> None:
+    runs = [tmp_path / str(i) for i in range(2)]
+    record = {}
+    for run in runs:
+        directory = run / "config/serving-overlay"
+        directory.mkdir(parents=True)
+        for filename, key in (
+            ("gemma4_tool_parser.py", "patched_sha256"),
+            ("sitecustomize.py", "bootstrap_sha256"),
+        ):
+            (directory / filename).write_text(filename)
+            record[key] = hashlib.sha256(filename.encode()).hexdigest()
+        (directory / "metadata.json").write_text(json.dumps(record))
+        (run / "run.json").write_text(json.dumps({"serving_parser_overlay": record}))
+    assert continuation_parser(runs) == runs[0] / "config/serving-overlay"
+    (runs[0] / "config/serving-overlay/sitecustomize.py").write_text("modified")
+    with pytest.raises(ValueError, match="input changed"):
+        continuation_parser(runs)
+    (runs[1] / "run.json").write_text('{"serving_parser_overlay": null}')
+    with pytest.raises(ValueError, match="differs between runs"):
+        continuation_parser(runs)

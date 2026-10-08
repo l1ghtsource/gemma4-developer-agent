@@ -197,7 +197,13 @@ def maintained_file(path: Path, root: Path) -> bool:
         if parts[3:5] == ("submission", "prompts"):
             # Frozen native instructions can contain illustrative repository links.
             return False
-        return parts[3] not in {"upstream", "backend", "assets", "model-tokenizer.json"}
+        return parts[3] not in {
+            "upstream",
+            "backend",
+            "assets",
+            "model-tokenizer.json",
+            "serving-overlay",
+        }
     return True
 
 

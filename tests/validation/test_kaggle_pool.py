@@ -95,6 +95,7 @@ def test_passing_identical_probe_keeps_evidence_lineage(probes: tuple[Path, Path
         "model_manifest_sha256",
         "sandbox_uv",
         "budget_overlay",
+        "serving_parser_overlay",
     ],
 )
 def test_changed_runtime_or_solver_requires_fresh_probe(

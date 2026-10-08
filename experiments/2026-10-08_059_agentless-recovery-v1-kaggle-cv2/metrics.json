@@ -1,15 +1,22 @@
 {
   "schema_version": "experiment_v2",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
   "progress": {
-    "completed": 24,
+    "completed": 68,
     "planned": 317,
-    "observed_passes": 1,
+    "observed_passes": 5,
     "partial": true
   },
-  "decision": "pending",
+  "decision": "inconclusive",
   "started_at_utc": "2026-10-08T18:19:19.095700+00:00",
-  "pid": 818041
+  "pid": 818041,
+  "error": "Campaign interrupted by signal 15",
+  "decision_reason": "Incomplete infrastructure-contaminated measurements; all four shared API event loops stalled in Gemma4 argument parsing",
+  "serving_incident": {
+    "record": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/kaggle-pool/20261008T181640/serving_stall.json",
+    "stacks": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/serving-stall/20261008T200611",
+    "canonical_observations_preserved": true
+  }
 }

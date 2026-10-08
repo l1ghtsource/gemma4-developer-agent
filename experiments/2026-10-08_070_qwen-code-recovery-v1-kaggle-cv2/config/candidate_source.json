@@ -1,0 +1,75 @@
+{
+  "method": "qwen-code",
+  "source_url": "https://github.com/QwenLM/qwen-code",
+  "source_commit": "1aba19c87889e8bd55f5249b81e21d8de3f056dd",
+  "native_prompt_capture": {
+    "native_run": "2026-10-08_017_qwen-code-qwen-context-v1-native",
+    "native_request_path": "experiments/2026-10-08_017_qwen-code-qwen-context-v1-native/artifacts/replicate-0/fastapi_11194/attempt-0001/http_requests.jsonl",
+    "system_sha256": "4fc8290f645a53d0902cac52199dc9651c52b53ebde20c51876289c7db4b6c7d",
+    "tool_names": [
+      "edit",
+      "glob",
+      "grep_search",
+      "notebook_edit",
+      "read_file",
+      "run_shell_command",
+      "skill",
+      "tool_call",
+      "tool_search",
+      "write_file"
+    ],
+    "sampling": {
+      "temperature": null,
+      "top_p": null,
+      "top_k": null,
+      "max_tokens": 19024,
+      "chat_template_kwargs": null
+    }
+  },
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory"
+  ],
+  "parent_exp": "2026-10-08_046_qwen-code-kaggle-cv2",
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-recovery-v1",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "candidate_sha256": "63fe30004c4ba84659b2608e40ab4149b134cf5475be9beb971a04bba55194f5",
+  "solver_files_sha256": {
+    "agent.yaml": "38e5292b9b6ef5f820117d925100ab893e1fcca484d3e0ef08f79dd133d786ba",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "e89aa87abfcbcb26c7daec402553b18cf25c4f9e2cfdff98a70cc5458df2ea86",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "budget_profile": "andrey",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.5,
+    "max_tool_calls": 45,
+    "max_turns": 80,
+    "timeout_seconds": 300
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score",
+  "variant": "recovery-v1",
+  "hypothesis": "Reduce observed exploration, summarization, test-edit and post-submit losses under the unchanged common budget",
+  "single_change": "Bundled compact method-specific recovery policy, bounded lexical/exact-edit skill, 1024 thinking / 4096 output allowance; Agentless uses a tool-free query planner followed by one repair/validation agent",
+  "method_strategy": "Use a short plan of at most three steps: locate, implement, verify. Choose function names and argument names only from the supplied schemas. Use run_command for literal grep or git grep and read_file for source; native planning, search, permission and subagent tools do not exist here. Reuse earlier observations instead of repeating searches after a summary.",
+  "stage_sampling": {},
+  "parent_candidate_sha256": "0c2a537d2b177398e95206e41478f5d88e6fd57a5728c5898a7d5174fb113767",
+  "failure_analysis_path": "experiments/2026-10-08_046_qwen-code-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "85bdd67ae2e51444dce5a906cb83dd1999323176a5c15a81141ad727d345af7d"
+}

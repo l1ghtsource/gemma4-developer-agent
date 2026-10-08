@@ -1,0 +1,64 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-recovery-v1",
+  "method": "swe-agent",
+  "source_url": "https://github.com/SWE-agent/SWE-agent",
+  "source_commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+  "source_pin": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+  "source_files_sha256": {
+    "config/default.yaml": "96aeb863cbfaa768044527155f8555c9b401c6644e937b5b6b0bba5538b6eee4",
+    "LICENSE": "7610ed3916f6674e34b78417894abd57ff538b3cfdda3085e3643d82acbaf31f"
+  },
+  "transferred_tool_files_sha256": {
+    "tools/edit_anthropic/bin/str_replace_editor": "bb36c0d244c820b31d92ed46ced6ba2588a52b482058a71321175dfaba1b0ff3",
+    "tools/registry/lib/registry.py": "b0353815467e2f5562995e96039c4e1604475fe27b31daa51b064070df56e130",
+    "adapter/transfer.py": "44cd4fc59043c9ab3e1852d43555c5b7452a31007a54104d1f64621c759ed7bb"
+  },
+  "mechanism": "Current default repair workflow, bounded file navigation/editing, submit review; transferred native deterministic tools in sandbox skills",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory"
+  ],
+  "parent_exp": "2026-10-08_042_swe-agent-kaggle-cv2",
+  "parent_candidate_sha256": "c1b903811c4fa8839715e595dd7b7ecd48e57c7bb5ec8372749e4f42f27be9ef",
+  "candidate_sha256": "3fe0d6e85557de357a0546f59addebefe368464dd69315480a0f4122a5eb00d9",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "13c4923bb9ff4493b7caf0d0b853cfd4893518f526c5e0263ed36d88f7d271e6",
+    "configs/sampling.yaml": "149e7073d35c156993892306d31fe146108ee5d55f658221657e450739ac2624",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "7a56c30ef59eda5585a2c8595c0078450b77b368b1bbfc2df85d3e3d19b92ff1",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "budget_profile": "andrey",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.5,
+    "max_tool_calls": 45,
+    "max_turns": 80,
+    "timeout_seconds": 300
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score",
+  "variant": "recovery-v1",
+  "hypothesis": "Reduce observed exploration, summarization, test-edit and post-submit losses under the unchanged common budget",
+  "single_change": "Bundled compact method-specific recovery policy, bounded lexical/exact-edit skill, 1024 thinking / 4096 output allowance; Agentless uses a tool-free query planner followed by one repair/validation agent",
+  "method_strategy": "Use bounded navigation and exact block editing. Locate a symbol with search, read a 60-line window, then edit. After an old_string mismatch use repair-helper replace or re-read the indicated block; do not repeat the same failed edit. Review the changed source and cover the nearest caller or boundary condition.",
+  "stage_sampling": {},
+  "failure_analysis_path": "experiments/2026-10-08_042_swe-agent-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "6c0ff4b51b71254e8217d017fdc95dbc511586ca127cc6a2fbf2a8683b04e9eb"
+}

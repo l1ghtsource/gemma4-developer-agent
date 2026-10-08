@@ -1,0 +1,325 @@
+import json
+import shutil
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+from xml.etree.ElementTree import ParseError as ElementParseError
+
+from gemma4_agent.data_pipeline.collection import freeze, load_candidates
+from gemma4_agent.data_pipeline.dedup import excluded_duplicates
+from gemma4_agent.data_pipeline.junit import acceptance, parse_junit
+from gemma4_agent.data_pipeline.models import (
+    Candidate,
+    PipelineConfig,
+    Repository,
+    StageResult,
+    Verification,
+    sha256,
+    write_json,
+)
+from gemma4_agent.data_pipeline.snapshot import command
+
+
+def docker(*args: str, timeout: int = 120) -> str:
+    return command(["docker", *args], timeout=timeout)
+
+
+def implementation_hash() -> str:
+    return sha256(
+        "".join(sha256(path.read_bytes()) for path in sorted(Path(__file__).parent.glob("*.py")))
+    )
+
+
+def pinned_base(config: PipelineConfig, root: Path) -> str:
+    path = root / "base-image.json"
+    if path.exists():
+        return json.loads(path.read_text())["digest"]
+    docker("pull", "--platform", config.platform, config.python_image, timeout=600)
+    info = json.loads(docker("image", "inspect", config.python_image))[0]
+    digest = info["RepoDigests"][0]
+    write_json(
+        path, {"requested": config.python_image, "digest": digest, "platform": config.platform}
+    )
+    return digest
+
+
+def check_assets(candidate: Candidate, directory: Path) -> None:
+    for name, expected in (
+        ("snapshot.tgz", candidate.snapshot_sha256),
+        ("patch.diff", candidate.patch_sha256),
+        ("test_patch.diff", candidate.test_patch_sha256),
+    ):
+        if sha256((directory / name).read_bytes()) != expected:
+            raise ValueError(f"Candidate asset changed: {name}")
+
+
+def build_image(
+    candidate: Candidate, profile: Repository, root: Path, config: PipelineConfig, base_digest: str
+) -> tuple[str, str]:
+    directory = root / "candidates" / candidate.task_id
+    context = directory / "build"
+    context.mkdir(exist_ok=True)
+    shutil.copyfile(directory / "snapshot.tgz", context / "snapshot.tgz")
+    shutil.copyfile(Path(__file__).with_name("stage.py"), context / "stage.py")
+    dependencies = ["pip==25.3", "setuptools==80.9.0", "pytest==8.4.2", *profile.install]
+    dockerfile = (
+        f"FROM {base_digest}\n"
+        "RUN apt-get update && apt-get install -y --no-install-recommends git less "
+        "&& rm -rf /var/lib/apt/lists/*\n"
+        "COPY snapshot.tgz /tmp/snapshot.tgz\n"
+        "RUN mkdir /workspace && tar -xzf /tmp/snapshot.tgz -C /workspace "
+        "&& rm /tmp/snapshot.tgz\n"
+        f"RUN python -m pip install {' '.join(dependencies)}\n"
+        "RUN python -m pip install --no-deps --no-build-isolation -e /workspace\n"
+        "RUN python -m pip freeze --all > /opt/install-lock.txt "
+        "&& rm -rf /workspace /root/.cache\n"
+        "COPY stage.py /opt/stage.py\n"
+        "ENV PYTHONDONTWRITEBYTECODE=1\n"
+    )
+    (context / "Dockerfile").write_text(dockerfile)
+    recipe_hash = sha256(
+        dockerfile + sha256((context / "stage.py").read_bytes()) + candidate.snapshot_sha256
+    )
+    tag = f"gemma4-data:{candidate.task_id.lower()}-{recipe_hash[:12]}"
+    checkpoint = context / "image.json"
+    if checkpoint.exists():
+        record = json.loads(checkpoint.read_text())
+        docker("image", "inspect", record["image_id"])
+        if record["recipe_sha256"] != recipe_hash:
+            raise ValueError("Build configuration changed after checkpoint")
+        return record["image_id"], record["install_lock_sha256"]
+    result = subprocess.run(
+        [
+            "docker",
+            "build",
+            "--platform",
+            config.platform,
+            "--progress=plain",
+            "-t",
+            tag,
+            str(context),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=900,
+        check=False,
+    )
+    (context / "build.log").write_text(result.stdout + result.stderr)
+    if result.returncode:
+        raise RuntimeError(f"environment_build_failed:{candidate.task_id}")
+    image_id = json.loads(docker("image", "inspect", tag))[0]["Id"]
+    lock = docker(
+        "run",
+        "--rm",
+        "--network=none",
+        "--platform",
+        config.platform,
+        image_id,
+        "cat",
+        "/opt/install-lock.txt",
+    )
+    (context / "install-lock.txt").write_text(lock)
+    record = {
+        "image_id": image_id,
+        "tag": tag,
+        "dockerfile_sha256": sha256(dockerfile),
+        "recipe_sha256": recipe_hash,
+        "install_lock_sha256": sha256(lock),
+        "base_digest": base_digest,
+    }
+    write_json(checkpoint, record)
+    return image_id, sha256(lock)
+
+
+def execute_stage(
+    candidate: Candidate,
+    profile: Repository,
+    root: Path,
+    config: PipelineConfig,
+    image_id: str,
+    stage: str,
+    repeat: int,
+) -> StageResult:
+    source = root / "candidates" / candidate.task_id
+    output = source / "verification" / f"{stage}-{repeat}"
+    output.mkdir(parents=True, exist_ok=True)
+    checkpoint = output / "result.json"
+    if checkpoint.exists():
+        row = StageResult.model_validate_json(checkpoint.read_text())
+        if sha256((output / "run.log").read_bytes()) != row.log_sha256:
+            raise ValueError("Stage log changed")
+        if sha256((output / "junit.xml").read_bytes()) != row.junit_sha256:
+            raise ValueError("Stage JUnit changed")
+        return row
+    started = time.monotonic()
+    name = f"gemma4-verify-{sha256(str(root) + candidate.task_id)[:14]}-{stage}-{repeat}"
+    args = [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        name,
+        "--network=none",
+        "--read-only",
+        "--platform",
+        config.platform,
+        "--cpus=2",
+        "--memory=2g",
+        "--pids-limit=256",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--tmpfs",
+        "/workspace:exec,size=768m",
+        "--tmpfs",
+        "/tmp:exec,size=256m",
+        "--tmpfs",
+        "/root:size=16m",
+        "-e",
+        f"PYTHONHASHSEED={repeat}",
+        "-v",
+        f"{source}:/input:ro",
+        "-v",
+        f"{output}:/output",
+        image_id,
+        "python",
+        "/opt/stage.py",
+        stage,
+        json.dumps(profile.pytest_args),
+    ]
+    try:
+        result = subprocess.run(
+            args, capture_output=True, text=True, timeout=config.timeout_seconds, check=False
+        )
+        log = result.stdout + result.stderr
+        exit_code = result.returncode
+    except subprocess.TimeoutExpired as error:
+        docker("rm", "-f", name)
+        log = str(error)
+        exit_code = 124
+    (output / "run.log").write_text(log)
+    junit = output / "junit.xml"
+    try:
+        tests = parse_junit(junit)
+    except (ValueError, OSError, ElementParseError):
+        tests = {}
+    row = StageResult(
+        stage=stage,
+        repeat=repeat,
+        exit_code=exit_code,
+        tests=tests,
+        log_sha256=sha256(log),
+        junit_sha256=sha256(junit.read_bytes()) if junit.exists() else "",
+        elapsed_seconds=time.monotonic() - started,
+    )
+    write_json(checkpoint, row.model_dump(mode="json"))
+    return row
+
+
+def verify(config: PipelineConfig, root: Path, *, limit: int) -> dict[str, Any]:
+    config_hash = freeze(config, root)
+    code_hash = implementation_hash()
+    source_copy = root / "implementation" / code_hash / "src/gemma4_agent/data_pipeline"
+    source_copy.mkdir(parents=True, exist_ok=True)
+    for path in Path(__file__).parent.glob("*.py"):
+        target = source_copy / path.name
+        if target.exists() and target.read_bytes() != path.read_bytes():
+            raise ValueError("Implementation snapshot changed")
+        shutil.copyfile(path, target)
+    candidates = load_candidates(root)
+    ordered = []
+    grouped = {
+        repo: [c for c in candidates if c.repo == repo]
+        for repo in sorted({c.repo for c in candidates})
+    }
+    while any(grouped.values()):
+        for rows in grouped.values():
+            if rows:
+                ordered.append(rows.pop(0))
+    candidates = ordered
+    duplicates = excluded_duplicates(candidates, config.fuzzy_threshold)
+    write_json(root / "duplicate-exclusions.json", duplicates)
+    base_digest = pinned_base(config, root)
+    profiles = {profile.repo: profile for profile in config.repositories}
+    completed = 0
+    for candidate in candidates:
+        if candidate.pool != "external_dev":
+            raise ValueError("Held-out verification requires a separately authorized audit")
+        directory = root / "candidates" / candidate.task_id
+        path = directory / "verification.json"
+        if path.exists():
+            prior = Verification.model_validate_json(path.read_text())
+            if prior.config_sha256 != config_hash or prior.candidate_sha256 != sha256(
+                candidate.model_dump_json()
+            ):
+                raise ValueError(
+                    "Verification inputs changed; preserve prior evidence and use a new run"
+                )
+            continue
+        if completed >= limit:
+            break
+        check_assets(candidate, directory)
+        stages, reasons, image_id, lock_hash, f2p, p2p = [], [], "", "", [], []
+        try:
+            if candidate.task_id in duplicates:
+                raise ValueError(duplicates[candidate.task_id])
+            profile = profiles[candidate.repo]
+            image_id, lock_hash = build_image(candidate, profile, root, config, base_digest)
+            for repeat in range(config.repeats):
+                for stage in ("base", "test_only", "gold"):
+                    stages.append(
+                        execute_stage(candidate, profile, root, config, image_id, stage, repeat)
+                    )
+            reasons, f2p, p2p = acceptance(stages, config.repeats)
+            changed_tests = {
+                key for key in stages[-1].tests if key.split("::")[0] in candidate.test_paths
+            }
+            if not changed_tests or not set(f2p) & changed_tests:
+                reasons.append("fail_to_pass_not_in_withheld_test_paths")
+        except (RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
+            reasons = [str(error)]
+        record = Verification(
+            task_id=candidate.task_id,
+            status="quarantine" if reasons else "accepted",
+            reasons=reasons,
+            image_id=image_id,
+            base_image_digest=base_digest,
+            platform=config.platform,
+            install_lock_sha256=lock_hash,
+            config_sha256=config_hash,
+            candidate_sha256=sha256(candidate.model_dump_json()),
+            implementation_sha256=code_hash,
+            stages=stages,
+            required_f2p=f2p,
+            required_p2p=p2p,
+            compatibility="quarantine" if reasons else "native_valid_python312",
+        )
+        write_json(path, record.model_dump(mode="json"))
+        print(
+            json.dumps(
+                {
+                    "task_id": candidate.task_id,
+                    "status": record.status,
+                    "reasons": reasons,
+                    "f2p": len(f2p),
+                    "p2p": len(p2p),
+                }
+            ),
+            flush=True,
+        )
+        completed += 1
+    records = [
+        Verification.model_validate_json(p.read_text())
+        for p in sorted((root / "candidates").glob("*/verification.json"))
+    ]
+    report = {
+        "verified_candidates": len(records),
+        "execution_accepted": sum(r.status == "accepted" for r in records),
+        "quarantined": sum(r.status == "quarantine" for r in records),
+        "human_review_required_before_training": True,
+        "reasons": {r.task_id: r.reasons for r in records if r.reasons},
+        "elapsed_stage_seconds": sum(s.elapsed_seconds for r in records for s in r.stages),
+        "config_sha256": config_hash,
+    }
+    write_json(root / "verification-report.json", report)
+    return report

@@ -1,0 +1,90 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-recovery-v1",
+  "method": "agentless",
+  "source_url": "https://github.com/OpenAutoCoder/Agentless",
+  "source_commit": "5ce5888b9f149beaace393957a55ea8ee46c9f71",
+  "source_pin": "5ce5888b9f149beaace393957a55ea8ee46c9f71",
+  "source_files_sha256": {
+    "agentless/fl/FL.py": "5e105482389fef03689e3af42b2f6969525d56460c65c5722a84c39196f6f5fa",
+    "agentless/repair/repair.py": "5bbd34d00a214624a7c01b44f96990dbe2cdb9ba60709b2571936eeb00b6bac7",
+    "LICENSE": "01be13f66160d7e6227a3cedc1e993b63e497b5d3623ab7fa5798c1fba769cb1"
+  },
+  "transferred_tool_files_sha256": {
+    "get_repo_structure/get_repo_structure.py": "5b3262ebf541d9a19228f11b18d4c9f2f73c6ffafb8ee17dd85f3f95407ea26d",
+    "agentless/util/preprocess_data.py": "2dc278cde8773c81a417deed842af677559f58238f7355cb862f0e1e86498bbb",
+    "agentless/util/postprocess_data.py": "9ddd0f53dbdf696d4d4726d0f05f92073db7795cb62b441dbeb5f66146d05462",
+    "adapter/assets/agentless_cli.py": "901be08b703a7d03702cb0fa0bf45eb5742da555acf8cc628f464d9b0545866a",
+    "adapter/transfer.py": "44cd4fc59043c9ab3e1852d43555c5b7452a31007a54104d1f64621c759ed7bb"
+  },
+  "mechanism": "Hierarchical file/location localization, repair, visible-test validation in four ADK stages; transferred native deterministic tools in sandbox skills",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory"
+  ],
+  "parent_exp": "2026-10-08_043_agentless-kaggle-cv2",
+  "parent_candidate_sha256": "b43b12911b1fd71f1c134af21481aca03aaa81712b6cd1197404e62269fc90db",
+  "candidate_sha256": "96f4c2419085cd9503246c01caa5fbbdf07e79d8b860a487693b051ab3e915d7",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "486f393f80fea686e4de5dfa74c5e9cfc3d9c7ae975937ce37c4ad0094b239dd",
+    "configs/localize.yaml": "0ae29edf29c940cf4732d50af159e6079aa5852b77474ccbde40a1747bc41eed",
+    "configs/sampling.yaml": "225cddd928966882e1bfa8d441488915bbd732c2aa0bcbd0f80d5f2da5ce6805",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/localize.md": "e6bf930b2cd73873942b40d68d53d7985df4d36d29b87ba059b78a0ffd0659f8",
+    "prompts/system.md": "61885e474cc2a2e28efc0a9a68727d2a93647b6590ef3d0d0075c128d81d3145",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b",
+    "sub_agents/localize.yaml": "daf52be1e1d1ded84ac977c531a191cbb40d341118944ecf3038fc70ec756aa8",
+    "sub_agents/repair.yaml": "f418d4239e539c073d0295796d506e9ba9758a7f2428fa27c9a13b880aae7958"
+  },
+  "sampling": {
+    "temperature": 0,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "budget_profile": "andrey",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.5,
+    "max_tool_calls": 45,
+    "max_turns": 80,
+    "timeout_seconds": 300
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score",
+  "variant": "recovery-v1",
+  "hypothesis": "Reduce observed exploration, summarization, test-edit and post-submit losses under the unchanged common budget",
+  "single_change": "Bundled compact method-specific recovery policy, bounded lexical/exact-edit skill, 1024 thinking / 4096 output allowance; Agentless uses a tool-free query planner followed by one repair/validation agent",
+  "method_strategy": "Use the query plan from the first stage to localize the implementation. Perform file and function localization together, then repair and validate in this same stage. Prefer the smallest coherent patch; there are no additional localization or validation agents waiting after you.",
+  "stage_sampling": {
+    "query_plan": {
+      "temperature": 0,
+      "top_p": 0.95,
+      "max_output_tokens": 512,
+      "thinking_config": {
+        "include_thoughts": true,
+        "thinking_budget": 128
+      }
+    },
+    "repair": {
+      "temperature": 0,
+      "top_p": 0.95,
+      "max_output_tokens": 4096,
+      "thinking_config": {
+        "include_thoughts": true,
+        "thinking_budget": 1024
+      }
+    }
+  },
+  "failure_analysis_path": "experiments/2026-10-08_043_agentless-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "a8b702727c85133ab4d49cc2a1fa6b2bb1abe6badda734180c517b37fb7ed65b"
+}

@@ -128,6 +128,13 @@ The stock image remains available for explicit compatibility comparisons.
   [serving_overlay.py](../scripts/runtime/serving_overlay.py) while the parent retains
   7.1. Its declared Starlette requirement conflicts with the retained parent version.
   Functional compatibility under these exceptions is not a clean dependency graph.
+- New batched campaigns use a hash-pinned child import overlay for the Gemma4 tool
+  parser. It backports cursor progress guards and string-delimiter handling for
+  nested arrays from [upstream vLLM](https://github.com/vllm-project/vllm/blob/main/vllm/parser/gemma4.py).
+  Malformed array arguments previously blocked the API event loop. Installed wheel
+  bytes and scalar conversion stay unchanged; each run freezes the patched source,
+  bootstrap and hashes in config/serving-overlay. This serving change requires new
+  experiments and a separate competition deployment check.
 
 These are declared local environment changes, not proof of Kaggle environment parity.
 Exact installed versions, Docker digest, model revision and exceptions belong in

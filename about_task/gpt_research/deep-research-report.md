@@ -138,13 +138,19 @@ localization stages now receive localization-only budget guidance. Experiments
 12 workers per GPU. The baseline package remains byte-for-byte identical to the
 captured current sub1; the seven other packages retain declared ADK substitutions.
 The outcome and trace analyses are recorded beside each experiment. Experiments
-056–063 evaluate one recovery descendant per method plus an unchanged baseline
+056–063 tested one recovery descendant per method plus an unchanged baseline
 repeat: compact instructions, bounded reads/exact edits, source-only repair and
 prompt termination after submission. Agentless replaces unbounded localization
 loops with a tool-free query planner and one repair/validation stage. Generation
 budgets change explicitly; task caps, task order, scorer and backend stay fixed.
-Next gate: complete the descendants, compare paired development outcomes, errors
-and measured throughput, then qualify sequential virtual L4 cost. Preserve
+Experiments 056–063 were aborted with 67–68 observations per method after all four
+shared serving API event loops stalled in Gemma4 array parsing. Preserve every
+partial outcome; these measurements cannot establish solver gains. A hash-pinned
+serving parser repair passed fresh compatibility gates for all eight packages.
+Experiments 064–071 now evaluate the same solver bytes under that repaired runtime.
+Next gate: complete the recovery descendants and baseline under the repaired
+serving runtime, compare development outcomes, errors and measured throughput,
+then qualify sequential virtual L4 cost. Preserve
 package hashes and declared substitutions; ADK ports are not native reproductions
 and the H200 token fit does not certify real L4 compliance.
 

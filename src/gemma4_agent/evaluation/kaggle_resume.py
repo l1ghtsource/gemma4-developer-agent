@@ -127,7 +127,8 @@ def resume_campaign(root: Path, previous: Path) -> None:
         ports = [s["port"] for s in old["servers"]]
         if ports != list(range(ports[0], ports[0] + 4)):
             raise ValueError("Unexpected server ports")
-        servers, startup_s = start_servers(root, diagnostic, ports[0])
+        parser_overlay = continuation_parser(runs)
+        servers, startup_s = start_servers(root, diagnostic, ports[0], parser_overlay)
         startup_total = old.get("startup_s_total", old["startup_s"]) + startup_s
         journal = json.loads((diagnostic / "continuation.json").read_text())
         pool = old | {
@@ -190,3 +191,24 @@ def resume_campaign(root: Path, previous: Path) -> None:
         finally:
             for server in servers:
                 server.stop()
+
+
+def continuation_parser(runs: list[Path]) -> Path | None:
+    """Continue with the same frozen serving patch, or stock parser for old runs."""
+    records = [
+        json.loads((run / "run.json").read_text()).get("serving_parser_overlay") for run in runs
+    ]
+    if not records or any(record != records[0] for record in records):
+        raise ValueError("Continuation serving parser differs between runs")
+    if records[0] is None:
+        return None
+    directory = runs[0] / "config/serving-overlay"
+    if json.loads((directory / "metadata.json").read_text()) != records[0]:
+        raise ValueError("Frozen serving parser metadata changed")
+    for filename, key in (
+        ("gemma4_tool_parser.py", "patched_sha256"),
+        ("sitecustomize.py", "bootstrap_sha256"),
+    ):
+        if hashlib.sha256((directory / filename).read_bytes()).hexdigest() != records[0][key]:
+            raise ValueError("Frozen serving parser input changed")
+    return directory

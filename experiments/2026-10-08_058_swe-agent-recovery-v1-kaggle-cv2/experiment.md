@@ -13,3 +13,5 @@ Task/tool/turn budgets: {'max_time_minutes': 4.5, 'max_tool_calls': 45, 'max_tur
 Status: running.
 
 The shared repair-helper search/view/replace/review script passed direct execution through the pinned official RunSkillScriptTool and AdkSandboxCodeExecutor on a separate synthetic sandbox. Evidence: execution-host .runtime/diagnostics/repair-helper-dispatch/20261008/result.json. This technical fixture is not part of the 317-task solve score.
+
+Status: aborted after a shared serving stall. All four vLLM API MainThreads were observed in the Gemma4 array parser while GPU utilization was zero and the HTTP health/metrics routes were unavailable. Preserve all completed outcomes, including failures/timeouts, and interrupted artifacts. These partial results are infrastructure-contaminated and cannot establish a fair solver improvement. Serving stack evidence is retained on the evaluation host in .runtime/diagnostics/serving-stall/20261008T200611; the stop record is .runtime/diagnostics/kaggle-pool/20261008T181640/serving_stall.json. Corrected serving inputs require a new registration; this series is not resumed.

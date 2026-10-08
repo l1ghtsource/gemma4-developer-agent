@@ -20,7 +20,9 @@ import httpx
 from gemma4_agent.evaluation.budget_overlay import overlay_metadata
 from gemma4_agent.evaluation.compatibility_fixture import create_fixture
 from gemma4_agent.evaluation.external_split import freeze_external
+from gemma4_agent.evaluation.gemma4_parser import apply_parser_overlay, build_parser_overlay
 from gemma4_agent.evaluation.process_cleanup import cleanup_workers, remove_sandbox
+from gemma4_agent.evaluation.serving_health import HEALTH_POLICY, watch_health
 from gemma4_agent.harnesses.kaggle_candidates import METHODS, build_kaggle
 from scripts.runtime.research_state import tree_digest, tree_hashes, write_json
 from scripts.runtime.runtime_tools import MODEL
@@ -91,11 +93,18 @@ def prepare(
     *,
     diagnostic: bool,
     fixture: Path | None = None,
+    parser_overlay: Path | None = None,
 ) -> None:
     for name in ("config", "splits", "logs", "artifacts"):
         (run / name).mkdir(parents=True, exist_ok=False)
     shutil.copytree(candidate, run / "config/submission")
     shutil.copy2(candidate.parent / "candidate_source.json", run / "config/candidate_source.json")
+    if parser_overlay is not None:
+        shutil.copytree(
+            parser_overlay,
+            run / "config/serving-overlay",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
     shutil.copytree(backend, run / "config/validation-backend")
     if fixture is not None:
         if not diagnostic:
@@ -139,6 +148,9 @@ def prepare(
             "Bundled declarative ADK transfer, sandbox skill tools and common batched runner; substitutions recorded, no individual causal claim",
         ),
         "variant": source.get("variant", "original"),
+        "serving_parser_overlay": json.loads((parser_overlay / "metadata.json").read_text())
+        if parser_overlay is not None
+        else None,
         "failure_analysis": {
             "path": source.get("failure_analysis_path"),
             "sha256": source.get("failure_analysis_sha256"),
@@ -165,6 +177,7 @@ def prepare(
             )
         },
         "budget_overlay": overlay_metadata(),
+        "controller_health_policy": HEALTH_POLICY,
         "sandbox_uv": {
             "path": str(root / ".runtime/external-tools/uv"),
             "sha256": hashlib.sha256(
@@ -414,12 +427,20 @@ async def jobs(
         asyncio.create_task(consume())
         for _ in range(min(queue.qsize(), len(ports) * workers_per_gpu))
     ]
+    group = asyncio.gather(*tasks)
+    monitor = asyncio.create_task(
+        watch_health(ports, root / ".runtime/diagnostics/serving-health" / f"{os.getpid()}.json")
+    )
     try:
-        await asyncio.gather(*tasks)
+        finished, _ = await asyncio.wait((group, monitor), return_when=asyncio.FIRST_COMPLETED)
+        if monitor in finished:
+            await monitor
+        await group
     finally:
+        monitor.cancel()
         for task in tasks:
             task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
+        await asyncio.gather(group, monitor, return_exceptions=True)
 
 
 def reusable_probe(old: Path, current: Path, fixture_id: str) -> bool:
@@ -438,6 +459,7 @@ def reusable_probe(old: Path, current: Path, fixture_id: str) -> bool:
         "model_manifest_sha256",
         "sandbox_uv",
         "budget_overlay",
+        "serving_parser_overlay",
     )
     if any(previous.get(k) != present.get(k) for k in keys):
         return False
@@ -473,7 +495,9 @@ def reusable_probe(old: Path, current: Path, fixture_id: str) -> bool:
     return True
 
 
-def start_servers(root: Path, diagnostic: Path, base_port: int) -> tuple[list[Any], float]:
+def start_servers(
+    root: Path, diagnostic: Path, base_port: int, parser_overlay: Path | None = None
+) -> tuple[list[Any], float]:
     """Start four identical TP1 servers on GPUs 4-7 for research or technical profiling."""
     from adk_submission import VllmConfig, VllmServer  # ty: ignore[unresolved-import]
 
@@ -505,6 +529,8 @@ def start_servers(root: Path, diagnostic: Path, base_port: int) -> tuple[list[An
         )
         server.log_path = str(diagnostic / f"vllm-gpu{gpu}.log")
         apply_serving_overlay(server, overlay)
+        if parser_overlay is not None:
+            apply_parser_overlay(server, parser_overlay)
         builder = server.build_env
 
         def env(build: Any = builder, physical_gpu: int = gpu) -> dict[str, str]:
@@ -554,6 +580,8 @@ def campaign(
         root / ".runtime/diagnostics/kaggle-pool" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
     )
     diagnostic.mkdir(parents=True, exist_ok=False)
+    parser_overlay, parser_record = build_parser_overlay(root, diagnostic / "parser-overlay")
+    write_json(diagnostic / "parser_overlay.json", parser_record)
     backend = root / ".runtime/diagnostics/cv2-migration/backend"
     ids = (root / "experiments/_splits/cv_v2/external_dev_ids.txt").read_text().splitlines()
     if variant == "recovery-v1":
@@ -574,14 +602,23 @@ def campaign(
     pending = []
     for method, candidate in zip(METHODS, candidates, strict=True):
         probe = diagnostic / "probes" / method
-        prepare(root, probe, candidate, [fixture_id], backend, diagnostic=True, fixture=fixture)
+        prepare(
+            root,
+            probe,
+            candidate,
+            [fixture_id],
+            backend,
+            diagnostic=True,
+            fixture=fixture,
+            parser_overlay=parser_overlay,
+        )
         old = reuse_probes / "probes" / method if reuse_probes is not None else None
         if old is not None and reusable_probe(old, probe, fixture_id):
             probes.append(old)
         else:
             probes.append(probe)
             pending.append(probe)
-    servers, startup_s = start_servers(root, diagnostic, base_port)
+    servers, startup_s = start_servers(root, diagnostic, base_port, parser_overlay)
     ports = list(range(base_port, base_port + 4))
     runs: list[Path] = []
     try:
@@ -601,6 +638,7 @@ def campaign(
                 "max_num_seqs": 64,
                 "startup_s": startup_s,
                 "status": "compatibility",
+                "controller_health_policy": HEALTH_POLICY,
             },
         )
         asyncio.run(
@@ -641,7 +679,15 @@ def campaign(
                     / "experiments"
                     / f"{datetime.now(UTC):%Y-%m-%d}_{number:03d}_{method}-{'recovery-v1-' if variant == 'recovery-v1' else ''}kaggle-cv2"
                 )
-                prepare(root, run, candidate, ids, backend, diagnostic=False)
+                prepare(
+                    root,
+                    run,
+                    candidate,
+                    ids,
+                    backend,
+                    diagnostic=False,
+                    parser_overlay=parser_overlay,
+                )
                 shutil.copy2(
                     probe / "artifacts" / fixture_id / "observation.json",
                     run / "artifacts/compatibility.json",
