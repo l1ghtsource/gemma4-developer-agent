@@ -125,6 +125,15 @@ Data hash, health mask, IDs, seeds, tool schema and budget must match paired par
 Bundled changes are valid system candidates; declare them and avoid causal claims
 about individual components until component ablations.
 
+An infrastructure-only controller repair may continue existing runs when the frozen
+worker, solver, evaluator, sampling, budgets, task order and environment pins remain
+unchanged. Keep every completed observation, including failures and timeouts. Only
+attempts without an observation may be retried after an infrastructure interruption;
+preserve their artifacts and logs before retrying. Record the controller revision,
+previous abort state and retained observation hashes in technical diagnostics, with
+continuation metadata in metrics.json. Missing interrupted usage prevents a complete
+end-to-end research timing claim. Changed execution inputs still require new runs.
+
 ## `per_task.jsonl`
 
 Exactly one row per planned `instance_id × seed`. Repeats use distinct seeds or

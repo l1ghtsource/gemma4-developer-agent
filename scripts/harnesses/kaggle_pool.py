@@ -19,6 +19,11 @@ def main() -> None:
         "--profile-request", type=Path, help="Profile concurrency using a recorded dev request."
     )
     launch.add_argument("--budget-profile", choices=["andrey", "unlimited"], default="andrey")
+    resume = sub.add_parser(
+        "resume", help="Continue unchanged aborted runs, retaining completed outcomes."
+    )
+    resume.add_argument("--root", type=Path, default=ROOT)
+    resume.add_argument("--campaign", type=Path, required=True)
     task = sub.add_parser("worker")
     task.add_argument("--root", type=Path, required=True)
     task.add_argument("--run", type=Path, required=True)
@@ -26,14 +31,20 @@ def main() -> None:
     task.add_argument("--port", type=int, required=True)
     task.add_argument("--backend", type=Path, required=True)
     args = parser.parse_args()
-    if args.action == "launch":
-        from gemma4_agent.evaluation.kaggle_pool import campaign
+    if args.action in {"launch", "resume"}:
 
         def stop(signum: int, frame: object) -> None:
             raise KeyboardInterrupt("Campaign interrupted by signal " + str(signum))
 
         signal.signal(signal.SIGTERM, stop)
         signal.signal(signal.SIGINT, stop)
+    if args.action == "resume":
+        from gemma4_agent.evaluation.kaggle_resume import resume_campaign
+
+        resume_campaign(args.root, args.campaign)
+    elif args.action == "launch":
+        from gemma4_agent.evaluation.kaggle_pool import campaign
+
         campaign(
             args.root,
             args.workers_per_gpu,

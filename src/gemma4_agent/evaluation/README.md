@@ -44,6 +44,23 @@ verification inputs remain evaluator-only under artifacts; sandbox commands cann
 read their host paths. Source-order task IDs are frozen and never selected from model
 outcomes. Full metrics require all 317 observations. Infrastructure process failures
 abort the campaign with incomplete metrics; they cannot silently disappear.
+For an unchanged interrupted campaign, use the continuation rules in the experiment
+contract. The controller verifies frozen input/runtime hashes, retains every completed
+outcome and moves incomplete attempts to artifacts/.interrupted before retrying them.
+It records the previous state and controller revision in .runtime/diagnostics.
+
+```bash
+PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.kaggle_pool resume --campaign .runtime/diagnostics/kaggle-pool/<campaign>
+```
+
+Cleanup runs after the worker process tree stops. It restores owner access to
+test-created restricted directories without following symlinks outside the sandbox.
+An unrecoverable cleanup error retains the sandbox with a diagnostic record and does
+not invalidate a completed observation or cancel the other workers. Retry model time
+is reported separately from incomplete infrastructure attempts; the latter prevent
+a complete end-to-end research clock claim. Recovery startups enter the conservative
+projection, and original solver inputs remain unchanged.
+
 The original backend bytes remain frozen. The execution overlay opens existing shared
 CPU-slot files for reading before flock, allowing both users to share the same core
 locks without changing their permissions. Sandbox installs use a private copy-on-write

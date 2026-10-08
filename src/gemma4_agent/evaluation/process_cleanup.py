@@ -1,7 +1,25 @@
 import os
+import shutil
 import signal
+import stat
 import time
 from pathlib import Path
+
+
+def remove_sandbox(path: Path) -> None:
+    """Remove a stopped worker's tree, restoring owner access to test-created directories."""
+    try:
+        shutil.rmtree(path)
+    except PermissionError:
+        if path.is_symlink():
+            raise
+        path.chmod(path.stat().st_mode | stat.S_IRWXU)
+        for directory, children, _ in os.walk(path, followlinks=False):
+            for name in children:
+                child = Path(directory) / name
+                if not child.is_symlink():
+                    child.chmod(child.stat().st_mode | stat.S_IRWXU)
+        shutil.rmtree(path)
 
 
 def cleanup_workers(pid: int, sandbox: Path) -> None:

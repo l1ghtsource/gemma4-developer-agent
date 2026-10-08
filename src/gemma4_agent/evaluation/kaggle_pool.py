@@ -20,7 +20,7 @@ import httpx
 from gemma4_agent.evaluation.budget_overlay import overlay_metadata
 from gemma4_agent.evaluation.compatibility_fixture import create_fixture
 from gemma4_agent.evaluation.external_split import freeze_external
-from gemma4_agent.evaluation.process_cleanup import cleanup_workers
+from gemma4_agent.evaluation.process_cleanup import cleanup_workers, remove_sandbox
 from gemma4_agent.harnesses.kaggle_candidates import METHODS, build_kaggle
 from scripts.runtime.research_state import tree_digest, tree_hashes, write_json
 from scripts.runtime.runtime_tools import MODEL
@@ -77,7 +77,7 @@ def metrics(rows: list[dict[str, Any]], ids: list[str], startup_s: float) -> dic
             "completed_before_scaled_budget": completed,
             "resolved_before_scaled_budget": within,
             "budget_prefix_resolve_rate_all": within / len(ids),
-            "limitation": "Sequential TP4 L4 token-latency estimate; H200 setup/tools retained. Prefix uses frozen source task order, with no per-task cap. Does not establish real L4 memory/batching or runtime compliance.",
+            "limitation": "Sequential TP4 L4 token-latency estimate; H200 setup/tools retained. Prefix uses frozen source task order and registered per-task budgets. Does not establish real L4 memory/batching or runtime compliance.",
         },
     }
 
@@ -271,8 +271,15 @@ def rebuild(run: Path, ids: list[str], *, startup_s: float, diagnostic: bool) ->
         },
     )
     if done:
+        derived = metrics(rows, ids, startup_s)
+        interrupted = sum(len(c["interrupted_task_ids"]) for c in state.get("continuations", []))
+        derived["l4_virtual"].update(
+            infrastructure_interrupted_attempts=interrupted,
+            includes_interrupted_attempt_costs=False,
+            end_to_end_research_clock_complete=interrupted == 0,
+        )
         state.update(
-            derived=metrics(rows, ids, startup_s),
+            derived=derived,
             finished_at_utc=timestamp(),
             decision="inconclusive",
             decision_reason="Complete development measurement; pending cross-method comparison and real L4 qualification",
@@ -380,7 +387,15 @@ async def jobs(
                     active.pop(process.pid, None)
                 log.close()
                 loads[port] -= 1
-                shutil.rmtree(temporary)
+                try:
+                    await asyncio.to_thread(remove_sandbox, temporary)
+                except OSError as error:
+                    retained = root / ".runtime/pool-cleanup-errors" / (temporary.name + ".json")
+                    write_json(
+                        retained,
+                        {"sandbox": str(temporary), "error": str(error), "at_utc": timestamp()},
+                    )
+                    print(json.dumps({"cleanup_error": str(retained)}), flush=True)
                 queue.task_done()
 
     tasks = [
@@ -640,11 +655,22 @@ def campaign(
                 stream.write(
                     "\nCompleted external317 measurements: [metrics.json](metrics.json). Candidate selection and real L4 qualification remain pending.\n"
                 )
+        write_json(
+            diagnostic / "pool.json",
+            json.loads((diagnostic / "pool.json").read_text())
+            | {"status": "done", "finished_at_utc": timestamp()},
+        )
     except BaseException as error:
         write_json(
             diagnostic / "failure.json",
             {"error": f"{type(error).__name__}: {error}", "at_utc": timestamp()},
         )
+        if (diagnostic / "pool.json").is_file():
+            write_json(
+                diagnostic / "pool.json",
+                json.loads((diagnostic / "pool.json").read_text())
+                | {"status": "aborted", "finished_at_utc": timestamp()},
+            )
         for run in runs:
             state = json.loads((run / "metrics.json").read_text())
             if state["status"] != "done":

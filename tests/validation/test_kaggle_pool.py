@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 from pathlib import Path
@@ -5,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from gemma4_agent.evaluation.kaggle_pool import metrics, reusable_probe
+from gemma4_agent.evaluation.kaggle_pool import jobs, metrics, reusable_probe
 
 
 @pytest.fixture
@@ -131,3 +132,47 @@ def test_tampered_frozen_probe_inputs_are_rejected(probes: tuple[Path, Path]) ->
         (run / "config/validation-backend/backend.py").write_text("tampered backend")
     with pytest.raises(ValueError, match="input changed"):
         reusable_probe(old, current, "fixture")
+
+
+def test_cleanup_failure_keeps_observation_and_does_not_cancel_the_queue(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = tmp_path / "run"
+    (run / "logs").mkdir(parents=True)
+    (run / "run.json").write_text(json.dumps({"validation_data": str(tmp_path / "data")}))
+    completed = []
+
+    class Process:
+        pid = 99999999
+        returncode = 0
+
+        async def wait(self) -> int:
+            return 0
+
+    async def spawn(*args: str, **kwargs: Any) -> Process:
+        iid = args[args.index("--iid") + 1]
+        observation = run / "artifacts" / iid / "observation.json"
+        observation.parent.mkdir(parents=True)
+        observation.write_text(json.dumps({"instance_id": iid, "resolved": False}))
+        completed.append(iid)
+        return Process()
+
+    def cleanup(path: Path) -> None:
+        if path.name.startswith("first-"):
+            raise OSError("Restricted leftover")
+        path.rmdir()
+
+    monkeypatch.setattr("gemma4_agent.evaluation.kaggle_pool.asyncio.create_subprocess_exec", spawn)
+    monkeypatch.setattr("gemma4_agent.evaluation.kaggle_pool.cleanup_workers", lambda *args: None)
+    monkeypatch.setattr("gemma4_agent.evaluation.kaggle_pool.remove_sandbox", cleanup)
+    monkeypatch.setattr(
+        "gemma4_agent.evaluation.kaggle_pool.rebuild", lambda *args, **kwargs: {"progress": {}}
+    )
+    asyncio.run(
+        jobs(tmp_path, [run], ["first", "second"], [8440], 1, startup_s=0, diagnostic=False)
+    )
+    assert completed == ["first", "second"]
+    assert (run / "artifacts/first/observation.json").is_file()
+    errors = list((tmp_path / ".runtime/pool-cleanup-errors").glob("*.json"))
+    assert len(errors) == 1
+    assert json.loads(errors[0].read_text())["error"] == "Restricted leftover"
