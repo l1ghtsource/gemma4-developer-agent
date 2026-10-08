@@ -36,6 +36,9 @@ def solver_input(
         result["provider_budget_policy"] = connector["provider_budget_policy"]
     if connector.get("qwen_context_policy") is not None:
         result["qwen_context_policy"] = connector["qwen_context_policy"]
+    for key in ("qwen_goal_policy", "opencode_window_policy"):
+        if connector.get(key) is not None:
+            result[key] = connector[key]
     if connector.get("swe_environment_policy") is not None:
         result["swe_environment_policy"] = connector["swe_environment_policy"]
     if connector.get("repograph_context_policy") is not None:

@@ -1,12 +1,16 @@
+import copy
 import hashlib
 import json
 import threading
 from collections import Counter
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
 import httpx
+
+from gemma4_agent.harnesses.native_context import fit_history
 
 PROVIDER_BUDGET_POLICY = {
     "name": "provider-budget-v1",
@@ -14,6 +18,36 @@ PROVIDER_BUDGET_POLICY = {
     "framing_reserve_tokens": 128,
     "changes": "Exact provider token counting and output-only clamping; native messages, tools, sampling, reasoning and compaction remain",
 }
+PROVIDER_WINDOW_POLICY: dict[str, Any] = {
+    "name": "provider-window-v2",
+    "context_tokens": 32768,
+    "output_tokens": 8192,
+    "prompt_margin_tokens": 128,
+    "observation_chars": 6000,
+    "older_observation_chars": 1200,
+    "changes": "Shorten native tool-result previews, then evict oldest complete action groups in the API view; preserve all initial system messages, the complete first user issue and the latest action group. Original tools, sampling, reasoning and full native session stay unchanged.",
+}
+
+
+def fit_provider_window(
+    request: dict[str, Any], count: Callable[[dict[str, Any]], int]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Fit an API view while retaining the original native transcript and tool-call pairing."""
+    recorded: dict[str, int] = {}
+
+    def count_messages(messages: list[dict[str, Any]]) -> int:
+        payload = {**request, "messages": messages}
+        value = count(payload)
+        recorded[request_digest(payload)] = value
+        return value
+
+    messages = request["messages"]
+    first_user = next((i for i, m in enumerate(messages) if m.get("role") == "user"), None)
+    if first_user is None:
+        raise ValueError("Provider window requires the original user issue")
+    policy = {**PROVIDER_WINDOW_POLICY, "preserved_initial_messages": first_user + 1}
+    view, event = fit_history(copy.deepcopy(messages), count_messages, policy)
+    return {**request, "messages": view}, {**event, "token_counts": recorded}
 
 
 class ProviderContextOverflow(ValueError):
@@ -61,7 +95,11 @@ def fit_provider_output(
     }
 
 
-def verify_provider_budget_audit(output: Path, payloads: list[dict[str, Any]]) -> None:
+def verify_provider_budget_audit(
+    output: Path,
+    payloads: list[dict[str, Any]],
+    window_policy: dict[str, Any] | None = None,
+) -> None:
     """Require actual HTTP requests to differ from native input only in output allowance."""
     originals = [
         json.loads(line) for line in (output / "provider_requests.jsonl").read_text().splitlines()
@@ -81,9 +119,21 @@ def verify_provider_budget_audit(output: Path, payloads: list[dict[str, Any]]) -
             if not event.get("error"):
                 raise ValueError("Rejected provider request has no recorded reason")
             continue
+        view = request
+        if window_policy is not None:
+            if window_policy != PROVIDER_WINDOW_POLICY:
+                raise ValueError("Unknown frozen provider window policy")
+            counts = event["window"]["token_counts"]
+            view, observed = fit_provider_window(
+                request, lambda item, counts=counts: counts[request_digest(item)]
+            )
+            if observed != event["window"]:
+                raise ValueError("Provider window differs from the deterministic native API view")
         forwarded, measured = fit_provider_output(
-            request, event["prompt_tokens"], PROVIDER_BUDGET_POLICY
+            view, event["prompt_tokens"], PROVIDER_BUDGET_POLICY
         )
+        measured["native_request_sha256"] = request_digest(request)
+        measured["changed"] = forwarded != request
         if any(event.get(key) != value for key, value in measured.items()):
             raise ValueError("Provider budget event differs from output-only adaptation")
         expected[request_digest(forwarded)] += 1
@@ -94,12 +144,21 @@ def verify_provider_budget_audit(output: Path, payloads: list[dict[str, Any]]) -
 class ProviderBudgetBridge:
     """Adapt provider output before the byte-preserving research HTTP auditor."""
 
-    def __init__(self, api_base: str, output: Path, policy: dict[str, Any]) -> None:
+    def __init__(
+        self,
+        api_base: str,
+        output: Path,
+        policy: dict[str, Any],
+        window_policy: dict[str, Any] | None = None,
+    ) -> None:
         if policy != PROVIDER_BUDGET_POLICY:
             raise ValueError("Unknown native provider budget policy")
         self.api_base = api_base.rstrip("/")
         self.output = output
         self.policy = policy
+        if window_policy not in (None, PROVIDER_WINDOW_POLICY):
+            raise ValueError("Unknown frozen provider window policy")
+        self.window_policy = window_policy
         self._lock = threading.Lock()
         self._events: list[dict[str, Any]] = []
         self._response_number = 0
@@ -156,19 +215,29 @@ class ProviderBudgetBridge:
             "forwarded": False,
         }
         try:
-            payload = {
-                key: request[key]
-                for key in ("model", "messages", "tools", "chat_template_kwargs")
-                if key in request
-            }
-            payload["add_generation_prompt"] = True
-            response = self._client.post(
-                self.api_base.removesuffix("/v1") + "/tokenize", json=payload, timeout=60
-            )
-            response.raise_for_status()
-            count = response.json()["count"]
+
+            def count_tokens(item: dict[str, Any]) -> int:
+                payload = {
+                    key: item[key]
+                    for key in ("model", "messages", "tools", "chat_template_kwargs")
+                    if key in item
+                }
+                payload["add_generation_prompt"] = True
+                response = self._client.post(
+                    self.api_base.removesuffix("/v1") + "/tokenize", json=payload, timeout=60
+                )
+                response.raise_for_status()
+                return response.json()["count"]
+
+            view = request
+            if self.window_policy is not None:
+                view, window = fit_provider_window(request, count_tokens)
+                event["window"] = window
+            count = count_tokens(view)
             event["prompt_tokens"] = count
-            forwarded, measured = fit_provider_output(request, count, self.policy)
+            forwarded, measured = fit_provider_output(view, count, self.policy)
+            measured["native_request_sha256"] = request_digest(request)
+            measured["changed"] = forwarded != request
             event.update(measured, forwarded=True)
             return json.dumps(forwarded).encode() if measured["changed"] else raw
         except ProviderContextOverflow as error:

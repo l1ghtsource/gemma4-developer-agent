@@ -9,6 +9,7 @@ from gemma4_agent.harnesses.native_provider_budget import (
     PROVIDER_BUDGET_POLICY,
     ProviderBudgetBridge,
     fit_provider_output,
+    fit_provider_window,
     verify_provider_budget_audit,
 )
 
@@ -28,6 +29,37 @@ def native_request() -> dict:
         "max_tokens": 16384,
         "chat_template_kwargs": {"enable_thinking": False},
     }
+
+
+def test_window_preserves_multiple_system_messages_issue_tools_and_tool_pairing() -> None:
+    issue = "Original full issue with whitespace\n  intact"
+    messages = [
+        {"role": "system", "content": "Identity"},
+        {"role": "system", "content": "Original tool policy"},
+        {"role": "user", "content": issue},
+    ]
+    for index in range(24):
+        messages.extend(
+            [
+                {"role": "assistant", "content": "Action", "tool_calls": [{"id": str(index)}]},
+                {"role": "tool", "tool_call_id": str(index), "content": "output\n" * 10000},
+            ]
+        )
+    request = {"messages": messages, "tools": [{"name": "native"}], "temperature": 0.8}
+    before = json.loads(json.dumps(request))
+    view, event = fit_provider_window(
+        request, lambda item: sum(len(str(m)) for m in item["messages"])
+    )
+    assert view["messages"][:3] == messages[:3]
+    assert view["tools"] == request["tools"]
+    assert view["temperature"] == 0.8
+    assert request == before
+    assert event["prompt_tokens"] <= 32768 - 8192 - 128
+    assert event["removed_action_groups"] >= 1
+    calls = {call["id"] for m in view["messages"] for call in m.get("tool_calls", [])}
+    results = {m["tool_call_id"] for m in view["messages"] if m["role"] == "tool"}
+    assert calls == results
+    assert "23" in calls
 
 
 @pytest.mark.parametrize("field", ["max_tokens", "max_completion_tokens"])

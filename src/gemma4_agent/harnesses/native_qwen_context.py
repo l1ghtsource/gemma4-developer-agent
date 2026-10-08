@@ -13,6 +13,30 @@ QWEN_CONTEXT_POLICY = {
     "provider_budget_policy": PROVIDER_BUDGET_POLICY,
     "changes": "Replace the native estimate-derived 20000-token padding with exact provider request validation; preserve native output ceiling, window clamp, compaction, prompts, tools and sampling",
 }
+QWEN_GOAL_POLICY: dict[str, Any] = {
+    "name": "qwen-goal-v2",
+    "context_policy": QWEN_CONTEXT_POLICY,
+    "task_instruction": "Implement the issue below in the current repository at /workspace. Verify the changes with relevant visible repository tests and leave the edits in the workspace.",
+    "model_settings": {
+        "goalTokenBudget": -1,
+        "goalMaxTurns": -1,
+        "goalMaxActiveMinutes": -1,
+        "chatCompression": {"maxRecentFilesToRetain": 1},
+    },
+    "tool_settings": {
+        "truncateToolOutputThreshold": 6000,
+        "truncateToolOutputLines": 120,
+        "toolOutputBatchBudget": 12000,
+    },
+    "changes": "Use the original headless /goal command, native continuation/checkpoint verifier and supported smaller tool previews/batch budget. Preserve original system/tool prompts, sampling, compaction algorithm and loop guards; no operator goal spend, turn or task time cap.",
+}
+
+
+def qwen_goal_prompt(issue: str) -> str:
+    """Use the native objective form that preserves the issue's Markdown and whitespace."""
+    return "/goal " + QWEN_GOAL_POLICY["task_instruction"] + "\n\n" + issue
+
+
 BUNDLE_PATH = "lib/chunks/chunk-VJNW52MF.js"
 BUNDLE_SHA256 = "c76b9244b0e346e347efc98ba5a60f3feeb02ec0595a381919fb482fdf85e4e0"
 ORIGINAL_PADDING = b"var ESTIMATE_CLAMP_OVERHEAD_PAD=2e4;"

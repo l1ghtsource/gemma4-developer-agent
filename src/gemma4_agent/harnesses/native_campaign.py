@@ -16,13 +16,17 @@ import httpx
 
 from gemma4_agent.evaluation.runner import LOCAL_DISTRIBUTED_ENV, preflight, timestamp
 from gemma4_agent.harnesses.native_agentless_context import AGENTLESS_CONTEXT_POLICY
+from gemma4_agent.harnesses.native_agentless_structure import AGENTLESS_STRUCTURE_POLICY
 from gemma4_agent.harnesses.native_context import CONTEXT_POLICY
+from gemma4_agent.harnesses.native_opencode import OPENCODE_WINDOW_POLICY
 from gemma4_agent.harnesses.native_provider_budget import (
     PROVIDER_BUDGET_POLICY,
+    PROVIDER_WINDOW_POLICY,
     verify_provider_budget_audit,
 )
 from gemma4_agent.harnesses.native_qwen_context import (
     QWEN_CONTEXT_POLICY,
+    QWEN_GOAL_POLICY,
     verify_qwen_context_patch,
 )
 from gemma4_agent.harnesses.native_repograph import validate_repograph_runtime
@@ -112,6 +116,24 @@ NATIVE_METHODS = {
     },
 }
 
+REPAIRED_POLICIES = {
+    "agentless-structure-v2": {
+        "parent_exp": "2026-10-08_015_agentless-agentless-context-v1-native",
+        "hypothesis": "Recover missing async code evidence and unusable localization samples in complete Agentless; measure whether the declared structural repair improves dev solves and cost",
+        "single_change": "Bundled async AST augmentation, unique-symbol location recovery, validated coarse fallback, 2048-token localization replies and bounded numbered declaration views; retain the original 40-patch/40-reproducer prompts, stages and reranking",
+    },
+    "qwen-goal-v2": {
+        "parent_exp": "2026-10-08_017_qwen-code-qwen-context-v1-native",
+        "hypothesis": "Replace premature one-shot completion with Qwen's native autonomous Goal execution and reduce oversized native tool evidence; measure quality and cost on dev75",
+        "single_change": "Bundled native /goal objective with explicit implementation intent, unlimited Goal spend/turn/time settings, smaller supported tool previews/batch budget and one recent file restored by native compaction; inherit the audited qwen-context-v1 provider bridge",
+    },
+    "opencode-window-v2": {
+        "parent_exp": "2026-10-08_016_opencode-provider-budget-v1-native",
+        "hypothesis": "Prevent oversized read batches and clarify implementation intent in original OpenCode; measure the declared bounded-provider system on dev75",
+        "single_change": "Bundled explicit task intent, supported smaller native tool previews and exact API-history fitting that preserves the complete issue and tool-call groups; inherit the original CLI, tools, prompts, child agents and sampling",
+    },
+}
+
 
 def tree_digest(directory: Path) -> str:
     return strict_tree_digest(directory, allow_internal_symlinks=True)
@@ -167,8 +189,11 @@ def populate_native(
         "swe-context-v1": {"swe-agent"},
         "swe-environment-v1": {"swe-agent"},
         "agentless-context-v1": {"agentless"},
+        "agentless-structure-v2": {"agentless"},
         "provider-budget-v1": {"qwen-code", "opencode"},
         "qwen-context-v1": {"qwen-code"},
+        "qwen-goal-v2": {"qwen-code"},
+        "opencode-window-v2": {"opencode"},
         "repograph-context-v1": {"repograph-agentless"},
     }
     if policy is not None and method not in supported_policies.get(policy, set()):
@@ -178,7 +203,7 @@ def populate_native(
     default_probes = (
         ["fastapi_11194", "httpx_3672", "requests_6589", "rich_2725"]
         if method in {"agentless", "repograph-agentless"}
-        or (method == "qwen-code" and policy == "qwen-context-v1")
+        or (method == "qwen-code" and policy in {"qwen-context-v1", "qwen-goal-v2"})
         else ["httpx_3672"]
     )
     if policy == "swe-environment-v1":
@@ -446,9 +471,13 @@ def populate_native(
         connector["changes"].append(
             "Declared repograph-context-v1 adaptation: oversized disposable localization skeletons shorten long literals, then annotations/defaults if necessary, to 7000 Gemma text tokens per file. Original prompt strings, identifiers, graph, output allowances, ten-sample sampling and vote remain. The complete provider request still must fit 32768 without truncating the issue or editable repair context"
         )
-    if policy == "agentless-context-v1":
+    if policy in {"agentless-context-v1", "agentless-structure-v2"}:
         connector["policy"] = policy
-        connector["agentless_context_policy"] = AGENTLESS_CONTEXT_POLICY
+        connector["agentless_context_policy"] = (
+            AGENTLESS_STRUCTURE_POLICY
+            if policy == "agentless-structure-v2"
+            else AGENTLESS_CONTEXT_POLICY
+        )
         connector["changes"].extend(
             [
                 "Declared Agentless output repair: original 40-patch/40-reproducer recipe, prompts, temperature and reranker remain; repair output grows from 1024 to 4096 tokens and reproducer output from 1024 to 2048",
@@ -458,23 +487,31 @@ def populate_native(
                 "No additional thinking, tool, turn or per-task limit is introduced; native stage sampling and all recorded raw provider responses remain",
             ]
         )
-    if policy in {"provider-budget-v1", "qwen-context-v1"}:
+    if policy == "agentless-structure-v2":
+        connector["changes"].append(REPAIRED_POLICIES[policy]["single_change"])
+    if policy in {"provider-budget-v1", "qwen-context-v1", "qwen-goal-v2", "opencode-window-v2"}:
         connector["policy"] = policy
         connector["provider_budget_policy"] = PROVIDER_BUDGET_POLICY
         connector["changes"].extend(
             [
                 "The provider-budget-v1 bridge counts the exact native chat template through the serving tokenizer before every model request; it decreases only requested completion allowance to remaining context with 128 framing tokens reserved",
-                "Original messages, tools, sampling, reasoning, pruning and compaction remain; an input exceeding available context fails explicitly without issue/history truncation",
+                "Original tools, sampling and reasoning remain; exact provider validation never truncates the issue",
                 "A separate provider bridge preserves original request payloads and hashes beside output-change events and unchanged raw response bytes with completion/status metadata; the byte-preserving research auditor records actual forwarded model requests",
             ]
         )
-    if policy == "qwen-context-v1":
+    if policy in {"qwen-context-v1", "qwen-goal-v2"}:
         if commit != QWEN_CONTEXT_POLICY["source_commit"]:
             raise ValueError("Qwen context adaptation requires its pinned original source")
         connector["qwen_context_policy"] = QWEN_CONTEXT_POLICY
         connector["changes"].append(
             "Declared qwen-context-v1 adaptation: only the pinned bundle's ESTIMATE_CLAMP_OVERHEAD_PAD initializer changes from 20000 to zero because the exact provider tokenizer validates the complete request. Native output ceiling, 10000-token window-clamp margin, 4000-token room floor, compaction thresholds, recovery, prompts, tools and sampling remain; source/bundle bytes and the one substitution are hashed"
         )
+    if policy == "qwen-goal-v2":
+        connector["qwen_goal_policy"] = QWEN_GOAL_POLICY
+        connector["changes"].append(REPAIRED_POLICIES[policy]["single_change"])
+    if policy == "opencode-window-v2":
+        connector["opencode_window_policy"] = OPENCODE_WINDOW_POLICY
+        connector["changes"].append(REPAIRED_POLICIES[policy]["single_change"])
     if method == "swe-agent":
         connector["changes"].append(
             "A transparent completion observer records actual response token usage, including reasoning and tool arguments; original native estimates are retained separately"
@@ -671,6 +708,8 @@ def populate_native(
         "registered_at_utc": timestamp(),
         "compatibility_evidence": str(evidence) if evidence is not None else None,
     }
+    if policy in REPAIRED_POLICIES:
+        plan.update(REPAIRED_POLICIES[policy])
     write_json(run / "run.json", plan, exclusive=True)
     write_json(
         run / ("status.json" if diagnostic else "metrics.json"),
@@ -693,7 +732,9 @@ def populate_native(
         "Complete upstream source, original configuration, connector changes, model, environment and wrapper hashes "
         "are frozen before inference. "
         + (
-            "The declared swe-environment-v1 adapter retains the previous context/reasoning/heredoc bundle and preserves native tool and prepared dependency imports through private Python PATH wrappers. Original tools, prompts and evaluator environment remain. "
+            REPAIRED_POLICIES[policy]["single_change"] + ". "
+            if policy in REPAIRED_POLICIES
+            else "The declared swe-environment-v1 adapter retains the previous context/reasoning/heredoc bundle and preserves native tool and prepared dependency imports through private Python PATH wrappers. Original tools, prompts and evaluator environment remain. "
             if policy == "swe-environment-v1"
             else "The declared repograph-context-v1 adaptation compacts oversized disposable localization skeletons only. Original graph, prompt strings, ten-sample recipe, output allowances and voting remain; complete provider requests still must fit 32k. "
             if policy == "repograph-context-v1"
@@ -712,6 +753,7 @@ def populate_native(
             else "No ADK prompt, tool loop, compaction or continuation is injected. "
         )
         + "The official local task setup and verifier remain unchanged.\n\n"
+        + f"Hypothesis: {plan['hypothesis']}.\n\nDecision rule: {plan['selection_rule']}\n\n"
         "Declared substitutions:\n\n"
         + "".join(f"- {change}\n" for change in connector["changes"])
         + "\n"
@@ -1089,7 +1131,12 @@ def native_probe(
                 raise ValueError(
                     "Agentless compatibility requires the entire sampling/reranking recipe and a nonempty collected baseline for every probe task"
                 )
-            if policy == "agentless-context-v1":
+            if policy in {"agentless-context-v1", "agentless-structure-v2"}:
+                plan_policy = (
+                    AGENTLESS_STRUCTURE_POLICY
+                    if policy == "agentless-structure-v2"
+                    else AGENTLESS_CONTEXT_POLICY
+                )
                 stats = measured.get("agentless_context_stats", {})
                 if (
                     stats.get("queries", 0) < 1
@@ -1122,16 +1169,31 @@ def native_probe(
                     event = by_hash[digest]
                     seen.add(digest)
                     expected = (
-                        AGENTLESS_CONTEXT_POLICY["repair_output_tokens"]
+                        plan_policy["repair_output_tokens"]
                         if event["stage"] == "agentless.repair.repair"
-                        else AGENTLESS_CONTEXT_POLICY["reproduction_output_tokens"]
+                        else plan_policy["reproduction_output_tokens"]
                         if event["stage"] == "agentless.test.generate_reproduction_tests"
+                        else plan_policy.get(
+                            "localization_output_tokens", event["native_output_tokens"]
+                        )
+                        if event["stage"] == "agentless.fl.localize"
                         else event["native_output_tokens"]
                     )
                     if payload.get("max_tokens") != expected:
                         raise ValueError("Agentless stage output allowance did not reach HTTP")
                 if seen != set(by_hash):
                     raise ValueError("Agentless prepared query never reached actual HTTP")
+                if policy == "agentless-structure-v2":
+                    if measured.get("agentless_structure_policy") != AGENTLESS_STRUCTURE_POLICY:
+                        raise ValueError(
+                            "Agentless structural recovery policy did not reach the worker"
+                        )
+                    for directory in ("related", "locations"):
+                        sidecar = attempt.parent / directory / "loc_outputs.recovery.json"
+                        if not sidecar.is_file():
+                            raise ValueError(
+                                "Agentless localization recovery lacks its original/effective audit"
+                            )
     if method == "repograph-agentless":
         from gemma4_agent.harnesses.native_repograph_agentless import native_recipe
 
@@ -1198,7 +1260,7 @@ def native_probe(
                 raise ValueError(
                     "Qwen Code compatibility requires original CLI successful completion"
                 )
-            if policy == "qwen-context-v1":
+            if policy in {"qwen-context-v1", "qwen-goal-v2"}:
                 manifest = json.loads(
                     (attempt.parent / "native/qwen_context_patch.json").read_text()
                 )
@@ -1207,6 +1269,12 @@ def native_probe(
                 verify_qwen_context_patch(
                     run / "config/assets/qwen-code/qwen-code-linux-x64.tar.gz", manifest
                 )
+            if policy == "qwen-goal-v2":
+                goals = measured.get("goal_states", [])
+                if measured.get("qwen_goal_policy") != QWEN_GOAL_POLICY or not any(
+                    state.get("goal", {}).get("status") == "active" for state in goals
+                ):
+                    raise ValueError("Qwen compatibility requires an observed original active Goal")
             for line in (attempt.parent / "http_requests.jsonl").read_text().splitlines():
                 payload = json.loads(line)["request"]
                 if payload.get("model") != str(MODEL):
@@ -1253,14 +1321,24 @@ def native_probe(
             for line in (attempt.parent / "http_requests.jsonl").read_text().splitlines():
                 if json.loads(line)["request"].get("model") != str(MODEL):
                     raise ValueError("Every OpenHands model request must use local Gemma")
-    if policy in {"provider-budget-v1", "qwen-context-v1"}:
+    if policy in {"provider-budget-v1", "qwen-context-v1", "qwen-goal-v2", "opencode-window-v2"}:
         for row in rows:
             attempt = (run / row["evaluator_result_path"]).parent
             payloads = [
                 json.loads(line)["request"]
                 for line in (attempt / "http_requests.jsonl").read_text().splitlines()
             ]
-            verify_provider_budget_audit(attempt / "native", payloads)
+            verify_provider_budget_audit(
+                attempt / "native",
+                payloads,
+                PROVIDER_WINDOW_POLICY if policy == "opencode-window-v2" else None,
+            )
+            if policy == "opencode-window-v2":
+                measured = json.loads((attempt / "native/result.json").read_text())
+                if measured.get("opencode_window_policy") != OPENCODE_WINDOW_POLICY:
+                    raise ValueError(
+                        "OpenCode bounded window policy did not reach the native worker"
+                    )
     plan = json.loads((run / "run.json").read_text())
     proof = {
         "method": method,

@@ -18,6 +18,12 @@ from pathlib import Path
 from typing import Any
 
 from gemma4_agent.harnesses.native_agentless_context import AgentlessContext
+from gemma4_agent.harnesses.native_agentless_structure import (
+    AGENTLESS_STRUCTURE_POLICY,
+    include_async_definitions,
+    record_recovery,
+    recover_locations,
+)
 from gemma4_agent.harnesses.native_assets import install_console_scripts
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 
@@ -297,7 +303,12 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
     subprocess.run(
         ["docker", "cp", request["container_id"] + ":/workspace", str(copied)], check=True
     )
-    structure_module = importlib.import_module("get_repo_structure.get_repo_structure")
+    structure_module: Any = importlib.import_module("get_repo_structure.get_repo_structure")
+    structure_policy = request.get("agentless_context_policy") == AGENTLESS_STRUCTURE_POLICY
+    if structure_policy:
+        structure_module.parse_python_file = include_async_definitions(
+            structure_module.parse_python_file
+        )
     structure = structure_module.create_structure(str(copied))
     (project_files / (task["instance_id"] + ".json")).write_text(
         json.dumps(task | {"structure": structure})
@@ -377,6 +388,10 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
             str(paths["related"]),
         ],
     )
+    if structure_policy:
+        path = paths["related"] / "loc_outputs.jsonl"
+        recovered, event = recover_locations(read_rows(path)[0], structure, preprocess, fine=False)
+        record_recovery(path, recovered, event)
     stage(
         "agentless.fl.localize",
         [
@@ -394,6 +409,10 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
             str(paths["locations"]),
         ],
     )
+    if structure_policy:
+        path = paths["locations"] / "loc_outputs.jsonl"
+        recovered, event = recover_locations(read_rows(path)[0], structure, preprocess, fine=True)
+        record_recovery(path, recovered, event)
     stage(
         "agentless.fl.localize",
         [
@@ -559,6 +578,7 @@ def run_agentless(request: dict[str, Any], output: Path) -> dict[str, Any]:
         "error": None,
         "native_recipe_complete": True,
         "agentless_context_stats": context.stats if context is not None else {},
+        "agentless_structure_policy": AGENTLESS_STRUCTURE_POLICY if structure_policy else None,
         "visible_regression_baseline": {
             "passing_tests": len(passing),
             "returncode": baseline["returncode"],

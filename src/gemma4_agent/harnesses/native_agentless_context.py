@@ -3,6 +3,7 @@ import hashlib
 import inspect
 import io
 import json
+import re
 import tokenize
 from collections.abc import Callable
 from pathlib import Path
@@ -112,13 +113,39 @@ def compact_localization_literals(code: str, limit: int) -> str:
     return code
 
 
+def declaration_view(view: str, radius: int) -> str:
+    """Keep original numbered declarations and nearby lines in an oversized localization view."""
+    lines = view.splitlines()
+    anchors = {
+        index
+        for index, line in enumerate(lines)
+        if line.startswith("### ") or re.match(r"\d+\|\s*(?:async\s+def|def|class)\s+", line)
+    }
+    selected = set(range(min(12, len(lines))))
+    selected.update(range(max(0, len(lines) - 12), len(lines)))
+    for index in anchors:
+        selected.update(range(max(0, index - radius), min(len(lines), index + radius + 1)))
+    result: list[str] = []
+    previous = -1
+    for index in sorted(selected):
+        if index != previous + 1:
+            result.append("... [localization body omitted; original line numbers retained] ...")
+        line = lines[index]
+        result.append(line if len(line) <= 512 else line[:512] + " [line tail omitted]")
+        previous = index
+    return "\n".join(result)
+
+
 class AgentlessContext:
     """Adapt declared generation/localization views around the original native stages."""
 
     def __init__(self, request: dict[str, Any], output: Path, api: Any) -> None:
-        if request.get("agentless_context_policy") != AGENTLESS_CONTEXT_POLICY:
+        from gemma4_agent.harnesses.native_agentless_structure import AGENTLESS_STRUCTURE_POLICY
+
+        policy = request.get("agentless_context_policy")
+        if policy not in (AGENTLESS_CONTEXT_POLICY, AGENTLESS_STRUCTURE_POLICY):
             raise ValueError("Unknown frozen Agentless context policy")
-        self.policy = AGENTLESS_CONTEXT_POLICY
+        self.policy = policy
         self.output = output
         self.api = api
         self.model = request["model_name"].removeprefix("openai/")
@@ -157,6 +184,8 @@ class AgentlessContext:
             prepared["max_tokens"] = self.policy["repair_output_tokens"]
         elif stage == "agentless.test.generate_reproduction_tests":
             prepared["max_tokens"] = self.policy["reproduction_output_tokens"]
+        elif stage == "agentless.fl.localize" and "localization_output_tokens" in self.policy:
+            prepared["max_tokens"] = self.policy["localization_output_tokens"]
         count = self.count_messages(prepared["messages"])
         reserved = count + prepared["max_tokens"] + self.policy["prompt_margin_tokens"]
         if reserved > self.policy["context_tokens"]:
@@ -232,6 +261,11 @@ class AgentlessContext:
             }
             result = original_context(*bound.args, **bound.kwargs)
             self.stats["compacted_localization_views"] += 1
+            if self.policy["name"] == "agentless-structure-v2":
+                for radius in (6, 2, 0):
+                    if self.count(result[0]) <= self.policy["localization_code_tokens"]:
+                        break
+                    result = (declaration_view(result[0], radius), result[1])
             return result
 
         fl.get_skeleton = skeleton

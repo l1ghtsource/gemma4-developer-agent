@@ -30,8 +30,11 @@ def main() -> None:
                 "swe-context-v1",
                 "swe-environment-v1",
                 "agentless-context-v1",
+                "agentless-structure-v2",
                 "provider-budget-v1",
                 "qwen-context-v1",
+                "qwen-goal-v2",
+                "opencode-window-v2",
                 "repograph-context-v1",
             ],
         )

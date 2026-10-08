@@ -12,7 +12,10 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from gemma4_agent.harnesses import native_socket
-from gemma4_agent.harnesses.native_provider_budget import ProviderBudgetBridge
+from gemma4_agent.harnesses.native_provider_budget import (
+    PROVIDER_WINDOW_POLICY,
+    ProviderBudgetBridge,
+)
 from gemma4_agent.harnesses.native_socket import SocketRelay
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 
@@ -20,12 +23,19 @@ CONTAINER_RUNTIME = "/tmp/native-opencode"
 CONTAINER_MODEL_PORT = 39128
 MODEL_ALIAS = "gemma-4-31b-it"
 PROVIDER_ALIAS = "gemma-local"
+OPENCODE_WINDOW_POLICY: dict[str, Any] = {
+    "name": "opencode-window-v2",
+    "provider_window_policy": PROVIDER_WINDOW_POLICY,
+    "task_instruction": "Implement the issue below in the current repository at /workspace. Verify the changes with relevant visible repository tests and leave the edits in the workspace.",
+    "tool_output": {"max_lines": 300, "max_bytes": 12000},
+    "changes": "Explicit task intent, supported native tool previews and an exact bounded provider view; original CLI, system/tool prompts, tools, child agents, sampling, reasoning and compaction remain.",
+}
 
 
-def opencode_settings(model: str) -> dict[str, Any]:
+def opencode_settings(model: str, window_policy: dict[str, Any] | None = None) -> dict[str, Any]:
     """Use one local model for the original main, small and inherited agent roles."""
     selected = f"{PROVIDER_ALIAS}/{MODEL_ALIAS}"
-    return {
+    settings: dict[str, Any] = {
         "$schema": "https://opencode.ai/config.json",
         "model": selected,
         "small_model": selected,
@@ -55,6 +65,11 @@ def opencode_settings(model: str) -> dict[str, Any]:
             }
         },
     }
+    if window_policy is not None:
+        if window_policy != OPENCODE_WINDOW_POLICY:
+            raise ValueError("Unknown frozen OpenCode window policy")
+        settings["tool_output"] = window_policy["tool_output"]
+    return settings
 
 
 def opencode_events(path: Path) -> tuple[list[dict[str, Any]], str]:
@@ -203,7 +218,14 @@ def run_opencode(request: dict[str, Any], output: Path) -> dict[str, Any]:
     binaries.mkdir(parents=True)
     shutil.copy2(request["opencode_ripgrep"], binaries / "rg")
     model = request["model_name"].removeprefix("openai/")
-    settings = opencode_settings(model)
+    window_policy = request.get("opencode_window_policy")
+    settings = opencode_settings(model, window_policy)
+    prompt = (
+        window_policy["task_instruction"] + "\n\n" + request["problem_statement"]
+        if window_policy is not None
+        else request["problem_statement"]
+    )
+    (output / "task_prompt.txt").write_text(prompt)
     (directory / "config.json").write_text(json.dumps(settings, indent=2) + "\n")
     (output / "effective_config.json").write_text(json.dumps(settings, indent=2) + "\n")
     base_commit = subprocess.check_output(
@@ -213,7 +235,12 @@ def run_opencode(request: dict[str, Any], output: Path) -> dict[str, Any]:
     link_dir = Path(tempfile.mkdtemp(prefix="g4opencode-", dir="/tmp"))
     (link_dir / "data").symlink_to(temporary, target_is_directory=True)
     budget = (
-        ProviderBudgetBridge(request["api_base"], output, request["provider_budget_policy"])
+        ProviderBudgetBridge(
+            request["api_base"],
+            output,
+            request["provider_budget_policy"],
+            window_policy["provider_window_policy"] if window_policy is not None else None,
+        )
         if request.get("provider_budget_policy") is not None
         else None
     )
@@ -269,7 +296,7 @@ def run_opencode(request: dict[str, Any], output: Path) -> dict[str, Any]:
             "--model",
             f"{PROVIDER_ALIAS}/{MODEL_ALIAS}",
             "--",
-            request["problem_statement"],
+            prompt,
         ]
         (output / "command.json").write_text(json.dumps(inference, indent=2) + "\n")
         trajectory = output / "trajectory.jsonl"
@@ -339,6 +366,7 @@ def run_opencode(request: dict[str, Any], output: Path) -> dict[str, Any]:
             if budget is not None
             else None,
             "provider_budget_stats": budget.stats() if budget is not None else None,
+            "opencode_window_policy": window_policy,
             "native_sessions": len(sessions),
             "token_usage_note": "Original main and child session exports; side-model requests are additionally counted by the HTTP audit.",
             "relay_errors": relay.errors,

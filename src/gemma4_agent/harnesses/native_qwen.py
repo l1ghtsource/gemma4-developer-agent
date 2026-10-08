@@ -12,7 +12,11 @@ from urllib.parse import urlsplit
 
 from gemma4_agent.harnesses import native_socket
 from gemma4_agent.harnesses.native_provider_budget import ProviderBudgetBridge
-from gemma4_agent.harnesses.native_qwen_context import apply_qwen_context
+from gemma4_agent.harnesses.native_qwen_context import (
+    QWEN_GOAL_POLICY,
+    apply_qwen_context,
+    qwen_goal_prompt,
+)
 from gemma4_agent.harnesses.native_socket import SocketRelay
 from gemma4_agent.harnesses.native_transport import NativeTransportError
 
@@ -20,9 +24,9 @@ CONTAINER_RUNTIME = "/tmp/native-qwen"
 CONTAINER_MODEL_PORT = 39127
 
 
-def qwen_settings(model: str) -> dict[str, Any]:
+def qwen_settings(model: str, goal_policy: dict[str, Any] | None = None) -> dict[str, Any]:
     """Configure the original provider adapter without replacing its generation policy."""
-    return {
+    settings: dict[str, Any] = {
         "$version": 4,
         "model": {"name": model},
         "modelProviders": {
@@ -37,6 +41,12 @@ def qwen_settings(model: str) -> dict[str, Any]:
         },
         "security": {"auth": {"selectedType": "openai"}},
     }
+    if goal_policy is not None:
+        if goal_policy != QWEN_GOAL_POLICY:
+            raise ValueError("Unknown frozen Qwen goal policy")
+        settings["model"].update(goal_policy["model_settings"])
+        settings["tools"] = goal_policy["tool_settings"]
+    return settings
 
 
 def qwen_messages(path: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -114,7 +124,14 @@ def run_qwen(request: dict[str, Any], output: Path) -> dict[str, Any]:
     home = directory / "home"
     home.mkdir()
     model = request["model_name"].removeprefix("openai/")
-    settings = qwen_settings(model)
+    goal_policy = request.get("qwen_goal_policy")
+    settings = qwen_settings(model, goal_policy)
+    prompt = (
+        qwen_goal_prompt(request["problem_statement"])
+        if goal_policy is not None
+        else request["problem_statement"]
+    )
+    (output / "task_prompt.txt").write_text(prompt)
     (home / "settings.json").write_text(json.dumps(settings, indent=2) + "\n")
     (output / "effective_config.json").write_text(json.dumps(settings, indent=2) + "\n")
     base_commit = subprocess.check_output(
@@ -175,7 +192,7 @@ def run_qwen(request: dict[str, Any], output: Path) -> dict[str, Any]:
             "--output-format",
             "stream-json",
             "--prompt",
-            request["problem_statement"],
+            prompt,
         ]
         (output / "command.json").write_text(json.dumps(command, indent=2) + "\n")
         trajectory = output / "trajectory.jsonl"
@@ -212,6 +229,13 @@ def run_qwen(request: dict[str, Any], output: Path) -> dict[str, Any]:
             else None,
             "provider_budget_stats": budget.stats() if budget is not None else None,
             "qwen_context_patch": context_patch,
+            "qwen_goal_policy": goal_policy,
+            "goal_states": [
+                message["event"]["goal_state"]
+                for message in messages
+                if message.get("type") == "stream_event"
+                and message.get("event", {}).get("type") == "goal_state"
+            ],
             "token_usage_note": "Original CLI usage; num_turns counts native turns, not all side-model API requests. The audited HTTP count records actual requests.",
             "relay_errors": relay.errors,
             "native_classes": {

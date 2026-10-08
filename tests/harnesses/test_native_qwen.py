@@ -4,8 +4,25 @@ from pathlib import Path
 
 import pytest
 
-from gemma4_agent.harnesses.native_qwen import export_workspace_patch, qwen_messages
+from gemma4_agent.harnesses.native_qwen import export_workspace_patch, qwen_messages, qwen_settings
+from gemma4_agent.harnesses.native_qwen_context import QWEN_GOAL_POLICY, qwen_goal_prompt
 from gemma4_agent.harnesses.native_transport import NativeTransportError
+
+
+def test_native_goal_uses_unchanged_issue_and_no_operator_task_caps() -> None:
+    issue = "# Issue\n\n```python\nvalue = 'multiple  spaces'\n```\n"
+    prompt = qwen_goal_prompt(issue)
+    assert prompt.startswith("/goal Implement ")
+    assert not prompt.startswith("/goal set ")
+    assert prompt.endswith(issue)
+    settings = qwen_settings("gemma", QWEN_GOAL_POLICY)
+    assert settings["model"]["goalTokenBudget"] == -1
+    assert settings["model"]["goalMaxTurns"] == -1
+    assert settings["model"]["goalMaxActiveMinutes"] == -1
+    assert settings["tools"]["toolOutputBatchBudget"] == 12000
+    assert settings["modelProviders"] == qwen_settings("gemma")["modelProviders"]
+    assert "maxSessionTurns" not in settings["model"]
+    assert "maxToolCalls" not in settings["model"]
 
 
 @pytest.mark.parametrize(
