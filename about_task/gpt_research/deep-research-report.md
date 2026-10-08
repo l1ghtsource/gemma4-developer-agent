@@ -122,13 +122,25 @@ alone exposes submission. These technical checks establish compatibility, not qu
 Experiments 018–024 were stopped after real tasks exposed missing stage reports,
 an unavailable search function name in our routing instruction and the SDK's implicit
 500-call cap despite null budgets. Preserve their partial outcomes as inconclusive.
-Experiments 025–031 passed fresh end-to-end technical probes and started with corrected
-package routing/state handling and an explicit override of that local SDK fallback.
-Four shared vLLM servers on GPUs 4–7 serve
-32 independent task workers. Next gate: finish all 317
-observations per method, then compare complete resolution, errors, throughput and
-virtual L4 cost. Preserve package hashes and declared substitutions; do not call ADK
-adaptations native reproductions or claim real L4 compliance from the H200 token fit.
+Experiments 025–031 passed fresh technical probes but were stopped after the user
+changed the desired speed/cost policy. Preserve their partial observations and frozen
+unbounded inputs. The active comparison now includes mini-SWE, live-SWE, SWE-agent,
+Agentless, OpenHands, OpenCode, Qwen Code and Andrey's exact no-LoRA sub1 baseline.
+All eight use exact external317 and the same explicit sub1 budget profile from the
+[validation contract](../../skills/gemma4-developer-agent/validation.md). Four shared
+TP1 servers on GPUs 4–7 batch a measured number of independent workers.
+Experiments 032–039 passed tiny technical fixtures but were stopped when real
+32-worker load produced duplicate in-flight requests and queue growth. Preserve
+their partial outcomes. The corrected transport observes direct SDK connections,
+closes them on cancellation and starts with Andrey's 12 workers per GPU. Agentless
+localization stages now receive localization-only budget guidance. Experiments
+040–047 passed fresh technical gates for all eight packages and are running with
+12 workers per GPU. The baseline package remains byte-for-byte identical to the
+captured current sub1; the seven other packages retain declared ADK substitutions.
+Next gate: complete all 317 observations per method, compare resolution, errors and
+measured task throughput, then qualify the sequential virtual L4 cost. Preserve
+package hashes and declared substitutions; ADK ports are not native reproductions
+and the H200 token fit does not certify real L4 compliance.
 
 Validation and protected historical pools belong in [validation.md](../../skills/gemma4-developer-agent/validation.md).
 Run registration belongs in [experiments.md](../../skills/gemma4-developer-agent/experiments.md).

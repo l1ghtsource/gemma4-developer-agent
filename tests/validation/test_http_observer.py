@@ -1,0 +1,108 @@
+import asyncio
+import json
+from pathlib import Path
+
+import httpx
+import pytest
+
+from gemma4_agent.evaluation.http_observer import HttpObserver
+
+
+@pytest.fixture
+def observer(tmp_path: Path) -> HttpObserver:
+    return HttpObserver(
+        tmp_path,
+        {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "max_output_tokens": 8192,
+            "thinking_config": {"include_thoughts": True, "thinking_budget": 4096},
+        },
+        "Pinned summary: ",
+    )
+
+
+@pytest.fixture
+def payload() -> dict:
+    return {
+        "model": "gemma",
+        "messages": [{"role": "user", "content": "Solve"}],
+        "temperature": 0.2,
+        "top_p": 0.95,
+        "max_tokens": 8192,
+        "chat_template_kwargs": {"enable_thinking": True},
+        "thinking_token_budget": 4096,
+    }
+
+
+def test_observer_keeps_request_bytes_and_response_content_unchanged(
+    observer: HttpObserver, payload: dict
+) -> None:
+    body = json.dumps(payload).encode()
+    result = {"choices": [{"finish_reason": "stop"}], "usage": {"completion_tokens": 123}}
+
+    async def check() -> None:
+        request = httpx.Request("POST", "http://localhost/v1/chat/completions", content=body)
+        await observer.request(request)
+        assert request.content == body
+        response = httpx.Response(200, json=result, request=request)
+        await observer.response(response)
+        assert response.json() == result
+
+    asyncio.run(check())
+    rows = [
+        json.loads(s) for s in (observer.output / "http_responses.jsonl").read_text().splitlines()
+    ]
+    assert rows[0]["usage"]["completion_tokens"] == 123
+    assert rows[0]["request_number"] == 1
+
+
+def test_changed_sampling_is_rejected_before_the_provider(
+    observer: HttpObserver, payload: dict
+) -> None:
+    payload["temperature"] = 0
+
+    async def check() -> None:
+        request = httpx.Request("POST", "http://localhost/v1/chat/completions", json=payload)
+        await observer.request(request)
+
+    with pytest.raises(ValueError, match="HTTP"):
+        asyncio.run(check())
+    assert observer.errors
+
+
+def test_cancelled_sdk_request_closes_upstream_connection(
+    observer: HttpObserver, payload: dict
+) -> None:
+    async def check() -> None:
+        started, disconnected = asyncio.Event(), asyncio.Event()
+
+        async def upstream(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            headers = await reader.readuntil(b"\r\n\r\n")
+            size = int(
+                next(
+                    s.split(b":", 1)[1]
+                    for s in headers.splitlines()
+                    if s.lower().startswith(b"content-length:")
+                )
+            )
+            await reader.readexactly(size)
+            started.set()
+            await reader.read()
+            disconnected.set()
+            writer.close()
+            await writer.wait_closed()
+
+        server = await asyncio.start_server(upstream, "127.0.0.1", 0)
+        async with server, observer.client() as client:
+            port = server.sockets[0].getsockname()[1]
+            call = asyncio.create_task(
+                client.post(f"http://127.0.0.1:{port}/v1/chat/completions", json=payload)
+            )
+            await asyncio.wait_for(started.wait(), 2)
+            call.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await call
+            await asyncio.wait_for(disconnected.wait(), 2)
+
+    asyncio.run(check())

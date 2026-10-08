@@ -1,0 +1,76 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-andrey",
+  "method": "agentless",
+  "source_url": "https://github.com/OpenAutoCoder/Agentless",
+  "source_commit": "5ce5888b9f149beaace393957a55ea8ee46c9f71",
+  "source_pin": "5ce5888b9f149beaace393957a55ea8ee46c9f71",
+  "source_files_sha256": {
+    "agentless/fl/FL.py": "5e105482389fef03689e3af42b2f6969525d56460c65c5722a84c39196f6f5fa",
+    "agentless/repair/repair.py": "5bbd34d00a214624a7c01b44f96990dbe2cdb9ba60709b2571936eeb00b6bac7",
+    "LICENSE": "01be13f66160d7e6227a3cedc1e993b63e497b5d3623ab7fa5798c1fba769cb1"
+  },
+  "transferred_tool_files_sha256": {
+    "get_repo_structure/get_repo_structure.py": "5b3262ebf541d9a19228f11b18d4c9f2f73c6ffafb8ee17dd85f3f95407ea26d",
+    "agentless/util/preprocess_data.py": "2dc278cde8773c81a417deed842af677559f58238f7355cb862f0e1e86498bbb",
+    "agentless/util/postprocess_data.py": "9ddd0f53dbdf696d4d4726d0f05f92073db7795cb62b441dbeb5f66146d05462",
+    "adapter/assets/agentless_cli.py": "901be08b703a7d03702cb0fa0bf45eb5742da555acf8cc628f464d9b0545866a",
+    "adapter/transfer.py": "44cd4fc59043c9ab3e1852d43555c5b7452a31007a54104d1f64621c759ed7bb"
+  },
+  "mechanism": "Hierarchical file/location localization, repair, visible-test validation in four ADK stages; transferred native deterministic tools in sandbox skills",
+  "reproduction_scope": "Declared Kaggle ADK port; no native-equivalence claim",
+  "compatibility_limitations": [
+    "Source-inspired staged ADK port, not native non-agentic Agentless reproduction",
+    "Source skeleton/context builder replaced by bounded sandbox inspection",
+    "Single repair under the common budget; native multiple-patch sampling and reranking omitted",
+    "Native regression/reproduction test generation and filtering not reproduced",
+    "Native AST structure/context/patch parsing/syntax functions transferred; LibCST skeleton and global-variable resolver are not included",
+    "Readonly stages expose scripts that reject editing operations",
+    "Skill scripts locate the sandbox workspace independently of their dispatch directory and map /workspace file arguments; Agentless AST indexing includes async definitions",
+    "Independent stage contexts receive the issue and prior output keys through their instructions; localization and repair finish with textual state outputs; the submission tool is exposed only to final validation",
+    "Common official ADK compaction; output allowance 8192; observed parent thinking setting retained; no native context-policy hooks"
+  ],
+  "parent_exp": "2026-10-08_015_agentless-agentless-context-v1-native",
+  "parent_candidate_sha256": "82b470cc119307a5cb98b050256bf1fa4f9980f783293620b7ce099ed27e4dde",
+  "candidate_sha256": "d57a2cd1f7f8f9ad779a24e2be61689f5ff1e9a35e9edc924714fcd241eecf40",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "9678974921da36b532137a7a8d26ec3fdfe7e883a813d37c8aad64139c3a17de",
+    "configs/sampling.yaml": "488bbd72e11b50bd235666205e83df0976a6949c2a1805b195f20a70c86c9327",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/files.md": "74a268b92573fe5014ef0e785f4a99608bc809f7e918c8ef3719c9907854a885",
+    "prompts/locations.md": "d19354b00a9a7889da2a9000b719e501bee12176852837f3b20f654073edef62",
+    "prompts/repair.md": "54ba027ae3e14191d98cc658f166b637dcd8bd3642d9853efc20a9a1995cf04e",
+    "prompts/validate.md": "af0b1aa80e5e80407ca47499c1f6ccb1c90e28aa9efea0b700035329e1712550",
+    "skills/agentless-read/SKILL.md": "ad9f9daca74a40502f10249e11562a9399c076b83b7509cbb9b46f081d86971f",
+    "skills/agentless-read/references/LICENSE.md": "01be13f66160d7e6227a3cedc1e993b63e497b5d3623ab7fa5798c1fba769cb1",
+    "skills/agentless-read/scripts/tools.py": "b0639e01ebfc4aa2984a4998cd195c5c8d903aeb9f7242de1eae270b553e0ac6",
+    "skills/agentless-tools/SKILL.md": "24bfcce8c8352ad344aa600c551184b089d822e7d5942ae45e636b37cddbd8af",
+    "skills/agentless-tools/references/LICENSE.md": "01be13f66160d7e6227a3cedc1e993b63e497b5d3623ab7fa5798c1fba769cb1",
+    "skills/agentless-tools/scripts/tools.py": "57a7fb3e9f9e33a3813f26d90797664feac6740091da121944d38ac00408cdab",
+    "sub_agents/files.yaml": "5ec6374d67426326bc0b1e4db241670bb33b8860615e5d992c587ec2b3826925",
+    "sub_agents/locations.yaml": "f39087625fab355ff2952015c540f290db199a71e5b19cc42e9400c1792ef0e0",
+    "sub_agents/repair.yaml": "cbf48fe15c5b6da49407994b503584ad845c98e68e975fc89bd51def75fb226b",
+    "sub_agents/validate.yaml": "f384f22c54b91e2235641f91f27bf54d361b1522a1dd83913e309835432beb0a"
+  },
+  "sampling": {
+    "temperature": 0,
+    "top_p": 0.95,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 4096
+    }
+  },
+  "budget_profile": "andrey",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.5,
+    "max_tool_calls": 45,
+    "max_turns": 80,
+    "timeout_seconds": 300
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score"
+}

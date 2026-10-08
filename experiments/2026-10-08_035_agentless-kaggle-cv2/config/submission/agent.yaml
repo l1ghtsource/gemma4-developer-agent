@@ -1,0 +1,7 @@
+agent_class: SequentialAgent
+name: agentless_staged_adk
+sub_agents:
+- config_path: sub_agents/files.yaml
+- config_path: sub_agents/locations.yaml
+- config_path: sub_agents/repair.yaml
+- config_path: sub_agents/validate.yaml

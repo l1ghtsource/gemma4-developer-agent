@@ -17,6 +17,7 @@ METHODS = (
     "openhands",
     "opencode",
     "qwen-code",
+    "baseline",
 )
 PARENTS = {
     "mini-swe-agent": "003",
@@ -26,6 +27,21 @@ PARENTS = {
     "openhands": "014",
     "opencode": "016",
     "qwen-code": "017",
+    "baseline": "001",
+}
+EVALUATION_BUDGETS = {
+    "unlimited": {
+        "max_time_minutes": None,
+        "max_tool_calls": None,
+        "max_turns": None,
+        "timeout_seconds": 300,
+    },
+    "andrey": {
+        "max_time_minutes": 4.5,
+        "max_tool_calls": 45,
+        "max_turns": 80,
+        "timeout_seconds": 300,
+    },
 }
 ROUTING = """
 Competition tool routing (takes precedence over upstream interface instructions):
@@ -94,9 +110,40 @@ def shell_instruction(config: dict[str, Any], method: str) -> str:
     return safe_placeholders(identity + interface + policy) + "\n" + COMMON + ROUTING
 
 
-def build_kaggle(root: Path, method: str, output: Path) -> Path:
+def build_kaggle(root: Path, method: str, output: Path, *, budget_profile: str = "andrey") -> Path:
+    if budget_profile not in EVALUATION_BUDGETS:
+        raise ValueError("Unknown evaluation budget profile")
     if method not in METHODS:
         raise ValueError("Unknown Kaggle method")
+    if method == "baseline":
+        if budget_profile != "andrey":
+            raise ValueError(
+                "This baseline is the pinned Andrey sub1 package with its original budget"
+            )
+        source = root / ".runtime/diagnostics/cv2-migration/baseline"
+        submission = output / "submission"
+        shutil.copytree(source / "submission", submission)
+        budgets = yaml.safe_load((submission / "eval_config.yaml").read_text())["evaluation"]
+        if budgets != EVALUATION_BUDGETS["andrey"]:
+            raise ValueError("Andrey baseline budgets changed")
+        metadata = json.loads((source / "source.json").read_text())
+        if metadata["files_sha256"] != tree_hashes(submission):
+            raise ValueError("Andrey baseline differs from the pinned source")
+        metadata.update(
+            method=method,
+            parent_exp="2026-10-06_001_no-lora-sample",
+            reproduction_scope="Exact pinned Andrey sub1 solver package; common external317 evaluator and serving",
+            candidate_sha256=tree_digest(submission),
+            solver_files_sha256=tree_hashes(submission),
+            sampling=yaml.safe_load((submission / "configs/sampling.yaml").read_text()),
+            budget_profile=budget_profile,
+            evaluation_budgets=budgets,
+            compatibility_limitations=[
+                "H200 batched research inference with virtual TP4 L4 timing; real L4 runtime is not certified"
+            ],
+        )
+        write_json(output / "candidate_source.json", metadata)
+        return submission
     parents = list((root / "experiments").glob("*_" + PARENTS[method] + "_*"))
     if len(parents) != 1:
         raise ValueError("Missing/ambiguous declared native parent")
@@ -188,6 +235,16 @@ def build_kaggle(root: Path, method: str, output: Path) -> Path:
                     "The sequential workflow then continues to the next stage. "
                     "Only the final validation stage finishes the entire task.",
                 )
+                if path.stem in {"files", "locations"}:
+                    routing = routing.replace(
+                        "Native read/read_file maps to read_file; native edits map to\nedit_file or write_file.",
+                        "Native read/read_file maps to read_file. This stage only localizes code.",
+                    )
+                    text += (
+                        "\nThis is a localization stage only. Inspect the repository and return "
+                        "the requested paths or locations as a text report. Do not modify files "
+                        "or implement the fix here; the repair stage handles edits.\n"
+                    )
             path.write_text(text + "\n" + routing)
     # Native parents do not necessarily have a declarative solver package.
     sampling = {
@@ -203,8 +260,9 @@ def build_kaggle(root: Path, method: str, output: Path) -> Path:
             "temperature", sampling["temperature"]
         )
     (submission / "configs/sampling.yaml").write_text(yaml.safe_dump(sampling, sort_keys=False))
+    budgets = EVALUATION_BUDGETS[budget_profile]
     (submission / "eval_config.yaml").write_text(
-        "evaluation:\n  max_time_minutes: null\n  max_tool_calls: null\n  max_turns: null\n"
+        yaml.safe_dump({"evaluation": budgets}, sort_keys=False)
     )
     capture = root / ".runtime/diagnostics/cv2-migration" / (method + "_source.json")
     if capture.is_file():
@@ -266,17 +324,35 @@ def build_kaggle(root: Path, method: str, output: Path) -> Path:
                 "The shell is non-interactive and has no internet.",
             )
         )
+        if budget_profile == "andrey":
+            priority = (
+                "Complete this stage's localization report promptly and leave repair to the next stage. "
+                if method == "agentless" and prompt.stem in {"files", "locations"}
+                else "Prioritize an applied source fix over extended exploration. "
+            )
+            prompt.write_text(
+                prompt.read_text()
+                + "\nSession budget: 4.5 minutes of virtual L4 time, 45 counted tool calls, "
+                "80 model turns. These are local experiment settings. "
+                + priority
+                + "Use get_status to check remaining "
+                "budget. Verify and remove scratch files before submitting. After a successful "
+                "submit_patch, finish with a brief text-only completion report; do not issue "
+                "another tool call. A stage without submit_patch ends with its text report.\n"
+            )
     metadata: dict[str, Any] = json.loads((output / "candidate_source.json").read_text())
     metadata.update(
         parent_exp=parent.name,
         schema_version="kaggle_candidate_v2",
-        campaign="kaggle-external317-v1",
+        campaign="kaggle-external317-" + budget_profile,
         reproduction_scope="Declared Kaggle ADK port; no native-equivalence claim",
         candidate_sha256=tree_digest(submission),
         solver_files_sha256=tree_hashes(submission),
         sampling=sampling,
-        limits="Task/tool/turn budgets explicitly null; inherited official command/output/continuation defaults retained",
-        sampling_and_budget="Observed native sampling when explicit; declared 8192 output allowance; null task/tool/turn budgets; one unseeded replicate",
+        budget_profile=budget_profile,
+        evaluation_budgets=budgets,
+        limits="Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+        sampling_and_budget="Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
         source_parent_quality="Complete native reference"
         if method in {"mini-swe-agent", "live-swe-agent"}
         else "Latest usable native reference; incomplete/invalid native runs do not establish a best score",

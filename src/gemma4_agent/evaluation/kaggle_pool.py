@@ -123,6 +123,7 @@ def prepare(
     shutil.copy2(root / "experiments/_splits/cv_v2/manifest.json", run / "splits/manifest.json")
     (run / "splits/eval_ids.txt").write_text("\n".join(ids) + "\n")
     source = json.loads((candidate.parent / "candidate_source.json").read_text())
+    budgets = source["evaluation_budgets"]
     plan = {
         "schema_version": "runtime_diagnostic_v1" if diagnostic else "experiment_v2",
         "exp_id": run.name,
@@ -189,10 +190,14 @@ def prepare(
         "effective_config": {
             "max_model_len": 32768,
             "sampling": source["sampling"],
-            "max_tool_calls": None,
-            "max_turns": None,
-            "max_time_minutes": None,
-            "limits_policy": "Explicit null task/tool/turn budgets; inherited official command/output/continuation defaults recorded per worker",
+            "max_tool_calls": budgets["max_tool_calls"],
+            "max_turns": budgets["max_turns"],
+            "max_time_minutes": budgets["max_time_minutes"],
+            "command_timeout_seconds": budgets["timeout_seconds"],
+            "budget_profile": source["budget_profile"],
+            "h200_session_hang_guard_factor": 3,
+            "http_transport": "Direct AsyncOpenAI/httpx observation; one connection per worker; timeout 1900s exceeds the session hang guard; SDK HTTP retries disabled, ADK retry plugin unchanged",
+            "limits_policy": "User-authorized experiment budgets from eval_config.yaml; virtual L4 session timeout and Andrey 3x H200 hang guard; inherited output/continuation defaults",
             "l4_pace": "virtual",
             "l4_formula": {"out": 0.0289, "new": 0.00069, "ctx": 0.000055},
         },
@@ -209,7 +214,11 @@ def prepare(
         "validation_backend": "Byte-pinned Andrey swegemma_eval.py/isolate.sh; same external locks, snapshots and scoring; no new filtering",
         "execution_overlay": "Read-open existing shared CPU slot lock files so another user can flock them; isolation and scoring unchanged. Independent reflink copy of Andrey uv 0.8.16 cache",
         "selection_rule": "Compare complete external317 micro/macro and errors; qualify against 12h/120 sequential virtual-L4 projection before choosing a submission",
-        "search_budget": {"candidates": 7, "observations_per_candidate": 317, "replicates": 1},
+        "search_budget": {
+            "candidates": len(METHODS),
+            "observations_per_candidate": 317,
+            "replicates": 1,
+        },
         "registered_at_utc": timestamp(),
     }
     write_json(run / "run.json", plan, exclusive=True)
@@ -233,7 +242,7 @@ def prepare(
                 if path.is_file():
                     archive.write(path, path.relative_to(run / "config/submission"))
         (run / "experiment.md").write_text(
-            f"# {run.name}\n\nHypothesis: {plan['hypothesis']}.\n\nParent: {plan['parent_exp']}. One unseeded replicate on the exact 317 cv_v2 development tasks. No native-equivalence or blind-validation claim.\n\nThe evaluated directory config/submission is the root of artifacts/submission.zip. Official compile_submission and registered tools execute every model session. Python deterministic helpers are packaged as skills.\n\nSubstitutions and original source pins: config/candidate_source.json. Immutable inputs: run.json and config/.\n\nTask/tool/turn budgets are explicitly null. Official command/output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped, so null-budget handling there requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.\n\nStatus: planned.\n"
+            f"# {run.name}\n\nHypothesis: {plan['hypothesis']}.\n\nParent: {plan['parent_exp']}. One unseeded replicate on the exact 317 cv_v2 development tasks. No native-equivalence or blind-validation claim.\n\nThe evaluated directory config/submission is the root of artifacts/submission.zip. Official compile_submission and registered tools execute every model session. Python deterministic helpers are packaged as skills.\n\nSubstitutions and original source pins: config/candidate_source.json. Immutable inputs: run.json and config/.\n\nTask/tool/turn budgets: {budgets}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.\n\nStatus: planned.\n"
         )
 
 
@@ -410,6 +419,7 @@ def reusable_probe(old: Path, current: Path, fixture_id: str) -> bool:
         "config/src/gemma4_agent/evaluation/l4_clock.py",
         "config/src/gemma4_agent/evaluation/budget_overlay.py",
         "config/scripts/runtime/request_audit.py",
+        "config/src/gemma4_agent/evaluation/http_observer.py",
     )
     if any(
         previous["input_hashes"].get(p) != present["input_hashes"].get(p) for p in execution_files
@@ -436,34 +446,11 @@ def reusable_probe(old: Path, current: Path, fixture_id: str) -> bool:
     return True
 
 
-def campaign(
-    root: Path, workers_per_gpu: int = 8, base_port: int = 8440, reuse_probes: Path | None = None
-) -> None:
+def start_servers(root: Path, diagnostic: Path, base_port: int) -> tuple[list[Any], float]:
+    """Start four identical TP1 servers on GPUs 4-7 for research or technical profiling."""
     from adk_submission import VllmConfig, VllmServer  # ty: ignore[unresolved-import]
 
-    freeze_external(root, root / "data/external317", check=True)
-    diagnostic = (
-        root / ".runtime/diagnostics/kaggle-pool" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
-    )
-    diagnostic.mkdir(parents=True, exist_ok=False)
-    backend = root / ".runtime/diagnostics/cv2-migration/backend"
-    ids = (root / "experiments/_splits/cv_v2/external_dev_ids.txt").read_text().splitlines()
-    candidates = [
-        build_kaggle(root, method, diagnostic / "candidates" / method) for method in METHODS
-    ]
-    fixture, fixture_id = create_fixture(diagnostic / "technical-fixture")
-    probes = []
-    pending = []
-    for method, candidate in zip(METHODS, candidates, strict=True):
-        probe = diagnostic / "probes" / method
-        prepare(root, probe, candidate, [fixture_id], backend, diagnostic=True, fixture=fixture)
-        old = reuse_probes / "probes" / method if reuse_probes is not None else None
-        if old is not None and reusable_probe(old, probe, fixture_id):
-            probes.append(old)
-        else:
-            probes.append(probe)
-            pending.append(probe)
-    servers = []
+    servers: list[Any] = []
     ports = list(range(base_port, base_port + 4))
     overlay, record = verified_serving_overlay(root)
     write_json(diagnostic / "serving_overlay.json", record)
@@ -505,7 +492,6 @@ def campaign(
 
         server.build_env = env
         servers.append(server)
-    runs: list[Path] = []
     try:
         start = time.perf_counter()
         with ThreadPoolExecutor(max_workers=4) as pool:
@@ -516,6 +502,54 @@ def campaign(
         for port in ports:
             response = httpx.get(f"http://127.0.0.1:{port}/health", trust_env=False)
             response.raise_for_status()
+        return servers, startup_s
+    except BaseException:
+        for server in servers:
+            server.stop()
+        raise
+
+
+def campaign(
+    root: Path,
+    workers_per_gpu: int = 12,
+    base_port: int = 8440,
+    reuse_probes: Path | None = None,
+    profile_request: Path | None = None,
+    budget_profile: str = "andrey",
+) -> None:
+    freeze_external(root, root / "data/external317", check=True)
+    diagnostic = (
+        root / ".runtime/diagnostics/kaggle-pool" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
+    )
+    diagnostic.mkdir(parents=True, exist_ok=False)
+    backend = root / ".runtime/diagnostics/cv2-migration/backend"
+    ids = (root / "experiments/_splits/cv_v2/external_dev_ids.txt").read_text().splitlines()
+    candidates = [
+        build_kaggle(
+            root, method, diagnostic / "candidates" / method, budget_profile=budget_profile
+        )
+        for method in METHODS
+    ]
+    fixture, fixture_id = create_fixture(diagnostic / "technical-fixture")
+    probes = []
+    pending = []
+    for method, candidate in zip(METHODS, candidates, strict=True):
+        probe = diagnostic / "probes" / method
+        prepare(root, probe, candidate, [fixture_id], backend, diagnostic=True, fixture=fixture)
+        old = reuse_probes / "probes" / method if reuse_probes is not None else None
+        if old is not None and reusable_probe(old, probe, fixture_id):
+            probes.append(old)
+        else:
+            probes.append(probe)
+            pending.append(probe)
+    servers, startup_s = start_servers(root, diagnostic, base_port)
+    ports = list(range(base_port, base_port + 4))
+    runs: list[Path] = []
+    try:
+        if profile_request is not None:
+            from gemma4_agent.evaluation.throughput import benchmark
+
+            asyncio.run(benchmark(diagnostic, profile_request, ports))
         write_json(
             diagnostic / "pool.json",
             {
@@ -574,10 +608,13 @@ def campaign(
                     run / "artifacts/compatibility.json",
                 )
                 runs.append(run)
-                with (root / "experiments/README.md").open("a") as stream:
-                    stream.write(
-                        f"| [{run.name}]({run.name}/experiment.md) | cv_v2 external317, Kaggle ADK | 317 planned | — | planned |\n"
-                    )
+                index = root / "experiments/README.md"
+                divider = "|---|---|---:|---|---|\n"
+                text = index.read_text()
+                if text.count(divider) != 1:
+                    raise ValueError("Ambiguous research run index table")
+                row = f"| [{run.name}]({run.name}/experiment.md) | cv_v2 external317, Kaggle ADK | 317 planned | — | planned |\n"
+                index.write_text(text.replace(divider, divider + row))
         pool_state = json.loads((diagnostic / "pool.json").read_text())
         write_json(
             diagnostic / "pool.json",

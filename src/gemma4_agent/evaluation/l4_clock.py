@@ -1,5 +1,7 @@
+import asyncio
 import time
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from typing import Any
 
 
@@ -37,11 +39,23 @@ class L4Clock:
 
 def install_pacing(clock: L4Clock) -> None:
     """Replace only measured model latency in this isolated worker's task clock."""
+    from adk_eval_core.errors import EvalCoreError  # ty: ignore[unresolved-import]
     from google.adk.models.lite_llm import LiteLlm  # ty: ignore[unresolved-import]
     from swegemma.context import SwegemmaContext  # ty: ignore[unresolved-import]
+    from swegemma.harness import agent_runner  # ty: ignore[unresolved-import]
+
+    class PacedTimeout(EvalCoreError, TimeoutError):
+        """End the virtual session without ModelRetryPlugin retrying its timeout."""
 
     generate = LiteLlm.generate_content_async
     original_elapsed = SwegemmaContext.agent_elapsed_seconds.fget
+    original_start = SwegemmaContext.start_agent_session
+    context: Any = None
+
+    def start_session(current: Any) -> None:
+        nonlocal context
+        context = current
+        original_start(current)
 
     def elapsed(context: Any) -> float:
         actual = original_elapsed(context)
@@ -62,8 +76,18 @@ def install_pacing(clock: L4Clock) -> None:
         else:
             # LiteLlm maps provider completion_tokens (reasoning included) to candidates_token_count.
             clock.record(usage.prompt_token_count or 0, usage.candidates_token_count or 0, actual)
+            if (
+                context is not None
+                and context.budget.time_minutes is not None
+                and elapsed(context) > context.budget.time_minutes * 60
+            ):
+                raise PacedTimeout("L4-paced session time limit")
         for response in responses:
             yield response
 
     LiteLlm.generate_content_async = paced
     SwegemmaContext.agent_elapsed_seconds = property(elapsed)
+    SwegemmaContext.start_agent_session = start_session
+    # Match Andrey: virtual budget checks govern the session; retain a 3x H200 hang guard.
+    agent_runner.asyncio = SimpleNamespace(**vars(asyncio))
+    agent_runner.asyncio.timeout = lambda s: asyncio.timeout(None if s is None else 3 * s)

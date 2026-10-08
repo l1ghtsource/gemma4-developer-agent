@@ -1,12 +1,17 @@
 {
   "schema_version": "experiment_v2",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
   "progress": {
-    "completed": 0,
-    "planned": 317
+    "completed": 1,
+    "planned": 317,
+    "observed_passes": 1,
+    "partial": true
   },
-  "decision": "pending",
-  "started_at_utc": "2026-10-08T09:46:01.660431+00:00"
+  "decision": "inconclusive",
+  "started_at_utc": "2026-10-08T09:46:01.660431+00:00",
+  "pid": 3812573,
+  "error": "User requested campaign stop",
+  "decision_reason": "User authorized replacement by Andrey's 270 virtual L4 seconds / 45 tools / 80 turns and a larger shared batch. Original unbounded-run evidence retained."
 }

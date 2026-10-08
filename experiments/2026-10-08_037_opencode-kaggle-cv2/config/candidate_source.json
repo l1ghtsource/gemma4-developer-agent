@@ -1,0 +1,67 @@
+{
+  "method": "opencode",
+  "source_url": "https://github.com/anomalyco/opencode",
+  "source_commit": "53d1eabb61e21162157817bf677da0a4ad3332e3",
+  "native_prompt_capture": {
+    "native_run": "2026-10-08_016_opencode-provider-budget-v1-native",
+    "native_request_path": "experiments/2026-10-08_016_opencode-provider-budget-v1-native/artifacts/replicate-0/fastapi_11194/attempt-0001/http_requests.jsonl",
+    "system_sha256": "e81a73c0a54e847fd3c1d35daced04e4a4fc6266cfa774f524e84c60537a8187",
+    "tool_names": [
+      "bash",
+      "edit",
+      "glob",
+      "grep",
+      "read",
+      "skill",
+      "task",
+      "todowrite",
+      "webfetch",
+      "write"
+    ],
+    "sampling": {
+      "temperature": null,
+      "top_p": null,
+      "top_k": null,
+      "max_tokens": 16384,
+      "chat_template_kwargs": null
+    }
+  },
+  "compatibility_limitations": [
+    "Native CLI/SDK loop, tool scheduler and history processors replaced by official ADK",
+    "Original effective native system instruction frozen; native interfaces mapped to registered tools",
+    "Browser/network, CLI question/permission and native subagent mechanisms unavailable",
+    "OpenHands critic retries and Qwen native goal manager are not represented by this first declarative port",
+    "Skill scripts locate the sandbox workspace independently of their dispatch directory and map /workspace file arguments; Agentless AST indexing includes async definitions",
+    "Common official ADK compaction; output allowance 8192; observed parent thinking setting retained; no native context-policy hooks"
+  ],
+  "parent_exp": "2026-10-08_016_opencode-provider-budget-v1-native",
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-andrey",
+  "reproduction_scope": "Declared Kaggle ADK port; no native-equivalence claim",
+  "candidate_sha256": "4858426ac8464a181342313ee0f3565d343802bcb8728717e3704e50d04fc689",
+  "solver_files_sha256": {
+    "agent.yaml": "ff6979654fa18d6fed8abc1dfd1187c655f5c65825421b8dd19ef8590fcd961a",
+    "configs/sampling.yaml": "f84ea38847f7ae443b0b3b94a36d544989a6941fafc667cc3520f89737b59b2f",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "4abb6eab54ea577790086970a20eaf18dbf85d96e814edbfe227db6ca4bee750"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 4096
+    }
+  },
+  "budget_profile": "andrey",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.5,
+    "max_tool_calls": 45,
+    "max_turns": 80,
+    "timeout_seconds": 300
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score"
+}

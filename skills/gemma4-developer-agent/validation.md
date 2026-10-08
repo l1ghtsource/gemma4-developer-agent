@@ -22,13 +22,28 @@ unrepresentable loops, schedulers, sampling/reranking or context behavior. A wra
 outside the submission cannot supply additional solver behavior.
 
 The research scheduler uses independent per-task processes/sandboxes, a shared fair
-queue and four vLLM servers on authorized GPUs 4–7, initially eight workers per server.
-Batching accelerates research; it does not establish competition throughput on four L4.
-Context is 32768 including prompt, thinking and output. No candidate-specific task,
-turn or tool caps are added; explicitly disable the SDK's default session time cap.
-Also disable its implicit 500-call fallback when turns is null through the pinned
-local budget overlay, with documented ADK unbounded calls. Record this local runtime
-override; it does not establish the private competition entrypoint's behavior.
+queue and four vLLM servers on authorized GPUs 4–7. Concurrency must be verified with actual full-context task throughput and in-flight
+requests; a short decode profile alone is insufficient. The active comparison uses
+12 workers per GPU, matching Andrey's pool. Direct asynchronous transport closes
+cancelled upstream calls; one connection per worker and no SDK HTTP retries prevent
+invisible HTTP attempts. The official ADK retry plugin is retained. Research
+batching does not establish competition throughput on four L4.
+Context is 32768 including prompt, thinking and output. On 2026-10-08 the user
+replaced unbounded task budgets with Andrey's sub1 settings for all eight methods:
+4.5 minutes of virtual L4 session time, 45 counted tool calls, 80 model turns and a
+300-second command timeout. These are chosen experiment budgets, not organizer
+per-task requirements. Baseline uses the exact pinned sub1 package; the other seven
+are declared Kaggle ADK ports. Register this changed protocol as new experiments;
+preserve stopped unbounded runs as incomplete.
+
+The virtual timer raises a non-retryable session timeout before yielding a model
+response whose fitted cost exceeds the session budget. Match Andrey's three-times
+H200 session hang guard, so ordinary H200 batching delay does not consume the L4
+budget. The full fitted cost of an overshooting response is retained in timing
+records, making the reported projection conservative. Missing usage prevents timing
+qualification. Finite tool/turn limits use the pinned SDK's normal behavior. The
+historical null-turn overlay only changes null budgets and preserves finite limits.
+
 Record inherited command/output/continuation defaults actually applied. The private
 Kaggle eval-config loader is not shipped; its handling of null budgets requires a
 deployment check before claiming hidden-entrypoint parity.
@@ -41,7 +56,7 @@ Keep actual H200 and virtual time separate, and mark missing usage unqualified.
 Compare projected stage1 cost for 120 tasks against 43200 seconds. Also report a fixed
 source-order prefix under the proportional 317-task budget, with uncompleted suffix
 included in the denominator. This estimate is not real L4 runtime/memory certification.
-No per-task share of the global budget is imposed.
+The active 270-second session allocation is explicitly user-selected; it is not derived as a competition rule.
 
 Old cv_v1 experiments are historical references and must not be ranked directly against
 cv_v2 scores. Preserve all frozen cv_v1 files and exposure logs. Its selection/final

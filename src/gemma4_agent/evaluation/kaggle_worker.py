@@ -11,8 +11,9 @@ from typing import Any
 import yaml
 
 from gemma4_agent.evaluation.budget_overlay import install_unlimited_turns
+from gemma4_agent.evaluation.http_observer import HttpObserver
 from gemma4_agent.evaluation.l4_clock import L4Clock, install_pacing
-from scripts.runtime.request_audit import RequestAudit
+from gemma4_agent.harnesses.kaggle_candidates import EVALUATION_BUDGETS
 from scripts.runtime.research_state import classify_result, write_json
 
 
@@ -30,7 +31,12 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
         LlmEventSummarizer,
     )
     from google.adk.models.lite_llm import LiteLlm  # ty: ignore[unresolved-import]
-    from swegemma.config import EvalConfig, EvaluationBudget  # ty: ignore[unresolved-import]
+    from openai import AsyncOpenAI
+    from swegemma.config import (  # ty: ignore[unresolved-import]
+        EvalConfig,
+        EvaluationBudget,
+        HarnessLimits,
+    )
     from swegemma.context import SwegemmaContext  # ty: ignore[unresolved-import]
     from swegemma.evaluate import Evaluator  # ty: ignore[unresolved-import]
     from swegemma.models import load_tasks  # ty: ignore[unresolved-import]
@@ -55,28 +61,40 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
     submission = run / "config/submission"
     validate_directory(submission)
     budgets = yaml.safe_load((submission / "eval_config.yaml").read_text())["evaluation"]
-    if any(budgets[key] is not None for key in ("max_time_minutes", "max_tool_calls", "max_turns")):
-        raise ValueError("This campaign does not permit additional per-task budgets")
+    if budgets != EVALUATION_BUDGETS[plan["effective_config"]["budget_profile"]]:
+        raise ValueError("Effective evaluation budgets differ from the registered profile")
     plan = json.loads((run / "run.json").read_text())
-    audit = RequestAudit(
-        0,
-        f"http://127.0.0.1:{port}",
-        compaction_prefix=LlmEventSummarizer._DEFAULT_PROMPT_TEMPLATE.split(
-            "{conversation_history}"
-        )[0],
+    audit = HttpObserver(
+        output,
+        plan["effective_config"]["sampling"],
+        LlmEventSummarizer._DEFAULT_PROMPT_TEMPLATE.split("{conversation_history}")[0],
     )
-    audit.activate(
-        output / "http_requests.jsonl", None, sampling=plan["effective_config"]["sampling"]
+    http_client = audit.client()
+
+    class SharedProviderClient(AsyncOpenAI):
+        def __deepcopy__(self, memo: dict[int, Any]) -> "SharedProviderClient":
+            # The compiler clones model config; this worker intentionally shares one live connection.
+            memo[id(self)] = self
+            return self
+
+    provider_client = SharedProviderClient(
+        api_key="EMPTY",
+        base_url=f"http://127.0.0.1:{port}/v1",
+        http_client=http_client,
+        timeout=1900,
+        max_retries=0,
     )
-    audit.start()
     models = ModelRegistry()
     alias = "gemma-4-31b-it-qat-w4a16-ct"
     models.register(
         alias,
         LiteLlm(
             model="openai/" + alias,
-            api_base=f"http://127.0.0.1:{audit.server.server_address[1]}/v1",
+            api_base=f"http://127.0.0.1:{port}/v1",
             api_key="EMPTY",
+            client=provider_client,
+            timeout=1900,
+            num_retries=0,
         ),
     )
     clock = L4Clock()
@@ -87,7 +105,12 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
         results_dir=output / "evaluator",
         submission_dir=submission,
         models=models,
-        budget=EvaluationBudget(time_minutes=None, tool_calls=None, turns=None),
+        budget=EvaluationBudget(
+            time_minutes=budgets["max_time_minutes"],
+            tool_calls=budgets["max_tool_calls"],
+            turns=budgets["max_turns"],
+        ),
+        harness=HarnessLimits(command_timeout_seconds=budgets["timeout_seconds"]),
         sandbox="subprocess",
         display_mode="quiet",
         graph_dir=str(output / "no-graphs"),
@@ -190,7 +213,7 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
         return row
     finally:
         evaluator.sandbox.cleanup_all()
-        audit.stop()
+        await provider_client.close()
         logging.getLogger().removeHandler(handler)
         handler.close()
 

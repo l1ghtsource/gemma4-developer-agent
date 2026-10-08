@@ -1,0 +1,17 @@
+{
+  "schema_version": "experiment_v2",
+  "status": "aborted",
+  "incomplete": true,
+  "derived": null,
+  "progress": {
+    "completed": 1,
+    "planned": 317,
+    "observed_passes": 0,
+    "partial": true
+  },
+  "decision": "inconclusive",
+  "started_at_utc": "2026-10-08T10:45:10.226668+00:00",
+  "pid": 2942250,
+  "error": "Campaign interrupted by signal 2",
+  "decision_reason": "Real 32-worker load exposed duplicate requests and queue growth behind the forwarding transport; replace transport and return to Andrey 12-worker concurrency. Partial outcomes retained."
+}

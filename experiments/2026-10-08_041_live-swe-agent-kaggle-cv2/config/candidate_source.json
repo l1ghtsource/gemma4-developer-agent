@@ -1,0 +1,52 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "kaggle-external317-andrey",
+  "method": "live-swe-agent",
+  "source_url": "https://github.com/OpenAutoCoder/live-swe-agent",
+  "source_commit": "8d7dd8634580d1e09320b4c27d70380bc9ae74a8",
+  "source_pin": "8d7dd8634580d1e09320b4c27d70380bc9ae74a8",
+  "source_files_sha256": {
+    "config/livesweagent_swebench.yaml": "4845ff775e4f216e2d2e20f1bcfa85487bc472bf31fdfa2e63724ff6c98dcfea",
+    "LICENSE": "5c21ee76aaf59b1abd1bd6337526e92a9b197560c1364d70bae48259ca3dc5f3"
+  },
+  "transferred_tool_files_sha256": {},
+  "mechanism": "Shell repair loop with task-specific Python tool creation and repeated adaptation",
+  "reproduction_scope": "Declared Kaggle ADK port; no native-equivalence claim",
+  "compatibility_limitations": [
+    "Native text parser and post-action template replaced by ADK function calling and persistent instructions",
+    "Offline sandbox cannot install arbitrary dependencies; generated helpers use available packages",
+    "Skill scripts locate the sandbox workspace independently of their dispatch directory and map /workspace file arguments; Agentless AST indexing includes async definitions",
+    "Native mandatory text action blocks and echo submission protocol replaced in the prompt by ADK function calls; upstream policy/workflow/tool-creation instructions retained",
+    "Common official ADK compaction; output allowance 8192; observed parent thinking setting retained; no native context-policy hooks"
+  ],
+  "parent_exp": "2026-10-07_009_live-swe-agent-context-v1-native",
+  "parent_candidate_sha256": "82b470cc119307a5cb98b050256bf1fa4f9980f783293620b7ce099ed27e4dde",
+  "candidate_sha256": "6905066542bc92cfbd2296ed09f412b3d6d03b56d1efc9bbc6a66fc4352e1983",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "7df37d7e503443a439f9cd215bca6fc596e409d75cc559bb392c402837226957",
+    "configs/sampling.yaml": "cdcb758cce473390c6c67ab8e3ca4dcf6a244204208d0427596484c3d6ab5060",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "d0ccb73a3d6d3f6ff5236eb83adc6a80935c6e929c680a0e136967cc6f280f64"
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 0.95,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 4096
+    }
+  },
+  "budget_profile": "andrey",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.5,
+    "max_tool_calls": 45,
+    "max_turns": 80,
+    "timeout_seconds": 300
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "source_parent_quality": "Complete native reference"
+}
