@@ -169,7 +169,23 @@ def build_kaggle(root: Path, method: str, output: Path) -> Path:
         (submission / "prompts/system.md").write_text(shell_instruction(config, method))
     elif method in SOURCES:
         for path in (submission / "prompts").glob("*.md"):
-            path.write_text(safe_placeholders(path.read_text()) + "\n" + ROUTING)
+            text = safe_placeholders(path.read_text())
+            routing = ROUTING
+            if method == "agentless" and path.stem != "validate":
+                text = text.replace(
+                    "Before finishing, remove temporary reproduction/tool files from the repository diff,\n"
+                    "inspect the final diff with get_status, and call submit_patch when this stage permits it.",
+                    "Return this stage's requested report to the next stage after inspecting the evidence.",
+                )
+                if "submit_patch" in text:
+                    raise ValueError("Non-final Agentless stage references the submission tool")
+                routing = routing.replace(
+                    "Use get_status to review changes and submit_patch to finish; native echo/finish markers\nalone do not submit.",
+                    "Finish the current stage by returning its requested file list, locations or repair summary as text. "
+                    "The sequential workflow then continues to the next stage. "
+                    "Only the final validation stage finishes the entire task.",
+                )
+            path.write_text(text + "\n" + routing)
     # Native parents do not necessarily have a declarative solver package.
     sampling = {
         "temperature": 0.2,
@@ -264,6 +280,10 @@ def build_kaggle(root: Path, method: str, output: Path) -> Path:
     if method in {"mini-swe-agent", "live-swe-agent"}:
         metadata["compatibility_limitations"].append(
             "Native mandatory text action blocks and echo submission protocol replaced in the prompt by ADK function calls; upstream policy/workflow/tool-creation instructions retained"
+        )
+    if method == "agentless":
+        metadata["compatibility_limitations"].append(
+            "Localization and repair stages finish with textual state outputs; the submission tool is exposed only to final validation"
         )
     metadata["compatibility_limitations"].append(
         "Common official ADK compaction; output allowance 8192; observed parent thinking setting retained; no native context-policy hooks"
