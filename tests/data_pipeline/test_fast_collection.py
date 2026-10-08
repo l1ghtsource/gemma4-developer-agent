@@ -437,7 +437,7 @@ def test_repeated_failures_do_not_starve_fresh_candidates(tmp_path: Path) -> Non
     queue.db.execute(
         "UPDATE jobs SET attempts=125,priority=1,error='transient' WHERE repo='owner0/repo'"
     )
-    queue.db.execute("UPDATE jobs SET priority=90000 WHERE repo='owner1/repo'")
+    queue.db.execute("UPDATE jobs SET priority=9000 WHERE repo='owner1/repo'")
     queue.db.commit()
     fresh = queue.claim(set())
     assert fresh is not None
@@ -445,6 +445,22 @@ def test_repeated_failures_do_not_starve_fresh_candidates(tmp_path: Path) -> Non
     retry = queue.claim({"owner1/repo"})
     assert retry is not None
     assert retry[1] == "owner0/repo"
+    assert sum(queue.counts().values()) == 4
+    queue.close()
+
+
+def test_small_retry_precedes_much_larger_fresh_repository(tmp_path: Path) -> None:
+    config = inventory(tmp_path)
+    queue = miner.WorkQueue(tmp_path)
+    queue.seed(config, 4)
+    queue.db.execute(
+        "UPDATE jobs SET attempts=125,priority=4000,error='transient' WHERE repo='owner0/repo'"
+    )
+    queue.db.execute("UPDATE jobs SET priority=200000 WHERE repo='owner1/repo'")
+    queue.db.commit()
+    first = queue.claim(set())
+    assert first is not None
+    assert first[1] == "owner0/repo"
     assert sum(queue.counts().values()) == 4
     queue.close()
 

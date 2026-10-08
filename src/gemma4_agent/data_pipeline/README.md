@@ -171,8 +171,10 @@ workers waiting for a slot; `git_fetch` reports active downloads. Git aborts tra
 below 1 KiB/s for 30 seconds. Command timeouts kill descendants before reaping the
 parent, so Git helpers cannot retain output pipes and strand a worker after timeout.
 `phase_errors` distinguishes fetch timeouts, slow transfers, cache locks and other
-Git failures. The durable queue orders eligible work by attempt count, then repository
-size, so repeated failures cannot monopolize workers while fresh candidates remain.
+Git failures. The durable queue prioritizes 10 MiB repository-history size bands,
+then attempt count and exact size within each band. Fresh work takes precedence
+over retries of similarly sized repositories; large fresh repositories cannot
+displace smaller retryable work. No size band is dropped from the queue.
 Repeat `launch_existing --git-proxy URL` to distribute repository downloads across
 independent relay connections. Direct runs accept `GEMMA4_GIT_PROXIES` as a JSON list
 of URLs. Repository names select a stable route; overrides apply only to Git child
