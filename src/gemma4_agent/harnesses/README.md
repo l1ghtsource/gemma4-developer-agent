@@ -216,6 +216,21 @@ dev75 quality remain pending. Original symbol collisions and incomplete directed
 call relationships remain limitations; successful construction is not evidence of
 retrieval quality.
 
+`prepare_repograph_agentless_source(source, target)` copies the pinned authors'
+Agentless integration, preserving its prompts, 10-sample recipe and reranker.
+Its manifest records the removed first-55-task resume offset, matching root/async
+AST entries, and conversion of native zero-based reference ranges to the scalar
+positions expected by the enclosing-scope lookup. Raw graph tags remain unchanged.
+The original `--plausible` option loads a constant `True`; it does not execute tests.
+This historical recipe differs from the current Agentless 40-patch recipe.
+The isolated `agentless` dependency group pins the authors' OpenAI, tokenizer and
+CST packages; HTTPX0.27.2 retains the API expected by their OpenAI1.42 client.
+An isolated Linux CPU probe completed the original three-stage recipe with a
+synthetic repository and fake model: graph dependencies reached localization
+and repair, all 10 samples reached normalization/reranking, and the selected patch
+applied and corrected the example. This does not establish actual Gemma
+compatibility, context fit, solve quality or competition portability.
+
 ## OpenHands native runtime
 
 `native_openhands.run_openhands(request, output)` invokes the pinned authors'

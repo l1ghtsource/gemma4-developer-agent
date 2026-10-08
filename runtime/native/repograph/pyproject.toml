@@ -11,5 +11,16 @@ dependencies = [
     "tqdm",
 ]
 
+[dependency-groups]
+agentless = [
+    "datasets",
+    "openai==1.42.0",
+    "httpx==0.27.2",
+    "tiktoken==0.7.0",
+    "libcst==1.4.0",
+    "tokenizers",
+    "flake8==7.3.0",
+]
+
 [tool.uv]
 package = false

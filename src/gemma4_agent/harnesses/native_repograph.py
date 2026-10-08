@@ -68,6 +68,45 @@ GRAPH_EDITS = (
     ),
 )
 
+AGENTLESS_SOURCE_SHA256 = {
+    "agentless/fl/localize.py": "884a86d9b708ec21e1fd0284b5b1babd4735c57c9b79d635fdde384274cfae22",
+    "agentless/fl/FL.py": "d6be3111010803ae52fbd96df63c7c705fb078905397b15e6fff133a92757a4e",
+    "agentless/repair/repair.py": "f9af424488fc6a943319a66fa4bdc9fd400a749c4fed6deb55370ee245c806ca",
+    "agentless/get_repo_structure/get_repo_structure.py": "12888907c4e43cddf7ca83d67fdca60567ce264df020ea4723fed9a41dda8c24",
+    "run_repograph_agentless.sh": "117bdfcb9ce3ad4240906d5e4f5b12296f004940b9da92b4e9148cb15780a17e",
+}
+AGENTLESS_EDITS = (
+    *(
+        ("agentless/get_repo_structure/get_repo_structure.py", before, after, reason)
+        for name, before, after, reason in GRAPH_EDITS
+        if name == "utils.py"
+    ),
+    (
+        "agentless/fl/localize.py",
+        "        if count <= 54:\n            count += 1\n            continue\n",
+        "",
+        "A leftover dataset resume offset does not skip a sanitized single-task dataset",
+    ),
+    *(
+        (
+            path,
+            "if tag['line'] >= ",
+            "if (tag['line'][0] + 1 if isinstance(tag['line'], list) else tag['line']) >= ",
+            "Native reference capture ranges supply their one-based start to the enclosing-scope lookup",
+        )
+        for path in ("agentless/fl/localize.py", "agentless/repair/repair.py")
+    ),
+    *(
+        (
+            path,
+            "and tag['line'] <= ",
+            "and (tag['line'][0] + 1 if isinstance(tag['line'], list) else tag['line']) <= ",
+            "The enclosing-scope end comparison uses the same native reference start",
+        )
+        for path in ("agentless/fl/localize.py", "agentless/repair/repair.py")
+    ),
+)
+
 
 def prepare_repograph_source(source: Path, target: Path) -> dict[str, Any]:
     """Copy the pinned graph builder with explicit repairs to its internal interfaces."""
@@ -136,3 +175,54 @@ def collect_repograph_outputs(raw: Path, target: Path, instance_id: str) -> dict
         "n_tags": len(tags),
         "change": "Native graph bytes are unchanged; the native JSONL tag records are serialized as one JSON array for the original Agentless consumer",
     }
+
+
+def prepare_repograph_agentless_source(source: Path, target: Path) -> dict[str, Any]:
+    """Repair the pinned authors' consumer interfaces without replacing its agent recipe."""
+    if target.exists():
+        raise FileExistsError(target)
+    originals = {name: (source / name).read_bytes() for name in AGENTLESS_SOURCE_SHA256}
+    if any(
+        hashlib.sha256(content).hexdigest() != AGENTLESS_SOURCE_SHA256[name]
+        for name, content in originals.items()
+    ):
+        raise ValueError("RepoGraph Agentless differs from the pinned source")
+    patched = {name: content.decode() for name, content in originals.items()}
+    edits = []
+    for name, before, after, reason in AGENTLESS_EDITS:
+        count = patched[name].count(before)
+        expected = 2 if "tag['line']" in before else 1
+        if count != expected:
+            raise ValueError(f"RepoGraph Agentless compatibility edit is ambiguous: {reason}")
+        patched[name] = patched[name].replace(before, after)
+        edits.append(
+            {"path": name, "before": before, "after": after, "count": count, "reason": reason}
+        )
+    for name, content in patched.items():
+        if name.endswith(".py"):
+            compile(content, name, "exec")
+    shutil.copytree(
+        source / "agentless",
+        target / "agentless",
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
+    for name, content in patched.items():
+        (target / name).write_text(content)
+    files = {
+        str(path.relative_to(source)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in (source / "agentless").rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+    }
+    manifest = {
+        "schema_version": "repograph_agentless_bridge_v1",
+        "upstream_commit": REPOGRAPH_COMMIT,
+        "original_files_sha256": files,
+        "adapted_files_sha256": {
+            name: hashlib.sha256(content.encode()).hexdigest() for name, content in patched.items()
+        },
+        "edits": edits,
+        "recipe": "Original run_repograph_agentless.sh: joint three-level localization, 10 repair samples, native normalization and majority rerank",
+        "limitations": "Interface preparation only; complete native model/graph/repair execution and dev quality require separate gates. The original plausible flag loads a constant True, without executing candidate tests.",
+    }
+    (target / "compatibility.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return manifest

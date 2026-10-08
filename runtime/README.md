@@ -300,6 +300,16 @@ The original source, compatibility manifest and raw outputs are retained.
 Interface repairs and the pending full-agent gate belong to
 [the harness component](../src/gemma4_agent/harnesses/README.md).
 
+The optional `agentless` dependency group includes the pinned integration's API
+and CST dependencies. Add `--group agentless` to the locked environment/export
+commands when preparing that integration. Prepare its source interfaces with:
+
+```bash
+uv run --locked python -m scripts.harnesses.native_assets --repograph-agentless \
+  --source data/harness_sources/repograph \
+  --output third_party/repograph-agentless-runtime/agent
+```
+
 Agentless visible regression checks need the isolated extras declared in
 [native/visible-tests/pyproject.toml](native/visible-tests/pyproject.toml) and its lock.
 Prepare the Linux/Python3.12 payload without replacing the task's Pydantic or other

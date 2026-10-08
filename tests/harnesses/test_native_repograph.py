@@ -1,9 +1,15 @@
+import ast
 import hashlib
 import json
+import logging
+import os
+import pickle
 import runpy
 import shutil
 import subprocess
+from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -11,6 +17,7 @@ import pytest
 from gemma4_agent.harnesses.native_repograph import (
     GRAPH_SOURCE_SHA256,
     collect_repograph_outputs,
+    prepare_repograph_agentless_source,
     prepare_repograph_source,
 )
 from scripts import ROOT
@@ -168,3 +175,115 @@ def test_incomplete_tags_do_not_publish(raw_graph: Path, tmp_path: Path) -> None
     with pytest.raises(ValueError, match="complete tag schema"):
         collect_repograph_outputs(raw_graph, target, "project_123")
     assert not target.exists()
+
+
+@pytest.fixture
+def consumer_source(upstream: Path, tmp_path: Path) -> Path:
+    target = tmp_path / "consumer-source"
+    prepare_repograph_agentless_source(upstream, target)
+    return target
+
+
+def load_native_functions(path: Path, names: set[str], namespace: dict[str, Any]) -> dict[str, Any]:
+    tree = ast.parse(path.read_text())
+    functions: list[ast.stmt] = [
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names
+    ]
+    assert {node.name for node in functions if isinstance(node, ast.FunctionDef)} == names
+    exec(compile(ast.Module(body=functions, type_ignores=[]), str(path), "exec"), namespace)
+    return namespace
+
+
+@pytest.mark.parametrize("module", ["fl/localize.py", "repair/repair.py"])
+@pytest.mark.parametrize("line", [[5, 5], 6, -1])
+def test_original_consumer_reference_scope(
+    consumer_source: Path, module: str, line: list[int] | int
+) -> None:
+    namespace = load_native_functions(
+        consumer_source / "agentless" / module, {"retrieve_graph"}, {"deepcopy": deepcopy}
+    )
+    caller = {
+        "name": "caller",
+        "start_line": 6,
+        "end_line": 7,
+        "text": ["def caller():", "    helper()"],
+    }
+    structure = {"module.py": {"functions": [caller], "classes": []}}
+    tag = {"name": "helper", "kind": "ref", "rel_fname": "module.py", "line": line}
+    found = namespace["retrieve_graph"](None, [tag], "helper", structure)
+    assert found == ([] if line == -1 else [(caller, "module.py")])
+    assert structure["module.py"]["functions"] == [caller]
+
+
+def test_consumer_ast_matches_native_paths_and_async(consumer_source: Path, tmp_path: Path) -> None:
+    namespace = load_native_functions(
+        consumer_source / "agentless/get_repo_structure/get_repo_structure.py",
+        {"parse_python_file", "create_structure"},
+        {"ast": ast, "os": os},
+    )
+    repo = tmp_path / "base"
+    repo.mkdir()
+    (repo / "module.py").write_text("async def helper():\n    return 1\n")
+    structure = namespace["create_structure"](str(repo))
+    assert set(structure) == {"module.py"}
+    assert structure["module.py"]["functions"][0]["name"] == "helper"
+
+
+def test_single_task_is_not_skipped_by_original_resume_offset(
+    upstream: Path, consumer_source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    graph = tmp_path / "repo_structures/graph"
+    graph.mkdir(parents=True)
+    iid = "fixture_1"
+    (graph / f"{iid}.pkl").write_bytes(pickle.dumps(None))
+    (graph / f"tags_{iid}.json").write_text("[]")
+    task = {"instance_id": iid, "problem_statement": "Fix helper", "structure": {}}
+    (graph.parent / f"{iid}.json").write_text(json.dumps(task))
+
+    class FileLocalizer:
+        def __init__(self, *args: Any) -> None:
+            pass
+
+        def localize(self, *, mock: bool) -> tuple[list[Any], dict[str, Any], dict[str, Any]]:
+            return [], {}, {}
+
+    args = SimpleNamespace(
+        start_file=None,
+        target_id=None,
+        file_level=True,
+        related_level=False,
+        fine_grain_line_level=False,
+        mock=False,
+        output_file=str(tmp_path / "locations.jsonl"),
+    )
+    namespace = {
+        "load_dataset": lambda *args, **kwargs: [task],
+        "PROJECT_FILE_LOC": "./repo_structures",
+        "os": os,
+        "json": json,
+        "pickle": pickle,
+        "logging": logging,
+        "load_json": lambda path: json.loads(Path(path).read_text()),
+        "filter_none_python": lambda structure: None,
+        "filter_out_test_files": lambda structure: None,
+        "LLMFL": FileLocalizer,
+    }
+    original = load_native_functions(
+        upstream / "agentless/fl/localize.py", {"localize"}, namespace.copy()
+    )
+    original["localize"](args)
+    assert not Path(args.output_file).exists()
+    adapted = load_native_functions(
+        consumer_source / "agentless/fl/localize.py", {"localize"}, namespace.copy()
+    )
+    adapted["localize"](args)
+    assert json.loads(Path(args.output_file).read_text())["instance_id"] == iid
+
+
+def test_agent_recipe_and_prompts_remain_pinned(consumer_source: Path, upstream: Path) -> None:
+    for name in ["agentless/fl/FL.py", "run_repograph_agentless.sh"]:
+        assert (consumer_source / name).read_bytes() == (upstream / name).read_bytes()
+    manifest = json.loads((consumer_source / "compatibility.json").read_text())
+    assert "constant True" in manifest["limitations"]
+    assert "10 repair samples" in manifest["recipe"]
