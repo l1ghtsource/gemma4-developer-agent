@@ -1,5 +1,6 @@
 import gzip
 import hashlib
+import json
 import os
 import re
 import signal
@@ -14,9 +15,15 @@ from gemma4_agent.data_pipeline.models import sha256
 from gemma4_agent.data_pipeline.quality import Quarantine
 
 
-def command(args: list[str], *, cwd: Path | None = None, timeout: int = 120) -> str:
+def command(
+    args: list[str],
+    *,
+    cwd: Path | None = None,
+    timeout: int = 120,
+    env: dict[str, str] | None = None,
+) -> str:
     with subprocess.Popen(
-        args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+        args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env
     ) as process:
         try:
             stdout, stderr = process.communicate(timeout=timeout)
@@ -51,6 +58,24 @@ def kill_descendants(parent: int) -> None:
             os.kill(pid, signal.SIGKILL)
 
 
+def git_environment(repo: Path) -> dict[str, str] | None:
+    configured = os.environ.get("GEMMA4_GIT_PROXIES")
+    if not configured:
+        return None
+    proxies = json.loads(configured)
+    if (
+        not isinstance(proxies, list)
+        or not proxies
+        or not all(isinstance(p, str) and p for p in proxies)
+    ):
+        raise ValueError("GEMMA4_GIT_PROXIES must contain a nonempty JSON list of proxy URLs")
+    index = int(hashlib.sha256(repo.name.encode()).hexdigest()[:8], 16) % len(proxies)
+    environment = os.environ.copy()
+    for key in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"):
+        environment[key] = proxies[index]
+    return environment
+
+
 def git(repo: Path, *args: str) -> str:
     try:
         return command(
@@ -67,6 +92,7 @@ def git(repo: Path, *args: str) -> str:
                 *args,
             ],
             timeout=600 if args and args[0] == "fetch" else 120,
+            env=git_environment(repo),
         )
     except (RuntimeError, subprocess.TimeoutExpired) as error:
         if args and args[0] == "fetch":

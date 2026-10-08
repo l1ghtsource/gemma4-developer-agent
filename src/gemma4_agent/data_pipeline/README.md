@@ -173,6 +173,11 @@ parent, so Git helpers cannot retain output pipes and strand a worker after time
 `phase_errors` distinguishes fetch timeouts, slow transfers, cache locks and other
 Git failures. The durable queue orders eligible work by attempt count, then repository
 size, so repeated failures cannot monopolize workers while fresh candidates remain.
+Repeat `launch_existing --git-proxy URL` to distribute repository downloads across
+independent relay connections. Direct runs accept `GEMMA4_GIT_PROXIES` as a JSON list
+of URLs. Repository names select a stable route; overrides apply only to Git child
+processes and leave API routing unchanged. Each route must use its own SSH connection;
+several forwards on one SSH connection still share its TCP flow.
 Fetched fixes retain `refs/miner/fixes/<sha>` in the private bare cache so subsequent
 PR fetches can negotiate already downloaded objects. Existing `FETCH_HEAD` commits
 are pinned when a cache is reused. Candidate snapshots still contain only the base

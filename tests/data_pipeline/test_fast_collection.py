@@ -491,6 +491,37 @@ def test_invalid_git_download_limit_fails_instead_of_stalling(
         Activity()
 
 
+def test_git_routes_are_stable_and_do_not_change_api_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gemma4_agent.data_pipeline.snapshot import git_environment
+
+    proxies = [f"http://127.0.0.1:{port}" for port in (19082, 19084, 19085, 19086)]
+    monkeypatch.setenv("GEMMA4_GIT_PROXIES", json.dumps(proxies))
+    monkeypatch.setenv("HTTPS_PROXY", "http://api-route:8080")
+    routes: set[str] = set()
+    for i in range(40):
+        repo = tmp_path / f"owner__repo{i}"
+        environment = git_environment(repo)
+        assert environment is not None
+        assert environment == git_environment(repo)
+        assert environment["HTTPS_PROXY"] == environment["https_proxy"]
+        routes.add(environment["HTTPS_PROXY"])
+    assert routes == set(proxies)
+    import os
+
+    assert os.environ["HTTPS_PROXY"] == "http://api-route:8080"
+
+
+@pytest.mark.parametrize("value", ["[]", '[""]', "{}", "[123]"])
+def test_invalid_git_route_pool_is_rejected(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
+    from gemma4_agent.data_pipeline.snapshot import git_environment
+
+    monkeypatch.setenv("GEMMA4_GIT_PROXIES", value)
+    with pytest.raises(ValueError, match="GEMMA4_GIT_PROXIES"):
+        git_environment(Path("repo"))
+
+
 def test_network_circuit_requires_consecutive_failures(tmp_path: Path) -> None:
     api = PooledGitHub(tmp_path, token="test")
     api.client.close()

@@ -18,6 +18,12 @@ def main() -> None:
     parser.add_argument("--token-file", type=Path)
     parser.add_argument("--https-proxy", help="HTTPS CONNECT proxy for API and Git downloads")
     parser.add_argument("--api-proxy", help="Separate HTTPS proxy for API requests")
+    parser.add_argument(
+        "--git-proxy",
+        action="append",
+        default=[],
+        help="Git relay URL; repeat to distribute repos across independent tunnels",
+    )
     parser.add_argument("--workers", type=int, default=128)
     parser.add_argument("--git-downloads", type=int, choices=range(1, 129), default=8)
     parser.add_argument("--max-tasks", type=int, required=True)
@@ -54,6 +60,8 @@ def main() -> None:
     ]
     environment = os.environ.copy()
     environment["GEMMA4_GIT_DOWNLOADS"] = str(args.git_downloads)
+    if args.git_proxy:
+        environment["GEMMA4_GIT_PROXIES"] = json.dumps(args.git_proxy)
     if args.https_proxy:
         for key in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"):
             environment[key] = args.https_proxy
@@ -100,6 +108,7 @@ def main() -> None:
         },
         "training_or_teacher_calls": False,
         "git_downloads": args.git_downloads,
+        "git_proxy_count": len(args.git_proxy),
     }
     write_json(active, record)
     write_json(diagnostic / "launch.json", record)
