@@ -170,6 +170,11 @@ CLI runs (1–128). `git_download_limit` records the effective limit. `git_wait`
 workers waiting for a slot; `git_fetch` reports active downloads. Git aborts transfers
 below 1 KiB/s for 30 seconds. Command timeouts kill descendants before reaping the
 parent, so Git helpers cannot retain output pipes and strand a worker after timeout.
+The initial fetch deadline is 600 seconds. A growing temporary pack extends it in
+60-second intervals, capped at 1800 seconds; stalled transfers retain the low-speed
+abort. A per-cache file lease prevents concurrent fetches. After a failed fetch is
+reaped, only locks and temporary packs created by that attempt are removed. Existing
+files are preserved, and ordinary object/tree validation still gates cache reuse.
 `phase_errors` distinguishes fetch timeouts, slow transfers, cache locks and other
 Git failures. The durable queue prioritizes 10 MiB repository-history size bands,
 then attempt count and exact size within each band. Fresh work takes precedence

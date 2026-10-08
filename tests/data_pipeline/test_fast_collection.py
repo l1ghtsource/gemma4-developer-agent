@@ -200,6 +200,82 @@ def test_command_timeout_stops_child_holding_output_pipe(tmp_path: Path) -> None
     assert not marker.exists()
 
 
+@pytest.mark.parametrize("mode", ["complete", "stalled", "endless"])
+def test_command_extends_only_growing_transfers_with_a_hard_deadline(
+    tmp_path: Path, mode: str
+) -> None:
+    from gemma4_agent.data_pipeline.snapshot import command
+
+    pack = tmp_path / "pack"
+    if mode == "stalled":
+        script = f"from pathlib import Path; import time; Path({str(pack)!r}).write_bytes(b'x'); time.sleep(30)"
+    else:
+        count = 8 if mode == "complete" else 100
+        script = (
+            f"from pathlib import Path; import time; p=Path({str(pack)!r}); "
+            f"[(p.write_bytes(b'x'*(i+1)),time.sleep(.08)) for i in range({count})]; print('done')"
+        )
+
+    def progress() -> int:
+        return pack.stat().st_size if pack.exists() else 0
+
+    started = time.monotonic()
+    if mode == "complete":
+        assert (
+            command(
+                [sys.executable, "-c", script], timeout=0.25, max_timeout=2, progress=progress
+            ).strip()
+            == "done"
+        )
+    else:
+        with pytest.raises(subprocess.TimeoutExpired):
+            command(
+                [sys.executable, "-c", script], timeout=0.25, max_timeout=0.65, progress=progress
+            )
+        assert time.monotonic() - started < 3
+
+
+@pytest.mark.parametrize("timeout", [False, True])
+def test_failed_fetch_cleans_its_files_and_preserves_preexisting_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, timeout: bool
+) -> None:
+    from gemma4_agent.data_pipeline import snapshot
+
+    packs = tmp_path / "objects/pack"
+    packs.mkdir(parents=True)
+    old_pack = packs / "tmp_pack_old"
+    old_pack.write_bytes(b"old")
+    old_lock = tmp_path / "packed-refs.lock"
+    old_lock.write_text("old")
+    ref = tmp_path / "refs/miner/fixes/fix.lock"
+    ref.parent.mkdir(parents=True)
+
+    def fail(*args: object, **kwargs: object) -> str:
+        (tmp_path / "shallow.lock").touch()
+        (tmp_path / "FETCH_HEAD.lock").touch()
+        ref.touch()
+        (packs / "tmp_pack_new").write_bytes(b"partial")
+        if timeout:
+            raise subprocess.TimeoutExpired("git", 600)
+        raise RuntimeError("network failure")
+
+    monkeypatch.setattr(snapshot, "command", fail)
+    with pytest.raises(GitHubUnavailable):
+        git(tmp_path, "fetch", "origin", "a" * 40 + ":refs/miner/fixes/fix")
+    assert old_pack.read_bytes() == b"old"
+    assert old_lock.read_text() == "old"
+    assert not (tmp_path / "shallow.lock").exists()
+    assert not (tmp_path / "FETCH_HEAD.lock").exists()
+    assert not ref.exists()
+    assert not (packs / "tmp_pack_new").exists()
+    with (
+        snapshot.fetch_guard(tmp_path, ("fetch", "origin")),
+        pytest.raises(GitHubUnavailable),
+        snapshot.fetch_guard(tmp_path, ("fetch", "origin")),
+    ):
+        pytest.fail("Concurrent fetch acquired the same cache")
+
+
 def test_supervisor_restarts_failed_child_and_stops_on_success(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -440,6 +516,11 @@ def test_existing_cache_pins_fetch_head_for_future_negotiation(
         destination.parent.mkdir()
         snapshot.build_snapshot(cache, parent, destination)
         assert git(destination.parent / "checkout", "rev-list", "--count", "HEAD").strip() == "1"
+        assert not (destination.parent / "checkout/miner-fetch.lease").exists()
+        import tarfile
+
+        with tarfile.open(destination) as archive:
+            assert ".git/miner-fetch.lease" not in archive.getnames()
 
 
 def test_failed_fetch_releases_download_slot(

@@ -1,3 +1,4 @@
+import fcntl
 import gzip
 import hashlib
 import json
@@ -6,7 +7,9 @@ import re
 import signal
 import subprocess
 import tarfile
-from contextlib import suppress
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, nullcontext, suppress
 from pathlib import Path
 
 from gemma4_agent.data_pipeline.activity import activity
@@ -19,24 +22,78 @@ def command(
     args: list[str],
     *,
     cwd: Path | None = None,
-    timeout: int = 120,
+    timeout: float = 120,
     env: dict[str, str] | None = None,
+    progress: Callable[[], int] | None = None,
+    max_timeout: float | None = None,
 ) -> str:
+    deadline = time.monotonic() + (max_timeout if max_timeout is not None else timeout)
+    transferred = progress() if progress is not None else 0
     with subprocess.Popen(
         args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env
     ) as process:
-        try:
-            stdout, stderr = process.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired:
+        while True:
             try:
-                kill_descendants(process.pid)
-            finally:
-                process.kill()
-                process.communicate()
-            raise
+                stdout, stderr = process.communicate(
+                    timeout=min(timeout, max(0, deadline - time.monotonic()))
+                )
+                break
+            except subprocess.TimeoutExpired:
+                current = progress() if progress is not None else transferred
+                if current > transferred and time.monotonic() < deadline:
+                    transferred = current
+                    timeout = min(timeout, 60)
+                    continue
+                try:
+                    kill_descendants(process.pid)
+                finally:
+                    process.kill()
+                    process.communicate()
+                raise
         if process.returncode:
             raise RuntimeError(f"{args[0]} failed ({process.returncode}): {stderr[-1200:]}")
         return stdout
+
+
+def temporary_pack_files(repo: Path) -> set[Path]:
+    return set((git_directory(repo) / "objects/pack").glob("tmp_pack_*"))
+
+
+def git_directory(repo: Path) -> Path:
+    return repo / ".git" if (repo / ".git").is_dir() else repo
+
+
+def temporary_pack_bytes(repo: Path) -> int:
+    total = 0
+    for path in temporary_pack_files(repo):
+        with suppress(FileNotFoundError):
+            total += path.stat().st_size
+    return total
+
+
+@contextmanager
+def fetch_guard(repo: Path, args: tuple[str, ...]) -> Iterator[None]:
+    directory = git_directory(repo)
+    locks = {directory / name for name in ("shallow.lock", "FETCH_HEAD.lock", "packed-refs.lock")}
+    for arg in args:
+        destination = arg.split(":", 1)[-1]
+        if destination.startswith("refs/") and ".." not in Path(destination).parts:
+            locks.add(directory / (destination + ".lock"))
+    with (directory / "miner-fetch.lease").open("a") as lease:
+        try:
+            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise GitHubUnavailable("Another fetch owns this Git cache", kind="transient") from None
+        preexisting = {path for path in locks if path.exists()}
+        packs = temporary_pack_files(repo)
+        try:
+            yield
+        except (RuntimeError, subprocess.TimeoutExpired):
+            # command() has reaped the fetch and killed helpers after a timeout.
+            for path in (locks - preexisting) | (temporary_pack_files(repo) - packs):
+                with suppress(FileNotFoundError):
+                    path.unlink()
+            raise
 
 
 def kill_descendants(parent: int) -> None:
@@ -77,23 +134,27 @@ def git_environment(repo: Path) -> dict[str, str] | None:
 
 
 def git(repo: Path, *args: str) -> str:
+    fetching = bool(args and args[0] == "fetch")
     try:
-        return command(
-            [
-                "git",
-                "-c",
-                "fetch.fsckObjects=true",
-                "-c",
-                "http.lowSpeedLimit=1024",
-                "-c",
-                "http.lowSpeedTime=30",
-                "-C",
-                str(repo),
-                *args,
-            ],
-            timeout=600 if args and args[0] == "fetch" else 120,
-            env=git_environment(repo),
-        )
+        with fetch_guard(repo, args) if fetching else nullcontext():
+            return command(
+                [
+                    "git",
+                    "-c",
+                    "fetch.fsckObjects=true",
+                    "-c",
+                    "http.lowSpeedLimit=1024",
+                    "-c",
+                    "http.lowSpeedTime=30",
+                    "-C",
+                    str(repo),
+                    *args,
+                ],
+                timeout=600 if fetching else 120,
+                env=git_environment(repo),
+                progress=(lambda: temporary_pack_bytes(repo)) if fetching else None,
+                max_timeout=1800 if fetching else None,
+            )
     except (RuntimeError, subprocess.TimeoutExpired) as error:
         if args and args[0] == "fetch":
             reason = "git_fetch_failed"
@@ -192,6 +253,7 @@ def deterministic_archive(checkout: Path, destination: Path) -> None:
             if relative.startswith((".git/logs", ".git/hooks")) or relative in {
                 ".git/FETCH_HEAD",
                 ".git/ORIG_HEAD",
+                ".git/miner-fetch.lease",
             }:
                 continue
             if path.is_symlink() and (
