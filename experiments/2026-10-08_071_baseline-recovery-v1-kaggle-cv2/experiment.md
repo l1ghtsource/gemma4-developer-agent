@@ -214,11 +214,35 @@ andrey-nv-paired-review.json; other reviewed r13 successes lost to w3-nv
 include no-edit timeouts and API/schema failures. Budgets, SDK and sampling are
 unmatched, so this is a mechanism review, not an import-only ablation result.
 
-The new w5 prefixes are incomplete. Their changes include complete rather than
-minimal fixes, visible requirement/site notes, one bounded regression test and
-extra analyst/finisher stages. Only the generic complete-fix and verification
-ideas are advanced here. Extra stages require evidence of their own; no worked
-examples or root-restart strategy are adopted.
+The w5 prefixes have now completed the same 159 external-development tasks.
+Against w4-nvg's 57/159, w5-min and w5-nm each solve 49 (gain 5/loss 13),
+w5-reg solves 57 (7/7), w5-pre solves 56 (6/7), w5-fin solves 53 (7/11), and
+w5-stack solves 56 (9/10). The ICL branch has 50/159; only its aggregate is used.
+The other comparisons use task-level outcomes, but min/nm/reg source restrictions
+remain intact. Tool-event audits cover all 477 readable pre/fin/stack traces;
+the fifty changed pre/fin/stack pairs retain patch excerpts and evaluator tails
+in andrey-w5-changed-case-review.json. Twelve patch artifacts and two evaluator
+logs are missing; they are recorded as absent, not inferred to be empty or passing.
+
+These references use eight-minute sessions (fin uses nine), 28 tools (fin 30),
+80 turns (fin 90) and 240-second commands, SDK 0.2.10/0.2.13 and stand epoch v29.
+Their durations include verification and cannot supply our phase1 L4 projection.
+No newer prefix beats 57 on this matched cohort, and their differences cannot
+isolate an analyst, finisher or prompt effect. No extra stage is adopted from an
+assumed gain, and no denied file or ICL demonstration is reconstructed.
+
+Readable successful examples refine the complete-repair hypothesis: pre's linopy
+repair covers both variable and constraint attribute access (14 tests); its matchms
+tokenization handles separator formats that whitespace splitting missed (19 tests).
+Fin's MetPy repair preserves the empty-input branch (225 tests), and Babel tracks
+the call and message positions separately across nested extraction (42 tests).
+Stack's ARMI repair follows the setting's declared underlying type rather than
+the temporary value's list shape (28 tests). Losses expose the same weaknesses:
+pre drops coordinate labels by looking only in data variables; fin leaves literal
+escaped quotes in the binder; stack loses scalar-default behavior. The latter's
+patch artifact is absent, so no specific editing cause is assigned. Observed
+post-submission actions total 23/83/106 in pre/fin/stack, and schema errors total
+126/79/213. More stages or richer instructions did not remove these errors.
 
 Andrey's newer manifests use swegemma 0.2.10/adk-submission 0.2.13; our completed
 comparisons used 0.2.7/0.2.12. The official wheelhouse retrieved on this date now
@@ -374,3 +398,92 @@ overshooting responses are retained and unknown costs remain unqualified. Prompt
 finish targets and aggregate H200 throughput do not satisfy the L4 runtime gate.
 No candidate is deployment-qualified without complete usage, setup/startup/tool
 cost, the documented two-hour reserve and actual competition-like L4 evidence.
+
+## First alpha comparison 243–253
+
+All 440 planned observations completed on the same forty adaptive external_dev
+tasks under the official 0.2.11/0.2.13/0.1.0 SDK snapshot and corrected skill clock.
+The study took 56 minutes 38 seconds after research started, with 48 independent
+workers on GPUs 4–7. Caps are 360 virtual seconds, 40 tools, 60 turns and 60 seconds
+per command. Every timeout, no-patch result and error remains in the denominator.
+The common baseline control is 249; model RNG is unseeded and unpaired.
+
+| Run / policy | PASS | Gain / loss versus 249 | Mean fitted phase1 seconds | Complete usage | Decision |
+|---|---:|---:|---:|---|---|
+| 243 alpha import | 13/40 | 6/4 | 290.2 | No | Inconclusive; not promoted |
+| 244 alpha contract/import | 12/40 | 3/2 | 286.3 | Yes | Boundary-review follow-up |
+| 245 alpha existing-test | 11/40 | 3/3 | 318.1 | Yes | Reject tied branch |
+| 246 alpha adaptive verification | 12/40 | 4/3 | 290.1 | Yes | Inconclusive; not promoted |
+| 247 alpha fast | 9/40 | 2/4 | 295.6 | Yes | Reject regression |
+| 248 alpha deep | 10/40 | 5/6 | 313.3 | Yes | Reject regression |
+| 249 baseline control | 11/40 | — | 347.8 | Yes | Contemporary reference |
+| 250 mini fast360 | 9/40 | 3/5 | 310.8 | Yes | Reject on this comparison |
+| 251 OpenHands stock360 | 10/40 | 3/4 | 292.1 | No | Reject on this comparison |
+| 252 baseline fast360 | 11/40 | 2/2 | 323.2 | Yes | Reject tied branch |
+| 253 Andrey w4-nvg360 | 12/40 | 4/3 | 248.6 | No | Generation-room follow-up |
+
+All repository-cluster difference intervals include zero. They are conditional
+on adaptive selection and do not correct for candidate search. Import's two net
+cases do not establish a stronger full-set harness. Contract versus import gains
+five and loses six; test versus contract gains three/loses four; adaptive versus
+test gains three/loses two; fast versus adaptive gains one/loses four; deep versus
+adaptive gains six/loses eight. None establishes an isolated component improvement.
+The full external317 best remains the earlier 91/317 baseline, under its older
+protocol; this table is not a new score on 317 tasks.
+
+The audit covers every trace and all 71 changed outcomes against control 249.
+Its indexed patches, evaluator tails and final actions are retained in alpha-v1
+diagnostics. Excerpt review of every changed outcome, with deeper inspection of
+contract/adaptive gains and retained-case losses, supports these next hypotheses:
+
+- Successful repairs connect the full notebook caller/helper contract, reuse the
+  canonical binder type and invoke the binder, preserve object-type rejection
+  when adding a string route, remove index/grouping ambiguity, and guard the actual
+  arithmetic overflow paths. The relevant evaluator suites pass 52, 7, 62, 26 and
+  7 tests respectively. These are observed mechanisms, not isolated prompt effects.
+- All ten non-control policies lose the independently configured system
+  override by nesting it under the global/default branch. The repeated precedence
+  failure is a behavioral omission, not a setup error; baseline's independent
+  branches pass 103 tests. A short option-interaction map is worth testing.
+- Return conversion fixes miss default PMF/PDF constants; wrong warning categories
+  fail despite imports and apparently reasonable sentinel handling. All required
+  return/default branches and exact exception/warning classes need checking.
+  More thinking does not solve this: deep loses these same cases.
+- Fast changes lose None string semantics and help behavior; deep additionally
+  leaves literal escaped quotes in a new module and times out on a malformed edit.
+  Both lose retained cases and are rejected. Smaller generation is not uniformly
+  beneficial, so the next allowance experiment keeps its original-policy control.
+- Existing-test and adaptive labels do not ensure that executed verification follows
+  the intended route. Several traces create root reproducers or repeat tests; a
+  successful scratch assertion misses scalar defaults. Imports alone also cannot
+  prove branch priority or warning category. No verification route is promoted here.
+- Termination remains unreliable: post-submission actions total 22/7/15/28/19/53
+  for alpha import/contract/test/adaptive/fast/deep. Contract has the smallest count
+  but still repeats malformed edits. It is selected as a follow-up ancestor for its
+  complete usage, modest positive count and lower observed cost, not as a winner.
+
+Usage remains incomplete for Schemathesis3933 in 243, jsonargparse717 in 251 and
+DVC10831 in 253. The first two have unreturned requests. DVC has context growth
+after earlier model calls: the requested 8192 output plus at least 24577 prompt
+tokens exceeds 32768. It is not an initial-input overflow. Unknown costs prevent
+qualification, even when the known mean is low. The control's 347.8-second mean
+already exceeds a ten-hour fitted 120-task allocation before startup; contract's
+286.3-second cohort mean leaves proxy headroom, but this selected cohort cannot
+certify complete external317 cost or real four-L4 compliance.
+
+Experiments 254–267 now screen the seven retained family/reference branches
+against their own contemporary controls at 360 seconds on these forty tasks.
+Their actual compatibility gates passed before registration. A controller attempt
+with an omitted SDK import path failed before gates or registration; zero research
+observations were produced. The corrected controller preserves frozen inputs.
+
+After that screening, a sequenced four-package study tests two independent
+hypotheses: alpha 244 plus generic option/type/default/exception review versus the
+unchanged 244 package, and readable Andrey w4-nvg with 4096 output/1024 thinking
+versus its unchanged 8192/4096 reference. All use identical 360-second caps, tools
+and workflows within each pair. The allowance change is bundled, not a thinking
+ablation. No task-specific examples, denied sources, new planning stages or serving
+output clamps are added. CPU compilation passes all four; fresh actual model/tool/
+context/fixture gates remain required before research registration. Reject losses,
+repeat unstable improvements, and only then advance unchanged promising packages
+to complete external317 with complete timing and the documented deployment gates.

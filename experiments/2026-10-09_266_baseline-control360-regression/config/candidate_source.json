@@ -1,0 +1,101 @@
+{
+  "source_directory": "/data/projects/a_akifev/gemma4-agent/submissions/sub1",
+  "borrowed_at_utc": "2026-10-08T10:39:12.617200+00:00",
+  "files_sha256": {
+    "agent.yaml": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9",
+    "eval_config.yaml": "fb417d066f755f851cdc7e049a3a2cb63241635bd773278087791797478780e1",
+    "prompts/system.md": "b89f290982e493c600942589e489e97644da6a0abbc09f3022e9360cafbf4485",
+    "configs/sampling.yaml": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6"
+  },
+  "adapter_policy": "No LoRA",
+  "source_parent": "001 with refreshed exact sub1 budget/prompt",
+  "method": "baseline",
+  "parent_exp": "2026-10-09_239_baseline-control240-regression",
+  "reproduction_scope": "Exact pinned Andrey sub1 solver package; common external317 evaluator and serving",
+  "candidate_sha256": "d6c7390cc39ab97604806d1550ef56cfd6fc7d8c8382b614e37620294270de14",
+  "solver_files_sha256": {
+    "agent.yaml": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9",
+    "configs/sampling.yaml": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6",
+    "eval_config.yaml": "fb417d066f755f851cdc7e049a3a2cb63241635bd773278087791797478780e1",
+    "prompts/system.md": "b89f290982e493c600942589e489e97644da6a0abbc09f3022e9360cafbf4485"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "top_k": 40,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 4096
+    }
+  },
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "compatibility_limitations": [
+    "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+    "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+    "Real four-L4 timing, parser parity and reserve still require a deployment replay"
+  ],
+  "variant": "control360",
+  "campaign": "complete-repair-retention360-v1",
+  "hypothesis": "The complete-repair policy with its measured useful verification route retains successes on the expanded forty-task cohort under a matched 360-second allocation",
+  "single_change": "Retain the frozen source policy, tools and sampling; normalize only the session allocation and matching budget wording to 360 seconds. Matched controls normalize the same allocation from their respective frozen control policies. No solver labels or task-specific examples are added.",
+  "method_strategy": null,
+  "stage_sampling": {},
+  "parent_candidate_sha256": "17be54b6ecc7f863524963ccc285a47de5b230551ea6375977cba8353bff9219",
+  "failure_analysis_path": "experiments/2026-10-08_047_baseline-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "d06414b617bd5f62af0fa5f65bf0af3dafc5a6f7558d41958416c26b32bef077",
+  "submission_files": {
+    "agent.yaml": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9",
+    "configs/sampling.yaml": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "e0986759f2ef83badae9e9d12590a716273ee4f8755d8cafcb0579d09946afc2"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Exact forty-task adaptive failure and retention cohort previously used in 194-217 and the running alpha study; twenty tasks extend the completed 218-242 cohort. Selected before execution from positive method-specific branches, with a contemporaneous unchanged-policy control per method. This is development screening and an allocation-normalized follow-up, not a 240-versus-360 causal claim.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "candidate_selection_evidence": {
+        "219": "218",
+        "223": "221",
+        "225": "224",
+        "232": "230",
+        "235": "233",
+        "237": "236",
+        "242": "239"
+      },
+      "all_source_runs_complete": true
+    },
+    "n": 40,
+    "specification_sha256": "e286c4d026dcfebe6ea1f34e0d056644d22362fbe9a8757ffde420ac62a74340"
+  },
+  "search_budget": {
+    "candidates": 14,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Analyze all matched gains/losses, changed failed tools, empty patches and successful mechanisms. Retain every planned observation. A positive net count with retained-case losses is inconclusive, requiring correction or repeat. A candidate with stable gains and successful retention may advance unchanged to complete external317 against its contemporary control; full usage and the two-hour global reserve plus real L4 runtime evidence remain required for deployment. Reject weaker branches.",
+  "package_origin_exp": "2026-10-09_093_baseline-control240-regression",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "909f302eb450f8e570248b179762664c5cea31dcc106afea79f25b797b20dd25",
+  "source_references": [
+    {
+      "experiment": "2026-10-09_239_baseline-control240-regression",
+      "method": "baseline",
+      "variant": "control240",
+      "candidate_sha256": "909f302eb450f8e570248b179762664c5cea31dcc106afea79f25b797b20dd25",
+      "run_sha256": "eb939abfcd47757bf3d15f0bfb76b7dc9f18a0f17841315ffdc4571da1844197"
+    }
+  ],
+  "source_single_change": "Exact registered solver follow-up on a newly declared cohort; no package changes"
+}

@@ -80,6 +80,18 @@ printing a short log tail and exit with that code. If it exposes an actual sourc
 regression, correct it once and rerun the same check. If behavior cannot be checked
 with the available environment, import the changed module once and finish.
 """
+BOUNDARIES = """For changed options or flags, trace each independent decision to its consuming
+branch. Add a tiny behavior map to the existing CONTRACT/SITES note: omitted
+input, each option alone, and the interaction required by the issue. Preserve
+stated override priority; do not accidentally nest independent decisions.
+For a changed return/coercion contract, inspect every default and early-return
+path in the responsible implementation, including fallback constants. Reuse
+the repository's canonical public types; do not introduce same-named substitutes.
+Preserve exception and warning classes as well as messages, following existing
+public tests and sibling code. Before the single verification route, confirm
+the required branches and connected call sites are present in the source diff.
+Keep this review short and in the current action loop; add no planning stage.
+"""
 
 
 def completed_source(run: Path) -> dict[str, Any]:
@@ -208,4 +220,70 @@ def reallocate_candidate(source: Path, output: Path, variant: str, *, parent_exp
         submission_files=tree_hashes(submission),
     )
     write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission
+
+
+def build_generation_fork(
+    source_run: Path,
+    output: Path,
+    variant: str,
+    *,
+    max_output_tokens: int,
+    thinking_budget: int,
+) -> Path:
+    """Reduce a completed single-agent policy's generation allowance at matched task caps."""
+    ancestry = completed_source(source_run)
+    source = source_run / "config"
+    metadata = json.loads((source / "candidate_source.json").read_text())
+    path = source / "submission/configs/sampling.yaml"
+    sampling = yaml.safe_load(path.read_text())
+    if metadata.get("stage_sampling") or sampling != metadata.get("sampling"):
+        raise ValueError("Generation fork requires one recorded root sampling configuration")
+    if not 0 <= thinking_budget < max_output_tokens <= sampling["max_output_tokens"]:
+        raise ValueError("Generation fork must reduce output while retaining answer capacity")
+    if thinking_budget > sampling["thinking_config"]["thinking_budget"]:
+        raise ValueError("Generation fork must not increase the thinking allowance")
+    submission = reallocate_candidate(source, output, variant, parent_exp=source_run.name)
+    metadata = json.loads((output / "candidate_source.json").read_text())
+    parent_sampling = json.loads(json.dumps(sampling))
+    sampling["max_output_tokens"] = max_output_tokens
+    sampling["thinking_config"]["thinking_budget"] = thinking_budget
+    (submission / "configs/sampling.yaml").write_text(yaml.safe_dump(sampling, sort_keys=False))
+    metadata.update(
+        campaign="generation-room360-v1",
+        source_references=[ancestry],
+        generation_parent_sampling=parent_sampling,
+        sampling=sampling,
+        hypothesis="Smaller root output and thinking allowances leave more prompt room and reduce overshooting-call cost without changing the repair workflow",
+        single_change="Normalize session caps to the common 360-second profile, then reduce root output and thinking allowances; keep tools, verification, workflow and other sampling unchanged",
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata)
+    return submission
+
+
+def build_boundary_fork(source_run: Path, output: Path, variant: str) -> Path:
+    """Test generic interaction/type checks in a completed alpha policy without extra stages."""
+    ancestry = completed_source(source_run)
+    if ancestry["method"] != "alpha-agent":
+        raise ValueError("Boundary fork requires a completed alpha policy")
+    source = source_run / "config"
+    marker = "Preserve exact public names, signatures, return types, defaults and error messages."
+    text = (source / "submission/prompts/system.md").read_text()
+    if text.count(marker) != 1 or BOUNDARIES in text:
+        raise ValueError("Boundary fork requires one unchanged policy insertion point")
+    submission = reallocate_candidate(source, output, variant, parent_exp=source_run.name)
+    path = submission / "prompts/system.md"
+    path.write_text(path.read_text().replace(marker, BOUNDARIES + "\n" + marker, 1))
+    metadata = json.loads((output / "candidate_source.json").read_text())
+    metadata.update(
+        campaign="alpha-boundaries360-v1",
+        source_references=[ancestry],
+        hypothesis="A short option-interaction and canonical-type/default-branch check reduces repeated incomplete repairs while retaining successful source fixes",
+        single_change="Add generic branch-interaction, return/default, canonical-type and exception/warning-class review instructions to the existing action loop; retain tools, stages, sampling and common six-minute caps",
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata)
     return submission

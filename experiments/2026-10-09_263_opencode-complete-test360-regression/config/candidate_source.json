@@ -1,0 +1,128 @@
+{
+  "method": "opencode",
+  "source_url": "https://github.com/anomalyco/opencode",
+  "source_commit": "53d1eabb61e21162157817bf677da0a4ad3332e3",
+  "native_prompt_capture": {
+    "native_run": "2026-10-08_016_opencode-provider-budget-v1-native",
+    "native_request_path": "experiments/2026-10-08_016_opencode-provider-budget-v1-native/artifacts/replicate-0/fastapi_11194/attempt-0001/http_requests.jsonl",
+    "system_sha256": "e81a73c0a54e847fd3c1d35daced04e4a4fc6266cfa774f524e84c60537a8187",
+    "tool_names": [
+      "bash",
+      "edit",
+      "glob",
+      "grep",
+      "read",
+      "skill",
+      "task",
+      "todowrite",
+      "webfetch",
+      "write"
+    ],
+    "sampling": {
+      "temperature": null,
+      "top_p": null,
+      "top_k": null,
+      "max_tokens": 16384,
+      "chat_template_kwargs": null
+    }
+  },
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory",
+    "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+    "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+    "Real four-L4 timing, parser parity and reserve still require a deployment replay"
+  ],
+  "parent_exp": "2026-10-09_235_opencode-complete-test-regression",
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "complete-repair-retention360-v1",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "candidate_sha256": "b2b1ef7dc317f96d178b04a1f4d1db5e87ec7d69d6ed39678bca50d5f0a3133f",
+  "solver_files_sha256": {
+    "agent.yaml": "755c4bf42bcf44418afcc919c02e8961b782e5d21b4587d339b3b00ca7c628b0",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "281f11431e1b4873be1efbbac8ab6bb3d6b470f8d1c7688aa24d3372f674e9d5",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score",
+  "variant": "complete-test360",
+  "hypothesis": "The complete-repair policy with its measured useful verification route retains successes on the expanded forty-task cohort under a matched 360-second allocation",
+  "single_change": "Retain the frozen source policy, tools and sampling; normalize only the session allocation and matching budget wording to 360 seconds. Matched controls normalize the same allocation from their respective frozen control policies. No solver labels or task-specific examples are added.",
+  "method_strategy": "Read the nearby implementation conventions and the most relevant existing test before editing. Repair the reported behavior, including exact public API names and edge cases. Verify once, inspect the diff once and submit; do not investigate file-count differences caused by harness scaffolding.",
+  "stage_sampling": {},
+  "parent_candidate_sha256": "4858426ac8464a181342313ee0f3565d343802bcb8728717e3704e50d04fc689",
+  "failure_analysis_path": "experiments/2026-10-08_045_opencode-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "1b7ea66f67dccfb507f63a977323f151d1d310d24a7d5244eb3fb843b28dc23a",
+  "compatibility_requirements": {
+    "stock_workspace_only": true
+  },
+  "submission_files": {
+    "agent.yaml": "7da63fa17f0e78cbafdb1b44822887c48b411b67f678a85616fb8d6e014aa64e",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "e5e2ab48f54b6b80e689d19f4abf9d649c3612f83337923678a583da41e61de6"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Exact forty-task adaptive failure and retention cohort previously used in 194-217 and the running alpha study; twenty tasks extend the completed 218-242 cohort. Selected before execution from positive method-specific branches, with a contemporaneous unchanged-policy control per method. This is development screening and an allocation-normalized follow-up, not a 240-versus-360 causal claim.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "candidate_selection_evidence": {
+        "219": "218",
+        "223": "221",
+        "225": "224",
+        "232": "230",
+        "235": "233",
+        "237": "236",
+        "242": "239"
+      },
+      "all_source_runs_complete": true
+    },
+    "n": 40,
+    "specification_sha256": "e286c4d026dcfebe6ea1f34e0d056644d22362fbe9a8757ffde420ac62a74340"
+  },
+  "search_budget": {
+    "candidates": 14,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Analyze all matched gains/losses, changed failed tools, empty patches and successful mechanisms. Retain every planned observation. A positive net count with retained-case losses is inconclusive, requiring correction or repeat. A candidate with stable gains and successful retention may advance unchanged to complete external317 against its contemporary control; full usage and the two-hour global reserve plus real L4 runtime evidence remain required for deployment. Reject weaker branches.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "222d8eceb689daddb00f69e24837582d57659679becc0021f52c98964ba837b9",
+  "source_references": [
+    {
+      "experiment": "2026-10-09_235_opencode-complete-test-regression",
+      "method": "opencode",
+      "variant": "complete-test",
+      "candidate_sha256": "222d8eceb689daddb00f69e24837582d57659679becc0021f52c98964ba837b9",
+      "run_sha256": "bdce66640b2a34be42883bc12d3434390066b3ff1529210ac12b6ee2942057fc"
+    }
+  ],
+  "source_single_change": "Retain method workflow, independent planner handoffs and sampling; six stock tools, short visible requirements/sites note before the first edit, complete API/caller/default repair, protected tests/config and patch retention; one combined import and bounded existing targeted test, one source correction"
+}

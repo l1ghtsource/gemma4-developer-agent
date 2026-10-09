@@ -1,0 +1,128 @@
+{
+  "method": "qwen-code",
+  "source_url": "https://github.com/QwenLM/qwen-code",
+  "source_commit": "1aba19c87889e8bd55f5249b81e21d8de3f056dd",
+  "native_prompt_capture": {
+    "native_run": "2026-10-08_017_qwen-code-qwen-context-v1-native",
+    "native_request_path": "experiments/2026-10-08_017_qwen-code-qwen-context-v1-native/artifacts/replicate-0/fastapi_11194/attempt-0001/http_requests.jsonl",
+    "system_sha256": "4fc8290f645a53d0902cac52199dc9651c52b53ebde20c51876289c7db4b6c7d",
+    "tool_names": [
+      "edit",
+      "glob",
+      "grep_search",
+      "notebook_edit",
+      "read_file",
+      "run_shell_command",
+      "skill",
+      "tool_call",
+      "tool_search",
+      "write_file"
+    ],
+    "sampling": {
+      "temperature": null,
+      "top_p": null,
+      "top_k": null,
+      "max_tokens": 19024,
+      "chat_template_kwargs": null
+    }
+  },
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory",
+    "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+    "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+    "Real four-L4 timing, parser parity and reserve still require a deployment replay"
+  ],
+  "parent_exp": "2026-10-09_237_qwen-code-complete-import-regression",
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "complete-repair-retention360-v1",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "candidate_sha256": "ba8c6878ced2611866d5f4eb9272185178d3e96717419587cca28416a05bd408",
+  "solver_files_sha256": {
+    "agent.yaml": "38e5292b9b6ef5f820117d925100ab893e1fcca484d3e0ef08f79dd133d786ba",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "e89aa87abfcbcb26c7daec402553b18cf25c4f9e2cfdff98a70cc5458df2ea86",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score",
+  "variant": "complete-import360",
+  "hypothesis": "The complete-repair policy with its measured useful verification route retains successes on the expanded forty-task cohort under a matched 360-second allocation",
+  "single_change": "Retain the frozen source policy, tools and sampling; normalize only the session allocation and matching budget wording to 360 seconds. Matched controls normalize the same allocation from their respective frozen control policies. No solver labels or task-specific examples are added.",
+  "method_strategy": "Use a short plan of at most three steps: locate, implement, verify. Choose function names and argument names only from the supplied schemas. Use run_command for literal grep or git grep and read_file for source; native planning, search, permission and subagent tools do not exist here. Reuse earlier observations instead of repeating searches after a summary.",
+  "stage_sampling": {},
+  "parent_candidate_sha256": "0c2a537d2b177398e95206e41478f5d88e6fd57a5728c5898a7d5174fb113767",
+  "failure_analysis_path": "experiments/2026-10-08_046_qwen-code-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "85bdd67ae2e51444dce5a906cb83dd1999323176a5c15a81141ad727d345af7d",
+  "compatibility_requirements": {
+    "stock_workspace_only": true
+  },
+  "submission_files": {
+    "agent.yaml": "0b9b94b632814335fcdb22a2470a93f969950aba62fcc4d13f63e09f723caa16",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "6a9afc0a4631b81083a0f8e65192915deb904fff340fbe91dfb2110fcf5c5f4e"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Exact forty-task adaptive failure and retention cohort previously used in 194-217 and the running alpha study; twenty tasks extend the completed 218-242 cohort. Selected before execution from positive method-specific branches, with a contemporaneous unchanged-policy control per method. This is development screening and an allocation-normalized follow-up, not a 240-versus-360 causal claim.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "candidate_selection_evidence": {
+        "219": "218",
+        "223": "221",
+        "225": "224",
+        "232": "230",
+        "235": "233",
+        "237": "236",
+        "242": "239"
+      },
+      "all_source_runs_complete": true
+    },
+    "n": 40,
+    "specification_sha256": "e286c4d026dcfebe6ea1f34e0d056644d22362fbe9a8757ffde420ac62a74340"
+  },
+  "search_budget": {
+    "candidates": 14,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Analyze all matched gains/losses, changed failed tools, empty patches and successful mechanisms. Retain every planned observation. A positive net count with retained-case losses is inconclusive, requiring correction or repeat. A candidate with stable gains and successful retention may advance unchanged to complete external317 against its contemporary control; full usage and the two-hour global reserve plus real L4 runtime evidence remain required for deployment. Reject weaker branches.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "6e62f55a7cabf70927a01d7e92f0cc108f582db6dc76e43075d6335944c1f58d",
+  "source_references": [
+    {
+      "experiment": "2026-10-09_237_qwen-code-complete-import-regression",
+      "method": "qwen-code",
+      "variant": "complete-import",
+      "candidate_sha256": "6e62f55a7cabf70927a01d7e92f0cc108f582db6dc76e43075d6335944c1f58d",
+      "run_sha256": "6f4b71ded8ce08e3795da9f6350b5bd12c7f44515860f1c63a473badc7c6ea2c"
+    }
+  ],
+  "source_single_change": "Retain method workflow, independent planner handoffs and sampling; six stock tools, short visible requirements/sites note before the first edit, complete API/caller/default repair, protected tests/config and patch retention; one import check, py_compile fallback only for an untouched missing dependency"
+}

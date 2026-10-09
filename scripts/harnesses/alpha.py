@@ -1,7 +1,13 @@
 import argparse
 from pathlib import Path
 
-from gemma4_agent.harnesses.alpha_candidates import VARIANTS, build_alpha, reallocate_candidate
+from gemma4_agent.harnesses.alpha_candidates import (
+    VARIANTS,
+    build_alpha,
+    build_boundary_fork,
+    build_generation_fork,
+    reallocate_candidate,
+)
 
 
 def main() -> None:
@@ -18,11 +24,33 @@ def main() -> None:
     reference.add_argument("--parent", required=True)
     reference.add_argument("--variant", required=True)
     reference.add_argument("--output", type=Path, required=True)
+    generation = commands.add_parser("generation-fork")
+    generation.add_argument("--source-run", type=Path, required=True)
+    generation.add_argument("--variant", required=True)
+    generation.add_argument("--max-output-tokens", type=int, required=True)
+    generation.add_argument("--thinking-budget", type=int, required=True)
+    generation.add_argument("--output", type=Path, required=True)
+    boundary = commands.add_parser("boundary-fork")
+    boundary.add_argument("--source-run", type=Path, required=True)
+    boundary.add_argument("--variant", required=True)
+    boundary.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "build":
         print(build_alpha(args.variant, args.output, args.reference))
-    else:
+    elif args.command == "reallocate":
         print(reallocate_candidate(args.source, args.output, args.variant, parent_exp=args.parent))
+    elif args.command == "generation-fork":
+        print(
+            build_generation_fork(
+                args.source_run,
+                args.output,
+                args.variant,
+                max_output_tokens=args.max_output_tokens,
+                thinking_budget=args.thinking_budget,
+            )
+        )
+    else:
+        print(build_boundary_fork(args.source_run, args.output, args.variant))
 
 
 if __name__ == "__main__":

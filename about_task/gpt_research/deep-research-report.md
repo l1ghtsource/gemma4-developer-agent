@@ -204,17 +204,24 @@ The first alpha study freezes six new generic policy variants and five six-minut
 reference controls on the same forty-task diagnostic cohort. Import versus visible
 contract/import, existing-test versus adaptive verification and fast/deep generation
 are explicit hypotheses. All eleven passed official CPU compilation and actual
-execution/HTTP sampling/context/fixture gates. Experiments 243–253 started after
-218–242 with 48 independent workers on GPUs 4–7; their 440 planned observations
-remain running. Do not change their inputs or start a competing controller.
-Next, screen the six positive method branches and readable Andrey reference against
-their respective normalized controls on the same expanded forty-task cohort:
-fourteen packages, 560 observations, 360-second sessions. This study is sequenced
-after alpha and still requires fresh execution gates before registration. Preserve
-failed branches and inspect all retained-case losses. The alpha synthesis already
-tests compact complete repairs, edit-error fallback and bounded verification;
-subsequent descendants should address observed canonical-type, exception-category,
-default/precedence or termination failures only after matched evidence is complete.
+execution/HTTP sampling/context/fixture gates. Experiments 243–253 completed all
+440 observations after 218–242 with 48 independent workers on GPUs 4–7.
+Small positive alpha counts retain losses and do not establish a winner; fast/deep
+and other tied or negative branches are rejected. The
+[completed alpha review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#first-alpha-comparison-243253)
+owns scores, matched cases and timing qualifications. Preserve their frozen inputs.
+Experiments 254–267 now screen the six positive family branches and readable
+Andrey reference against their respective normalized controls on the expanded
+forty-task cohort: fourteen packages, 560 observations, 360-second sessions.
+Fresh execution gates passed before registration. Preserve failed branches and
+inspect every retained-case loss when this study finishes.
+The next sequenced four-package study tests generic branch/type/default/exception
+review in the completed alpha contract policy, and smaller root generation
+allowances in the readable Andrey reference. Each has its own unchanged-policy
+control, the same cohort and common six-minute caps. CPU compilation passes;
+actual execution gates precede research registration. These are observed-failure
+hypotheses, not assumed improvements. Keep a single active research controller
+and one sequenced follow-up; never mutate frozen solver inputs.
 Technical packages and both specifications are under
 .runtime/diagnostics/alpha-search/20261010. Repeated thread continuation keeps the
 iterative analysis and follow-up work active; completed runs and their outcomes,

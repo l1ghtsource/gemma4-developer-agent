@@ -7,6 +7,8 @@ import yaml
 from gemma4_agent.harnesses.alpha_candidates import (
     VARIANTS,
     build_alpha,
+    build_boundary_fork,
+    build_generation_fork,
     completed_source,
     reallocate_candidate,
 )
@@ -20,6 +22,14 @@ def ancestor(tmp_path: Path) -> Path:
     submission = source / "submission"
     (submission / "prompts").mkdir(parents=True)
     (submission / "agent.yaml").write_text("frozen original tool definitions\n")
+    (submission / "configs").mkdir()
+    sampling = {
+        "temperature": 0.2,
+        "top_p": 0.95,
+        "max_output_tokens": 8192,
+        "thinking_config": {"thinking_budget": 4096, "include_thoughts": True},
+    }
+    (submission / "configs/sampling.yaml").write_text(yaml.safe_dump(sampling))
     (submission / "prompts/system.md").write_text(
         "about 4.5 minutes and 45 tool calls\n"
         "## Budget: 40 tool calls, 4 minutes\n"
@@ -27,7 +37,14 @@ def ancestor(tmp_path: Path) -> Path:
     )
     digest = tree_digest(submission)
     (source / "candidate_source.json").write_text(
-        json.dumps({"method": "baseline", "variant": "original", "candidate_sha256": digest})
+        json.dumps(
+            {
+                "method": "baseline",
+                "variant": "original",
+                "candidate_sha256": digest,
+                "sampling": sampling,
+            }
+        )
     )
     (run / "run.json").write_text(
         json.dumps(
@@ -107,3 +124,99 @@ def test_budget_fork_keeps_tools_and_updates_both_budget_phrases(ancestor: Path)
         "max_turns": 60,
         "timeout_seconds": 60,
     }
+
+
+def test_generation_fork_preserves_source_and_changes_only_allowances(ancestor: Path) -> None:
+    source = ancestor / "config"
+    before = tree_hashes(source)
+    submission = build_generation_fork(
+        ancestor,
+        ancestor.parent / "generation",
+        "compact360",
+        max_output_tokens=4096,
+        thinking_budget=1024,
+    )
+    assert tree_hashes(source) == before
+    assert (submission / "agent.yaml").read_bytes() == (
+        source / "submission/agent.yaml"
+    ).read_bytes()
+    metadata = json.loads((submission.parent / "candidate_source.json").read_text())
+    sampling = yaml.safe_load((submission / "configs/sampling.yaml").read_text())
+    assert sampling == metadata["sampling"]
+    assert sampling["temperature"] == 0.2
+    assert sampling["top_p"] == 0.95
+    assert sampling["thinking_config"] == {"thinking_budget": 1024, "include_thoughts": True}
+    assert sampling["max_output_tokens"] == 4096
+    assert metadata["generation_parent_sampling"]["max_output_tokens"] == 8192
+    assert metadata["source_references"][0]["candidate_sha256"] == tree_digest(
+        source / "submission"
+    )
+    assert metadata["candidate_sha256"] == tree_digest(submission)
+
+
+@pytest.mark.parametrize(("output", "thinking"), [(0, 0), (9000, 1024), (4096, 4096), (8192, 5000)])
+def test_generation_fork_rejects_increased_or_answer_exhausting_allowances(
+    ancestor: Path, output: int, thinking: int
+) -> None:
+    destination = ancestor.parent / "generation"
+    with pytest.raises(ValueError, match=r"reduce output|thinking allowance"):
+        build_generation_fork(
+            ancestor,
+            destination,
+            "invalid",
+            max_output_tokens=output,
+            thinking_budget=thinking,
+        )
+    assert not destination.exists()
+
+
+def test_generation_fork_rejects_multiple_stage_sampling(ancestor: Path) -> None:
+    path = ancestor / "config/candidate_source.json"
+    metadata = json.loads(path.read_text())
+    path.write_text(json.dumps(metadata | {"stage_sampling": {"solver": metadata["sampling"]}}))
+    with pytest.raises(ValueError, match="one recorded root"):
+        build_generation_fork(
+            ancestor,
+            ancestor.parent / "generation",
+            "invalid",
+            max_output_tokens=4096,
+            thinking_budget=1024,
+        )
+
+
+def test_boundary_fork_preserves_non_prompt_bytes_and_source(ancestor: Path) -> None:
+    run = ancestor.parent / "alpha"
+    candidate = build_alpha("contract", run / "config", [ancestor])
+    metadata = json.loads((candidate.parent / "candidate_source.json").read_text())
+    (run / "run.json").write_text(
+        json.dumps(
+            {
+                "eval_protocol": "external_dev",
+                "method": "alpha-agent",
+                "variant": "contract",
+                "candidate_sha256": metadata["candidate_sha256"],
+            }
+        )
+    )
+    (run / "metrics.json").write_text(json.dumps({"status": "done", "incomplete": False}))
+    before = tree_hashes(run)
+    descendant = build_boundary_fork(run, run.parent / "boundary", "boundaries360")
+    assert tree_hashes(run) == before
+    original_files = tree_hashes(candidate)
+    changed_files = tree_hashes(descendant)
+    assert original_files.keys() == changed_files.keys()
+    assert [p for p in original_files if original_files[p] != changed_files[p]] == [
+        "prompts/system.md"
+    ]
+    text = (descendant / "prompts/system.md").read_text()
+    assert "override priority" in text
+    assert "canonical public types" in text
+    assert "Do not run tests, reproducers or inline assertions" in text
+    meta = json.loads((descendant.parent / "candidate_source.json").read_text())
+    assert meta["sampling"] == metadata["sampling"]
+    assert meta["candidate_sha256"] == tree_digest(descendant)
+
+
+def test_boundary_fork_rejects_another_family(ancestor: Path) -> None:
+    with pytest.raises(ValueError, match="completed alpha policy"):
+        build_boundary_fork(ancestor, ancestor.parent / "boundary", "invalid")

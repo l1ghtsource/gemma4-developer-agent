@@ -48,6 +48,22 @@ source tools/workflow/sampling and normalize only allocation and budget wording.
 Matched cohorts, paired gains/losses and aggregate L4 cost determine advancement;
 the synthesis has no established quality advantage before measured comparisons.
 
+`build_generation_fork` retains a completed single-agent package and reduces only
+its recorded root output/thinking allowances at the common six-minute task caps.
+The source must be complete external development evidence with matching package
+and sampling hashes; independent stage configs are rejected. This tests prompt
+room and overshooting-call cost without silently clamping outputs in the serving
+wrapper. Use `python -m scripts.harnesses.alpha generation-fork --source-run ...
+--variant ... --max-output-tokens 4096 --thinking-budget 1024 --output ...`.
+Compatibility gates and matched quality/runtime comparisons remain required.
+
+`build_boundary_fork` adds a short option-interaction, canonical-type, default-path
+and exception-class review to a completed alpha policy's existing action loop.
+It retains tools, workflow, sampling and verification, with no extra planning stage
+or task-specific examples. Use `python -m scripts.harnesses.alpha boundary-fork
+--source-run ... --variant boundaries360 --output ...` and compare against the
+unchanged source under the same allocation and development cohort.
+
 `kaggle_improvement.py` builds matched-budget controls and declared descendants of
 completed packaged methods. Efficient and guarded policies compress the repair
 loop; retained policies preserve the original workflow and sampling. Independent

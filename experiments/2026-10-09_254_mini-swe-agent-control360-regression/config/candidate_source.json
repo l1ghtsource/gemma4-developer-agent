@@ -1,0 +1,109 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "complete-repair-retention360-v1",
+  "method": "mini-swe-agent",
+  "source_url": "https://github.com/SWE-agent/mini-swe-agent",
+  "source_commit": "04d809ceab9df28f9adaed044884180159172930",
+  "source_pin": "04d809ceab9df28f9adaed044884180159172930",
+  "source_files_sha256": {
+    "src/minisweagent/config/default.yaml": "112aa58328f478a41cc2630702a4b89ef459e912870e05065157ed221f56701f",
+    "LICENSE.md": "0f796e58f91d1c07bb2c1b1d0f8bf3a83017c3a5dec1bdc6fae733b2cd2e875b"
+  },
+  "transferred_tool_files_sha256": {},
+  "mechanism": "Single shell action, reproduction, edit, edge-case verification",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "compatibility_limitations": [
+    "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+    "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+    "Real four-L4 timing, parser parity and reserve still require a deployment replay"
+  ],
+  "parent_exp": "2026-10-09_218_mini-swe-agent-control240-regression",
+  "parent_candidate_sha256": "2aed24d26d2809f3cdd8c7918008aab818383077c924c8c53b767335a19e3b5b",
+  "candidate_sha256": "61d902397adf3f26bb2cd84814ac97324c713f0de42a825f63eba90ce784c1ad",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "fdf4b15576d65a28bae0e2c8cfaa46fa0c423a1b153b6490e3f0218d2adb0733",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "a8bf9a0718e38abc89e361237162873a33bdf4d79e006d05c47946403f9085b3",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "source_parent_quality": "Complete native reference",
+  "variant": "control360",
+  "hypothesis": "The complete-repair policy with its measured useful verification route retains successes on the expanded forty-task cohort under a matched 360-second allocation",
+  "single_change": "Retain the frozen source policy, tools and sampling; normalize only the session allocation and matching budget wording to 360 seconds. Matched controls normalize the same allocation from their respective frozen control policies. No solver labels or task-specific examples are added.",
+  "method_strategy": "Use a thin action loop: one short shell command or function call at a time. Identify the cause from source and the issue, apply a minimal fix, then run one small reproducer. A reproducer is optional when the defect is clear; do not spend the entire session building it.",
+  "stage_sampling": {},
+  "failure_analysis_path": "experiments/2026-10-08_040_mini-swe-agent-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "aa8aa5cd49df30f5f5c88da9b1ea4c9d8815379116bed952e32425276fdc2112",
+  "submission_files": {
+    "agent.yaml": "fdf4b15576d65a28bae0e2c8cfaa46fa0c423a1b153b6490e3f0218d2adb0733",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "c71dfa757e606c5a07eec108ad41ac13915b9f253b36d2cc3826bb85786bc7d3",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Exact forty-task adaptive failure and retention cohort previously used in 194-217 and the running alpha study; twenty tasks extend the completed 218-242 cohort. Selected before execution from positive method-specific branches, with a contemporaneous unchanged-policy control per method. This is development screening and an allocation-normalized follow-up, not a 240-versus-360 causal claim.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "candidate_selection_evidence": {
+        "219": "218",
+        "223": "221",
+        "225": "224",
+        "232": "230",
+        "235": "233",
+        "237": "236",
+        "242": "239"
+      },
+      "all_source_runs_complete": true
+    },
+    "n": 40,
+    "specification_sha256": "e286c4d026dcfebe6ea1f34e0d056644d22362fbe9a8757ffde420ac62a74340"
+  },
+  "search_budget": {
+    "candidates": 14,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Analyze all matched gains/losses, changed failed tools, empty patches and successful mechanisms. Retain every planned observation. A positive net count with retained-case losses is inconclusive, requiring correction or repeat. A candidate with stable gains and successful retention may advance unchanged to complete external317 against its contemporary control; full usage and the two-hour global reserve plus real L4 runtime evidence remain required for deployment. Reject weaker branches.",
+  "package_origin_exp": "2026-10-09_072_mini-swe-agent-control240-regression",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "77a25f864c0556a616ec5df9970513fe498cc1009db67cf83fe9b6e54b43a18c",
+  "source_references": [
+    {
+      "experiment": "2026-10-09_218_mini-swe-agent-control240-regression",
+      "method": "mini-swe-agent",
+      "variant": "control240",
+      "candidate_sha256": "77a25f864c0556a616ec5df9970513fe498cc1009db67cf83fe9b6e54b43a18c",
+      "run_sha256": "d65f4a28ead3dfb8deb3f9048572ad79130e2ae2a6d2b9ab799478d94f1655f0"
+    }
+  ],
+  "source_single_change": "Exact registered solver follow-up on a newly declared cohort; no package changes"
+}
