@@ -60,6 +60,9 @@ def parents(tmp_path: Path) -> Path:
         "retained-finish",
         "command-only",
         "command-workbench",
+        "command-workbench-staged",
+        "builtin-action",
+        "builtin-action-fast",
     ],
 )
 def test_parent_is_preserved_and_each_exact_package_declares_the_common_budget(
@@ -77,9 +80,24 @@ def test_parent_is_preserved_and_each_exact_package_declares_the_common_budget(
     assert metadata["candidate_sha256"] == tree_digest(submission)
     if variant != "control240":
         assert "{hints?}" not in (submission / "prompts/system.md").read_text()
-        assert metadata["sampling"]["max_output_tokens"] == (
-            4096 if variant.startswith("retained") or variant.startswith("command-") else 2048
+        expected_output = (
+            3072
+            if variant == "builtin-action-fast"
+            else 4096
+            if variant.startswith(("retained", "command-", "builtin-action"))
+            else 2048
         )
+        assert metadata["sampling"]["max_output_tokens"] == expected_output
+    if variant.startswith("builtin-action"):
+        config = (submission / "agent.yaml").read_text()
+        assert "skills:" not in config
+        assert "- edit_file" in config
+        assert "- write_file" in config
+        assert not (submission / "skills").exists()
+        prompt = (submission / "prompts/system.md").read_text()
+        assert "run_skill_script" not in prompt
+        assert "check times out" in prompt
+        assert metadata["compatibility_requirements"]["stock_workspace_only"]
     if variant.startswith("guarded"):
         yaml_text = (
             submission / ("sub_agents/repair.yaml" if variant.endswith("-finish") else "agent.yaml")
@@ -88,7 +106,7 @@ def test_parent_is_preserved_and_each_exact_package_declares_the_common_budget(
         assert "edit_file" not in yaml_text
         assert "run_command" not in yaml_text
         compile((submission / "skills/workbench/scripts/tools.py").read_text(), "tools.py", "exec")
-    if variant.endswith("-finish"):
+    if variant.endswith(("-finish", "-staged")):
         repair = (submission / "sub_agents/repair.yaml").read_text()
         finish = (submission / "sub_agents/finish.yaml").read_text()
         assert "submit_patch" not in repair
@@ -103,9 +121,25 @@ def test_parent_is_preserved_and_each_exact_package_declares_the_common_budget(
         prompt = (submission / "prompts/system.md").read_text()
         assert "old_string" not in prompt
         assert "ast.parse" in prompt
-    if variant == "command-workbench":
+    if variant.startswith("command-workbench"):
         assert (submission / "skills/command-workbench/scripts/bootstrap.py").is_file()
         assert "OBSERVED_SHA" in (submission / "prompts/system.md").read_text()
+    if variant == "command-workbench-staged":
+        root = yaml.safe_load((submission / "agent.yaml").read_text())
+        assert root["sub_agents"][0]["config_path"] == "sub_agents/bootstrap.yaml"
+        assert root["sub_agents"][-1]["config_path"] == "sub_agents/finish.yaml"
+        repair = (submission / "sub_agents/repair.yaml").read_text()
+        assert "skills:" not in repair
+        assert "include_contents: none" in repair
+        prompt = (submission / "prompts/system.md").read_text()
+        assert "{workspace_ready}" in prompt
+        assert prompt.count("{problem_description}") == 1
+        assert "run_skill_script" not in prompt
+        assert "submit_patch" not in prompt
+        assert metadata["compatibility_requirements"]["guarded_edit"]
+        assert (
+            metadata["stage_sampling"]["bootstrap"]["thinking_config"]["include_thoughts"] is False
+        )
 
 
 def test_command_tools_keep_agentless_planning_context_and_original_sampling(parents: Path) -> None:

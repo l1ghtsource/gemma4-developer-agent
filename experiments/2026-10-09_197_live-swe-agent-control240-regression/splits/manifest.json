@@ -1,0 +1,3392 @@
+{
+  "split_id": "cv_v2",
+  "frozen": true,
+  "eval_protocol": "external_dev",
+  "dataset_path": "data/external317/tasks.jsonl",
+  "dataset_sha256": "565252cc737424511d9c6374d250f64a6ab03595d0a171b6af4c583b17414da5",
+  "counts": {
+    "external_dev": {
+      "n": 317,
+      "by_repo": {
+        "schemathesis/schemathesis": 3,
+        "CS-SI/eodag": 3,
+        "nesquena/hermes-webui": 3,
+        "macbre/sql-metadata": 2,
+        "youssofal/MTPLX": 1,
+        "python-wheel-build/fromager": 1,
+        "graphistry/pygraphistry": 2,
+        "tox-dev/tox": 3,
+        "databricks/dbt-databricks": 3,
+        "vprusso/toqito": 3,
+        "pypa/twine": 2,
+        "PennyLaneAI/pennylane": 2,
+        "microsoft/Qcodes": 1,
+        "PyPSA/PyPSA": 2,
+        "unit8co/darts": 1,
+        "pypa/build": 1,
+        "tobymao/sqlglot": 3,
+        "cpp-linter/cpp-linter-hooks": 1,
+        "koxudaxi/datamodel-code-generator": 3,
+        "ucfopen/canvasapi": 1,
+        "marshmallow-code/marshmallow": 1,
+        "Delgan/loguru": 3,
+        "getmoto/moto": 2,
+        "idaholab/MontePy": 3,
+        "stanfordnlp/dspy": 3,
+        "con/nwb2bids": 1,
+        "psd-tools/psd-tools": 2,
+        "sqlfluff/sqlfluff": 3,
+        "conan-io/conan": 3,
+        "PyCQA/isort": 1,
+        "containers/ramalama": 1,
+        "pallets/click": 2,
+        "joke2k/django-environ": 1,
+        "gammapy/gammapy": 1,
+        "nilearn/nilearn": 3,
+        "joshuadavidthomas/django-bird": 2,
+        "aws-cloudformation/cfn-python-lint": 1,
+        "deepset-ai/haystack": 3,
+        "omni-us/jsonargparse": 3,
+        "scikit-learn/scikit-learn": 1,
+        "stravalib/stravalib": 1,
+        "python-scim/scim2-models": 2,
+        "Avaiga/taipy": 1,
+        "beeware/briefcase": 3,
+        "scipp/plopp": 3,
+        "Python-Markdown/markdown": 2,
+        "ResearchObject/ro-crate-py": 1,
+        "sciunto-org/python-bibtexparser": 1,
+        "joke2k/faker": 2,
+        "jsonpickle/jsonpickle": 1,
+        "pypa/virtualenv": 3,
+        "niconoe/pyinaturalist": 1,
+        "sympy/sympy": 3,
+        "iluvcapra/pycmx": 1,
+        "facelessuser/pymdown-extensions": 3,
+        "yukinarit/pyserde": 1,
+        "spack/spack": 1,
+        "aeye-lab/pymovements": 3,
+        "microsoft/fabric-cicd": 3,
+        "networkx/networkx": 3,
+        "zwicker-group/py-pde": 2,
+        "BrianPugh/cyclopts": 3,
+        "AbsaOSS/generate-release-notes": 1,
+        "dstackai/gpuhunt": 1,
+        "narwhals-dev/narwhals": 3,
+        "piskvorky/smart_open": 2,
+        "pydata/xarray": 3,
+        "yt-project/unyt": 1,
+        "vndee/llm-sandbox": 1,
+        "mwouts/jupytext": 1,
+        "holoviz/param": 1,
+        "SciTools/iris": 1,
+        "rwth-i6/returnn": 1,
+        "google/secops-wrapper": 1,
+        "PyPSA/linopy": 2,
+        "canopen-python/canopen": 1,
+        "ipython/ipython": 3,
+        "aws-cloudformation/cfn-lint": 3,
+        "octodns/octodns": 1,
+        "authlib/authlib": 1,
+        "dask/fastparquet": 1,
+        "All-Hands-AI/openhands-aci": 1,
+        "fonttools/fonttools": 1,
+        "hgrecco/pint-pandas": 1,
+        "iterative/dvc": 3,
+        "mpmath/mpmath": 3,
+        "stfc/PSyclone": 1,
+        "fsspec/universal_pathlib": 1,
+        "spulec/freezegun": 2,
+        "sunpy/sunpy": 1,
+        "privacyidea/privacyidea": 1,
+        "mitmproxy/mitmproxy": 1,
+        "Pyomo/pyomo": 3,
+        "luolingchun/flask-openapi3": 1,
+        "hgrecco/pint": 3,
+        "agronholm/sqlacodegen": 2,
+        "pypa/cibuildwheel": 1,
+        "sktime/skpro": 1,
+        "Flexget/Flexget": 3,
+        "oracle/macaron": 1,
+        "Unidata/MetPy": 2,
+        "pydicom/pydicom": 1,
+        "pymc-devs/pymc": 2,
+        "pydata/sparse": 3,
+        "sdv-dev/RDT": 3,
+        "more-itertools/more-itertools": 1,
+        "vega/altair": 1,
+        "jelmer/dulwich": 3,
+        "googlefonts/ufo2ft": 1,
+        "terrapower/armi": 3,
+        "Kozea/WeasyPrint": 3,
+        "tox-dev/pipdeptree": 1,
+        "openmrslab/suspect": 1,
+        "spdx/tools-python": 1,
+        "matthewwithanm/python-markdownify": 3,
+        "geopandas/geopandas": 3,
+        "QuantEcon/QuantEcon.py": 1,
+        "scrapy/scrapy": 2,
+        "dwavesystems/dwave-system": 1,
+        "stfc/fparser": 2,
+        "skrub-data/skrub": 1,
+        "XLSForm/pyxform": 1,
+        "matchms/matchms": 1,
+        "cloudtools/troposphere": 1,
+        "meltano/sdk": 2,
+        "tweag/FawltyDeps": 2,
+        "ome-zarr-models/ome-zarr-models-py": 1,
+        "python/typing_extensions": 1,
+        "deshaw/pyflyby": 1,
+        "yt-dlp/yt-dlp": 2,
+        "encode/django-rest-framework": 1,
+        "sdv-dev/Copulas": 1,
+        "pytest-dev/pyfakefs": 1,
+        "pysmt/pysmt": 1,
+        "dpkp/kafka-python": 2,
+        "cdent/gabbi": 1,
+        "MindscapeHQ/raygun4py": 1,
+        "aeon-toolkit/aeon": 1,
+        "callowayproject/bump-my-version": 1,
+        "pasqal-io/Pulser": 1,
+        "mesonbuild/meson": 1,
+        "materialsproject/custodian": 2,
+        "scikit-rf/scikit-rf": 1,
+        "MahjongRepository/mahjong": 1,
+        "prjemian/spec2nexus": 1,
+        "praw-dev/praw": 1,
+        "dynaconf/dynaconf": 1,
+        "mitmproxy/pdoc": 1,
+        "cekit/cekit": 1,
+        "ASPP/pelita": 2,
+        "feature-engine/feature_engine": 1,
+        "bridgecrewio/checkov": 3,
+        "pdfminer/pdfminer.six": 1,
+        "Kozea/Radicale": 1,
+        "lektor/lektor": 1,
+        "capitalone/datacompy": 1,
+        "python-control/python-control": 3,
+        "lincolnloop/goodconf": 1,
+        "projectmesa/mesa": 1,
+        "wemake-services/wemake-python-styleguide": 1,
+        "OpenMDAO/dymos": 1,
+        "qBraid/pyqasm": 1,
+        "reflex-dev/reflex": 3,
+        "cta-observatory/ctapipe": 1,
+        "MarketSquare/robotframework-robocop": 1,
+        "koaning/scikit-lego": 2,
+        "pypa/setuptools": 3,
+        "useblocks/sphinx-needs": 1,
+        "astanin/python-tabulate": 1,
+        "kedro-org/kedro": 2,
+        "holoviz/holoviews": 1,
+        "iterative/shtab": 1,
+        "tefra/xsdata": 1,
+        "systemd/mkosi": 1,
+        "theupdateframework/python-tuf": 1,
+        "AzureAD/microsoft-authentication-library-for-python": 1,
+        "amaranth-lang/amaranth": 1,
+        "python-babel/babel": 1,
+        "pyjanitor-devs/pyjanitor": 2,
+        "litestar-org/polyfactory": 1,
+        "canonical/operator": 1,
+        "juaAI/stationbench": 1,
+        "pvlib/pvlib-python": 2,
+        "wireservice/csvkit": 2,
+        "tianocore/edk2-pytool-library": 1,
+        "softlayer/softlayer-python": 1,
+        "Galileo-Galilei/kedro-mlflow": 2,
+        "keon/algorithms": 1,
+        "Kinto/kinto-http.py": 1,
+        "spacetelescope/gwcs": 1,
+        "stefmolin/data-morph": 1,
+        "wntrblm/nox": 1,
+        "sphinx-doc/sphinx": 1,
+        "mmcdermott/MEDS_transforms": 1
+      }
+    }
+  },
+  "task_bindings": {
+    "x_schemathesis__schemathesis-4087": {
+      "snapshot_sha256": "5f149fbb9badecbde975d93dd454283581634502e2a9782a3f8d7a13ec52ad4a",
+      "lock_sha256": "020795f7092667b32c83ccfdca245fb1f5f8b272de5a80c2db21e1518d8a080b"
+    },
+    "x_cs-si__eodag-2176": {
+      "snapshot_sha256": "ebd4d9451eb99a95a699707500780b56e1a88329d84a5f52f7413455fdc0baa4",
+      "lock_sha256": "3e1886dcaced5298699bdc5e5c01c310e2a4dbba8e38683e4978836b2c684f16"
+    },
+    "x_nesquena__hermes-webui-2056": {
+      "snapshot_sha256": "84b5fb8f9e4fe5291f3bdd815bd97d65e094f803f701daecb2d8cc1b42f3bbf2",
+      "lock_sha256": "f58fbd6dd3bc9887e9581de4170eed5d0f2ad8fa1bb8323a20e3523efed35d07"
+    },
+    "x_macbre__sql-metadata-625_interface": {
+      "snapshot_sha256": "548df787912c62e08480a3f71ac87ede7610d8f4c5f45d13bb197726a3b01178",
+      "lock_sha256": "93f778fdd2bdfc77e29f88e77895b4f2eeefa94a961afbbfa46333d3939d2516"
+    },
+    "x_youssofal__mtplx-21": {
+      "snapshot_sha256": "470de96e01e1df302f35dcde1538088c838b4b2a50abae11302ebed30b65c8c5",
+      "lock_sha256": "20229cf805b50c53a73dbc46b90e20d82592a4eb95031b1b069eb89b2fa9572e"
+    },
+    "x_nesquena__hermes-webui-1818": {
+      "snapshot_sha256": "2c4904f4e31c3b2a59accb0a65aa830da3ecaf4a2a78f1e5f2234ba30338154e",
+      "lock_sha256": "f58fbd6dd3bc9887e9581de4170eed5d0f2ad8fa1bb8323a20e3523efed35d07"
+    },
+    "x_python-wheel-build__fromager-1106": {
+      "snapshot_sha256": "d8fa3b831c4518ae1b71f971bf2d2af24e4fc52476acc45449c0dad693e5c1ab",
+      "lock_sha256": "8c21261b7a116fb2863403daed01926c892ddfcf154ae5cf321c7b4d39b4b602"
+    },
+    "x_schemathesis__schemathesis-3933": {
+      "snapshot_sha256": "4e1e0c701ec3972c440312af0daa218f9deac8f0ad651704dac2b904ff8eec2f",
+      "lock_sha256": "44d606176f770f1d9c1fc856ecfab3893b98b679c1b7aa83af784b5e29d537e5"
+    },
+    "x_graphistry__pygraphistry-1277": {
+      "snapshot_sha256": "ee52ae0077fb428c36fc6e5ce97a4f86325bbd4a39bb8e5c83f508f503305e4d",
+      "lock_sha256": "c8a56a81f12a6fd03e3dcef3f3bb4b46b593d6356c101dde69cd38f998b5d1ac"
+    },
+    "x_tox-dev__tox-3931": {
+      "snapshot_sha256": "c0dd73bae4b5ff95142d26dccbc542d5947b75f508bc5fa611efea20850646f6",
+      "lock_sha256": "29022f10164a72698ccd582e6f5ce61d08a5d38d9e51eed5cfdadebbfb58a870"
+    },
+    "x_databricks__dbt-databricks-1428": {
+      "snapshot_sha256": "38e4d080a4b084ac0eab314de0f9f18c991227af88e3e18db1bf67a814a1ff47",
+      "lock_sha256": "f470d0cf9a1a73ccd2d6ee8ab4fc75ef5788e4f52695f04f7ad1aa87cd84d82a"
+    },
+    "x_vprusso__toqito-1538": {
+      "snapshot_sha256": "0bae2491d0d01f5a66cf5d2d4d093aec9067355ab99c1b9cba8fd06a83f90ace",
+      "lock_sha256": "1687fce5d56709f25b3a379fe5faacc2e67b7738128abb230c9a8d6266691a07"
+    },
+    "x_schemathesis__schemathesis-3778": {
+      "snapshot_sha256": "1aaa46976ba6ce5da27b30d7b2d89658b58931406f06118f5055464a18b0bb99",
+      "lock_sha256": "51a9d377c4d4a4d9f130cfaae06f10238b5cba6f3df161313d3f24ad2c3825f3"
+    },
+    "x_pypa__twine-1309": {
+      "snapshot_sha256": "5fdcf06a4f48d9d27c30f5ba9469f43693678c3c316baf04d01011fac48f1518",
+      "lock_sha256": "e9d217299a8b30ccf018a2d565cc7f1e5a80f1589eff4f531d017f6344515089"
+    },
+    "x_pennylaneai__pennylane-9298": {
+      "snapshot_sha256": "e6fa1d1e3dde7b0c0badd8fbf3ff34c4be9abbe656686ac0cb707f78d0a3b7f9",
+      "lock_sha256": "d79e629ac00f81b04a5ff04070b7f22a90a9a849d51fb10ea3875a31b33a2b06"
+    },
+    "x_microsoft__qcodes-8039": {
+      "snapshot_sha256": "f33740a37fe2b42a02d8bf811f39e21e4bb45d362115d9dae8c5ed21c789b922",
+      "lock_sha256": "32418d2a809a1db532b0066e938ccca3753346da69286625bb6cb4216e221fbd"
+    },
+    "x_pypsa__pypsa-1653": {
+      "snapshot_sha256": "56ac6e94b493dd3137529ce6b02d7954598c158ee39603828d27cb42c25335a6",
+      "lock_sha256": "de3a3e93e195fb0289a3282e07d1bdece2c29bc3dede33d31c03d9d5ebbd783b"
+    },
+    "x_nesquena__hermes-webui-330_interface": {
+      "snapshot_sha256": "9b12ed9eab12518a9a908ce3d46339a736e98533ae393c3e016a60baa2897f41",
+      "lock_sha256": "c3b6bee36b1df40ddeb76c6b4d29f805c6f53530ee0c936e1c7171870c632e10"
+    },
+    "x_unit8co__darts-3065": {
+      "snapshot_sha256": "c0d9d97f9b4a8622b6db93a6787351008d31a2f617ba866896f59f10a63f85be",
+      "lock_sha256": "6233d224fd13eadad7eae44ac3898ed96e0fef072ed2361da1bb59524665c8c0"
+    },
+    "x_pypa__build-1027": {
+      "snapshot_sha256": "f0155b6015ce4646da7d264eb34d2742a5b0775d41ad4c967998e33f9205264d",
+      "lock_sha256": "c3d29d0eb275e3638ebf674f465db8e6c56287dfa69b86c440dae42948c8e020"
+    },
+    "x_tobymao__sqlglot-7479": {
+      "snapshot_sha256": "836998bbe9fd828337e75bcaf8803eac062f0fa6b52679f67ebceea1f45519d9",
+      "lock_sha256": "d1673b3c863864a42fc85621b5476a576e1a0a32e01460be533f674b34f8f89e"
+    },
+    "x_graphistry__pygraphistry-1107_interface": {
+      "snapshot_sha256": "d88fc8fe558f509f43aa9acd0c2bdd0da02e7bd663eda731515f3031c35d9f3c",
+      "lock_sha256": "748437fd40af564a88950ac8c539966ed27a6c557d9400e23a721797c52d4734"
+    },
+    "x_cpp-linter__cpp-linter-hooks-206_interface": {
+      "snapshot_sha256": "b9e0fda25f74ed3c9aa086462fb7eeee87c2514c7358845c231eb30b37bd3677",
+      "lock_sha256": "4a82435b3c3b10bd0c1da741343ea2bb5bde5727c2a9e822bb57d63df6f02459"
+    },
+    "x_tobymao__sqlglot-7457": {
+      "snapshot_sha256": "b7247076af9ab364e85f7f4a4fe1b210b9c0838f82df08d05aa9d2f44de974e2",
+      "lock_sha256": "e9a93646dbfaa773f6d4f7f38a6424962d5b10957d9a312a8bad8c56b9041292"
+    },
+    "x_koxudaxi__datamodel-code-generator-3071": {
+      "snapshot_sha256": "8a323892f3cb3a080a56400e3c26e569ff080fb4489903cb35b73cfc140de261",
+      "lock_sha256": "768450bd395532ab33e631de8566ee8db40ea1f3a97d41739553bb150a732ed3"
+    },
+    "x_koxudaxi__datamodel-code-generator-3070": {
+      "snapshot_sha256": "2b2c519961e09257ba5545790a8c9366670209ade63b97b041db32e493b9cc54",
+      "lock_sha256": "768450bd395532ab33e631de8566ee8db40ea1f3a97d41739553bb150a732ed3"
+    },
+    "x_ucfopen__canvasapi-716": {
+      "snapshot_sha256": "865d5524376e5ab6fcb72d1e843df37ab5835bcd53f281db0a812d9fc8125ff3",
+      "lock_sha256": "56c15983c42ea1a17c67a3b9e63c397f659836e700cbacdabb9062f7982c49ab"
+    },
+    "x_marshmallow-code__marshmallow-2925_interface": {
+      "snapshot_sha256": "93bcdb60bbf49d2c27ddf5b5a6ffe5be994d841009ec082a323ec67324437a69",
+      "lock_sha256": "b844ec5c68ea7831209f1177c6dc8e8817312e83e841134a68fd56a495f00622"
+    },
+    "x_delgan__loguru-1451": {
+      "snapshot_sha256": "302fb90719334ab4f2cecbf09d26d771cabaa269b4dc5d0d3270bf86d11c9a40",
+      "lock_sha256": "0be08136afce92e1a3b458bb096974569a15b20eb546862415c216c5ea8f7050"
+    },
+    "x_getmoto__moto-9903": {
+      "snapshot_sha256": "f068ac704474772f81897ebf20ea6ab6956b4a40c622e56813120da0e272be99",
+      "lock_sha256": "2a3d82f803114a36bc5b3793d4a73e77636e270259ca3f69ac87c197214f31c3"
+    },
+    "x_idaholab__montepy-933_interface": {
+      "snapshot_sha256": "5ad9bd564811a8bf3650170ae5ba480f2f52440fa55a9728d7774dcb3c3fffff",
+      "lock_sha256": "5da1be70751c1ccce88afc61886a4e6176e3303ab8e84c2d4955dd2864162024"
+    },
+    "x_stanfordnlp__dspy-9478_interface": {
+      "snapshot_sha256": "484bca17d1966d27452a41895ca29041662699ed0e09c69a149736f6df20daf8",
+      "lock_sha256": "898664bd0f5167381454a24f7b8644795abef914c2162fbd5dffd0e794a76882"
+    },
+    "x_vprusso__toqito-1484_interface": {
+      "snapshot_sha256": "5347fc36047b6099f74451c65d245d6020b72d47a88f7b2762b067267dcc060b",
+      "lock_sha256": "eff332fd55bf627617a153354a859bf902378881b934dcab1841cc5b9b4bf1bb"
+    },
+    "x_con__nwb2bids-347_interface": {
+      "snapshot_sha256": "981322db479793634ffc5d98a3b34827818346843b367bc8a6ace3ca1cdb4a56",
+      "lock_sha256": "9aa809c33ece0b06e576d14af7fa6a6f97c1239465d60ae9ad46faf10d49d8c9"
+    },
+    "x_psd-tools__psd-tools-593": {
+      "snapshot_sha256": "00927a0c78434433cfb2c1e70301113d8709989a09509b334d318170b57574ff",
+      "lock_sha256": "3f1603c940e97d040ecdf558a5db963ebe8646e70e0007656d47d29c9ecc7e96"
+    },
+    "x_sqlfluff__sqlfluff-7622": {
+      "snapshot_sha256": "3c1249f57f94bc41a331e403b8538dd449c6c5d6b2a8d826a2f2886d126ede38",
+      "lock_sha256": "65c1cb77995056f954a342cbe7d26507f6babd626517929f11a858acdcd8e6d0"
+    },
+    "x_sqlfluff__sqlfluff-7617": {
+      "snapshot_sha256": "d2ca101c7c95133bb900fcf1e7144d67beb57871ac3a73d33f4eb6a67a03687a",
+      "lock_sha256": "fe607f9e5cfa0362f13ccef7e6170509370d3e9c61595db08346f6eb65b37b8e"
+    },
+    "x_sqlfluff__sqlfluff-7615": {
+      "snapshot_sha256": "48cb1e189d36094be46c3f392fc643f53ee8a2c8801810c2613a3da93f4c92f9",
+      "lock_sha256": "21d1372c4dca66fa0ff116bd25ccd7f80e8f0b7053415a7aba18b7817010258d"
+    },
+    "x_conan-io__conan-19750": {
+      "snapshot_sha256": "0c3c119661c1bb5556eb3c92e7e56a3dc26cae6647294bef6942ec7edfb5421a",
+      "lock_sha256": "1eb5e4e5c70525d437cf54abc9fed59db1a676065e064ef8491c33eeb21e1743"
+    },
+    "x_pycqa__isort-2491": {
+      "snapshot_sha256": "9716b1145b52ab03d8853e8f632be7fa9715df4468d527d617a71cf1f9497e10",
+      "lock_sha256": "3ee07b8da865214be33a52435ed3f0aae8c6324a03f8922967ae96127dd47593"
+    },
+    "x_koxudaxi__datamodel-code-generator-3046": {
+      "snapshot_sha256": "12200a1472cdf2381bd641ab0b45aecf6e5c5972161863738b57b77554f92f73",
+      "lock_sha256": "bf371f7586b4a5214ff341b25b7fcc00d3f81686ba5d743053822d84dccafa35"
+    },
+    "x_conan-io__conan-19735_interface": {
+      "snapshot_sha256": "2ec4805f99c4869f9cb8373730c33753a22686f86e345327631212f18bb8a26a",
+      "lock_sha256": "12bfb9b2db723178cb49d1b64367846ebbb259f5c275711ecaeb368b6603d389"
+    },
+    "x_containers__ramalama-2487": {
+      "snapshot_sha256": "9d1bc418475c5d2c4807b5d8801113f7a83cf73e3cc540a8d8e03272229fa79d",
+      "lock_sha256": "fb44cc55da095c03f3b9534a89c84fafa0032a4099561c7b300f11ee90b0e3a5"
+    },
+    "x_tox-dev__tox-3846": {
+      "snapshot_sha256": "9f02760cf8cb39f91df7428635be174e57affb6c448686394f85d59d6fd7dec8",
+      "lock_sha256": "8f268e3f5845595b355978a5ef9487a3923fa3ec3fed079366e7342402d60638"
+    },
+    "x_tobymao__sqlglot-7187": {
+      "snapshot_sha256": "cff366c74b51fcd82854b2a18b6f4499ffc85e4e69334c8d6e13b264b39b4047",
+      "lock_sha256": "e215b0b3372495153aeaebe22a3fd2b6412897821e55a8d83b11a7b6b39908d1"
+    },
+    "x_pallets__click-3239": {
+      "snapshot_sha256": "bec9116eb7419ad256fb58fe3ea0becc1fbc47f91e63f053bf74080d8acffa2b",
+      "lock_sha256": "f7886929a571593447ce830195e29e7329ecabcbfb4ad4575f84c16c8dad1237"
+    },
+    "x_psd-tools__psd-tools-551": {
+      "snapshot_sha256": "cda07a2e3884dcfb885a75f781a41ac51e63f3a028d64ee25dbe6ec9848df700",
+      "lock_sha256": "8ee25b75d3a8682253badad7e0fa148369bcfce309a0af8cb07d68d8ec9b58da"
+    },
+    "x_tox-dev__tox-3810": {
+      "snapshot_sha256": "65a0fa04daa9a068efd745f3140752e7c57e051bbd7a0db125e5bcb84b37d6dd",
+      "lock_sha256": "78761c037d7c8a02f1fad1dffa7f98f71da8aa85a464044cfb6bb97a561d884e"
+    },
+    "x_joke2k__django-environ-592": {
+      "snapshot_sha256": "2a0a2e0c88126b294634c9cbc19e0f8b47321f859e6200647916de34d5339488",
+      "lock_sha256": "593c5ad360be34a00b989b4792676acc9712982297a5c5ea4257a38f13510fa2"
+    },
+    "x_gammapy__gammapy-6409": {
+      "snapshot_sha256": "f19ce07fba8e82fb6674bd42ebfda6bac53cc8eadfe323f89a7fb9a56a820780",
+      "lock_sha256": "e3c345f0228280d24253f03aa20804cc1420f2b096c59459e3deb9206d85df1a"
+    },
+    "x_nilearn__nilearn-6031_interface": {
+      "snapshot_sha256": "3235e8b222faba04e2e122fd2ff733047cdd266b30351afd299bdd3abc4dc914",
+      "lock_sha256": "a451ac2e141d55b7bc4f2dfcf203d59161ba31c68d10176b7450adcb2ca8116d"
+    },
+    "x_conan-io__conan-19604": {
+      "snapshot_sha256": "34771a20ed764762038e495ccc84610866819cad387f5e626d53ef20f1da3826",
+      "lock_sha256": "98cf4148d25b2eec69a51de5add1eb99ee124726fe0e5c7aef1865fe8d0f88e7"
+    },
+    "x_joshuadavidthomas__django-bird-239": {
+      "snapshot_sha256": "40302fd3970faf08301aaeedf458a81e55f26c83fc5e2d46cb633a90669ad774",
+      "lock_sha256": "d2a8fcf5b0f9933606c36ccee29bbacae2202ce63e70432eb67b9eb25dd904dd"
+    },
+    "x_aws-cloudformation__cfn-python-lint-4368": {
+      "snapshot_sha256": "8a5b4c054c1882d6a379dfdfe03546220b41b2efe2ef590bde896eb8bbe90294",
+      "lock_sha256": "e12be1fa6b8df086964727012bd020576d525f867bf07b7797e007971cf62c0c"
+    },
+    "x_deepset-ai__haystack-10547": {
+      "snapshot_sha256": "2e42c29a55b51c152decf14ca262b384235343d9045915e35e0f075b267d8c8e",
+      "lock_sha256": "4c9c8d58a41273b91e76ae3ddb8386313517a1060427ab9431ca4976133f9cfe"
+    },
+    "x_getmoto__moto-9727": {
+      "snapshot_sha256": "02dcddd11aa491b0956bdac371b9380460cdc1ff855671dfb43944db5cb52996",
+      "lock_sha256": "45a343558bb5cd46eedc6e34c2d0e37a0869f0306ad59f74f2630e97a891bf6f"
+    },
+    "x_omni-us__jsonargparse-839": {
+      "snapshot_sha256": "ab884ff715ae5ed14143ef4ff49cbf42a45b69e17dd9b7315ad67d9ea3c122f0",
+      "lock_sha256": "4f2f7679067a060a0735862826182dd2abd9af8660467ab3a2144cdae36c0c4a"
+    },
+    "x_scikit-learn__scikit-learn-33168": {
+      "snapshot_sha256": "d0b0948c56d36c348b2c51dfc7a272cc3a088b018e8e780654749ed93b3cd57c",
+      "lock_sha256": "ecf90f2c5d620e1782c9514640bc52ed1bb1a5623e27015ecf6904a152ce38a4"
+    },
+    "x_stravalib__stravalib-709_interface": {
+      "snapshot_sha256": "b1a9bcd993cceab34bab92d2786416c5e68810812e465580d1f720f736dcb116",
+      "lock_sha256": "af49de9ab37225189ba26070209a97cf6c784fbe95e4f9b29763162010d1c1a9"
+    },
+    "x_python-scim__scim2-models-126": {
+      "snapshot_sha256": "5b87a9ceb91c05ea636fb996093d20506dee77abd586a1803732d18845109a1a",
+      "lock_sha256": "bdd7d05d7c6e1e852b044ceee4cd18e87ebe6ff517a456cd509883419337079d"
+    },
+    "x_avaiga__taipy-2797": {
+      "snapshot_sha256": "859349c34f8285d48fe91a33e460f1a4e4c97133d7e6ea80c30bc136d3f91a0b",
+      "lock_sha256": "32f0783f49c7904555bf31df1b5fe37d5fc287ca4030a4df43ed3119ce014004"
+    },
+    "x_beeware__briefcase-2651": {
+      "snapshot_sha256": "ff5e7f3705daa01991ebb13d95d7c3d000047c42525440b599feb8e41d12c869",
+      "lock_sha256": "50563ce76429a53a4c7832a3d733c9ae5e68bc637e592b6132887cfdee93a190"
+    },
+    "x_python-scim__scim2-models-120": {
+      "snapshot_sha256": "96ed554a1d5f02e046c289a21d8816b42b6d3a0cd2b7d0a01841ce5375a46119",
+      "lock_sha256": "9099967fb470ba0c03ea50aa292d49ded7609e86ebcfb661925fa03c72ed00af"
+    },
+    "x_scipp__plopp-513": {
+      "snapshot_sha256": "33e9ccad7517510a7b2ce32f595ba5eed3a143c3baef8da4a870d7b23fab3449",
+      "lock_sha256": "9df3e579589de37e80e9f7a28867649f69e820d4deafb6553bac49f7919efb02"
+    },
+    "x_python-markdown__markdown-1587": {
+      "snapshot_sha256": "c455dc93bf7bbf0d0e73b891230d7a051987e96c31576a2ff0171d5ad2280940",
+      "lock_sha256": "1da4f27666e0c5862f0685924fe79a3243dfd5785327f6bad93a379596397046"
+    },
+    "x_researchobject__ro-crate-py-248": {
+      "snapshot_sha256": "1c8e3e288465cc434bfcd7ad05a934d03c1992836b04550b77e51dc30423d84b",
+      "lock_sha256": "07c408f37eb8b76be88c1c965e36b8ccd749ce063e6351e42fc0dc63a5547d02"
+    },
+    "x_idaholab__montepy-882": {
+      "snapshot_sha256": "322f040fbefa7b210fea7dc75de40e55097a051a35a30dd602da95e2ac7be001",
+      "lock_sha256": "f2dd1d61ee174938f8b88b4ed3de1185d4310f760958925c90be4311fccda657"
+    },
+    "x_sciunto-org__python-bibtexparser-515": {
+      "snapshot_sha256": "605b89a1d220636b6c6233690f167da6d09aa5c86ee3ee9521f971ab5cbf2835",
+      "lock_sha256": "fa0a42fe28c26ef8b9378b23d6214f4544508d6a95cbe68865fb7067cc6ddc52"
+    },
+    "x_joke2k__faker-2309": {
+      "snapshot_sha256": "8c08373a74b2156e4e197eb17a76fc96aa6b7a146a5a75356201046c43e57682",
+      "lock_sha256": "6315446c0fedc2b33ee93b2933382a0230bd5a7844ff63326d918f05b130f623"
+    },
+    "x_jsonpickle__jsonpickle-588": {
+      "snapshot_sha256": "9d8717f0d3ca4105f343703e741555756a776e0a10e1f01b00af1ed452b7f520",
+      "lock_sha256": "31f4cd35ab9a42b1912f74822732d0162b69730b7e011e8b33711732055953f5"
+    },
+    "x_pypa__virtualenv-3015": {
+      "snapshot_sha256": "58ad45999b1e36f6e65013a2bf3a55cdc2952dcbc943096edf695e8c068b63bc",
+      "lock_sha256": "a5f5110c5709942092392ca9e07ddc3e3e3e93c00abf4accc3c609f8fc38e9f3"
+    },
+    "x_niconoe__pyinaturalist-643": {
+      "snapshot_sha256": "c1351e1923958c3431961295c2720fee6cb4fac36e17f9955730de9c2fc812ec",
+      "lock_sha256": "11adb802e300d13523853107e440954738638b879aa4030d718d53f7be43d3fc"
+    },
+    "x_delgan__loguru-1425": {
+      "snapshot_sha256": "f0e2c484e86dce006d45ad7eb933df6fc9a584283b2e6eba0a33051b5ca53143",
+      "lock_sha256": "e806bcb3aa54d8215ee9f4b33207463eb26c4bfbc2b75f536858fde6b61a43fd"
+    },
+    "x_sympy__sympy-28790": {
+      "snapshot_sha256": "370e79725d9f4ec3c6904efe48537f0bb563aa325e770951865429ae148105f3",
+      "lock_sha256": "ab76b1cb433ec2ebba3a441d7b3eab5e0356ae707d12b672f0f3911f4534a70e"
+    },
+    "x_iluvcapra__pycmx-15": {
+      "snapshot_sha256": "c5099e391fb289312331297881ef5a955f78f3b1f92317a9fc3d5002bae623c4",
+      "lock_sha256": "b30ff7b9e284aca4af79d202c92735eac55225ac3196b95d14b955ea570b0259"
+    },
+    "x_facelessuser__pymdown-extensions-2807": {
+      "snapshot_sha256": "d5f0e7cefccbc78b6a2b3af1351d80117267b048bd7ea93ac30e2393bfa138ab",
+      "lock_sha256": "4b4d2a7ae5ff26a5ef091b723d858c11f6625f4525fb80be39d62beb8ccdae59"
+    },
+    "x_yukinarit__pyserde-682": {
+      "snapshot_sha256": "3a1737961e4be2952c40275c4371cee32c576317610e2c399913b8295eeb6c5c",
+      "lock_sha256": "73fed8ebbad2eb6ba9f1af6e01c98e4376475507786cef81c28d1b6a38808ff6"
+    },
+    "x_sympy__sympy-28738": {
+      "snapshot_sha256": "18f0b7076ae37d3651ccb45930cc17fd18eb749c69ffa94ad2ca7eaed4ed7569",
+      "lock_sha256": "ab76b1cb433ec2ebba3a441d7b3eab5e0356ae707d12b672f0f3911f4534a70e"
+    },
+    "x_spack__spack-51723": {
+      "snapshot_sha256": "1eb2c8a41d649af86efa63609288e84b5250dc4c81b3d5ecb8e045d17c1f9c4d",
+      "lock_sha256": "b38a1af2d78b06a2597a623a321436562b0eb75ce6ebd75583f4fa6dd992b985"
+    },
+    "x_aeye-lab__pymovements-1408": {
+      "snapshot_sha256": "5c778a1e1aadd0fa1399175f1831b425409deeb0b1d926f3d93a4e5f1049feab",
+      "lock_sha256": "a1ce28354cbdf4365cbf0e8106aca2771f26bfed373a1a19f6ce6a714024a9a0"
+    },
+    "x_microsoft__fabric-cicd-670": {
+      "snapshot_sha256": "ea4f09f954b628ee88747ce32fec6d1d63d4514761e5717634af3fa9c494324f",
+      "lock_sha256": "b403de3094cbc03e686a3b82a11907c4f270f6327d0512332eeb165918852442"
+    },
+    "x_networkx__networkx-8369": {
+      "snapshot_sha256": "1beb392ed96327625346f80d094c2f25b2f314614c7f073d4326a0a3517cbcb0",
+      "lock_sha256": "8a5b344853a7657c9e382992b6acc00a04f637f866f906b34523035be4d069dd"
+    },
+    "x_deepset-ai__haystack-10189": {
+      "snapshot_sha256": "ac7b5a8a151cdb9511989e13af2fa5e51392585ea377e523a36354098e808b88",
+      "lock_sha256": "298c694270ae5d777d1ce897d2b8109f57d56e0422863d3357ba62b8d686b8fa"
+    },
+    "x_zwicker-group__py-pde-733": {
+      "snapshot_sha256": "03f72c66ab0c96d2b83bc871f4514276963111a62136b39ff572ce6455059604",
+      "lock_sha256": "31741f502b1a9d545e2493739eb8d734fac43c27e8f6ba4024f8f3e55f9591c5"
+    },
+    "x_sympy__sympy-28660": {
+      "snapshot_sha256": "8b85bcafa63aa726e6b473d986838324b0b8e3664e478ccc09f8a9e69d328a15",
+      "lock_sha256": "028e87d40ed143aa38e5b457900604af55f0cd14a75ed9dddd7940514e9bf98c"
+    },
+    "x_BrianPugh__cyclopts-701": {
+      "snapshot_sha256": "8fed9b6ac5dba044a910fdc1ef651790ccc873c9ba19f1510d071f5ef8979ac9",
+      "lock_sha256": "bccd11ab9645955b58dc8ffadbe76e151ed306134fa2ba0291fdb7bea654a3d4"
+    },
+    "x_AbsaOSS__generate-release-notes-207": {
+      "snapshot_sha256": "f61dfec9413492c7c719866f4694b94ad669f39cc4b6fbf5d085a95fd78ee287",
+      "lock_sha256": "3fe1cb8b3bdec51f572ff3c6a4110cf744ce2b8ff1d12c87d4e09f35be3c3201"
+    },
+    "x_idaholab__MontePy-850": {
+      "snapshot_sha256": "41abb1f0d118c8f0f444c421ba2e24848c5efe8d8b23acd095b4a9c60e491dd0",
+      "lock_sha256": "ee38522314bb99d53e7945750ac07a7f43cc29389cff16c866948af8cd2d342e"
+    },
+    "x_dstackai__gpuhunt-197": {
+      "snapshot_sha256": "cd12abaae599ce324e1d8d39a34332e3adb53066ce7127ca54f017797611ff36",
+      "lock_sha256": "a1b901f6c42a9ef223d550df5c44c37751fb72c7a69e2fbaf56e09b8b02ec8c9"
+    },
+    "x_beeware__briefcase-2546": {
+      "snapshot_sha256": "5d7605f918597eb84e728eab77ae64c4d746ad1fe7537401cdb5e3385c826c6b",
+      "lock_sha256": "a6449ae8ee99e7e9e580dd1b999a477d1c572f2bec4477022eb7680d68f4a7d1"
+    },
+    "x_narwhals-dev__narwhals-3251": {
+      "snapshot_sha256": "1107a95bf6365c42c47be6a4081c915260e75e2f4369daa9b9935049b1fd6418",
+      "lock_sha256": "bf9c3aacf9bb7ee325d613fd0f1cebca00aac5efbe1e2353596e551f5c4b4ca0"
+    },
+    "x_BrianPugh__cyclopts-633": {
+      "snapshot_sha256": "86373cf63c979ce26812075ed8243a5970595d4dc31bf2e87663f236387621e5",
+      "lock_sha256": "70fb363a7e65e2565376568d17b53d0490abfe2dbcba802d5fa0616a5dad8305"
+    },
+    "x_BrianPugh__cyclopts-609": {
+      "snapshot_sha256": "d4200f0b72852e69b80cc146b73da4f2d5179e041673326f871ec501cbbf37f5",
+      "lock_sha256": "c59495b17b49ef49579a47486a9f91450517230d3c80b25318deb34534353ec0"
+    },
+    "x_piskvorky__smart_open-892": {
+      "snapshot_sha256": "d5d1f5a9c2533a7703870cc9fe411188d2c4035a92632ccafa3e6e551d14be9c",
+      "lock_sha256": "c2d0ea89c859482b7bd025368fbd502b0146c61552bc142b10941b6a53c91921"
+    },
+    "x_piskvorky__smart_open-889": {
+      "snapshot_sha256": "44a9267ccdb107064098bcf09e4136c52a19e362dd95f8f1c21dda6a5ae4a6e3",
+      "lock_sha256": "30f1ffc5eba5506362e99aae43ad9746050dae58f68fbff6f4efe89b8eccda72"
+    },
+    "x_pydata__xarray-10838": {
+      "snapshot_sha256": "b0c6f5324148bd232ebab4ab926df47fb784c0dec7be42314d8b9844ec298e47",
+      "lock_sha256": "283ac2b7107be7b71b5fa890ae992fd1af797d406c07b0b7f10c41c8b2cd9702"
+    },
+    "x_yt-project__unyt-593": {
+      "snapshot_sha256": "be243e417719fc9d4b8a81d0f647dc5fdcffd3a0dc54452de10ff24ad127a582",
+      "lock_sha256": "3bddd433aaefa37d4e1f89cde83e5686b7023a5a1d84737827fed755a2763b61"
+    },
+    "x_nilearn__nilearn-5741": {
+      "snapshot_sha256": "ec5e87675ffe865d8428fd186c40111b8583db25a840bf2c14d86e1d10ebe547",
+      "lock_sha256": "475ca82b4b1f17553a009c720801f347e7f753b6f5ca534a15544fb9da16d940"
+    },
+    "x_nilearn__nilearn-5739": {
+      "snapshot_sha256": "bc0eb72eac7f871f938e075b7857ab0b17306aa7dc7f8a25ecf34bec493eb982",
+      "lock_sha256": "a85db785e47dfd0dce2ff7281e8b6c36b2f31fc8698ec9541271a329c8d3a3bf"
+    },
+    "x_vndee__llm-sandbox-101": {
+      "snapshot_sha256": "07773d889c5c49d7078a8d99b8dc75336dea1d86ff395d23c0e8925cfbf63f5d",
+      "lock_sha256": "557e16fd2c1837722cea3b8d57a37bf049c3fab09ba7ef55a28a4b81913a3ebb"
+    },
+    "x_mwouts__jupytext-1443": {
+      "snapshot_sha256": "df114171e01928fc6779af6ba7435473ed6e099d68dd508c2ecca36eb146747e",
+      "lock_sha256": "b0de9bcddd089ac060c0c0ffe96ebab96b8f059c2d19b1314c7d4cf44f9377b6"
+    },
+    "x_omni-us__jsonargparse-781": {
+      "snapshot_sha256": "2d7151f025e3aecdbca8f79c2b1f2c0d136ce111a8e0c829e5706d77f32ba969",
+      "lock_sha256": "c261b00e0abec7519a317687843155aa4e921a2336b9e0cf5392ef22505b790d"
+    },
+    "x_holoviz__param-1073": {
+      "snapshot_sha256": "af739ca6ce7a55c3d026d0764d792b200757f329f047248de169179e72668578",
+      "lock_sha256": "4329a182f95908c940a48bdb94f9b0298c628321c86d50baf4aa3b60efd6e042"
+    },
+    "x_SciTools__iris-6719": {
+      "snapshot_sha256": "f75d30f4cc2e8dd5e761001d4f11621ccc346695d7ca5e3a388b19d90438f54a",
+      "lock_sha256": "a710337303cabbb4af45fdcfad53bf75b5f271b4dac8b2b1a2c611be9e7a770c"
+    },
+    "x_rwth-i6__returnn-1764": {
+      "snapshot_sha256": "295eb2327b98e1f43fe1097606932cf97f07100f7ced2648a11c373339b304fb",
+      "lock_sha256": "1f297c35506e2c07cd1763da6924a4c6f7070fe5e95462e4bbd811c4454acb77"
+    },
+    "x_google__secops-wrapper-119": {
+      "snapshot_sha256": "9d426b586a5d6c0fd866f2fdaa8c87fc5256fc21c4a332ff11ce4b0d5766987f",
+      "lock_sha256": "8cf3eff775ee3e9c5eb6ee38455e22fcc6ad576b3cb3429666f0226c40f7bcf1"
+    },
+    "x_pydata__xarray-10723": {
+      "snapshot_sha256": "df60f0b49b6d52a63b027f585895369840f3e71e8d59835795d59183cfcc7d1a",
+      "lock_sha256": "48e7981d2e02e80bbbfdb3f92dd46556adc1ba0ff29a07783cb610a0a8cddea3"
+    },
+    "x_PyPSA__linopy-494": {
+      "snapshot_sha256": "2a6b650fbb786ffb8c08c37597525d43393c272ec48ff6a0c8f71700ab759262",
+      "lock_sha256": "505666f7b4384bfdb2d621bd4f77bc6c8658a70e516e850812e056eda9b13807"
+    },
+    "x_zwicker-group__py-pde-712": {
+      "snapshot_sha256": "12939eee57e29e5a9ae0d27717d140e4e7e50bae59ca67f52368555b813c9212",
+      "lock_sha256": "638891b2299b104781164064e9b846de5d49424aa55920f574d787121954a7c3"
+    },
+    "x_canopen-python__canopen-613": {
+      "snapshot_sha256": "de6e0c3aec4f55b482fe81cef09ed21b6b1c02b1f2d2a35bb80b92e7b85a43de",
+      "lock_sha256": "ee3ea4e6a47f6172967c399a606abeb288386f48babb3b61630006bb834aab98"
+    },
+    "x_ipython__ipython-14982": {
+      "snapshot_sha256": "bdd900a6e56222985453fa12bdc9f7b121b2a4a64fe1682004bd7daa8bc735ce",
+      "lock_sha256": "76b54e04d9c73ad4d5c9b8bdfab755a2944d582113c2dae98e7b8b600f2896af"
+    },
+    "x_stanfordnlp__dspy-8739": {
+      "snapshot_sha256": "6754a7e48bbd4c0cb0bcde8d750bce3bb10c0eae57e1592aa42a11c953867a9f",
+      "lock_sha256": "c9a4f29d041bbdb07a3ecf946a086774c4658a6589fb1504458a5b9cb4ace298"
+    },
+    "x_networkx__networkx-8211": {
+      "snapshot_sha256": "1207da48ff18efeb6a220b524cb058ba8610fb602e3a145d90e1b0b8f9e965e9",
+      "lock_sha256": "c26ac17ece59beeaf25028e714f6fdcb5591d2a6a85399dc5b1879bd967b9e78"
+    },
+    "x_deepset-ai__haystack-9748": {
+      "snapshot_sha256": "43f1679fae79d345210ac7b302b4113fa6f9dcf1121cdd397726340817bb64f5",
+      "lock_sha256": "0e5a0be505bf63863e4e2e44a15c25c0b20b0789b7b1ed3f7adf2fc258ca5e20"
+    },
+    "x_stanfordnlp__dspy-8718": {
+      "snapshot_sha256": "8ebf8e14f296089f74eb9944504ba5c384d25cfcdd38c0fce4e9ca36bab78a05",
+      "lock_sha256": "278cdf427f990e9fbf716d784a59c68278076f6cac7f026df3166817f6b63a03"
+    },
+    "x_aws-cloudformation__cfn-lint-4236": {
+      "snapshot_sha256": "aab3610021e3269f649b63d65c53238adfd51113a08240844937b7ac99d81823",
+      "lock_sha256": "a55b358344a6267137fa2f22088eb9a74fc42fb4b8e319e579cca244780c8f9f"
+    },
+    "x_octodns__octodns-1298": {
+      "snapshot_sha256": "eaab8a1d6b1eaa4051b652c81c127f230cc2166ac4429953bd61804c78e610e1",
+      "lock_sha256": "ffbd310df2c20c5b1ae7ed40838ba5980fccc4015cd3e39e000a91dce7dc6dd1"
+    },
+    "x_macbre__sql-metadata-583": {
+      "snapshot_sha256": "ef1ca7db8f93f3b19f5a0f7ab475fff6bd3a1447f8bc1fdc4bc773b8dc334b8f",
+      "lock_sha256": "f8eb226300d1c1c5bfa62fd9068ca64d0c7a829adf0d31fd61826537e3aa9000"
+    },
+    "x_authlib__authlib-800": {
+      "snapshot_sha256": "437f643b53c501978e7e47e2e859b435ed6f0553ac05cb06dde8544de5b8275a",
+      "lock_sha256": "fcb62c02cca8f3c4f6a31db76247066202182ee02c6edb3dda266738e60ca8f1"
+    },
+    "x_dask__fastparquet-961": {
+      "snapshot_sha256": "c127cb32e40e5eac8100b259bfc8b31d472357a91c5ac4feaf26198803d2b851",
+      "lock_sha256": "4ff90c2be3434296ee10c10a5558afd56926fe218e87de2db3e315e2a845e336"
+    },
+    "x_ipython__ipython-14964": {
+      "snapshot_sha256": "44f710d29813d488341359b475276024e01453883a4f50156b14aa0e2f6532a9",
+      "lock_sha256": "b2322982f3d51a438f5cfb833b4d05d4bdc65c977216a1ae27e110d699c94698"
+    },
+    "x_All-Hands-AI__openhands-aci-157": {
+      "snapshot_sha256": "7b1dc2b120e7cf4e9d8c165a6735799e048111dbbf4fa77a962559915333870c",
+      "lock_sha256": "c05e09b812dfbd4b67b43fddda8e25e9fdd7f5e9602203e0a3c3429043a467a8"
+    },
+    "x_fonttools__fonttools-3907": {
+      "snapshot_sha256": "b27277cb386c550b9ad1268ecdd988a2130ac9b491f344fd9e926ffd69e9fadb",
+      "lock_sha256": "a28f7409bdce3f23a16d171c6f2c7fa80c2b25e4859c8f675c59701642e29f66"
+    },
+    "x_hgrecco__pint-pandas-287": {
+      "snapshot_sha256": "15c293141f43662173f66475e82984a8f1b203f61c178f3abc3a514e71bf3aa3",
+      "lock_sha256": "6e12caa6e50ddd9da07ce190aaf2dfd844f59d6a475e0564eb47d2d5fda9e7c4"
+    },
+    "x_iterative__dvc-10844": {
+      "snapshot_sha256": "ecef0b4a31b9b66364491affad321e8626a165aaf31445dca23cba4b9cbdd937",
+      "lock_sha256": "a522912021c1f7d39772f41c2f5ca5785dab4ce47ff8d1dd53aef680961defeb"
+    },
+    "x_iterative__dvc-10843": {
+      "snapshot_sha256": "609794a6457697aecdaf674f96ed22abab2bf9fe6de565865aa810b3165d0eab",
+      "lock_sha256": "a522912021c1f7d39772f41c2f5ca5785dab4ce47ff8d1dd53aef680961defeb"
+    },
+    "x_networkx__networkx-8196": {
+      "snapshot_sha256": "d7b60d161fbbbf98e5a0f563d754ae51d416cda284215bed121dba0207635ee3",
+      "lock_sha256": "e3ae3f1f6abf96a7237aee2f02648ec0c059844f66c373c5fcda06ffa2258f4c"
+    },
+    "x_mpmath__mpmath-992": {
+      "snapshot_sha256": "046dee7b331040cd2a26459ee235e0159292a9c8441df6a9eaa4c1902cfc4e4e",
+      "lock_sha256": "974c3f7506c8e65df4cfcfddd7aad522f3d23c2fa0ea77363a2907ec67d7c865"
+    },
+    "x_stfc__PSyclone-3093": {
+      "snapshot_sha256": "fc7317cfd06191b2b3f562969b906a82d1083a4fc986c8052f27180d553228c0",
+      "lock_sha256": "fbe02e863be9a8aa2a85bfbb66a1779a68dfeca7beac1534d6d6826f85d2d490"
+    },
+    "x_fsspec__universal_pathlib-395": {
+      "snapshot_sha256": "cf7cb970d0fdfaa2006e1bcddf23abbadb856dff284a83f73fb9d10a48a613e9",
+      "lock_sha256": "c0a3e65b139736e2548ba7b18fafeb5ba8abd52c2dde399c7e1417e7adb60942"
+    },
+    "x_PyPSA__PyPSA-1325": {
+      "snapshot_sha256": "2005daeef9f7565107f644903e9c0c0f2eb34a886880e2dd556d037959a44cab",
+      "lock_sha256": "182dcb4db3eb3d0c68139b5a3d6d434c5d777bc6f50f4337d3e4b27e7d1ee45c"
+    },
+    "x_spulec__freezegun-582": {
+      "snapshot_sha256": "7bdfa188c75b133ece58ed5ec14bb153586814257c4bfa336a55e0ad4ef17cdc",
+      "lock_sha256": "5a3e9e3fb10844a0e67e1908fc22e4cc8408565a0be9763a6da957551eb2b75e"
+    },
+    "x_vprusso__toqito-1298": {
+      "snapshot_sha256": "85b0068bc497ec02d40b4bfad90fcdc84417f4780647297e14ed1ee05a783805",
+      "lock_sha256": "6f31e3f7051d93d4c649d5d82598428196cd01da1a67e9bdcd2e86a48c905e35"
+    },
+    "x_sunpy__sunpy-8316": {
+      "snapshot_sha256": "150fb7416b69580f6a5f327cd2f77d6ab40ad42251940d8663036e76d5c1a6d8",
+      "lock_sha256": "b5b66631c4a2ac5071fa8e088b159d177e2c0fbb5a09cb886217db7181ab1b95"
+    },
+    "x_privacyidea__privacyidea-4542": {
+      "snapshot_sha256": "0c714cd732feb2d35061f851760c6da64fb08b08f727738e50c9a329dd0be2db",
+      "lock_sha256": "bf75bc733945da23cb6dbf9df039f11a3f6a3e0315000714abe312a3ba1858cc"
+    },
+    "x_microsoft__fabric-cicd-465": {
+      "snapshot_sha256": "1a503fe435f1db6215959e632fbe94f6b11aa8cb1ccb5f7c03f1104339ee1a90",
+      "lock_sha256": "61d299a2bb8a7017f6d766809b57b8ca9b59f4b32f105df160d92cd9f0a87fff"
+    },
+    "x_iterative__dvc-10831": {
+      "snapshot_sha256": "64a8eeb89b10b4960b251fab51428990084a5adc37198328bb9738eaa5f5a0d4",
+      "lock_sha256": "80a9bf9d3e24c2e691277e9226051dd101f98c1430a9a5972aa480a8a17fd5c5"
+    },
+    "x_mitmproxy__mitmproxy-7827": {
+      "snapshot_sha256": "10fbaf4bfd4d762b47e2d7e617db54f8a1ce038b74cd3c539550260f7213e0fa",
+      "lock_sha256": "ed213251cd1694521cba039fe1a13386ee5c15093f777301a0dbf0527627a8e9"
+    },
+    "x_Pyomo__pyomo-3679": {
+      "snapshot_sha256": "b9ccfc18b754b211b35ffa07a494a43cf3d8f73cb2be87da39398e0912065b5a",
+      "lock_sha256": "08c07e2129c724780bc89f2e02ba369db2548953539b05af52829596d06a184f"
+    },
+    "x_luolingchun__flask-openapi3-232": {
+      "snapshot_sha256": "a2c977130bcde4370828bf3a0c28b73b6b95b6cef8d87dfc22f498da4172af55",
+      "lock_sha256": "6b5391c0e0ac78b9ab35a71d485287932237fec5fdeca5c936b942b1b08049cd"
+    },
+    "x_hgrecco__pint-2203": {
+      "snapshot_sha256": "ebc1c58474c04275546f134af41a3260c9154fb88ea0efdd6669ea6c6adcab2d",
+      "lock_sha256": "983c5f46fadb429771a9ab503cedccadde6f8afe4101080b1cf019cefab51203"
+    },
+    "x_pypa__virtualenv-2940": {
+      "snapshot_sha256": "55a0b333aaf0c750b7095b67a2055c0b34e3bbf44c666408093279a136e71672",
+      "lock_sha256": "ccf48e7e34a079aaaf2968f5e04c57767caeeeb973e51c6e82ecee3ebe8d30b5"
+    },
+    "x_databricks__dbt-databricks-1131": {
+      "snapshot_sha256": "0e81d2beb927ebd4fc33ad6f22a30d643c2983fe1af6104d21a101776c21028f",
+      "lock_sha256": "01ab4691f3c8ac4b40d5d876f505040b3e4e16a62870e9f1512b2ece396d21bb"
+    },
+    "x_agronholm__sqlacodegen-419": {
+      "snapshot_sha256": "7ebd2cfc7bc2af73f30b2af38b2a6415ce602f49e805664eaf84f3a5bce4c196",
+      "lock_sha256": "e8bef0c211b8d82c89a8155a0b0cab5d687a672836cf8bcdaa0b2bfa73f3200d"
+    },
+    "x_pypa__cibuildwheel-2541": {
+      "snapshot_sha256": "89b9ab2b0a98bc8e98837d48d2fd548ae7c705e843fb58dcaa0fda95904f4bcb",
+      "lock_sha256": "d51da75ac26351d4ef7e401fbe8baf65501246102a27bb3bb039d4081254b52c"
+    },
+    "x_sktime__skpro-574": {
+      "snapshot_sha256": "92e873d6ac5a96356fc136f436b76f5d0981ce5a8e623e2db02947a80cdc0719",
+      "lock_sha256": "0115d508f4192b81c0df763c8f93b96f315d3e38eb654a1fd758661d3673fbaa"
+    },
+    "x_Flexget__Flexget-4518": {
+      "snapshot_sha256": "25e3076522847aad4a75edd6108391e59e0d66d746c4416815df2d6320f49d4a",
+      "lock_sha256": "40fa04c3bc5306708a086303bc3a304221a81c1f6c96db9ddc7d3fd99009307f"
+    },
+    "x_oracle__macaron-1136": {
+      "snapshot_sha256": "366056e6eb7d51e20ecc2e681ec9808d7ae0e2a5f347d34caea85c386762a47b",
+      "lock_sha256": "8798ff2a3efa1ee73185ae2975d3c69005c04d09d19e7da8bc277546abc948e5"
+    },
+    "x_hgrecco__pint-2194": {
+      "snapshot_sha256": "68b0429e725dfc54290da563cb34984a230269ff00ff804f9c799846aa6e763d",
+      "lock_sha256": "b5218fa403719f6909450c51725e3e2f8b481e78601f1bea088f540baf39c3d0"
+    },
+    "x_Unidata__MetPy-3881": {
+      "snapshot_sha256": "51d081afcfd0e47d151ab75d674f8df29288e2929dfc792bf1a36a99ab222a99",
+      "lock_sha256": "a270f475d9b058307a88f2cd756b66e12e27de583ef368a9f55f36ba95903b96"
+    },
+    "x_narwhals-dev__narwhals-2864": {
+      "snapshot_sha256": "b41ec728306862055e085631ee5d99b104ac75c541643ce7a025e114c1036d34",
+      "lock_sha256": "89310797d92b52a0c93edf7613edbc50b46adf4c66392d896270fb8e8a47ddf8"
+    },
+    "x_pydicom__pydicom-2251": {
+      "snapshot_sha256": "b11763387a26fa47760d5ed2df9c7330e7e753aa180d2a539cf0516e35919c20",
+      "lock_sha256": "a19e46c43129ee026b6112898aba7ef72009431af6013f6ed438f3d5906671ef"
+    },
+    "x_pymc-devs__pymc-7858": {
+      "snapshot_sha256": "83c40597965b0d7012b58f060c29bb2c5ef4278fbc9fe610b521e34d1170c842",
+      "lock_sha256": "0f4ec3f4a5e6218efba9eede997ccb8f938af7e59d234d8d16440446931a54b8"
+    },
+    "x_pydata__sparse-888": {
+      "snapshot_sha256": "7d5bc5acafcdaeed39340996bc546af5cba7896c9c8fe1c346bf91140674aaeb",
+      "lock_sha256": "6850ccf38c3367bf6c3b5d7987ce129c844cba63c12dc499f77e5526c98320db"
+    },
+    "x_ipython__ipython-14941": {
+      "snapshot_sha256": "f38dd91fb1d3acf85b89e1e5f80dfe9503ba37a5313c53f6a142346533735f9f",
+      "lock_sha256": "557f87f652f8675a6b0b70ea97c82b758d29c96fbeeeb46b45ce06185753eb38"
+    },
+    "x_pypa__virtualenv-2907": {
+      "snapshot_sha256": "0497e814887afaa6c08ddeb1e9ca421e6e9039b8956d895fa32ff73c24e25b54",
+      "lock_sha256": "b02198750601a404b298f4cd252b09f4c0c64103189259e638ee1061d917c870"
+    },
+    "x_sdv-dev__rdt-1020": {
+      "snapshot_sha256": "cecab788cb57c05df4e0638c3c81e0426fa466545d6a43daa3366f4d7761a688",
+      "lock_sha256": "a2978db0804652d4d68b4a45c08c1cd5723a4d90f5be42cb0b8f62474077ee14"
+    },
+    "x_more-itertools__more-itertools-1028": {
+      "snapshot_sha256": "2292427eb6a4006a70c19a0fb8f5b3fdf2a690af6dc9e3a0b7c1a349f5ff46ff",
+      "lock_sha256": "c734b37cae7a432fb8c4ec2f4c5089d8fc66fcf7885e3dd3de034561b03a0fae"
+    },
+    "x_vega__altair-3853": {
+      "snapshot_sha256": "d955b71a136ee15ee3ae6fa3f5173be7d691cd9f8fd715691dd46bd2c7def202",
+      "lock_sha256": "50f39bdff49c189802b2d10f5acddf02a3644cdae11cfe0ec6223a3781b59223"
+    },
+    "x_jelmer__dulwich-1699": {
+      "snapshot_sha256": "8f7f0f0f36b74829dda5e032861f6c311c57fc410bd591308b2c994c2b7a9842",
+      "lock_sha256": "b01de020a1e2beb67542e03939ab0a7cfde4fd3c6e17c6ba615e7a238ca383d3"
+    },
+    "x_googlefonts__ufo2ft-930": {
+      "snapshot_sha256": "5d9db513d3f631e828f08d8196180fe942cf613a7e92ca2c54d256ff7b90c366",
+      "lock_sha256": "468d53e506b7e0241bc1a41ca7f3a4c2bd25434f8d299098d498d04cc655f8c7"
+    },
+    "x_terrapower__armi-2175": {
+      "snapshot_sha256": "d0e72cb56d74d9b346d462bb3d766171895dac0e225e42855151671b4bbf1398",
+      "lock_sha256": "dcf9bdd26a4361e2cb35b0402d05e98d9f7b57500e325b629f4f187791c6af20"
+    },
+    "x_Kozea__WeasyPrint-2494": {
+      "snapshot_sha256": "e8f6fb55508f79fb197bc551009628c1b5cb2f16fabe46d38cd54564a65644f6",
+      "lock_sha256": "9a23733a83dc11229f7e8f2aeef06cfbdf0c2c769bfe00220570fc8dce3aa81c"
+    },
+    "x_tox-dev__pipdeptree-488": {
+      "snapshot_sha256": "9b8c485ee8cc15172d46b8f0464f46d5c777e41c1fc239ff708d3b5c5f6f821e",
+      "lock_sha256": "83c5e40c60fe796eb4da0e8c27202e9c4fdffa91eb940ab547c74f9f1c0bd170"
+    },
+    "x_microsoft__fabric-cicd-394": {
+      "snapshot_sha256": "3b45e0d6e60d96b23678566642a7bda027eff02a808dd9391685475cb441b4e9",
+      "lock_sha256": "6d2b5b1525c2cbc8f7b29df906b6bb2c106284340b1848f4a6ef5def10c35b0f"
+    },
+    "x_openmrslab__suspect-183": {
+      "snapshot_sha256": "7ed4e207451a1767a5a04670d2bb11b57869ffb4043e36af3b3998f6e0db3703",
+      "lock_sha256": "436bbebb5b7bd30550cc00d904e3174c2e084cbaf9061cb8433567b09c085fe3"
+    },
+    "x_cs-si__eodag-1717": {
+      "snapshot_sha256": "7962c1af2e8260674e0acce665ccc573d61793f04af0e87aa8b8de788207ec57",
+      "lock_sha256": "662257bf8d80de8e6c95a848fa951d2d972f23cb17269a1c734f13bd8918373b"
+    },
+    "x_spdx__tools-python-855": {
+      "snapshot_sha256": "15021bef11d307badf6aa9b6ed4d11d618b4d4dbd8f3fbc99ca06389b56b4e5d",
+      "lock_sha256": "0266df668241ccb70c832396ed2cd14e9d8eb3439b3822854a836fb3b21d0a71"
+    },
+    "x_matthewwithanm__python-markdownify-230": {
+      "snapshot_sha256": "54e666b70a7f172dad9d5ed4cdb0e9aed50fdea38f8291335b58c8eb95dcee81",
+      "lock_sha256": "764f27d3a1004862075913756ef4b2c62af5aa77b6482ef5d812a23b08881aa7"
+    },
+    "x_geopandas__geopandas-3599": {
+      "snapshot_sha256": "7ee7372d1e506cc878568eecc1946c97596b1fac81053b9c4a51c78fa59f2035",
+      "lock_sha256": "46a3ff978d0c3355dbfca924c4df5db351e9aa4ab002c09e00cd6969a4ec76d8"
+    },
+    "x_QuantEcon__QuantEcon.py-769": {
+      "snapshot_sha256": "adc081f3bea62cbccaff3e421c153b133ec7c4c5a07f353426fcdb0c46dde388",
+      "lock_sha256": "aec940a081e1109c4ebdfca65602a9359755c3fdb3f61a40fb75a8b3b6022e71"
+    },
+    "x_scrapy__scrapy-6897": {
+      "snapshot_sha256": "dba48a6abd70194bb9790d3b8f4c5ae9c87a4e499c1c8de23f8c3578f1c223b6",
+      "lock_sha256": "1f6615729952053f226599decadfed1e9bb8b7c12bc0468c08326c912d09af6f"
+    },
+    "x_dwavesystems__dwave-system-582": {
+      "snapshot_sha256": "dcf6d4d30b9e83b2f7ab7210f9e177de95ef76fc2baaf3e43d6b66a8b96d3426",
+      "lock_sha256": "1663e7b7a2820a387ed156ed766808e8990f5d93cfeffe8855f895f9e0387d43"
+    },
+    "x_Flexget__Flexget-4441": {
+      "snapshot_sha256": "c89f303064a5e02ce1bd9128c3e41fd74eecf4976f2c87b2ad5481d191b1d8e4",
+      "lock_sha256": "22c8993393554ec745930d4d9a10316b28d2c5e8d9ea173193fc4bda19599601"
+    },
+    "x_stfc__fparser-467": {
+      "snapshot_sha256": "778e1c56b82bc837bf60c2c0143d49047227661fc8a1dde34a794c35cda985f9",
+      "lock_sha256": "57558e0b5d87281a4788446d2c10142e31849f252b04482fa40b641f2a543293"
+    },
+    "x_skrub-data__skrub-1445": {
+      "snapshot_sha256": "224d346d67f32c6a1104010570ca179664dde2d166b0556cacd71f929fbc1d40",
+      "lock_sha256": "4f950d3dd1fcf763ef58b53fd09787909e9a1b0f7f4f63b2c79d6fae4ad804a3"
+    },
+    "x_xlsform__pyxform-772": {
+      "snapshot_sha256": "6f6387e5258abc68f8ee72a065112ca2151c127324c4ea6108fc769089b0f26b",
+      "lock_sha256": "af490e6d0f120bf05d9bb4e75c90fdf79d1be2b6c1622d7fc99c57f5b58857a6"
+    },
+    "x_PennyLaneAI__pennylane-7671": {
+      "snapshot_sha256": "9093303633ff5506aa20f3aefa60fecef7a788c2d2dfa3a2f7abef852ee9030e",
+      "lock_sha256": "2ed3cafe26dbfba0ba34377b495c6215512980bb423325a183571862baf136f7"
+    },
+    "x_matchms__matchms-809": {
+      "snapshot_sha256": "9d1a3fade38d304ed8f47e044f65eda3a42db43cbd2cf5180121f114601110c9",
+      "lock_sha256": "c3dd06136a07c46552e9236eb323013690db53154d15ee06e0c723b2e0d53a81"
+    },
+    "x_cloudtools__troposphere-2314": {
+      "snapshot_sha256": "7d04fbe2b0e2351f2d1d35436cbe61793147dd3a856d9faa8653734abfee885f",
+      "lock_sha256": "2c8a415cda776a482b7d7dfba197abc83f69a97621d0d61c511040e1d286f204"
+    },
+    "x_meltano__sdk-3091": {
+      "snapshot_sha256": "8c614c58d20acd5d34cd2cffd03442c447dd8ae8e7d71bbf6767c4c3c7d76ed8",
+      "lock_sha256": "6a16a11adf5373ac6a5ab112b36b485ba6ac3475e9c34c28fcf9a26ab16d9346"
+    },
+    "x_aws-cloudformation__cfn-lint-4162": {
+      "snapshot_sha256": "072b7510a9e098a234df06cc2e8db50744684a07bd046a6de426c8cae7de21f8",
+      "lock_sha256": "12b4205815db06c65552414c31f4c060d78e75b2e7d06f1db89d8ed857e0aef0"
+    },
+    "x_tweag__fawltydeps-495": {
+      "snapshot_sha256": "0c31e5271ce90210de81a02eb0a1adf71d6fe1044f7ccd95b5d36f64945f45a8",
+      "lock_sha256": "7c56a5176422c60c8e855f3d5e2a5538c5e5a6e79f021a8c7b41f28a6cacc941"
+    },
+    "x_ome-zarr-models__ome-zarr-models-py-206": {
+      "snapshot_sha256": "ecd00d5e02666aa14bc7a2cf3f1269a3d09c37e741bebbec8fdc5548019cf712",
+      "lock_sha256": "88622a0240e5253526495429e2001506d74aeac9bc15cc2649cfa4aafe7b8557"
+    },
+    "x_jelmer__dulwich-1578": {
+      "snapshot_sha256": "0b4e2c3252e7de3d1a34817ee3681fbb24aef918109494c1723a5892950849f5",
+      "lock_sha256": "7f3a3c004838d29f6084b282cc5e4a23b714547a860bcd18394a20bad0c80f8a"
+    },
+    "x_spulec__freezegun-576": {
+      "snapshot_sha256": "c8794048f4919b21cdae18ac1f64929a8dccb98b6242fb5a8938bbc4150a46e6",
+      "lock_sha256": "cef65c932808ca1606b8d361f70058e935e79ce227c0863321dcd8d67706cb32"
+    },
+    "x_scrapy__scrapy-6867": {
+      "snapshot_sha256": "310aed53f299689ff74cc74a09ed74573bd0cea474c84eb3352785600e30a163",
+      "lock_sha256": "d9c9995e327454da7254eed443dfdaef72fcf8806dedd8030d1826b990c6aa48"
+    },
+    "x_pypa__twine-1249": {
+      "snapshot_sha256": "21992d1146e6b2018274232318b611c8a6c2c6c0a5542684e2f9684f4512fc0e",
+      "lock_sha256": "cff4a90c2a1133948df3878cbdf97f222293dee2f28516a922e450f3f23d7ffa"
+    },
+    "x_geopandas__geopandas-3591": {
+      "snapshot_sha256": "e160a8f81852f0699962f507858d6015b54c4053d3815181009ad210a11ece67",
+      "lock_sha256": "915d0fb4a2edd08a78bb6c1751bfd2e5936d7ea7436a8c41b6190b18b0b45ff1"
+    },
+    "x_stfc__fparser-462": {
+      "snapshot_sha256": "fba61d2cbddda8a904bd44990ceafe6c1ffc808e2fa8d0bb0f786a8c0bac9e84",
+      "lock_sha256": "2dbbc3675ef6c58e39c770af1c8c4b0da35a44447e0b42e88e2fed8c1c8c94ea"
+    },
+    "x_tweag__fawltydeps-492": {
+      "snapshot_sha256": "f9473398feabaeb9123a2c6cd463ffd070b101a20273dd5cb15a0418c3ad141b",
+      "lock_sha256": "21de1e0446d7802c394388d5ea1f5f4a85a4f2b71a60ea64f213d8ab2a4e7abb"
+    },
+    "x_pymc-devs__pymc-7809": {
+      "snapshot_sha256": "5709acca4096ec1a55135cb2afffe9552f319f3df8da8221244a36dac62a1e11",
+      "lock_sha256": "02b9e8f92feed7b3ba1ea118277ab517c091f9457e6d2b7994d85788f7b8e025"
+    },
+    "x_mpmath__mpmath-966": {
+      "snapshot_sha256": "63f780d2fa60c05153ccd654fb6f1aa40246eeb2685f06d161cec41f5cc88791",
+      "lock_sha256": "f2f9d4900a392b8fee5b67325968a928a6eff41b1f589ebb0c9e4746a3ca5e9d"
+    },
+    "x_python__typing_extensions-614": {
+      "snapshot_sha256": "2e53ec09ba3be99f733d73c1ca7ac8af6e78f830fab5f1a90723f7d265d78f01",
+      "lock_sha256": "12c6d954b12caf1b20a660758ee6c3881e350e7d20b3c0417e05ad29d790d826"
+    },
+    "x_deshaw__pyflyby-391": {
+      "snapshot_sha256": "085358ccbf6660ff187c98ec0eb7b4f8abe251745d66a53453a674fd27742ba6",
+      "lock_sha256": "70961b04c495ace4182bed1a36b91a3d748fee0abb6c5413b586c87aec0506fb"
+    },
+    "x_jelmer__dulwich-1568": {
+      "snapshot_sha256": "d12006ce987e41d171ca6a0404549565fc40d68414aec47810f49d4962a0d018",
+      "lock_sha256": "7a6448eda48430f2036bf3f913a77cc9f371d30c1874f24e0fc951048e6d6919"
+    },
+    "x_yt-dlp__yt-dlp-13361": {
+      "snapshot_sha256": "f39af71a27762a96d4fb6859a5985741c53e944235c4d99ff32188c28cab923b",
+      "lock_sha256": "f59d9cee89bdac4b62186e93142e48cdd72cebf8ea35ba41f3f0a9a046705800"
+    },
+    "x_encode__django-rest-framework-9712": {
+      "snapshot_sha256": "184af3ec9f1c4cc58501b935918886e05db60e399a099563d765b048ee6fcf7d",
+      "lock_sha256": "83c2a4c096e287e996859626b8b77f05daae4818a26dde2d037d4575e5a544cc"
+    },
+    "x_facelessuser__pymdown-extensions-2679": {
+      "snapshot_sha256": "75bb2ce5400a6d7213d0fad926dbef6ae75d93a4784d44d0a07e21477f551bc6",
+      "lock_sha256": "0b5087a04004795a983f31d017fc2fd43cbf583875aabff2e550f2d01114c17c"
+    },
+    "x_sdv-dev__copulas-473": {
+      "snapshot_sha256": "16ce3dc3cf551dd998dead7e7645c42da165d5af18d6685b9c89e62f63bcb940",
+      "lock_sha256": "6852d67df6a78cd3444dfa494261b3d2b38b9f722b22c3e81239d86bdb2e141a"
+    },
+    "x_pytest-dev__pyfakefs-1170": {
+      "snapshot_sha256": "b2edeb24b1e6f34ccee78f382d10908dc651264d0b82ef36f4f2d02ad1fd8359",
+      "lock_sha256": "03ee815b205c4ada54258740c39b56b03a89d2e84eea3b695f96007a9507c714"
+    },
+    "x_pysmt__pysmt-812": {
+      "snapshot_sha256": "39800916f35d450a8997f0b8fea305688911e11d383c982df7e6213c97a4c32b",
+      "lock_sha256": "c36b1f225961c8d049afdae27c22216ff29760e948c163630cafc28695de3518"
+    },
+    "x_dpkp__kafka-python-2631": {
+      "snapshot_sha256": "940b970086d8b50d2f391ecdf076be927885e14da614e62b6a49cef888da2fb6",
+      "lock_sha256": "c72ea8b74f4313971aaa7952da00f5292cdfb731376d1c38744f5fb0afe70a51"
+    },
+    "x_cdent__gabbi-342": {
+      "snapshot_sha256": "7b47a16babccdd254a6f288b5b239241f35de0aa51a7b2713b2bc75262047cab",
+      "lock_sha256": "49e6d13ca68da0b23cb9e4b505b7353da88b6d5844a78aef8cb2663065ddbbfb"
+    },
+    "x_aws-cloudformation__cfn-lint-4149": {
+      "snapshot_sha256": "6a82c322de3b75857935f90b427eee2dc3bd73ea09b6d42b41c92c02330b5e58",
+      "lock_sha256": "664260f63fe04867d906ab0cfa7f30196568c47926cb6859e25fcd8e34b4ff7f"
+    },
+    "x_pallets__click-2935": {
+      "snapshot_sha256": "0229aa3d341ff8c8dbbe131230729a71a680afb65833de46c17b973fbd333c64",
+      "lock_sha256": "a9cb07dcb817e8cb8ddb7e3c7e9952d6d26a3a551dc981d68459903ca0682f4d"
+    },
+    "x_beeware__briefcase-2302": {
+      "snapshot_sha256": "519c4401046ea7666b57e1911938389a37a476ffd0b68a03261ad355213fcf75",
+      "lock_sha256": "3a7d73116274a291db38e90d348ef4462e85ea3f0dbc2dcd323535a0562151c1"
+    },
+    "x_MindscapeHQ__raygun4py-119": {
+      "snapshot_sha256": "72fdd14c9123a48ca4fe80d33bbb642b50db1194f535ef6ee58d2cefab00ff1d",
+      "lock_sha256": "a9cb07dcb817e8cb8ddb7e3c7e9952d6d26a3a551dc981d68459903ca0682f4d"
+    },
+    "x_aeon-toolkit__aeon-2822": {
+      "snapshot_sha256": "a7bdca44c196d6ba85dbdeaf867f6e9002d617129d8e8460c261484a4570cbca",
+      "lock_sha256": "d5ba1e495b4957bbe87a59881dbc76250840335441cee6c53f338de753b6b0c9"
+    },
+    "x_callowayproject__bump-my-version-347": {
+      "snapshot_sha256": "534ace759fdebc8f39f777d2be2d94e54e6cdbe43b37413e6bc61ace3245e9e3",
+      "lock_sha256": "6e78cd2f29db2fbc9096e450bf91cb9799573919e820bee76a9b493ca997ce3c"
+    },
+    "x_pasqal-io__Pulser-865": {
+      "snapshot_sha256": "952beb0df9ed44ff5918e0b5ab75b4c6e3a8d10a09c20435e6f081b38e5bfa9b",
+      "lock_sha256": "5c5461301541fa9033666713531eaed71e8ebc1ed61d694287f998480dc6626f"
+    },
+    "x_mesonbuild__meson-14611": {
+      "snapshot_sha256": "2a0d12d362cce0b183582321cc5d3e37ec0741f4cfac44024debd422e59b91a0",
+      "lock_sha256": "a9cb07dcb817e8cb8ddb7e3c7e9952d6d26a3a551dc981d68459903ca0682f4d"
+    },
+    "x_materialsproject__custodian-381": {
+      "snapshot_sha256": "0ab023262d61d3e700e70d7edfb63cc64a24243a00dd5302c59d4fceba430c07",
+      "lock_sha256": "b67ed13437df811a8e2399663de6f76f4c810d93d1fee441f707459b1b52c7ea"
+    },
+    "x_aeye-lab__pymovements-1154": {
+      "snapshot_sha256": "b2cfd05724de089397cffe766db400e8cc4af57dd9db122984c0020bf31dfeae",
+      "lock_sha256": "f49c945a09d2193e2ed08677732a8fb004f142b136a73516a2f2f8c62fa7511f"
+    },
+    "x_scikit-rf__scikit-rf-1282": {
+      "snapshot_sha256": "a31904bff45c21458ea44f1be319fac62b0586aa455fe7f1114ced1f224e8cd9",
+      "lock_sha256": "2094c1c21d9639705ecdfdc7f971dd44826b156cad77ccfb038338b0fc71676c"
+    },
+    "x_materialsproject__custodian-379": {
+      "snapshot_sha256": "d682a88159ef0080a9802811893cd974f2b620133438ff37f08319adccb344c5",
+      "lock_sha256": "e51b51730ee5e139986b347b68257c6e8efcc985510a6b2650b570855ba1d628"
+    },
+    "x_pydata__sparse-870": {
+      "snapshot_sha256": "16b2970274544511e31092ab8ebaa96f51e4bd1adb4b949db8c43476f72f5559",
+      "lock_sha256": "c6623b3a68919a9161d056b34aa7d81077efa1762311003b083728bf7e15f0f8"
+    },
+    "x_MahjongRepository__mahjong-62": {
+      "snapshot_sha256": "f944f4fbf46ac31271e2071f089ebdeeacfb5d8e3863597e90ed4a154246869e",
+      "lock_sha256": "d3f3b307389c6a3ebfca9374a05487ca77973106c1619c76acf792a8f4c83baf"
+    },
+    "x_prjemian__spec2nexus-315": {
+      "snapshot_sha256": "9a9228fd97c6a36a8b94f3dcf68c0deefd9f4a9628f0c194faf54c1ac8e1599f",
+      "lock_sha256": "a4e5b6743760763a6c614ae42b3acf19aafbd88c5f1c5b461013e0191f907567"
+    },
+    "x_sdv-dev__rdt-992": {
+      "snapshot_sha256": "eaa0ea55634dcb2c52d1dac38a03a096639a8d27ff3a6b6bc71342572fc47b16",
+      "lock_sha256": "c0ccd9c6a525153f2e68309eb9cb95f140613537e2ea035670258fa8d5912088"
+    },
+    "x_Kozea__WeasyPrint-2454": {
+      "snapshot_sha256": "007c04c9c197120d6d50c6c6526d7b62cb6f6725282bd454ba92bdb412cb5282",
+      "lock_sha256": "79d70a81cb8c3fbd26d7ffcc2d6410bc0e6841ee1dcebefd4c2cc63bf630ca4a"
+    },
+    "x_hgrecco__pint-2170": {
+      "snapshot_sha256": "11d203a75926021fb069424b2350054efcef2fdfb2d31b5b6108fc4eae657b27",
+      "lock_sha256": "8033792bfe4aa9ce65693b660b6f52febbbda57563102c73289f7464fe76e154"
+    },
+    "x_praw-dev__praw-2067": {
+      "snapshot_sha256": "498108e4513070e9037abe40782315cb946789699aa0a1a4013787a2360d2892",
+      "lock_sha256": "4e6a1ef270ef4ee97529a0b317708a809c664cf0652d5d16317aef6f72e276db"
+    },
+    "x_dynaconf__dynaconf-1293": {
+      "snapshot_sha256": "bad2dd0aa53d28ac98364ba2d148977de9818d3f1211fe39c6e7df46576bc5ab",
+      "lock_sha256": "2bc1b49b7633f44fefa03e5478a45390ba2663147d6591e5f3633d66144e9e01"
+    },
+    "x_meltano__sdk-3019": {
+      "snapshot_sha256": "38173a66007ce9c54a796405e1761edef21729e92002ba2ab2d19ea6ddabca14",
+      "lock_sha256": "92afbaa805e812186193021ebd4aab923a4f67b1327a94c41db2bb7590d08d5d"
+    },
+    "x_mitmproxy__pdoc-806": {
+      "snapshot_sha256": "5d07e2ed7080a98f720f049578a2096ae6a8143148ab79eea353f8ac6966a4b9",
+      "lock_sha256": "0e5e5d8d3189566c1199e47fa675c4f0018f11831bce8cf50f64d11e6b5bcaeb"
+    },
+    "x_dpkp__kafka-python-2608": {
+      "snapshot_sha256": "3cfaa95d09d6b27e378cad6e2cb6913a6eb2a3557691069075b74b2666e1bb5a",
+      "lock_sha256": "515490ba2f0a4b242250915ea85f1aae4147b3cc25df621d649ec328d1c9f085"
+    },
+    "x_omni-us__jsonargparse-717": {
+      "snapshot_sha256": "c920cfc4f92f7db0a21d29f33ad9dbcf96b3b960a533cc8ceaafee81d316973c",
+      "lock_sha256": "53621ce85b4d066a3b07ff64980bb254dc5e6cb92954ccc2c94d99c01d38d9bc"
+    },
+    "x_pyomo__pyomo-3588": {
+      "snapshot_sha256": "876a852d8241eaad4c9619bcc31936b10e7e63ec268de8110cc9db4050bcc463",
+      "lock_sha256": "1d21e0591bc193a17c867dc5b870e2378d15e5f96b2e02868cf4a966206755de"
+    },
+    "x_databricks__dbt-databricks-1008": {
+      "snapshot_sha256": "1af21c6e12c4258b3497c80a4cfc8e7ea370986a2dcceb2fddc4565eb8309797",
+      "lock_sha256": "fd1af75c11c91e6d307eff586f7ca91920b8baec47da9e388b92a3f454aa76f4"
+    },
+    "x_cekit__cekit-937": {
+      "snapshot_sha256": "24ae0f9a6f3d1e37d77ed27df3b22e4dfce925c8877295f5cbd35a0dc2e93b84",
+      "lock_sha256": "c7864460c913b300385fbe4f7c104b4fd5078fa867cc12d0f3876fdb95c4e187"
+    },
+    "x_aspp__pelita-875": {
+      "snapshot_sha256": "771772aec37bf140adaf5a67ea97064c3466c1d5cbcd5df76de10e1230c0992a",
+      "lock_sha256": "3175503c49259cc0db5c534332c6715321a584c6f2e42ab6b39887672e9b1196"
+    },
+    "x_feature-engine__feature_engine-857": {
+      "snapshot_sha256": "752b934279d9c3d4a3126ac48e023fb0f33c5411d6544915c8f4ffd505786b77",
+      "lock_sha256": "e3e516b9de256478be55f2b94075983f6678da590a5a764310679bd8cab5c2a1"
+    },
+    "x_facelessuser__pymdown-extensions-2651": {
+      "snapshot_sha256": "047cba9d941233b151834d7f9a29d3512a23f5e02c9bf5997b2681a219cbc58f",
+      "lock_sha256": "f962c8bf964c1ca930e43d1228c282ca5213e581da0d34afe913835c2227eb12"
+    },
+    "x_scipp__plopp-445": {
+      "snapshot_sha256": "e2311a228aa898d843afa754a5926e4aa94cdd253496c319b26d68dffbf5bfcb",
+      "lock_sha256": "482f50cf1e8b9fd7fa1566037324f9754008e99788b6e172f4192d9f79226eb9"
+    },
+    "x_bridgecrewio__checkov-7124": {
+      "snapshot_sha256": "74774db133583457c9e44efdc982d5dc2cadbfbf160f99643c91d1766533b616",
+      "lock_sha256": "5047fd6899381cdf22746eb34d3dd669d51435f092c6d77e7418cf1da07d3832"
+    },
+    "x_pdfminer__pdfminer.six-1121": {
+      "snapshot_sha256": "38b656c0fdbe2bd72cec1748ffe1ddce80bb539a0d139afeff26f28b595b5f7d",
+      "lock_sha256": "db2fa0cf9cfee656b10d7e493951afa0b457c2940598d47c4c01d1392357d830"
+    },
+    "x_sdv-dev__rdt-986": {
+      "snapshot_sha256": "af1104b35453bd68f8f295b25efd732adf21216df144a52bea0523f3f6cb36e8",
+      "lock_sha256": "bf0e4d0549eff9805e2b3fec272ae6a23dde2b1d11fd278572f5c7be2f317286"
+    },
+    "x_mpmath__mpmath-944": {
+      "snapshot_sha256": "48a79bc4836153594aa7d6df5f8e3c15b976d296788f1d8923c6b11ef9ac51d6",
+      "lock_sha256": "297a73855b3f6813ea6a78fda6c75ec15d4e5938841f545b108872b759eec94c"
+    },
+    "x_Kozea__Radicale-1766": {
+      "snapshot_sha256": "09527970093207106b542f3a732974a141773c6e2d47e14183b2b73eb430ff0b",
+      "lock_sha256": "09f28d71d3ee74fd8370e74362bae7537b5e5ca9fac1b75804416229dc342d2d"
+    },
+    "x_Kozea__WeasyPrint-2437": {
+      "snapshot_sha256": "037c64efc530c586b12b86621f4a204052e84e4c608a89fb6240b5be8ba75414",
+      "lock_sha256": "f450f5d370d24286e1a45769507c531de3499110ad565298710b2aafb5243b85"
+    },
+    "x_lektor__lektor-1224": {
+      "snapshot_sha256": "ce3f6481a36f692613b88a32cc5c36e01ab8cd7b7836f2a3b70d35f49dae43aa",
+      "lock_sha256": "fd6fd91ad39d96966879bd1e2a438507a5ffa0dfef7e43c559b4dc79611799a3"
+    },
+    "x_aeye-lab__pymovements-1108": {
+      "snapshot_sha256": "cc22034c03c7f8d591d0c5210d08f9107aa31d047a5b99da0c6c6e8565014925",
+      "lock_sha256": "8605455dfc67d15d7d0ee340335289139ec47bc6be80a78af03b75eb75774710"
+    },
+    "x_matthewwithanm__python-markdownify-214": {
+      "snapshot_sha256": "110fe4558ab448811557d13f25fd7a17e25c3d480eb5bbb9e6316eea7a96390e",
+      "lock_sha256": "2962b4b807884da4dadb465aba1058ed360905bcc39044d75fc65debe9b393db"
+    },
+    "x_Unidata__MetPy-3796": {
+      "snapshot_sha256": "3285fbd4733b83fbb6fd3ee5d3b283a0fe188cfedaee29edcb6fca41e506520e",
+      "lock_sha256": "65ce36408b1f3cd4b6616eba90f99e74f09fb2d0d36a3b5476d1c936a0ff051e"
+    },
+    "x_narwhals-dev__narwhals-2395": {
+      "snapshot_sha256": "e8a82caf8048d71cf5adbe83fa11a3497b1c3488e796155c705cd1ac348ca2e4",
+      "lock_sha256": "c6b8300c63df8eb4e7acc8ea6f99b985dff0835c6b2ca8e430237ce081c428d4"
+    },
+    "x_capitalone__datacompy-404": {
+      "snapshot_sha256": "838d88e193d50ee7c8685ee1186a47819d95823026c20396655442c66e11f66a",
+      "lock_sha256": "7e760bfb3a67ec6ab8cae8d6c0c88d78118856257a73e80cf5ca9ae6d2844d2f"
+    },
+    "x_python-control__python-control-1145": {
+      "snapshot_sha256": "33fd15f994e042963b71ecf71fe185efc385d02a683123cd7405a7347d44dfa8",
+      "lock_sha256": "f117071f6a12585fe69269866dfe5047ab8f5be56440785f4354e587fd10bcba"
+    },
+    "x_lincolnloop__goodconf-51": {
+      "snapshot_sha256": "38a4cc09c650f5a84beea04776adf0ad1e9758ebdbe923107abb7b78e9bd5ee4",
+      "lock_sha256": "a3d338fd8c070d7bcae82178960aafdb8aa12cb33179b13270009ddbd90a929b"
+    },
+    "x_terrapower__armi-2121": {
+      "snapshot_sha256": "87cde0a1cf9be36d0ae3f18f58a62d321770089f18a08dd955fba3fb612b67a9",
+      "lock_sha256": "02abaefd3c0b46e09a6aae4b9d44d3610156c77e5d12567c9efc5836d96202c2"
+    },
+    "x_projectmesa__mesa-2755": {
+      "snapshot_sha256": "2338a527c5a6775bb6b78ed4bcdaa4f87f2e5d4f94762bc79ab28418bb528451",
+      "lock_sha256": "b332a71194fb6daf48815cf44f1d97649dc2839590566ab1067930e3aae4c9d6"
+    },
+    "x_bridgecrewio__checkov-7097": {
+      "snapshot_sha256": "31c954127d12bb1ae5a8c345b911f636a885c931f5a212fce46cff19bbc9d7a3",
+      "lock_sha256": "a4f6cf4ddaac598776e912bd68ebf2a0a1d1e40234bee729040e341c9bea041f"
+    },
+    "x_pydata__sparse-861": {
+      "snapshot_sha256": "7d2e2552567e020e52919fc32bc56b2994ad3929a260fc5f0d9f22a24fbb28c9",
+      "lock_sha256": "5f0b5edb1ac3b349e3f727c83783f2cb592b86cd6b875af337824d4799fd71cd"
+    },
+    "x_wemake-services__wemake-python-styleguide-3382": {
+      "snapshot_sha256": "7ec2edb5619d124d0cd8d4b4c77aab405e9304f94e5bea9d56f71b5407569839",
+      "lock_sha256": "47fc1dc83549114cdfe2ce388780e0f9e3f72c06080a6ef5aa2aba948d8e086a"
+    },
+    "x_scipp__plopp-435": {
+      "snapshot_sha256": "f3d7d97efaaf2d6bae410b0c9b4e3d3766f04a4f888c87ed92a692f2876f8302",
+      "lock_sha256": "789f63bbec3415a60433a53d96b5e3beef3fe7e9fa05b699f5a753535281ef4a"
+    },
+    "x_openmdao__dymos-1165": {
+      "snapshot_sha256": "c02ffb5efef8354f83e068904fd81de4e6af79417698bd55d5eff64b399f7b9a",
+      "lock_sha256": "b4e7279902e2aaf6358af0b736487c098f5df7fa3e9e683291fea23f57568e99"
+    },
+    "x_qBraid__pyqasm-168": {
+      "snapshot_sha256": "1e81f1fad64d9d75a4b418b9b91f187a50e95aa68fa4bf6f1d1012178762ae8d",
+      "lock_sha256": "b9841faebbec2244150543ca6827e97484119f39be3b9e81b5f2367f2ab3d4e9"
+    },
+    "x_reflex-dev__reflex-5081": {
+      "snapshot_sha256": "e2527f713b871c49825a8df21b01018b21fa71ce79ac9169a4d24fa0ff418348",
+      "lock_sha256": "1e9833ca4d1e065c660eabc876ca91892259b75802dc12fc4192be3c7593e93a"
+    },
+    "x_pypsa__linopy-438": {
+      "snapshot_sha256": "db33a27faf5547fb45106e687b8916a876d226f0e8f1f9f897f3843b684e3bf5",
+      "lock_sha256": "d3d90586f38f0a34568dc7c16e7459b5a2f9a933c40c09b88221f9288bb02563"
+    },
+    "x_cta-observatory__ctapipe-2732": {
+      "snapshot_sha256": "d8af6a8e47b78a4b3bf859184560ff3b6b6a1d7e023152c95ce82352e35f4fe4",
+      "lock_sha256": "cc67315341e313af0a0ba2d2357ed4c9a130e6e686aaf3d1c5bec37078ac483d"
+    },
+    "x_marketsquare__robotframework-robocop-1374": {
+      "snapshot_sha256": "bdc53f0d26e3f9d8ef33ce53a38d68a6b1b49fa2367f710bff5319c926187f4a",
+      "lock_sha256": "155df4106409ea433198be84c98d025ef4ca9f9dec4660a58f95b3a54a668941"
+    },
+    "x_reflex-dev__reflex-5077": {
+      "snapshot_sha256": "572ceb014aedb5e82383eae96b96af362e29ab9bc0abbba5890478de9c9c2c27",
+      "lock_sha256": "a978a3a2a0bba59e7bc6d7bacb16cf9bbd88cb6297f0ccdf8716fe4164a9566d"
+    },
+    "x_pydata__xarray-10185": {
+      "snapshot_sha256": "8fb78534dd61226d230476906b78a0c5223b379dcaa810b2cd30fb758520a9be",
+      "lock_sha256": "fdd9d45db23953796293cdf541d0bff6193f413888638f1a41d5d43cc53cada6"
+    },
+    "x_agronholm__sqlacodegen-391": {
+      "snapshot_sha256": "afae2b97958d69a993f207b5b7395ffb158cd5d460adb36d8eccfc4996746645",
+      "lock_sha256": "6c091cd5d6347fb80969023567b1630ec5861baf757b68bc76ef3304ba852ee5"
+    },
+    "x_koaning__scikit-lego-738": {
+      "snapshot_sha256": "762cd7a3a05eaad0552d7f957dc2ed222e24b62678cac380116019ced2ece11f",
+      "lock_sha256": "a9040cc6812d08d3e90b85155051fb50ccfdb27778b5e2bdbc5cf9ac16dade03"
+    },
+    "x_reflex-dev__reflex-5039": {
+      "snapshot_sha256": "78f86adf393174a73200520ec6a7e657fc649afa1bca21c5e5a040170f2ce86a",
+      "lock_sha256": "63dbfed75c51f8b1f8559202ae6695aec043354272cf6e7eab156c14129b8b6d"
+    },
+    "x_pyomo__pyomo-3541": {
+      "snapshot_sha256": "75af379c2e3ada4636c57bb92c466bfb9210f90b8447696cd0827045d220117d",
+      "lock_sha256": "ee7d4599ae2eb55b3f1bf3fcd173ab92bbc7e8c6048753b38b963906f36aaf5c"
+    },
+    "x_terrapower__armi-2102": {
+      "snapshot_sha256": "93b1ad167dd110db1de106eb9146ff1092586492d9afff6a2a854dab52235a39",
+      "lock_sha256": "d211fc9184ff2bec351d74d8be5de0536f56bd7ab4a526c362d229a328303f01"
+    },
+    "x_pypa__setuptools-4911": {
+      "snapshot_sha256": "607bab4f885835c1d661c4b8e9f4b4aeb8a9feabe2615451c21bfdddaf0ecf03",
+      "lock_sha256": "9e70e80d6a2d286e8ec1eef5a58a6ffa871e73f1ab89dec8f042a6e0492cff10"
+    },
+    "x_useblocks__sphinx-needs-1428": {
+      "snapshot_sha256": "5b08e46ce131cbb9b84aaf6575ecb34721e6a38f39223c4eb841a6ca6d36a7d1",
+      "lock_sha256": "fe0dd10f4694f663d74a8554282bf1a902d86aef3563374566c35bb5a9c0d9f1"
+    },
+    "x_python-control__python-control-1142": {
+      "snapshot_sha256": "5fd3918feded9b1f4078140d1d10787c876514b36225ad8b2ae952bf3062804f",
+      "lock_sha256": "36129086b47ab3d12781266585c718b85c1d80d3ab7edb95445692d12ddfc0a3"
+    },
+    "x_yt-dlp__yt-dlp-12714": {
+      "snapshot_sha256": "9c7c47620d6cd52abfddc5dfb9f0926ad2dd3342e6ed27f5fe463bba535a32c8",
+      "lock_sha256": "5ee89ae593e3ceb178a72a2d8d23610343f7181d187bc7de3ad346301473f205"
+    },
+    "x_astanin__python-tabulate-362": {
+      "snapshot_sha256": "6fe089cea6dd35950e92ab18a3c5371b7f78434a16dbb7f636ce457d323409ed",
+      "lock_sha256": "cc99b78f6a2c39ad0880b8c0970f75f2c70edd53ec36f951a3dee6b110be3718"
+    },
+    "x_kedro-org__kedro-4580": {
+      "snapshot_sha256": "e5d120c6f05398889d7b9ee340620f3a1c0d1766e08bf7dbcb3bda5d9f432ec2",
+      "lock_sha256": "ebbec516bd135ebb62bf44522377c322302a5c5d29c8d26055eeb0de5c93c3e3"
+    },
+    "x_koaning__scikit-lego-736": {
+      "snapshot_sha256": "c0153b18236a8c869e2dd663c7fb275f403a4242a3c4b52bbfa78e5a82d86aa1",
+      "lock_sha256": "c3a5853830b1540475d0bf050749f0ae607e4c403e094307a6d25df1860543f4"
+    },
+    "x_aspp__pelita-863": {
+      "snapshot_sha256": "c2618670baaa4ee52d9574c92446cc147fb1d77c1e8539b73c8d748e80834be7",
+      "lock_sha256": "8f9cd81ac67ffaff8bf53e0b80ba0cc29f0baf1d3f421ebd56861f6dc652bf3a"
+    },
+    "x_holoviz__holoviews-6534": {
+      "snapshot_sha256": "16eb001c9c0f9b99854164fbe21d682636af40b27ceb3d7971b992f3470da9fd",
+      "lock_sha256": "ca5fbaf92907f23ae0c4442e3b80b76a80380d55fa7fd2c15077ee95de99cbcb"
+    },
+    "x_python-markdown__markdown-1513": {
+      "snapshot_sha256": "46bfe6a20f40b301d98b5e71e78c8084124aa7a7e511b7587fabf6a80d90de97",
+      "lock_sha256": "21ee1f267deb0ff1407faeac1c6cf3b09b2e2248dbf11cc9bdeadd1767bfb6f3"
+    },
+    "x_iterative__shtab-182": {
+      "snapshot_sha256": "0e546cfa4b47058f724dc38cb3753ecda9f31374d9d4baf18e5875cf5d20c739",
+      "lock_sha256": "a2e876e5a2f7570cd173149a213a799811b5f831c23a1482eeac93ec9cd8cdb5"
+    },
+    "x_pypa__setuptools-4870": {
+      "snapshot_sha256": "a7a8e9ab194fd4d917c24ebabbcf3d4982147fe7f63ec01d9d57d028a225d314",
+      "lock_sha256": "78a2e7344ddb56a93bc991a3de9668f9cd6a7257cb8b6f9a615400c7252ee121"
+    },
+    "x_tefra__xsdata-1126": {
+      "snapshot_sha256": "c5ff8e3e4183c312765a586a00cdc11d20454f8e38ab066af06504bc7c32014b",
+      "lock_sha256": "5dc700088c16156a7c2b5e1c7e8dbe4fcaecdeadf98aa725c447ac78a180c862"
+    },
+    "x_systemd__mkosi-3586": {
+      "snapshot_sha256": "129c5eab469a2ed99c433942fe241062c0105ab772c44ba58328fd88f28dc20f",
+      "lock_sha256": "65f8dcd364948fdfa47921856a798a2d479ea5bf2314a7f56d9cac43591e1bd9"
+    },
+    "x_theupdateframework__python-tuf-2808": {
+      "snapshot_sha256": "40cc9c0025a597b698ee3446cfae382d8509c83f4d6a3624c357d118d8dc8cb5",
+      "lock_sha256": "3f2590f88ce3de1df5a29d18d6a7b6825c84bad441f35a77e0ac4c0ef9ae49c2"
+    },
+    "x_azuread__microsoft-authentication-library-for-python-795": {
+      "snapshot_sha256": "2125d9d089ee4eca82c6443d852868de25ca115473f6fe46b672552cecf5e2bc",
+      "lock_sha256": "c2e810f43917df17833c2e57179bdcd6fe4d0c4375b333a2505ec79b4f9697c7"
+    },
+    "x_amaranth-lang__amaranth-1570": {
+      "snapshot_sha256": "8413c5e27cfb797e8ead66fcb7d45f7a0770cb8b3987001e48a6332863b7bbbe",
+      "lock_sha256": "67a58f6884f89fadb272ef30fdd0052044980e2271f1ae4040932ca772445367"
+    },
+    "x_python-babel__babel-1196": {
+      "snapshot_sha256": "ccaeb7f36f3703894e26f8c2fe97e77dc0403685bf949b2633d52c0d946e85df",
+      "lock_sha256": "65f8dcd364948fdfa47921856a798a2d479ea5bf2314a7f56d9cac43591e1bd9"
+    },
+    "x_kedro-org__kedro-4540": {
+      "snapshot_sha256": "0dc10870dba418c085519db969140368118b3560200a50c507dc649c7e2bf127",
+      "lock_sha256": "d5212051d4ecbe8107736fd8cb2c12a2d977bebf9e7429aba0cd5a768ddc0a96"
+    },
+    "x_pyjanitor-devs__pyjanitor-1451": {
+      "snapshot_sha256": "805b0974f0695a4d1e12596b672c3541656f540e978af9d48125ffcbd6843c42",
+      "lock_sha256": "67a85657d6138bc6cc342f8a954890599871fca7385311a1b36e6b95c52ade10"
+    },
+    "x_python-control__python-control-1138": {
+      "snapshot_sha256": "248cff027ca94161ce59cdccdf0301d6a6321b2facc821b0c41c382e13cfe22a",
+      "lock_sha256": "21644d83899cb1b437af44df1a5a3135ae2ee0ddae52f8e2f5d21aec7a42bf4e"
+    },
+    "x_matthewwithanm__python-markdownify-202": {
+      "snapshot_sha256": "58c0ef1d1f9cbb16f592155c357e779e2fc3ab3ab2405ac11a8ec2fa0433f9fc",
+      "lock_sha256": "6c2b67c83231925692849c20b0840de2d8faefce44955bb4235a6a4379537750"
+    },
+    "x_litestar-org__polyfactory-653": {
+      "snapshot_sha256": "f4ea09e679929a3cb355d90140be4c935a170db6d57dac01769176899ebcea51",
+      "lock_sha256": "e8cc507ee29b2922a1a5d376d2d15da8dabaf6d82703da8954af639d66299139"
+    },
+    "x_canonical__operator-1599": {
+      "snapshot_sha256": "6e0fc3e611c4750db5a94e8b89a381aee78e5df8088bd72594314922657e2e12",
+      "lock_sha256": "c9727866427f136c09a20e6d4c0502ad70438c3820dbf7ba57bd6d01224b144e"
+    },
+    "x_pypa__setuptools-4856": {
+      "snapshot_sha256": "44d3fc51f51b828e65935c720cc4e02b9efd3396f2ee39a26cb26c705cd835e5",
+      "lock_sha256": "ef1f4fa139e80cd2c41b39940dfa49f586f8a3b61286d6032ac6d10f711cc537"
+    },
+    "x_juaAI__stationbench-41": {
+      "snapshot_sha256": "53627a309c369d9ab54df91780fd779152a952cd022821c383d480872df6dc12",
+      "lock_sha256": "14656ae879b4073331b2751b247f7b0bb3a118e025d5faacdc0bf604c5076abd"
+    },
+    "x_pvlib__pvlib-python-2400": {
+      "snapshot_sha256": "32988aee8199613b403a21a321ecf70d16f706b813528978e93175bb019964b0",
+      "lock_sha256": "4ebe2be351dc5186a37b23d35f17f1dbe653d11a660652e41eea2125c3c2dc98"
+    },
+    "x_wireservice__csvkit-1281": {
+      "snapshot_sha256": "29b47745618245a55ec95751eee5a136d03a17b85930159af732dbdbdc2e39a1",
+      "lock_sha256": "2b0da2b9588e0afb1c089cd96abf4d9e674145c27bf56f61e3c936b07caeffd2"
+    },
+    "x_cs-si__eodag-1536": {
+      "snapshot_sha256": "2300c190911cdad6293bd5bf817df212eb977d23d882fcc7c94a4e487ddb57c0",
+      "lock_sha256": "e1388b9de6229cefb3bd71491630da26f183fad56bc2abfbbfe5ab06af141541"
+    },
+    "x_pvlib__pvlib-python-2393": {
+      "snapshot_sha256": "4f04d480bbccba43af1aafca77af05e5d130c0983f93759cf6092faf2c992790",
+      "lock_sha256": "4ebe2be351dc5186a37b23d35f17f1dbe653d11a660652e41eea2125c3c2dc98"
+    },
+    "x_tianocore__edk2-pytool-library-698": {
+      "snapshot_sha256": "97fc92f838f773e8adb6d9da662ed61a873c0c716e1cf6b451a8c0d2cad4b600",
+      "lock_sha256": "cfd105d8094423666a15d089fad87c9e04e7a99658fefb4a06708d167554dcc2"
+    },
+    "x_softlayer__softlayer-python-2214": {
+      "snapshot_sha256": "c117251a55acff52dc4879a23a63583cc562c5470dbbc9cdd578f21886c1494e",
+      "lock_sha256": "9586925dc1eb2f160bd3cc28597c5b1ad33d72316489d27686d4aab07b53fdbe"
+    },
+    "x_delgan__loguru-1306": {
+      "snapshot_sha256": "731ea1155e1fc563ae80b431925ac06ff1076ddc74a72778bcf83802ccbba42f",
+      "lock_sha256": "0a3ebc1f69eacacc3f088fd82d7cce739aad832e66965f20c5a25e749dfa4e82"
+    },
+    "x_galileo-galilei__kedro-mlflow-640": {
+      "snapshot_sha256": "bd90c134393c59bbebc5cba2ef67be97a5038e69ff643569839c521360b45e5a",
+      "lock_sha256": "a69f2952cfc6121faca5fd5cb2e3e77685de4ab8651972823acf4f7a57db5246"
+    },
+    "x_keon__algorithms-2130": {
+      "snapshot_sha256": "d9373f6ff009861a74809566f5174928a89b06bfcb40fddae20dbc49b3fc2f8a",
+      "lock_sha256": "5c8358213560f1c740d7e14a7d7e0201dcec46d610dc094f506c90b158566ec6"
+    },
+    "x_kinto__kinto-http.py-384": {
+      "snapshot_sha256": "d6e860dc5278c459492008fc1e2a2fa6660babeade81f163e068f01fe5aa4435",
+      "lock_sha256": "313ccaa4637df3471eb11a3c8975f2f43919885731062f90e3133567e43a60ac"
+    },
+    "x_spacetelescope__gwcs-565": {
+      "snapshot_sha256": "70e34a88e7c048e7061eed564a92c2b5bae7d32dba5cb0b3bcae48a8bde32224",
+      "lock_sha256": "a1e5cd15a5623bd48ab6db0a64a7a52a947d5b324928ca18a7db0ae3c46262ff"
+    },
+    "x_geopandas__geopandas-3513": {
+      "snapshot_sha256": "a7cef320579f1364ea89dfd40a52727d98b753a80461b08dd6a59a3cb645a0af",
+      "lock_sha256": "5b78cf345a64905dee2e2d2f9cafe1e83fbd6c368074cce470213d58a618ba53"
+    },
+    "x_galileo-galilei__kedro-mlflow-629": {
+      "snapshot_sha256": "c054815a2b78a2ba4f4b2b17866a4b8b35b6fc37258ff27fe6f2ac6f1cf14973",
+      "lock_sha256": "da9eafe660387158df1b8822d86394fceeb6e8f50e9ea532542158ae171d6aa8"
+    },
+    "x_bridgecrewio__checkov-7010": {
+      "snapshot_sha256": "5f24d58a76ca2862e80e66a3ccf2b2d1c3eeaea1966cfbef2bd443551906ca2e",
+      "lock_sha256": "985e164e31a5a3823987016578146cb739a11008e0f2c28f18bbb7559c9c514a"
+    },
+    "x_stefmolin__data-morph-265": {
+      "snapshot_sha256": "10fca178b3107a6228fbcb2543b970d456a32c34958d6f8209b3288172b5b058",
+      "lock_sha256": "a0f0e564afd867796dd9be69e2883df99f4769bdf60ea8c6019b51cbf858efa3"
+    },
+    "x_flexget__flexget-4244": {
+      "snapshot_sha256": "13b13bf5d87d52d1f1cf8b70c1d9e3f7d3b8ec4e3a0e70b7fa92cb183b342729",
+      "lock_sha256": "30d59e05f81bfe3a97952c8b0c2bcee90fa9b9d7beb0de5bc5908799409ee6b7"
+    },
+    "x_wntrblm__nox-932": {
+      "snapshot_sha256": "64aae882a3fa6c90480508f7d69f51bdf659fd7bd23a1a8c1856a0c83c8cf4bb",
+      "lock_sha256": "632e40a34a8f30a1c0076bd6b11fa238abf43691e1a5e8dfec419267c7192413"
+    },
+    "x_joke2k__faker-2175": {
+      "snapshot_sha256": "1d9ee928e39ca5b20e35f3dec8c486e737c638813f964ca135566c041e0e321c",
+      "lock_sha256": "ed62776b8eb5bfef777c0a073591a0c0f8dc747347dc2dd536a28a2e86c70847"
+    },
+    "x_wireservice__csvkit-1274": {
+      "snapshot_sha256": "fc6e7896b3ea195465de924d6346f76bfd9b8bc5e2409a1e97ac0eccf9d4661b",
+      "lock_sha256": "352459b083dcc2b8e0c9c19c1dffe8d25b7b22155efd9e5e451fe839df5925f7"
+    },
+    "x_sphinx-doc__sphinx-13318": {
+      "snapshot_sha256": "c917c2f8046d98c390fb5be45094c486004a9a6e96681a3c4966b7535c17b9a0",
+      "lock_sha256": "c93c8e4df23a09efa8c4820c95b8490cdcc7c37f4f2a3ad29b59da37c8b87e14"
+    },
+    "x_joshuadavidthomas__django-bird-165": {
+      "snapshot_sha256": "74eabba734671270c55575a93c0188df9c2ece9c626dd351261a3b15af46cd92",
+      "lock_sha256": "dc9ad8280b17d6803dbf6651b04beb24acaa72543fd3409e795b6c0668c1bd51"
+    },
+    "x_pyjanitor-devs__pyjanitor-1444": {
+      "snapshot_sha256": "eda364b5df10ab417511b0b5980c91074ec196ecc36a74934fd03a90deaac9db",
+      "lock_sha256": "85cca761d01c5f0a9501c6efeed149c0059fc58f770b3b9dbcaafbc80e5fa4c8"
+    },
+    "x_mmcdermott__MEDS_transforms-242": {
+      "snapshot_sha256": "45387032ef81a27f14a5df42f1c6b1de7f9585070a40a89460e54cfadec8b64a",
+      "lock_sha256": "c05e4e589ce16206847dba61e40d1407e2a55f0fbf87f0edb02684c67cb00872"
+    }
+  },
+  "metadata": [
+    {
+      "instance_id": "x_schemathesis__schemathesis-4087",
+      "repo": "schemathesis/schemathesis",
+      "base_commit": "e5fcd1c8ab5772dbcc3dd92059fe3b0acd88eb3c",
+      "created_at": "2026-05-12 11:45:06"
+    },
+    {
+      "instance_id": "x_cs-si__eodag-2176",
+      "repo": "CS-SI/eodag",
+      "base_commit": "a058e6c2c7fb082c80bc5015e495dade6c87ae1b",
+      "created_at": "2026-05-11 10:01:25"
+    },
+    {
+      "instance_id": "x_nesquena__hermes-webui-2056",
+      "repo": "nesquena/hermes-webui",
+      "base_commit": "b766b7f7596e931f141d3ad26a507807baa69774",
+      "created_at": "2026-05-11 05:49:36"
+    },
+    {
+      "instance_id": "x_macbre__sql-metadata-625_interface",
+      "repo": "macbre/sql-metadata",
+      "base_commit": "425b46326d4a7b7e937f3ef19b321df0512b9163",
+      "created_at": "2026-05-07 20:17:44"
+    },
+    {
+      "instance_id": "x_youssofal__mtplx-21",
+      "repo": "youssofal/MTPLX",
+      "base_commit": "c06cc13286e86d9ff3d2e3b991eba327549c534b",
+      "created_at": "2026-05-07 19:59:26"
+    },
+    {
+      "instance_id": "x_nesquena__hermes-webui-1818",
+      "repo": "nesquena/hermes-webui",
+      "base_commit": "a8de4e7c0a29750fc9a2e83e2ad8eed324b0467e",
+      "created_at": "2026-05-07 13:43:28"
+    },
+    {
+      "instance_id": "x_python-wheel-build__fromager-1106",
+      "repo": "python-wheel-build/fromager",
+      "base_commit": "f82c1e64a027060c3e25090f6a4a4d7f4e3d985d",
+      "created_at": "2026-05-04 11:13:36"
+    },
+    {
+      "instance_id": "x_schemathesis__schemathesis-3933",
+      "repo": "schemathesis/schemathesis",
+      "base_commit": "9eaf646a5aa944d2be8440872115b4ed9eb587eb",
+      "created_at": "2026-05-04 09:43:10"
+    },
+    {
+      "instance_id": "x_graphistry__pygraphistry-1277",
+      "repo": "graphistry/pygraphistry",
+      "base_commit": "8687aeaf91235259fa6f5fe0d9b16884ad6cd73b",
+      "created_at": "2026-05-04 02:58:43"
+    },
+    {
+      "instance_id": "x_tox-dev__tox-3931",
+      "repo": "tox-dev/tox",
+      "base_commit": "dd305fe8f347c49fcd3bd63d5e56c912e4c428f2",
+      "created_at": "2026-05-01 15:37:40"
+    },
+    {
+      "instance_id": "x_databricks__dbt-databricks-1428",
+      "repo": "databricks/dbt-databricks",
+      "base_commit": "80e486c6dce6d10b13ef1705a8e9255bbc4a521b",
+      "created_at": "2026-04-27 19:20:43"
+    },
+    {
+      "instance_id": "x_vprusso__toqito-1538",
+      "repo": "vprusso/toqito",
+      "base_commit": "396ba18ba1fa3e2b8d4eed682562a454d85f5c91",
+      "created_at": "2026-04-22 15:23:30"
+    },
+    {
+      "instance_id": "x_schemathesis__schemathesis-3778",
+      "repo": "schemathesis/schemathesis",
+      "base_commit": "c8cf82643ab5bc62b8d215c6b39814186107bb43",
+      "created_at": "2026-04-21 11:18:39"
+    },
+    {
+      "instance_id": "x_pypa__twine-1309",
+      "repo": "pypa/twine",
+      "base_commit": "cab618fb122bb2d1e6c042f5bf0c5a8b8e2573bc",
+      "created_at": "2026-04-17 17:23:13"
+    },
+    {
+      "instance_id": "x_pennylaneai__pennylane-9298",
+      "repo": "PennyLaneAI/pennylane",
+      "base_commit": "4c31d796dcaa6f6ef96cc46b311f9171ea26102e",
+      "created_at": "2026-04-13 19:33:03"
+    },
+    {
+      "instance_id": "x_microsoft__qcodes-8039",
+      "repo": "microsoft/Qcodes",
+      "base_commit": "fb48ab0c58eb2c144ab634d0b4209e70334c89ab",
+      "created_at": "2026-04-13 10:36:33"
+    },
+    {
+      "instance_id": "x_pypsa__pypsa-1653",
+      "repo": "PyPSA/PyPSA",
+      "base_commit": "50bcbb8c1ba6319167a8bf0059cf18114b2f2eac",
+      "created_at": "2026-04-13 08:33:16"
+    },
+    {
+      "instance_id": "x_nesquena__hermes-webui-330_interface",
+      "repo": "nesquena/hermes-webui",
+      "base_commit": "9c44d0cf3e7623937dc9c81f3f0562bafa668c6a",
+      "created_at": "2026-04-12 21:10:36"
+    },
+    {
+      "instance_id": "x_unit8co__darts-3065",
+      "repo": "unit8co/darts",
+      "base_commit": "6bfda77e4afc9c123740ab6cc52ca39a7ab92d84",
+      "created_at": "2026-04-10 23:06:13"
+    },
+    {
+      "instance_id": "x_pypa__build-1027",
+      "repo": "pypa/build",
+      "base_commit": "27b67b2db1807f2547af670e4d14401a6605bf3b",
+      "created_at": "2026-04-10 18:48:38"
+    },
+    {
+      "instance_id": "x_tobymao__sqlglot-7479",
+      "repo": "tobymao/sqlglot",
+      "base_commit": "38357253ee1f2847bd14e0a7b68baf5a2c0a2228",
+      "created_at": "2026-04-09 12:51:48"
+    },
+    {
+      "instance_id": "x_graphistry__pygraphistry-1107_interface",
+      "repo": "graphistry/pygraphistry",
+      "base_commit": "38d8507564fd38971fbe16d603d8226892d2e8fc",
+      "created_at": "2026-04-08 23:33:51"
+    },
+    {
+      "instance_id": "x_cpp-linter__cpp-linter-hooks-206_interface",
+      "repo": "cpp-linter/cpp-linter-hooks",
+      "base_commit": "ed85e29cde3d36ac5399930d2467f6d6b2c91abf",
+      "created_at": "2026-04-05 20:19:31"
+    },
+    {
+      "instance_id": "x_tobymao__sqlglot-7457",
+      "repo": "tobymao/sqlglot",
+      "base_commit": "e8bbc8044ac10a550eaf7da762987270fee8d81d",
+      "created_at": "2026-04-05 13:50:52"
+    },
+    {
+      "instance_id": "x_koxudaxi__datamodel-code-generator-3071",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "5a8cd0da7a6d17bfd70c5c2623699ffc6aa818fd",
+      "created_at": "2026-04-04 07:33:36"
+    },
+    {
+      "instance_id": "x_koxudaxi__datamodel-code-generator-3070",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "5dcbc09a9086febf62e92f11b88215584d3a5c45",
+      "created_at": "2026-04-04 06:59:19"
+    },
+    {
+      "instance_id": "x_ucfopen__canvasapi-716",
+      "repo": "ucfopen/canvasapi",
+      "base_commit": "77ff5b248603db987e57f11a104767d4b790265a",
+      "created_at": "2026-03-31 19:11:13"
+    },
+    {
+      "instance_id": "x_marshmallow-code__marshmallow-2925_interface",
+      "repo": "marshmallow-code/marshmallow",
+      "base_commit": "546be2f728faca68a88130a6406c20994355c853",
+      "created_at": "2026-03-25 16:50:58"
+    },
+    {
+      "instance_id": "x_delgan__loguru-1451",
+      "repo": "Delgan/loguru",
+      "base_commit": "2abeb0fa6d7be4b0455c6e0b580b1e9dab19005e",
+      "created_at": "2026-03-25 02:34:06"
+    },
+    {
+      "instance_id": "x_getmoto__moto-9903",
+      "repo": "getmoto/moto",
+      "base_commit": "ee7a095c75c83ef407ff2a0bc33769efb72666a5",
+      "created_at": "2026-03-23 19:41:08"
+    },
+    {
+      "instance_id": "x_idaholab__montepy-933_interface",
+      "repo": "idaholab/MontePy",
+      "base_commit": "fbc03d10eb552cf82acc788ef70d120adec8130c",
+      "created_at": "2026-03-20 15:47:06"
+    },
+    {
+      "instance_id": "x_stanfordnlp__dspy-9478_interface",
+      "repo": "stanfordnlp/dspy",
+      "base_commit": "b7d573b8224b8e2e270523748e13f0836edc0576",
+      "created_at": "2026-03-20 05:25:19"
+    },
+    {
+      "instance_id": "x_vprusso__toqito-1484_interface",
+      "repo": "vprusso/toqito",
+      "base_commit": "06d57a15c2afa2671ac710eee8ebf8a3b06e3be7",
+      "created_at": "2026-03-19 11:41:16"
+    },
+    {
+      "instance_id": "x_con__nwb2bids-347_interface",
+      "repo": "con/nwb2bids",
+      "base_commit": "f25c84d5cad92cb44ae4c3822d113e0315022fc2",
+      "created_at": "2026-03-18 18:16:27"
+    },
+    {
+      "instance_id": "x_psd-tools__psd-tools-593",
+      "repo": "psd-tools/psd-tools",
+      "base_commit": "b185d66beb9055b567106e0b90d6d786c62e27b4",
+      "created_at": "2026-03-17 11:04:07"
+    },
+    {
+      "instance_id": "x_sqlfluff__sqlfluff-7622",
+      "repo": "sqlfluff/sqlfluff",
+      "base_commit": "ebcbcaeb8e619d67d676bd5089fde178c7a4d75f",
+      "created_at": "2026-03-16 15:50:33"
+    },
+    {
+      "instance_id": "x_sqlfluff__sqlfluff-7617",
+      "repo": "sqlfluff/sqlfluff",
+      "base_commit": "a8fcdc368ae16d2e110d478369e713425faea366",
+      "created_at": "2026-03-16 06:55:25"
+    },
+    {
+      "instance_id": "x_sqlfluff__sqlfluff-7615",
+      "repo": "sqlfluff/sqlfluff",
+      "base_commit": "14d78ec8b330821ba3bc06c70f0847a95ba9ceeb",
+      "created_at": "2026-03-15 12:31:18"
+    },
+    {
+      "instance_id": "x_conan-io__conan-19750",
+      "repo": "conan-io/conan",
+      "base_commit": "6c9356b3e5bd75f7d7061a708785e80aaacb3b43",
+      "created_at": "2026-03-13 10:20:23"
+    },
+    {
+      "instance_id": "x_pycqa__isort-2491",
+      "repo": "PyCQA/isort",
+      "base_commit": "ae91dadf34951e316d5a81ffe7ac086952f1da65",
+      "created_at": "2026-03-12 21:21:11"
+    },
+    {
+      "instance_id": "x_koxudaxi__datamodel-code-generator-3046",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "f3f391271adacdab12a460e1c88f42c61181c25e",
+      "created_at": "2026-03-10 16:48:04"
+    },
+    {
+      "instance_id": "x_conan-io__conan-19735_interface",
+      "repo": "conan-io/conan",
+      "base_commit": "4a65d65f53d2ab37f4ce0e52dc3f25cd832b2934",
+      "created_at": "2026-03-10 10:33:02"
+    },
+    {
+      "instance_id": "x_containers__ramalama-2487",
+      "repo": "containers/ramalama",
+      "base_commit": "e0e961e651c8112b56d9b0d097050a4539075b69",
+      "created_at": "2026-03-05 10:57:45"
+    },
+    {
+      "instance_id": "x_tox-dev__tox-3846",
+      "repo": "tox-dev/tox",
+      "base_commit": "ae05f2a33ccfe52ff22ac578ec6c8eb9f750ce4a",
+      "created_at": "2026-03-03 15:34:23"
+    },
+    {
+      "instance_id": "x_tobymao__sqlglot-7187",
+      "repo": "tobymao/sqlglot",
+      "base_commit": "0e8d0824c40ac46c5e7275180cf2eaae6810f805",
+      "created_at": "2026-03-02 15:56:17"
+    },
+    {
+      "instance_id": "x_pallets__click-3239",
+      "repo": "pallets/click",
+      "base_commit": "60cad4ad6583bf885c62d6f4597f3555d1ee1a0f",
+      "created_at": "2026-03-02 07:53:49"
+    },
+    {
+      "instance_id": "x_psd-tools__psd-tools-551",
+      "repo": "psd-tools/psd-tools",
+      "base_commit": "3b96d5344e8ffd5d3bf49022c10b43d1cbc75084",
+      "created_at": "2026-02-24 02:11:01"
+    },
+    {
+      "instance_id": "x_tox-dev__tox-3810",
+      "repo": "tox-dev/tox",
+      "base_commit": "02e9ed73da6a0f97f9167e957e1168d6116942ce",
+      "created_at": "2026-02-22 06:43:19"
+    },
+    {
+      "instance_id": "x_joke2k__django-environ-592",
+      "repo": "joke2k/django-environ",
+      "base_commit": "e2e50deaa5ffcb06ad39c352a99c226a19968e43",
+      "created_at": "2026-02-21 01:09:29"
+    },
+    {
+      "instance_id": "x_gammapy__gammapy-6409",
+      "repo": "gammapy/gammapy",
+      "base_commit": "31b2a1a126325f34c86c4230536885dc3e61a3ba",
+      "created_at": "2026-02-18 02:04:56"
+    },
+    {
+      "instance_id": "x_nilearn__nilearn-6031_interface",
+      "repo": "nilearn/nilearn",
+      "base_commit": "1545da57552aa8684f525480156211ef79296ed3",
+      "created_at": "2026-02-17 22:03:22"
+    },
+    {
+      "instance_id": "x_conan-io__conan-19604",
+      "repo": "conan-io/conan",
+      "base_commit": "ad7f30275329c63c924d3201463a1143ba1a739c",
+      "created_at": "2026-02-11 16:04:19"
+    },
+    {
+      "instance_id": "x_joshuadavidthomas__django-bird-239",
+      "repo": "joshuadavidthomas/django-bird",
+      "base_commit": "337ab6d4341e04ac3f048eabbd295546519ccef0",
+      "created_at": "2026-02-11 06:20:26"
+    },
+    {
+      "instance_id": "x_aws-cloudformation__cfn-python-lint-4368",
+      "repo": "aws-cloudformation/cfn-python-lint",
+      "base_commit": "e52850cf757a93a58d0535e775810a9e3f752792",
+      "created_at": "2026-02-10 20:18:02"
+    },
+    {
+      "instance_id": "x_deepset-ai__haystack-10547",
+      "repo": "deepset-ai/haystack",
+      "base_commit": "02b86ce990b61ae1661738e39b49d15520df0c5f",
+      "created_at": "2026-02-10 10:52:48"
+    },
+    {
+      "instance_id": "x_getmoto__moto-9727",
+      "repo": "getmoto/moto",
+      "base_commit": "205025bdfc302aec5e2f2eed20f1b58830b24914",
+      "created_at": "2026-02-09 16:57:30"
+    },
+    {
+      "instance_id": "x_omni-us__jsonargparse-839",
+      "repo": "omni-us/jsonargparse",
+      "base_commit": "a2c72c1b46af12bbf9998bab330e0e4f62cd5e88",
+      "created_at": "2026-02-02 06:14:29"
+    },
+    {
+      "instance_id": "x_scikit-learn__scikit-learn-33168",
+      "repo": "scikit-learn/scikit-learn",
+      "base_commit": "cb7e82dd443aa1eb24bb70a3188b067536320a40",
+      "created_at": "2026-02-01 21:08:10"
+    },
+    {
+      "instance_id": "x_stravalib__stravalib-709_interface",
+      "repo": "stravalib/stravalib",
+      "base_commit": "9f68b6aeb75f5042e09851a1b817a99b762f096c",
+      "created_at": "2026-02-01 14:52:01"
+    },
+    {
+      "instance_id": "x_python-scim__scim2-models-126",
+      "repo": "python-scim/scim2-models",
+      "base_commit": "c6bd77ff9fa383f31360eb9a30b8315ec49d8e97",
+      "created_at": "2026-01-29 18:31:35"
+    },
+    {
+      "instance_id": "x_avaiga__taipy-2797",
+      "repo": "Avaiga/taipy",
+      "base_commit": "b340f8f971eb7c22e7dc7d7b628d166626e7b363",
+      "created_at": "2026-01-29 12:16:37"
+    },
+    {
+      "instance_id": "x_beeware__briefcase-2651",
+      "repo": "beeware/briefcase",
+      "base_commit": "13fc4482ef8731e4d95d9f661f97ce56b60f64ac",
+      "created_at": "2026-01-27 16:12:15"
+    },
+    {
+      "instance_id": "x_python-scim__scim2-models-120",
+      "repo": "python-scim/scim2-models",
+      "base_commit": "0aba144f0e41ce3be76bf74e4c5e2a177c052519",
+      "created_at": "2026-01-25 08:45:09"
+    },
+    {
+      "instance_id": "x_scipp__plopp-513",
+      "repo": "scipp/plopp",
+      "base_commit": "a5e7043936c5987a98423bf8244600a3b520f3ea",
+      "created_at": "2026-01-22 12:50:06"
+    },
+    {
+      "instance_id": "x_python-markdown__markdown-1587",
+      "repo": "Python-Markdown/markdown",
+      "base_commit": "9933a0a4699f3dea91f46528a2bf54863f531c08",
+      "created_at": "2026-01-20 20:57:18"
+    },
+    {
+      "instance_id": "x_researchobject__ro-crate-py-248",
+      "repo": "ResearchObject/ro-crate-py",
+      "base_commit": "949318679c22a419aff021d188f02261ae037ce8",
+      "created_at": "2026-01-19 10:59:25"
+    },
+    {
+      "instance_id": "x_idaholab__montepy-882",
+      "repo": "idaholab/MontePy",
+      "base_commit": "736f09ffb94f3b102cd1f0b33ac246160289ce87",
+      "created_at": "2026-01-18 01:51:09"
+    },
+    {
+      "instance_id": "x_sciunto-org__python-bibtexparser-515",
+      "repo": "sciunto-org/python-bibtexparser",
+      "base_commit": "c015d35b8d89055eaadf992801aa6436ec783463",
+      "created_at": "2026-01-17 20:53:02"
+    },
+    {
+      "instance_id": "x_joke2k__faker-2309",
+      "repo": "joke2k/faker",
+      "base_commit": "1c0855ee7767de82514a748baa25838d08410b6a",
+      "created_at": "2026-01-12 20:47:22"
+    },
+    {
+      "instance_id": "x_jsonpickle__jsonpickle-588",
+      "repo": "jsonpickle/jsonpickle",
+      "base_commit": "8fcc1a7a0d22943d8343453b6532aaed45d445d3",
+      "created_at": "2026-01-12 16:20:27"
+    },
+    {
+      "instance_id": "x_pypa__virtualenv-3015",
+      "repo": "pypa/virtualenv",
+      "base_commit": "15f475a4f3aceb971b6a435297f0514c2c0c4f36",
+      "created_at": "2026-01-10 06:24:10"
+    },
+    {
+      "instance_id": "x_niconoe__pyinaturalist-643",
+      "repo": "niconoe/pyinaturalist",
+      "base_commit": "279e153e7af1f2a749b89d6191ca965362b3ec23",
+      "created_at": "2026-01-07 19:16:42"
+    },
+    {
+      "instance_id": "x_delgan__loguru-1425",
+      "repo": "Delgan/loguru",
+      "base_commit": "36da8cca14457f6e1d1bbca25fb29ba42b2d70cb",
+      "created_at": "2026-01-04 15:16:08"
+    },
+    {
+      "instance_id": "x_sympy__sympy-28790",
+      "repo": "sympy/sympy",
+      "base_commit": "225b2b461028a60fac5f1dc993b4de560cb5e176",
+      "created_at": "2025-12-18 17:55:29"
+    },
+    {
+      "instance_id": "x_iluvcapra__pycmx-15",
+      "repo": "iluvcapra/pycmx",
+      "base_commit": "81997c763eb2610c75319d3b7ecf72895ae79452",
+      "created_at": "2025-12-15 23:35:35"
+    },
+    {
+      "instance_id": "x_facelessuser__pymdown-extensions-2807",
+      "repo": "facelessuser/pymdown-extensions",
+      "base_commit": "6ed9a366fbb5744900b3c860e3b051d1ec529df0",
+      "created_at": "2025-12-14 17:13:36"
+    },
+    {
+      "instance_id": "x_yukinarit__pyserde-682",
+      "repo": "yukinarit/pyserde",
+      "base_commit": "59af51ef2292821900629ec8a3f5b898e20f8078",
+      "created_at": "2025-12-13 10:54:48"
+    },
+    {
+      "instance_id": "x_sympy__sympy-28738",
+      "repo": "sympy/sympy",
+      "base_commit": "ccd0264bf63aac4594771cec17057f804c6161b7",
+      "created_at": "2025-12-10 05:53:32"
+    },
+    {
+      "instance_id": "x_spack__spack-51723",
+      "repo": "spack/spack",
+      "base_commit": "58541c184a94236405dce96948bcd4220b12cdf5",
+      "created_at": "2025-12-09 21:12:05"
+    },
+    {
+      "instance_id": "x_aeye-lab__pymovements-1408",
+      "repo": "aeye-lab/pymovements",
+      "base_commit": "c5f09cd5bcba560c8e1e36ede2a5548217daff6b",
+      "created_at": "2025-12-08 09:48:43"
+    },
+    {
+      "instance_id": "x_microsoft__fabric-cicd-670",
+      "repo": "microsoft/fabric-cicd",
+      "base_commit": "f0e1c5042cfe0601c979f4aa49197ccbb6eef104",
+      "created_at": "2025-12-07 07:20:38"
+    },
+    {
+      "instance_id": "x_networkx__networkx-8369",
+      "repo": "networkx/networkx",
+      "base_commit": "3dacd1bdcbd976b9e148a60ddebafd868c0a52f3",
+      "created_at": "2025-12-05 17:39:56"
+    },
+    {
+      "instance_id": "x_deepset-ai__haystack-10189",
+      "repo": "deepset-ai/haystack",
+      "base_commit": "e4ca3ef14971cee951900c5ab80610a8e7e1eec6",
+      "created_at": "2025-12-03 15:28:12"
+    },
+    {
+      "instance_id": "x_zwicker-group__py-pde-733",
+      "repo": "zwicker-group/py-pde",
+      "base_commit": "0ebe51cba52db6ee84336f3b5c3b226f80795975",
+      "created_at": "2025-12-01 10:25:41"
+    },
+    {
+      "instance_id": "x_sympy__sympy-28660",
+      "repo": "sympy/sympy",
+      "base_commit": "52a71d9c1d8d6039e42078664cc88323fc2438e8",
+      "created_at": "2025-11-26 14:13:53"
+    },
+    {
+      "instance_id": "x_BrianPugh__cyclopts-701",
+      "repo": "BrianPugh/cyclopts",
+      "base_commit": "9d8e082b8e09316db8b5f294ca1d0224adc908be",
+      "created_at": "2025-11-22 02:24:34"
+    },
+    {
+      "instance_id": "x_AbsaOSS__generate-release-notes-207",
+      "repo": "AbsaOSS/generate-release-notes",
+      "base_commit": "dcf920a9f86605820ee5304dccb9ace9bf7b26e9",
+      "created_at": "2025-11-06 11:22:51"
+    },
+    {
+      "instance_id": "x_idaholab__MontePy-850",
+      "repo": "idaholab/MontePy",
+      "base_commit": "c9b335be270677708431fe575f830352cfbbeede",
+      "created_at": "2025-11-04 15:00:09"
+    },
+    {
+      "instance_id": "x_dstackai__gpuhunt-197",
+      "repo": "dstackai/gpuhunt",
+      "base_commit": "acfbc4744138e5ee4ba2926bcea25cc55e2d4eb1",
+      "created_at": "2025-11-04 08:51:41"
+    },
+    {
+      "instance_id": "x_beeware__briefcase-2546",
+      "repo": "beeware/briefcase",
+      "base_commit": "064d9cf2c4e2407193d21ca6bc76e53b4b4c9aff",
+      "created_at": "2025-11-01 19:13:30"
+    },
+    {
+      "instance_id": "x_narwhals-dev__narwhals-3251",
+      "repo": "narwhals-dev/narwhals",
+      "base_commit": "92147754155dbf13de61b051418919f10012b89d",
+      "created_at": "2025-10-28 20:02:27"
+    },
+    {
+      "instance_id": "x_BrianPugh__cyclopts-633",
+      "repo": "BrianPugh/cyclopts",
+      "base_commit": "23fed053c63ca13e7ab28ca54e94804012d23946",
+      "created_at": "2025-10-24 14:47:44"
+    },
+    {
+      "instance_id": "x_BrianPugh__cyclopts-609",
+      "repo": "BrianPugh/cyclopts",
+      "base_commit": "06d8f0ec532d147e974cd729c9bd8ed1db196478",
+      "created_at": "2025-10-16 13:05:59"
+    },
+    {
+      "instance_id": "x_piskvorky__smart_open-892",
+      "repo": "piskvorky/smart_open",
+      "base_commit": "8add46d09b1e4c29b0dbe33dce1602f41a504313",
+      "created_at": "2025-10-11 19:46:17"
+    },
+    {
+      "instance_id": "x_piskvorky__smart_open-889",
+      "repo": "piskvorky/smart_open",
+      "base_commit": "14acc8c576311660addf6eae306517653ca9743f",
+      "created_at": "2025-10-11 08:27:13"
+    },
+    {
+      "instance_id": "x_pydata__xarray-10838",
+      "repo": "pydata/xarray",
+      "base_commit": "20d377347154412aed41697da23274ca48c0fd54",
+      "created_at": "2025-10-09 22:04:17"
+    },
+    {
+      "instance_id": "x_yt-project__unyt-593",
+      "repo": "yt-project/unyt",
+      "base_commit": "951dd4df05d7bccbe540cbaae6c6c642d33ff6af",
+      "created_at": "2025-10-08 12:18:15"
+    },
+    {
+      "instance_id": "x_nilearn__nilearn-5741",
+      "repo": "nilearn/nilearn",
+      "base_commit": "5083999d5b005050dd69f228823a4c1f6bd43dd3",
+      "created_at": "2025-10-08 10:38:40"
+    },
+    {
+      "instance_id": "x_nilearn__nilearn-5739",
+      "repo": "nilearn/nilearn",
+      "base_commit": "4c20a5bf53bd5ec2d436d6131569904e9ae53ae8",
+      "created_at": "2025-10-07 11:47:40"
+    },
+    {
+      "instance_id": "x_vndee__llm-sandbox-101",
+      "repo": "vndee/llm-sandbox",
+      "base_commit": "e797eb3905650a624944183278a144d29ef0d802",
+      "created_at": "2025-10-07 03:43:51"
+    },
+    {
+      "instance_id": "x_mwouts__jupytext-1443",
+      "repo": "mwouts/jupytext",
+      "base_commit": "d23d78e9dab5a6fb81229b24e137def2e1882677",
+      "created_at": "2025-10-06 15:15:47"
+    },
+    {
+      "instance_id": "x_omni-us__jsonargparse-781",
+      "repo": "omni-us/jsonargparse",
+      "base_commit": "3eb1bdd73df9be5089b1d55dd6d35fb693aff7b3",
+      "created_at": "2025-10-06 05:33:04"
+    },
+    {
+      "instance_id": "x_holoviz__param-1073",
+      "repo": "holoviz/param",
+      "base_commit": "bbaea5b8a64452d346afa05f6b18ba9cdd41f5a7",
+      "created_at": "2025-09-23 19:16:59"
+    },
+    {
+      "instance_id": "x_SciTools__iris-6719",
+      "repo": "SciTools/iris",
+      "base_commit": "8ed25703a20a57f1ed72fc910c499c93df5e9857",
+      "created_at": "2025-09-22 15:29:05"
+    },
+    {
+      "instance_id": "x_rwth-i6__returnn-1764",
+      "repo": "rwth-i6/returnn",
+      "base_commit": "58aca86de83f85cf513878d3c48f03c23280181b",
+      "created_at": "2025-09-19 12:26:25"
+    },
+    {
+      "instance_id": "x_google__secops-wrapper-119",
+      "repo": "google/secops-wrapper",
+      "base_commit": "08f4655248d62340e0aa4d22f044c5a30d665872",
+      "created_at": "2025-09-17 09:26:19"
+    },
+    {
+      "instance_id": "x_pydata__xarray-10723",
+      "repo": "pydata/xarray",
+      "base_commit": "40c27d19d169ccf1c469255c6c6da327f5822d01",
+      "created_at": "2025-09-09 11:10:35"
+    },
+    {
+      "instance_id": "x_PyPSA__linopy-494",
+      "repo": "PyPSA/linopy",
+      "base_commit": "397152d709bcd7e54834bad6c8547b846afdf337",
+      "created_at": "2025-09-07 10:43:10"
+    },
+    {
+      "instance_id": "x_zwicker-group__py-pde-712",
+      "repo": "zwicker-group/py-pde",
+      "base_commit": "619aa23acf4b07d5fbe2cf8757ca74c574a621fd",
+      "created_at": "2025-09-05 14:32:41"
+    },
+    {
+      "instance_id": "x_canopen-python__canopen-613",
+      "repo": "canopen-python/canopen",
+      "base_commit": "593f0621f41ce3f94c09322ca8414c7e649b128e",
+      "created_at": "2025-09-04 22:26:16"
+    },
+    {
+      "instance_id": "x_ipython__ipython-14982",
+      "repo": "ipython/ipython",
+      "base_commit": "10c8e9cf375f41a3bc27bbcfe45be21f37bdb947",
+      "created_at": "2025-09-03 12:09:11"
+    },
+    {
+      "instance_id": "x_stanfordnlp__dspy-8739",
+      "repo": "stanfordnlp/dspy",
+      "base_commit": "da482fdee1560de668f9ada9ecf764cb13c8548b",
+      "created_at": "2025-08-30 07:39:31"
+    },
+    {
+      "instance_id": "x_networkx__networkx-8211",
+      "repo": "networkx/networkx",
+      "base_commit": "8ec80c76f34ccb5df0ab197eef597da49d86f029",
+      "created_at": "2025-08-29 13:10:02"
+    },
+    {
+      "instance_id": "x_deepset-ai__haystack-9748",
+      "repo": "deepset-ai/haystack",
+      "base_commit": "41b7ed4f472b7c26cc6cb879e8fda1197b422f49",
+      "created_at": "2025-08-28 11:19:37"
+    },
+    {
+      "instance_id": "x_stanfordnlp__dspy-8718",
+      "repo": "stanfordnlp/dspy",
+      "base_commit": "361473cb5fe29c91d0ee7b4fddc2967115f4f80f",
+      "created_at": "2025-08-27 06:46:30"
+    },
+    {
+      "instance_id": "x_aws-cloudformation__cfn-lint-4236",
+      "repo": "aws-cloudformation/cfn-lint",
+      "base_commit": "89ea045335200022a08aefa933beaa9b4c73e10d",
+      "created_at": "2025-08-26 18:22:09"
+    },
+    {
+      "instance_id": "x_octodns__octodns-1298",
+      "repo": "octodns/octodns",
+      "base_commit": "470df43b5a3631f72378a7d69c0091f2743eb0bc",
+      "created_at": "2025-08-25 21:11:54"
+    },
+    {
+      "instance_id": "x_macbre__sql-metadata-583",
+      "repo": "macbre/sql-metadata",
+      "base_commit": "3d0c043fb22efdd5b2837507f5bfce9c053bc10a",
+      "created_at": "2025-08-25 19:48:38+00:00"
+    },
+    {
+      "instance_id": "x_authlib__authlib-800",
+      "repo": "authlib/authlib",
+      "base_commit": "731f618d0fb1d24a512e52179c07cc5f1591e68c",
+      "created_at": "2025-08-22 11:09:35"
+    },
+    {
+      "instance_id": "x_dask__fastparquet-961",
+      "repo": "dask/fastparquet",
+      "base_commit": "68da54f81836e3a05ed9d0468450207b24db40ca",
+      "created_at": "2025-08-22 08:43:03+00:00"
+    },
+    {
+      "instance_id": "x_ipython__ipython-14964",
+      "repo": "ipython/ipython",
+      "base_commit": "cbac235320fe91056a0fb6dba74cd8bef7fc21d9",
+      "created_at": "2025-08-19 16:56:51"
+    },
+    {
+      "instance_id": "x_All-Hands-AI__openhands-aci-157",
+      "repo": "All-Hands-AI/openhands-aci",
+      "base_commit": "3fe8edb8825ed301652278e9e2ef916d57e33d47",
+      "created_at": "2025-08-19 16:03:42+00:00"
+    },
+    {
+      "instance_id": "x_fonttools__fonttools-3907",
+      "repo": "fonttools/fonttools",
+      "base_commit": "7b50bde2ee3ac6c9e1936ea8c5351ffd84e4606c",
+      "created_at": "2025-08-18 10:05:57"
+    },
+    {
+      "instance_id": "x_hgrecco__pint-pandas-287",
+      "repo": "hgrecco/pint-pandas",
+      "base_commit": "cc93723e3093828f76fbca001e6d9ed452c21d98",
+      "created_at": "2025-08-16 07:38:43+00:00"
+    },
+    {
+      "instance_id": "x_iterative__dvc-10844",
+      "repo": "iterative/dvc",
+      "base_commit": "29386a0dbba672881f4a729973ebc5fd95417cd3",
+      "created_at": "2025-08-15 17:07:16+00:00"
+    },
+    {
+      "instance_id": "x_iterative__dvc-10843",
+      "repo": "iterative/dvc",
+      "base_commit": "e027bc6a872d71c625de1d037b49e643a915e5d9",
+      "created_at": "2025-08-15 15:12:51"
+    },
+    {
+      "instance_id": "x_networkx__networkx-8196",
+      "repo": "networkx/networkx",
+      "base_commit": "36e8a1ee85ca0ab4195a486451ca7d72153e2e00",
+      "created_at": "2025-08-14 20:12:34"
+    },
+    {
+      "instance_id": "x_mpmath__mpmath-992",
+      "repo": "mpmath/mpmath",
+      "base_commit": "97c45f21e37d53070c813138bab83d6120f47df7",
+      "created_at": "2025-08-14 12:52:09+00:00"
+    },
+    {
+      "instance_id": "x_stfc__PSyclone-3093",
+      "repo": "stfc/PSyclone",
+      "base_commit": "b23ce631ee812bb941c5b9e7168524e79afece18",
+      "created_at": "2025-08-14 11:02:17+00:00"
+    },
+    {
+      "instance_id": "x_fsspec__universal_pathlib-395",
+      "repo": "fsspec/universal_pathlib",
+      "base_commit": "eb0823157d7dde97701e827897e80e4020d11c72",
+      "created_at": "2025-08-13 13:24:15+00:00"
+    },
+    {
+      "instance_id": "x_PyPSA__PyPSA-1325",
+      "repo": "PyPSA/PyPSA",
+      "base_commit": "03686184a56007b43f2e4f74d3b2caa1370d4e69",
+      "created_at": "2025-08-12 12:51:17"
+    },
+    {
+      "instance_id": "x_spulec__freezegun-582",
+      "repo": "spulec/freezegun",
+      "base_commit": "2bb47113a5f9f290d26630c92732e58f49557179",
+      "created_at": "2025-08-09 10:20:40+00:00"
+    },
+    {
+      "instance_id": "x_vprusso__toqito-1298",
+      "repo": "vprusso/toqito",
+      "base_commit": "6983af91a51ec3a6267a41aeb6bf5a8531e56937",
+      "created_at": "2025-08-09 03:30:49+00:00"
+    },
+    {
+      "instance_id": "x_sunpy__sunpy-8316",
+      "repo": "sunpy/sunpy",
+      "base_commit": "480bdff57260a4f0e76aa62ae5a57006bedef8cb",
+      "created_at": "2025-08-08 10:03:43+00:00"
+    },
+    {
+      "instance_id": "x_privacyidea__privacyidea-4542",
+      "repo": "privacyidea/privacyidea",
+      "base_commit": "32fb48302e5f47da846519722e57421620026d09",
+      "created_at": "2025-08-08 01:27:29"
+    },
+    {
+      "instance_id": "x_microsoft__fabric-cicd-465",
+      "repo": "microsoft/fabric-cicd",
+      "base_commit": "74f59b95e0203e0c7dda5418d461a1f2723a8b4b",
+      "created_at": "2025-08-06 18:42:36+00:00"
+    },
+    {
+      "instance_id": "x_iterative__dvc-10831",
+      "repo": "iterative/dvc",
+      "base_commit": "396e71f30cda43e82c302969860880e9f2e22ec7",
+      "created_at": "2025-08-06 14:50:50"
+    },
+    {
+      "instance_id": "x_mitmproxy__mitmproxy-7827",
+      "repo": "mitmproxy/mitmproxy",
+      "base_commit": "c635d4396cd33020148154fa14bd4de375310b26",
+      "created_at": "2025-08-06 05:26:37+00:00"
+    },
+    {
+      "instance_id": "x_Pyomo__pyomo-3679",
+      "repo": "Pyomo/pyomo",
+      "base_commit": "de14e283810157420ced81a9c077a964c1095633",
+      "created_at": "2025-08-05 23:30:46"
+    },
+    {
+      "instance_id": "x_luolingchun__flask-openapi3-232",
+      "repo": "luolingchun/flask-openapi3",
+      "base_commit": "6dada0e1226d19c3b1090aad99222e850a76a657",
+      "created_at": "2025-08-05 22:41:21+00:00"
+    },
+    {
+      "instance_id": "x_hgrecco__pint-2203",
+      "repo": "hgrecco/pint",
+      "base_commit": "16775fdc99688c4afd7954f51e1d61b9a491ab09",
+      "created_at": "2025-08-05 15:17:46"
+    },
+    {
+      "instance_id": "x_pypa__virtualenv-2940",
+      "repo": "pypa/virtualenv",
+      "base_commit": "94004cce5794fbbe46d37faf1bbb08ba7dd4ffc8",
+      "created_at": "2025-08-05 01:25:51+00:00"
+    },
+    {
+      "instance_id": "x_databricks__dbt-databricks-1131",
+      "repo": "databricks/dbt-databricks",
+      "base_commit": "9bbddefccde81439d5e6833be8a9e0773d12965e",
+      "created_at": "2025-08-04 16:16:49+00:00"
+    },
+    {
+      "instance_id": "x_agronholm__sqlacodegen-419",
+      "repo": "agronholm/sqlacodegen",
+      "base_commit": "296555629093ec794a4eba9fb8dc170d9a62f0b4",
+      "created_at": "2025-08-03 19:54:46+00:00"
+    },
+    {
+      "instance_id": "x_pypa__cibuildwheel-2541",
+      "repo": "pypa/cibuildwheel",
+      "base_commit": "352e01339f0a173aa2a3eb57f01492e341e83865",
+      "created_at": "2025-08-03 08:34:17"
+    },
+    {
+      "instance_id": "x_sktime__skpro-574",
+      "repo": "sktime/skpro",
+      "base_commit": "89e2da48fb4dae20634d160b02f1aa047b2ee51b",
+      "created_at": "2025-08-01 18:24:43+00:00"
+    },
+    {
+      "instance_id": "x_Flexget__Flexget-4518",
+      "repo": "Flexget/Flexget",
+      "base_commit": "0a4a69862cb008bea7a6677d52306b25638a805e",
+      "created_at": "2025-08-01 17:26:11"
+    },
+    {
+      "instance_id": "x_oracle__macaron-1136",
+      "repo": "oracle/macaron",
+      "base_commit": "5f8a6527f128519752aab4b156d1690face571ec",
+      "created_at": "2025-08-01 05:31:57+00:00"
+    },
+    {
+      "instance_id": "x_hgrecco__pint-2194",
+      "repo": "hgrecco/pint",
+      "base_commit": "a0264aa4aa3a74f84930e320b1ca69f13b29609d",
+      "created_at": "2025-07-30 16:43:21"
+    },
+    {
+      "instance_id": "x_Unidata__MetPy-3881",
+      "repo": "Unidata/MetPy",
+      "base_commit": "cb85c10c0e4e44f99a21fbd5c607ddfda58d4bdf",
+      "created_at": "2025-07-24 17:31:27"
+    },
+    {
+      "instance_id": "x_narwhals-dev__narwhals-2864",
+      "repo": "narwhals-dev/narwhals",
+      "base_commit": "28acbd0e9ab5df0fc80ebf41ba5586c5c01df86c",
+      "created_at": "2025-07-21 08:49:06"
+    },
+    {
+      "instance_id": "x_pydicom__pydicom-2251",
+      "repo": "pydicom/pydicom",
+      "base_commit": "70e95df6240396fc9aebed9c9f30d59a137cc94b",
+      "created_at": "2025-07-20 17:09:25+00:00"
+    },
+    {
+      "instance_id": "x_pymc-devs__pymc-7858",
+      "repo": "pymc-devs/pymc",
+      "base_commit": "f34eb2605afac335b75561a8c1e56642ef440958",
+      "created_at": "2025-07-20 11:06:00"
+    },
+    {
+      "instance_id": "x_pydata__sparse-888",
+      "repo": "pydata/sparse",
+      "base_commit": "2b5f7c4f2f558ad18febdddb81a89e6df4ec5f33",
+      "created_at": "2025-07-19 19:28:09"
+    },
+    {
+      "instance_id": "x_ipython__ipython-14941",
+      "repo": "ipython/ipython",
+      "base_commit": "4d0c438d617e49b77d68cd98208f7b2d371a1381",
+      "created_at": "2025-07-19 08:53:38"
+    },
+    {
+      "instance_id": "x_pypa__virtualenv-2907",
+      "repo": "pypa/virtualenv",
+      "base_commit": "07e61107546b5a867df4d4f9b633968621226e55",
+      "created_at": "2025-07-16 17:58:06"
+    },
+    {
+      "instance_id": "x_sdv-dev__rdt-1020",
+      "repo": "sdv-dev/RDT",
+      "base_commit": "eb6e150f92d4a050fc17e6a27877319447459534",
+      "created_at": "2025-07-15 16:56:03"
+    },
+    {
+      "instance_id": "x_more-itertools__more-itertools-1028",
+      "repo": "more-itertools/more-itertools",
+      "base_commit": "c834d6e4a0c4280b7b7750cb0de8dd8acb3d4c2c",
+      "created_at": "2025-07-14 00:35:41"
+    },
+    {
+      "instance_id": "x_vega__altair-3853",
+      "repo": "vega/altair",
+      "base_commit": "3d05d6b0a7c9d0d7afad6e903f903a7d2c03a3d9",
+      "created_at": "2025-07-13 19:13:23"
+    },
+    {
+      "instance_id": "x_jelmer__dulwich-1699",
+      "repo": "jelmer/dulwich",
+      "base_commit": "5b0be78117c9f7112718a594f378a94bef85af9a",
+      "created_at": "2025-07-13 12:15:25"
+    },
+    {
+      "instance_id": "x_googlefonts__ufo2ft-930",
+      "repo": "googlefonts/ufo2ft",
+      "base_commit": "f22eadbbdede9cc65f0202319f2cf89f7b1ba0fe",
+      "created_at": "2025-07-09 10:06:17"
+    },
+    {
+      "instance_id": "x_terrapower__armi-2175",
+      "repo": "terrapower/armi",
+      "base_commit": "5e1d907ff22a40a69f73e4c447b3491223b0b57e",
+      "created_at": "2025-07-07 18:15:03"
+    },
+    {
+      "instance_id": "x_Kozea__WeasyPrint-2494",
+      "repo": "Kozea/WeasyPrint",
+      "base_commit": "121e6b37f9ea8eb24ea1061b517cb1c783a8b588",
+      "created_at": "2025-07-06 11:54:40"
+    },
+    {
+      "instance_id": "x_tox-dev__pipdeptree-488",
+      "repo": "tox-dev/pipdeptree",
+      "base_commit": "73195b4502e16efc612e7ede588217b15171d936",
+      "created_at": "2025-07-05 18:22:22"
+    },
+    {
+      "instance_id": "x_microsoft__fabric-cicd-394",
+      "repo": "microsoft/fabric-cicd",
+      "base_commit": "b19fd6f51356985c99682a8783b42234188156fc",
+      "created_at": "2025-07-03 16:33:39+00:00"
+    },
+    {
+      "instance_id": "x_openmrslab__suspect-183",
+      "repo": "openmrslab/suspect",
+      "base_commit": "15ef7e4eebd25d5e583f4e65fe0a589b133263b5",
+      "created_at": "2025-07-03 08:16:17+00:00"
+    },
+    {
+      "instance_id": "x_cs-si__eodag-1717",
+      "repo": "CS-SI/eodag",
+      "base_commit": "036b86bbefeed905c9962a7a4bf7bca8258246fb",
+      "created_at": "2025-07-01 16:44:39"
+    },
+    {
+      "instance_id": "x_spdx__tools-python-855",
+      "repo": "spdx/tools-python",
+      "base_commit": "8dc336f783e993d7e347d20b8ecd50b8808abf70",
+      "created_at": "2025-07-01 09:23:06+00:00"
+    },
+    {
+      "instance_id": "x_matthewwithanm__python-markdownify-230",
+      "repo": "matthewwithanm/python-markdownify",
+      "base_commit": "9b1412aa5b5bca345806068b66d35086cbc88b25",
+      "created_at": "2025-06-29 12:29:32"
+    },
+    {
+      "instance_id": "x_geopandas__geopandas-3599",
+      "repo": "geopandas/geopandas",
+      "base_commit": "a266d565b605ec3e7ccb86b52e7231ebcc7778c0",
+      "created_at": "2025-06-22 17:06:00"
+    },
+    {
+      "instance_id": "x_QuantEcon__QuantEcon.py-769",
+      "repo": "QuantEcon/QuantEcon.py",
+      "base_commit": "34f4a47a466ca3bd50c040a6f4e089c4f1ecfcd1",
+      "created_at": "2025-06-22 13:14:57"
+    },
+    {
+      "instance_id": "x_scrapy__scrapy-6897",
+      "repo": "scrapy/scrapy",
+      "base_commit": "91b186cf1868038569ef05a334650eae2a74b5b1",
+      "created_at": "2025-06-21 01:07:01"
+    },
+    {
+      "instance_id": "x_dwavesystems__dwave-system-582",
+      "repo": "dwavesystems/dwave-system",
+      "base_commit": "f07c5df5a926f4b999f986811c972e0610d04ec2",
+      "created_at": "2025-06-20 19:33:32"
+    },
+    {
+      "instance_id": "x_Flexget__Flexget-4441",
+      "repo": "Flexget/Flexget",
+      "base_commit": "dd85272a458a3cf757e3c4824801743a4cb316f5",
+      "created_at": "2025-06-19 03:14:02"
+    },
+    {
+      "instance_id": "x_stfc__fparser-467",
+      "repo": "stfc/fparser",
+      "base_commit": "370884fcd9e2e92d0a8453f2c06403642efac92e",
+      "created_at": "2025-06-17 09:26:53"
+    },
+    {
+      "instance_id": "x_skrub-data__skrub-1445",
+      "repo": "skrub-data/skrub",
+      "base_commit": "3869319e82d307f7faa51a98800a10b980dfce22",
+      "created_at": "2025-06-17 09:12:48"
+    },
+    {
+      "instance_id": "x_xlsform__pyxform-772",
+      "repo": "XLSForm/pyxform",
+      "base_commit": "5b36cca51fa6f917ed4b4727da0b4d67e8d6d35b",
+      "created_at": "2025-06-14 02:53:15"
+    },
+    {
+      "instance_id": "x_PennyLaneAI__pennylane-7671",
+      "repo": "PennyLaneAI/pennylane",
+      "base_commit": "32b5fd9f50a7226e649f9641eb40573fa6ce6bdd",
+      "created_at": "2025-06-13 10:18:30"
+    },
+    {
+      "instance_id": "x_matchms__matchms-809",
+      "repo": "matchms/matchms",
+      "base_commit": "0b1707bd866f56404e4056df678af12a4bc20141",
+      "created_at": "2025-06-13 09:19:05"
+    },
+    {
+      "instance_id": "x_cloudtools__troposphere-2314",
+      "repo": "cloudtools/troposphere",
+      "base_commit": "a9a2d7c4d5ebdf4beb2cc5a2cbfe5587da69d486",
+      "created_at": "2025-06-12 10:37:53"
+    },
+    {
+      "instance_id": "x_meltano__sdk-3091",
+      "repo": "meltano/sdk",
+      "base_commit": "ae326fe394ec15d528ec2f1e396b8bb3dd5e99a2",
+      "created_at": "2025-06-12 01:47:30"
+    },
+    {
+      "instance_id": "x_aws-cloudformation__cfn-lint-4162",
+      "repo": "aws-cloudformation/cfn-lint",
+      "base_commit": "6bf9c969a278225b0a43c61fcfda0d4d4d78a169",
+      "created_at": "2025-06-11 20:41:35"
+    },
+    {
+      "instance_id": "x_tweag__fawltydeps-495",
+      "repo": "tweag/FawltyDeps",
+      "base_commit": "c0ed1a1a979553fd594a7a09c2f34752d77b6313",
+      "created_at": "2025-06-11 15:56:35"
+    },
+    {
+      "instance_id": "x_ome-zarr-models__ome-zarr-models-py-206",
+      "repo": "ome-zarr-models/ome-zarr-models-py",
+      "base_commit": "48e7c82ef6995b245897baaecc453eaf5f4799fe",
+      "created_at": "2025-06-09 05:19:04"
+    },
+    {
+      "instance_id": "x_jelmer__dulwich-1578",
+      "repo": "jelmer/dulwich",
+      "base_commit": "6b3e97e0f5d69b893923424d4ac74b5aac3216e3",
+      "created_at": "2025-06-08 23:40:48"
+    },
+    {
+      "instance_id": "x_spulec__freezegun-576",
+      "repo": "spulec/freezegun",
+      "base_commit": "5dff43d7fd04a2e10101447d835d85ca835ea129",
+      "created_at": "2025-06-07 12:24:41"
+    },
+    {
+      "instance_id": "x_scrapy__scrapy-6867",
+      "repo": "scrapy/scrapy",
+      "base_commit": "d602f13e8cd22154936ded9c9356e28fe3be4cd4",
+      "created_at": "2025-06-06 10:19:55"
+    },
+    {
+      "instance_id": "x_pypa__twine-1249",
+      "repo": "pypa/twine",
+      "base_commit": "4b6c50bf858604df5cab98f15c2c691eb3bf9dfe",
+      "created_at": "2025-06-06 02:21:01"
+    },
+    {
+      "instance_id": "x_geopandas__geopandas-3591",
+      "repo": "geopandas/geopandas",
+      "base_commit": "c36eba059f6170715b63a9aa065817c64025d263",
+      "created_at": "2025-06-05 07:55:40"
+    },
+    {
+      "instance_id": "x_stfc__fparser-462",
+      "repo": "stfc/fparser",
+      "base_commit": "77e0dd540a29c76bc5b97332684953f713a83dac",
+      "created_at": "2025-06-04 15:57:25"
+    },
+    {
+      "instance_id": "x_tweag__fawltydeps-492",
+      "repo": "tweag/FawltyDeps",
+      "base_commit": "4ea2c224d428c4f2d6c72a96cebed2c9b5fd8c9f",
+      "created_at": "2025-06-03 18:50:26"
+    },
+    {
+      "instance_id": "x_pymc-devs__pymc-7809",
+      "repo": "pymc-devs/pymc",
+      "base_commit": "360cb6edde9ccba306c0e046d9576c936fa4e571",
+      "created_at": "2025-06-03 16:26:55"
+    },
+    {
+      "instance_id": "x_mpmath__mpmath-966",
+      "repo": "mpmath/mpmath",
+      "base_commit": "75b52a3aeac3ac8e95013539cb2d46549e89bbe4",
+      "created_at": "2025-06-03 07:32:28"
+    },
+    {
+      "instance_id": "x_python__typing_extensions-614",
+      "repo": "python/typing_extensions",
+      "base_commit": "b07d24525615ba9377e47aaf5a26650a2517b2c4",
+      "created_at": "2025-06-03 02:07:48"
+    },
+    {
+      "instance_id": "x_deshaw__pyflyby-391",
+      "repo": "deshaw/pyflyby",
+      "base_commit": "cafa6c3d86d3aba7528f08750096b6f9f5e479ab",
+      "created_at": "2025-06-02 18:39:31"
+    },
+    {
+      "instance_id": "x_jelmer__dulwich-1568",
+      "repo": "jelmer/dulwich",
+      "base_commit": "fecab7470cf470b02a0a4ef765974dc4c27957fc",
+      "created_at": "2025-06-02 14:43:21"
+    },
+    {
+      "instance_id": "x_yt-dlp__yt-dlp-13361",
+      "repo": "yt-dlp/yt-dlp",
+      "base_commit": "3fe72e9eea38d9a58211cde42cfaa577ce020e2c",
+      "created_at": "2025-06-01 04:28:03"
+    },
+    {
+      "instance_id": "x_encode__django-rest-framework-9712",
+      "repo": "encode/django-rest-framework",
+      "base_commit": "33d59fefaa5af04f4bed9312239eb1e5e6def2a2",
+      "created_at": "2025-05-31 15:03:21"
+    },
+    {
+      "instance_id": "x_facelessuser__pymdown-extensions-2679",
+      "repo": "facelessuser/pymdown-extensions",
+      "base_commit": "fbf4bf22da3bc864f24b4ee6a2c05b145fb6c304",
+      "created_at": "2025-05-28 18:58:48"
+    },
+    {
+      "instance_id": "x_sdv-dev__copulas-473",
+      "repo": "sdv-dev/Copulas",
+      "base_commit": "4727e09729515d0a3b5260ec4924ac3e53695354",
+      "created_at": "2025-05-23 22:18:32"
+    },
+    {
+      "instance_id": "x_pytest-dev__pyfakefs-1170",
+      "repo": "pytest-dev/pyfakefs",
+      "base_commit": "a69adc434d1365a012c38f8743731a3504d5c3f1",
+      "created_at": "2025-05-23 18:06:46"
+    },
+    {
+      "instance_id": "x_pysmt__pysmt-812",
+      "repo": "pysmt/pysmt",
+      "base_commit": "bbfe2c5b3a903303520f7677fe0859467fd827e9",
+      "created_at": "2025-05-23 16:58:35"
+    },
+    {
+      "instance_id": "x_dpkp__kafka-python-2631",
+      "repo": "dpkp/kafka-python",
+      "base_commit": "48dd596462be5fc7cda004c85b26db823c184a39",
+      "created_at": "2025-05-22 15:49:24"
+    },
+    {
+      "instance_id": "x_cdent__gabbi-342",
+      "repo": "cdent/gabbi",
+      "base_commit": "6617540b160db1ee1b4ab6a5b4acc83ef8049606",
+      "created_at": "2025-05-22 12:44:28"
+    },
+    {
+      "instance_id": "x_aws-cloudformation__cfn-lint-4149",
+      "repo": "aws-cloudformation/cfn-lint",
+      "base_commit": "8e57c919f45e57f6b9199aaae415d423ad033c5d",
+      "created_at": "2025-05-21 20:57:24"
+    },
+    {
+      "instance_id": "x_pallets__click-2935",
+      "repo": "pallets/click",
+      "base_commit": "884af5c20fdc95c9c7352df35c37273391464fb9",
+      "created_at": "2025-05-20 20:12:59"
+    },
+    {
+      "instance_id": "x_beeware__briefcase-2302",
+      "repo": "beeware/briefcase",
+      "base_commit": "80d08a54a42bc6ba5dce85e42f025dcd916c175d",
+      "created_at": "2025-05-20 13:40:20"
+    },
+    {
+      "instance_id": "x_MindscapeHQ__raygun4py-119",
+      "repo": "MindscapeHQ/raygun4py",
+      "base_commit": "4c0ab4f645d9af29c91370667878fb29303ac972",
+      "created_at": "2025-05-20 07:27:27"
+    },
+    {
+      "instance_id": "x_aeon-toolkit__aeon-2822",
+      "repo": "aeon-toolkit/aeon",
+      "base_commit": "55188f94c6f88e12e851de13581a4d30bfc9a07a",
+      "created_at": "2025-05-19 03:41:21"
+    },
+    {
+      "instance_id": "x_callowayproject__bump-my-version-347",
+      "repo": "callowayproject/bump-my-version",
+      "base_commit": "6cd83927aa79fc6f7f7c662742ba89a57ace8d7b",
+      "created_at": "2025-05-17 13:21:34"
+    },
+    {
+      "instance_id": "x_pasqal-io__Pulser-865",
+      "repo": "pasqal-io/Pulser",
+      "base_commit": "3bb4a3f6c82d76415b2791d67f1e6aa3e389094d",
+      "created_at": "2025-05-16 09:22:53"
+    },
+    {
+      "instance_id": "x_mesonbuild__meson-14611",
+      "repo": "mesonbuild/meson",
+      "base_commit": "5463c644c86167fc8b4c6a9c389aaa6bd8b116ec",
+      "created_at": "2025-05-15 17:15:34"
+    },
+    {
+      "instance_id": "x_materialsproject__custodian-381",
+      "repo": "materialsproject/custodian",
+      "base_commit": "8ab47a429b91f06181b15624207dd663d50c3809",
+      "created_at": "2025-05-15 15:25:11"
+    },
+    {
+      "instance_id": "x_aeye-lab__pymovements-1154",
+      "repo": "aeye-lab/pymovements",
+      "base_commit": "c9c5cda68f364695cc96934ac06f01e12842032f",
+      "created_at": "2025-05-14 19:14:22"
+    },
+    {
+      "instance_id": "x_scikit-rf__scikit-rf-1282",
+      "repo": "scikit-rf/scikit-rf",
+      "base_commit": "6b92669854505b6ef73aa1e5e75669489adbd568",
+      "created_at": "2025-05-12 21:42:46"
+    },
+    {
+      "instance_id": "x_materialsproject__custodian-379",
+      "repo": "materialsproject/custodian",
+      "base_commit": "d82fe4af7e28d513e671746b0057a1f3afc8192f",
+      "created_at": "2025-05-12 17:12:04"
+    },
+    {
+      "instance_id": "x_pydata__sparse-870",
+      "repo": "pydata/sparse",
+      "base_commit": "afb52127269aef50a7bc54d325d0970c87e1e6d9",
+      "created_at": "2025-05-10 04:47:21"
+    },
+    {
+      "instance_id": "x_MahjongRepository__mahjong-62",
+      "repo": "MahjongRepository/mahjong",
+      "base_commit": "743a8fe7f37faadc2889bd2c69c6d448a12b8efa",
+      "created_at": "2025-05-09 17:27:35"
+    },
+    {
+      "instance_id": "x_prjemian__spec2nexus-315",
+      "repo": "prjemian/spec2nexus",
+      "base_commit": "ec750b0bf323dae41c429e70f066ad6ae0b03a74",
+      "created_at": "2025-05-08 21:11:53"
+    },
+    {
+      "instance_id": "x_sdv-dev__rdt-992",
+      "repo": "sdv-dev/RDT",
+      "base_commit": "0a68b3e0a4fc9e0f612b3a2be70e961a44248ce3",
+      "created_at": "2025-05-07 16:46:53"
+    },
+    {
+      "instance_id": "x_Kozea__WeasyPrint-2454",
+      "repo": "Kozea/WeasyPrint",
+      "base_commit": "f2caa70a95f21c7cf661762b62b030eec231d5e8",
+      "created_at": "2025-05-06 22:12:12"
+    },
+    {
+      "instance_id": "x_hgrecco__pint-2170",
+      "repo": "hgrecco/pint",
+      "base_commit": "db0247017fd9bd2445db13b694d766880b7e3c20",
+      "created_at": "2025-05-06 21:58:43"
+    },
+    {
+      "instance_id": "x_praw-dev__praw-2067",
+      "repo": "praw-dev/praw",
+      "base_commit": "a580ebc7493ebb964a9f0fba08f74f5ea9fec132",
+      "created_at": "2025-05-06 21:40:20"
+    },
+    {
+      "instance_id": "x_dynaconf__dynaconf-1293",
+      "repo": "dynaconf/dynaconf",
+      "base_commit": "934a8f833bd2a9648d7bbb0174a00c83f8577675",
+      "created_at": "2025-05-06 11:32:03"
+    },
+    {
+      "instance_id": "x_meltano__sdk-3019",
+      "repo": "meltano/sdk",
+      "base_commit": "da17941f75f0703e378fa591ce6a48ac44516668",
+      "created_at": "2025-05-05 20:52:10"
+    },
+    {
+      "instance_id": "x_mitmproxy__pdoc-806",
+      "repo": "mitmproxy/pdoc",
+      "base_commit": "ea2b69a4162226b07f68cd25d92d4d92dbbafaf8",
+      "created_at": "2025-05-04 12:13:14"
+    },
+    {
+      "instance_id": "x_dpkp__kafka-python-2608",
+      "repo": "dpkp/kafka-python",
+      "base_commit": "26fbd2eed37224a6815cf61f4f302bf060945576",
+      "created_at": "2025-05-01 19:50:20"
+    },
+    {
+      "instance_id": "x_omni-us__jsonargparse-717",
+      "repo": "omni-us/jsonargparse",
+      "base_commit": "cef7d36c7a6cf8005ef99fe12a1f68d74e572099",
+      "created_at": "2025-05-01 06:16:24"
+    },
+    {
+      "instance_id": "x_pyomo__pyomo-3588",
+      "repo": "Pyomo/pyomo",
+      "base_commit": "175353ce8fac5b38728007b0d7f5e1c1335dddf3",
+      "created_at": "2025-04-30 20:00:24"
+    },
+    {
+      "instance_id": "x_databricks__dbt-databricks-1008",
+      "repo": "databricks/dbt-databricks",
+      "base_commit": "5c25e8cba12de6d2cd539b469ea3c480f6122e15",
+      "created_at": "2025-04-30 17:12:34"
+    },
+    {
+      "instance_id": "x_cekit__cekit-937",
+      "repo": "cekit/cekit",
+      "base_commit": "78f067f60cf6963b5ffe4d6bc21b1bd06e8c2e5d",
+      "created_at": "2025-04-29 14:56:20"
+    },
+    {
+      "instance_id": "x_aspp__pelita-875",
+      "repo": "ASPP/pelita",
+      "base_commit": "68af15d8d4199882d32bb4ede363195e2c5b5a99",
+      "created_at": "2025-04-28 23:00:41"
+    },
+    {
+      "instance_id": "x_feature-engine__feature_engine-857",
+      "repo": "feature-engine/feature_engine",
+      "base_commit": "cd3e7f0a2344ce342bf939a9374a95d7138a775f",
+      "created_at": "2025-04-27 23:04:04"
+    },
+    {
+      "instance_id": "x_facelessuser__pymdown-extensions-2651",
+      "repo": "facelessuser/pymdown-extensions",
+      "base_commit": "f655468301b9372c1619a40c2f4b08e4d936b5d7",
+      "created_at": "2025-04-27 19:44:03"
+    },
+    {
+      "instance_id": "x_scipp__plopp-445",
+      "repo": "scipp/plopp",
+      "base_commit": "46c48e4084d63c926cee00f1567c86a2e615b8f1",
+      "created_at": "2025-04-25 06:55:57"
+    },
+    {
+      "instance_id": "x_bridgecrewio__checkov-7124",
+      "repo": "bridgecrewio/checkov",
+      "base_commit": "342c86dd97b8b75a077007586c8bd91abe962bfe",
+      "created_at": "2025-04-24 07:03:48"
+    },
+    {
+      "instance_id": "x_pdfminer__pdfminer.six-1121",
+      "repo": "pdfminer/pdfminer.six",
+      "base_commit": "2eb6e4f7a2bcc99c8bb35935f84394d611ead222",
+      "created_at": "2025-04-23 17:50:03"
+    },
+    {
+      "instance_id": "x_sdv-dev__rdt-986",
+      "repo": "sdv-dev/RDT",
+      "base_commit": "de8884c9d6636eb4ab0b80d62157825b1bac08f8",
+      "created_at": "2025-04-23 16:33:36"
+    },
+    {
+      "instance_id": "x_mpmath__mpmath-944",
+      "repo": "mpmath/mpmath",
+      "base_commit": "fcf6e9650c9aaffbb1ad23d2ddb1452f2a7b92fa",
+      "created_at": "2025-04-23 04:05:43"
+    },
+    {
+      "instance_id": "x_Kozea__Radicale-1766",
+      "repo": "Kozea/Radicale",
+      "base_commit": "600c82d9773a4f171dc4088790d9e0b260cddf8e",
+      "created_at": "2025-04-22 19:34:05"
+    },
+    {
+      "instance_id": "x_Kozea__WeasyPrint-2437",
+      "repo": "Kozea/WeasyPrint",
+      "base_commit": "9166f3ab18737d0813e6cf7e04a5e3d4ba22606b",
+      "created_at": "2025-04-22 10:48:52"
+    },
+    {
+      "instance_id": "x_lektor__lektor-1224",
+      "repo": "lektor/lektor",
+      "base_commit": "7a8d506e3d8bda7a8b7ccf583f67c633da1ab4b7",
+      "created_at": "2025-04-21 20:54:05"
+    },
+    {
+      "instance_id": "x_aeye-lab__pymovements-1108",
+      "repo": "aeye-lab/pymovements",
+      "base_commit": "e0f1a3b77c7ccef3d3f857e1aee807678d4a0b95",
+      "created_at": "2025-04-20 18:11:59"
+    },
+    {
+      "instance_id": "x_matthewwithanm__python-markdownify-214",
+      "repo": "matthewwithanm/python-markdownify",
+      "base_commit": "e29de4e75314daf9267f30f47fd7a091ef5f1deb",
+      "created_at": "2025-04-20 16:24:02"
+    },
+    {
+      "instance_id": "x_Unidata__MetPy-3796",
+      "repo": "Unidata/MetPy",
+      "base_commit": "9e8c9ea9080f689540c5ed8afe0eb9a70dc717b3",
+      "created_at": "2025-04-19 08:36:57"
+    },
+    {
+      "instance_id": "x_narwhals-dev__narwhals-2395",
+      "repo": "narwhals-dev/narwhals",
+      "base_commit": "a56c02d8644be488d7b379dfa077869c5abc4e75",
+      "created_at": "2025-04-18 11:49:01"
+    },
+    {
+      "instance_id": "x_capitalone__datacompy-404",
+      "repo": "capitalone/datacompy",
+      "base_commit": "5ab81a14c59728c7ed338a855d1a94c7c1425259",
+      "created_at": "2025-04-17 23:56:12"
+    },
+    {
+      "instance_id": "x_python-control__python-control-1145",
+      "repo": "python-control/python-control",
+      "base_commit": "dc7d71bd1a2d143f10fa8fe91d31292bdf8f5113",
+      "created_at": "2025-04-17 03:16:40"
+    },
+    {
+      "instance_id": "x_lincolnloop__goodconf-51",
+      "repo": "lincolnloop/goodconf",
+      "base_commit": "501ee693ab92816e6718c54a4026f4e82350cd52",
+      "created_at": "2025-04-16 15:39:44"
+    },
+    {
+      "instance_id": "x_terrapower__armi-2121",
+      "repo": "terrapower/armi",
+      "base_commit": "1636d23787671a91e240eaae24740a7e2e7e979e",
+      "created_at": "2025-04-16 15:04:52"
+    },
+    {
+      "instance_id": "x_projectmesa__mesa-2755",
+      "repo": "projectmesa/mesa",
+      "base_commit": "08ff1edaba02bd6af95c545f4312dd039fb80bb9",
+      "created_at": "2025-04-14 17:55:26"
+    },
+    {
+      "instance_id": "x_bridgecrewio__checkov-7097",
+      "repo": "bridgecrewio/checkov",
+      "base_commit": "d07d1920bc4882ea024bec592032eb118d5abc31",
+      "created_at": "2025-04-11 03:40:47"
+    },
+    {
+      "instance_id": "x_pydata__sparse-861",
+      "repo": "pydata/sparse",
+      "base_commit": "295226d0853ea8ed3c7c05a8adcff866acb9e715",
+      "created_at": "2025-04-09 10:11:41"
+    },
+    {
+      "instance_id": "x_wemake-services__wemake-python-styleguide-3382",
+      "repo": "wemake-services/wemake-python-styleguide",
+      "base_commit": "2409cae2815b85de371c70d1df854156344c3c39",
+      "created_at": "2025-04-09 09:25:38"
+    },
+    {
+      "instance_id": "x_scipp__plopp-435",
+      "repo": "scipp/plopp",
+      "base_commit": "96bc68d48abb1a420eda6262f0380870b2d36a2b",
+      "created_at": "2025-04-08 20:12:51"
+    },
+    {
+      "instance_id": "x_openmdao__dymos-1165",
+      "repo": "OpenMDAO/dymos",
+      "base_commit": "3efd1035c3bf62890034eb9e07de543f3d117867",
+      "created_at": "2025-04-04 20:23:44"
+    },
+    {
+      "instance_id": "x_qBraid__pyqasm-168",
+      "repo": "qBraid/pyqasm",
+      "base_commit": "b1687f05782a7bad9e622e27c03d0c5139cd7a13",
+      "created_at": "2025-04-03 11:03:49"
+    },
+    {
+      "instance_id": "x_reflex-dev__reflex-5081",
+      "repo": "reflex-dev/reflex",
+      "base_commit": "6afcaf60bde184258b79d3bba8eb35046a87a073",
+      "created_at": "2025-04-02 20:15:48"
+    },
+    {
+      "instance_id": "x_pypsa__linopy-438",
+      "repo": "PyPSA/linopy",
+      "base_commit": "a57d24be104dfcdbf316ee68f9b89d06ca30795f",
+      "created_at": "2025-04-02 19:43:04"
+    },
+    {
+      "instance_id": "x_cta-observatory__ctapipe-2732",
+      "repo": "cta-observatory/ctapipe",
+      "base_commit": "287e7685e0e963f3fb44d92832ca97ac8c265c40",
+      "created_at": "2025-04-02 17:48:48"
+    },
+    {
+      "instance_id": "x_marketsquare__robotframework-robocop-1374",
+      "repo": "MarketSquare/robotframework-robocop",
+      "base_commit": "271e73253a70710cc80374128efa9eabb549b5f2",
+      "created_at": "2025-04-02 13:39:40"
+    },
+    {
+      "instance_id": "x_reflex-dev__reflex-5077",
+      "repo": "reflex-dev/reflex",
+      "base_commit": "8356e82c294104e8c4608f45f2f631cc41ddca67",
+      "created_at": "2025-04-02 00:59:03"
+    },
+    {
+      "instance_id": "x_pydata__xarray-10185",
+      "repo": "pydata/xarray",
+      "base_commit": "d008e331ba11f6cb648ff447756e14e3252b368d",
+      "created_at": "2025-03-29 13:58:42"
+    },
+    {
+      "instance_id": "x_agronholm__sqlacodegen-391",
+      "repo": "agronholm/sqlacodegen",
+      "base_commit": "636680d7948ee40710f13e6a451ccd771f2c7f1f",
+      "created_at": "2025-03-28 00:12:47"
+    },
+    {
+      "instance_id": "x_koaning__scikit-lego-738",
+      "repo": "koaning/scikit-lego",
+      "base_commit": "d48166417d8606d4675e9c3f8b06bc0456053dd9",
+      "created_at": "2025-03-27 09:47:47"
+    },
+    {
+      "instance_id": "x_reflex-dev__reflex-5039",
+      "repo": "reflex-dev/reflex",
+      "base_commit": "c65f3a1d60d9c41ab3e60a0a7d1309b6111b1047",
+      "created_at": "2025-03-27 05:55:36"
+    },
+    {
+      "instance_id": "x_pyomo__pyomo-3541",
+      "repo": "Pyomo/pyomo",
+      "base_commit": "fc9559fc806c1c35421328705972a917bf30630a",
+      "created_at": "2025-03-26 06:33:16"
+    },
+    {
+      "instance_id": "x_terrapower__armi-2102",
+      "repo": "terrapower/armi",
+      "base_commit": "6d61c53166d0cbbca01cd5950d05ad6321f8398f",
+      "created_at": "2025-03-25 22:41:05"
+    },
+    {
+      "instance_id": "x_pypa__setuptools-4911",
+      "repo": "pypa/setuptools",
+      "base_commit": "5450f57f1cefa44c961fb50fc18e9826c95a5d59",
+      "created_at": "2025-03-24 17:25:40"
+    },
+    {
+      "instance_id": "x_useblocks__sphinx-needs-1428",
+      "repo": "useblocks/sphinx-needs",
+      "base_commit": "e4c16c8ff6052c72fb2557cf49a7939025aed80e",
+      "created_at": "2025-03-24 13:27:08"
+    },
+    {
+      "instance_id": "x_python-control__python-control-1142",
+      "repo": "python-control/python-control",
+      "base_commit": "394e1c2c638cc0fe37d584fee6e4799794b3666e",
+      "created_at": "2025-03-24 03:14:16"
+    },
+    {
+      "instance_id": "x_yt-dlp__yt-dlp-12714",
+      "repo": "yt-dlp/yt-dlp",
+      "base_commit": "9d5e6de2e7a47226d1f72c713ad45c88ba01db68",
+      "created_at": "2025-03-23 21:45:10"
+    },
+    {
+      "instance_id": "x_astanin__python-tabulate-362",
+      "repo": "astanin/python-tabulate",
+      "base_commit": "537d7b03932263062d37a7e747f19a385709b9f7",
+      "created_at": "2025-03-17 20:52:59"
+    },
+    {
+      "instance_id": "x_kedro-org__kedro-4580",
+      "repo": "kedro-org/kedro",
+      "base_commit": "769629fb23c19a7629ee8b1ae97940665d6d57bf",
+      "created_at": "2025-03-17 17:01:16"
+    },
+    {
+      "instance_id": "x_koaning__scikit-lego-736",
+      "repo": "koaning/scikit-lego",
+      "base_commit": "7f2cc5cd7fd38100761dc88f23178fa37cb34c38",
+      "created_at": "2025-03-16 21:14:07"
+    },
+    {
+      "instance_id": "x_aspp__pelita-863",
+      "repo": "ASPP/pelita",
+      "base_commit": "ab9217f298fa4897b06e5e9e9e7fad7e29ba7114",
+      "created_at": "2025-03-13 17:07:06"
+    },
+    {
+      "instance_id": "x_holoviz__holoviews-6534",
+      "repo": "holoviz/holoviews",
+      "base_commit": "7b2161eb84d354ebc07be1bc68e68bddd1f83808",
+      "created_at": "2025-03-13 02:08:35"
+    },
+    {
+      "instance_id": "x_python-markdown__markdown-1513",
+      "repo": "Python-Markdown/markdown",
+      "base_commit": "6347c57c8f309dcb0aaaa67b60d0f0039ff44484",
+      "created_at": "2025-03-11 22:19:41"
+    },
+    {
+      "instance_id": "x_iterative__shtab-182",
+      "repo": "iterative/shtab",
+      "base_commit": "fb31adcddcee28805a6ca61aea9f4527c4ff67cf",
+      "created_at": "2025-03-10 05:47:41"
+    },
+    {
+      "instance_id": "x_pypa__setuptools-4870",
+      "repo": "pypa/setuptools",
+      "base_commit": "a36b7bac0a8ba62bf90a3d71a992ba7e3839583c",
+      "created_at": "2025-03-09 16:31:10"
+    },
+    {
+      "instance_id": "x_tefra__xsdata-1126",
+      "repo": "tefra/xsdata",
+      "base_commit": "b6bd7e912ee346a0f5471543db31e2d6aa8a9809",
+      "created_at": "2025-03-08 15:08:57"
+    },
+    {
+      "instance_id": "x_systemd__mkosi-3586",
+      "repo": "systemd/mkosi",
+      "base_commit": "c8db79c15e5778757d6cdbdffcbf35101cef99d0",
+      "created_at": "2025-03-08 14:09:17"
+    },
+    {
+      "instance_id": "x_theupdateframework__python-tuf-2808",
+      "repo": "theupdateframework/python-tuf",
+      "base_commit": "8df9f0fd121fa6b9f4ca838570911001738f0dcf",
+      "created_at": "2025-03-07 12:48:47"
+    },
+    {
+      "instance_id": "x_azuread__microsoft-authentication-library-for-python-795",
+      "repo": "AzureAD/microsoft-authentication-library-for-python",
+      "base_commit": "fb3e21cf501587dccb71676a3d06f9ea24476102",
+      "created_at": "2025-03-07 03:01:56"
+    },
+    {
+      "instance_id": "x_amaranth-lang__amaranth-1570",
+      "repo": "amaranth-lang/amaranth",
+      "base_commit": "cf4a29d3a29fd316207aa77c5b63f991a4e81756",
+      "created_at": "2025-03-05 00:26:05"
+    },
+    {
+      "instance_id": "x_python-babel__babel-1196",
+      "repo": "python-babel/babel",
+      "base_commit": "d7a7589a6cee3aa4c68de60f4d69a9cdad50a7ff",
+      "created_at": "2025-03-04 17:35:04"
+    },
+    {
+      "instance_id": "x_kedro-org__kedro-4540",
+      "repo": "kedro-org/kedro",
+      "base_commit": "ed041973514db89e77ee78b13dd805ac0b358588",
+      "created_at": "2025-03-03 14:31:53"
+    },
+    {
+      "instance_id": "x_pyjanitor-devs__pyjanitor-1451",
+      "repo": "pyjanitor-devs/pyjanitor",
+      "base_commit": "e87628596c12c57b5df1229550f8bb16032bd6f5",
+      "created_at": "2025-03-02 23:07:15"
+    },
+    {
+      "instance_id": "x_python-control__python-control-1138",
+      "repo": "python-control/python-control",
+      "base_commit": "f6799ab8e60d7fcd4b02d52d5903f08c24957faf",
+      "created_at": "2025-03-02 21:53:32"
+    },
+    {
+      "instance_id": "x_matthewwithanm__python-markdownify-202",
+      "repo": "matthewwithanm/python-markdownify",
+      "base_commit": "5122c973c1a0d4351e64f02e2782912afbada9ef",
+      "created_at": "2025-03-02 14:41:03"
+    },
+    {
+      "instance_id": "x_litestar-org__polyfactory-653",
+      "repo": "litestar-org/polyfactory",
+      "base_commit": "33c72e7bcd1388756a2235e4d75b74fe0de16d27",
+      "created_at": "2025-03-01 11:13:23"
+    },
+    {
+      "instance_id": "x_canonical__operator-1599",
+      "repo": "canonical/operator",
+      "base_commit": "2806558108a97105e7fc200462c58c0aadf81084",
+      "created_at": "2025-02-28 23:11:38"
+    },
+    {
+      "instance_id": "x_pypa__setuptools-4856",
+      "repo": "pypa/setuptools",
+      "base_commit": "56c055b653f080544f490e198605974c71b6fe35",
+      "created_at": "2025-02-26 16:50:40"
+    },
+    {
+      "instance_id": "x_juaAI__stationbench-41",
+      "repo": "juaAI/stationbench",
+      "base_commit": "4252e2135947a8ab8bc0d9b728241e17b6d5b0d5",
+      "created_at": "2025-02-26 11:07:49"
+    },
+    {
+      "instance_id": "x_pvlib__pvlib-python-2400",
+      "repo": "pvlib/pvlib-python",
+      "base_commit": "171f10ca1c2a73ea41a06e4c6ecf4de1f53523e7",
+      "created_at": "2025-02-25 23:01:48"
+    },
+    {
+      "instance_id": "x_wireservice__csvkit-1281",
+      "repo": "wireservice/csvkit",
+      "base_commit": "d9ee9118884accc3cde5f3fd4dbf055d95446ff8",
+      "created_at": "2025-02-24 09:11:16"
+    },
+    {
+      "instance_id": "x_cs-si__eodag-1536",
+      "repo": "CS-SI/eodag",
+      "base_commit": "b7cc06e19025e5bbf14e28a0975f1749e21e9be3",
+      "created_at": "2025-02-21 10:04:30"
+    },
+    {
+      "instance_id": "x_pvlib__pvlib-python-2393",
+      "repo": "pvlib/pvlib-python",
+      "base_commit": "1eafae0edb78a16b0ed8e531c85ca70498a76a20",
+      "created_at": "2025-02-20 23:02:49"
+    },
+    {
+      "instance_id": "x_tianocore__edk2-pytool-library-698",
+      "repo": "tianocore/edk2-pytool-library",
+      "base_commit": "12a2956838eafaa6ee36c0aba94b6819850fd2ec",
+      "created_at": "2025-02-20 21:16:39"
+    },
+    {
+      "instance_id": "x_softlayer__softlayer-python-2214",
+      "repo": "softlayer/softlayer-python",
+      "base_commit": "8b3459767f1cd725f0358d50e677beb00f45b124",
+      "created_at": "2025-02-20 19:10:08"
+    },
+    {
+      "instance_id": "x_delgan__loguru-1306",
+      "repo": "Delgan/loguru",
+      "base_commit": "3cfd03fb6fd2176b90ad14223408f3c4ec803cb6",
+      "created_at": "2025-02-20 00:59:01"
+    },
+    {
+      "instance_id": "x_galileo-galilei__kedro-mlflow-640",
+      "repo": "Galileo-Galilei/kedro-mlflow",
+      "base_commit": "1105047c6dbf953b7dc5190f996eebbcf630f6c7",
+      "created_at": "2025-02-18 15:26:29"
+    },
+    {
+      "instance_id": "x_keon__algorithms-2130",
+      "repo": "keon/algorithms",
+      "base_commit": "cad4754bc71742c2d6fcbd3b92ae74834d359844",
+      "created_at": "2025-02-18 00:36:33"
+    },
+    {
+      "instance_id": "x_kinto__kinto-http.py-384",
+      "repo": "Kinto/kinto-http.py",
+      "base_commit": "f85e012db103285ce838a3817d06e498e9bfa01d",
+      "created_at": "2025-02-15 11:04:29"
+    },
+    {
+      "instance_id": "x_spacetelescope__gwcs-565",
+      "repo": "spacetelescope/gwcs",
+      "base_commit": "b1c9955f877e1d14dc6af8d61e1e0d3a43a325e5",
+      "created_at": "2025-02-13 21:52:35"
+    },
+    {
+      "instance_id": "x_geopandas__geopandas-3513",
+      "repo": "geopandas/geopandas",
+      "base_commit": "bdb4006f2ac24003b003e5975586c299bbf61b5d",
+      "created_at": "2025-02-13 17:35:32"
+    },
+    {
+      "instance_id": "x_galileo-galilei__kedro-mlflow-629",
+      "repo": "Galileo-Galilei/kedro-mlflow",
+      "base_commit": "ada18f78e23684c8228848cb58b566523d6cd9e1",
+      "created_at": "2025-02-12 21:33:44"
+    },
+    {
+      "instance_id": "x_bridgecrewio__checkov-7010",
+      "repo": "bridgecrewio/checkov",
+      "base_commit": "172976df7a88b331ad5fc49824d286e69128c6ef",
+      "created_at": "2025-02-12 06:11:09"
+    },
+    {
+      "instance_id": "x_stefmolin__data-morph-265",
+      "repo": "stefmolin/data-morph",
+      "base_commit": "9391f315ee8e19e51614c7b0702e44ac72cc1ff5",
+      "created_at": "2025-02-12 03:09:03"
+    },
+    {
+      "instance_id": "x_flexget__flexget-4244",
+      "repo": "Flexget/Flexget",
+      "base_commit": "be3c243f9968122cd23543b22d597352922c6bfa",
+      "created_at": "2025-02-12 01:39:14"
+    },
+    {
+      "instance_id": "x_wntrblm__nox-932",
+      "repo": "wntrblm/nox",
+      "base_commit": "a74da2c766d4e656d6105639926c31f3aa4a6ca1",
+      "created_at": "2025-02-11 16:41:29"
+    },
+    {
+      "instance_id": "x_joke2k__faker-2175",
+      "repo": "joke2k/faker",
+      "base_commit": "9d83ecd0aee6ae60318e67b50d903b1368a7635f",
+      "created_at": "2025-02-11 03:01:13"
+    },
+    {
+      "instance_id": "x_wireservice__csvkit-1274",
+      "repo": "wireservice/csvkit",
+      "base_commit": "bd6095d39bcd27ec227a8e802ff5329535df9a07",
+      "created_at": "2025-02-09 20:57:14"
+    },
+    {
+      "instance_id": "x_sphinx-doc__sphinx-13318",
+      "repo": "sphinx-doc/sphinx",
+      "base_commit": "b11303adb9771346f79f5ca7bab0f3a6f733a6eb",
+      "created_at": "2025-02-07 19:30:15"
+    },
+    {
+      "instance_id": "x_joshuadavidthomas__django-bird-165",
+      "repo": "joshuadavidthomas/django-bird",
+      "base_commit": "13fd278950b8659ef56d751ea758efac45cd2007",
+      "created_at": "2025-02-05 20:27:49"
+    },
+    {
+      "instance_id": "x_pyjanitor-devs__pyjanitor-1444",
+      "repo": "pyjanitor-devs/pyjanitor",
+      "base_commit": "4e71e889d6c5fb9ec7a1a191583b7b4d8d6a7def",
+      "created_at": "2025-02-04 11:07:57"
+    },
+    {
+      "instance_id": "x_mmcdermott__MEDS_transforms-242",
+      "repo": "mmcdermott/MEDS_transforms",
+      "base_commit": "f54ea5ae6dc86bbbbdb15e3dbb68b4cd103e583d",
+      "created_at": "2025-02-02 14:18:27"
+    }
+  ],
+  "cv_v1_id_overlap": [],
+  "cv_v1_repo_overlap": [],
+  "feedback_access": "All 317 development tasks; adaptive feedback permitted; no blind claim",
+  "source": "a_akifev/gemma4-agent/ext/tasks_hidden_like.jsonl",
+  "source_selection": "Existing gold-resolved/empty-patch-unresolved subset, async share <=5%, no async gold change, <=3 tasks/repository; inherited selection, no reselection",
+  "health_status": "Inherited coarse gold/null screening; independent strict JUnit health unverified",
+  "files_sha256": {
+    "external_dev_ids.txt": "27a19018e8aa7da55fcd0e312eacfceb80ca69e277419b809a2631a9571ca8cd"
+  },
+  "created_at_utc": "2026-10-08T06:41:46.903075+00:00"
+}

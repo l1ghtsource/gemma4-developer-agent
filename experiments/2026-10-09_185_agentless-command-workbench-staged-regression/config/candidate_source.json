@@ -1,0 +1,2130 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "failure-repair-240-v1",
+  "method": "agentless",
+  "source_url": "https://github.com/OpenAutoCoder/Agentless",
+  "source_commit": "5ce5888b9f149beaace393957a55ea8ee46c9f71",
+  "source_pin": "5ce5888b9f149beaace393957a55ea8ee46c9f71",
+  "source_files_sha256": {
+    "agentless/fl/FL.py": "5e105482389fef03689e3af42b2f6969525d56460c65c5722a84c39196f6f5fa",
+    "agentless/repair/repair.py": "5bbd34d00a214624a7c01b44f96990dbe2cdb9ba60709b2571936eeb00b6bac7",
+    "LICENSE": "01be13f66160d7e6227a3cedc1e993b63e497b5d3623ab7fa5798c1fba769cb1"
+  },
+  "transferred_tool_files_sha256": {
+    "get_repo_structure/get_repo_structure.py": "5b3262ebf541d9a19228f11b18d4c9f2f73c6ffafb8ee17dd85f3f95407ea26d",
+    "agentless/util/preprocess_data.py": "2dc278cde8773c81a417deed842af677559f58238f7355cb862f0e1e86498bbb",
+    "agentless/util/postprocess_data.py": "9ddd0f53dbdf696d4d4726d0f05f92073db7795cb62b441dbeb5f66146d05462",
+    "adapter/assets/agentless_cli.py": "901be08b703a7d03702cb0fa0bf45eb5742da555acf8cc628f464d9b0545866a",
+    "adapter/transfer.py": "44cd4fc59043c9ab3e1852d43555c5b7452a31007a54104d1f64621c759ed7bb"
+  },
+  "mechanism": "Hierarchical file/location localization, repair, visible-test validation in four ADK stages; transferred native deterministic tools in sandbox skills",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory",
+    "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+    "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+    "Real four-L4 timing, parser parity and reserve still require a deployment replay"
+  ],
+  "parent_exp": "2026-10-08_067_agentless-recovery-v1-kaggle-cv2",
+  "parent_candidate_sha256": "b43b12911b1fd71f1c134af21481aca03aaa81712b6cd1197404e62269fc90db",
+  "candidate_sha256": "8d835a179a6a6faf7cf459180ed5c1d301c046cfc1b67665f073353141109978",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "486f393f80fea686e4de5dfa74c5e9cfc3d9c7ae975937ce37c4ad0094b239dd",
+    "configs/localize.yaml": "0ae29edf29c940cf4732d50af159e6079aa5852b77474ccbde40a1747bc41eed",
+    "configs/sampling.yaml": "225cddd928966882e1bfa8d441488915bbd732c2aa0bcbd0f80d5f2da5ce6805",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/localize.md": "e6bf930b2cd73873942b40d68d53d7985df4d36d29b87ba059b78a0ffd0659f8",
+    "prompts/system.md": "61885e474cc2a2e28efc0a9a68727d2a93647b6590ef3d0d0075c128d81d3145",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b",
+    "sub_agents/localize.yaml": "daf52be1e1d1ded84ac977c531a191cbb40d341118944ecf3038fc70ec756aa8",
+    "sub_agents/repair.yaml": "f418d4239e539c073d0295796d506e9ba9758a7f2428fa27c9a13b880aae7958"
+  },
+  "sampling": {
+    "temperature": 0,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "budget_profile": "conservative",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score",
+  "variant": "command-workbench-staged",
+  "hypothesis": "Recover observed error classes while retaining successful repairs within a conservative deployment budget",
+  "single_change": "Retain method stages and issue/state handoffs; bootstrap protected workspace helpers once, then use shell-only plain source reads, observed-SHA line edits, syntax checks and bounded verification without skill dispatch or nested-JSON source; corrected scratch checks may rerun; retain original sampling; independent zero-thinking bootstrap and terminal submission stages; repair receives the issue once and initialization state, cannot reinstall or submit, and must use the helper for a syntax-checked observed-SHA edit",
+  "method_strategy": "Use the query plan from the first stage to localize the implementation. Perform file and function localization together, then repair and validate in this same stage. Prefer the smallest coherent patch; there are no additional localization or validation agents waiting after you.",
+  "stage_sampling": {
+    "query_plan": {
+      "temperature": 0,
+      "top_p": 0.95,
+      "max_output_tokens": 512,
+      "thinking_config": {
+        "include_thoughts": true,
+        "thinking_budget": 128
+      }
+    },
+    "repair": {
+      "temperature": 0,
+      "top_p": 0.95,
+      "max_output_tokens": 4096,
+      "thinking_config": {
+        "include_thoughts": true,
+        "thinking_budget": 1024
+      }
+    },
+    "bootstrap": {
+      "temperature": 0.0,
+      "max_output_tokens": 256,
+      "thinking_config": {
+        "include_thoughts": false,
+        "thinking_budget": 0
+      }
+    },
+    "finish": {
+      "temperature": 0.0,
+      "max_output_tokens": 128,
+      "thinking_config": {
+        "include_thoughts": false,
+        "thinking_budget": 0
+      }
+    }
+  },
+  "failure_analysis_path": "experiments/2026-10-08_043_agentless-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "a8b702727c85133ab4d49cc2a1fa6b2bb1abe6badda734180c517b37fb7ed65b",
+  "compatibility_requirements": {
+    "bootstrap_once": true,
+    "guarded_edit": true
+  },
+  "submission_files": {
+    "agent.yaml": "b9c7688f76d701ff373d2c2f931c6ad84c68b3400c18d5f9b5140110abc6f8d1",
+    "configs/bootstrap.yaml": "b5bc7322406080502594cdc772f361c8dadcd9653804087a8fd42ee81133a062",
+    "configs/finish.yaml": "424156fd985307720028a4429cae2dc1e2d1b9c52167c68848a197ab0709ea9f",
+    "configs/localize.yaml": "0ae29edf29c940cf4732d50af159e6079aa5852b77474ccbde40a1747bc41eed",
+    "configs/sampling.yaml": "225cddd928966882e1bfa8d441488915bbd732c2aa0bcbd0f80d5f2da5ce6805",
+    "eval_config.yaml": "986689bff250c4112a94d7c47403f71ee9b7eeaf5234b09c62ca64fef2d8ffc5",
+    "prompts/bootstrap.md": "6a5e56bd2c940550a6ab1f7721dadf7aaa522b11eb505117afec1f9355369b6f",
+    "prompts/finish.md": "f8cdc16f3724661fe804360bdd69b17b7a7197b800f532a70e34718f9d4a8ee2",
+    "prompts/localize.md": "e6bf930b2cd73873942b40d68d53d7985df4d36d29b87ba059b78a0ffd0659f8",
+    "prompts/system.md": "f7ffab0197197a4566a3d8439cd4a6993058b98f727da43d11bb1a37760f101b",
+    "skills/command-workbench/SKILL.md": "82ac2bda2b508c5fc1945b854ddf17ad2efbee343ac5e661c015636daf44505a",
+    "skills/command-workbench/scripts/bootstrap.py": "0ce2b7f4dd9f8c1f97b32af3d04eb031070a804774eba415a8acd5ce4601fcba",
+    "sub_agents/bootstrap.yaml": "914ff0c57fb6c19003904c66f03bbb95f604278ac2331adc91929757bf8a87fe",
+    "sub_agents/finish.yaml": "575fd039c486b39b6a425b650cb77694f4722bb2617f419f796574be4cdf71f6",
+    "sub_agents/localize.yaml": "daf52be1e1d1ded84ac977c531a191cbb40d341118944ecf3038fc70ec756aa8",
+    "sub_agents/repair.yaml": "7ef6634d722db4bfb84d36026e09b57eb281c1f7d692bc867c50eab516747089"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Same forty adaptive development tasks: twenty-four diagnostic failures and sixteen successful-case controls. Compare plain observed-source/SHA edits with matched unchanged-policy controls after repeated skill dispatch, nested JSON escaping and executor clock errors in the twenty-task study.",
+      "parent_studies": [
+        "20261009T072759",
+        "20261009T092043"
+      ],
+      "task_reasons": {
+        "x_iterative__dvc-10831": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "initial_context",
+              "incomplete_cost"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "initial_context",
+              "incomplete_cost"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "initial_context",
+              "incomplete_cost"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "initial_context",
+              "incomplete_cost"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "initial_context",
+              "incomplete_cost"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "initial_context",
+              "incomplete_cost"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_sqlfluff__sqlfluff-7615": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "config_truncation"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "config_truncation"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "config_truncation"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "config_truncation"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "config_truncation",
+              "test_modification"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "config_truncation"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_graphistry__pygraphistry-1107_interface": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source",
+              "test_modification"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_vprusso__toqito-1484_interface": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source",
+              "test_modification"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source",
+              "test_modification"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source",
+              "test_modification"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source",
+              "test_modification"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source",
+              "test_modification"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          }
+        },
+        "x_niconoe__pyinaturalist-643": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_patch_conflict",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_patch_conflict",
+              "test_modification"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "verification_patch_conflict",
+              "test_modification"
+            ]
+          },
+          "openhands": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_patch_conflict",
+              "test_modification"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": true,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          }
+        },
+        "x_agronholm__sqlacodegen-419": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_patch_conflict",
+              "test_modification"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_All-Hands-AI__openhands-aci-157": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "verification_setup_loop",
+              "post_submission_actions"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source",
+              "post_submission_actions"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "verification_patch_conflict",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "post_submission_actions"
+            ]
+          }
+        },
+        "x_BrianPugh__cyclopts-609": {
+          "mini-swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "agentless": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source"
+            ]
+          },
+          "opencode": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": true,
+            "signals": []
+          }
+        },
+        "x_BrianPugh__cyclopts-633": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          }
+        },
+        "x_schemathesis__schemathesis-4087": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          }
+        },
+        "x_schemathesis__schemathesis-3933": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout",
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout",
+              "edit_contract"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          }
+        },
+        "x_omni-us__jsonargparse-717": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout",
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout",
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout",
+              "edit_contract",
+              "incomplete_cost"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          }
+        },
+        "x_omni-us__jsonargparse-839": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source",
+              "incomplete_cost"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          }
+        },
+        "x_delgan__loguru-1451": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "test_modification"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "test_modification"
+            ]
+          },
+          "agentless": {
+            "parent_pass": true,
+            "signals": [
+              "incomplete_cost"
+            ]
+          },
+          "openhands": {
+            "parent_pass": true,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "opencode": {
+            "parent_pass": true,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": true,
+            "signals": [
+              "test_modification"
+            ]
+          },
+          "baseline": {
+            "parent_pass": true,
+            "signals": []
+          }
+        },
+        "x_aws-cloudformation__cfn-python-lint-4368": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_setup_loop"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "verification_setup_loop"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "verification_setup_loop"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_setup_loop"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "verification_setup_loop"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_facelessuser__pymdown-extensions-2651": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "verification_setup_loop"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "verification_setup_loop"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "verification_setup_loop"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_setup_loop"
+            ]
+          }
+        },
+        "x_deshaw__pyflyby-391": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "config_truncation"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "config_truncation"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "config_truncation",
+              "post_submission_actions"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "config_truncation"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "config_truncation"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "config_truncation"
+            ]
+          }
+        },
+        "x_yukinarit__pyserde-682": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout",
+              "invalid_source"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          }
+        },
+        "x_pyjanitor-devs__pyjanitor-1451": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source",
+              "post_submission_actions"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source",
+              "post_submission_actions"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_Flexget__Flexget-4518": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_patch_conflict",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "verification_patch_conflict",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "verification_patch_conflict",
+              "test_modification"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "verification_patch_conflict",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "verification_patch_conflict",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "verification_patch_conflict",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_patch_conflict",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          }
+        },
+        "x_kedro-org__kedro-4540": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "verification_patch_conflict",
+              "test_modification",
+              "post_submission_actions"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "verification_patch_conflict",
+              "test_modification"
+            ]
+          },
+          "agentless": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_patch_conflict",
+              "test_modification"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_patch_conflict",
+              "test_modification"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "verification_patch_conflict",
+              "test_modification"
+            ]
+          },
+          "baseline": {
+            "parent_pass": true,
+            "signals": [
+              "post_submission_actions"
+            ]
+          }
+        },
+        "x_Flexget__Flexget-4441": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          }
+        },
+        "x_Kozea__WeasyPrint-2454": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "test_modification"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          }
+        },
+        "x_oracle__macaron-1136": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout",
+              "edit_contract"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          }
+        },
+        "x_pypsa__pypsa-1653": {
+          "mini-swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "test_modification"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          }
+        },
+        "x_ucfopen__canvasapi-716": {
+          "mini-swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract",
+              "invalid_source"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source",
+              "post_submission_actions"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          }
+        },
+        "x_marshmallow-code__marshmallow-2925_interface": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source",
+              "test_modification"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source",
+              "test_modification"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "test_modification"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "post_submission_actions"
+            ]
+          }
+        },
+        "x_jelmer__dulwich-1699": {
+          "mini-swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          }
+        },
+        "x_pydata__xarray-10185": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "swe-agent": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          }
+        },
+        "x_astanin__python-tabulate-362": {
+          "mini-swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "invalid_source"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout",
+              "edit_contract"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_sqlfluff__sqlfluff-7622": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "test_modification"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "agentless": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_setup_loop"
+            ]
+          }
+        },
+        "x_terrapower__armi-2102": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "agentless": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "openhands": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_aeye-lab__pymovements-1408": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          }
+        },
+        "x_sktime__skpro-574": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "swe-agent": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_holoviz__param-1073": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "invalid_source"
+            ]
+          },
+          "opencode": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "no_edit_before_timeout"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          }
+        },
+        "x_spack__spack-51723": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "test_modification"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "post_submission_actions"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "test_modification"
+            ]
+          },
+          "opencode": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "verification_setup_loop",
+              "post_submission_actions"
+            ]
+          }
+        },
+        "x_jelmer__dulwich-1568": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "incomplete_cost"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "incomplete_cost"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_pyomo__pyomo-3541": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "opencode": {
+            "parent_pass": true,
+            "signals": []
+          },
+          "qwen-code": {
+            "parent_pass": true,
+            "signals": [
+              "post_submission_actions"
+            ]
+          },
+          "baseline": {
+            "parent_pass": false,
+            "signals": []
+          }
+        },
+        "x_MahjongRepository__mahjong-62": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": true,
+            "signals": []
+          }
+        },
+        "x_macbre__sql-metadata-625_interface": {
+          "mini-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "live-swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract"
+            ]
+          },
+          "swe-agent": {
+            "parent_pass": false,
+            "signals": [
+              "test_modification"
+            ]
+          },
+          "agentless": {
+            "parent_pass": false,
+            "signals": [
+              "test_modification"
+            ]
+          },
+          "openhands": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "test_modification"
+            ]
+          },
+          "opencode": {
+            "parent_pass": false,
+            "signals": [
+              "edit_contract",
+              "test_modification"
+            ]
+          },
+          "qwen-code": {
+            "parent_pass": false,
+            "signals": []
+          },
+          "baseline": {
+            "parent_pass": true,
+            "signals": [
+              "edit_contract"
+            ]
+          }
+        }
+      }
+    },
+    "n": 40,
+    "specification_sha256": "da3cb2113ce29674617ef4998fc61383a7782ce17c2cd04ca8b645cd8ba4d28b"
+  },
+  "search_budget": {
+    "candidates": 16,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Compare complete matched forty-task unchanged-policy controls and staged guarded-shell descendants under the corrected common skill clock. Require actual issue/state delivery, bootstrap installation exactly once, a successful helper source edit and one terminal submission in compatibility probes. Preserve all failures and successful-control losses; require net PASS improvement with retained successes before promotion, then test the exact frozen package on external317. The staged bundle separates zero-thinking initialization and submission, removes repair skill dispatch, protects observed-SHA edits and syntax, and caps baseline output/thinking at 4096/1024. Diagnostic cohort and fitted time do not establish full validation or measured L4 compliance.",
+  "common_runtime_change": "Research-only virtual L4 pacing of the stock skill executor module clock. Preserve context.task_start_time origin, real setup/command duration and the SDK command cap; only substitute measured model time. Prior H200 wall-clock skill refusals were proven earlier than the fitted setup-inclusive 240-second deadline in 64/77 complete cases. All controls/descendants use the corrected common clock; do not compare old/new skill policies as an isolated solver change."
+}

@@ -113,6 +113,64 @@ def compatible_probe(tmp_path: Path) -> Path:
     return tmp_path
 
 
+@pytest.mark.parametrize("defect", [None, "missing_edit", "extra_skill"])
+def test_stock_tools_probe_checks_effective_schemas(
+    compatible_probe: Path, defect: str | None
+) -> None:
+    from gemma4_agent.harnesses.candidates import BASIC_TOOLS
+
+    (compatible_probe / "config/candidate_source.json").write_text(
+        json.dumps({"compatibility_requirements": {"stock_workspace_only": True}})
+    )
+    path = compatible_probe / "artifacts/fixture/http_requests.jsonl"
+    row = json.loads(path.read_text())
+    names = [name for name in BASIC_TOOLS if defect != "missing_edit" or name != "edit_file"]
+    if defect == "extra_skill":
+        names.append("run_skill_script")
+    row["request"]["tools"] = [{"function": {"name": name}} for name in names]
+    path.write_text(json.dumps(row) + "\n")
+    if defect is None:
+        validate_probe(compatible_probe, "fixture")
+    else:
+        with pytest.raises(ValueError, match="Stock workspace schemas differ"):
+            validate_probe(compatible_probe, "fixture")
+
+
+@pytest.mark.parametrize("defect", [None, "wrong_script", "task_args", "repeat"])
+def test_bootstrap_probe_rejects_attempts_to_solve_the_task(
+    compatible_probe: Path, defect: str | None
+) -> None:
+    (compatible_probe / "config/candidate_source.json").write_text(
+        json.dumps({"stage_sampling": {"bootstrap": {}}})
+    )
+    args = {"skill_name": "command-workbench", "file_path": "scripts/bootstrap.py"}
+    if defect == "wrong_script":
+        args["file_path"] = "scripts/run_command.py"
+    if defect == "task_args":
+        args["positional_args"] = ["grep -n named_function source.py"]
+    steps = [
+        {
+            "tool_calls": [
+                {
+                    "tool_call_id": str(i),
+                    "function_name": "run_skill_script",
+                    "arguments": args,
+                    "extra": {"author": "workspace_bootstrap"},
+                }
+            ]
+        }
+        for i in range(5 if defect == "repeat" else 1)
+    ]
+    (compatible_probe / "artifacts/fixture/evaluator/traces/trace_fixture.json").write_text(
+        json.dumps({"steps": steps})
+    )
+    if defect is None:
+        validate_probe(compatible_probe, "fixture")
+    else:
+        with pytest.raises(ValueError, match="Bootstrap continued task work"):
+            validate_probe(compatible_probe, "fixture")
+
+
 @pytest.mark.parametrize("submissions", [0, 1, 2])
 def test_finisher_probe_requires_the_stage_not_only_a_recovered_passing_diff(
     compatible_probe: Path, submissions: int
@@ -262,4 +320,61 @@ def test_bootstrap_probe_requires_actual_installation_and_helper_execution(
         validate_probe(compatible_probe, "fixture")
     else:
         with pytest.raises(ValueError, match="not installed once and executed"):
+            validate_probe(compatible_probe, "fixture")
+
+
+@pytest.mark.parametrize("edit", ["read_only", "rejected", "applied"])
+def test_staged_helper_probe_requires_an_applied_guarded_edit(
+    compatible_probe: Path, edit: str
+) -> None:
+    (compatible_probe / "config/candidate_source.json").write_text(
+        json.dumps({"compatibility_requirements": {"bootstrap_once": True, "guarded_edit": True}})
+    )
+    steps = [
+        {
+            "tool_calls": [
+                {
+                    "tool_call_id": "bootstrap",
+                    "function_name": "run_skill_script",
+                    "arguments": {
+                        "skill_name": "command-workbench",
+                        "file_path": "scripts/bootstrap.py",
+                    },
+                }
+            ],
+            "observation": {
+                "content": json.dumps(
+                    {"status": "success", "stdout": "Installed /tmp/gemma-tools.py"}
+                )
+            },
+        },
+        {
+            "tool_calls": [
+                {
+                    "tool_call_id": "helper",
+                    "function_name": "run_command",
+                    "arguments": {
+                        "command": "python /tmp/gemma-tools.py "
+                        + ("open source.py" if edit == "read_only" else "replace source.py 2 2 abc")
+                    },
+                }
+            ],
+            "observation": {
+                "content": json.dumps(
+                    {
+                        "status": "ok",
+                        "exit_code": 0,
+                        "stdout": json.dumps({"changed": edit == "applied"}),
+                    }
+                )
+            },
+        },
+    ]
+    (compatible_probe / "artifacts/fixture/evaluator/traces/trace_fixture.json").write_text(
+        json.dumps({"steps": steps})
+    )
+    if edit == "applied":
+        validate_probe(compatible_probe, "fixture")
+    else:
+        with pytest.raises(ValueError, match="actual source edit"):
             validate_probe(compatible_probe, "fixture")

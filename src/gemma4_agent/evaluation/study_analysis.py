@@ -99,6 +99,10 @@ def summarize_study(runs: list[Path], *, common_control: str | None = None) -> d
         ):
             if plan["effective_config"][key] != first_plan["effective_config"][key]:
                 raise ValueError("Study budget or context differs")
+        if plan["effective_config"].get("skill_executor_clock") != first_plan[
+            "effective_config"
+        ].get("skill_executor_clock"):
+            raise ValueError("Study skill-executor pacing differs")
     controls = {}
     if common_control is not None:
         if common_control not in loaded:

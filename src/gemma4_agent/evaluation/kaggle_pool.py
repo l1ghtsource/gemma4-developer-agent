@@ -156,6 +156,7 @@ def prepare(
         ),
         "variant": source.get("variant", "original"),
         "development_cohort": source.get("development_cohort"),
+        "common_runtime_change": source.get("common_runtime_change"),
         "serving_parser_overlay": json.loads((parser_overlay / "metadata.json").read_text())
         if parser_overlay is not None
         else None,
@@ -232,6 +233,7 @@ def prepare(
             "http_transport": "Direct AsyncOpenAI/httpx observation; one connection per worker; timeout 1900s exceeds the session hang guard; SDK HTTP retries disabled, ADK retry plugin unchanged",
             "limits_policy": "User-authorized experiment budgets from eval_config.yaml; virtual L4 session timeout and Andrey 3x H200 hang guard; inherited output/continuation defaults",
             "l4_pace": "virtual",
+            "skill_executor_clock": "virtual_l4_task_origin_v1",
             "l4_formula": {"out": 0.0289, "new": 0.00069, "ctx": 0.000055},
         },
         "hardware": {

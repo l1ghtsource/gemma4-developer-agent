@@ -57,19 +57,28 @@ def runtime(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         pass
 
     runner = SimpleNamespace(asyncio=asyncio)
+    sandbox_base = ModuleType("adk_eval_core.sandbox.base")
+    sandbox_base.__dict__["time"] = SimpleNamespace(perf_counter=lambda: state.now)
     modules = {
         "google.adk.models.lite_llm": {"LiteLlm": Model},
         "swegemma.context": {"SwegemmaContext": Context},
         "swegemma.harness": {"agent_runner": runner},
         "adk_eval_core.errors": {"EvalCoreError": EvalCoreError},
+        "adk_eval_core.sandbox": {"base": sandbox_base},
     }
     for name, attributes in modules.items():
         module = ModuleType(name)
         module.__dict__.update(attributes)
         monkeypatch.setitem(sys.modules, name, module)
     monkeypatch.setattr("gemma4_agent.evaluation.l4_clock.time.monotonic", lambda: state.now)
+    monkeypatch.setattr("gemma4_agent.evaluation.l4_clock.time.perf_counter", lambda: state.now)
     return SimpleNamespace(
-        state=state, context=Context(), model=Model(), runner=runner, error=EvalCoreError
+        state=state,
+        context=Context(),
+        model=Model(),
+        runner=runner,
+        error=EvalCoreError,
+        sandbox_base=sandbox_base,
     )
 
 
@@ -118,3 +127,34 @@ def test_h200_hang_guard_matches_andrey_and_null_budget_stays_unbounded(
         assert runtime.runner.asyncio.timeout(None).when() is None
 
     asyncio.run(check())
+
+
+def test_skill_clock_substitutes_batched_model_latency_but_retains_setup_and_commands(
+    runtime: SimpleNamespace,
+) -> None:
+    runtime.state.now = 17
+    runtime.state.actual = 400
+    stock_time = runtime.sandbox_base.time
+    clock = L4Clock()
+    install_pacing(clock, pace_skill_deadline=True)
+    runtime.context.start_agent_session()
+
+    async def call() -> None:
+        _ = [r async for r in runtime.model.generate_content_async(None)]
+
+    asyncio.run(call())
+    assert runtime.sandbox_base.time.perf_counter() == pytest.approx(17 + 3.635)
+    assert runtime.context.agent_elapsed_seconds == pytest.approx(3.635)
+    assert stock_time.perf_counter() == 417
+    runtime.state.now += 30
+    assert runtime.sandbox_base.time.perf_counter() == pytest.approx(17 + 3.635 + 30)
+    # Preparation can exhaust the stock setup-inclusive executor before the agent.
+    runtime.state.now += 225
+    assert runtime.sandbox_base.time.perf_counter() > 270
+    assert runtime.context.agent_elapsed_seconds < 270
+
+
+def test_legacy_protocol_retains_stock_skill_clock(runtime: SimpleNamespace) -> None:
+    stock_time = runtime.sandbox_base.time
+    install_pacing(L4Clock())
+    assert runtime.sandbox_base.time is stock_time

@@ -13,6 +13,7 @@ from typing import Any
 
 from gemma4_agent.evaluation.compatibility_fixture import create_fixture
 from gemma4_agent.evaluation.external_split import freeze_external
+from gemma4_agent.evaluation.failure_analysis import decode_observation
 from gemma4_agent.evaluation.gemma4_parser import build_parser_overlay
 from gemma4_agent.evaluation.kaggle_pool import jobs, prepare, start_servers, timestamp
 from gemma4_agent.evaluation.trace_audit import actions_from_steps
@@ -105,7 +106,7 @@ def validate_probe_context(probe: Path, fixture_id: str) -> None:
     errors = []
     checks = {}
     for stage, row in first_requests.items():
-        if row["role"] == "finish":
+        if row["role"] in {"finish", "bootstrap"}:
             continue
         text = " ".join(
             " ".join(str(m.get("content", "")) for m in row["request"]["messages"]).split()
@@ -178,6 +179,19 @@ def validate_probe(probe: Path, fixture_id: str) -> None:
         raise ValueError("Compatibility failed: " + probe.name)
     validate_probe_context(probe, fixture_id)
     metadata = json.loads((probe / "config/candidate_source.json").read_text())
+    if metadata.get("compatibility_requirements", {}).get("stock_workspace_only"):
+        from gemma4_agent.harnesses.candidates import BASIC_TOOLS
+
+        requests = [
+            json.loads(line) for line in (case / "http_requests.jsonl").read_text().splitlines()
+        ]
+        schemas = [
+            {tool.get("function", {}).get("name") for tool in request["request"].get("tools", [])}
+            for request in requests
+            if request["request_kind"] == "agent" and request["request"].get("tools")
+        ]
+        if not schemas or any(schema != set(BASIC_TOOLS) for schema in schemas):
+            raise ValueError("Stock workspace schemas differ: " + probe.name)
     if metadata.get("compatibility_requirements", {}).get("bootstrap_once"):
         trace = next((case / "evaluator/traces").glob("trace_*.json"))
         actions = actions_from_steps(json.loads(trace.read_text())["steps"])
@@ -204,12 +218,39 @@ def validate_probe(probe: Path, fixture_id: str) -> None:
             raise ValueError(
                 "Guarded shell helper was not installed once and executed: " + probe.name
             )
+        if metadata["compatibility_requirements"].get("guarded_edit") and not any(
+            re.search(r"gemma-tools\.py\s+(replace|create)\b", a["args"].get("command", ""))
+            and decode_observation(a["stdout"]).get("changed") is True
+            for a in helper_calls
+        ):
+            raise ValueError("Guarded helper did not perform an actual source edit: " + probe.name)
     if "finish" in metadata.get("stage_sampling", {}):
         trace = next((case / "evaluator/traces").glob("trace_*.json"))
         actions = actions_from_steps(json.loads(trace.read_text())["steps"])
         finish = [a for a in actions if a["author"] == "patch_finisher"]
         if len(finish) != 1 or finish[0]["tool"] != "submit_patch":
             raise ValueError("Finisher did not submit exactly once: " + probe.name)
+    if "bootstrap" in metadata.get("stage_sampling", {}):
+        trace = next((case / "evaluator/traces").glob("trace_*.json"))
+        actions = actions_from_steps(json.loads(trace.read_text())["steps"])
+        bootstrap = [a for a in actions if a["author"] == "workspace_bootstrap"]
+        if (
+            not bootstrap
+            or len(bootstrap) > 4
+            or any(
+                a["tool"] not in {"list_skills", "load_skill", "run_skill_script"}
+                or (
+                    a["tool"] == "run_skill_script"
+                    and (
+                        a["args"].get("file_path") != "scripts/bootstrap.py"
+                        or a["args"].get("args")
+                        or a["args"].get("positional_args")
+                    )
+                )
+                for a in bootstrap
+            )
+        ):
+            raise ValueError("Bootstrap continued task work instead of ending: " + probe.name)
 
 
 def launch_study(root: Path, specification: Path, *, base_port: int = 8440) -> None:
@@ -261,6 +302,7 @@ def launch_study(root: Path, specification: Path, *, base_port: int = 8440) -> N
                 "replicates": 1,
             },
             selection_rule=spec["selection_rule"],
+            common_runtime_change=spec.get("common_runtime_change"),
         )
         write_json(candidate.parent / "candidate_source.json", metadata)
         candidates.append(candidate)

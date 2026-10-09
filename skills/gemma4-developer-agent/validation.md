@@ -67,6 +67,15 @@ seconds, 40 counted tools, 60 turns and a 60-second command cap. Guarded skill c
 use a 30-second inner cap. These budgets are research choices; prior frozen inputs
 and results retain their original 270-second profile.
 
+New comparisons pace the stock skill executor's setup-inclusive task clock with
+the same model-latency substitution as the agent timer. Its real setup/command cost,
+original clock origin and command cap remain intact. Earlier studies used the
+stock H200 wall clock for skill execution, which can refuse commands before the
+fitted L4 budget during batched serving. Preserve those outcomes and record this
+measurement limitation; they cannot isolate skill-policy quality. Register the
+common clock correction for controls and descendants in new runs. Solver packages
+and the installed SDK remain unchanged by this research-only clock overlay.
+
 Small regression cohorts are adaptively selected external_dev tasks, with explicit
 failure-class reasons and successful-case controls. Register them as prompt_search
 comparisons with their actual IDs and denominator; they are debugging evidence,

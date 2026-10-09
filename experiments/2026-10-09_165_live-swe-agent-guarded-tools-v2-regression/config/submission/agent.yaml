@@ -1,0 +1,9 @@
+name: live_swe_agent_guarded_tools_v2
+model: gemma-4-31b-it-qat-w4a16-ct
+instruction: !include prompts/system.md
+tools:
+- get_status
+- submit_patch
+skills:
+- skills/workbench
+generate_content_config: !include configs/sampling.yaml

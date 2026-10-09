@@ -37,7 +37,7 @@ class L4Clock:
         return max(0.0, wall_s - self.model_wall_s + self.model_l4_s)
 
 
-def install_pacing(clock: L4Clock) -> None:
+def install_pacing(clock: L4Clock, *, pace_skill_deadline: bool = False) -> None:
     """Replace only measured model latency in this isolated worker's task clock."""
     from adk_eval_core.errors import EvalCoreError  # ty: ignore[unresolved-import]
     from google.adk.models.lite_llm import LiteLlm  # ty: ignore[unresolved-import]
@@ -91,3 +91,10 @@ def install_pacing(clock: L4Clock) -> None:
     # Match Andrey: virtual budget checks govern the session; retain a 3x H200 hang guard.
     agent_runner.asyncio = SimpleNamespace(**vars(asyncio))
     agent_runner.asyncio.timeout = lambda s: asyncio.timeout(None if s is None else 3 * s)
+    if pace_skill_deadline:
+        from adk_eval_core.sandbox import base  # ty: ignore[unresolved-import]
+
+        # Preserve the executor's setup-inclusive origin and command cap. Only its
+        # module's clock substitutes model latency, just like the agent clock.
+        base.time = SimpleNamespace(**vars(time))
+        base.time.perf_counter = lambda: time.perf_counter() - clock.model_wall_s + clock.model_l4_s

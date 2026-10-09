@@ -141,6 +141,62 @@ ast.parse before writing. Preserve existing tests/config and harness scaffold.
 Call submit_patch once when ready, then reply Submitted and end immediately.
 """
 
+BUILTIN_ACTION_CONTRACT = """
+
+Repair priorities:
+Once source evidence identifies the wrong branch or missing behavior, apply the
+smallest coherent implementation change before building another reproducer.
+Preserve it when a check times out or fails to import: those results do not show
+that the change is wrong. Revise or revert only when a concrete behavior check
+demonstrates a regression. Check the literal required output and one neighboring
+default or input, including the caller or public export affected by the change.
+
+Use the six registered workspace functions only. No skill or invented script is
+needed. read_file must specify filepath, start_line and end_line; read at most
+60 lines. edit_file takes filepath, old_string and new_string. Copy a short exact
+old block from the latest source, including its indentation. Argument values are
+plain strings, without extra quotes or literal backslash-n in place of newlines.
+If an edit reports no match, read that small source window and correct it once.
+For a shell edit, assert a unique match and ast.parse the candidate before writing.
+Quote Python heredoc delimiters so backticks and dollar signs stay literal.
+
+Keep reproduction files in /tmp. Leave existing tests and configuration intact.
+After one fixture/import/collection failure, switch to an available direct check
+of the changed behavior. Run at most one bounded relevant test and one neighboring
+check, with timeout 20s and a short log tail. Do not run a broad suite to decide
+whether to keep a locally justified change. Then review the source diff and call
+submit_patch once. A successful submission is final: reply Submitted and end.
+"""
+
+
+def builtin_action_policy(submission: Path) -> None:
+    """Retain the method workflow while removing optional skill dispatch and late repair loops."""
+    retained_policy(submission, staged=False)
+    prompt = submission / "prompts/system.md"
+    text = prompt.read_text().replace(RETAINED_CONTRACT, "")
+    text = "\n".join(
+        line
+        for line in text.splitlines()
+        if not re.search(r"repair-helper|run_skill_script|load_skill(?:_resource)?", line)
+    )
+    prompt.write_text(text + BUILTIN_ACTION_CONTRACT)
+    repair = submission / (
+        "sub_agents/repair.yaml"
+        if "agent_class: SequentialAgent" in (submission / "agent.yaml").read_text()
+        else "agent.yaml"
+    )
+    config, count = re.subn(
+        r"(?m)^tools:\n(?:[ \t]*- [^\n]+\n)+",
+        "tools:\n" + "".join(f"- {tool}\n" for tool in BASIC_TOOLS),
+        repair.read_text(),
+    )
+    if count != 1:
+        raise ValueError("Expected one repair tool declaration")
+    config = re.sub(r"(?m)^skills:\n(?:[ \t]*- [^\n]+\n)+", "", config)
+    repair.write_text(config)
+    if (submission / "skills").exists():
+        shutil.rmtree(submission / "skills")
+
 
 def retained_policy(submission: Path, *, staged: bool) -> None:
     """Keep the method's workflow while repairing context and acceptance obligations."""
@@ -293,6 +349,67 @@ def add_retained_finisher(submission: Path, method: str) -> dict[str, Any]:
     return finish_sampling
 
 
+def staged_command_workbench(submission: Path, method: str) -> dict[str, dict[str, Any]]:
+    """Separate helper initialization and submission from the method's repair policy."""
+    finish_sampling = add_retained_finisher(submission, method)
+    repair = submission / "sub_agents/repair.yaml"
+    text = re.sub(r"(?m)^skills:\n(?:[ \t]*- [^\n]+\n)+", "", repair.read_text())
+    if not re.search(r"(?m)^include_contents:", text):
+        text += "include_contents: none\n"
+    repair.write_text(text)
+    prompt = submission / "prompts/system.md"
+    text = "\n".join(line for line in prompt.read_text().splitlines() if "submit_patch" not in line)
+    text = text.replace(
+        "At the start, load the command-workbench skill and run its scripts/bootstrap.py\n"
+        "once with run_skill_script. Omit args. This installs /tmp/gemma-tools.py.\n"
+        "After installation, all workspace actions use run_command with a plain command\n"
+        "string. Do not call run_skill_script again. Keep observations and notes short.",
+        "Initialization result: {workspace_ready}\n"
+        "The preceding stage installed /tmp/gemma-tools.py. Use run_command for all\n"
+        "workspace actions. Read with the helper before a source edit and copy its\n"
+        "actual file SHA. Keep observations and notes short.",
+    )
+    if "{problem_description}" not in text:
+        text = "Issue:\n{problem_description}\n\n" + text
+    text += (
+        "\nThis is the repair stage. Once the source fix is applied and narrowly checked, "
+        "return a text-only report of at most 50 words and end. The next stage submits "
+        "the existing diff. Do not search for a submission tool or continue reviewing "
+        "the scaffold after your report.\n"
+    )
+    prompt.write_text(text)
+    bootstrap_sampling = {
+        "temperature": 0.0,
+        "max_output_tokens": 256,
+        "thinking_config": {"include_thoughts": False, "thinking_budget": 0},
+    }
+    (submission / "configs/bootstrap.yaml").write_text(
+        yaml.safe_dump(bootstrap_sampling, sort_keys=False)
+    )
+    (submission / "prompts/bootstrap.md").write_text(
+        "Initialize the guarded workspace. First load_skill with "
+        'skill_name="command-workbench". Then call run_skill_script with exactly '
+        'skill_name="command-workbench", file_path="scripts/bootstrap.py" and no args. '
+        "Do not inspect source, read script resources or repair anything. "
+        "After stdout confirms Installed /tmp/gemma-tools.py, reply READY and end. "
+        "Correct one failed call if necessary; after a second failure reply UNAVAILABLE "
+        "and end. Do not reinstall after success.\n"
+    )
+    bootstrap = agent(
+        "workspace_bootstrap",
+        "prompts/bootstrap.md",
+        [],
+        skills=["skills/command-workbench"],
+        output_key="workspace_ready",
+        include_prefix="../",
+    ).replace("../configs/sampling.yaml", "../configs/bootstrap.yaml")
+    (submission / "sub_agents/bootstrap.yaml").write_text(bootstrap + "include_contents: none\n")
+    root = yaml.safe_load((submission / "agent.yaml").read_text())
+    root["sub_agents"].insert(0, {"config_path": "sub_agents/bootstrap.yaml"})
+    (submission / "agent.yaml").write_text(yaml.safe_dump(root, sort_keys=False))
+    return {"bootstrap": bootstrap_sampling, "finish": finish_sampling}
+
+
 def build_improvement(root: Path, method: str, variant: str, output: Path) -> Path:
     """Create deployable descendants; development cohort labels never enter the package."""
     if variant not in {
@@ -306,6 +423,9 @@ def build_improvement(root: Path, method: str, variant: str, output: Path) -> Pa
         "retained-finish",
         "command-only",
         "command-workbench",
+        "command-workbench-staged",
+        "builtin-action",
+        "builtin-action-fast",
     }:
         raise ValueError("Unknown improvement variant")
     parent = next((root / "experiments").glob(f"*_{PARENTS[method]:03d}_*"))
@@ -335,6 +455,30 @@ def build_improvement(root: Path, method: str, variant: str, output: Path) -> Pa
             )
             prompt.write_text(text)
         change = "Parent solver with explicit 240-second / 40-tool / 60-turn / 60-second-command budgets and matching budget wording; sampling and solver structure retained"
+    elif variant.startswith("builtin-action"):
+        builtin_action_policy(submission)
+        metadata["compatibility_requirements"] = {"stock_workspace_only": True}
+        if variant.endswith("-fast"):
+            sampling.update(
+                max_output_tokens=3072,
+                thinking_config={"include_thoughts": True, "thinking_budget": 512},
+            )
+            (submission / "configs/sampling.yaml").write_text(
+                yaml.safe_dump(sampling, sort_keys=False)
+            )
+        if stage_sampling:
+            stage_sampling = {**stage_sampling, "repair": sampling}
+        change = (
+            "Retain method workflow and planner handoffs; remove optional skill dispatch and "
+            "duplicate issue/hints, preserve independent repair context, use six stock tools, "
+            "require an early evidenced source fix, preserve it across setup/timeouts, and "
+            "check exact behavior plus a neighboring default with bounded verification"
+            + (
+                "; 3072 output / 512 thinking"
+                if variant.endswith("-fast")
+                else "; original sampling retained"
+            )
+        )
     elif variant == "command-only":
         command_only_policy(submission)
         change = (
@@ -343,7 +487,7 @@ def build_improvement(root: Path, method: str, variant: str, output: Path) -> Pa
             "shell tool, preserve issue/state handoffs in independent stage contexts, "
             "and declare exact syntax-checked editing and acceptance contracts"
         )
-    elif variant == "command-workbench":
+    elif variant.startswith("command-workbench"):
         command_workbench_policy(submission)
         metadata["compatibility_requirements"] = {"bootstrap_once": True}
         if method == "baseline":
@@ -364,6 +508,18 @@ def build_improvement(root: Path, method: str, variant: str, output: Path) -> Pa
                 else "; retain original sampling"
             )
         )
+        if variant.endswith("-staged"):
+            metadata["compatibility_requirements"]["guarded_edit"] = True
+            stage_sampling = {
+                **stage_sampling,
+                "repair": sampling,
+                **staged_command_workbench(submission, method),
+            }
+            change += (
+                "; independent zero-thinking bootstrap and terminal submission stages; "
+                "repair receives the issue once and initialization state, cannot reinstall "
+                "or submit, and must use the helper for a syntax-checked observed-SHA edit"
+            )
     elif variant.startswith("retained"):
         retained_policy(submission, staged=variant.endswith("-finish"))
         if variant.endswith("-finish"):

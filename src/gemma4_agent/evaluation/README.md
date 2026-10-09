@@ -86,6 +86,12 @@ must receive the fixture issue in its first request, every declared output_key m
 deliver its final report to another stage, and a workspace-capable repair request
 must occur. An independent submission stage must actually submit exactly once.
 A recovered passing diff alone cannot qualify a package with a broken handoff.
+The registered skill-executor pacing policy substitutes model latency inside the
+SDK module's task clock while retaining its setup-inclusive origin and command
+timeout. It does not modify the solver archive or installed SDK files. Legacy
+source snapshots retain their stock H200 skill clock. Comparisons reject mixed
+skill-clock policies; the common measurement change requires fresh probes and
+matched controls as described in the validation contract.
 `python -m scripts.validation.compare_study <pool.json> --output <report.json>`
 requires completed, unchanged packages and exact matched task IDs. It reports
 gains and losses against each method's control240; `--control <experiment_name>`

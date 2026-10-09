@@ -156,11 +156,20 @@ The campaign completed 2536 observations in 4 hours 38 minutes, without serving
 health aborts. All frozen input hashes were verified. The baseline has complete
 virtual L4 usage accounting; the seven ports have 1–3 observations each with unknown
 usage, so their deployment budget qualification remains incomplete.
-The failed and successful traces have been audited, and the first targeted regression
-comparison is complete. It did not establish an improvement for every method;
-weakened candidates were rejected. Next gate: continue registered development
-regression comparisons with successful-case controls, then compare the retained
-descendants on complete external317. Use the conservative
+The failed and successful traces have been audited, and five targeted regression
+comparisons completed 3920 observations across 122 registrations. These are repeated
+adaptive debugging tasks, not 3920 unique tasks or a new complete external317 score.
+They did not establish an improvement for every method; weakened candidates were
+rejected. The [executor-clock review](../../experiments/2026-10-09_121_qwen-code-guarded-tools-v2-regression/experiment.md#research-clock-correction)
+identified a research timing confound that must be corrected for both controls and
+descendants. Repeating the guarded-tool comparison under the corrected common clock
+did not recover every method. The staged shell-helper descendants also failed to
+terminate initialization reliably on actual issue inputs despite tiny fixture PASS;
+their losses and useful successful branches are recorded in experiments 162–193.
+Next gate: compare the retained method workflows using stock workspace tools, early
+applied repairs, patch retention across verification setup failures, and a generation
+budget ablation. Keep successful-case controls and the common clock policy, then
+compare justified retained descendants on complete external317. Use the conservative
 240-second profile in the validation contract, explicitly compare controls under
 that same profile, and revert candidates that do not improve measured behavior.
 Analyze retained descendants again before constructing alpha-agent variants from

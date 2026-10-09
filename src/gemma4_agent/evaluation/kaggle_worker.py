@@ -99,7 +99,10 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
         ),
     )
     clock = L4Clock()
-    install_pacing(clock)
+    skill_clock = plan["effective_config"].get("skill_executor_clock", "stock_h200_wall")
+    if skill_clock not in {"stock_h200_wall", "virtual_l4_task_origin_v1"}:
+        raise ValueError("Unknown registered skill-executor clock")
+    install_pacing(clock, pace_skill_deadline=skill_clock == "virtual_l4_task_origin_v1")
     config = EvalConfig(
         tasks_path=task_file,
         snapshots_dir=validation_data / "snapshots",
@@ -205,6 +208,7 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
                 "budget": str(config.budget),
                 "harness": str(config.harness),
                 "budget_overlay": budget_override,
+                "skill_executor_clock": skill_clock,
             },
             exclusive=True,
         )

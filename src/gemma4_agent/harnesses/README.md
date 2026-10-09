@@ -47,12 +47,27 @@ run_command for navigation, syntax-checked exact edits and verification. It remo
 skill dispatch and multi-field workspace calls. These are bundled tool-route/policy
 changes, not native reproductions or isolated prompt ablations. Frozen packages,
 adaptive-cohort outcomes and gains/losses belong in their registered experiments.
+The builtin-action variants retain method stages and six stock workspace tools,
+remove optional skill dispatch and duplicate issue text, and prioritize an applied
+repair before further reproduction. Their contract preserves source changes across
+verification setup failures and limits checks to the reported behavior and a nearby
+default. The fast variant uses 3072 output and 512 thinking tokens; the other keeps
+parent sampling. Compatibility checks inspect the effective HTTP tool schemas.
 The command-workbench variant installs a standalone helper with one skill call,
 then uses run_command. Reads return plain numbered source; line edits require its
 observed file SHA and pass Python syntax checks. Protected tests/configuration are
 restored after bounded helper commands. The baseline descendant also caps output
 and thinking at 4096/1024. Actual bootstrap/helper execution is a compatibility
 requirement; this mechanism alone does not establish a solve-rate gain.
+The staged descendant initializes the helper in a separate short bootstrap agent,
+then passes its status into repair and uses an isolated terminal submission agent.
+Repair keeps its explicit issue/state inputs, has no skill-dispatch or submission
+tools, and uses the guarded helper for source changes. Its actual compatibility
+fixture must show one successful installation and an applied guarded edit; a PASS
+from an unrelated shell edit does not satisfy this mechanism gate.
+The initialization stage must also end after bounded initialization-only actions.
+Its intended isolation must be verified from actual requests and stage handoffs;
+include_contents: none alone does not guarantee removal of the user task.
 
 In the Linux evaluator environment, launch the comparison from the repository root:
 `PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.kaggle_pool launch --variant recovery-v1`.

@@ -1,0 +1,9 @@
+name: workspace_bootstrap
+model: gemma-4-31b-it-qat-w4a16-ct
+output_key: workspace_ready
+instruction: !include ../prompts/bootstrap.md
+tools: []
+skills:
+- skills/command-workbench
+generate_content_config: !include ../configs/bootstrap.yaml
+include_contents: none

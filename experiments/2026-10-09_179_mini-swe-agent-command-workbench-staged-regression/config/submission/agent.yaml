@@ -1,0 +1,6 @@
+agent_class: SequentialAgent
+name: mini_swe_agent_retained_then_finish
+sub_agents:
+- config_path: sub_agents/bootstrap.yaml
+- config_path: sub_agents/repair.yaml
+- config_path: sub_agents/finish.yaml

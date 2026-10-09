@@ -141,6 +141,9 @@ def actions_from_steps(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "author": extra.get("author"),
                 "observation_chars": len(step.get("observation", {}).get("content", "")),
                 "response": str(observation)[:900],
+                "stdout": str(
+                    observation.get("stdout", observation.get("details", {}).get("stdout", ""))
+                )[:900],
                 "message": str(step.get("message", ""))[:400],
             }
     return list(by_id.values())
