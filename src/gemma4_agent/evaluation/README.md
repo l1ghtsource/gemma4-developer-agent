@@ -68,6 +68,22 @@ a complete end-to-end research clock claim. Recovery startups enter the conserva
 projection, and original solver inputs remain unchanged.
 
 Development failure inspection uses `python -m scripts.validation.analyze_failures <run>`.
+
+`python -m scripts.validation.audit_traces <run> --output <diagnostic.json>` also
+measures action categories, edit/verification errors, protected-file changes,
+post-submission actions, compaction tokens and incomplete cost accounting. These
+signals require causal trace inspection; they do not relabel original outcomes.
+`python -m scripts.harnesses.development_study <study.json>` runs explicit candidate
+lists on frozen development regression IDs or exact full external317. Regression
+cohorts are separately registered prompt_search studies, with success controls and
+selection reasons, and never supply the full validation score. Solver behavior is
+entirely in the packaged YAML/prompts/skills. Budget ownership remains in the
+validation contract.
+`python -m scripts.validation.compare_study <pool.json> --output <report.json>`
+requires completed, unchanged packages and exact matched task IDs. It reports
+gains and losses against each method's control240; `--control <experiment_name>`
+declares a common control for a full cross-method comparison. The repository-cluster
+interval is descriptive on adaptive development tasks, with unpaired model RNG.
 The report covers observed tools, localization-stage activity, edits, repeated actions,
 compaction usage and verification conflicts. These are heuristic signals rather than
 causal labels. Full request/trace bytes remain on the evaluation host. Explicitly
@@ -75,6 +91,9 @@ registered per-stage generation settings are audited at HTTP without modifying t
 ADK compaction omits its generation limits but inherits the compiled model route's
 thinking settings. The audit validates that route against registered sampling;
 it does not assume every candidate uses the baseline's 4096-token thinking budget.
+When thinking is disabled and its declared budget is zero, the pinned SDK omits
+thinking_token_budget. The observer accepts that omission only with the explicit
+disabled thinking mode; positive budgets still require an exact HTTP value.
 
 The original backend bytes remain frozen. The execution overlay opens existing shared
 CPU-slot files for reading before flock, allowing both users to share the same core

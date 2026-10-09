@@ -1,0 +1,36 @@
+{
+  "experiment": "2026-10-09_078_swe-agent-control240-regression",
+  "method": "swe-agent",
+  "variant": "control240",
+  "n": 40,
+  "passes": 2,
+  "repo_macro": 0.04411764705882353,
+  "outcomes": {
+    "agent_error": 4,
+    "timeout": 31,
+    "fail": 3,
+    "pass": 2
+  },
+  "complete_cost": false,
+  "mean_phase1_l4_s": 241.65776366174077,
+  "test_patch_conflicts": 3,
+  "context_errors": 1,
+  "control": "2026-10-09_078_swe-agent-control240-regression",
+  "paired": {
+    "n": 40,
+    "gained": [],
+    "lost": [],
+    "net_passes": 0,
+    "task_rate_difference": 0.0,
+    "repo_macro_difference": 0,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        0.0,
+        0.0
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
+}

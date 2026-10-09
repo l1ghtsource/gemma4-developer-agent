@@ -38,7 +38,14 @@ def validate_sampling(
         != thinking["include_thoughts"]
     ):
         raise ValueError("Effective HTTP thinking mode differs")
-    if payload.get("thinking_token_budget") != thinking["thinking_budget"]:
+    expected_budget = thinking["thinking_budget"]
+    actual_budget = payload.get("thinking_token_budget")
+    disabled_zero = (
+        thinking["include_thoughts"] is False
+        and expected_budget == 0
+        and actual_budget in (None, 0)
+    )
+    if not disabled_zero and actual_budget != expected_budget:
         raise ValueError("Effective HTTP thinking budget differs")
     if compaction:
         for key in ("temperature", "top_p", "max_tokens", "max_completion_tokens"):

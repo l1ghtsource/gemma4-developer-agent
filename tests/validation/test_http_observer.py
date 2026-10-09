@@ -135,6 +135,38 @@ def test_cancelled_sdk_request_closes_upstream_connection(
     asyncio.run(check())
 
 
+def test_disabled_thinking_allows_the_sdk_to_omit_only_its_zero_budget(
+    observer: HttpObserver, payload: dict
+) -> None:
+    observer.stage_sampling = {
+        "finish": {
+            "temperature": 0.0,
+            "max_output_tokens": 128,
+            "thinking_config": {"include_thoughts": False, "thinking_budget": 0},
+        }
+    }
+    payload.update(
+        temperature=0.0,
+        max_completion_tokens=128,
+        chat_template_kwargs={"enable_thinking": False},
+    )
+    for key in ("max_tokens", "top_p", "thinking_token_budget"):
+        payload.pop(key)
+    body = json.dumps(payload).encode()
+    request = httpx.Request("POST", "http://localhost/v1/chat/completions", content=body)
+    asyncio.run(observer.request(request))
+    assert request.content == body
+    row = json.loads((observer.output / "http_requests.jsonl").read_text())
+    assert row["sampling_role"] == "finish"
+    payload["thinking_token_budget"] = 512
+    with pytest.raises(ValueError, match="thinking budget"):
+        asyncio.run(
+            observer.request(
+                httpx.Request("POST", "http://localhost/v1/chat/completions", json=payload)
+            )
+        )
+
+
 @pytest.mark.parametrize("budget", [128, 1024, 4096])
 def test_compaction_inherits_the_registered_model_thinking_route(
     observer: HttpObserver, budget: int

@@ -1,0 +1,39 @@
+{
+  "experiment": "2026-10-09_083_agentless-guarded-regression",
+  "method": "agentless",
+  "variant": "guarded",
+  "n": 40,
+  "passes": 1,
+  "repo_macro": 0.029411764705882353,
+  "outcomes": {
+    "timeout": 36,
+    "pass": 1,
+    "fail": 1,
+    "agent_error": 2
+  },
+  "complete_cost": true,
+  "mean_phase1_l4_s": 250.3898219470369,
+  "test_patch_conflicts": 0,
+  "context_errors": 0,
+  "control": "2026-10-09_081_agentless-control240-regression",
+  "paired": {
+    "n": 40,
+    "gained": [],
+    "lost": [
+      "x_jelmer__dulwich-1568",
+      "x_kedro-org__kedro-4540"
+    ],
+    "net_passes": -2,
+    "task_rate_difference": -0.05,
+    "repo_macro_difference": -0.04411764705882353,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        -0.12195121951219512,
+        0.0
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
+}

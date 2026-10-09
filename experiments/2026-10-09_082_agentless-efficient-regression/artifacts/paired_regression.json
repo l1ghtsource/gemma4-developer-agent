@@ -1,0 +1,46 @@
+{
+  "experiment": "2026-10-09_082_agentless-efficient-regression",
+  "method": "agentless",
+  "variant": "efficient",
+  "n": 40,
+  "passes": 5,
+  "repo_macro": 0.11764705882352941,
+  "outcomes": {
+    "timeout": 28,
+    "pass": 5,
+    "fail": 4,
+    "agent_error": 3
+  },
+  "complete_cost": true,
+  "mean_phase1_l4_s": 240.9347982722834,
+  "test_patch_conflicts": 3,
+  "context_errors": 0,
+  "control": "2026-10-09_081_agentless-control240-regression",
+  "paired": {
+    "n": 40,
+    "gained": [
+      "x_BrianPugh__cyclopts-609",
+      "x_BrianPugh__cyclopts-633",
+      "x_delgan__loguru-1451",
+      "x_graphistry__pygraphistry-1107_interface",
+      "x_holoviz__param-1073"
+    ],
+    "lost": [
+      "x_jelmer__dulwich-1568",
+      "x_kedro-org__kedro-4540",
+      "x_niconoe__pyinaturalist-643"
+    ],
+    "net_passes": 2,
+    "task_rate_difference": 0.05,
+    "repo_macro_difference": 0.04411764705882353,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        -0.1,
+        0.2
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
+}

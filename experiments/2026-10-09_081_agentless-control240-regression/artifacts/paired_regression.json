@@ -1,0 +1,35 @@
+{
+  "experiment": "2026-10-09_081_agentless-control240-regression",
+  "method": "agentless",
+  "variant": "control240",
+  "n": 40,
+  "passes": 3,
+  "repo_macro": 0.07352941176470588,
+  "outcomes": {
+    "timeout": 36,
+    "fail": 1,
+    "pass": 3
+  },
+  "complete_cost": false,
+  "mean_phase1_l4_s": 253.86812423249725,
+  "test_patch_conflicts": 0,
+  "context_errors": 0,
+  "control": "2026-10-09_081_agentless-control240-regression",
+  "paired": {
+    "n": 40,
+    "gained": [],
+    "lost": [],
+    "net_passes": 0,
+    "task_rate_difference": 0.0,
+    "repo_macro_difference": 0,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        0.0,
+        0.0
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
+}

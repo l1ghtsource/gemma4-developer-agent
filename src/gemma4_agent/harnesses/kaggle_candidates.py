@@ -42,6 +42,12 @@ EVALUATION_BUDGETS = {
         "max_turns": 80,
         "timeout_seconds": 300,
     },
+    "conservative": {
+        "max_time_minutes": 4.0,
+        "max_tool_calls": 40,
+        "max_turns": 60,
+        "timeout_seconds": 60,
+    },
 }
 ROUTING = """
 Competition tool routing (takes precedence over upstream interface instructions):

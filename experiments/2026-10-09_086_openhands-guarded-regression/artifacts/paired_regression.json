@@ -1,0 +1,42 @@
+{
+  "experiment": "2026-10-09_086_openhands-guarded-regression",
+  "method": "openhands",
+  "variant": "guarded",
+  "n": 40,
+  "passes": 1,
+  "repo_macro": 0.029411764705882353,
+  "outcomes": {
+    "timeout": 34,
+    "pass": 1,
+    "agent_error": 1,
+    "fail": 4
+  },
+  "complete_cost": true,
+  "mean_phase1_l4_s": 249.3903636997966,
+  "test_patch_conflicts": 0,
+  "context_errors": 0,
+  "control": "2026-10-09_084_openhands-control240-regression",
+  "paired": {
+    "n": 40,
+    "gained": [],
+    "lost": [
+      "x_aeye-lab__pymovements-1408",
+      "x_astanin__python-tabulate-362",
+      "x_delgan__loguru-1451",
+      "x_sktime__skpro-574",
+      "x_terrapower__armi-2102"
+    ],
+    "net_passes": -5,
+    "task_rate_difference": -0.125,
+    "repo_macro_difference": -0.14705882352941177,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        -0.24324324324324326,
+        -0.025
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
+}

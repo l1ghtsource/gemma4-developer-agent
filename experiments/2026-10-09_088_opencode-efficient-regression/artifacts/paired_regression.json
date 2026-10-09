@@ -1,0 +1,45 @@
+{
+  "experiment": "2026-10-09_088_opencode-efficient-regression",
+  "method": "opencode",
+  "variant": "efficient",
+  "n": 40,
+  "passes": 4,
+  "repo_macro": 0.10294117647058823,
+  "outcomes": {
+    "timeout": 26,
+    "pass": 4,
+    "agent_error": 3,
+    "fail": 7
+  },
+  "complete_cost": true,
+  "mean_phase1_l4_s": 237.68536292732887,
+  "test_patch_conflicts": 3,
+  "context_errors": 0,
+  "control": "2026-10-09_087_opencode-control240-regression",
+  "paired": {
+    "n": 40,
+    "gained": [
+      "x_delgan__loguru-1451",
+      "x_ucfopen__canvasapi-716"
+    ],
+    "lost": [
+      "x_astanin__python-tabulate-362",
+      "x_holoviz__param-1073",
+      "x_jelmer__dulwich-1699",
+      "x_pyomo__pyomo-3541",
+      "x_terrapower__armi-2102"
+    ],
+    "net_passes": -3,
+    "task_rate_difference": -0.075,
+    "repo_macro_difference": -0.07352941176470588,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        -0.20454545454545456,
+        0.05128205128205128
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
+}

@@ -39,6 +39,8 @@ def metrics(rows: list[dict[str, Any]], ids: list[str], startup_s: float) -> dic
     if len(by_id) != len(rows) or set(by_id) != set(ids):
         raise ValueError("Missing, duplicate or unplanned external observations")
     costs = [by_id[i]["phase1_l4_virtual_s"] for i in ids]
+    complete_usage = all(r["l4_clock_complete"] for r in rows)
+    projected = startup_s + sum(costs) * 120 / len(ids)
     elapsed = startup_s
     within = 0
     completed = 0
@@ -68,14 +70,19 @@ def metrics(rows: list[dict[str, Any]], ids: list[str], startup_s: float) -> dic
         },
         "repo_macro": statistics.mean(sum(v) / len(v) for v in per_repo.values()),
         "l4_virtual": {
-            "complete_usage": all(r["l4_clock_complete"] for r in rows),
+            "complete_usage": complete_usage,
             "startup_h200_s": startup_s,
             "sum_phase1_s": sum(costs),
             "mean_phase1_s": statistics.mean(costs),
             "max_phase1_s": max(costs),
-            "projected_120_tasks_s": startup_s + sum(costs) * 120 / len(ids),
+            "projected_120_tasks_s": projected,
+            "development_reserve_s": 7200,
+            "projected_with_reserve_s": projected + 7200,
+            "passes_fitted_reserve_rule": complete_usage and projected + 7200 <= 43200,
+            "real_l4_qualified": False,
             "budget_s": 43200,
-            "budget_scaled_to_317_s": budget,
+            "budget_scaled_to_planned_s": budget,
+            "budget_scaled_to_317_s": budget if len(ids) == 317 else None,
             "completed_before_scaled_budget": completed,
             "resolved_before_scaled_budget": within,
             "budget_prefix_resolve_rate_all": within / len(ids),
@@ -138,7 +145,7 @@ def prepare(
         "exp_id": run.name,
         "parent_exp": source["parent_exp"],
         "phase": "A",
-        "run_type": "evaluation",
+        "run_type": source.get("run_type", "evaluation"),
         "hypothesis": source.get(
             "hypothesis",
             f"Measure the declared Kaggle port of {source['method']} on exact external317 with shared batched Gemma inference",
@@ -148,6 +155,7 @@ def prepare(
             "Bundled declarative ADK transfer, sandbox skill tools and common batched runner; substitutions recorded, no individual causal claim",
         ),
         "variant": source.get("variant", "original"),
+        "development_cohort": source.get("development_cohort"),
         "serving_parser_overlay": json.loads((parser_overlay / "metadata.json").read_text())
         if parser_overlay is not None
         else None,
@@ -238,12 +246,18 @@ def prepare(
         ).hexdigest(),
         "validation_backend": "Byte-pinned Andrey swegemma_eval.py/isolate.sh; same external locks, snapshots and scoring; no new filtering",
         "execution_overlay": "Read-open existing shared CPU slot lock files so another user can flock them; isolation and scoring unchanged. Independent reflink copy of Andrey uv 0.8.16 cache",
-        "selection_rule": "Compare complete external317 micro/macro and errors; qualify against 12h/120 sequential virtual-L4 projection before choosing a submission",
-        "search_budget": {
-            "candidates": len(METHODS),
-            "observations_per_candidate": 317,
-            "replicates": 1,
-        },
+        "selection_rule": source.get(
+            "selection_rule",
+            "Compare complete external317 micro/macro and errors; qualify against 12h/120 sequential virtual-L4 projection before choosing a submission",
+        ),
+        "search_budget": source.get(
+            "search_budget",
+            {
+                "candidates": len(METHODS),
+                "observations_per_candidate": 317,
+                "replicates": 1,
+            },
+        ),
         "registered_at_utc": timestamp(),
     }
     write_json(run / "run.json", plan, exclusive=True)
@@ -260,6 +274,11 @@ def prepare(
         exclusive=True,
     )
     if not diagnostic:
+        cohort: dict[str, Any] = source.get("development_cohort") or {}
+        cohort_summary = (
+            f"{cohort.get('purpose', 'complete external development evaluation')}, {len(ids)} tasks. "
+            "Actual IDs are in splits/eval_ids.txt; selection reasons and source hashes are in run.json."
+        )
         with zipfile.ZipFile(
             run / "artifacts/submission.zip", "w", zipfile.ZIP_DEFLATED
         ) as archive:
@@ -267,7 +286,7 @@ def prepare(
                 if path.is_file():
                     archive.write(path, path.relative_to(run / "config/submission"))
         (run / "experiment.md").write_text(
-            f"# {run.name}\n\nHypothesis: {plan['hypothesis']}.\n\nParent: {plan['parent_exp']}. One unseeded replicate on the exact 317 cv_v2 development tasks. No native-equivalence or blind-validation claim.\n\nThe evaluated directory config/submission is the root of artifacts/submission.zip. Official compile_submission and registered tools execute every model session. Python deterministic helpers are packaged as skills.\n\nSubstitutions and original source pins: config/candidate_source.json. Immutable inputs: run.json and config/.\n\nTask/tool/turn budgets: {budgets}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.\n\nStatus: planned.\n"
+            f"# {run.name}\n\nHypothesis: {plan['hypothesis']}.\n\nParent: {plan['parent_exp']}. One unseeded replicate on {len(ids)} registered cv_v2 development tasks. No native-equivalence or blind-validation claim.\n\nDevelopment cohort: {cohort_summary} A selected regression cohort is diagnostic development evidence, not the complete external317 score.\n\nThe evaluated directory config/submission is the root of artifacts/submission.zip. Official compile_submission and registered tools execute every model session. Python deterministic helpers are packaged as skills.\n\nSubstitutions and original source pins: config/candidate_source.json. Immutable inputs: run.json and config/.\n\nTask/tool/turn budgets: {budgets}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.\n\nStatus: planned.\n"
         )
 
 

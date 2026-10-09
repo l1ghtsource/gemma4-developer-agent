@@ -40,7 +40,7 @@ The virtual timer raises a non-retryable session timeout before yielding a model
 response whose fitted cost exceeds the session budget. Match Andrey's three-times
 H200 session hang guard, so ordinary H200 batching delay does not consume the L4
 budget. The full fitted cost of an overshooting response is retained in timing
-records, making the reported projection conservative. Missing usage prevents timing
+records; conservatism here is only within that fitted latency model. Missing usage prevents timing
 qualification. Finite tool/turn limits use the pinned SDK's normal behavior. The
 historical null-turn overlay only changes null budgets and preserves finite limits.
 
@@ -57,6 +57,29 @@ Compare projected stage1 cost for 120 tasks against 43200 seconds. Also report a
 source-order prefix under the proportional 317-task budget, with uncompleted suffix
 included in the denominator. This estimate is not real L4 runtime/memory certification.
 The active 270-second session allocation is explicitly user-selected; it is not derived as a competition rule.
+
+On 2026-10-09 the user requested error-focused development probes before the next
+full comparison and a safer deployment allocation after the
+[exp045 deployment timing report](../../experiments/2026-10-08_045_opencode-kaggle-cv2/experiment.md#deployment-timing-follow-up).
+The next study compares unchanged-policy controls
+and improved descendants under a declared conservative profile: 240 virtual L4
+seconds, 40 counted tools, 60 turns and a 60-second command cap. Guarded skill commands
+use a 30-second inner cap. These budgets are research choices; prior frozen inputs
+and results retain their original 270-second profile.
+
+Small regression cohorts are adaptively selected external_dev tasks, with explicit
+failure-class reasons and successful-case controls. Register them as prompt_search
+comparisons with their actual IDs and denominator; they are debugging evidence,
+not a complete external317 validation score or an independent holdout. Every
+subsequent full comparison still uses the unchanged 317 IDs in source order.
+Reject fixes that lose prior successful behavior or merely hide errors. Preserve
+failed candidates and promote only after a complete matched comparison.
+
+For deployment selection, require complete usage, explicit startup/setup/tool cost
+and at least two hours of the 12-hour total reserved beyond the fitted 120-task cost.
+The reserve is a development acceptance rule, not a guarantee of real L4 compliance.
+Collect actual deployment timing before treating the proxy as calibrated; an H200
+fit that contradicts a real Kaggle overrun must not qualify the submission by itself.
 
 Old cv_v1 experiments are historical references and must not be ranked directly against
 cv_v2 scores. Preserve all frozen cv_v1 files and exposure logs. Its selection/final

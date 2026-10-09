@@ -1,0 +1,41 @@
+{
+  "experiment": "2026-10-09_094_baseline-efficient-regression",
+  "method": "baseline",
+  "variant": "efficient",
+  "n": 40,
+  "passes": 3,
+  "repo_macro": 0.07352941176470588,
+  "outcomes": {
+    "timeout": 30,
+    "fail": 4,
+    "agent_error": 3,
+    "pass": 3
+  },
+  "complete_cost": true,
+  "mean_phase1_l4_s": 239.66263031858588,
+  "test_patch_conflicts": 3,
+  "context_errors": 0,
+  "control": "2026-10-09_093_baseline-control240-regression",
+  "paired": {
+    "n": 40,
+    "gained": [
+      "x_BrianPugh__cyclopts-633"
+    ],
+    "lost": [
+      "x_sktime__skpro-574",
+      "x_terrapower__armi-2102"
+    ],
+    "net_passes": -1,
+    "task_rate_difference": -0.025,
+    "repo_macro_difference": -0.04411764705882353,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        -0.11764705882352941,
+        0.05128205128205128
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
+}

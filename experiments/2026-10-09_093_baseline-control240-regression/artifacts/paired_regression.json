@@ -1,0 +1,35 @@
+{
+  "experiment": "2026-10-09_093_baseline-control240-regression",
+  "method": "baseline",
+  "variant": "control240",
+  "n": 40,
+  "passes": 4,
+  "repo_macro": 0.11764705882352941,
+  "outcomes": {
+    "timeout": 34,
+    "pass": 4,
+    "agent_error": 2
+  },
+  "complete_cost": true,
+  "mean_phase1_l4_s": 261.80120903544076,
+  "test_patch_conflicts": 2,
+  "context_errors": 0,
+  "control": "2026-10-09_093_baseline-control240-regression",
+  "paired": {
+    "n": 40,
+    "gained": [],
+    "lost": [],
+    "net_passes": 0,
+    "task_rate_difference": 0.0,
+    "repo_macro_difference": 0,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        0.0,
+        0.0
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
+}

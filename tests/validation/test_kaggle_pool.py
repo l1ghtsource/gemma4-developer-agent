@@ -47,6 +47,16 @@ def test_duplicate_results_cannot_overwrite_a_failure(rows: list[dict]) -> None:
         metrics([*rows, rows[0]], ["0", "1", "2"], 0)
 
 
+def test_missing_usage_cannot_pass_the_fitted_reserve_rule(rows: list[dict]) -> None:
+    complete = metrics(rows, ["0", "1", "2"], 0)["l4_virtual"]
+    assert complete["passes_fitted_reserve_rule"]
+    assert not complete["real_l4_qualified"]
+    rows[0]["l4_clock_complete"] = False
+    partial = metrics(rows, ["0", "1", "2"], 0)["l4_virtual"]
+    assert partial["projected_with_reserve_s"] == complete["projected_with_reserve_s"]
+    assert not partial["passes_fitted_reserve_rule"]
+
+
 @pytest.fixture
 def probes(tmp_path: Path) -> tuple[Path, Path]:
     old, current = tmp_path / "old", tmp_path / "current"

@@ -1,0 +1,41 @@
+{
+  "experiment": "2026-10-09_073_mini-swe-agent-efficient-regression",
+  "method": "mini-swe-agent",
+  "variant": "efficient",
+  "n": 40,
+  "passes": 7,
+  "repo_macro": 0.17647058823529413,
+  "outcomes": {
+    "timeout": 25,
+    "fail": 4,
+    "agent_error": 4,
+    "pass": 7
+  },
+  "complete_cost": true,
+  "mean_phase1_l4_s": 241.50401362121912,
+  "test_patch_conflicts": 4,
+  "context_errors": 0,
+  "control": "2026-10-09_072_mini-swe-agent-control240-regression",
+  "paired": {
+    "n": 40,
+    "gained": [
+      "x_BrianPugh__cyclopts-633",
+      "x_astanin__python-tabulate-362",
+      "x_holoviz__param-1073",
+      "x_pyomo__pyomo-3541"
+    ],
+    "lost": [],
+    "net_passes": 4,
+    "task_rate_difference": 0.1,
+    "repo_macro_difference": 0.10294117647058823,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        0.023809523809523808,
+        0.2
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
+}

@@ -5,7 +5,7 @@ trajectories → Gemma training**. Mining and environment design may support ear
 validation; mass teacher rollouts wait for the A+B freeze. No early SFT.
 
 This plan owns research priorities and decision gates. Detailed validation is in
-[cv_v1](../../skills/gemma4-developer-agent/validation.md), run registration in
+[cv_v2](../../skills/gemma4-developer-agent/validation.md), run registration in
 [experiment_v2](../../skills/gemma4-developer-agent/experiments.md), and sources in
 [the research registry](../../skills/gemma4-developer-agent/reference.md).
 Measured run outcomes belong in [experiments](../../experiments/README.md).
@@ -156,8 +156,17 @@ The campaign completed 2536 observations in 4 hours 38 minutes, without serving
 health aborts. All frozen input hashes were verified. The baseline has complete
 virtual L4 usage accounting; the seven ports have 1–3 observations each with unknown
 usage, so their deployment budget qualification remains incomplete.
-Next gate: analyze candidate-caused failures and repeat matched comparisons of
-source edits, tool handling and token allocation against the unchanged baseline.
+The failed and successful traces have been audited, and the first targeted regression
+comparison is complete. It did not establish an improvement for every method;
+weakened candidates were rejected. Next gate: continue registered development
+regression comparisons with successful-case controls, then compare the retained
+descendants on complete external317. Use the conservative
+240-second profile in the validation contract, explicitly compare controls under
+that same profile, and revert candidates that do not improve measured behavior.
+Analyze retained descendants again before constructing alpha-agent variants from
+verified useful components. Alpha candidates must beat the contemporaneous controls
+within the same context/runtime limits; additional stages are hypotheses to test,
+not presumed improvements.
 Preserve the full development denominator and resolve missing usage accounting
 before candidate promotion. Preserve package hashes and declared substitutions;
 ADK ports are not native reproductions, and the H200 token fit does not certify

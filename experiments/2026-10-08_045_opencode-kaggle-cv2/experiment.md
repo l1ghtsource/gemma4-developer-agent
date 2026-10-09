@@ -19,3 +19,19 @@ Complete result: 88/317 PASS (27.76%); 188 timeouts. Full denominator includes e
 Failure inspection: The strongest original port still repeats reads and edits/tests beyond the reported implementation change. A matched failure removed postponed annotations in one component without fixing the responsible shared type-resolution behavior. The recovery candidate keeps conventions and edge-case review, compresses instructions and prevents scaffolding/post-submit loops.
 
 Timeout trace signals: 38 cases without a detected edit, 346 compaction calls and 408 repeated actions. These are heuristic observations, not causal proof or exclusions from the 317-task denominator.
+# Deployment timing follow-up
+
+On 2026-10-09 the user reported that this submission was still active on Kaggle after
+13 hours. The production phase, per-task clocks and override environment are unavailable.
+Overall UI duration can include phase-2 verification, which is outside the competition's
+stage-1 budget; this report alone does not identify a stage-1 timeout or calibrate L4 latency.
+
+The exact stored package requests 270 seconds per task, 45 counted tools, 80 turns,
+300 seconds per command, 8192 output tokens and 4096 thinking tokens. Local completed
+observations include phase-1 fitted costs up to 404.75 seconds. Session checks do not
+guarantee that an already started generation completes before the nominal cap.
+The local 120-task projection was 8.65 hours with incomplete usage and five interrupted
+attempts excluded. It therefore cannot qualify actual deployment runtime. New candidates
+must use bounded generation/commands, complete cost accounting and explicit reserve,
+then replay on real L4 before claiming 12-hour compliance. No empirical latency multiplier
+is inferred from the aggregate duration report.

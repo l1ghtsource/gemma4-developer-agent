@@ -231,6 +231,13 @@ in config/candidate_source.json; a native parent does not imply native equivalen
 Register complete 317-task unseeded replicates after technical compilation/tool gates.
 Every task retains an observation and the planned denominator includes all failures.
 
+The user-authorized 2026-10-09 regression studies use smaller adaptively selected
+external_dev cohorts before full evaluation. Record run_type=prompt_search, the
+cohort purpose, actual task IDs, parent-trace selection reasons, candidate count and
+keep/reject rule before model execution. Do not call a regression-cohort percentage
+the external317 validation score. Compatibility fixtures remain technical diagnostics.
+Keep the compared package identical when it advances to complete external317.
+
 The inherited Andrey environment screen is not a frozen strict healthy-only mask.
 For this campaign env_healthy is null and resolve_rate_healthy remains null; report
 all-task metrics and actual environment failures. The pool component generates its

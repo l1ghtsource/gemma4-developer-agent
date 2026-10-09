@@ -1,6 +1,6 @@
 # Harness, retrieval, recovery and prompt optimization
 
-Validation: [cv_v1](validation.md). Runs: [experiment_v2](experiments.md).
+Validation: [cv_v2](validation.md). Runs: [experiment_v2](experiments.md).
 Stages A+B do not train Gemma. Primary sources: [registry](reference.md).
 
 ## Compatibility before optimization
@@ -10,8 +10,8 @@ before changing the submission. First reproduce complete upstream agents: origin
 control flow, tools, prompts, history processing, sampling and patch selection. Pin
 the upstream source and dependencies. Declare necessary model, task-environment and
 execution-transport substitutions before inference; do not label a prompt or tool
-fragment port as the full agent. Native comparisons use the unchanged local task
-verifier and frozen dev75. Installation and
+fragment port as the full agent. Historical native comparisons use the unchanged local task
+verifier and frozen dev75; current deployable comparisons follow cv_v2. Installation and
 environment differences are in the [runtime guide](../../runtime/README.md).
 
 ADK packaging and L4 replay are later portability gates. A faithful native local

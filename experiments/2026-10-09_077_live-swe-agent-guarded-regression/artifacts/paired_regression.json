@@ -1,0 +1,44 @@
+{
+  "experiment": "2026-10-09_077_live-swe-agent-guarded-regression",
+  "method": "live-swe-agent",
+  "variant": "guarded",
+  "n": 40,
+  "passes": 2,
+  "repo_macro": 0.04411764705882353,
+  "outcomes": {
+    "timeout": 34,
+    "agent_error": 2,
+    "fail": 2,
+    "pass": 2
+  },
+  "complete_cost": true,
+  "mean_phase1_l4_s": 247.7804621628412,
+  "test_patch_conflicts": 0,
+  "context_errors": 0,
+  "control": "2026-10-09_075_live-swe-agent-control240-regression",
+  "paired": {
+    "n": 40,
+    "gained": [
+      "x_jelmer__dulwich-1699",
+      "x_sktime__skpro-574"
+    ],
+    "lost": [
+      "x_BrianPugh__cyclopts-633",
+      "x_astanin__python-tabulate-362",
+      "x_delgan__loguru-1451",
+      "x_macbre__sql-metadata-625_interface"
+    ],
+    "net_passes": -2,
+    "task_rate_difference": -0.05,
+    "repo_macro_difference": -0.058823529411764705,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        -0.17142857142857143,
+        0.07142857142857142
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
+}

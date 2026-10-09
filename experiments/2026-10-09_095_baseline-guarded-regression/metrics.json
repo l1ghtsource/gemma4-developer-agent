@@ -1,0 +1,218 @@
+{
+  "schema_version": "experiment_v2",
+  "status": "done",
+  "incomplete": false,
+  "derived": {
+    "n_tasks": 40,
+    "n_eval": 40,
+    "n_solved": 1,
+    "resolve_rate_all": 0.025,
+    "resolve_rate_healthy": null,
+    "health_status": "Inherited Andrey validation; strict healthy-only mask unavailable",
+    "outcome_counts": {
+      "timeout": 39,
+      "pass": 1
+    },
+    "per_repo": {
+      "All-Hands-AI/openhands-aci": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "BrianPugh/cyclopts": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Flexget/Flexget": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Kozea/WeasyPrint": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "MahjongRepository/mahjong": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "aeye-lab/pymovements": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "agronholm/sqlacodegen": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "astanin/python-tabulate": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "aws-cloudformation/cfn-python-lint": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Delgan/loguru": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "deshaw/pyflyby": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "facelessuser/pymdown-extensions": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "graphistry/pygraphistry": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "holoviz/param": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "iterative/dvc": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "jelmer/dulwich": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "kedro-org/kedro": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "macbre/sql-metadata": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "marshmallow-code/marshmallow": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "niconoe/pyinaturalist": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "omni-us/jsonargparse": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "oracle/macaron": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pydata/xarray": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pyjanitor-devs/pyjanitor": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Pyomo/pyomo": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "PyPSA/PyPSA": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "schemathesis/schemathesis": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sktime/skpro": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "spack/spack": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sqlfluff/sqlfluff": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "terrapower/armi": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "ucfopen/canvasapi": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "vprusso/toqito": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "yukinarit/pyserde": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      }
+    },
+    "repo_macro": 0.029411764705882353,
+    "l4_virtual": {
+      "complete_usage": true,
+      "startup_h200_s": 90.60517197201261,
+      "sum_phase1_s": 10266.32947898189,
+      "mean_phase1_s": 256.6582369745472,
+      "max_phase1_s": 370.4615722890003,
+      "projected_120_tasks_s": 30889.59360891768,
+      "budget_s": 43200,
+      "budget_scaled_to_317_s": 14400.0,
+      "completed_before_scaled_budget": 40,
+      "resolved_before_scaled_budget": 1,
+      "budget_prefix_resolve_rate_all": 0.025,
+      "limitation": "Sequential TP4 L4 token-latency estimate; H200 setup/tools retained. Prefix uses frozen source task order and registered per-task budgets. Does not establish real L4 memory/batching or runtime compliance.",
+      "infrastructure_interrupted_attempts": 0,
+      "includes_interrupted_attempt_costs": false,
+      "end_to_end_research_clock_complete": true
+    }
+  },
+  "progress": {
+    "completed": 40,
+    "planned": 40,
+    "observed_passes": 1,
+    "partial": false
+  },
+  "decision": "reject",
+  "started_at_utc": "2026-10-09T07:30:44.858732+00:00",
+  "pid": 2526382,
+  "finished_at_utc": "2026-10-09T09:07:46.861175+00:00",
+  "decision_reason": "Guarded v1 has a confirmed sandbox scratch-path defect. Preserve the measurements as defect diagnostics; its source package cannot be promoted."
+}

@@ -27,6 +27,30 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-09_095_baseline-guarded-regression](2026-10-09_095_baseline-guarded-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 1/40 diagnostic | done; reject |
+| [2026-10-09_094_baseline-efficient-regression](2026-10-09_094_baseline-efficient-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 3/40 diagnostic | done; reject |
+| [2026-10-09_093_baseline-control240-regression](2026-10-09_093_baseline-control240-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 4/40 diagnostic | done; baseline |
+| [2026-10-09_092_qwen-code-guarded-regression](2026-10-09_092_qwen-code-guarded-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 3/40 diagnostic | done; reject |
+| [2026-10-09_091_qwen-code-efficient-regression](2026-10-09_091_qwen-code-efficient-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 4/40 diagnostic | done; reject |
+| [2026-10-09_090_qwen-code-control240-regression](2026-10-09_090_qwen-code-control240-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 4/40 diagnostic | done; baseline |
+| [2026-10-09_089_opencode-guarded-regression](2026-10-09_089_opencode-guarded-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 1/40 diagnostic | done; reject |
+| [2026-10-09_088_opencode-efficient-regression](2026-10-09_088_opencode-efficient-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 4/40 diagnostic | done; reject |
+| [2026-10-09_087_opencode-control240-regression](2026-10-09_087_opencode-control240-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 7/40 diagnostic | done; baseline |
+| [2026-10-09_086_openhands-guarded-regression](2026-10-09_086_openhands-guarded-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 1/40 diagnostic | done; reject |
+| [2026-10-09_085_openhands-efficient-regression](2026-10-09_085_openhands-efficient-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 7/40 diagnostic | done; inconclusive |
+| [2026-10-09_084_openhands-control240-regression](2026-10-09_084_openhands-control240-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 6/40 diagnostic | done; baseline |
+| [2026-10-09_083_agentless-guarded-regression](2026-10-09_083_agentless-guarded-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 1/40 diagnostic | done; reject |
+| [2026-10-09_082_agentless-efficient-regression](2026-10-09_082_agentless-efficient-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 5/40 diagnostic | done; inconclusive |
+| [2026-10-09_081_agentless-control240-regression](2026-10-09_081_agentless-control240-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 3/40 diagnostic | done; baseline |
+| [2026-10-09_080_swe-agent-guarded-regression](2026-10-09_080_swe-agent-guarded-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 2/40 diagnostic | done; reject |
+| [2026-10-09_079_swe-agent-efficient-regression](2026-10-09_079_swe-agent-efficient-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 5/40 diagnostic | done; inconclusive |
+| [2026-10-09_078_swe-agent-control240-regression](2026-10-09_078_swe-agent-control240-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 2/40 diagnostic | done; baseline |
+| [2026-10-09_077_live-swe-agent-guarded-regression](2026-10-09_077_live-swe-agent-guarded-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 2/40 diagnostic | done; reject |
+| [2026-10-09_076_live-swe-agent-efficient-regression](2026-10-09_076_live-swe-agent-efficient-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 3/40 diagnostic | done; reject |
+| [2026-10-09_075_live-swe-agent-control240-regression](2026-10-09_075_live-swe-agent-control240-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 4/40 diagnostic | done; baseline |
+| [2026-10-09_074_mini-swe-agent-guarded-regression](2026-10-09_074_mini-swe-agent-guarded-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 2/40 diagnostic | done; reject |
+| [2026-10-09_073_mini-swe-agent-efficient-regression](2026-10-09_073_mini-swe-agent-efficient-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 7/40 diagnostic | done; inconclusive |
+| [2026-10-09_072_mini-swe-agent-control240-regression](2026-10-09_072_mini-swe-agent-control240-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 3/40 diagnostic | done; baseline |
 | [2026-10-08_071_baseline-recovery-v1-kaggle-cv2](2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md) | cv_v2 external317, recovery-v1, parser repair | 317/317; 91 PASS | [Done: 28.71%](2026-10-08_071_baseline-recovery-v1-kaggle-cv2/metrics.json) | development result; deployment pending |
 | [2026-10-08_070_qwen-code-recovery-v1-kaggle-cv2](2026-10-08_070_qwen-code-recovery-v1-kaggle-cv2/experiment.md) | cv_v2 external317, recovery-v1, parser repair | 317/317; 87 PASS | [Done: 27.44%](2026-10-08_070_qwen-code-recovery-v1-kaggle-cv2/metrics.json) | development result; deployment pending |
 | [2026-10-08_069_opencode-recovery-v1-kaggle-cv2](2026-10-08_069_opencode-recovery-v1-kaggle-cv2/experiment.md) | cv_v2 external317, recovery-v1, parser repair | 317/317; 79 PASS | [Done: 24.92%](2026-10-08_069_opencode-recovery-v1-kaggle-cv2/metrics.json) | development result; deployment pending |
