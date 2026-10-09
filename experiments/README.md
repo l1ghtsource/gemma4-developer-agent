@@ -27,30 +27,30 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
-| [2026-10-09_217_baseline-builtin-action-fast-regression](2026-10-09_217_baseline-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_216_baseline-builtin-action-regression](2026-10-09_216_baseline-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 8/40 | running | pending |
-| [2026-10-09_215_baseline-control240-regression](2026-10-09_215_baseline-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 8/40 | running | pending |
-| [2026-10-09_214_qwen-code-builtin-action-fast-regression](2026-10-09_214_qwen-code-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_213_qwen-code-builtin-action-regression](2026-10-09_213_qwen-code-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_212_qwen-code-control240-regression](2026-10-09_212_qwen-code-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_211_opencode-builtin-action-fast-regression](2026-10-09_211_opencode-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_210_opencode-builtin-action-regression](2026-10-09_210_opencode-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_209_opencode-control240-regression](2026-10-09_209_opencode-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_208_openhands-builtin-action-fast-regression](2026-10-09_208_openhands-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_207_openhands-builtin-action-regression](2026-10-09_207_openhands-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_206_openhands-control240-regression](2026-10-09_206_openhands-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_205_agentless-builtin-action-fast-regression](2026-10-09_205_agentless-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_204_agentless-builtin-action-regression](2026-10-09_204_agentless-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_203_agentless-control240-regression](2026-10-09_203_agentless-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_202_swe-agent-builtin-action-fast-regression](2026-10-09_202_swe-agent-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_201_swe-agent-builtin-action-regression](2026-10-09_201_swe-agent-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_200_swe-agent-control240-regression](2026-10-09_200_swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_199_live-swe-agent-builtin-action-fast-regression](2026-10-09_199_live-swe-agent-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_198_live-swe-agent-builtin-action-regression](2026-10-09_198_live-swe-agent-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_197_live-swe-agent-control240-regression](2026-10-09_197_live-swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_196_mini-swe-agent-builtin-action-fast-regression](2026-10-09_196_mini-swe-agent-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_195_mini-swe-agent-builtin-action-regression](2026-10-09_195_mini-swe-agent-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
-| [2026-10-09_194_mini-swe-agent-control240-regression](2026-10-09_194_mini-swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 9/40 | running | pending |
+| [2026-10-09_217_baseline-builtin-action-fast-regression](2026-10-09_217_baseline-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 6/40 | done; inconclusive |
+| [2026-10-09_216_baseline-builtin-action-regression](2026-10-09_216_baseline-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 1/40 | done; reject |
+| [2026-10-09_215_baseline-control240-regression](2026-10-09_215_baseline-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 4/40 | done; baseline |
+| [2026-10-09_214_qwen-code-builtin-action-fast-regression](2026-10-09_214_qwen-code-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 1/40 | done; reject |
+| [2026-10-09_213_qwen-code-builtin-action-regression](2026-10-09_213_qwen-code-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 5/40 | done; reject |
+| [2026-10-09_212_qwen-code-control240-regression](2026-10-09_212_qwen-code-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 5/40 | done; baseline |
+| [2026-10-09_211_opencode-builtin-action-fast-regression](2026-10-09_211_opencode-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 5/40 | done; reject |
+| [2026-10-09_210_opencode-builtin-action-regression](2026-10-09_210_opencode-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 5/40 | done; reject |
+| [2026-10-09_209_opencode-control240-regression](2026-10-09_209_opencode-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 6/40 | done; baseline |
+| [2026-10-09_208_openhands-builtin-action-fast-regression](2026-10-09_208_openhands-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 5/40 | done; reject |
+| [2026-10-09_207_openhands-builtin-action-regression](2026-10-09_207_openhands-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 7/40 | done; inconclusive |
+| [2026-10-09_206_openhands-control240-regression](2026-10-09_206_openhands-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 5/40 | done; baseline |
+| [2026-10-09_205_agentless-builtin-action-fast-regression](2026-10-09_205_agentless-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 1/40 | done; reject |
+| [2026-10-09_204_agentless-builtin-action-regression](2026-10-09_204_agentless-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 1/40 | done; reject |
+| [2026-10-09_203_agentless-control240-regression](2026-10-09_203_agentless-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 1/40 | done; baseline |
+| [2026-10-09_202_swe-agent-builtin-action-fast-regression](2026-10-09_202_swe-agent-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 8/40 | done; reject |
+| [2026-10-09_201_swe-agent-builtin-action-regression](2026-10-09_201_swe-agent-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 8/40 | done; reject |
+| [2026-10-09_200_swe-agent-control240-regression](2026-10-09_200_swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 7/40 | done; baseline |
+| [2026-10-09_199_live-swe-agent-builtin-action-fast-regression](2026-10-09_199_live-swe-agent-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 4/40 | done; reject |
+| [2026-10-09_198_live-swe-agent-builtin-action-regression](2026-10-09_198_live-swe-agent-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 1/40 | done; reject |
+| [2026-10-09_197_live-swe-agent-control240-regression](2026-10-09_197_live-swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 7/40 | done; baseline |
+| [2026-10-09_196_mini-swe-agent-builtin-action-fast-regression](2026-10-09_196_mini-swe-agent-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 9/40 | done; inconclusive |
+| [2026-10-09_195_mini-swe-agent-builtin-action-regression](2026-10-09_195_mini-swe-agent-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 5/40 | done; reject |
+| [2026-10-09_194_mini-swe-agent-control240-regression](2026-10-09_194_mini-swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 7/40 | done; baseline |
 | [2026-10-09_193_baseline-command-workbench-staged-regression](2026-10-09_193_baseline-command-workbench-staged-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40/40 | done; 0/40 PASS | reject |
 | [2026-10-09_192_baseline-control240-regression](2026-10-09_192_baseline-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40/40 | done; 4/40 PASS | baseline |
 | [2026-10-09_191_qwen-code-command-workbench-staged-regression](2026-10-09_191_qwen-code-command-workbench-staged-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40/40 | done; 1/40 PASS | reject |

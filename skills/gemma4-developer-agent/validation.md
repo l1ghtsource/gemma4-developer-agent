@@ -67,6 +67,14 @@ seconds, 40 counted tools, 60 turns and a 60-second command cap. Guarded skill c
 use a 30-second inner cap. These budgets are research choices; prior frozen inputs
 and results retain their original 270-second profile.
 
+On 2026-10-10 the user raised the next research session allocation to 360 seconds.
+New alpha comparisons use 40 counted tools, 60 turns and a 60-second command cap;
+only the session allocation and matching wording change in their reference controls.
+Existing 240-second studies remain frozen. The six-minute allocation is not a
+competition rule and does not by itself fit 120 tasks into 12 hours. Retain full
+overshooting-call cost and require measured mean/setup/startup plus reserve under
+the same aggregate acceptance rule. Prompt early-finish guidance is not enforced.
+
 New comparisons pace the stock skill executor's setup-inclusive task clock with
 the same model-latency substitution as the agent timer. Its real setup/command cost,
 original clock origin and command cap remain intact. Earlier studies used the

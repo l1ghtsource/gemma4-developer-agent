@@ -12,4 +12,12 @@ Substitutions and original source pins: config/candidate_source.json. Immutable 
 
 Task/tool/turn budgets: {'max_time_minutes': 4.0, 'max_tool_calls': 40, 'max_turns': 60, 'timeout_seconds': 60}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.
 
-Status: running. Full paired results remain pending.
+Status: planned.
+
+## Completed stock-tool study review
+
+Completed all 40 declared adaptive development observations: 8/40 PASS. Matched control: 2026-10-09_200_swe-agent-control240-regression; gained 4, lost 3, net +1. All original failures/timeouts remain. This is not the full external317 score.
+
+Mean fitted setup-plus-agent cost: 246.1 seconds; complete usage: true. The fitted latency model does not certify four-L4 deployment.
+
+Decision: reject. Builder removed the original SWE-agent workflow paragraph while removing unavailable skill instructions; preserve the measured generic-policy outcomes but reject this method-preserving interpretation. Corrected workflow is in the subsequent complete-repair packages.

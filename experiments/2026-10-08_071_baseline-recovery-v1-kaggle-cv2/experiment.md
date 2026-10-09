@@ -114,12 +114,49 @@ Keep a revision only after it improves its targeted error behavior without unexp
 
 ## Latest cross-method and Andrey review
 
-Reviewed 2026-10-09 against completed experiments 064–193, partial 194–217 traces,
+Reviewed 2026-10-10 against completed experiments 064–217,
 and readable Andrey external317 manifests/results. Technical evidence is retained
 in .runtime/diagnostics/agent-audit/20261009/andrey-latest-review.json and
 andrey-trace-mechanisms.json. Historical cv_v1 feedback, denied source files and
 unverified Rich/FastAPI worked examples were excluded. No task-specific example
 or evaluator result enters a solver package.
+
+The complete stock-tool comparison 194–217 has 960 observations. Control / stock /
+stock-fast PASS counts on the same forty adaptive tasks are mini 7/5/9, live 7/1/4,
+SWE 7/8/8, Agentless 1/1/1, OpenHands 5/7/5, OpenCode 6/5/5, Qwen 5/5/1 and
+baseline 4/1/6. These are diagnostic scores, not new external317 scores. Mini fast
+gained three/lost one, OpenHands stock gained four/lost two and baseline fast gained
+four/lost two; none is promoted. The SWE stock builder removed its whole workflow
+paragraph while dropping an unavailable helper clause. Its frozen results remain,
+but this method-preserving interpretation is rejected; subsequent complete-repair
+packages preserve the workflow before removing the helper clause.
+
+All 960 traces were parsed for observable actions, errors and patch features; the
+paired review preserves 35 gains and 47 losses across the sixteen descendants.
+Targeted reading of mini-fast, OpenHands stock and baseline-fast changes shows
+useful complete exception/default repairs and losses from unconnected helpers,
+altered caller signatures, verification setup and malformed calls. The final-patch
+path heuristic for first source edits does not prove no source edit occurred when
+the final patch lacks that path. Scratch writes also count as edit actions. Use
+these diagnostic indices with trace/source review rather than treating them as
+causal localization measurements.
+
+Mini fast has one trace without any observed edit action versus seven in its
+control and one schema error versus twelve; OpenHands stock has two versus six
+without edit actions and twenty schema errors versus sixty. These aggregate action
+counts include scratch and failed actions. Baseline fast still has thirty-one
+post-submission actions versus twenty-five in its control. Schema/setup/termination
+problems remain, so shorter generation alone is insufficient. One concrete masking
+error is pytest followed by tail: a zero exit code from tail does not show pytest
+PASS. The new alpha contract requires capturing and returning the check's own code.
+
+Experiments 218–242 now test complete repair/import-versus-existing-test policy under
+the common official SDK update. The user raised the next research allocation to
+360 seconds on 2026-10-10. Six new alpha variants and five matched-budget references
+are prepared for a forty-task follow-up, with official compilation completed and
+execution fixtures required before registration. Alpha is a new Kaggle policy
+synthesis, not a native upstream reproduction. No alpha quality or runtime gain
+has been measured yet; the global reserve rule remains unchanged.
 
 The completed full external317 scores remain 84 mini-SWE, 81 live-SWE, 84 SWE-agent,
 70 Agentless, 88 OpenHands, 79 OpenCode, 87 Qwen Code and 91 baseline out of 317.

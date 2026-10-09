@@ -114,7 +114,7 @@ def summarize_study(runs: list[Path], *, common_control: str | None = None) -> d
         controls = {plan["method"]: common_control for plan, _, _ in loaded.values()}
     else:
         for name, (plan, _, _) in loaded.items():
-            if plan["variant"] == "control240":
+            if plan["variant"] in {"control240", "control360"}:
                 if plan["method"] in controls:
                     raise ValueError("A method has multiple matched controls")
                 controls[plan["method"]] = name

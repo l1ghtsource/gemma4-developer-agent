@@ -384,7 +384,11 @@ def launch_study(root: Path, specification: Path, *, base_port: int = 8440) -> N
                 index = root / "experiments/README.md"
                 divider = "|---|---|---:|---|---|\n"
                 text = index.read_text()
-                row = f"| [{run.name}]({run.name}/experiment.md) | cv_v2 {spec['purpose']}, 240s | {len(ids)} planned | — | planned |\n"
+                budgets = json.loads((candidate.parent / "candidate_source.json").read_text())[
+                    "evaluation_budgets"
+                ]
+                seconds = budgets["max_time_minutes"] * 60
+                row = f"| [{run.name}]({run.name}/experiment.md) | cv_v2 {spec['purpose']}, {seconds:g}s | {len(ids)} planned | — | planned |\n"
                 if text.count(divider) != 1:
                     raise ValueError("Ambiguous research index")
                 index.write_text(text.replace(divider, divider + row))

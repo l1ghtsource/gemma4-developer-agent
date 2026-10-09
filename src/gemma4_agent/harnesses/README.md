@@ -37,6 +37,17 @@ The helper applies only unique exact edits; fuzzy matches suggest locations and 
 change source. All task IDs, scorer/backend bytes and common task budgets are retained.
 These bundled candidates require complete new measurements before gains can be claimed.
 
+`alpha_candidates.py` builds a new compact Kaggle loop from reviewed development
+mechanisms, with explicit completed, hash-verified ancestry outside the package.
+The import/contract pair tests a visible affected-sites note; test/adaptive variants
+compare verification routes; fast/deep change generation allowances. Every package
+contains only YAML, sampling and its generic prompt. All use the six stock tools,
+a 360-second hard session allocation and prompt guidance to finish ordinary repairs
+within 240 seconds. The latter is not enforced. Budget reference forks retain their
+source tools/workflow/sampling and normalize only allocation and budget wording.
+Matched cohorts, paired gains/losses and aggregate L4 cost determine advancement;
+the synthesis has no established quality advantage before measured comparisons.
+
 `kaggle_improvement.py` builds matched-budget controls and declared descendants of
 completed packaged methods. Efficient and guarded policies compress the repair
 loop; retained policies preserve the original workflow and sampling. Independent

@@ -166,26 +166,46 @@ descendants. Repeating the guarded-tool comparison under the corrected common cl
 did not recover every method. The staged shell-helper descendants also failed to
 terminate initialization reliably on actual issue inputs despite tiny fixture PASS;
 their losses and useful successful branches are recorded in experiments 162–193.
-The stock-tool and generation-budget comparison is running as experiments 194–217;
-partial outcomes cannot promote a method. The
+The stock-tool and generation-budget comparison completed experiments 194–217.
+Mini-SWE fast gained two net cases, stock-tool OpenHands gained two and baseline
+fast gained two on forty adaptive tasks, with retained-case losses in each branch.
+They require follow-up rather than promotion. Negative and tied branches remain
+rejected, and the SWE-agent stock-tool workflow omission is explicitly documented.
+The
 [latest cross-method review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#latest-cross-method-and-andrey-review)
 also separates Andrey's larger-budget references from submission candidates and
 identifies an evaluator SDK difference. Next gate: compare complete API/caller/default
 repairs with one import check versus one bounded existing test, retaining the method
-workflow and sampling. A twenty-task matched debugging study is prepared with twelve
-successful-case controls and eight observed failure cases, with a common frozen official
-SDK update. Add the complete readable Andrey w4-nvg package as a normalized-budget
-reference against the same baseline control; retain its prompt/tool/sampling source
-hashes and declare all runtime differences. Require fresh compilation, actual tools and end-to-end fixture gates before
-registering its research runs. Preserve old SDK results and use contemporaneous controls;
+workflow and sampling. Experiments 218–242 execute a twenty-task matched debugging
+study with twelve successful-case controls and eight observed failure cases under
+the common frozen official SDK update. The complete readable Andrey w4-nvg package
+is a normalized-budget reference against the same baseline control; its prompt/tool/
+sampling source hashes and runtime differences are retained. Compilation, actual
+tools and end-to-end fixture gates passed before research registration.
+Preserve old SDK results and use contemporaneous controls;
 SDK differences cannot be interpreted as isolated solver improvements. Then
-compare justified retained descendants on complete external317. Use the conservative
-240-second profile in the validation contract, explicitly compare controls under
-that same profile, and revert candidates that do not improve measured behavior.
-Analyze retained descendants again before constructing alpha-agent variants from
-verified useful components. Alpha candidates must beat the contemporaneous controls
-within the same context/runtime limits; additional stages are hypotheses to test,
-not presumed improvements.
+compare justified retained descendants on complete external317. The user changed
+the next research allocation to at most 360 seconds on 2026-10-10 and requested
+continuous iterations toward the strongest combined harness. Keep running 240-second
+comparisons frozen; new six-minute comparisons need contemporaneous controls and
+the same global runtime acceptance rule. Iterate alpha candidates now using the
+reviewed useful components and rejected failure mechanisms; improving all eight
+families first is no longer a prerequisite under this steering. Alpha candidates
+must beat matched controls, retain previously solved behavior and fit measured
+aggregate cost before promotion. A 240-second prompt finish target inside the
+360-second hard allocation is a tested hypothesis, not an enforced deadline.
+Avoid unproductive helper initialization and repeated multi-stage localization;
+extra stages require evidence that their gain repays their model/tool cost.
+The first alpha study freezes six new generic policy variants and five six-minute
+reference controls on the same forty-task diagnostic cohort. Import versus visible
+contract/import, existing-test versus adaptive verification and fast/deep generation
+are explicit hypotheses. All eleven passed official CPU compilation; actual
+execution/HTTP sampling/context/fixture gates are required before their research
+registration. Queue this study after 218–242 without competing for the GPUs or
+changing the running inputs. Technical packages and its specification are under
+.runtime/diagnostics/alpha-search/20261010. Repeated thread continuation keeps the
+iterative analysis and follow-up work active; completed runs and their outcomes,
+not the queued candidate list, determine the next branches.
 Preserve the full development denominator and resolve missing usage accounting
 before candidate promotion. Preserve package hashes and declared substitutions;
 ADK ports are not native reproductions, and the H200 token fit does not certify
