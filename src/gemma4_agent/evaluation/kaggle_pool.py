@@ -101,11 +101,18 @@ def prepare(
     diagnostic: bool,
     fixture: Path | None = None,
     parser_overlay: Path | None = None,
+    evaluation_sdk: Path | None = None,
 ) -> None:
     for name in ("config", "splits", "logs", "artifacts"):
         (run / name).mkdir(parents=True, exist_ok=False)
     shutil.copytree(candidate, run / "config/submission")
     shutil.copy2(candidate.parent / "candidate_source.json", run / "config/candidate_source.json")
+    if evaluation_sdk is not None:
+        shutil.copytree(
+            evaluation_sdk,
+            run / "config/evaluation-sdk",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
     if parser_overlay is not None:
         shutil.copytree(
             parser_overlay,
@@ -157,6 +164,9 @@ def prepare(
         "variant": source.get("variant", "original"),
         "development_cohort": source.get("development_cohort"),
         "common_runtime_change": source.get("common_runtime_change"),
+        "evaluation_sdk_sha256": tree_digest(run / "config/evaluation-sdk")
+        if evaluation_sdk is not None
+        else None,
         "serving_parser_overlay": json.loads((parser_overlay / "metadata.json").read_text())
         if parser_overlay is not None
         else None,
@@ -361,13 +371,18 @@ async def jobs(
             parent = root / ".runtime/pool-sandboxes" / run.name
             parent.mkdir(parents=True, exist_ok=True)
             temporary = Path(tempfile.mkdtemp(prefix=iid + "-", dir=parent))
+            plan = json.loads((run / "run.json").read_text())
+            paths = [run / "config/src", run / "config"]
+            if plan.get("evaluation_sdk_sha256"):
+                sdk = run / "config/evaluation-sdk"
+                if tree_digest(sdk) != plan["evaluation_sdk_sha256"]:
+                    raise ValueError("Frozen evaluation SDK changed")
+                paths.insert(0, sdk)
             env = os.environ | {
-                "PYTHONPATH": str(run / "config/src") + os.pathsep + str(run / "config"),
+                "PYTHONPATH": os.pathsep.join(map(str, paths)),
                 "TMPDIR": str(temporary),
                 "SWE_DATA": str(root / "data"),
-                "SWE_EXT_LOCKS": str(
-                    Path(json.loads((run / "run.json").read_text())["validation_data"]) / "locks"
-                ),
+                "SWE_EXT_LOCKS": str(Path(plan["validation_data"]) / "locks"),
                 "SANDBOX_PYTHON": "/home/ryzhichkin/.pyenv/versions/3.13.7/bin/python3.13",
                 "SANDBOX_CPUS": "2",
                 "UV_CACHE_DIR": str(root / ".runtime/external-uv-cache-v0816"),

@@ -90,6 +90,10 @@ def summarize_study(runs: list[Path], *, common_control: str | None = None) -> d
     for plan, ids, _ in loaded.values():
         if ids != first_ids or plan["dataset_sha256"] != first_plan["dataset_sha256"]:
             raise ValueError("Study IDs/order or dataset differs")
+        if plan.get("evaluation_sdk_sha256") != first_plan.get("evaluation_sdk_sha256"):
+            raise ValueError("Study evaluation SDK differs")
+        if plan.get("harness") != first_plan.get("harness"):
+            raise ValueError("Study harness versions differ")
         for key in (
             "max_model_len",
             "max_time_minutes",

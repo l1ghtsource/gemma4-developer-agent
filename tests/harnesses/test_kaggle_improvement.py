@@ -63,6 +63,8 @@ def parents(tmp_path: Path) -> Path:
         "command-workbench-staged",
         "builtin-action",
         "builtin-action-fast",
+        "complete-import",
+        "complete-test",
     ],
 )
 def test_parent_is_preserved_and_each_exact_package_declares_the_common_budget(
@@ -84,7 +86,7 @@ def test_parent_is_preserved_and_each_exact_package_declares_the_common_budget(
             3072
             if variant == "builtin-action-fast"
             else 4096
-            if variant.startswith(("retained", "command-", "builtin-action"))
+            if variant.startswith(("retained", "command-", "builtin-action", "complete-"))
             else 2048
         )
         assert metadata["sampling"]["max_output_tokens"] == expected_output
@@ -142,7 +144,10 @@ def test_parent_is_preserved_and_each_exact_package_declares_the_common_budget(
         )
 
 
-def test_command_tools_keep_agentless_planning_context_and_original_sampling(parents: Path) -> None:
+@pytest.mark.parametrize("variant", ["command-only", "complete-import", "complete-test"])
+def test_command_tools_keep_agentless_planning_context_and_original_sampling(
+    parents: Path, variant: str
+) -> None:
     parent = next((parents / "experiments").glob(f"*_{PARENTS['agentless']:03d}_*"))
     original = parent / "config/submission"
     stages = original / "sub_agents"
@@ -159,11 +164,15 @@ def test_command_tools_keep_agentless_planning_context_and_original_sampling(par
     )
     (original / "skills/repair-helper").mkdir(parents=True)
     prompt = original / "prompts/system.md"
-    prompt.write_text(prompt.read_text() + "\nIssue query plan:\n{query_plan?}\n")
+    prompt.write_text(
+        "Use the query plan to localize.\n\nExecution contract:\n"
+        + prompt.read_text()
+        + "\nIssue query plan:\n{query_plan?}\n"
+    )
     plan = json.loads((parent / "run.json").read_text())
     plan["candidate_sha256"] = tree_digest(original)
     (parent / "run.json").write_text(json.dumps(plan))
-    submission = build_improvement(parents, "agentless", "command-only", parents / "command")
+    submission = build_improvement(parents, "agentless", variant, parents / "command")
     assert (submission / "agent.yaml").read_bytes() == (original / "agent.yaml").read_bytes()
     assert (submission / "sub_agents/localize.yaml").read_text() == planner
     assert (submission / "configs/sampling.yaml").read_bytes() == (
@@ -174,6 +183,37 @@ def test_command_tools_keep_agentless_planning_context_and_original_sampling(par
     assert not (submission / "skills").exists()
     assert "{query_plan?}" in (submission / "prompts/system.md").read_text()
     assert "{problem_description}" in (submission / "prompts/system.md").read_text()
+    if variant.startswith("complete-"):
+        text = (submission / "prompts/system.md").read_text()
+        assert text.count("{problem_description}") == 1
+        assert text.count("{query_plan?}") == 1
+        assert "Use the query plan to localize." in text
+        assert "bootstrap.py" not in text
+        assert "Repair priorities:" not in text
+        assert ("Do not run pytest" in text) == (variant == "complete-import")
     retained = build_improvement(parents, "agentless", "retained", parents / "retained")
     assert "{query_plan?}" in (retained / "prompts/system.md").read_text()
     assert "{problem_description}" in (retained / "prompts/system.md").read_text()
+
+
+@pytest.mark.parametrize("variant", ["complete-import", "complete-test"])
+def test_complete_policy_preserves_navigation_without_an_unavailable_helper(
+    parents: Path, variant: str
+) -> None:
+    parent = next((parents / "experiments").glob(f"*_{PARENTS['swe-agent']:03d}_*"))
+    original = parent / "config/submission"
+    prompt = original / "prompts/system.md"
+    prompt.write_text(
+        "Use bounded navigation and exact block editing. "
+        "After an old_string mismatch use repair-helper replace or re-read the indicated block; "
+        "do not repeat the same failed edit.\n\nExecution contract:\n" + prompt.read_text()
+    )
+    plan = json.loads((parent / "run.json").read_text())
+    plan["candidate_sha256"] = tree_digest(original)
+    (parent / "run.json").write_text(json.dumps(plan))
+    result = build_improvement(parents, "swe-agent", variant, parents / "complete")
+    text = (result / "prompts/system.md").read_text()
+    assert "Use bounded navigation and exact block editing." in text
+    assert "After an old_string mismatch re-read" in text
+    assert "repair-helper" not in text
+    assert not (result / "skills").exists()

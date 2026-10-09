@@ -39,8 +39,9 @@ def test_empty_or_unmeasurable_pairing_is_rejected(replicates: int) -> None:
 
 
 @pytest.mark.parametrize("control_policy", [None, "virtual_l4_task_origin_v1"])
+@pytest.mark.parametrize("runtime_change", [None, "sdk", "harness"])
 def test_complete_comparison_requires_the_same_skill_clock(
-    tmp_path: Path, control_policy: str | None
+    tmp_path: Path, control_policy: str | None, runtime_change: str | None
 ) -> None:
     runs = []
     for name, policy in (
@@ -64,18 +65,17 @@ def test_complete_comparison_requires_the_same_skill_clock(
             1,
         )
         config["skill_executor_clock"] = policy
-        (run / "run.json").write_text(
-            json.dumps(
-                {
-                    "method": "baseline",
-                    "variant": name,
-                    "candidate_sha256": tree_digest(submission),
-                    "dataset_sha256": "same",
-                    "development_cohort": {"purpose": "targeted_regression"},
-                    "effective_config": config,
-                }
-            )
-        )
+        plan = {
+            "method": "baseline",
+            "variant": name,
+            "candidate_sha256": tree_digest(submission),
+            "dataset_sha256": "same",
+            "development_cohort": {"purpose": "targeted_regression"},
+            "effective_config": config,
+        }
+        if runtime_change and name == "candidate":
+            plan["evaluation_sdk_sha256" if runtime_change == "sdk" else "harness"] = "changed"
+        (run / "run.json").write_text(json.dumps(plan))
         (run / "metrics.json").write_text(json.dumps({"status": "done", "incomplete": False}))
         (run / "per_task.jsonl").write_text(
             json.dumps(
@@ -91,7 +91,10 @@ def test_complete_comparison_requires_the_same_skill_clock(
             + "\n"
         )
         runs.append(run)
-    if control_policy is None:
+    if runtime_change:
+        with pytest.raises(ValueError, match=r"SDK differs|versions differ"):
+            summarize_study(runs)
+    elif control_policy is None:
         with pytest.raises(ValueError, match="skill-executor pacing differs"):
             summarize_study(runs)
     else:

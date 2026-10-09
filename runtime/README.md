@@ -140,6 +140,22 @@ These are declared local environment changes, not proof of Kaggle environment pa
 Exact installed versions, Docker digest, model revision and exceptions belong in
 each run's snapshot rather than in an evolving machine history here.
 
+For an explicit evaluator SDK comparison, a development-study specification may
+declare `evaluation_sdk.directory`, its tree SHA256 and package versions. Store the
+unmodified wheel contents and download receipts in technical diagnostics, launch
+the controller with that directory first in PYTHONPATH, and freeze a separate copy
+in each run's config/evaluation-sdk. Workers load that frozen copy; input hashes,
+SDK versions and compatibility probes must agree. This does not alter the installed
+environment or include the SDK in submission.zip. Controls and descendants share
+the same SDK, and comparisons reject mixed SDK epochs. Dependencies outside this
+overlay retain their recorded installed versions. An SDK upgrade requires fresh
+technical gates and new research registrations; it cannot change an active run.
+The official 0.2.11 update also changes protected-file patch handling and tool-error
+callbacks; it is an evaluator/compilation protocol change, not just a dependency
+replacement. Record these semantics with the compatibility evidence. Preserve the
+fixed backend script and task/test data; keep historical outcomes on their original
+SDK. Comparison interpretation follows the validation contract.
+
 ## Environment health and evidence
 
 Reuse the frozen dev health mask while its bound inputs match. Do not repeat all-task

@@ -76,6 +76,16 @@ measurement limitation; they cannot isolate skill-policy quality. Register the
 common clock correction for controls and descendants in new runs. Solver packages
 and the installed SDK remain unchanged by this research-only clock overlay.
 
+An explicitly registered official SDK update is a separate common protocol change.
+Freeze its package bytes, versions and compatibility evidence for both controls and
+descendants; retain the exact external317 data, IDs, locks and backend script.
+swegemma 0.2.11 also filters protected test/config sections from submitted patches
+and restores protected files before verification. Keep these official semantics
+intact and record them; do not retrofit the filter onto old results, exclude their
+failures or claim an isolated prompt gain across SDK epochs. Technical mock fixtures
+bypass this filter, so also probe its behavior on a non-mock patch. SDK import-overlay
+operation belongs in the [runtime guide](../../runtime/README.md).
+
 Small regression cohorts are adaptively selected external_dev tasks, with explicit
 failure-class reasons and successful-case controls. Register them as prompt_search
 comparisons with their actual IDs and denominator; they are debugging evidence,

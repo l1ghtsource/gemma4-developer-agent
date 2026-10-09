@@ -145,12 +145,21 @@ def test_tampered_frozen_probe_inputs_are_rejected(probes: tuple[Path, Path]) ->
         reusable_probe(old, current, "fixture")
 
 
+@pytest.mark.parametrize("sdk_overlay", [False, True])
 def test_cleanup_failure_keeps_observation_and_does_not_cancel_the_queue(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sdk_overlay: bool
 ) -> None:
     run = tmp_path / "run"
     (run / "logs").mkdir(parents=True)
-    (run / "run.json").write_text(json.dumps({"validation_data": str(tmp_path / "data")}))
+    from scripts.runtime.research_state import tree_digest
+
+    plan = {"validation_data": str(tmp_path / "data")}
+    sdk = run / "config/evaluation-sdk"
+    if sdk_overlay:
+        sdk.mkdir(parents=True)
+        (sdk / "package.py").write_text("frozen SDK")
+        plan["evaluation_sdk_sha256"] = tree_digest(sdk)
+    (run / "run.json").write_text(json.dumps(plan))
     completed = []
 
     class Process:
@@ -161,6 +170,11 @@ def test_cleanup_failure_keeps_observation_and_does_not_cancel_the_queue(
             return 0
 
     async def spawn(*args: str, **kwargs: Any) -> Process:
+        paths = kwargs["env"]["PYTHONPATH"].split(":")
+        assert paths == ([str(sdk)] if sdk_overlay else []) + [
+            str(run / "config/src"),
+            str(run / "config"),
+        ]
         iid = args[args.index("--iid") + 1]
         observation = run / "artifacts" / iid / "observation.json"
         observation.parent.mkdir(parents=True)

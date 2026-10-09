@@ -1,6 +1,7 @@
 import asyncio
 import fcntl
 import hashlib
+import importlib.metadata
 import json
 import os
 import re
@@ -280,6 +281,17 @@ def launch_study(root: Path, specification: Path, *, base_port: int = 8440) -> N
         },
     )
     parser_overlay, _ = build_parser_overlay(root, diagnostic / "parser-overlay")
+    evaluation_sdk = None
+    if spec.get("evaluation_sdk"):
+        sdk_spec = spec["evaluation_sdk"]
+        evaluation_sdk = root / sdk_spec["directory"]
+        if not evaluation_sdk.resolve().is_relative_to((root / ".runtime/diagnostics").resolve()):
+            raise ValueError("Evaluation SDK must be stored in technical diagnostics")
+        if tree_digest(evaluation_sdk) != sdk_spec["sha256"]:
+            raise ValueError("Evaluation SDK digest mismatch")
+        for name, expected in sdk_spec["versions"].items():
+            if importlib.metadata.version(name) != expected:
+                raise ValueError("Controller must load the declared evaluation SDK: " + name)
     backend = root / ".runtime/diagnostics/cv2-migration/backend"
     candidates = []
     probes = []
@@ -316,6 +328,7 @@ def launch_study(root: Path, specification: Path, *, base_port: int = 8440) -> N
             diagnostic=True,
             fixture=fixture,
             parser_overlay=parser_overlay,
+            evaluation_sdk=evaluation_sdk,
         )
         probes.append(probe)
     servers, startup_s = start_servers(root, diagnostic, base_port, parser_overlay)
@@ -361,6 +374,7 @@ def launch_study(root: Path, specification: Path, *, base_port: int = 8440) -> N
                     backend,
                     diagnostic=False,
                     parser_overlay=parser_overlay,
+                    evaluation_sdk=evaluation_sdk,
                 )
                 shutil.copy2(
                     probe / "artifacts" / fixture_id / "observation.json",

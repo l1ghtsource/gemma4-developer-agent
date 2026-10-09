@@ -166,9 +166,17 @@ descendants. Repeating the guarded-tool comparison under the corrected common cl
 did not recover every method. The staged shell-helper descendants also failed to
 terminate initialization reliably on actual issue inputs despite tiny fixture PASS;
 their losses and useful successful branches are recorded in experiments 162–193.
-Next gate: compare the retained method workflows using stock workspace tools, early
-applied repairs, patch retention across verification setup failures, and a generation
-budget ablation. Keep successful-case controls and the common clock policy, then
+The stock-tool and generation-budget comparison is running as experiments 194–217;
+partial outcomes cannot promote a method. The
+[latest cross-method review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#latest-cross-method-and-andrey-review)
+also separates Andrey's larger-budget references from submission candidates and
+identifies an evaluator SDK difference. Next gate: compare complete API/caller/default
+repairs with one import check versus one bounded existing test, retaining the method
+workflow and sampling. A twenty-task matched debugging study is prepared with twelve
+successful-case controls and eight observed failure cases, with a common frozen official
+SDK update. Require fresh compilation, actual tools and end-to-end fixture gates before
+registering its research runs. Preserve old SDK results and use contemporaneous controls;
+SDK differences cannot be interpreted as isolated solver improvements. Then
 compare justified retained descendants on complete external317. Use the conservative
 240-second profile in the validation contract, explicitly compare controls under
 that same profile, and revert candidates that do not improve measured behavior.

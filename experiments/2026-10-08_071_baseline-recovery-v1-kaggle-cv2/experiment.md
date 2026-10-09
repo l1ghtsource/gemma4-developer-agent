@@ -111,3 +111,107 @@ Test: The 91 successful cases contain 786 submit_patch calls and 1075 actions af
 The first matched development study compares control240, a compact policy with stock tools, and a guarded skill implementation. All use 240-second/40-tool/60-turn budgets; new policies cap agent output at 2048 tokens and thinking at 512. Guarded commands are capped at 30 seconds inside the package. The cohort has 40 explicitly registered development tasks: observed error mechanisms plus method-specific success controls. These scores are adaptive diagnostic evidence, not complete external317 scores. No task IDs, evaluator failures or reference fixes are inserted into solver prompts. A separate repair/finisher architecture requires its own synthetic execution gate and newly registered study.
 
 Keep a revision only after it improves its targeted error behavior without unexplained loss of successful controls, then compare the exact frozen package on external317. A weak revision is retained as rejected evidence and its predecessor remains available. The all-method union of 123 successful IDs is an oracle diagnostic, not an achieved alpha-agent score. Real L4 timing, production parser parity and the private eval_config loader remain separate deployment qualifications; fitted timing alone cannot certify a 12-hour submission.
+
+## Latest cross-method and Andrey review
+
+Reviewed 2026-10-09 against completed experiments 064–193, partial 194–217 traces,
+and readable Andrey external317 manifests/results. Technical evidence is retained
+in .runtime/diagnostics/agent-audit/20261009/andrey-latest-review.json and
+andrey-trace-mechanisms.json. Historical cv_v1 feedback, denied source files and
+unverified Rich/FastAPI worked examples were excluded. No task-specific example
+or evaluator result enters a solver package.
+
+The completed full external317 scores remain 84 mini-SWE, 81 live-SWE, 84 SWE-agent,
+70 Agentless, 88 OpenHands, 79 OpenCode, 87 Qwen Code and 91 baseline out of 317.
+Five completed adaptive debugging studies did not establish a stronger version of
+every method. Their 3920 observations are repeated task-by-variant measurements,
+not 3920 distinct tasks or a new complete validation score. Staged shell helpers
+failed to stop initialization reliably, and guarded edits lost successful repairs.
+Those candidates remain rejected rather than becoming alpha components.
+
+| Method | Useful behavior to retain | Repeated weakness and next tested change |
+|---|---|---|
+| mini-SWE | Thin loop; an earlier compact policy gained four cases without a loss in its first cohort | Exact-edit errors and generation before the first source fix; test a complete repair with one cheap check, then repeat any gain |
+| live-SWE | Revises hypotheses using executable observations | Repeated exploration and helper initialization consume the repair budget; retain the loop without adding a bootstrap stage |
+| SWE-agent | Precise source navigation and sibling API conventions | Tool argument/path errors and incomplete callers/signatures; use stock schemas and a short visible affected-sites note |
+| Agentless | Issue query plan passed to an independent repair context | Planner/stage cost and earlier builder context loss; preserve both issue and query plan, avoid additional stages, test complete repair in the existing stage |
+| OpenHands | Executable causal actions can recover difficult cases | Verification setup loops and reverting an evidenced source change after timeout; compare import-only and bounded existing-test verification |
+| OpenCode | Public names, exports and default conventions | Longer exploration and test spending; retain useful reasoning under the same 240-second budget, with complete affected-site repair and one check |
+| Qwen Code | Explicit locate/implement/verify sequence | Malformed exact-edit payloads and missed public behavior; retain the plan and sampling while shortening the conflicting tool/verification instructions |
+| baseline | Literal requirements and public-entry-point repair; best completed raw full score | Reproducer/test setup and post-submission actions; compare one import against one existing test, preserving evidenced source repairs |
+
+Andrey's completed w1-r13 is 60/159, w3-nv 58/159, w3-fr-b 61/159,
+w3-lf 42/159 and w4-nvx 57/159 on the same 159 development task IDs.
+The frontier w3-fr-b manifest explicitly labels its twelve-minute/44-tool setting
+informational rather than a submission candidate. The eight-minute/28-tool w3-nv
+uses one import check instead of pytest, unittest or reproducers; w4-nvx did not
+improve it despite a twelve-minute/44-tool allocation. Separate locator/fixer w3-lf
+hit 28 counted tools in 88/159 cases. These results motivate hypotheses; they do
+not establish gains at our four-minute/40-tool profile. Reported duration_seconds
+includes evaluator verification, so it cannot be used as stage1 L4 cost.
+
+The external-only tool audit covers all 795 traces across those five references.
+In w3-nv, the median first edit action index is 4 for solved cases and 9 for failed
+cases; w3-lf reaches 14 and 25 respectively. These are zero-based observed edit
+actions, including possible scratch writes, not a causal localization-time estimate.
+w3-nv has 147 edit_file schema errors, 144 on failed cases: complex payloads can
+merge old_string into new_string or create spurious argument keys. The parsed
+traces alone do not identify whether generation or serving parsing caused the
+corruption. Do not silently reconstruct malformed calls or treat the SDK error
+callback as a parser repair. Test raw serialization separately before changing
+the serving parser. w3-nv has 14 actions after first submission on successful cases,
+versus 195 in w1-r13; this is an observed termination improvement under unmatched
+policies/budgets, not an isolated causal result.
+
+The w3-nv/r13 paired contrast gained five cases and lost seven. Reviewed examples
+show both useful repair and failure mechanisms: plopp-445 repaired the backend-specific
+axis setters and passed 134 tests; graphistry-1107 instead wrote escaped quote
+characters into source and left the binder invocation as a comment, failing import.
+jsonargparse-839 used the internal subclass predicate to handle nested dataclasses
+and passed 54 tests, while r13 spent time on reproduction files and failed the nested
+case. toqito-1484 had an acceptance-patch conflict in r13 and passed in w3-nv, so
+its gain cannot be assigned solely to better implementation reasoning. All twelve
+changed outcomes retain patches, tool events and evaluator evidence in
+andrey-nv-paired-review.json; other reviewed r13 successes lost to w3-nv
+include no-edit timeouts and API/schema failures. Budgets, SDK and sampling are
+unmatched, so this is a mechanism review, not an import-only ablation result.
+
+The new w5 prefixes are incomplete. Their changes include complete rather than
+minimal fixes, visible requirement/site notes, one bounded regression test and
+extra analyst/finisher stages. Only the generic complete-fix and verification
+ideas are advanced here. Extra stages require evidence of their own; no worked
+examples or root-restart strategy are adopted.
+
+Andrey's newer manifests use swegemma 0.2.10/adk-submission 0.2.13; our completed
+comparisons used 0.2.7/0.2.12. The official wheelhouse retrieved on this date now
+contains 0.2.11/0.2.13. Its runner returns undeclared-tool/runtime exceptions to
+the model as structured tool errors. An isolated import overlay is prepared for
+fresh controls and descendants, leaving active runs and installed packages intact.
+This is a common research environment change, not a solver improvement. Some current
+agent_error outcomes instead come from oversized context or modifying tests so the
+acceptance patch cannot apply; an SDK upgrade alone does not repair those failures.
+The official update additionally strips protected test/config patch sections in
+submit_patch and verification, then resets protected files before applying tests.
+Task-free non-mock probes confirm source sections survive while test/config sections
+are removed. This changes patch handling for all new controls and descendants;
+historical conflicting-patch failures stay in their original scores. Backend script,
+tasks, locks and test bytes remain frozen. Model-generated syntax and context failures
+still require solver changes.
+
+Three task-free serialization probes recorded raw output tokens and API tool arguments.
+The parser preserved the model's native strings in all three; two did not copy the
+requested escaped strings exactly. This demonstrates generation mismatch in these
+probes, without identifying the cause of historical missing-old_string calls.
+No additional serving parser change is made on that evidence.
+
+The prepared next study compares control240, complete-import and complete-test for
+all eight methods on twenty adaptive debugging tasks. Eight target observed failures;
+twelve retain previous successful cases, including at least three per method.
+Both descendants keep original sampling and independent planner handoffs, use six
+stock functions, apply a coherent API/caller/default repair and preserve tests/config.
+They differ only in verification: one import with a dependency-only py_compile
+fallback, or one combined import and twenty-second existing targeted test with at
+most one source correction. There are no new helpers, examples or stages. Review
+paired gains/losses and complete usage before repeating retained candidates; require
+complete external317 comparison before claiming a stronger agent. Alpha remains
+blocked by this quality gate, not by a presumed benefit from combining architectures.

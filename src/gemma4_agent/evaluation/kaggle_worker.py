@@ -48,6 +48,10 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
     for relative, expected in plan["input_hashes"].items():
         if digest(run / relative) != expected:
             raise ValueError("Immutable run input changed: " + relative)
+    if plan.get("evaluation_sdk_sha256"):
+        for name in ("swegemma", "adk-submission", "adk-eval-core"):
+            if importlib.metadata.version(name) != plan["harness"][name]:
+                raise ValueError("Worker evaluation SDK differs from registration: " + name)
     if digest(Path(plan["sandbox_uv"]["path"])) != plan["sandbox_uv"]["sha256"]:
         raise ValueError("Pinned sandbox uv changed")
     output = run / "artifacts" / iid

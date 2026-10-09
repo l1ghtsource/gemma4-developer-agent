@@ -168,6 +168,93 @@ whether to keep a locally justified change. Then review the source diff and call
 submit_patch once. A successful submission is final: reply Submitted and end.
 """
 
+COMPLETE_REPAIR_CONTRACT = """
+
+Repair procedure:
+Read the literal issue requirements and the smallest relevant source windows.
+Before the first edit, write one short visible note naming the required behavior
+and all affected sites: implementation, caller, public export and option default
+when applicable. Continue with the tool action in that same response; no separate
+planning stage is needed. Prefer a complete coherent fix over a one-line change
+that leaves a caller, return type, signature or default inconsistent. Preserve
+exact error messages and existing behavior outside the requested change.
+
+Apply the evidenced source repair before spending time on verification setup.
+Use the six registered functions only. read_file takes filepath, start_line and
+end_line; read at most 60 lines. edit_file takes filepath, old_string, new_string;
+copy a short exact observed block, preserving indentation and actual newlines.
+If the edit fails, reread the window and correct the payload once. write_file
+accepts repository paths only; do not create scratch files or tests in the tree.
+Leave tests, dependencies and test configuration unchanged, including the
+pre-existing conftest.py and pytest.ini scaffold.
+
+{verification}
+
+After verification, inspect the source diff once and call submit_patch once.
+End with Submitted after a successful submission. A verification setup failure
+or timeout does not justify reverting an evidenced source repair. Change it only
+when a concrete behavior result demonstrates that it is wrong. The shared session
+budget is 240 seconds, 40 tools, 60 turns; commands are capped at 60 seconds.
+"""
+IMPORT_VERIFICATION = """Verify once with a single timeout 20s import command for the changed public
+module or symbol. Do not run pytest, unittest, reproducers or inline assertions.
+If importing fails only because an untouched dependency is unavailable, use one
+py_compile command for the changed Python files and report the unverified behavior.
+Do not install dependencies, create mocks or retry the same failing setup."""
+TEST_VERIFICATION = """Verify once with a single timeout 20s command that imports the changed module
+and runs the nearest existing relevant test node/file. Capture its exit code and
+print only a short log tail. Do not create reproducers, mocks or install packages.
+If collection/import fails because of untouched fixtures or dependencies, stop
+verification and report the unverified behavior. If it reveals an actual source
+regression, correct that source error once and rerun the same bounded check."""
+
+
+def complete_repair_policy(submission: Path, *, import_only: bool) -> None:
+    """Test complete API repairs with one bounded verification operation and no new stages."""
+    original = (submission / "prompts/system.md").read_text()
+    builtin_action_policy(submission)
+    prompt = submission / "prompts/system.md"
+    text = prompt.read_text()
+    if "Execution contract:" in original:
+        workflow = original.split("Execution contract:", 1)[0].strip()
+        workflow = (
+            workflow.replace(
+                "After an old_string mismatch use repair-helper replace or re-read the indicated block;",
+                "After an old_string mismatch re-read the indicated block;",
+            )
+            .replace(
+                "Create a small task-specific helper only when it replaces several repeated searches or checks; keep temporary helpers under /tmp and run them with run_command.",
+                "Keep observations short and use the registered workspace tools directly.",
+            )
+            .replace(
+                "Repeated setup or fixture failures are a reason to use an inline check, not to rewrite the test environment.",
+                "Follow the verification procedure below after setup or fixture failures.",
+            )
+        )
+        workflow = workflow.replace("before refining the helper", "before further exploration")
+    else:
+        workflow = text.split("# Rules", 1)[0].strip()
+        workflow = re.sub(r"(?m)^3\. Reproduce\.[^\n]*\n", "", workflow)
+        workflow = re.sub(r"(?m)^5\. Verify\.[^\n]*\n", "", workflow)
+        workflow = re.sub(r"(?m)^6\. Finish:[^\n]*\n?", "", workflow)
+    workflow = workflow.replace(
+        "apply a minimal fix, then run one small reproducer. A reproducer is optional when the defect is clear; do not spend the entire session building it.",
+        "apply a complete coherent fix, then perform the verification below.",
+    )
+    contract = COMPLETE_REPAIR_CONTRACT.format(
+        verification=IMPORT_VERIFICATION if import_only else TEST_VERIFICATION
+    )
+    repair = submission / "sub_agents/repair.yaml"
+    independent = repair.exists() and re.search(
+        r"(?m)^include_contents:\s*(?:none|'none'|\"none\")\s*$", repair.read_text()
+    )
+    handoff = (
+        "\nIssue:\n{problem_description}\n\nIssue query plan:\n{query_plan?}\n"
+        if independent
+        else ""
+    )
+    prompt.write_text(workflow + contract + handoff)
+
 
 def builtin_action_policy(submission: Path) -> None:
     """Retain the method workflow while removing optional skill dispatch and late repair loops."""
@@ -426,6 +513,8 @@ def build_improvement(root: Path, method: str, variant: str, output: Path) -> Pa
         "command-workbench-staged",
         "builtin-action",
         "builtin-action-fast",
+        "complete-import",
+        "complete-test",
     }:
         raise ValueError("Unknown improvement variant")
     parent = next((root / "experiments").glob(f"*_{PARENTS[method]:03d}_*"))
@@ -455,6 +544,19 @@ def build_improvement(root: Path, method: str, variant: str, output: Path) -> Pa
             )
             prompt.write_text(text)
         change = "Parent solver with explicit 240-second / 40-tool / 60-turn / 60-second-command budgets and matching budget wording; sampling and solver structure retained"
+    elif variant.startswith("complete-"):
+        complete_repair_policy(submission, import_only=variant == "complete-import")
+        metadata["compatibility_requirements"] = {"stock_workspace_only": True}
+        change = (
+            "Retain method workflow, independent planner handoffs and sampling; six stock "
+            "tools, short visible requirements/sites note before the first edit, complete "
+            "API/caller/default repair, protected tests/config and patch retention; "
+            + (
+                "one import check, py_compile fallback only for an untouched missing dependency"
+                if variant == "complete-import"
+                else "one combined import and bounded existing targeted test, one source correction"
+            )
+        )
     elif variant.startswith("builtin-action"):
         builtin_action_policy(submission)
         metadata["compatibility_requirements"] = {"stock_workspace_only": True}
