@@ -1,0 +1,7 @@
+name: agentless_query_plan
+model: gemma-4-31b-it-qat-w4a16-ct
+output_key: query_plan
+instruction: !include ../prompts/localize.md
+tools: []
+generate_content_config: !include ../configs/localize.yaml
+include_contents: none

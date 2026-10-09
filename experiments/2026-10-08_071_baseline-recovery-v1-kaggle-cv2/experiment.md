@@ -150,13 +150,14 @@ problems remain, so shorter generation alone is insufficient. One concrete maski
 error is pytest followed by tail: a zero exit code from tail does not show pytest
 PASS. The new alpha contract requires capturing and returning the check's own code.
 
-Experiments 218–242 now test complete repair/import-versus-existing-test policy under
-the common official SDK update. The user raised the next research allocation to
-360 seconds on 2026-10-10. Six new alpha variants and five matched-budget references
-are prepared for a forty-task follow-up, with official compilation completed and
-execution fixtures required before registration. Alpha is a new Kaggle policy
-synthesis, not a native upstream reproduction. No alpha quality or runtime gain
-has been measured yet; the global reserve rule remains unchanged.
+Experiments 218–242 completed the complete-repair/import-versus-existing-test study
+under the common official SDK update. Its matched results and remaining failures
+are reviewed below. Six new alpha variants and five matched-budget references
+passed actual execution, HTTP context/sampling and scoring fixtures and started
+experiments 243–253 on forty diagnostic tasks with a 360-second allocation.
+Alpha is a new Kaggle policy synthesis, not a native upstream reproduction.
+No complete alpha quality or runtime gain has been measured yet; the global
+reserve rule remains unchanged.
 
 The completed full external317 scores remain 84 mini-SWE, 81 live-SWE, 84 SWE-agent,
 70 Agentless, 88 OpenHands, 79 OpenCode, 87 Qwen Code and 91 baseline out of 317.
@@ -264,3 +265,112 @@ The complete prepared study has 25 candidates and 500 planned observations. Tech
 source/provenance corrections were made before any research registration/execution;
 superseded prepared inputs remain in technical diagnostics. Existing experiments and
 their frozen inputs are untouched.
+
+## Complete-repair comparison 218–242
+
+All 500 planned observations completed under the same frozen swegemma 0.2.11 /
+adk-submission 0.2.13 / adk-eval-core 0.1.0 overlay and corrected skill clock.
+Each run uses the same twenty adaptive external_dev tasks: eight observed failure
+cases and twelve successful-case controls. Session/tool/turn/command caps are
+240 seconds / 40 / 60 / 60 seconds. Model RNG is unseeded and unpaired. The table
+reports actual PASS counts, including every timeout and error in its denominator.
+The official protected-file filtering applies to all contemporaneous controls;
+these results cannot isolate a prompt gain against previous SDK epochs.
+
+| Family | Control | Complete/import | Complete/existing-test | Best branch versus control | Decision |
+|---|---:|---:|---:|---|---|
+| mini-SWE, 218–220 | 5/20 | 7/20 | 5/20 | Import gained 3, lost 1 | Expanded retention screening |
+| live-SWE, 221–223 | 4/20 | 4/20 | 7/20 | Test gained 4, lost 1 | Expanded retention screening |
+| SWE-agent, 224–226 | 4/20 | 6/20 | 4/20 | Import gained 3, lost 1 | Expanded retention screening |
+| Agentless, 227–229 | 6/20 | 3/20 | 4/20 | Both descendants regressed | Reject descendants; retain control |
+| OpenHands, 230–232 | 5/20 | 4/20 | 6/20 | Test gained 3, lost 2 | Weak signal; expanded screening |
+| OpenCode, 233–235 | 3/20 | 4/20 | 5/20 | Test gained 2, lost 0 | Expanded retention screening |
+| Qwen Code, 236–238 | 4/20 | 6/20 | 4/20 | Import gained 3, lost 1 | Expanded retention screening |
+| baseline, 239–241 | 4/20 | 2/20 | 4/20 | No improved descendant | Reject descendants; retain control |
+| Readable Andrey w4-nvg, 242 | 4/20 baseline | 6/20 reference | — | Gained 4, lost 2 | Repeat normalized reference |
+
+None is promoted from this cohort. All estimated 95% repository-cluster intervals
+include zero; OpenCode's lower bound equals zero. These conditional intervals do
+not account for adaptive task/candidate selection. Candidate 234 has a net gain
+of one, but the stronger OpenCode 235 branch is selected for the next screening.
+The full external317 best remains the previously completed baseline 91/317.
+
+The automated audit covers all 500 traces and preserves all 73 changed candidate /
+control outcomes. Case indices, added-patch excerpts, actual evaluator tails and
+final actions are retained in .runtime/diagnostics/alpha-search/20261010;
+full original artifacts remain beside each run on stage-h200-node2. Targeted source
+and trace review of changed outcomes identifies these useful and failed mechanisms:
+
+- mini-SWE import fixed the public wrapping boundary, environment override precedence
+  and declared container type. Its retained param case used the wrong warning
+  category; the None default alone does not explain the loss. Import verification
+  cannot establish warning behavior. Schema errors fell from 14 to 1 across the
+  cohort, but actions after the first submission rose from 7 to 18.
+- live-SWE test repaired all formatting paths and both continuation contexts, and
+  retained declared setting types. Its tabulate loss changed None to an empty
+  string even though the caller needed the original string representation. Its
+  21 post-submission actions exceed the control's 12; the useful behavior is not
+  reliable terminal submission.
+- SWE-agent import connected a typed binder, handled both continuation sites and
+  guarded overflow in the actual numerical evaluation paths. It lost a Loguru
+  success by timing out without a patch. Five traces have no observed edit action
+  versus four in its control, so a net solve gain is not evidence of uniformly
+  faster localization.
+- Agentless lost prior repairs to no-patch timeouts, repeated malformed edits and
+  an incorrectly nested environment override. Its scalar-coercion test success
+  does not offset three or four lost successful controls. Keep the existing planner
+  and repair policy available; do not adopt either weakened complete-repair variant.
+- OpenHands test fixed the binder invocation, the full notebook caller/helper pair
+  and string/object validation. Its two losses exhausted the budget on repeated
+  malformed edit_file payloads. Import-only also introduced a continuation helper
+  without completing its required use and mishandled CRLF branch order. Adding a
+  test instruction does not repair an edit-transport loop; test 232 is a weak,
+  explicitly inconclusive follow-up.
+- OpenCode test repaired the binder's actual import/hook and preserved type
+  rejection at a string/object boundary. Those two gains have no retained-case
+  losses in this small cohort. Import-only instead lost a help-handling success
+  to repeated exploration with no source patch. No complete external317 gain is
+  established for either variant.
+- Qwen import fixed string coercion, continuation parsing and declared list types.
+  Its notebook loss widened a branch but left the obsolete helper/caller contract
+  intact. The test variant additionally replaced a required KeyError with
+  ValueError and lost an existing converter repair without editing. Preserve
+  exact exception classes as well as messages and complete connected call sites.
+- Baseline import created a second same-named IR class instead of reusing the
+  repository's canonical type; imports succeeded while isinstance failed. Its
+  other losses were edit schema loops and exploration without a patch. Baseline
+  test gained nested subclass detection through the existing predicate and correct
+  warning behavior, but lost equally many cases to schema, override and caller
+  failures. Neither becomes an alpha component by claiming a net improvement.
+- Andrey's normalized reference has zero observed post-submission actions versus
+  baseline's 29. Complete formatting-helper connections, warning convention and
+  container-type preservation are useful observed branches. It still lost the
+  binder case by writing literal escaped quotes into Python and lost config
+  precedence by nesting an explicit override under the suppression branch. This
+  is the readable package at our 240-second caps, not its original 480-second run.
+
+An import-versus-test causal effect is not established: both candidates bundle
+complete-repair instructions, and several import-labelled traces still run
+reproducers/assertions or repeat commands. The test-labelled successful Graphistry
+trace used an invalid pytest --timeout option, then corrected syntax; its PASS
+cannot be credited to a successful bounded test. Judge executed traces, not policy
+labels. Scratch or failed edit actions count in the observed edit index; absence
+of a final patch does not prove no implementation edit was attempted.
+
+The stronger signals enter a fourteen-package matched 360-second screening:
+mini import, live test, SWE import, OpenHands test, OpenCode test, Qwen import and
+readable Andrey reference, each with its respective contemporary policy control.
+The exact forty-task cohort expands the twenty-task study with twenty additional
+failure/retention tasks in source order. Only session allocation and matching
+budget wording change in these frozen packages. This evaluates retained policies
+at the new allocation; it cannot assign a historical score change to extra time.
+The campaign is sequenced after alpha 243–253 and must pass fresh compatibility
+fixtures before registration. Reject regressing branches, correct or repeat unstable
+gains, then advance promising unchanged packages to complete external317.
+
+Complete usage is false in seven of eight controls (Agentless is complete) and
+in Agentless test 229. Known candidate means are 223.7–260.2 fitted seconds; full
+overshooting responses are retained and unknown costs remain unqualified. Prompt
+finish targets and aggregate H200 throughput do not satisfy the L4 runtime gate.
+No candidate is deployment-qualified without complete usage, setup/startup/tool
+cost, the documented two-hour reserve and actual competition-like L4 evidence.

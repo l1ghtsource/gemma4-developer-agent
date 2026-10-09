@@ -1,0 +1,94 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "alpha-360-v1",
+  "method": "mini-swe-agent",
+  "source_url": "https://github.com/SWE-agent/mini-swe-agent",
+  "source_commit": "04d809ceab9df28f9adaed044884180159172930",
+  "source_pin": "04d809ceab9df28f9adaed044884180159172930",
+  "source_files_sha256": {
+    "src/minisweagent/config/default.yaml": "112aa58328f478a41cc2630702a4b89ef459e912870e05065157ed221f56701f",
+    "LICENSE.md": "0f796e58f91d1c07bb2c1b1d0f8bf3a83017c3a5dec1bdc6fae733b2cd2e875b"
+  },
+  "transferred_tool_files_sha256": {},
+  "mechanism": "Single shell action, reproduction, edit, edge-case verification",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory",
+    "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+    "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+    "Real four-L4 timing, parser parity and reserve still require a deployment replay"
+  ],
+  "parent_exp": "2026-10-09_196_mini-swe-agent-builtin-action-fast-regression",
+  "parent_candidate_sha256": "2aed24d26d2809f3cdd8c7918008aab818383077c924c8c53b767335a19e3b5b",
+  "candidate_sha256": "8af5aa0d5e48c686675952daafb1603e24b6a4d65d34520a0f36e140f80fb1d4",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "fdf4b15576d65a28bae0e2c8cfaa46fa0c423a1b153b6490e3f0218d2adb0733",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "a8bf9a0718e38abc89e361237162873a33bdf4d79e006d05c47946403f9085b3",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 3072,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 512
+    }
+  },
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "source_parent_quality": "Complete native reference",
+  "variant": "mini-fast360",
+  "hypothesis": "Recover observed error classes while retaining successful repairs within a conservative deployment budget",
+  "single_change": "360-second session allocation and matching declared budget wording; tools, workflow and sampling retained",
+  "method_strategy": "Use a thin action loop: one short shell command or function call at a time. Identify the cause from source and the issue, apply a minimal fix, then run one small reproducer. A reproducer is optional when the defect is clear; do not spend the entire session building it.",
+  "stage_sampling": {},
+  "failure_analysis_path": "experiments/2026-10-08_040_mini-swe-agent-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "aa8aa5cd49df30f5f5c88da9b1ea4c9d8815379116bed952e32425276fdc2112",
+  "compatibility_requirements": {
+    "stock_workspace_only": true
+  },
+  "submission_files": {
+    "agent.yaml": "ee0fe77d3dd42eeb3d4ee812114508ba102dbd764ed64adb7af2b6fa8df74e61",
+    "configs/sampling.yaml": "09a49d3f74477ced50375c5b2a7645ce5fc8ceaa8481d16d397f390cb3b50f6d",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "d9c1595bc46b4918940ce99cce2dbb6b35295527fc12902ec95e11cd8fdc111b"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Exact forty-task adaptive failure/success-retention cohort used in 194-217, retained in source order; new contemporaneous 360-second controls under the frozen official SDK. No held-out or blind quality claim.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "selection_before_alpha_execution": true
+    },
+    "n": 40,
+    "specification_sha256": "654aac9a7c955fd526187e3758cae22f45fe2baa8756788b41ee3b93f39efa83"
+  },
+  "search_budget": {
+    "candidates": 11,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "After complete matched runs, review paired gains/losses and failed tools/loops/first edit/verification/termination. Advance only candidates with improved solve/time and retained-case corrections to repeated or expanded development cohorts; full external317 and complete usage with two-hour global reserve are required before promotion. Reject weakened variants and preserve every outcome.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "341fda897c205b7f973018b94f1cc3c20ce7e7d7246d385cc14776f536df5ba5"
+}

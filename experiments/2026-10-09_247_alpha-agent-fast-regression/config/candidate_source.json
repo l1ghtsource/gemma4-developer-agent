@@ -1,0 +1,153 @@
+{
+  "method": "alpha-agent",
+  "variant": "fast",
+  "parent_exp": "2026-10-08_071_baseline-recovery-v1-kaggle-cv2",
+  "campaign": "alpha-360-v1",
+  "source_references": [
+    {
+      "experiment": "2026-10-08_071_baseline-recovery-v1-kaggle-cv2",
+      "method": "baseline",
+      "variant": "baseline-repeat",
+      "candidate_sha256": "17be54b6ecc7f863524963ccc285a47de5b230551ea6375977cba8353bff9219",
+      "run_sha256": "060c001f9957fb88b232102b3af223a9a6ab965bd8b052c6b628683e28cf52ec"
+    },
+    {
+      "experiment": "2026-10-08_064_mini-swe-agent-recovery-v1-kaggle-cv2",
+      "method": "mini-swe-agent",
+      "variant": "recovery-v1",
+      "candidate_sha256": "daa946749c4da4cd39c43a770fd7a00bd53bdce6805b21d7f9d1b3c9d862ef45",
+      "run_sha256": "77050df2fc06b1735b5153d38666456e520b3b506490020038b3ba21cd2e9f61"
+    },
+    {
+      "experiment": "2026-10-08_065_live-swe-agent-recovery-v1-kaggle-cv2",
+      "method": "live-swe-agent",
+      "variant": "recovery-v1",
+      "candidate_sha256": "07d4842a9d76d46d6d422efc5fdd20a68cbbef90b8ce6d64646492ee5f9697f0",
+      "run_sha256": "ed0949003c38d2caa289f5a3b8ca4929b595691991cb4dfa07934c1d483e41d8"
+    },
+    {
+      "experiment": "2026-10-08_066_swe-agent-recovery-v1-kaggle-cv2",
+      "method": "swe-agent",
+      "variant": "recovery-v1",
+      "candidate_sha256": "3fe0d6e85557de357a0546f59addebefe368464dd69315480a0f4122a5eb00d9",
+      "run_sha256": "ec6c73e463b14a6c3f9539e6f2bb92ae1b715e9b31b0d3a9bf69019a54d27f0a"
+    },
+    {
+      "experiment": "2026-10-08_067_agentless-recovery-v1-kaggle-cv2",
+      "method": "agentless",
+      "variant": "recovery-v1",
+      "candidate_sha256": "96f4c2419085cd9503246c01caa5fbbdf07e79d8b860a487693b051ab3e915d7",
+      "run_sha256": "c40ff58c6fb082b01122f6657f2bd282c1f5d8d96f862e499d901afc7046710d"
+    },
+    {
+      "experiment": "2026-10-08_068_openhands-recovery-v1-kaggle-cv2",
+      "method": "openhands",
+      "variant": "recovery-v1",
+      "candidate_sha256": "cd26cdcb242d8375ed0613509a7cb7e804c6b5c892d9d6690e62a52ba36fbca6",
+      "run_sha256": "df4662a213172c91a9fa33f6b345b13a2adcc933588e08b576cc22eca02d9d66"
+    },
+    {
+      "experiment": "2026-10-08_069_opencode-recovery-v1-kaggle-cv2",
+      "method": "opencode",
+      "variant": "recovery-v1",
+      "candidate_sha256": "54117b23ff81504917db8d7f94c90e00550a426de6b362ecff31a3a1b84e6dff",
+      "run_sha256": "599a92d1c11c524bf85d259602ca6b0c9028937b1467c237cccdfea7c4494128"
+    },
+    {
+      "experiment": "2026-10-08_070_qwen-code-recovery-v1-kaggle-cv2",
+      "method": "qwen-code",
+      "variant": "recovery-v1",
+      "candidate_sha256": "63fe30004c4ba84659b2608e40ab4149b134cf5475be9beb971a04bba55194f5",
+      "run_sha256": "381a1a9cbc38287054bf656109cd5ee976a47f4eb2c9f04b178679f567f7e9b5"
+    },
+    {
+      "experiment": "2026-10-09_196_mini-swe-agent-builtin-action-fast-regression",
+      "method": "mini-swe-agent",
+      "variant": "builtin-action-fast",
+      "candidate_sha256": "341fda897c205b7f973018b94f1cc3c20ce7e7d7246d385cc14776f536df5ba5",
+      "run_sha256": "2f7ff1d7f5e8148cecd34d8c2e2e6068a508ce5b300be5b7fedc8c4a79a9219c"
+    },
+    {
+      "experiment": "2026-10-09_207_openhands-builtin-action-regression",
+      "method": "openhands",
+      "variant": "builtin-action",
+      "candidate_sha256": "5713b2f27ab8fe4b5c48f9104b981fd866f3b20e974ddf0109f33e7f5f29f387",
+      "run_sha256": "7fcfdcaee33da809158487f8c7caff26644f57c6022d3643a569162eae4bb54f"
+    },
+    {
+      "experiment": "2026-10-09_217_baseline-builtin-action-fast-regression",
+      "method": "baseline",
+      "variant": "builtin-action-fast",
+      "candidate_sha256": "df7a2c67f45ac923b6f5a70b935711adc7d35d2f259dedde0239419471025146",
+      "run_sha256": "7a202be74a901a1162aa12f7085f62f7d186ff935fda63caf803c49a8e4077cd"
+    }
+  ],
+  "hypothesis": "A compact complete-repair loop combining observed useful behavior can retain successful fixes and reduce time spent on schema/setup/termination errors",
+  "single_change": "Bundled generic complete-repair policy, six stock tools, one verification route, single terminal submission and explicit generation settings; alpha family variants ablate visible contract, verification and thinking allowance",
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 3072,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 512
+    }
+  },
+  "stage_sampling": {},
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "budget_profile": "six-minute",
+  "compatibility_requirements": {
+    "stock_workspace_only": true
+  },
+  "candidate_sha256": "77e6126e318f13f48ecc18b5e57a915ecdbdaa0964b74568b4d599dfbc0d602e",
+  "submission_files": {
+    "agent.yaml": "ccb77919e2da482fee2a5d957d44c19d8ed6dfb850f6c338b7b87c941b380f9f",
+    "configs/sampling.yaml": "09a49d3f74477ced50375c5b2a7645ce5fc8ceaa8481d16d397f390cb3b50f6d",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "dcd9da1cb1270b30b1b8b3397ec7eed33890d32a6e6788b9b648643b0b8ff7e6"
+  },
+  "compatibility_limitations": [
+    "New Kaggle ADK policy synthesis; not a native public-agent reproduction",
+    "A prompt-only 240-second finish target is not an enforced deadline or measured global runtime guarantee",
+    "Adaptive development search needs contemporaneous controls, retained-case review and full external317 confirmation",
+    "Real four-L4 runtime, memory and global reserve remain unverified"
+  ],
+  "external_policy_references": {
+    "method": "andrey-w4-nvg",
+    "sources": {
+      "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+      "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+      "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+    },
+    "prepared_reference_sha256": "47632ea825712b76ef5e9f79e3cc2544654ab3bc7316e5b813dbe87334117400",
+    "transfer": "Generic minimal-action/import-check and affected-sites hypotheses from the readable external-only review; no task examples copied",
+    "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Exact forty-task adaptive failure/success-retention cohort used in 194-217, retained in source order; new contemporaneous 360-second controls under the frozen official SDK. No held-out or blind quality claim.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "selection_before_alpha_execution": true
+    },
+    "n": 40,
+    "specification_sha256": "654aac9a7c955fd526187e3758cae22f45fe2baa8756788b41ee3b93f39efa83"
+  },
+  "search_budget": {
+    "candidates": 11,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "After complete matched runs, review paired gains/losses and failed tools/loops/first edit/verification/termination. Advance only candidates with improved solve/time and retained-case corrections to repeated or expanded development cohorts; full external317 and complete usage with two-hour global reserve are required before promotion. Reject weakened variants and preserve every outcome.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  }
+}

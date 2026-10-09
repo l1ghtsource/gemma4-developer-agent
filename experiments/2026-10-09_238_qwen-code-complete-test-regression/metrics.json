@@ -1,0 +1,172 @@
+{
+  "schema_version": "experiment_v2",
+  "status": "done",
+  "incomplete": false,
+  "derived": {
+    "n_tasks": 20,
+    "n_eval": 20,
+    "n_solved": 4,
+    "resolve_rate_all": 0.2,
+    "resolve_rate_healthy": null,
+    "health_status": "Inherited Andrey validation; strict healthy-only mask unavailable",
+    "outcome_counts": {
+      "pass": 4,
+      "fail": 3,
+      "timeout": 13
+    },
+    "per_repo": {
+      "BrianPugh/cyclopts": {
+        "n": 2,
+        "n_solved": 2,
+        "resolve_rate": 1.0
+      },
+      "Flexget/Flexget": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "MahjongRepository/mahjong": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "astanin/python-tabulate": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "Delgan/loguru": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "graphistry/pygraphistry": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "holoviz/param": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "iterative/dvc": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "jelmer/dulwich": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "kedro-org/kedro": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "marshmallow-code/marshmallow": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "niconoe/pyinaturalist": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "omni-us/jsonargparse": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Pyomo/pyomo": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sktime/skpro": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sqlfluff/sqlfluff": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "terrapower/armi": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "ucfopen/canvasapi": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      }
+    },
+    "repo_macro": 0.16666666666666666,
+    "l4_virtual": {
+      "complete_usage": true,
+      "startup_h200_s": 85.8070970789995,
+      "sum_phase1_s": 4833.227344965654,
+      "mean_phase1_s": 241.66136724828272,
+      "max_phase1_s": 280.4407228867219,
+      "projected_120_tasks_s": 29085.171166872926,
+      "development_reserve_s": 7200,
+      "projected_with_reserve_s": 36285.171166872926,
+      "passes_fitted_reserve_rule": true,
+      "real_l4_qualified": false,
+      "budget_s": 43200,
+      "budget_scaled_to_planned_s": 7200.0,
+      "budget_scaled_to_317_s": null,
+      "completed_before_scaled_budget": 20,
+      "resolved_before_scaled_budget": 4,
+      "budget_prefix_resolve_rate_all": 0.2,
+      "limitation": "Sequential TP4 L4 token-latency estimate; H200 setup/tools retained. Prefix uses frozen source task order and registered per-task budgets. Does not establish real L4 memory/batching or runtime compliance.",
+      "infrastructure_interrupted_attempts": 0,
+      "includes_interrupted_attempt_costs": false,
+      "end_to_end_research_clock_complete": true
+    }
+  },
+  "progress": {
+    "completed": 20,
+    "planned": 20,
+    "observed_passes": 4,
+    "partial": false
+  },
+  "decision": "reject",
+  "started_at_utc": "2026-10-09T21:32:53.109403+00:00",
+  "pid": 3561295,
+  "finished_at_utc": "2026-10-09T22:22:04.112356+00:00",
+  "decision_reason": "No net solve improvement on the complete matched diagnostic cohort; do not advance this branch",
+  "paired_comparison": {
+    "control": "2026-10-09_236_qwen-code-control240-regression",
+    "n": 20,
+    "gained": [
+      "x_BrianPugh__cyclopts-609",
+      "x_astanin__python-tabulate-362",
+      "x_graphistry__pygraphistry-1107_interface"
+    ],
+    "lost": [
+      "x_delgan__loguru-1451",
+      "x_kedro-org__kedro-4540",
+      "x_niconoe__pyinaturalist-643"
+    ],
+    "net_passes": 0,
+    "task_rate_difference": 0.0,
+    "repo_macro_difference": -0.027777777777777776,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        -0.25,
+        0.22727272727272727
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    },
+    "comparison": "Same twenty IDs/order, 240-second profile, frozen official SDK and common corrected skill clock. Model RNG is unseeded and unpaired.",
+    "complete_usage_candidate": true
+  }
+}

@@ -174,19 +174,23 @@ rejected, and the SWE-agent stock-tool workflow omission is explicitly documente
 The
 [latest cross-method review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#latest-cross-method-and-andrey-review)
 also separates Andrey's larger-budget references from submission candidates and
-identifies an evaluator SDK difference. Next gate: compare complete API/caller/default
-repairs with one import check versus one bounded existing test, retaining the method
-workflow and sampling. Experiments 218–242 execute a twenty-task matched debugging
+identifies an evaluator SDK difference. Experiments 218–242 completed the
+complete-repair/import-versus-existing-test comparison on a twenty-task matched debugging
 study with twelve successful-case controls and eight observed failure cases under
 the common frozen official SDK update. The complete readable Andrey w4-nvg package
 is a normalized-budget reference against the same baseline control; its prompt/tool/
-sampling source hashes and runtime differences are retained. Compilation, actual
-tools and end-to-end fixture gates passed before research registration.
+sampling source hashes and runtime differences are retained. All 500 observations
+completed. Mini import, live test, SWE import, OpenHands test, OpenCode test and
+Qwen import had positive net counts; only OpenCode test lost no successful control
+in this small cohort. Agentless descendants and both baseline descendants failed
+to improve the matched solve count and are rejected. The readable Andrey reference
+gained four/lost two. None is promoted from twenty adaptive tasks. Compilation,
+actual tools and end-to-end fixture gates passed before research registration.
 Preserve old SDK results and use contemporaneous controls;
 SDK differences cannot be interpreted as isolated solver improvements. Then
 compare justified retained descendants on complete external317. The user changed
 the next research allocation to at most 360 seconds on 2026-10-10 and requested
-continuous iterations toward the strongest combined harness. Keep running 240-second
+continuous iterations toward the strongest combined harness. Keep completed 240-second
 comparisons frozen; new six-minute comparisons need contemporaneous controls and
 the same global runtime acceptance rule. Iterate alpha candidates now using the
 reviewed useful components and rejected failure mechanisms; improving all eight
@@ -199,10 +203,19 @@ extra stages require evidence that their gain repays their model/tool cost.
 The first alpha study freezes six new generic policy variants and five six-minute
 reference controls on the same forty-task diagnostic cohort. Import versus visible
 contract/import, existing-test versus adaptive verification and fast/deep generation
-are explicit hypotheses. All eleven passed official CPU compilation; actual
-execution/HTTP sampling/context/fixture gates are required before their research
-registration. Queue this study after 218–242 without competing for the GPUs or
-changing the running inputs. Technical packages and its specification are under
+are explicit hypotheses. All eleven passed official CPU compilation and actual
+execution/HTTP sampling/context/fixture gates. Experiments 243–253 started after
+218–242 with 48 independent workers on GPUs 4–7; their 440 planned observations
+remain running. Do not change their inputs or start a competing controller.
+Next, screen the six positive method branches and readable Andrey reference against
+their respective normalized controls on the same expanded forty-task cohort:
+fourteen packages, 560 observations, 360-second sessions. This study is sequenced
+after alpha and still requires fresh execution gates before registration. Preserve
+failed branches and inspect all retained-case losses. The alpha synthesis already
+tests compact complete repairs, edit-error fallback and bounded verification;
+subsequent descendants should address observed canonical-type, exception-category,
+default/precedence or termination failures only after matched evidence is complete.
+Technical packages and both specifications are under
 .runtime/diagnostics/alpha-search/20261010. Repeated thread continuation keeps the
 iterative analysis and follow-up work active; completed runs and their outcomes,
 not the queued candidate list, determine the next branches.

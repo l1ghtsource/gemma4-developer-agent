@@ -27,6 +27,42 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-09_253_baseline-andrey-w4-nvg360-regression](2026-10-09_253_baseline-andrey-w4-nvg360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 14/40 completed; 6 PASS partial | running; inconclusive |
+| [2026-10-09_252_baseline-baseline-fast360-regression](2026-10-09_252_baseline-baseline-fast360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 14/40 completed; 6 PASS partial | running; inconclusive |
+| [2026-10-09_251_openhands-stock360-regression](2026-10-09_251_openhands-stock360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 12/40 completed; 5 PASS partial | running; inconclusive |
+| [2026-10-09_250_mini-swe-agent-mini-fast360-regression](2026-10-09_250_mini-swe-agent-mini-fast360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 14/40 completed; 4 PASS partial | running; inconclusive |
+| [2026-10-09_249_baseline-control360-regression](2026-10-09_249_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 14/40 completed; 5 PASS partial | running; inconclusive |
+| [2026-10-09_248_alpha-agent-deep-regression](2026-10-09_248_alpha-agent-deep-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 14/40 completed; 4 PASS partial | running; inconclusive |
+| [2026-10-09_247_alpha-agent-fast-regression](2026-10-09_247_alpha-agent-fast-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 14/40 completed; 4 PASS partial | running; inconclusive |
+| [2026-10-09_246_alpha-agent-adaptive-regression](2026-10-09_246_alpha-agent-adaptive-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 14/40 completed; 5 PASS partial | running; inconclusive |
+| [2026-10-09_245_alpha-agent-test-regression](2026-10-09_245_alpha-agent-test-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 14/40 completed; 5 PASS partial | running; inconclusive |
+| [2026-10-09_244_alpha-agent-contract-regression](2026-10-09_244_alpha-agent-contract-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 14/40 completed; 6 PASS partial | running; inconclusive |
+| [2026-10-09_243_alpha-agent-import-regression](2026-10-09_243_alpha-agent-import-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | 13/40 completed; 5 PASS partial | running; inconclusive |
+| [2026-10-09_242_baseline-andrey-w4-nvg240-regression](2026-10-09_242_baseline-andrey-w4-nvg240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 6/20 | done; inconclusive |
+| [2026-10-09_241_baseline-complete-test-regression](2026-10-09_241_baseline-complete-test-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; reject |
+| [2026-10-09_240_baseline-complete-import-regression](2026-10-09_240_baseline-complete-import-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 2/20 | done; reject |
+| [2026-10-09_239_baseline-control240-regression](2026-10-09_239_baseline-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; baseline |
+| [2026-10-09_238_qwen-code-complete-test-regression](2026-10-09_238_qwen-code-complete-test-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; reject |
+| [2026-10-09_237_qwen-code-complete-import-regression](2026-10-09_237_qwen-code-complete-import-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 6/20 | done; inconclusive |
+| [2026-10-09_236_qwen-code-control240-regression](2026-10-09_236_qwen-code-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; baseline |
+| [2026-10-09_235_opencode-complete-test-regression](2026-10-09_235_opencode-complete-test-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 5/20 | done; inconclusive |
+| [2026-10-09_234_opencode-complete-import-regression](2026-10-09_234_opencode-complete-import-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; inconclusive |
+| [2026-10-09_233_opencode-control240-regression](2026-10-09_233_opencode-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 3/20 | done; baseline |
+| [2026-10-09_232_openhands-complete-test-regression](2026-10-09_232_openhands-complete-test-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 6/20 | done; inconclusive |
+| [2026-10-09_231_openhands-complete-import-regression](2026-10-09_231_openhands-complete-import-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; reject |
+| [2026-10-09_230_openhands-control240-regression](2026-10-09_230_openhands-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 5/20 | done; baseline |
+| [2026-10-09_229_agentless-complete-test-regression](2026-10-09_229_agentless-complete-test-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; reject |
+| [2026-10-09_228_agentless-complete-import-regression](2026-10-09_228_agentless-complete-import-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 3/20 | done; reject |
+| [2026-10-09_227_agentless-control240-regression](2026-10-09_227_agentless-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 6/20 | done; baseline |
+| [2026-10-09_226_swe-agent-complete-test-regression](2026-10-09_226_swe-agent-complete-test-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; reject |
+| [2026-10-09_225_swe-agent-complete-import-regression](2026-10-09_225_swe-agent-complete-import-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 6/20 | done; inconclusive |
+| [2026-10-09_224_swe-agent-control240-regression](2026-10-09_224_swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; baseline |
+| [2026-10-09_223_live-swe-agent-complete-test-regression](2026-10-09_223_live-swe-agent-complete-test-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 7/20 | done; inconclusive |
+| [2026-10-09_222_live-swe-agent-complete-import-regression](2026-10-09_222_live-swe-agent-complete-import-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; reject |
+| [2026-10-09_221_live-swe-agent-control240-regression](2026-10-09_221_live-swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 4/20 | done; baseline |
+| [2026-10-09_220_mini-swe-agent-complete-test-regression](2026-10-09_220_mini-swe-agent-complete-test-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 5/20 | done; reject |
+| [2026-10-09_219_mini-swe-agent-complete-import-regression](2026-10-09_219_mini-swe-agent-complete-import-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 7/20 | done; inconclusive |
+| [2026-10-09_218_mini-swe-agent-control240-regression](2026-10-09_218_mini-swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 20 | 5/20 | done; baseline |
 | [2026-10-09_217_baseline-builtin-action-fast-regression](2026-10-09_217_baseline-builtin-action-fast-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 6/40 | done; inconclusive |
 | [2026-10-09_216_baseline-builtin-action-regression](2026-10-09_216_baseline-builtin-action-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 1/40 | done; reject |
 | [2026-10-09_215_baseline-control240-regression](2026-10-09_215_baseline-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 | 4/40 | done; baseline |
