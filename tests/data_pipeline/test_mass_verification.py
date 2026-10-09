@@ -1,0 +1,301 @@
+import io
+import tarfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Literal
+
+import pytest
+
+from gemma4_agent.data_pipeline.environment import infer_environment, setup_requirements
+from gemma4_agent.data_pipeline.mass_verification import VerificationQueue
+from gemma4_agent.data_pipeline.models import Candidate, PipelineConfig, Repository, StageResult
+from gemma4_agent.data_pipeline.network_proxy import GitHubTunnel, PackageTunnel
+from gemma4_agent.data_pipeline.wheelhouse import choose_wheel, locked_packages
+
+
+def snapshot(path: Path, files: dict[str, str]) -> None:
+    with tarfile.open(path, "w:gz") as archive:
+        for name, text in files.items():
+            data = text.encode()
+            member = tarfile.TarInfo(name)
+            member.size = len(data)
+            archive.addfile(member, io.BytesIO(data))
+
+
+def test_static_environment_inference_never_executes_setup(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    sentinel = tmp_path / "executed"
+    snapshot(
+        archive,
+        {
+            "pyproject.toml": '[build-system]\nrequires=["flit-core<4"]\n[project]\ndependencies=["httpx>=0.20"]\n[project.optional-dependencies]\ntest=["hypothesis", "ruff"]\n',
+            "setup.py": f'open({str(sentinel)!r}, "w").write("executed")\nsetup(install_requires=["packaging>=20"])',
+            "requirements/tests.in": "pytest\ntrio\n",
+            "requirements/tests.txt": "pytest==7.0\ntrio==0.22\n",
+            "../requirements.txt": "dangerous-url @ https://evil.invalid/package.whl",
+        },
+    )
+    candidate.test_paths = ["pkg/tests/test_api.py"]
+    plan = infer_environment(archive, candidate)
+    assert not sentinel.exists()
+    assert plan.pytest_args == ["pkg/tests/test_api.py"]
+    assert {
+        "flit-core<4",
+        "httpx>=0.20",
+        "packaging>=20",
+        "hypothesis",
+        "trio",
+        "pytest==8.4.2",
+    } <= set(plan.requirements)
+    assert "ruff" not in plan.requirements
+    assert "trio==0.22" not in plan.requirements
+
+
+def test_setup_literal_variables_are_read_without_running_source() -> None:
+    assert setup_requirements(
+        'deps=["a>=1"]\nsetup(install_requires=deps,extras_require={"test":["b"],"docs":["c"]})'
+    ) == ["a>=1", "b"]
+
+
+def test_hashed_requirement_continuations_preserve_markers(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    digest = "a" * 64
+    text = 'asgiref==3.8.1 ; python_version >= "3.8" and python_version < "4.0" \\\n'
+    text += f"    --hash=sha256:{digest} \\\n    --hash=sha256:{'b' * 64}\n"
+    snapshot(archive, {"requirements.txt": text})
+    plan = infer_environment(archive, candidate)
+    assert 'asgiref==3.8.1; python_version >= "3.8" and python_version < "4.0"' in plan.requirements
+    assert not any("--hash" in value or "\\" in value for value in plan.requirements)
+
+
+def test_dependency_urls_require_a_separate_builder(tmp_path: Path, candidate: Candidate) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    snapshot(archive, {"requirements.txt": "package @ https://untrusted.invalid/wheel.whl"})
+    with pytest.raises(ValueError, match="Dependency URL"):
+        infer_environment(archive, candidate)
+
+
+def test_queue_claims_are_atomic_and_resume_preserves_outcomes(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    for i in range(40):
+        queue.add(candidate.model_copy(update={"task_id": f"owner__repo-{i:03}"}))
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        claimed = list(pool.map(lambda _: queue.claim(), range(40)))
+    assert len({row["task_id"] for row in claimed if row}) == 40
+    queue.finish("owner__repo-000", "native_accepted", Path("/evidence"), "verified")
+    queue.finish("owner__repo-001", "environment_blocked", None, "missing external service")
+    queue.recover()
+    report = queue.report()
+    assert report["states"] == {"native_accepted": 1, "environment_blocked": 1, "pending": 38}
+    assert not report["complete_execution"]
+    next_job = queue.claim()
+    assert next_job is not None
+    assert next_job["attempts"] == 2
+    with pytest.raises(ValueError, match="candidate changed"):
+        queue.add(
+            candidate.model_copy(
+                update={"task_id": "owner__repo-000", "problem_statement": "changed"}
+            )
+        )
+
+
+def test_wheel_selection_uses_python312_linux_not_controller_platform() -> None:
+    def wheel(name: str) -> dict[str, object]:
+        return {"filename": name, "yanked": False}
+
+    mac = wheel("pkg-1.0-cp313-cp313-macosx_14_0_arm64.whl")
+    linux = wheel("pkg-1.0-cp312-cp312-manylinux_2_17_x86_64.whl")
+    universal = wheel("pkg-1.0-py3-none-any.whl")
+    assert choose_wheel([mac, universal, linux]) is linux
+    with pytest.raises(ValueError, match=r"No Python 3\.12"):
+        choose_wheel([mac])
+
+
+@pytest.mark.parametrize("text", ["pkg>=1", "-e pkg", 'pkg==1; sys_platform == "darwin"', ""])
+def test_dependency_lock_rejects_unresolved_inputs(text: str) -> None:
+    with pytest.raises(ValueError, match=r"Resolver|Empty dependency"):
+        locked_packages(text)
+
+
+def test_package_proxy_allowlist_does_not_expand_github_access() -> None:
+    assert {"pypi.org:443", "files.pythonhosted.org:443"} <= PackageTunnel.allowed_hosts
+    assert PackageTunnel.allowed_hosts - {"pypi.org:443", "files.pythonhosted.org:443"} == {
+        "download.pytorch.org:443",
+        "download-r2.pytorch.org:443",
+    }
+    assert "pypi.org:443" not in GitHubTunnel.allowed_hosts
+
+
+def test_environment_ignores_alternate_python_locks_and_adds_editable_backend(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    snapshot(
+        archive,
+        {
+            "pyproject.toml": '[build-system]\nrequires=["hatchling"]\nbuild-backend="hatchling.build"\n',
+            "requirements/tests.in": "pytest\ntrio",
+            "requirements/tests37.txt": "pluggy==1.2.0\ntrio==0.22.2",
+        },
+    )
+    plan = infer_environment(archive, candidate)
+    assert "editables==0.5" in plan.requirements
+    assert "pluggy==1.2.0" not in plan.requirements
+    assert "trio==0.22.2" not in plan.requirements
+
+
+def test_environment_selects_one_python312_matrix_lock(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    snapshot(
+        archive,
+        {
+            "tests/requirements/requirements.in": "django\nrequests",
+            "tests/requirements/py310-django42.txt": "django==4.2.16",
+            "tests/requirements/py312-django42.txt": "django==4.2.16",
+            "tests/requirements/py312-django51.txt": "django==5.1.1",
+            "tests/requirements/py313-django51.txt": "django==5.1.2",
+        },
+    )
+    plan = infer_environment(archive, candidate)
+    assert "django==5.1.1" in plan.requirements
+    assert "django==4.2.16" not in plan.requirements
+    assert "django==5.1.2" not in plan.requirements
+
+
+@pytest.mark.parametrize(
+    ("constraint", "expected"),
+    [
+        ("^1.2.3", "pkg>=1.2.3,<2"),
+        ("^0.2.3", "pkg>=0.2.3,<0.3"),
+        ("~1.2.3", "pkg>=1.2.3,<1.3"),
+        ("1.2", "pkg==1.2"),
+    ],
+)
+def test_poetry_semver_bounds(constraint: str, expected: str) -> None:
+    from gemma4_agent.data_pipeline.environment import poetry_requirement
+
+    assert poetry_requirement("pkg", constraint) == expected
+
+
+def test_environment_retries_keep_accepted_results(tmp_path: Path, candidate: Candidate) -> None:
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    queue.add(candidate)
+    assert queue.claim() is not None
+    queue.finish(candidate.task_id, "environment_blocked", Path("/attempt-1"), "missing dependency")
+    assert queue.report()["complete_attempts"]
+    assert not queue.report()["complete_execution"]
+    queue.retry_environments()
+    retried = queue.claim()
+    assert retried is not None
+    assert retried["attempts"] == 2
+    queue.finish(candidate.task_id, "native_accepted", Path("/attempt-2"), "passed")
+    queue.retry_environments()
+    assert queue.report()["complete_execution"]
+    assert queue.claim() is None
+
+
+def test_new_test_file_uses_predeclared_existing_baseline(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    snapshot(
+        archive,
+        {
+            "tests/test_existing.py": "def test_existing(): pass",
+            "pyproject.toml": "[project]\ndependencies=[]",
+        },
+    )
+    candidate.test_paths = ["tests/test_new.py"]
+    plan = infer_environment(archive, candidate)
+    assert plan.base_pytest_args == ["tests/test_existing.py"]
+    assert plan.pytest_args == ["tests/test_existing.py", "tests/test_new.py"]
+
+
+def test_changed_existing_file_is_the_baseline_without_reading_gold(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    snapshot(
+        archive,
+        {
+            "tests/test_changed.py": "def test_existing(): pass",
+            "tests/test_unrelated.py": 'raise RuntimeError("external service")',
+        },
+    )
+    candidate.test_paths = ["tests/test_changed.py"]
+    plan = infer_environment(archive, candidate)
+    assert plan.base_pytest_args == plan.pytest_args == ["tests/test_changed.py"]
+
+
+def test_cpu_index_accepts_only_requested_version_with_declared_hash() -> None:
+    from gemma4_agent.data_pipeline.package_index import cpu_index_wheels
+
+    digest = "a" * 64
+    text = f'<a href="https://download.pytorch.org/whl/cpu/torch-2.7.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256={digest}">wheel</a>'
+    wheels = cpu_index_wheels(text, "torch", "2.7.1+cpu")
+    assert wheels[0]["digests"]["sha256"] == digest
+    assert cpu_index_wheels(text, "torch", "2.6.0+cpu") == []
+    with pytest.raises(ValueError, match="SHA256"):
+        cpu_index_wheels(text.replace(f"#sha256={digest}", ""), "torch", "2.7.1+cpu")
+
+
+@pytest.mark.parametrize("functional_failure", [True, False])
+def test_early_rejection_preserves_both_repeats_for_valid_tasks(
+    tmp_path: Path,
+    candidate: Candidate,
+    monkeypatch: pytest.MonkeyPatch,
+    functional_failure: bool,
+) -> None:
+    from gemma4_agent.data_pipeline import verification
+
+    calls = []
+    profile = Repository(
+        repo=candidate.repo, family=candidate.family, pool="external_dev", domain="cli"
+    )
+    config = PipelineConfig(repositories=[profile], blocked_owners=[])
+    monkeypatch.setattr(verification, "check_assets", lambda *_: None)
+    monkeypatch.setattr(verification, "build_image", lambda *_: ("image", "lock"))
+
+    def execute(*args: object) -> StageResult:
+        stage, repeat = str(args[-2]), int(str(args[-1]))
+        calls.append((stage, repeat))
+        tests: dict[str, Literal["pass", "fail", "error", "skip"]] = {
+            "tests/test_x.py::old": "pass"
+        }
+        if stage != "base":
+            tests["tests/test_x.py::new"] = (
+                "fail" if stage == "test_only" and functional_failure else "pass"
+            )
+        return StageResult(
+            stage=stage,
+            repeat=repeat,
+            exit_code=int("fail" in tests.values()),
+            tests=tests,
+            log_sha256="log",
+            junit_sha256="junit",
+            elapsed_seconds=1,
+        )
+
+    monkeypatch.setattr(verification, "execute_stage", execute)
+    record = verification.verify_candidate(
+        candidate,
+        profile,
+        tmp_path,
+        config,
+        "base",
+        duplicate_reason=None,
+        config_hash="config",
+        code_hash="code",
+        stop_unhealthy_base=True,
+        stop_invalid_first_repeat=True,
+    )
+    assert len(calls) == (6 if functional_failure else 2)
+    assert record.status == ("accepted" if functional_failure else "quarantine")

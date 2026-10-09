@@ -5,6 +5,8 @@ from contextlib import suppress
 
 
 class GitHubTunnel(socketserver.BaseRequestHandler):
+    allowed_hosts = frozenset({"github.com:443", "api.github.com:443"})
+
     def handle(self) -> None:
         self.request.settimeout(30)
         header = b""
@@ -14,11 +16,7 @@ class GitHubTunnel(socketserver.BaseRequestHandler):
                 return
             header += part
         first = header.split(b"\r\n", 1)[0].decode("ascii", errors="replace").split()
-        if (
-            len(first) != 3
-            or first[0] != "CONNECT"
-            or first[1] not in {"github.com:443", "api.github.com:443"}
-        ):
+        if len(first) != 3 or first[0] != "CONNECT" or first[1] not in self.allowed_hosts:
             self.request.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
             return
         host = first[1].split(":", 1)[0]
@@ -61,6 +59,17 @@ class TunnelServer(socketserver.ThreadingTCPServer):
     daemon_threads = True
 
 
-def serve(port: int) -> None:
-    with TunnelServer(("127.0.0.1", port), GitHubTunnel) as server:
+class PackageTunnel(GitHubTunnel):
+    allowed_hosts = frozenset(
+        {
+            "pypi.org:443",
+            "files.pythonhosted.org:443",
+            "download.pytorch.org:443",
+            "download-r2.pytorch.org:443",
+        }
+    )
+
+
+def serve(port: int, *, packages: bool = False) -> None:
+    with TunnelServer(("127.0.0.1", port), PackageTunnel if packages else GitHubTunnel) as server:
         server.serve_forever()

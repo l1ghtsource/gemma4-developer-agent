@@ -1,0 +1,619 @@
+import fcntl
+import gzip
+import hashlib
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import threading
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+from gemma4_agent.data_pipeline.collection import assert_no_competition_overlap, freeze
+from gemma4_agent.data_pipeline.curation import development_candidates
+from gemma4_agent.data_pipeline.environment import infer_environment
+from gemma4_agent.data_pipeline.models import (
+    Candidate,
+    PipelineConfig,
+    Repository,
+    Verification,
+    sha256,
+    write_json,
+)
+from gemma4_agent.data_pipeline.verification import (
+    implementation_hash,
+    pinned_base,
+    verify_candidate,
+)
+from gemma4_agent.data_pipeline.wheelhouse import prepare_wheelhouse
+
+MODULE_PACKAGES = {
+    "yaml": "PyYAML",
+    "dateutil": "python-dateutil",
+    "PIL": "Pillow",
+    "cv2": "opencv-python-headless",
+    "freezegun": "freezegun",
+    "parameterized": "parameterized",
+    "hypothesis": "hypothesis",
+    "numpy": "numpy",
+    "pandas": "pandas",
+    "scipy": "scipy",
+    "pytest_mock": "pytest-mock",
+    "pytest_asyncio": "pytest-asyncio",
+    "pytest_cov": "pytest-cov",
+    "pytest_benchmark": "pytest-benchmark",
+    "pytest_timeout": "pytest-timeout",
+    "requests_mock": "requests-mock",
+    "responses": "responses",
+    "toml": "toml",
+    "tomli": "tomli",
+    "tomli_w": "tomli-w",
+    "bs4": "beautifulsoup4",
+    "lxml": "lxml",
+    "jinja2": "Jinja2",
+    "markupsafe": "MarkupSafe",
+    "babel": "Babel",
+    "trio": "trio",
+    "anyio": "anyio",
+    "httpx": "httpx",
+    "aiohttp": "aiohttp",
+    "pytest_httpserver": "pytest-httpserver",
+    "django": "Django",
+    "flask": "Flask",
+    "pytest_django": "pytest-django",
+    "pytest_trio": "pytest-trio",
+    "mock": "mock",
+    "setuptools_scm": "setuptools-scm",
+    "hatch_vcs": "hatch-vcs",
+    "editables": "editables",
+    "torch": "torch",
+    "torchvision": "torchvision",
+    "torchaudio": "torchaudio",
+    "poetry": "poetry-core",
+    "flake8": "flake8",
+    "pycodestyle": "pycodestyle",
+    "pyflakes": "pyflakes",
+    "pylint": "pylint",
+    "astroid": "astroid",
+    "pytest_check": "pytest-check",
+    "pytest_subtests": "pytest-subtests",
+    "pytest_lazyfixture": "pytest-lazy-fixture",
+}
+TERMINAL = {"native_accepted", "functional_quarantine", "environment_blocked", "internal_error"}
+
+
+class PackageNetwork:
+    def __init__(self, proxy: str) -> None:
+        self.proxy = proxy
+        self.lock = threading.Lock()
+        self.checked = 0.0
+        self.available = False
+
+    def healthy(self) -> bool:
+        with self.lock:
+            if time.monotonic() - self.checked < 60:
+                return self.available
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({"https": self.proxy}))
+            try:
+                with opener.open("https://pypi.org/pypi/pip/25.3/json", timeout=20) as response:
+                    self.available = response.status == 200
+            except OSError:
+                self.available = False
+            self.checked = time.monotonic()
+            return self.available
+
+
+class VerificationQueue:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        with self.connect() as db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS jobs (task_id TEXT PRIMARY KEY, candidate_hash TEXT NOT NULL, state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, result_path TEXT, detail TEXT, updated REAL NOT NULL, priority INTEGER NOT NULL DEFAULT 0)"
+            )
+            if "priority" not in {row["name"] for row in db.execute("PRAGMA table_info(jobs)")}:
+                db.execute("ALTER TABLE jobs ADD COLUMN priority INTEGER NOT NULL DEFAULT 0")
+
+    def connect(self) -> sqlite3.Connection:
+        db = sqlite3.connect(self.path, timeout=60)
+        db.row_factory = sqlite3.Row
+        return db
+
+    def add(self, candidate: Candidate, *, priority: int = 0) -> None:
+        if not re.fullmatch(r"[\w.-]+__[\w.-]+-\d+", candidate.task_id):
+            raise ValueError("Invalid candidate task ID")
+        digest = sha256(candidate.model_dump_json())
+        with self.connect() as db:
+            prior = db.execute(
+                "SELECT candidate_hash FROM jobs WHERE task_id=?", (candidate.task_id,)
+            ).fetchone()
+            if prior and prior["candidate_hash"] != digest:
+                raise ValueError("Queue candidate changed")
+            db.execute(
+                "INSERT OR IGNORE INTO jobs(task_id,candidate_hash,state,updated) VALUES(?,?,?,?)",
+                (candidate.task_id, digest, "pending", time.time()),
+            )
+            db.execute("UPDATE jobs SET priority=? WHERE task_id=?", (priority, candidate.task_id))
+
+    def recover(self) -> None:
+        with self.connect() as db:
+            db.execute(
+                "UPDATE jobs SET state='pending',detail='Recovered interrupted worker' WHERE state='running'"
+            )
+
+    def retry_environments(self) -> None:
+        with self.connect() as db:
+            db.execute(
+                "UPDATE jobs SET state='pending' WHERE state IN ('environment_blocked','internal_error')"
+            )
+
+    def claim(self) -> dict[str, Any] | None:
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT * FROM jobs WHERE state='pending' ORDER BY attempts,priority,task_id LIMIT 1"
+            ).fetchone()
+            if row is None:
+                return None
+            db.execute(
+                "UPDATE jobs SET state='running',attempts=attempts+1,updated=? WHERE task_id=?",
+                (time.time(), row["task_id"]),
+            )
+            return dict(row, attempts=row["attempts"] + 1)
+
+    def finish(self, task_id: str, state: str, result_path: Path | None, detail: str) -> None:
+        if state not in TERMINAL | {"pending"}:
+            raise ValueError("Invalid queue outcome")
+        with self.connect() as db:
+            db.execute(
+                "UPDATE jobs SET state=?,result_path=?,detail=?,updated=? WHERE task_id=?",
+                (state, str(result_path) if result_path else None, detail, time.time(), task_id),
+            )
+
+    def rows(self) -> list[dict[str, Any]]:
+        with self.connect() as db:
+            return [dict(row) for row in db.execute("SELECT * FROM jobs ORDER BY task_id")]
+
+    def report(self) -> dict[str, Any]:
+        with self.connect() as db:
+            counts = {
+                r["state"]: r["n"]
+                for r in db.execute("SELECT state,COUNT(*) n FROM jobs GROUP BY state")
+            }
+        total = sum(counts.values())
+        unresolved = sum(counts.get(s, 0) for s in {"environment_blocked", "internal_error"})
+        return {
+            "total": total,
+            "states": counts,
+            "accounted": sum(counts.get(s, 0) for s in TERMINAL),
+            "pending": counts.get("pending", 0),
+            "running": counts.get("running", 0),
+            "complete_attempts": counts.get("pending", 0) == counts.get("running", 0) == 0,
+            "complete_execution": counts.get("pending", 0)
+            == counts.get("running", 0)
+            == unresolved
+            == 0,
+            "unresolved_environments": unresolved,
+            "training_eligible": False,
+            "quality_review_required": True,
+        }
+
+
+def stage_environment_failure(record: Verification) -> bool:
+    if not record.image_id or not record.stages:
+        return True
+    base = [s for s in record.stages if s.stage == "base"]
+    return any(s.exit_code != 0 or not s.tests for s in base) or any(
+        s.exit_code >= 2 or "error" in s.tests.values() for s in record.stages
+    )
+
+
+def missing_packages(root: Path) -> list[str]:
+    packages = set()
+    logs = [
+        *(root / "candidates").glob("*/verification/*/run.log"),
+        *(root / "candidates").glob("*/build/build.log"),
+    ]
+    for log in logs:
+        text = log.read_text()
+        if "Unknown config option: trio_mode" in text:
+            packages.add("pytest-trio")
+        if "Unknown config option: asyncio_mode" in text:
+            packages.add("pytest-asyncio")
+        for module in re.findall(r"ModuleNotFoundError: No module named ['\"]([^'\"]+)", text):
+            package = MODULE_PACKAGES.get(module.split(".")[0])
+            if package:
+                packages.add(package)
+    return sorted(packages)
+
+
+def retire_image(root: Path, candidate: Candidate, output: Path, *, accepted: bool) -> None:
+    checkpoint = root / "candidates" / candidate.task_id / "build/image.json"
+    if not checkpoint.exists():
+        return
+    image = json.loads(checkpoint.read_text())
+    tag = image["tag"]
+    if not tag.startswith("gemma4-data:" + candidate.task_id.lower() + "-"):
+        raise ValueError("Image is outside the current miner task")
+    if accepted:
+        archive = (
+            output
+            / "image-archives"
+            / (candidate.task_id + "-" + image["image_id"][7:19] + ".tar.gz")
+        )
+        archive.parent.mkdir(exist_ok=True)
+        if not archive.exists():
+            partial = archive.with_suffix(".partial")
+            with (
+                partial.open("wb") as target,
+                gzip.GzipFile(fileobj=target, mode="wb", compresslevel=1, mtime=0) as compressed,
+                subprocess.Popen(
+                    ["docker", "image", "save", tag], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+                ) as process,
+            ):
+                assert process.stdout is not None
+                shutil.copyfileobj(process.stdout, compressed, length=1024 * 1024)
+                _, stderr = process.communicate(timeout=120)
+                if process.returncode:
+                    raise RuntimeError("Image backup failed: " + stderr.decode()[-500:])
+            partial.replace(archive)
+        with archive.open("rb") as file:
+            digest = hashlib.file_digest(file, "sha256").hexdigest()
+        write_json(
+            root / "image-archive.json",
+            {
+                "path": str(archive),
+                "sha256": digest,
+                "image_id": image["image_id"],
+                "tag": tag,
+                "bytes": archive.stat().st_size,
+            },
+        )
+    subprocess.run(
+        ["docker", "image", "rm", tag], check=True, capture_output=True, text=True, timeout=120
+    )
+
+
+def prepare_candidate(source: Path, root: Path, candidate: Candidate) -> None:
+    destination = root / "candidates" / candidate.task_id
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in [
+        "candidate.json",
+        "patch.diff",
+        "test_patch.diff",
+        "snapshot.tgz",
+        "issue_sources.json",
+    ]:
+        origin, target = source / "candidates" / candidate.task_id / name, destination / name
+        if target.exists():
+            if sha256(origin.read_bytes()) != sha256(target.read_bytes()):
+                raise ValueError("Prepared asset changed")
+        elif name == "snapshot.tgz":
+            os.link(origin, target)
+        else:
+            shutil.copyfile(origin, target)
+
+
+def import_prior(
+    queue: VerificationQueue, candidates: dict[str, Candidate], prior_roots: list[Path]
+) -> None:
+    completed = {row["task_id"] for row in queue.rows() if row["state"] in TERMINAL}
+    for root in prior_roots:
+        for path in sorted((root / "candidates").glob("*/verification.json")):
+            task_id = path.parent.name
+            candidate = candidates.get(task_id)
+            if candidate is None or task_id in completed:
+                continue
+            if root.name == "verification-v3" and candidate.repo != "more-itertools/more-itertools":
+                continue
+            record = Verification.model_validate_json(path.read_text())
+            if record.candidate_sha256 != sha256(candidate.model_dump_json()):
+                raise ValueError("Prior verification has different candidate inputs")
+            if stage_environment_failure(record):
+                continue
+            queue.finish(
+                task_id,
+                "native_accepted" if record.status == "accepted" else "functional_quarantine",
+                path,
+                "Prior verification: " + sha256(path.read_bytes()),
+            )
+            completed.add(task_id)
+
+
+def process_job(
+    candidate: Candidate,
+    job: dict[str, Any],
+    *,
+    source: Path,
+    output: Path,
+    template: PipelineConfig,
+    proxy: str,
+    debian: Path,
+    max_attempts: int,
+    code_hash: str,
+) -> tuple[str, Path, str]:
+    root = output / "attempts" / candidate.task_id / str(job["attempts"])
+    root.mkdir(parents=True, exist_ok=True)
+    prepare_candidate(source, root, candidate)
+    plan = infer_environment(source / "candidates" / candidate.task_id / "snapshot.tgz", candidate)
+    extras_path = output / "extra-dependencies" / (candidate.task_id + ".json")
+    extras = json.loads(extras_path.read_text()) if extras_path.exists() else []
+    requirements = sorted(set(plan.requirements + extras))
+    write_json(
+        root / "environment-plan.json",
+        {
+            "requirements": requirements,
+            "pytest_args": plan.pytest_args,
+            "base_pytest_args": plan.base_pytest_args,
+            "metadata_hashes": plan.metadata_hashes,
+            "warnings": plan.warnings,
+            "kind": "automatically_inferred_not_manually_reviewed",
+        },
+    )
+    wheels, pins = prepare_wheelhouse(
+        requirements, output / "wheel-cache", proxy, source_builder_image=template.python_image
+    )
+    profile = Repository(
+        repo=candidate.repo,
+        family=candidate.family,
+        pool="external_dev",
+        domain=candidate.domain,
+        install=pins,
+        pytest_args=plan.pytest_args,
+        base_pytest_args=plan.base_pytest_args,
+    )
+    config = template.model_copy(update={"repositories": [profile], "timeout_seconds": 120})
+    config_hash = freeze(config, root)
+    write_json(root / "build-contexts.json", {"wheels": str(wheels), "debian": str(debian)})
+    record = verify_candidate(
+        candidate,
+        profile,
+        root,
+        config,
+        pinned_base(config, root),
+        duplicate_reason=None,
+        config_hash=config_hash,
+        code_hash=code_hash,
+        stop_unhealthy_base=True,
+        stop_invalid_first_repeat=True,
+    )
+    retire_image(root, candidate, output, accepted=record.status == "accepted")
+    result_path = root / "candidates" / candidate.task_id / "verification.json"
+    if stage_environment_failure(record):
+        added = sorted(set(missing_packages(root)) - set(extras))
+        if added and job["attempts"] < max_attempts:
+            write_json(extras_path, sorted(set(extras + added)))
+            return (
+                "pending",
+                result_path,
+                "Retry with observed missing third-party modules: " + ", ".join(added),
+            )
+        return "environment_blocked", result_path, json.dumps(record.reasons)
+    return (
+        ("native_accepted" if record.status == "accepted" else "functional_quarantine"),
+        result_path,
+        json.dumps(record.reasons),
+    )
+
+
+def run_mass(
+    source: Path,
+    output: Path,
+    dedup: Path,
+    *,
+    workers: int,
+    proxy: str,
+    debian: Path,
+    prior_roots: list[Path],
+    python_image: str,
+    max_attempts: int = 3,
+    minimum_free_gib: int = 200,
+    retry_environments: bool = False,
+) -> dict[str, Any]:
+    if not 1 <= workers <= 64:
+        raise ValueError("Mass verification requires 1..64 workers")
+    if "@sha256:" not in python_image:
+        raise ValueError("Mass verification requires an immutable Python image digest")
+    if not os.environ.get("DOCKER_HOST", "").endswith("/gemma4-miner/private-docker/docker.sock"):
+        raise ValueError("Mass verification requires the dedicated miner Docker daemon on /data")
+    output.mkdir(parents=True, exist_ok=True)
+    with (output / "runner.lock").open("a") as lease:
+        fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        template = PipelineConfig.model_validate_json((source / "config.json").read_text())
+        template = template.model_copy(update={"python_image": python_image})
+        assert_no_competition_overlap(template, Path("experiments/_splits/cv_v1/manifest.json"))
+        inputs = json.loads((dedup / "dedup-inputs.json").read_text())
+        exclusions = json.loads((dedup / "duplicate-exclusions.json").read_text())
+        candidates = {
+            c.task_id: c for c in development_candidates(source) if c.task_id not in exclusions
+        }
+        if any(
+            inputs["candidate_hashes"].get(c.task_id) != sha256(c.model_dump_json())
+            for c in candidates.values()
+        ):
+            raise ValueError("Candidate changed after corpus deduplication")
+        queue = VerificationQueue(output / "queue.sqlite3")
+        for candidate in candidates.values():
+            queue.add(
+                candidate,
+                priority=(source / "candidates" / candidate.task_id / "snapshot.tgz")
+                .stat()
+                .st_size,
+            )
+        queue.recover()
+        import_prior(queue, candidates, prior_roots)
+        if retry_environments:
+            queue.retry_environments()
+        attempt_limits = {row["task_id"]: row["attempts"] + max_attempts for row in queue.rows()}
+        launch = {
+            "candidate_hashes": {k: sha256(c.model_dump_json()) for k, c in candidates.items()},
+            "dedup_inputs_sha256": sha256((dedup / "dedup-inputs.json").read_bytes()),
+            "duplicate_exclusions_sha256": sha256(
+                (dedup / "duplicate-exclusions.json").read_bytes()
+            ),
+            "docker_host": os.environ["DOCKER_HOST"],
+            "workers": workers,
+            "max_attempts": max_attempts,
+            "minimum_free_gib": minimum_free_gib,
+            "source": str(source),
+            "python_image": python_image,
+            "training_eligible": False,
+        }
+        frozen = output / "launch.json"
+        if frozen.exists():
+            prior_launch = json.loads(frozen.read_text())
+            if {k: v for k, v in prior_launch.items() if k != "workers"} != {
+                k: v for k, v in launch.items() if k != "workers"
+            }:
+                raise ValueError("Mass verification inputs changed")
+        else:
+            write_json(frozen, launch)
+        network = PackageNetwork(proxy)
+        code_hash = implementation_hash()
+        write_json(
+            output / "invocations" / (str(time.time_ns()) + ".json"),
+            {
+                "implementation_sha256": code_hash,
+                "workers": workers,
+                "retry_environments": retry_environments,
+                "package_proxy": proxy,
+                "pid": os.getpid(),
+                "attempt_limits": attempt_limits,
+            },
+        )
+        code_copy = output / "implementation" / code_hash
+        code_copy.mkdir(parents=True, exist_ok=True)
+        for file in Path(__file__).parent.glob("*.py"):
+            target = code_copy / file.name
+            if target.exists() and target.read_bytes() != file.read_bytes():
+                raise ValueError("Implementation snapshot changed")
+            shutil.copyfile(file, target)
+
+        def worker() -> None:
+            while True:
+                if (output / "stop-after-active-jobs").exists():
+                    return
+                if not network.healthy():
+                    write_json(
+                        output / "package-network.json",
+                        {"status": "waiting_for_package_network", "queue_preserved": True},
+                    )
+                    time.sleep(10)
+                    continue
+                if shutil.disk_usage(output).free < minimum_free_gib * 1024**3:
+                    write_json(
+                        output / "capacity-stop.json",
+                        {"reason": "disk_capacity", "minimum_free_gib": minimum_free_gib},
+                    )
+                    return
+                job = queue.claim()
+                if job is None:
+                    return
+                try:
+                    state, path, detail = process_job(
+                        candidates[job["task_id"]],
+                        job,
+                        source=source,
+                        output=output,
+                        template=template,
+                        proxy=proxy,
+                        debian=debian,
+                        max_attempts=attempt_limits[job["task_id"]],
+                        code_hash=code_hash,
+                    )
+                except (RuntimeError, subprocess.TimeoutExpired, OSError) as error:
+                    transient = any(
+                        message in str(error).lower()
+                        for message in [
+                            "failed to fetch",
+                            "failed to download",
+                            "connection refused",
+                            "network is unreachable",
+                            "remote end closed",
+                            "timed out",
+                            "502 bad gateway",
+                        ]
+                    )
+                    state = (
+                        "pending"
+                        if transient or job["attempts"] < attempt_limits[job["task_id"]]
+                        else "environment_blocked"
+                    )
+                    path = None
+                    detail = str(error)
+                    write_json(
+                        output
+                        / "attempts"
+                        / job["task_id"]
+                        / str(job["attempts"])
+                        / "environment-error.json",
+                        {"error": detail, "state": state},
+                    )
+                except ValueError as error:
+                    state, path, detail = "environment_blocked", None, str(error)
+                    write_json(
+                        output
+                        / "attempts"
+                        / job["task_id"]
+                        / str(job["attempts"])
+                        / "environment-error.json",
+                        {"error": detail, "state": state},
+                    )
+                except Exception as error:
+                    state, path, detail = "internal_error", None, f"{type(error).__name__}: {error}"
+                    write_json(
+                        output
+                        / "attempts"
+                        / job["task_id"]
+                        / str(job["attempts"])
+                        / "internal-error.json",
+                        {"error": detail},
+                    )
+                queue.finish(job["task_id"], state, path, detail)
+                print(
+                    json.dumps(
+                        {
+                            "task_id": job["task_id"],
+                            "attempt": job["attempts"],
+                            "state": state,
+                            "detail": detail[-500:],
+                        }
+                    ),
+                    flush=True,
+                )
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(worker) for _ in range(workers)]
+            last_maintenance = time.monotonic()
+            while any(not f.done() for f in futures):
+                report = queue.report()
+                report["workers"] = workers
+                write_json(output / "status.json", report)
+                if time.monotonic() - last_maintenance > 300:
+                    maintenance = subprocess.run(
+                        ["docker", "builder", "prune", "--force", "--keep-storage", "80GB"],
+                        capture_output=True,
+                        text=True,
+                        timeout=180,
+                    )
+                    write_json(
+                        output / "last-cache-maintenance.json",
+                        {
+                            "returncode": maintenance.returncode,
+                            "log": maintenance.stdout + maintenance.stderr,
+                            "docker_host": os.environ["DOCKER_HOST"],
+                        },
+                    )
+                    last_maintenance = time.monotonic()
+                time.sleep(10)
+            for future in futures:
+                future.result()
+        report = queue.report()
+        write_json(output / "status.json", report)
+        write_json(output / "outcomes.json", queue.rows())
+        return report

@@ -65,14 +65,19 @@ def check_assets(candidate: Candidate, directory: Path) -> None:
 
 
 def offline_build_contexts(root: Path) -> dict[str, Path]:
-    contexts = {
-        key: Path(value).resolve()
-        for key, variable in [
-            ("wheels", "GEMMA4_BUILD_WHEELHOUSE"),
-            ("debian", "GEMMA4_BUILD_DEBIAN"),
-        ]
-        if (value := os.environ.get(variable))
-    }
+    declared = root / "build-contexts.json"
+    contexts = (
+        {key: Path(value).resolve() for key, value in json.loads(declared.read_text()).items()}
+        if declared.exists()
+        else {
+            key: Path(value).resolve()
+            for key, variable in [
+                ("wheels", "GEMMA4_BUILD_WHEELHOUSE"),
+                ("debian", "GEMMA4_BUILD_DEBIAN"),
+            ]
+            if (value := os.environ.get(variable))
+        }
+    )
     if not contexts:
         return {}
     if set(contexts) != {"wheels", "debian"}:
@@ -104,7 +109,12 @@ def build_image(
     directory = root / "candidates" / candidate.task_id
     context = directory / "build"
     context.mkdir(exist_ok=True)
-    shutil.copyfile(directory / "snapshot.tgz", context / "snapshot.tgz")
+    snapshot = context / "snapshot.tgz"
+    if not snapshot.exists():
+        try:
+            os.link(directory / "snapshot.tgz", snapshot)
+        except OSError:
+            shutil.copyfile(directory / "snapshot.tgz", snapshot)
     shutil.copyfile(Path(__file__).with_name("stage.py"), context / "stage.py")
     dependencies = ["pip==25.3", "setuptools==80.9.0", "pytest==8.4.2", *profile.install]
     offline = offline_build_contexts(root)
@@ -283,6 +293,7 @@ def execute_stage(
         stage,
         json.dumps(profile.pytest_args),
         json.dumps(profile.prepare_commands),
+        json.dumps(profile.base_pytest_args),
     ]
     try:
         result = subprocess.run(
@@ -323,6 +334,8 @@ def verify_candidate(
     duplicate_reason: str | None,
     config_hash: str,
     code_hash: str,
+    stop_unhealthy_base: bool = False,
+    stop_invalid_first_repeat: bool = False,
 ) -> Verification:
     check_assets(candidate, root / "candidates" / candidate.task_id)
     stages, reasons, image_id, lock_hash, f2p, p2p = [], [], "", "", [], []
@@ -335,6 +348,20 @@ def verify_candidate(
                 stages.append(
                     execute_stage(candidate, profile, root, config, image_id, stage, repeat)
                 )
+                if (
+                    stop_unhealthy_base
+                    and stage == "base"
+                    and (stages[-1].exit_code != 0 or not stages[-1].tests)
+                ):
+                    raise RuntimeError("baseline_environment_unhealthy")
+                if stop_invalid_first_repeat and repeat == 0:
+                    current = stages[-1]
+                    if stage == "test_only" and (
+                        current.exit_code != 1 or "fail" not in current.tests.values()
+                    ):
+                        raise RuntimeError("first_repeat_has_no_functional_failure")
+                    if stage == "gold" and (current.exit_code != 0 or not current.tests):
+                        raise RuntimeError("first_repeat_gold_not_clean")
         reasons, f2p, p2p = acceptance(stages, config.repeats)
         changed_tests = {
             key for key in stages[-1].tests if key.split("::")[0] in candidate.test_paths

@@ -31,7 +31,7 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
         LlmEventSummarizer,
     )
     from google.adk.models.lite_llm import LiteLlm  # ty: ignore[unresolved-import]
-    from openai import AsyncOpenAI  # ty: ignore[unresolved-import]
+    from openai import AsyncOpenAI
     from swegemma.config import (  # ty: ignore[unresolved-import]
         EvalConfig,
         EvaluationBudget,

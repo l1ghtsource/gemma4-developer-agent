@@ -12,6 +12,7 @@ def run_stage(
     stage: str,
     pytest_args: list[str],
     prepare_commands: list[list[str]] | None = None,
+    base_pytest_args: list[str] | None = None,
 ) -> int:
     workspace = Path("/workspace")
     workspace.mkdir(exist_ok=True)
@@ -34,12 +35,10 @@ def run_stage(
             "python",
             "-m",
             "pytest",
-            *pytest_args,
+            *(base_pytest_args if stage == "base" and base_pytest_args else pytest_args),
             "-q",
             "-o",
             "junit_family=legacy",
-            "-p",
-            "no:cacheprovider",
             f"--junitxml={output / 'junit.xml'}",
         ],
         cwd=workspace,
@@ -54,6 +53,7 @@ if __name__ == "__main__":
     parser.add_argument("stage", choices=["base", "test_only", "gold"])
     parser.add_argument("pytest_args")
     parser.add_argument("prepare_commands", nargs="?", default="[]")
+    parser.add_argument("base_pytest_args", nargs="?", default="[]")
     args = parser.parse_args()
     raise SystemExit(
         run_stage(
@@ -62,5 +62,6 @@ if __name__ == "__main__":
             args.stage,
             json.loads(args.pytest_args),
             json.loads(args.prepare_commands),
+            json.loads(args.base_pytest_args),
         )
     )

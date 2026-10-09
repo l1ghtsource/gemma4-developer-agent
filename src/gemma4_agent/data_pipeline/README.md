@@ -237,3 +237,52 @@ therefore avoid redundant network transfers while corrupted caches remain repair
 Complete cached fixes bypass the download semaphore. Only remote fetches wait for
 a download slot, so slow transfers do not block local cache reuse. Completed
 `git_cache_hit` phases count fixes served entirely from the private Git cache.
+
+### Whole-corpus executable verification
+
+`python -m scripts.data_pipeline.verify_corpus` processes every candidate retained
+by a frozen corpus deduplication run. It requires the dedicated miner Docker daemon,
+an immutable Python image digest, a local Debian package context and a package-only
+HTTPS relay. Declare `DOCKER_HOST` explicitly; this command rejects the shared host
+Docker daemon. `--prior` accepts verified run directories with matching candidate
+hashes, preserving existing execution evidence instead of repeating healthy runs.
+
+The SQLite queue atomically claims jobs, recovers interrupted workers and prioritizes
+smaller snapshots without dropping larger candidates. Static snapshot metadata
+produces dependency plans; setup.py is parsed rather than executed by the controller.
+The resolver prefers binary Linux Python 3.12 wheels, freezes exact versions and
+validates CDN hashes. Source-only distributions use a pinned Python 3.12 Docker
+builder with resource limits and no host credentials or source repository mounts.
+Its package download phase uses the package relay; task verification remains offline.
+URL/path dependencies and unsupported compiled builds remain explicit environment
+blockers. A package-network outage pauses scheduling.
+
+Each attempt has its own frozen configuration, dependency assets and execution
+logs. The verifier predeclares affected Python test files and their existing baseline
+cases from the base snapshot, then runs clean base, test-only and gold twice.
+New test files receive existing neighboring baseline files selected before applying
+either patch. Both patched stages retain those baseline files for PASS_TO_PASS.
+This is a focused file verifier, not an assertion that every repository's full suite passed. Missing known third-party modules trigger bounded environment
+retries. Unhealthy base environments and collection errors never become functional
+FAIL_TO_PASS successes.
+
+Successful images are backed up as hashed compressed archives before removing
+only the current task's image tag. Failed task images are removed without force.
+Cache maintenance targets the dedicated miner daemon only. A free-space floor
+stops new work with the queue intact. Source snapshots and patches remain unchanged.
+
+`status.json` distinguishes completed attempts, native acceptance, functional
+quarantine and unresolved environments. `complete_attempts` does not imply
+`complete_execution` while environment blockers remain. `outcomes.json` retains
+one row per candidate and references its actual execution evidence. Native acceptance
+still requires the existing issue alignment/leakage review and benchmark overlap
+checks before approved solver/training export. Teacher rollout gates are unchanged.
+
+`python -m scripts.data_pipeline.export_corpus --run RUN --output RELEASE`
+assembles an immutable release with separate solver snapshots and evaluator patches,
+per-task frozen environment configurations, attribution, verification evidence and
+SHA256 bindings. `--review-root` reuses matching quality decisions from earlier
+curation runs. Every queue candidate appears in evaluator `all-outcomes.json`.
+Final export refuses unfinished work, unresolved environments or missing quality
+decisions. `--allow-partial` explicitly produces an intermediate release with
+`is_final=false` while those conditions remain. It never promotes unreviewed tasks.
