@@ -277,6 +277,9 @@ quarantine and unresolved environments. `complete_attempts` does not imply
 one row per candidate and references its actual execution evidence. Native acceptance
 still requires the existing issue alignment/leakage review and benchmark overlap
 checks before approved solver/training export. Teacher rollout gates are unchanged.
+Concurrent checkpoint writers use independent temporary files before atomic rename.
+Status reports active and failed worker loops; an unexpected worker exception stops
+new claims and preserves its diagnostic instead of silently reducing concurrency.
 
 `python -m scripts.data_pipeline.export_corpus --run RUN --output RELEASE`
 assembles an immutable release with separate solver snapshots and evaluator patches,

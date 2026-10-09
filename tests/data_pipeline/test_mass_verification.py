@@ -1,5 +1,7 @@
 import io
+import json
 import tarfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Literal
@@ -8,7 +10,13 @@ import pytest
 
 from gemma4_agent.data_pipeline.environment import infer_environment, setup_requirements
 from gemma4_agent.data_pipeline.mass_verification import VerificationQueue
-from gemma4_agent.data_pipeline.models import Candidate, PipelineConfig, Repository, StageResult
+from gemma4_agent.data_pipeline.models import (
+    Candidate,
+    PipelineConfig,
+    Repository,
+    StageResult,
+    write_json,
+)
 from gemma4_agent.data_pipeline.network_proxy import GitHubTunnel, PackageTunnel
 from gemma4_agent.data_pipeline.wheelhouse import choose_wheel, locked_packages
 
@@ -20,6 +28,26 @@ def snapshot(path: Path, files: dict[str, str]) -> None:
             member = tarfile.TarInfo(name)
             member.size = len(data)
             archive.addfile(member, io.BytesIO(data))
+
+
+def test_concurrent_status_writes_use_independent_atomic_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "package-network.json"
+    barrier = threading.Barrier(8)
+    original = Path.replace
+
+    def simultaneous_replace(path: Path, destination: Path) -> Path:
+        if destination == target:
+            barrier.wait(timeout=5)
+        return original(path, destination)
+
+    monkeypatch.setattr(Path, "replace", simultaneous_replace)
+    values = [{"writer": i, "payload": [i] * 100} for i in range(8)]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(lambda value: write_json(target, value), values))
+    assert json.loads(target.read_text()) in values
+    assert list(tmp_path.glob("*.tmp")) == []
 
 
 def test_static_environment_inference_never_executes_setup(

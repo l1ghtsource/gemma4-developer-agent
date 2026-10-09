@@ -494,9 +494,11 @@ def run_mass(
                 raise ValueError("Implementation snapshot changed")
             shutil.copyfile(file, target)
 
+        stop_workers = threading.Event()
+
         def worker() -> None:
             while True:
-                if (output / "stop-after-active-jobs").exists():
+                if stop_workers.is_set() or (output / "stop-after-active-jobs").exists():
                     return
                 if not network.healthy():
                     write_json(
@@ -591,8 +593,18 @@ def run_mass(
             futures = [pool.submit(worker) for _ in range(workers)]
             last_maintenance = time.monotonic()
             while any(not f.done() for f in futures):
+                failures = [
+                    {"worker": index, "error": str(future.exception())}
+                    for index, future in enumerate(futures)
+                    if future.done() and future.exception() is not None
+                ]
+                if failures:
+                    write_json(output / "worker-errors.json", {"failures": failures})
+                    stop_workers.set()
                 report = queue.report()
                 report["workers"] = workers
+                report["active_worker_loops"] = sum(not future.done() for future in futures)
+                report["failed_worker_loops"] = len(failures)
                 write_json(output / "status.json", report)
                 if time.monotonic() - last_maintenance > 300:
                     maintenance = subprocess.run(
