@@ -1,0 +1,150 @@
+{
+  "schema_version": "experiment_v2",
+  "status": "done",
+  "incomplete": false,
+  "derived": {
+    "n_tasks": 20,
+    "n_eval": 20,
+    "n_solved": 1,
+    "resolve_rate_all": 0.05,
+    "resolve_rate_healthy": null,
+    "health_status": "Inherited Andrey validation; strict healthy-only mask unavailable",
+    "outcome_counts": {
+      "fail": 4,
+      "timeout": 14,
+      "pass": 1,
+      "agent_error": 1
+    },
+    "per_repo": {
+      "AbsaOSS/generate-release-notes": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "All-Hands-AI/openhands-aci": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Kozea/Radicale": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "MahjongRepository/mahjong": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "QuantEcon/QuantEcon.py": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Unidata/MetPy": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "aeye-lab/pymovements": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "agronholm/sqlacodegen": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "amaranth-lang/amaranth": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "graphistry/pygraphistry": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "holoviz/param": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "iterative/dvc": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "jelmer/dulwich": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "marshmallow-code/marshmallow": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "niconoe/pyinaturalist": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pydata/xarray": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pypa/cibuildwheel": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sqlfluff/sqlfluff": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "vprusso/toqito": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      }
+    },
+    "repo_macro": 0.05263157894736842,
+    "l4_virtual": {
+      "complete_usage": false,
+      "startup_h200_s": 85.52955829701386,
+      "sum_phase1_s": 4541.481339412008,
+      "mean_phase1_s": 227.07406697060043,
+      "max_phase1_s": 274.20764002893617,
+      "projected_120_tasks_s": 27334.41759476906,
+      "development_reserve_s": 7200,
+      "projected_with_reserve_s": 34534.41759476906,
+      "passes_fitted_reserve_rule": false,
+      "real_l4_qualified": false,
+      "budget_s": 43200,
+      "budget_scaled_to_planned_s": 7200.0,
+      "budget_scaled_to_317_s": null,
+      "completed_before_scaled_budget": 20,
+      "resolved_before_scaled_budget": 1,
+      "budget_prefix_resolve_rate_all": 0.05,
+      "limitation": "Sequential TP4 L4 token-latency estimate; H200 setup/tools retained. Prefix uses frozen source task order and registered per-task budgets. Does not establish real L4 memory/batching or runtime compliance.",
+      "infrastructure_interrupted_attempts": 0,
+      "includes_interrupted_attempt_costs": false,
+      "end_to_end_research_clock_complete": true
+    }
+  },
+  "progress": {
+    "completed": 20,
+    "planned": 20,
+    "observed_passes": 1,
+    "partial": false
+  },
+  "decision": "baseline",
+  "started_at_utc": "2026-10-09T09:23:45.643036+00:00",
+  "pid": 3206953,
+  "finished_at_utc": "2026-10-09T10:55:28.837127+00:00",
+  "decision_reason": "Contemporaneous matched-budget control on the declared adaptive cohort"
+}

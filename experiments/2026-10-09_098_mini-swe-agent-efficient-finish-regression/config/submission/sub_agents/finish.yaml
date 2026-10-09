@@ -1,0 +1,7 @@
+name: patch_finisher
+model: gemma-4-31b-it-qat-w4a16-ct
+instruction: !include ../prompts/finish.md
+tools:
+- submit_patch
+generate_content_config: !include ../configs/finish.yaml
+include_contents: none

@@ -1,0 +1,340 @@
+import json
+import re
+import shutil
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from gemma4_agent.harnesses.candidates import BASIC_TOOLS, agent
+from gemma4_agent.harnesses.kaggle_candidates import EVALUATION_BUDGETS, METHODS
+from scripts.runtime.research_state import tree_digest, tree_hashes, write_json
+
+PARENTS = dict(zip(METHODS, range(64, 72), strict=True))
+STRATEGIES = {
+    "mini-swe-agent": "Use a thin action loop. Locate the named implementation, apply one small causal fix, verify the exact scenario. Batch related read-only observations in one command when this saves model calls.",
+    "live-swe-agent": "Use an adaptive loop. After two observations contradict a hypothesis, change it. A temporary helper is useful only if it replaces repeated inspection; put it in scratch, then return to the implementation.",
+    "swe-agent": "Use precise navigation and exact edits. Inspect the responsible function and one relevant caller. A mismatched edit requires a fresh source window, never a repeated guessed block. Check signatures, exports and error conventions.",
+    "agentless": "Localize file and function together, then implement and validate. Start with the issue's explicit identifiers. Keep a short file:function:cause note. Do not spend separate stages paraphrasing the issue.",
+    "openhands": "Use CodeAct: one causal hypothesis, one executable action, inspect the observation. Prefer a direct implementation fix once the cause is visible. Spend verification on a boundary case rather than elaborate fixture setup.",
+    "opencode": "Use repository conventions as evidence. Inspect the nearest sibling implementation and the relevant existing test. Preserve exact public names, defaults, exports and error messages. Prefer one verified change over repeated planning.",
+    "qwen-code": "Use a three-step plan: locate, implement, verify. Ground every API and tool name in its actual definition/schema. Reuse prior observations and revise the causal hypothesis when a concrete check contradicts it.",
+    "baseline": "Take the literal issue scenario seriously. Locate the function and its siblings, repair the actual wrong output, and verify the public entry point plus the nearest boundary. Do not replace the reported requirement with a remembered upstream fix.",
+}
+POLICY = """Resolve the repository issue supplied in the user message. Work from source evidence.
+{strategy}
+
+You have 240 seconds of model/tool time, 40 counted tools and 60 turns. Keep notes to one sentence. Aim for an applied source fix within the first 6 useful actions; this is a guide, not a reason to invent a patch. At half the budget, prioritize the best evidenced implementation change. Reserve the last 40 seconds for a narrow check and submission.
+
+Use literal issue identifiers and inspect bounded source windows. Read the nearest caller, public export and visible test when required by the change. Preserve sibling conventions, signatures, default behavior and exact exception messages. Test the precise failing input plus one neighboring case; a passing unrelated test is insufficient.
+
+Tests, dependency files and test/build configuration are evidence, not repair targets. A configuration snippet in the issue is reproducer input: keep it in /tmp, never replace the project's pyproject.toml with it. Root conftest.py and pytest.ini are pre-existing harness scaffold. Their presence in submit_patch is expected; do not clean them up or compare file counts.
+
+{tools}
+
+For verification use one existing relevant test/node or an inline /tmp reproducer. Bound commands, inspect the exit code and short stderr tail. After a fixture/import/collection error, choose an available causal check; do not reinstall packages or repeatedly repair test setup. If a check exposes a source regression, revise the source hypothesis and retest that check once.
+
+Review syntax and the source diff once. Call submit_patch once when ready. A status=ok submission is final even if it mentions scaffold files: reply "Submitted." and end immediately, with no further tool calls. Never submit repeatedly. An applied coherent source patch is preferable to exhausting the budget on another search.
+"""
+SKILL_POLICY = """All workspace operations use run_skill_script. Its skill_name is the string "workbench", file_path is the string "scripts/tools.py", and args is an array of plain strings. No extra quote characters inside an argument. Example: args=["locate","symbol_name","error text"]. The available actions are:
+- ["locate", "identifier", "second identifier"]: ranked source/test hits with small source windows; strings beginning with -- are literal queries.
+- ["open", "relative/path.py", "symbol_or_line", "60"]: numbered source window. Use the observed path, not a guessed filename.
+- ["edit", "relative/path.py", "exact old block", "new block"]: unique exact replacement; invalid Python and protected test/config edits are rejected without mutation. Prefer small blocks rather than a function rewrite.
+- ["create", "relative/new_module.py", "Python content"]: create a required implementation module with a syntax check. Existing files and protected test/config paths are rejected.
+- ["scratch", "repro.py", "Python content"] then ["exec", "python /tmp/repro.py"]: a temporary reproduction outside the repository.
+- ["exec", "shell command"]: repository-root command capped at 30 seconds, with short output and exit code. Protected test/config changes are restored to their original state. Repeating the same command against the same source twice yields a warning; use a new hypothesis.
+- ["review"]: source syntax and diff stat. It does not run tests.
+Use get_status only when the remaining session budget is unclear. Tool names are the provided schemas; workbench is a skill name, not a function name."""
+BUILTIN_POLICY = """Only registered function calls execute tools. run_command starts a fresh subshell at repository root. read_file/edit_file/write_file accept repository paths, not /tmp; create /tmp reproductions through run_command. Use exact edit_file old_string/new_string from a freshly observed small block. Read at most 60 lines. Never rewrite an entire source file for a local fix. Batch related shell reads or checks, cap tests with timeout 30s, and print only a short log tail. Use get_status only when needed to check budget or the final diff."""
+SKILL = """---
+name: workbench
+description: Compact repository localization, exact syntax-safe edits, scratch reproductions and bounded verification with protected test/config restoration
+---
+
+Call run_skill_script with skill_name="workbench", file_path="scripts/tools.py", args as plain strings.
+Actions: locate terms; open path symbol-or-line count; edit path exact-old new; create path content;
+scratch filename content; exec command; review. Scratch files are under /tmp.
+The command timeout is 30 seconds. Test/build configuration changes made by exec
+are restored, preserving initial harness scaffold. Exact edits never use fuzzy
+replacement and reject invalid Python. Review checks syntax, not behavior.
+"""
+
+RETAINED_CONTRACT = """
+
+Repair contract:
+Use the literal public behavior in the issue as the acceptance obligation: exact
+names, return values, exception text, signatures and defaults. Before changing a
+branch, inspect the nearest caller or sibling and preserve its previous behavior.
+A check must assert the required output, not merely the absence of an exception.
+For new configuration options, follow the sibling option through metadata,
+defaults and consuming code. For generated code, execute the generated example.
+
+Read only a located source window, specifying both start_line and end_line to
+read_file (at most 60 lines). Combine related read-only shell observations when
+their paths are already known. After one failed fixture/import setup, use a small
+available check instead of building mocks or repeatedly configuring the runner.
+Keep temporary scripts and reproducer configuration in /tmp. Never overwrite
+pyproject.toml, test files or the pre-existing root conftest.py/pytest.ini.
+Do not repair the test environment. Preserve its existing scaffold in the diff.
+"""
+
+
+def retained_policy(submission: Path, *, staged: bool) -> None:
+    """Keep the method's workflow while repairing context and acceptance obligations."""
+    path = submission / "prompts/system.md"
+    text = path.read_text()
+    text = re.sub(
+        r"\n(?:# )?Issue[^\n]*\n\n?\{problem_description\}.*\Z", "\n", text, flags=re.DOTALL
+    )
+    text = text.replace(
+        "270 virtual L4 seconds, 45 counted tools and 80 model turns",
+        "240 virtual L4 seconds, 40 counted tools and 60 model turns",
+    ).replace("command cap remains 300 seconds", "command cap is 60 seconds")
+    text = text.replace("about 4.5 minutes and 45 tool calls", "about 4 minutes and 40 tool calls")
+    text = text.replace(
+        "6. Finish: revert anything you changed under tests/ (`git checkout -- tests/ 2>/dev/null; git clean -fdq tests/ 2>/dev/null`), check `git diff --stat` lists only source files, then call submit_patch.",
+        "6. Finish: inspect the source diff once, preserving the original harness scaffold.",
+    )
+    if staged:
+        text = "\n".join(line for line in text.splitlines() if "submit_patch" not in line) + "\n"
+        text += RETAINED_CONTRACT + (
+            "\nThis repair stage cannot submit_patch. Once the evidenced source fix is "
+            "applied and narrowly checked, return a text-only report of at most 50 words "
+            "and end immediately. The next stage submits the existing diff. Do not "
+            "search for an unavailable submission tool.\n"
+        )
+    else:
+        text += RETAINED_CONTRACT + (
+            "\nCall submit_patch once after the best evidenced source change. A status=ok "
+            "submission is final, including when scaffold files are present. Reply "
+            "Submitted and end with no further tool calls.\n"
+        )
+    path.write_text(text)
+
+
+def add_retained_finisher(submission: Path, method: str) -> dict[str, Any]:
+    """Keep original repair/localization stages and append an isolated submission stage."""
+    stages = submission / "sub_agents"
+    stages.mkdir(exist_ok=True)
+    root_config = (submission / "agent.yaml").read_text()
+    if "agent_class: SequentialAgent" in root_config:
+        repair_path = stages / "repair.yaml"
+    else:
+        repair_path = stages / "repair.yaml"
+        repair_path.write_text(
+            root_config.replace("!include prompts/", "!include ../prompts/").replace(
+                "!include configs/", "!include ../configs/"
+            )
+        )
+        root_config = yaml.safe_dump(
+            {
+                "agent_class": "SequentialAgent",
+                "name": method.replace("-", "_") + "_retained_then_finish",
+                "sub_agents": [{"config_path": "sub_agents/repair.yaml"}],
+            },
+            sort_keys=False,
+        )
+    repair = re.sub(r"(?m)^[ \t]*- submit_patch\s*\n", "", repair_path.read_text())
+    if "output_key:" in repair:
+        raise ValueError("Retained repair stage already has an output key")
+    repair_path.write_text(repair + "output_key: repair_report\n")
+    finish_sampling = {
+        "temperature": 0.0,
+        "max_output_tokens": 128,
+        "thinking_config": {"include_thoughts": False, "thinking_budget": 0},
+    }
+    (submission / "configs/finish.yaml").write_text(
+        yaml.safe_dump(finish_sampling, sort_keys=False)
+    )
+    (submission / "prompts/finish.md").write_text(
+        "Submit the existing workspace diff once with submit_patch using empty arguments. "
+        "After status=ok, reply Submitted and end. Do not call it again.\n"
+        "Repair stage report: {repair_report}\n"
+    )
+    finish = agent("patch_finisher", "prompts/finish.md", ["submit_patch"], include_prefix="../")
+    finish = finish.replace("../configs/sampling.yaml", "../configs/finish.yaml")
+    (stages / "finish.yaml").write_text(finish + "include_contents: none\n")
+    root_agent = yaml.safe_load(root_config)
+    root_agent["sub_agents"].append({"config_path": "sub_agents/finish.yaml"})
+    (submission / "agent.yaml").write_text(yaml.safe_dump(root_agent, sort_keys=False))
+    return finish_sampling
+
+
+def build_improvement(root: Path, method: str, variant: str, output: Path) -> Path:
+    """Create deployable descendants; development cohort labels never enter the package."""
+    if variant not in {
+        "control240",
+        "efficient",
+        "guarded",
+        "guarded-tools-v2",
+        "efficient-finish",
+        "guarded-finish",
+        "retained",
+        "retained-finish",
+    }:
+        raise ValueError("Unknown improvement variant")
+    parent = next((root / "experiments").glob(f"*_{PARENTS[method]:03d}_*"))
+    plan = json.loads((parent / "run.json").read_text())
+    if json.loads((parent / "metrics.json").read_text())["status"] != "done":
+        raise ValueError("Improvement requires a complete parent")
+    if tree_digest(parent / "config/submission") != plan["candidate_sha256"]:
+        raise ValueError("Parent solver changed")
+    submission = output / "submission"
+    shutil.copytree(parent / "config/submission", submission)
+    budgets = EVALUATION_BUDGETS["conservative"]
+    (submission / "eval_config.yaml").write_text(
+        yaml.safe_dump({"evaluation": budgets}, sort_keys=False)
+    )
+    metadata = json.loads((parent / "config/candidate_source.json").read_text())
+    sampling = dict(plan["effective_config"]["sampling"])
+    stage_sampling = plan["effective_config"].get("stage_sampling", {})
+    if variant == "control240":
+        for prompt in (submission / "prompts").glob("*.md"):
+            text = prompt.read_text().replace(
+                "270 virtual L4 seconds, 45 counted tools and 80 model turns",
+                "240 virtual L4 seconds, 40 counted tools and 60 model turns",
+            )
+            text = text.replace("command cap remains 300 seconds", "command cap is 60 seconds")
+            text = text.replace(
+                "about 4.5 minutes and 45 tool calls", "about 4 minutes and 40 tool calls"
+            )
+            prompt.write_text(text)
+        change = "Parent solver with explicit 240-second / 40-tool / 60-turn / 60-second-command budgets and matching budget wording; sampling and solver structure retained"
+    elif variant.startswith("retained"):
+        retained_policy(submission, staged=variant.endswith("-finish"))
+        if variant.endswith("-finish"):
+            finish_sampling = add_retained_finisher(submission, method)
+            stage_sampling = {**stage_sampling, "repair": sampling, "finish": finish_sampling}
+        change = (
+            "Retain original method workflow, optional skills and sampling; remove duplicated "
+            "issue/hints from system context; reinforce exact output and neighboring API "
+            "contracts, bounded observations and protected reproducer configuration"
+            + ("; isolated zero-thinking submission stage" if variant.endswith("-finish") else "")
+        )
+    else:
+        guarded = variant.startswith("guarded")
+        staged = variant.endswith("-finish")
+        for name in ("prompts", "sub_agents", "skills"):
+            if (submission / name).exists():
+                shutil.rmtree(submission / name)
+        (submission / "prompts").mkdir()
+        sampling.update(
+            max_output_tokens=2048,
+            thinking_config={"include_thoughts": True, "thinking_budget": 512},
+        )
+        (submission / "configs/sampling.yaml").write_text(yaml.safe_dump(sampling, sort_keys=False))
+        tools = SKILL_POLICY if guarded else BUILTIN_POLICY
+        policy = POLICY.format(strategy=STRATEGIES[method], tools=tools)
+        if staged:
+            policy = policy.replace(
+                'Review syntax and the source diff once. Call submit_patch once when ready. A status=ok submission is final even if it mentions scaffold files: reply "Submitted." and end immediately, with no further tool calls. Never submit repeatedly. An applied coherent source patch is preferable to exhausting the budget on another search.',
+                "Review syntax and the source diff once. This repair stage cannot submit_patch. Once the best evidenced fix is applied and narrowly checked, return a text-only report of at most 50 words: changed source, verification, remaining uncertainty. End the stage immediately. The next stage submits the existing diff. Do not call submit_patch, do not count files, and do not keep searching after the fix is ready.",
+            )
+        (submission / "prompts/system.md").write_text(policy)
+        skills = None
+        if guarded:
+            skill = submission / "skills/workbench"
+            (skill / "scripts").mkdir(parents=True)
+            (skill / "SKILL.md").write_text(SKILL)
+            assets = Path(__file__).parent / "assets"
+            (skill / "scripts/tools.py").write_text(
+                (assets / "workspace_root.py").read_text()
+                + "\n"
+                + (assets / "workbench.py").read_text()
+                + '\nif __name__ == "__main__":\n    workbench_main(_workspace_root())\n'
+            )
+            skills = ["skills/workbench"]
+        if staged:
+            stages = submission / "sub_agents"
+            stages.mkdir()
+            repair_tools = (
+                ["get_status"] if guarded else [t for t in BASIC_TOOLS if t != "submit_patch"]
+            )
+            (stages / "repair.yaml").write_text(
+                agent(
+                    method.replace("-", "_") + "_repair",
+                    "prompts/system.md",
+                    repair_tools,
+                    skills=skills,
+                    output_key="repair_report",
+                    include_prefix="../",
+                )
+            )
+            (submission / "prompts/finish.md").write_text(
+                "Submit the existing workspace diff once with submit_patch, using empty arguments. "
+                "Do not edit, inspect or run commands. Pre-existing scaffold files are expected. "
+                "After status=ok, return the single word Submitted and end. Do not call the tool again.\n"
+                "Repair stage report: {repair_report}\n"
+            )
+            finish_sampling = {
+                "temperature": 0.0,
+                "max_output_tokens": 128,
+                "thinking_config": {"include_thoughts": False, "thinking_budget": 0},
+            }
+            (submission / "configs/finish.yaml").write_text(
+                yaml.safe_dump(finish_sampling, sort_keys=False)
+            )
+            finish = agent(
+                "patch_finisher", "prompts/finish.md", ["submit_patch"], include_prefix="../"
+            )
+            finish = finish.replace("../configs/sampling.yaml", "../configs/finish.yaml")
+            (stages / "finish.yaml").write_text(finish + "include_contents: none\n")
+            (submission / "agent.yaml").write_text(
+                yaml.safe_dump(
+                    {
+                        "agent_class": "SequentialAgent",
+                        "name": method.replace("-", "_") + "_repair_then_finish",
+                        "sub_agents": [
+                            {"config_path": "sub_agents/repair.yaml"},
+                            {"config_path": "sub_agents/finish.yaml"},
+                        ],
+                    },
+                    sort_keys=False,
+                )
+            )
+            stage_sampling = {"repair": sampling, "finish": finish_sampling}
+        else:
+            (submission / "agent.yaml").write_text(
+                agent(
+                    (method + "_" + variant).replace("-", "_"),
+                    "prompts/system.md",
+                    ["get_status", "submit_patch"] if guarded else BASIC_TOOLS,
+                    skills=skills,
+                )
+            )
+            stage_sampling = {}
+        change = (
+            "Bundled method-specific compact policy, literal requirement/boundary verification, no duplicate issue/hints in system instruction, terminal submission policy, 512 thinking / 2048 output"
+            + (
+                ", mandatory guarded workspace skill, persistent sandbox scratch with virtual-path translation, syntax-safe new modules and 30-second command wrapper"
+                if guarded
+                else "; stock workspace tools"
+            )
+            + (
+                "; separate zero-thinking submission stage with no history or workspace tools"
+                if staged
+                else ""
+            )
+        )
+    metadata.update(
+        parent_exp=parent.name,
+        method=method,
+        variant=variant,
+        campaign="failure-repair-240-v1",
+        hypothesis="Recover observed error classes while retaining successful repairs within a conservative deployment budget",
+        single_change=change,
+        sampling=sampling,
+        stage_sampling=stage_sampling,
+        evaluation_budgets=budgets,
+        budget_profile="conservative",
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+        compatibility_limitations=[
+            *metadata.get("compatibility_limitations", []),
+            "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+            "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+            "Real four-L4 timing, parser parity and reserve still require a deployment replay",
+        ],
+    )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission

@@ -1,0 +1,10 @@
+{
+  "id": "gemma4-parser-progress-v1",
+  "original_sha256": "682b2152b76c031df9c58c3ffbb5b243945be5d8957ebdce00faef1b9de6b889",
+  "patched_sha256": "dcf7cab7c6864d4b8c048dfab3c07d6761499ffeb2af2d5d938f4b7b24273e51",
+  "bootstrap_sha256": "91ea6df51a2bad11648acd3bd3fff8a6890a2cdc353787325702cc066b7e23b9",
+  "upstream_reference": "https://github.com/vllm-project/vllm/blob/main/vllm/parser/gemma4.py",
+  "changes": "Cursor progress guards for malformed arrays/objects; ignore string-delimited brackets when scanning nested arrays. Existing scalar conversion retained.",
+  "scope": "Serving subprocess import only; installed SDK/vLLM bytes, model, solver packages and scorer unchanged",
+  "deployment_limitation": "Local runtime fix; competition serving parser parity requires separate verification"
+}

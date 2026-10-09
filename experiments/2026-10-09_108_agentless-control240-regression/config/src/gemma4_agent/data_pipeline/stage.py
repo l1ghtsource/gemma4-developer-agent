@@ -1,0 +1,51 @@
+import argparse
+import json
+import os
+import subprocess
+import tarfile
+from pathlib import Path
+
+
+def run_stage(source: Path, output: Path, stage: str, pytest_args: list[str]) -> int:
+    workspace = Path("/workspace")
+    workspace.mkdir(exist_ok=True)
+    with tarfile.open(source / "snapshot.tgz") as archive:
+        archive.extractall(workspace, filter="data")
+    for name in (
+        ["patch.diff", "test_patch.diff"]
+        if stage == "gold"
+        else ["test_patch.diff"]
+        if stage == "test_only"
+        else []
+    ):
+        subprocess.run(["git", "apply", "--check", str(source / name)], cwd=workspace, check=True)
+        subprocess.run(["git", "apply", str(source / name)], cwd=workspace, check=True)
+    output.mkdir(exist_ok=True)
+    result = subprocess.run(
+        [
+            "python",
+            "-m",
+            "pytest",
+            *pytest_args,
+            "-q",
+            "-o",
+            "junit_family=legacy",
+            "-p",
+            "no:cacheprovider",
+            f"--junitxml={output / 'junit.xml'}",
+        ],
+        cwd=workspace,
+        check=False,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+    )
+    return result.returncode
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Run one fresh offline verification stage")
+    parser.add_argument("stage", choices=["base", "test_only", "gold"])
+    parser.add_argument("pytest_args")
+    args = parser.parse_args()
+    raise SystemExit(
+        run_stage(Path("/input"), Path("/output"), args.stage, json.loads(args.pytest_args))
+    )

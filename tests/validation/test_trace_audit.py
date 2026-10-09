@@ -37,7 +37,7 @@ from gemma4_agent.evaluation.trace_audit import (
         (
             "run_skill_script",
             {},
-            {"status": "error", "message": "Execution time budget exceeded"},
+            {"status": "error", "message": "Command timed out after 30s"},
             "timeout",
         ),
         (
@@ -51,6 +51,36 @@ from gemma4_agent.evaluation.trace_audit import (
             {},
             {"status": "success", "stdout": '{"changed": false, "matches": 0}'},
             "edit_mismatch",
+        ),
+        (
+            "run_skill_script",
+            {},
+            {"status": "success", "stdout": '{"changed": false, "exact_matches": 0}'},
+            "edit_mismatch",
+        ),
+        (
+            "edit_file",
+            {"new_string": "replacement`,old_string:"},
+            {"error": "The following mandatory input parameters are not present: old_string"},
+            "tool_schema",
+        ),
+        (
+            "run_skill_script",
+            {"file_path": "scripts/tools.py"},
+            {"error": "Argument 'skill_name' is required.", "error_code": "INVALID_ARGUMENTS"},
+            "tool_schema",
+        ),
+        (
+            "run_command",
+            {"command": "python repro.py"},
+            {"exit_code": 1, "stderr": "TypeError: unexpected keyword argument 'new'"},
+            "command_error",
+        ),
+        (
+            "run_skill_script",
+            {"args": ["open", "source.py", "20", "30"]},
+            {"status": "error", "stderr": "Execution time budget exceeded."},
+            "skill_task_deadline",
         ),
     ],
 )
@@ -72,6 +102,22 @@ def test_different_nonzero_results_are_not_all_verification_failures(
 )
 def test_guarded_skill_actions_preserve_their_observed_role(arguments: list, kind: str) -> None:
     assert action_kind("run_skill_script", {"args": arguments}) == kind
+
+
+@pytest.mark.parametrize(
+    ("action", "kind"),
+    [
+        ("replace", "edit"),
+        ("create", "edit"),
+        ("open", "read"),
+        ("locate", "search"),
+        ("review", "review"),
+    ],
+)
+def test_guarded_shell_helpers_are_actions_not_tool_errors(action: str, kind: str) -> None:
+    args = {"command": "python /tmp/gemma-tools.py " + action + " source.py"}
+    assert action_kind("run_command", args) == kind
+    assert error_kind("run_command", args, {"exit_code": 0}) is None
 
 
 def test_later_observation_is_merged_without_double_counting_the_action() -> None:

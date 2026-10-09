@@ -224,12 +224,14 @@ def create_source(root: Path, filename: str, content: str) -> dict[str, Any]:
     return {"changed": True, "path": name, "next": "Verify imports and the public interface"}
 
 
-def execute(root: Path, command: str, state: dict[str, Any]) -> dict[str, Any]:
+def execute(
+    root: Path, command: str, state: dict[str, Any], *, reject_repeats: bool = True
+) -> dict[str, Any]:
     key = hashlib.sha256(
         (command + _git(root, "diff", "HEAD").decode(errors="replace")).encode()
     ).hexdigest()
     repeated = state["commands"].get(key, 0)
-    if repeated >= 2:
+    if repeated >= 2 and reject_repeats:
         return {
             "executed": False,
             "error": "Same command and source diff already ran twice. Reuse its evidence or change the hypothesis.",
@@ -357,3 +359,91 @@ def workbench_main(root: Path, argv: list[str] | None = None) -> None:
         }
     state_path.write_text(json.dumps(state))
     print(json.dumps(result))
+
+
+def replace_lines(
+    root: Path, filename: str, start: int, end: int, observed_sha: str, replacement: str
+) -> dict[str, Any]:
+    """Replace an observed source range only if its file bytes still match the read."""
+    path = _repo_path(root, filename)
+    name = str(path.relative_to(root.resolve()))
+    if _protected(name):
+        return {"changed": False, "error": "Protected test/build configuration"}
+    content = path.read_bytes()
+    if len(observed_sha) != 12 or hashlib.sha256(content).hexdigest()[:12] != observed_sha:
+        return {"changed": False, "error": "Stale file SHA; open the source again"}
+    lines = content.decode().splitlines(keepends=True)
+    if start < 1 or end < start or end > len(lines) or end - start >= 60:
+        return {"changed": False, "error": "Use a valid observed range of at most 60 lines"}
+    if replacement and not replacement.endswith("\n") and end < len(lines):
+        return {"changed": False, "error": "End replacement lines with a newline"}
+    revised = "".join(lines[: start - 1]) + replacement + "".join(lines[end:])
+    if path.suffix == ".py":
+        try:
+            ast.parse(revised)
+        except SyntaxError as error:
+            return {"changed": False, "syntax_error": str(error)}
+    path.write_text(revised)
+    return {
+        "changed": True,
+        "path": name,
+        "sha": hashlib.sha256(path.read_bytes()).hexdigest()[:12],
+    }
+
+
+def command_workbench_main(root: Path, argv: list[str] | None = None) -> None:
+    """Expose guarded actions through shell strings with plain source output."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    state_path, state = _guard_state(root)
+    try:
+        action = args.pop(0)
+        if action == "open":
+            path = _repo_path(root, args[0])
+            result = open_source(
+                root,
+                args[0],
+                args[1] if len(args) > 1 else "1",
+                int(args[2]) if len(args) > 2 else 40,
+            )
+            if "error" in result:
+                raise ValueError(result["error"])
+            print("FILE", args[0], "SHA", hashlib.sha256(path.read_bytes()).hexdigest()[:12])
+            print(result["content"])
+        elif action == "locate":
+            output = []
+            for item in locate(root, args)["matches"]:
+                output.extend(["FILE " + item["path"], item.get("window", "")])
+                for hit in item["hits"]:
+                    output.append(str(hit["line"]) + ": " + hit["text"])
+            print("\n".join(output)[:4000] or "No literal matches; change the query.")
+        elif action == "replace":
+            result = replace_lines(
+                root, args[0], int(args[1]), int(args[2]), args[3], sys.stdin.read()
+            )
+            print(json.dumps(result))
+            if not result["changed"]:
+                raise SystemExit(2)
+        elif action == "create":
+            result = create_source(root, args[0], sys.stdin.read())
+            print(json.dumps(result))
+            if not result["changed"]:
+                raise SystemExit(2)
+        elif action == "exec":
+            # A corrected scratch reproducer can use the same command and source diff.
+            result = execute(root, args[0], state, reject_repeats=False)
+            print("EXIT", result["exit_code"])
+            print(result["stdout"])
+            print(result["stderr"])
+            if result["protected_files_restored"]:
+                print("RESTORED", ", ".join(result["protected_files_restored"]))
+            if result["exit_code"]:
+                raise SystemExit(result["exit_code"])
+        elif action == "review":
+            print(json.dumps(review_source(root)))
+        else:
+            raise ValueError("Actions: locate, open, replace, create, exec, review")
+    except (OSError, ValueError, IndexError, TypeError, subprocess.SubprocessError) as error:
+        print("ERROR:", error)
+        raise SystemExit(2) from error
+    finally:
+        state_path.write_text(json.dumps(state))

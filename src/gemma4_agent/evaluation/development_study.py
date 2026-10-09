@@ -3,6 +3,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -81,13 +82,128 @@ def wait_for_study(path: Path) -> None:
         time.sleep(30)
 
 
+def validate_probe_context(probe: Path, fixture_id: str) -> None:
+    """Check issue and stage-output delivery in actual HTTP requests, even after a PASS."""
+    case = probe / "artifacts" / fixture_id
+    tasks = probe / "config/evaluator-fixture/tasks.jsonl"
+    task = next(
+        json.loads(line)
+        for line in tasks.read_text().splitlines()
+        if json.loads(line)["instance_id"] == fixture_id
+    )
+    issue = " ".join(task["problem_statement"].split())
+    first_requests: dict[str, dict[str, Any]] = {}
+    for line in (case / "http_requests.jsonl").read_text().splitlines():
+        row = json.loads(line)
+        if row["request_kind"] != "agent":
+            continue
+        messages = row["request"]["messages"]
+        system = "\n".join(str(m.get("content", "")) for m in messages if m["role"] == "system")
+        name = re.search(r'Your internal name is "([^"]+)"', system)
+        stage = name[1] if name else row["sampling_role"]
+        first_requests.setdefault(stage, {"role": row["sampling_role"], "request": row["request"]})
+    errors = []
+    checks = {}
+    for stage, row in first_requests.items():
+        if row["role"] == "finish":
+            continue
+        text = " ".join(
+            " ".join(str(m.get("content", "")) for m in row["request"]["messages"]).split()
+        )
+        checks[stage] = issue in text
+        if not checks[stage]:
+            errors.append("Issue missing from first model request of " + stage)
+    if not checks:
+        errors.append("No task-solving model request was recorded")
+    workspace_request = any(
+        tool.get("function", {}).get("name") in {"run_command", "run_skill_script"}
+        for row in first_requests.values()
+        for tool in row["request"].get("tools", [])
+    )
+    if not workspace_request:
+        errors.append("No workspace-capable repair model request was recorded")
+    trace = next((case / "evaluator/traces").glob("trace_*.json"))
+    steps = json.loads(trace.read_text())["steps"]
+    handoffs = {}
+    for config in (probe / "config/submission").rglob("*.yaml"):
+        text = config.read_text()
+        key = re.search(r"(?m)^output_key:\s*(\w+)\s*$", text)
+        name = re.search(r"(?m)^name:\s*([\w-]+)\s*$", text)
+        if not key or not name:
+            continue
+        reports = [
+            s.get("message", "")
+            for s in steps
+            if s.get("source") == "agent"
+            and s.get("extra", {}).get("author") == name[1]
+            and s.get("extra", {}).get("event_type") == "final"
+            and s.get("message")
+        ]
+        report = " ".join(reports[-1].split()) if reports else ""
+        delivered = bool(report) and any(
+            report
+            in " ".join(
+                " ".join(
+                    str(m.get("content", ""))
+                    for m in row["request"]["messages"]
+                    if m["role"] == "system"
+                ).split()
+            )
+            for stage, row in first_requests.items()
+            if stage != name[1]
+        )
+        handoffs[key[1]] = {"producer": name[1], "delivered": delivered}
+        if not delivered:
+            errors.append("Stage output was not delivered to another stage: " + key[1])
+    write_json(
+        case / "context_integrity.json",
+        {
+            "issue_sha256": hashlib.sha256(task["problem_statement"].encode()).hexdigest(),
+            "issue_present_by_stage": checks,
+            "workspace_request_present": workspace_request,
+            "handoffs": handoffs,
+            "errors": errors,
+            "passed": not errors,
+        },
+    )
+    if errors:
+        raise ValueError("Compatibility context failed: " + "; ".join(errors))
+
+
 def validate_probe(probe: Path, fixture_id: str) -> None:
-    """Require the declared finisher to execute once, rather than relying on patch fallback."""
+    """Require real context delivery and declared submission behavior, not only a PASS."""
     case = probe / "artifacts" / fixture_id
     row = json.loads((case / "observation.json").read_text())
     if not row["resolved"] or not row["l4_clock_complete"] or row["http_sampling_errors"]:
         raise ValueError("Compatibility failed: " + probe.name)
+    validate_probe_context(probe, fixture_id)
     metadata = json.loads((probe / "config/candidate_source.json").read_text())
+    if metadata.get("compatibility_requirements", {}).get("bootstrap_once"):
+        trace = next((case / "evaluator/traces").glob("trace_*.json"))
+        actions = actions_from_steps(json.loads(trace.read_text())["steps"])
+        bootstraps = [
+            a
+            for a in actions
+            if a["tool"] == "run_skill_script"
+            and a["args"].get("skill_name") == "command-workbench"
+            and a["args"].get("file_path") == "scripts/bootstrap.py"
+        ]
+        helper_calls = [
+            a
+            for a in actions
+            if a["tool"] == "run_command"
+            and "gemma-tools.py" in a["args"].get("command", "")
+            and a["error_kind"] is None
+        ]
+        installed = (
+            len(bootstraps) == 1
+            and bootstraps[0]["error_kind"] is None
+            and "Installed /tmp/gemma-tools.py" in bootstraps[0]["response"]
+        )
+        if not installed or not helper_calls:
+            raise ValueError(
+                "Guarded shell helper was not installed once and executed: " + probe.name
+            )
     if "finish" in metadata.get("stage_sampling", {}):
         trace = next((case / "evaluator/traces").glob("trace_*.json"))
         actions = actions_from_steps(json.loads(trace.read_text())["steps"])

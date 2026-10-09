@@ -1,0 +1,11 @@
+name: live_swe_agent_repair
+model: gemma-4-31b-it-qat-w4a16-ct
+output_key: repair_report
+instruction: !include ../prompts/system.md
+tools:
+- run_command
+- read_file
+- edit_file
+- write_file
+- get_status
+generate_content_config: !include ../configs/sampling.yaml

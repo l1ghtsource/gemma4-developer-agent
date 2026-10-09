@@ -1,0 +1,360 @@
+# Public agent evaluation
+
+`native_campaign.py` freezes complete upstream sources and connectors before
+inference. `native_sandbox.py` preserves the official local task setup and verifier,
+then launches a separate Python worker. The worker receives a whitelisted issue
+and container reference. Gold patches, verifier test patches and hidden acceptance
+labels remain outside the solver input and sandbox.
+
+Native recipes retain their prompts, tools, history and sampling. Model/provider,
+task-environment, transport and dependency substitutions are listed in each frozen
+`config/connector.json`. Explicit-submit agents score their native submission;
+Qwen Code and OpenCode export workspace edits after original successful CLI completion.
+Native fallbacks remain part of the upstream policy; the connector adds no error salvage.
+Declared improvement runs change only the policy described in their registration.
+
+| Method | Native implementation | Declared substitutions |
+|---|---|---|
+| mini-SWE-agent | Original `DefaultAgent`, model, tool-call parser, Docker command execution and SWE-bench YAML | Gemma endpoint, prepared task container, `/testbed` alias and supported missing-price handling |
+| live-SWE-agent | Complete original SWE-bench configuration, native mini v1 text/bash loop and tool-creation reminders | Same environment/model bridge; compatible mini v1.17.2 is pinned because the authors do not specify a backend version |
+| SWE-agent | Original agent, history, SWE-ReX client/server, persistent bash, registry, editor/file map and review-on-submit | Unix-socket transport, prepared repository, pinned offline editor wheels, local Gemma tokenizer and supported disabling of provider dollar caps |
+| Agentless | Original full 40-patch/40-reproducer recipe and visible-test reranking | Sanitized local dataset, BM25 retrieval in place of OpenAI embeddings, prepared task execution and visible pytest JUnit statuses |
+| Qwen Code | Original standalone headless CLI, prompts, tools, built-in skills, history and compaction | Local Gemma provider and supported 32k context setting, isolated task settings, model-only socket relay and successful-workspace patch export |
+| OpenHands | Original SWE-bench main, SDK tools, public skills, critic, retries and condenser | Pinned SDK dependencies, prepared task clones, offline source/skills bundles and original aggregate patch choice |
+| OpenCode | Original release CLI, build agent, tools, child agents, history and compaction | Local Gemma provider, 32k context metadata, offline native ripgrep, isolated task settings and original session exports |
+| RepoGraph–Agentless | Authors' graph builder and three-stage localization, ten-patch repair, normalization and majority vote | Prepared-base filtered graph and AST, sanitized task, locked isolated dependencies, declared graph/consumer interfaces and 32k token counting |
+
+These are implementations awaiting or undergoing execution, not completed scores.
+Compatibility diagnostics cannot establish quality. The [experiment index](../../../experiments/README.md)
+owns run status and metrics. ADK adapters in `candidates.py` are separate portability
+experiments; they are not reproductions of complete upstream agents.
+
+`kaggle_recovery.py` builds optimized descendants of completed cv_v2 experiments
+040–046 and repeats 047 byte-for-byte as a control. It freezes compact method-specific
+instructions, a standard-library repair-helper skill and declared generation settings.
+Agentless uses a tool-free issue-query planner followed by one repair/validation agent.
+The helper applies only unique exact edits; fuzzy matches suggest locations and never
+change source. All task IDs, scorer/backend bytes and common task budgets are retained.
+These bundled candidates require complete new measurements before gains can be claimed.
+
+In the Linux evaluator environment, launch the comparison from the repository root:
+`PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.kaggle_pool launch --variant recovery-v1`.
+The shared pool performs technical fixtures before registering research experiments.
+
+Run from the repository root in the official evaluator environment with the project
+package available through `PYTHONPATH=src`:
+
+```bash
+CUDA_VISIBLE_DEVICES=4 PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.native evaluate \
+  --method mini-swe-agent --port 8140 --audit-port 8141
+```
+
+`evaluate` first records an ignored runtime diagnostic with an actual Gemma request
+and native tool action, then registers the next experiment and runs dev75. Request
+bytes are forwarded unchanged by the audit proxy. Seeds are not injected. A failed
+compatibility gate cannot create a research score. `probe` runs only that gate;
+`run --experiment <path>` resumes a frozen registration and rejects source drift.
+Workers import the frozen upstream and connector snapshot, not the working tree.
+Use repeated `--probe-id` arguments for compatibility checks across development
+repository families. A native transport startup failure stops the campaign and
+marks it invalid; it cannot become a solver quality score.
+
+Agentless compatibility checks also require a nonempty visible-regression baseline
+without pytest collection errors. Supplemental visible-test dependencies are isolated
+from the official verifier; their setup is in the runtime guide. Native localization
+and test selection reserve completion tokens and chat framing within the 32k ceiling.
+The original prompts, sample counts and reranker remain. The gate reads its effective
+IDs from the frozen split and requires the complete recipe and valid baseline for
+every repository probe.
+
+Qwen Code keeps the original headless CLI and its supported model-provider configuration.
+Its original token clamping and compaction use `contextWindowSize=32768`; sampling and
+thinking overrides are omitted. `native_socket.py` forwards raw model HTTP/SSE bytes
+through the prepared container's temporary-directory mount without external networking.
+The native terminal result must report success before a disposable Git index exports
+committed, staged, unstaged and new nonignored files against the prepared base. This
+does not alter the agent's actual index. Native errors yield no recovered patch.
+The Gemma compatibility gate checks all observed main and side-model requests.
+Original stream messages and the terminal result remain in the run artifacts; CLI
+turn counts are distinguished from the actual audited API request count.
+
+OpenCode uses the authors' `v1.18.35` Linux release and matching source commit.
+The original OpenAI-compatible adapter routes its main, small and child-agent
+roles to the same Gemma endpoint. Provider context metadata is 32768; output
+metadata is 16384, matching the NVIDIA Gemma entry in the pinned upstream
+model-catalog fixture. Original prompts, tool schemas, sampling, pruning and
+compaction remain. Native `--auto` handles permissions in the isolated task;
+offline operation disables update, catalog refresh, sharing and LSP downloads.
+The pinned native ripgrep 15.1.0 binary is preloaded in its usual cache location.
+The release's native search backend selection remains unchanged.
+
+The original JSON event stream has no terminal result envelope. Successful CLI
+exit, no session-error event and a completed native assistant response are
+required before patch export. Unfinished native tool calls cannot count as
+completion. The main session and task-tool child sessions are exported through
+the original CLI; side-model requests are additionally measured by the HTTP
+audit. Native session export redirects stdout to a regular file inside the task
+container before CLI exit; the complete original JSON bytes are retained before
+parsing. This avoids losing large exports through the CLI's stdout pipe.
+CPU fake-model probes test tools and transport, not solve quality.
+
+The optional `provider-budget-v1` adaptation for Qwen Code and OpenCode counts
+the actual serving chat template before inference and decreases only completion
+allowance to available context, reserving 128 framing tokens. It preserves native
+messages, tool schemas, sampling, reasoning and compaction. Oversized inputs fail
+explicitly without truncation, with the native `context_length_exceeded` error
+code so the original recovery policy can recognize them. Original requests and output-change events remain
+beside the byte-preserving auditor's forwarded requests; the compatibility gate
+matches every actual request and checks that only output allowance changed.
+This is a declared provider adaptation, distinct from an unchanged native run.
+
+RepoGraph–Agentless uses the pinned authors' older Agentless integration and
+`run_repograph_agentless.sh` recipe. The graph builder runs inside the prepared
+network-disabled container, with the original scratch-graph test-path filter;
+the AST and graph use only that base. The consumer receives the original graph
+bytes and the same tag records. Declared root/async/tag-coordinate interface
+repairs are recorded by `native_repograph.py`. Localization consumes three
+native queries; repair retains one greedy and nine sampled patches, original
+output allowances and native normalization/voting. The script's repair input is
+wired to the actual localization filename. Its `plausible` flag marks all
+patches true and performs no visible regression or reproducer execution.
+
+Numeric 128000 context comparisons become 31232 while original prompt string
+constants remain. Gemma supplies text token counts; actual full chat requests
+are checked against 32768 before generation. The original ten-sample recipe is
+distinct from the newer Agentless 40-patch/40-reproducer comparison. CPU fake
+provider evidence verifies all three production stages, graph retrieval,
+sampling, native selection and patch application; actual Gemma evaluation is
+a separate gate.
+
+Each method uses 32,768 server context tokens and a recorded 12-hour phase-one batch
+budget, including model startup and task setup. There is no added per-task deadline.
+Original native step/command limits remain in the source configuration. Dollar caps
+cannot represent local GPU cost; elapsed time, calls and token usage are recorded.
+Different native sampling/patch counts make these full-system comparisons. H200
+timing does not establish fit on four L4 GPUs or under competition ADK packaging.
+
+## Context management variants
+
+`--policy context-v1` evaluates a declared adaptation of native mini-SWE or live-SWE.
+The original prompts, action parser, shell tools, temperature and submission remain.
+The model query receives an API view of the history; the saved native trajectory is
+complete. Exact server `/tokenize` counting includes the native tools and Gemma chat
+template. Observations are capped at 6000 characters; older observations can shrink
+to 1200 characters before complete old action/observation groups are removed.
+The original issue and latest complete group are retained. There are no orphan tool
+results and no hidden-test inputs or extra summary-model calls.
+
+The view reserves 8192 output tokens and a 128-token prompt margin inside 32768.
+Thinking is explicitly enabled with a 4096-token budget. This bundles history and
+generation management, so its results cannot isolate their individual effects.
+The compatibility gate checks effective HTTP propagation and observed prompt sizes.
+`context_events.jsonl` and `context_policy_stats` record shortening, eviction and size.
+Native step/command limits remain; no new per-task or tool-call cap is added.
+
+The --method agentless --policy agentless-context-v1 configuration is a separate
+bundled adaptation of the full native recipe. Repair output grows from 1024 to
+4096 tokens and reproducer output from 1024 to 2048. Original prompts, four
+localization samples, 40 patch candidates, 40 reproducer candidates, sampling,
+parser and reranker remain. Every request is counted through the actual server
+chat template with its native system/user messages and actual stage output
+allowance inside 32768 tokens. Provider responses and request hashes are recorded,
+including native retries.
+
+Oversized localization skeletons compact long string payloads, then signature
+annotations/defaults when necessary, to a 7000-token file view. Declared class,
+method, function, argument and assigned-variable identifiers remain. Oversized
+fine-localization views shorten long string values while keeping every original
+source line number. The issue, executable files and editable repair SEARCH context
+are not truncated. Residual oversized requests fail explicitly. No thinking,
+task, turn or tool-call limit is added. This is a system variant, not a causal
+claim about any one of the bundled changes.
+
+```bash
+CUDA_VISIBLE_DEVICES=4 PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.native evaluate \
+  --method mini-swe-agent --policy context-v1 --port 8180 --audit-port 8181
+```
+
+The initial search is two variants on dev75, one per native backend. Completed
+all-task and healthy-task outcomes are compared with the originals and the no-LoRA
+baseline. Selection feedback and L4 replay remain subsequent gates.
+
+## ReX heredoc repair
+
+`--method swe-agent --policy heredoc-v1` preserves complete heredoc commands through
+ReX 1.4's existing raw-command/unique-terminator fallback. The original AST splitter
+can discard an unquoted heredoc body, producing an incomplete command that waits
+for input. A Docker/ReX CPU comparison reproduced this with a model-written dev
+reproducer; both completed after the patch. The affected code is in the
+[pinned upstream implementation](https://github.com/SWE-agent/SWE-ReX/blob/v1.4.0/src/swerex/runtime/local.py).
+
+`rex_compatibility.py` patches only the run's isolated dependency copy and records
+before/after hashes. Prompts, tools, persistent shell, sampling, history, native
+command limits and submission remain. The original native comparison is retained;
+the repair is a separate comparison, not a silent change to its results.
+
+`scripts.harnesses.queue_native` can wait for the preceding owned runner on the same
+GPU to exit, then run a selected native method's compatibility gate and register dev75. It pins
+the prepared implementation hashes and refuses source drift or a missing terminal
+parent status. Queue diagnostics stay in `.runtime/diagnostics/`; they are not scores.
+
+Offline runtime preparation is owned by [runtime/README.md](../../../runtime/README.md).
+
+## SWE-agent Gemma context variant
+
+`--method swe-agent --policy swe-context-v1` bundles the heredoc repair with the
+declared context policy and a Gemma reasoning-field bridge. The original SWE-agent
+model reads assistant content as its thought and ignores Gemma's separate
+`reasoning_content`. The bridge exposes that reasoning to the original thought
+field and restores the original final content plus a `reasoning` alias for the next
+provider request. On the pinned vLLM protocol, that alias reaches the Gemma template;
+`reasoning_content` alone is dropped. Original tool calls and prompts remain.
+
+`native_swe_context.py` bounds only the API view of the native history. It counts the
+actual tool schemas and prepared reasoning view through the server's `/tokenize`
+endpoint, reserves 8192 output tokens and 128 prompt margin tokens within 32768,
+and enables thinking with a 4096-token budget. It preserves upstream retries,
+temperature, top_p, parser, tools, review and submission. The full original history
+and raw provider responses remain available in the trace.
+
+A CPU fixture exercised five original tool-loop requests with the real Gemma token
+counter and reasoning round-trip. A separate long-history fixture exercised complete
+action-group eviction without mutating native history. These are compatibility
+checks, not solve improvements. Before development registration, a real Gemma probe
+must observe bounded queries, effective HTTP generation settings and reasoning in
+the next provider history. This bundle needs its own comparison; it cannot establish
+a causal gain for an individual component.
+
+SWE-agent's native output-token estimate omits tool arguments and separate reasoning.
+The transparent completion observer records actual provider usage for future runs,
+archives responses before adaptation, and retains native estimates separately.
+Requests that fail without returning usage have unknown token cost.
+
+`--policy swe-environment-v1` retains that context/reasoning/heredoc bundle and
+adds private `python`/`python3` PATH wrappers in the native persistent shell.
+The wrappers invoke the initial prepared task interpreter, prepend original native
+tool libraries, preserve the current model-set PYTHONPATH and append the prepared
+dependency paths. The native tool sources and persistent shell variable are not
+rewritten. ReX's isolated server and the official verifier environment remain.
+The adapter records wrapper hashes and observes the original registry after tool
+installation. Explicit interpreter paths and a replacement PATH can bypass these
+wrappers; this is a declared environment adaptation, not complete shell isolation.
+
+`--method repograph-agentless --policy repograph-context-v1` compacts only
+oversized disposable localization skeletons to 7000 Gemma text tokens per file.
+It first shortens long literals, then removes annotations/default payloads if
+necessary while preserving identifiers. Original prompt strings, graph, ten-patch
+recipe, output allowances and voting remain. The exact full provider request still
+must fit 32768; oversized issues, identifiers or editable repair views fail explicitly.
+Source/view hashes and token counts are retained. Both variants require complete
+real-Gemma compatibility probes before separate dev75 registration.
+
+## Qwen estimate padding adaptation
+
+`qwen-context-v1` retains the complete pinned standalone Qwen Code CLI and the
+`provider-budget-v1` exact request guard. Its only native bundle edit changes
+`ESTIMATE_CLAMP_OVERHEAD_PAD` from 20000 to zero. The native 10000-token clamp
+margin, 4000-token room floor, output ceiling, compaction thresholds and recovery
+remain. The provider bridge counts the complete messages and tools through the
+serving tokenizer before every request and reserves 128 framing tokens within
+32768; input overflow remains an explicit failure without truncation.
+
+The adaptation accepts only the recorded original bundle hash and requires the
+exact provider bridge. Every attempt records the original/adapted hashes and the
+single changed initializer. The original source/archive stays unchanged. This is
+a declared context adaptation, not an unchanged-native measurement or a proved
+quality gain. Registration requires a complete real-Gemma compatibility probe;
+CPU checks alone do not establish solve performance.
+
+The provider observer saves unchanged raw response bytes and their request/body
+hashes, HTTP status and complete-stream flag. These records distinguish native
+parsing or premature completion from provider truncation without changing responses.
+
+## RepoGraph graph preparation
+
+The [original RepoGraph integrations](https://github.com/ozyyshr/RepoGraph) include
+their own vendored Agentless and SWE-agent recipes. A graph tool or an unrelated
+agent using its prompt is not a reproduction of either full integration.
+
+`native_repograph.prepare_repograph_source(source, target)` accepts the graph
+sources pinned at `6c3977d87845993bf2c0359b4ac752278d7f3c45`. It leaves the downloaded
+source untouched and records every compatibility edit with original/adapted hashes:
+root-relative file paths, namedtuple-to-dictionary tags, async AST entries that
+match tree-sitter captures, capture-based class categories, unchanged Python3
+identifier spellings, and the class-method separator expected by the graph reader.
+The original graph algorithm and neighborhood retrieval remain.
+
+`collect_repograph_outputs(raw, target, instance_id)` retains the original graph
+bytes and raw JSONL tags, converting those records to the JSON array required by
+the original Agentless consumer. It does not load downloaded graph pickles.
+Graph generation must run on the sanitized base checkout in its prepared task
+container: the original import-inspection code executes repository imports.
+Do not substitute cached SWE-bench graphs for locally generated task graphs.
+
+The locked graph environment and offline preparation command are in
+[the runtime guide](../../../runtime/README.md#repograph-builder-preparation).
+CPU fixtures cover root paths, nested packages, async functions/methods, native
+graph output and consumer serialization. The adapted builder also completed
+inside the Linux task container on development base snapshots from FastAPI,
+HTTPX, Requests and Rich, without changing their checkouts. Full original-agent compatibility and
+dev75 quality remain pending. Original symbol collisions and incomplete directed
+call relationships remain limitations; successful construction is not evidence of
+retrieval quality.
+
+`prepare_repograph_agentless_source(source, target)` copies the pinned authors'
+Agentless integration, preserving its prompts, 10-sample recipe and reranker.
+Its manifest records the removed first-55-task resume offset, matching root/async
+AST entries, and conversion of native zero-based reference ranges to the scalar
+positions expected by the enclosing-scope lookup. Raw graph tags remain unchanged.
+The original `--plausible` option loads a constant `True`; it does not execute tests.
+This historical recipe differs from the current Agentless 40-patch recipe.
+The isolated `agentless` dependency group pins the authors' OpenAI, tokenizer and
+CST packages; HTTPX0.27.2 retains the API expected by their OpenAI1.42 client.
+An isolated Linux CPU probe completed the original three-stage recipe with a
+synthetic repository and fake model: graph dependencies reached localization
+and repair, all 10 samples reached normalization/reranking, and the selected patch
+applied and corrected the example. This does not establish actual Gemma
+compatibility, context fit, solve quality or competition portability.
+
+## OpenHands native runtime
+
+`native_openhands.run_openhands(request, output)` invokes the pinned authors'
+`benchmarks.swebench.run_infer.main()` with its original agent, prompts, tools,
+critic, retries, fake-user continuation, condenser and patch aggregation. The
+adapter supplies a sanitized issue/repository row, a local model endpoint and fresh
+network-disabled agent-server workspaces built from the official prepared task.
+The prepared repository's synthetic Git baseline replaces the historical base SHA
+inside this adapter. No new per-task limit or generation override is introduced.
+
+The request supplies `container_id`, `api_base`, `instance_id`, `repo`,
+`problem_statement`, `model_name`, `openhands_site`, and the three bundle paths and
+pinned commits (`benchmark_bundle`/`benchmark_commit`, `sdk_bundle`/`sdk_commit`,
+`extensions_bundle`/`extensions_commit`). `tokenizer_path` optionally supplies a
+local tokenizer JSON to the original SDK token counter. The model input ceiling
+is 32768. Upstream LLM and benchmark defaults otherwise remain in force.
+
+The connector preserves the original aggregated patch and all available critic
+attempt metrics. A native error-recovered patch follows upstream selection;
+there is no additional salvage rule. Audited HTTP counts are still needed because
+upstream metrics may omit failed inner retries. Runtime transport and setup
+substitutions must be recorded when this adapter enters the campaign. The official
+task image has no Conda environment matching the default upstream instruction;
+that environment difference is retained and must be disclosed in a scored run.
+
+Prepared bind-mounted site-packages are snapshotted into the private image and
+restored for each native attempt. PYTHONPATH and generated editable-install metadata
+point to the active cloned repository; the test interpreter retains task dependencies.
+Restoration replaces directory contents while preserving a mounted directory root.
+Private containers retain startup logs until owned cleanup removes them and their
+anonymous volumes.
+The native SDK site is mounted read-only. The original benchmark environment setup
+commands run on each fresh workspace. The parent evaluator can release recorded
+private containers, sockets and images after a worker exits or is killed.
+
+CPU fake-model checks exercised the complete original entry point, native file editor,
+terminal, finish and aggregation, and loaded 68 public skills. Both flat and `src`
+repository fixtures imported edited code and prepared bind-mounted dependencies.
+These are compatibility checks. `--method openhands` is integrated with source and
+Git-submodule freezing; real Gemma compatibility and a registered development result
+remain pending. Pinned packages and payload construction are described in
+[runtime/README.md](../../../runtime/README.md).

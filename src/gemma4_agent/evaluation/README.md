@@ -32,7 +32,9 @@ AST/patch utilities, including async indexing; its native 40-sample test/reranki
 recipe is not reproduced. SWE-agent retains its editor behind skill dispatch. Other
 native tools are mapped to official workspace tools. The baseline solver files are copied byte-for-byte from Andrey's submissions/sub1 and verified against the captured source hashes. Effective prompts and tool schemas
 are captured in each worker's http_requests.jsonl outside the solver sandbox. HTTP
-response status, usage and latency are recorded separately. A direct AsyncOpenAI
+response choices, status, usage and latency are recorded separately, before ADK
+processes the response. This does not expose the pre-parser model token stream.
+A direct AsyncOpenAI
 connection with httpx observation replaces the forwarding HTTP server; cancelling a
 model call closes the actual upstream socket. Each worker has one connection and
 SDK HTTP retries are disabled; the stock ADK retry plugin still handles transient
@@ -79,6 +81,11 @@ cohorts are separately registered prompt_search studies, with success controls a
 selection reasons, and never supply the full validation score. Solver behavior is
 entirely in the packaged YAML/prompts/skills. Budget ownership remains in the
 validation contract.
+Development probes also inspect actual HTTP context delivery. Every solving stage
+must receive the fixture issue in its first request, every declared output_key must
+deliver its final report to another stage, and a workspace-capable repair request
+must occur. An independent submission stage must actually submit exactly once.
+A recovered passing diff alone cannot qualify a package with a broken handoff.
 `python -m scripts.validation.compare_study <pool.json> --output <report.json>`
 requires completed, unchanged packages and exact matched task IDs. It reports
 gains and losses against each method's control240; `--control <experiment_name>`
@@ -105,7 +112,8 @@ L4Clock replaces measured model latency with Andrey's sequential TP4 token fit a
 retains real setup/tool time. H200 wall time remains separate. Complete primary solve
 rate and projected 120-task cost are reported alongside a fixed-order proportional
 budget-prefix score on denominator 317. This prefix is a timing diagnostic, not a
-new filtered set or a real L4 benchmark. The active user-selected profile is Andrey sub1: 270 virtual L4 seconds, 45 counted tools, 80 model turns and a 300-second command timeout. These are experiment settings.
+new filtered set or a real L4 benchmark. Profile selection and budget ownership
+belong in the validation contract; each run freezes the selected values.
 The package declares the selected budgets in eval_config.yaml and the SDK worker applies
 them with EvaluationBudget. The legacy unlimited profile declares null values. Swegemma 0.2.7 nevertheless has a hardcoded 500-call
 fallback for null turns. A hash-pinned, in-memory budget overlay replaces that

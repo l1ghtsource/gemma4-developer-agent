@@ -27,6 +27,72 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-09_161_agentless-retained-finish-regression](2026-10-09_161_agentless-retained-finish-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_160_agentless-retained-regression](2026-10-09_160_agentless-retained-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_159_baseline-command-only-regression](2026-10-09_159_baseline-command-only-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_158_baseline-control240-regression](2026-10-09_158_baseline-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_157_qwen-code-command-only-regression](2026-10-09_157_qwen-code-command-only-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_156_qwen-code-control240-regression](2026-10-09_156_qwen-code-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_155_opencode-command-only-regression](2026-10-09_155_opencode-command-only-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_154_opencode-control240-regression](2026-10-09_154_opencode-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_153_openhands-command-only-regression](2026-10-09_153_openhands-command-only-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_152_openhands-control240-regression](2026-10-09_152_openhands-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_151_agentless-command-only-regression](2026-10-09_151_agentless-command-only-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_150_agentless-control240-regression](2026-10-09_150_agentless-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_149_swe-agent-command-only-regression](2026-10-09_149_swe-agent-command-only-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_148_swe-agent-control240-regression](2026-10-09_148_swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_147_live-swe-agent-command-only-regression](2026-10-09_147_live-swe-agent-command-only-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_146_live-swe-agent-control240-regression](2026-10-09_146_live-swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_145_mini-swe-agent-command-only-regression](2026-10-09_145_mini-swe-agent-command-only-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_144_mini-swe-agent-control240-regression](2026-10-09_144_mini-swe-agent-control240-regression/experiment.md) | cv_v2 targeted_regression, 240s | 40 planned | — | running |
+| [2026-10-09_143_baseline-retained-finish-regression](2026-10-09_143_baseline-retained-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_142_baseline-retained-regression](2026-10-09_142_baseline-retained-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_141_qwen-code-retained-finish-regression](2026-10-09_141_qwen-code-retained-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_140_qwen-code-retained-regression](2026-10-09_140_qwen-code-retained-regression/experiment.md) | cv_v2 regression, 240s | 20 | 1/20 | done |
+| [2026-10-09_139_opencode-retained-finish-regression](2026-10-09_139_opencode-retained-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_138_opencode-retained-regression](2026-10-09_138_opencode-retained-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_137_openhands-retained-finish-regression](2026-10-09_137_openhands-retained-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 1/20 | done |
+| [2026-10-09_136_openhands-retained-regression](2026-10-09_136_openhands-retained-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_135_agentless-retained-finish-regression](2026-10-09_135_agentless-retained-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 0/20 | done |
+| [2026-10-09_134_agentless-retained-regression](2026-10-09_134_agentless-retained-regression/experiment.md) | cv_v2 regression, 240s | 20 | 1/20 | done |
+| [2026-10-09_133_swe-agent-retained-finish-regression](2026-10-09_133_swe-agent-retained-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_132_swe-agent-retained-regression](2026-10-09_132_swe-agent-retained-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_131_live-swe-agent-retained-finish-regression](2026-10-09_131_live-swe-agent-retained-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_130_live-swe-agent-retained-regression](2026-10-09_130_live-swe-agent-retained-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_129_mini-swe-agent-retained-finish-regression](2026-10-09_129_mini-swe-agent-retained-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 1/20 | done |
+| [2026-10-09_128_mini-swe-agent-retained-regression](2026-10-09_128_mini-swe-agent-retained-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_127_baseline-guarded-finish-regression](2026-10-09_127_baseline-guarded-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_126_baseline-efficient-finish-regression](2026-10-09_126_baseline-efficient-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_125_baseline-guarded-tools-v2-regression](2026-10-09_125_baseline-guarded-tools-v2-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_124_baseline-control240-regression](2026-10-09_124_baseline-control240-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_123_qwen-code-guarded-finish-regression](2026-10-09_123_qwen-code-guarded-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_122_qwen-code-efficient-finish-regression](2026-10-09_122_qwen-code-efficient-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 5/20 | done |
+| [2026-10-09_121_qwen-code-guarded-tools-v2-regression](2026-10-09_121_qwen-code-guarded-tools-v2-regression/experiment.md) | cv_v2 regression, 240s | 20 | 4/20 | done |
+| [2026-10-09_120_qwen-code-control240-regression](2026-10-09_120_qwen-code-control240-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_119_opencode-guarded-finish-regression](2026-10-09_119_opencode-guarded-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 1/20 | done |
+| [2026-10-09_118_opencode-efficient-finish-regression](2026-10-09_118_opencode-efficient-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_117_opencode-guarded-tools-v2-regression](2026-10-09_117_opencode-guarded-tools-v2-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_116_opencode-control240-regression](2026-10-09_116_opencode-control240-regression/experiment.md) | cv_v2 regression, 240s | 20 | 0/20 | done |
+| [2026-10-09_115_openhands-guarded-finish-regression](2026-10-09_115_openhands-guarded-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_114_openhands-efficient-finish-regression](2026-10-09_114_openhands-efficient-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 1/20 | done |
+| [2026-10-09_113_openhands-guarded-tools-v2-regression](2026-10-09_113_openhands-guarded-tools-v2-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_112_openhands-control240-regression](2026-10-09_112_openhands-control240-regression/experiment.md) | cv_v2 regression, 240s | 20 | 1/20 | done |
+| [2026-10-09_111_agentless-guarded-finish-regression](2026-10-09_111_agentless-guarded-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_110_agentless-efficient-finish-regression](2026-10-09_110_agentless-efficient-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_109_agentless-guarded-tools-v2-regression](2026-10-09_109_agentless-guarded-tools-v2-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_108_agentless-control240-regression](2026-10-09_108_agentless-control240-regression/experiment.md) | cv_v2 regression, 240s | 20 | 0/20 | done |
+| [2026-10-09_107_swe-agent-guarded-finish-regression](2026-10-09_107_swe-agent-guarded-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_106_swe-agent-efficient-finish-regression](2026-10-09_106_swe-agent-efficient-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 1/20 | done |
+| [2026-10-09_105_swe-agent-guarded-tools-v2-regression](2026-10-09_105_swe-agent-guarded-tools-v2-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_104_swe-agent-control240-regression](2026-10-09_104_swe-agent-control240-regression/experiment.md) | cv_v2 regression, 240s | 20 | 1/20 | done |
+| [2026-10-09_103_live-swe-agent-guarded-finish-regression](2026-10-09_103_live-swe-agent-guarded-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_102_live-swe-agent-efficient-finish-regression](2026-10-09_102_live-swe-agent-efficient-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_101_live-swe-agent-guarded-tools-v2-regression](2026-10-09_101_live-swe-agent-guarded-tools-v2-regression/experiment.md) | cv_v2 regression, 240s | 20 | 3/20 | done |
+| [2026-10-09_100_live-swe-agent-control240-regression](2026-10-09_100_live-swe-agent-control240-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_099_mini-swe-agent-guarded-finish-regression](2026-10-09_099_mini-swe-agent-guarded-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_098_mini-swe-agent-efficient-finish-regression](2026-10-09_098_mini-swe-agent-efficient-finish-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_097_mini-swe-agent-guarded-tools-v2-regression](2026-10-09_097_mini-swe-agent-guarded-tools-v2-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
+| [2026-10-09_096_mini-swe-agent-control240-regression](2026-10-09_096_mini-swe-agent-control240-regression/experiment.md) | cv_v2 regression, 240s | 20 | 2/20 | done |
 | [2026-10-09_095_baseline-guarded-regression](2026-10-09_095_baseline-guarded-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 1/40 diagnostic | done; reject |
 | [2026-10-09_094_baseline-efficient-regression](2026-10-09_094_baseline-efficient-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 3/40 diagnostic | done; reject |
 | [2026-10-09_093_baseline-control240-regression](2026-10-09_093_baseline-control240-regression/experiment.md) | cv_v2 targeted regression, 240s | 40 | 4/40 diagnostic | done; baseline |

@@ -28,7 +28,9 @@ def error_kind(tool: str, args: dict[str, Any], observation: dict[str, Any]) -> 
         payload = decode_observation(observation.get("stdout", ""))
         if payload:
             code = payload.get("exit_code", code)
-            if payload.get("changed") is False and "matches" in payload:
+            if payload.get("changed") is False and (
+                "matches" in payload or "exact_matches" in payload
+            ):
                 return "edit_mismatch"
             if payload.get("error") or payload.get("syntax_error"):
                 observation = observation | {"status": "error", "skill_result": payload}
@@ -42,6 +44,13 @@ def error_kind(tool: str, args: dict[str, Any], observation: dict[str, Any]) -> 
         return None
     if observation.get("error_code") in {"SKILL_NOT_FOUND", "SCRIPT_NOT_FOUND"}:
         return "skill_dispatch"
+    if tool == "run_skill_script" and "execution time budget exceeded" in text.lower():
+        return "skill_task_deadline"
+    if observation.get("error_code") == "INVALID_ARGUMENTS" or re.search(
+        r"mandatory input parameters|missing required|Argument .* is required|unexpected keyword argument",
+        text,
+    ):
+        return "tool_schema" if tool != "run_command" else "command_error"
     for label, pattern in (
         ("syntax", r"SyntaxError|IndentationError|unterminated string|unexpected character"),
         ("collection", r"ERROR collecting|INTERNALERROR|ImportError while loading conftest"),
@@ -87,6 +96,14 @@ def action_kind(tool: str, args: dict[str, Any]) -> str:
             }.get(action, "skill")
         args = {"command": skill_args[1] if len(skill_args) > 1 else ""}
     command = str(args.get("command", ""))
+    if re.search(r"gemma-tools\.py\s+(replace|create)\b", command):
+        return "edit"
+    if re.search(r"gemma-tools\.py\s+open\b", command):
+        return "read"
+    if re.search(r"gemma-tools\.py\s+locate\b", command):
+        return "search"
+    if re.search(r"gemma-tools\.py\s+review\b", command):
+        return "review"
     if re.search(
         r"apply_patch|sed\s+-i|\.write_text\(|open\([^\n]+['\"]w|cat[^\n]+>\s*\S", command
     ):
@@ -203,8 +220,10 @@ def audit_case(directory: Path) -> dict[str, Any]:
     signal = []
     if row["outcome"] == "timeout" and first_edit is None:
         signal.append("no_edit_before_timeout")
-    if errors["edit_mismatch"] or errors["edit_or_skill_error"]:
+    if errors["edit_mismatch"] or errors["edit_or_skill_error"] or errors["tool_schema"]:
         signal.append("edit_contract")
+    if errors["skill_task_deadline"]:
+        signal.append("skill_task_deadline")
     if errors["syntax"] or patch["conflict_markers"] or "SyntaxError" in final_output:
         signal.append("invalid_source")
     if "ContextWindowExceeded" in (row.get("error") or ""):

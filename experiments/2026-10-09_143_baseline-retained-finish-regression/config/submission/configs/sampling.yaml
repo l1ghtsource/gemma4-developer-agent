@@ -1,0 +1,8 @@
+# Low temperature as in the LB-scoring public configs; thinking on (budget now reaches vLLM in wheelhouse v28).
+temperature: 0.2
+top_p: 0.95
+top_k: 40
+max_output_tokens: 8192
+thinking_config:
+  include_thoughts: true
+  thinking_budget: 4096

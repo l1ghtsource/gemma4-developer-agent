@@ -1,0 +1,15 @@
+{
+  "schema_version": "experiment_v2",
+  "status": "running",
+  "incomplete": true,
+  "derived": null,
+  "progress": {
+    "completed": 2,
+    "planned": 40,
+    "observed_passes": 0,
+    "partial": true
+  },
+  "decision": "pending",
+  "started_at_utc": "2026-10-09T11:00:57.883003+00:00",
+  "pid": 517323
+}

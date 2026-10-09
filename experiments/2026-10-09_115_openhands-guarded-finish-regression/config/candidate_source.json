@@ -1,0 +1,147 @@
+{
+  "method": "openhands",
+  "source_url": "https://github.com/OpenHands/software-agent-sdk",
+  "source_commit": "43376f1868ffd702746080714a59c16d3f69ec12",
+  "native_prompt_capture": {
+    "native_run": "2026-10-08_014_openhands-native",
+    "native_request_path": "experiments/2026-10-08_014_openhands-native/artifacts/replicate-0/fastapi_11194/attempt-0001/http_requests.jsonl",
+    "system_sha256": "b5e5281fa897b6a668ef8fa89ced28e04ece17a7df2ce25640d9dba5656de3eb",
+    "tool_names": [
+      "terminal",
+      "file_editor",
+      "task_tracker",
+      "finish",
+      "think",
+      "invoke_skill"
+    ],
+    "sampling": {
+      "temperature": null,
+      "top_p": null,
+      "top_k": null,
+      "max_tokens": null,
+      "chat_template_kwargs": null
+    }
+  },
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory",
+    "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+    "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+    "Real four-L4 timing, parser parity and reserve still require a deployment replay"
+  ],
+  "parent_exp": "2026-10-08_068_openhands-recovery-v1-kaggle-cv2",
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "failure-repair-240-v1",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "candidate_sha256": "a6121046fbf12554b22f8f945ca5a73ec62cb2e435cb57f36d22ff1d8526883e",
+  "solver_files_sha256": {
+    "agent.yaml": "ba58a1e1b9632b71192dcf5c08ff1801c3e05c0a8d38ca15c08e22cc8a0d6a8e",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "1a1dc74c7c69abe2eaa35ae829eff722c6afa6ac49658b809c7d6f46bef42fb6",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 2048,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 512
+    }
+  },
+  "budget_profile": "conservative",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score",
+  "variant": "guarded-finish",
+  "hypothesis": "Recover observed error classes while retaining successful repairs within a conservative deployment budget",
+  "single_change": "Bundled method-specific compact policy, literal requirement/boundary verification, no duplicate issue/hints in system instruction, terminal submission policy, 512 thinking / 2048 output, mandatory guarded workspace skill, persistent sandbox scratch with virtual-path translation, syntax-safe new modules and 30-second command wrapper; separate zero-thinking submission stage with no history or workspace tools",
+  "method_strategy": "Use a compact CodeAct cycle: state one causal hypothesis, execute one action, inspect its observation and refine the hypothesis only if contradicted. Apply the source fix before building an elaborate reproducer. Repeated setup or fixture failures are a reason to use an inline check, not to rewrite the test environment.",
+  "stage_sampling": {
+    "repair": {
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "max_output_tokens": 2048,
+      "thinking_config": {
+        "include_thoughts": true,
+        "thinking_budget": 512
+      }
+    },
+    "finish": {
+      "temperature": 0.0,
+      "max_output_tokens": 128,
+      "thinking_config": {
+        "include_thoughts": false,
+        "thinking_budget": 0
+      }
+    }
+  },
+  "parent_candidate_sha256": "91f5f080dc0d0bcde0c73f18dd4b082e29556d200e8ce6f795c33b4271dbf905",
+  "failure_analysis_path": "experiments/2026-10-08_044_openhands-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "8552dd1d038a04c474fbfee6aac86d32180699bffc57f7f09aa209bf3181e290",
+  "submission_files": {
+    "agent.yaml": "f1fa82af3fd4cb5cd38b0c13249d71f4a5072e7ee8ce33c96e2d9acdf6c5a900",
+    "configs/finish.yaml": "424156fd985307720028a4429cae2dc1e2d1b9c52167c68848a197ab0709ea9f",
+    "configs/sampling.yaml": "cfe0a11d842153836c03c2631dcd234b78efe87b66b0807b6d98d9d8400db09d",
+    "eval_config.yaml": "986689bff250c4112a94d7c47403f71ee9b7eeaf5234b09c62ca64fef2d8ffc5",
+    "prompts/finish.md": "85756ebeedaf1630157cfa6b82e3ff5ba2a928e6479a3cc1acb0fba8d02a756d",
+    "prompts/system.md": "981aab36b453686b174ec87163416bfc8fa30a6f5f6d56e06b2cd9c0ba906197",
+    "skills/workbench/SKILL.md": "aff8f7b3b75a7181c436d1a301f27c2f3d5418a3899cd22d5c23742792189619",
+    "skills/workbench/scripts/tools.py": "db3adf38ad738eec64d7cffe40b91d5a7aea63f8bfa0ac6995866cb1138a2f40",
+    "sub_agents/finish.yaml": "575fd039c486b39b6a425b650cb77694f4722bb2617f419f796574be4cdf71f6",
+    "sub_agents/repair.yaml": "7770ca7ad35709e684d702c754496dcd49061745d27f8ed044f8f880784358d8"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Twenty adaptive development cases for scratch persistence, protected tests/config, new module creation, neighboring public contracts and successful repair retention; additional method-preserving original-workflow/sampling repairs and their finisher descendants",
+      "parent_study": "20261009T072759",
+      "task_reasons": {
+        "x_iterative__dvc-10831": "existing failure mechanism or method-specific success control",
+        "x_sqlfluff__sqlfluff-7615": "existing failure mechanism or method-specific success control",
+        "x_graphistry__pygraphistry-1107_interface": "existing failure mechanism or method-specific success control",
+        "x_vprusso__toqito-1484_interface": "existing failure mechanism or method-specific success control",
+        "x_niconoe__pyinaturalist-643": "existing failure mechanism or method-specific success control",
+        "x_agronholm__sqlacodegen-419": "existing failure mechanism or method-specific success control",
+        "x_All-Hands-AI__openhands-aci-157": "existing failure mechanism or method-specific success control",
+        "x_Unidata__MetPy-3796": "previously audited functional boundary failure",
+        "x_QuantEcon__QuantEcon.py-769": "previously audited functional boundary failure",
+        "x_Kozea__Radicale-1766": "previously audited functional boundary failure",
+        "x_amaranth-lang__amaranth-1570": "previously audited functional boundary failure",
+        "x_AbsaOSS__generate-release-notes-207": "previously audited functional boundary failure",
+        "x_pypa__cibuildwheel-2541": "existing failure mechanism or method-specific success control",
+        "x_sqlfluff__sqlfluff-7622": "existing failure mechanism or method-specific success control",
+        "x_pydata__xarray-10185": "existing failure mechanism or method-specific success control",
+        "x_aeye-lab__pymovements-1408": "existing failure mechanism or method-specific success control",
+        "x_holoviz__param-1073": "existing failure mechanism or method-specific success control",
+        "x_jelmer__dulwich-1568": "existing failure mechanism or method-specific success control",
+        "x_MahjongRepository__mahjong-62": "existing failure mechanism or method-specific success control",
+        "x_marshmallow-code__marshmallow-2925_interface": "existing failure mechanism or method-specific success control"
+      },
+      "technical_predecessor": {
+        "path": "20261009T090856",
+        "status": "aborted_before_registration",
+        "reason": "Zero-thinking SDK requests omit thinking_token_budget=0; audit rejected the omission. Corrected semantic validation, frozen solvers unchanged."
+      }
+    },
+    "n": 20,
+    "specification_sha256": "20ded6cc3f2604ce8ac0a2001d934654634b1b17c9e2515693f41eb27d432ac7"
+  },
+  "search_budget": {
+    "candidates": 48,
+    "observations_per_candidate": 20,
+    "replicates": 1
+  },
+  "selection_rule": "Compare complete matched observations including fresh control240 replicates. Require restored persistent scratch behavior and no verifier test conflicts in guarded cases; measure PASS gains/losses and successful-case retention. Finisher must actually execute once and terminate. Reject regressions, preserve rejected inputs, and advance only frozen candidates to external317. Subset scores are diagnostic evidence. Compare preservation of original workflows/sampling against compact policies before full promotion."
+}

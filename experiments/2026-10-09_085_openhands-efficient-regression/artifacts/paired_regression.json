@@ -41,5 +41,90 @@
       ],
       "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
     }
+  },
+  "trace_review": {
+    "source_report_sha256": "47062f402d0e71b86331d032b9986a284b206e084ad389a4a098be6fd97337a6",
+    "cases": [
+      {
+        "instance_id": "x_BrianPugh__cyclopts-609",
+        "direction": "gained",
+        "control_outcome": "timeout",
+        "candidate_outcome": "pass",
+        "candidate_tool_errors": {
+          "edit_or_skill_error": 1
+        },
+        "review": "The candidate applies an implementation patch and passes the fixed verifier; the control has no applied implementation fix. This observation does not isolate policy changes from unseeded model variation."
+      },
+      {
+        "instance_id": "x_graphistry__pygraphistry-1107_interface",
+        "direction": "gained",
+        "control_outcome": "timeout",
+        "candidate_outcome": "pass",
+        "candidate_tool_errors": {
+          "wrong_path": 3,
+          "search_miss": 2,
+          "edit_or_skill_error": 1
+        },
+        "review": "The candidate applies an implementation patch and passes the fixed verifier; the control has a non-passing patch. This observation does not isolate policy changes from unseeded model variation."
+      },
+      {
+        "instance_id": "x_jelmer__dulwich-1568",
+        "direction": "gained",
+        "control_outcome": "timeout",
+        "candidate_outcome": "pass",
+        "candidate_tool_errors": {
+          "command_error": 1
+        },
+        "review": "The candidate applies an implementation patch and passes the fixed verifier; the control has a non-passing patch. This observation does not isolate policy changes from unseeded model variation."
+      },
+      {
+        "instance_id": "x_ucfopen__canvasapi-716",
+        "direction": "gained",
+        "control_outcome": "fail",
+        "candidate_outcome": "pass",
+        "candidate_tool_errors": {
+          "command_error": 1,
+          "edit_or_skill_error": 1,
+          "assertion": 1
+        },
+        "review": "The candidate applies an implementation patch and passes the fixed verifier; the control has a non-passing patch. This observation does not isolate policy changes from unseeded model variation."
+      },
+      {
+        "instance_id": "x_niconoe__pyinaturalist-643",
+        "direction": "lost",
+        "control_outcome": "pass",
+        "candidate_outcome": "agent_error",
+        "candidate_tool_errors": {
+          "edit_or_skill_error": 1,
+          "edit_mismatch": 2,
+          "timeout": 1,
+          "wrong_path": 1
+        },
+        "review": "The candidate changes a repository test, and verification cannot apply test_patch. The original failure stays in the denominator; no counterfactual PASS is assumed for the implementation patch."
+      },
+      {
+        "instance_id": "x_sktime__skpro-574",
+        "direction": "lost",
+        "control_outcome": "pass",
+        "candidate_outcome": "timeout",
+        "candidate_tool_errors": {
+          "assertion": 1,
+          "command_error": 1,
+          "wrong_path": 1
+        },
+        "review": "The candidate exhausts its budget without an implementation patch; temporary reproduction files are not counted as a repaired implementation."
+      },
+      {
+        "instance_id": "x_terrapower__armi-2102",
+        "direction": "lost",
+        "control_outcome": "pass",
+        "candidate_outcome": "timeout",
+        "candidate_tool_errors": {
+          "edit_or_skill_error": 1
+        },
+        "review": "The candidate exhausts its budget without an implementation patch; temporary reproduction files are not counted as a repaired implementation."
+      }
+    ],
+    "limitation": "Manual comparisons of observed traces and evaluated patches. Temporary-filename classification is heuristic; raw feedback is development-only and never supplied to the solver."
   }
 }

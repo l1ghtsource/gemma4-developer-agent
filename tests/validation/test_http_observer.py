@@ -39,7 +39,26 @@ def test_observer_keeps_request_bytes_and_response_content_unchanged(
     observer: HttpObserver, payload: dict
 ) -> None:
     body = json.dumps(payload).encode()
-    result = {"choices": [{"finish_reason": "stop"}], "usage": {"completion_tokens": 123}}
+    result = {
+        "choices": [
+            {
+                "finish_reason": "tool_calls",
+                "message": {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "edit_file",
+                                "arguments": '{"new_string":"x\\nold_string: y"}',
+                            }
+                        }
+                    ],
+                },
+            }
+        ],
+        "usage": {"completion_tokens": 123},
+    }
 
     async def check() -> None:
         request = httpx.Request("POST", "http://localhost/v1/chat/completions", content=body)
@@ -55,6 +74,7 @@ def test_observer_keeps_request_bytes_and_response_content_unchanged(
     ]
     assert rows[0]["usage"]["completion_tokens"] == 123
     assert rows[0]["request_number"] == 1
+    assert rows[0]["choices"] == result["choices"]
 
 
 def test_changed_sampling_is_rejected_before_the_provider(

@@ -12,10 +12,20 @@ Substitutions and original source pins: config/candidate_source.json. Immutable 
 
 Task/tool/turn budgets: {'max_time_minutes': 4.0, 'max_tool_calls': 40, 'max_turns': 60, 'timeout_seconds': 60}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.
 
-Status: planned.
+Status: done.
 
 ## Regression results
 
 Completed all 40 selected development cases: **5/40 PASS**. This is a diagnostic cohort, not the external317 score. Against `2026-10-09_078_swe-agent-control240-regression`, 4 tasks gained PASS and 1 lost PASS; net +3. Mean fitted phase1 cost was 234.8 seconds; complete provider usage: true. The [paired artifact](artifacts/paired_regression.json) preserves task IDs, all failures, repository macro difference and the descriptive cluster-bootstrap interval. Model RNG is not paired and this cohort is adaptively selected.
 
 Decision: **inconclusive**. Positive net diagnostic difference, but success losses and unseeded variation require trace review and retention checks before full comparison.
+
+## Behavior retention review
+
+The paired artifact includes all 5 gain/loss trace reviews. The observed losses include unresolved repairs, semantic regressions or test-patch conflicts; a positive net difference alone does not qualify the package. Preserve the previous solver and test the separately registered retained-workflow, protected-tool and command-only descendants.
+
+- x_BrianPugh__cyclopts-609 (gained): The candidate applies an implementation patch and passes the fixed verifier; the control has no applied implementation fix. This observation does not isolate policy changes from unseeded model variation.
+- x_aeye-lab__pymovements-1408 (gained): The candidate applies an implementation patch and passes the fixed verifier; the control has a non-passing patch. This observation does not isolate policy changes from unseeded model variation.
+- x_graphistry__pygraphistry-1107_interface (gained): The candidate applies an implementation patch and passes the fixed verifier; the control has a non-passing patch. This observation does not isolate policy changes from unseeded model variation.
+- x_terrapower__armi-2102 (gained): The candidate applies an implementation patch and passes the fixed verifier; the control has no applied implementation fix. This observation does not isolate policy changes from unseeded model variation.
+- x_BrianPugh__cyclopts-633 (lost): The candidate exhausts its budget without an implementation patch; temporary reproduction files are not counted as a repaired implementation.

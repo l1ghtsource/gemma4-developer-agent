@@ -74,18 +74,54 @@ def test_prepared_package_uses_its_frozen_bytes_not_the_current_builder(register
         study_candidate(root, item, root / "mutated")
 
 
-@pytest.mark.parametrize("submissions", [0, 1, 2])
-def test_finisher_probe_requires_the_stage_not_only_a_recovered_passing_diff(
-    tmp_path: Path, submissions: int
-) -> None:
+@pytest.fixture
+def compatible_probe(tmp_path: Path) -> Path:
     metadata = tmp_path / "config/candidate_source.json"
     metadata.parent.mkdir()
-    metadata.write_text(json.dumps({"stage_sampling": {"finish": {}}}))
+    metadata.write_text(json.dumps({"stage_sampling": {}}))
+    fixture = tmp_path / "config/evaluator-fixture/tasks.jsonl"
+    fixture.parent.mkdir()
+    fixture.write_text(
+        json.dumps(
+            {"instance_id": "fixture", "problem_statement": "Preserve the boundary value 7349."}
+        )
+        + "\n"
+    )
+    (tmp_path / "config/submission").mkdir()
     case = tmp_path / "artifacts/fixture"
     (case / "evaluator/traces").mkdir(parents=True)
     (case / "observation.json").write_text(
         json.dumps({"resolved": True, "l4_clock_complete": True, "http_sampling_errors": []})
     )
+    (case / "http_requests.jsonl").write_text(
+        json.dumps(
+            {
+                "request_kind": "agent",
+                "sampling_role": "main",
+                "request": {
+                    "messages": [
+                        {"role": "system", "content": 'Your internal name is "repair".'},
+                        {"role": "user", "content": "Preserve the boundary value 7349."},
+                    ],
+                    "tools": [{"function": {"name": "run_command"}}],
+                },
+            }
+        )
+        + "\n"
+    )
+    (case / "evaluator/traces/trace_fixture.json").write_text(json.dumps({"steps": []}))
+    return tmp_path
+
+
+@pytest.mark.parametrize("submissions", [0, 1, 2])
+def test_finisher_probe_requires_the_stage_not_only_a_recovered_passing_diff(
+    compatible_probe: Path, submissions: int
+) -> None:
+    tmp_path = compatible_probe
+    (tmp_path / "config/candidate_source.json").write_text(
+        json.dumps({"stage_sampling": {"finish": {}}})
+    )
+    case = tmp_path / "artifacts/fixture"
     steps = [
         {
             "tool_calls": [
@@ -105,3 +141,125 @@ def test_finisher_probe_requires_the_stage_not_only_a_recovered_passing_diff(
     else:
         with pytest.raises(ValueError, match="exactly once"):
             validate_probe(tmp_path, "fixture")
+
+
+@pytest.mark.parametrize("defect", ["repair_issue", "planner_report", "workspace_tools", None])
+@pytest.mark.parametrize("planner_role", ["query_plan", "main"])
+def test_passing_probe_checks_independent_repair_context_and_state_handoff(
+    compatible_probe: Path, defect: str | None, planner_role: str
+) -> None:
+    case = compatible_probe / "artifacts/fixture"
+    http = case / "http_requests.jsonl"
+    repair = json.loads(http.read_text())
+    planner = {
+        "request_kind": "agent",
+        "sampling_role": planner_role,
+        "request": {
+            "messages": [
+                {
+                    "role": "system",
+                    "content": 'Preserve the boundary value 7349. Your internal name is "planner".',
+                },
+            ]
+        },
+    }
+    report = "Search the exact boundary implementation."
+    repair["request"]["messages"] = [
+        {
+            "role": "system",
+            "content": (
+                'Your internal name is "repair". '
+                + ("" if defect == "repair_issue" else "Preserve the boundary value 7349. ")
+                + ("" if defect == "planner_report" else report)
+            ),
+        }
+    ]
+    if defect == "workspace_tools":
+        repair["request"]["tools"] = []
+    http.write_text(json.dumps(planner) + "\n" + json.dumps(repair) + "\n")
+    (compatible_probe / "config/submission/planner.yaml").write_text(
+        "name: planner\noutput_key: query_plan\n"
+    )
+    (case / "evaluator/traces/trace_fixture.json").write_text(
+        json.dumps(
+            {
+                "steps": [
+                    {
+                        "source": "agent",
+                        "message": report,
+                        "extra": {"author": "planner", "event_type": "final"},
+                    },
+                ]
+            }
+        )
+    )
+    if defect is None:
+        validate_probe(compatible_probe, "fixture")
+    else:
+        with pytest.raises(ValueError, match="Compatibility context failed"):
+            validate_probe(compatible_probe, "fixture")
+    audit = json.loads((case / "context_integrity.json").read_text())
+    assert audit["passed"] is (defect is None)
+
+
+@pytest.mark.parametrize(
+    "missing",
+    ["bootstrap", "installation", "helper_call", "bootstrap_failed", "helper_failed", None],
+)
+def test_bootstrap_probe_requires_actual_installation_and_helper_execution(
+    compatible_probe: Path, missing: str | None
+) -> None:
+    (compatible_probe / "config/candidate_source.json").write_text(
+        json.dumps({"compatibility_requirements": {"bootstrap_once": True}})
+    )
+    steps = []
+    if missing != "bootstrap":
+        steps.append(
+            {
+                "tool_calls": [
+                    {
+                        "tool_call_id": "bootstrap",
+                        "function_name": "run_skill_script",
+                        "arguments": {
+                            "skill_name": "command-workbench",
+                            "file_path": "scripts/bootstrap.py",
+                        },
+                    }
+                ],
+                "observation": {
+                    "content": json.dumps(
+                        {
+                            "status": "error" if missing == "bootstrap_failed" else "success",
+                            "stdout": "failed"
+                            if missing == "installation"
+                            else "Installed /tmp/gemma-tools.py",
+                        }
+                    )
+                },
+            }
+        )
+    if missing != "helper_call":
+        steps.append(
+            {
+                "tool_calls": [
+                    {
+                        "tool_call_id": "helper",
+                        "function_name": "run_command",
+                        "arguments": {"command": "python /tmp/gemma-tools.py open source.py 1 20"},
+                    }
+                ],
+                "observation": {
+                    "content": json.dumps(
+                        {"exit_code": 1 if missing == "helper_failed" else 0, "stdout": "source"}
+                    )
+                },
+            }
+        )
+    (compatible_probe / "artifacts/fixture/evaluator/traces/trace_fixture.json").write_text(
+        json.dumps({"steps": steps})
+    )
+    if missing is None:
+        validate_probe(compatible_probe, "fixture")
+    else:
+        with pytest.raises(ValueError, match="not installed once and executed"):
+            validate_probe(compatible_probe, "fixture")

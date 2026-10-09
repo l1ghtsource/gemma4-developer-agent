@@ -1,0 +1,5 @@
+temperature: 0.0
+max_output_tokens: 128
+thinking_config:
+  include_thoughts: false
+  thinking_budget: 0

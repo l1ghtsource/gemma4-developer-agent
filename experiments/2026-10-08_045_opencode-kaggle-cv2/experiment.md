@@ -35,3 +35,11 @@ attempts excluded. It therefore cannot qualify actual deployment runtime. New ca
 must use bounded generation/commands, complete cost accounting and explicit reserve,
 then replay on real L4 before claiming 12-hour compliance. No empirical latency multiplier
 is inferred from the aggregate duration report.
+
+The authenticated competition submissions UI was inspected read-only at
+2026-10-09 10:22 UTC. The entry described as exp045 showed `Notebook Running`,
+with upload time 2026-10-08 17:26:58 UTC and an elapsed display of 17 hours.
+The detail view exposed no queue, stage-1 or stage-2 timing and no execution logs.
+Uploaded-file byte parity was not established. This confirms the ongoing status,
+but upload elapsed time is not a measured GPU execution clock. The timing fit
+remains uncalibrated and this package is not runtime-qualified.

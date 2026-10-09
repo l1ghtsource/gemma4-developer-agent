@@ -84,6 +84,7 @@ class HttpObserver:
                         "wall_s": time.perf_counter()
                         - response.request.extensions["audit_started"],
                         "usage": result.get("usage"),
+                        "choices": result.get("choices"),
                         "finish_reasons": [
                             c.get("finish_reason") for c in result.get("choices", [])
                         ],

@@ -24,7 +24,7 @@ Declared improvement runs change only the policy described in their registration
 | OpenCode | Original release CLI, build agent, tools, child agents, history and compaction | Local Gemma provider, 32k context metadata, offline native ripgrep, isolated task settings and original session exports |
 | RepoGraph–Agentless | Authors' graph builder and three-stage localization, ten-patch repair, normalization and majority vote | Prepared-base filtered graph and AST, sanitized task, locked isolated dependencies, declared graph/consumer interfaces and 32k token counting |
 
-These are implementations awaiting or undergoing execution, not completed scores.
+These descriptions specify reproduced mechanisms, not measured scores.
 Compatibility diagnostics cannot establish quality. The [experiment index](../../../experiments/README.md)
 owns run status and metrics. ADK adapters in `candidates.py` are separate portability
 experiments; they are not reproductions of complete upstream agents.
@@ -36,6 +36,23 @@ Agentless uses a tool-free issue-query planner followed by one repair/validation
 The helper applies only unique exact edits; fuzzy matches suggest locations and never
 change source. All task IDs, scorer/backend bytes and common task budgets are retained.
 These bundled candidates require complete new measurements before gains can be claimed.
+
+`kaggle_improvement.py` builds matched-budget controls and declared descendants of
+completed packaged methods. Efficient and guarded policies compress the repair
+loop; retained policies preserve the original workflow and sampling. Independent
+stages keep their explicit issue and state handoffs. Finisher variants remove
+submission from repair and append an isolated submission stage.
+The command-only variant retains method stages and sampling, while using
+run_command for navigation, syntax-checked exact edits and verification. It removes
+skill dispatch and multi-field workspace calls. These are bundled tool-route/policy
+changes, not native reproductions or isolated prompt ablations. Frozen packages,
+adaptive-cohort outcomes and gains/losses belong in their registered experiments.
+The command-workbench variant installs a standalone helper with one skill call,
+then uses run_command. Reads return plain numbered source; line edits require its
+observed file SHA and pass Python syntax checks. Protected tests/configuration are
+restored after bounded helper commands. The baseline descendant also caps output
+and thinking at 4096/1024. Actual bootstrap/helper execution is a compatibility
+requirement; this mechanism alone does not establish a solve-rate gain.
 
 In the Linux evaluator environment, launch the comparison from the repository root:
 `PYTHONPATH=src .venv-eval/bin/python -m scripts.harnesses.kaggle_pool launch --variant recovery-v1`.

@@ -1,0 +1,9 @@
+name: agentless_repair
+model: gemma-4-31b-it-qat-w4a16-ct
+output_key: repair_report
+instruction: !include ../prompts/system.md
+tools:
+- get_status
+skills:
+- skills/workbench
+generate_content_config: !include ../configs/sampling.yaml

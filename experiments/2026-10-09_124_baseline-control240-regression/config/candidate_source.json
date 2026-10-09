@@ -1,0 +1,103 @@
+{
+  "source_directory": "/data/projects/a_akifev/gemma4-agent/submissions/sub1",
+  "borrowed_at_utc": "2026-10-08T10:39:12.617200+00:00",
+  "files_sha256": {
+    "agent.yaml": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9",
+    "eval_config.yaml": "fb417d066f755f851cdc7e049a3a2cb63241635bd773278087791797478780e1",
+    "prompts/system.md": "b89f290982e493c600942589e489e97644da6a0abbc09f3022e9360cafbf4485",
+    "configs/sampling.yaml": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6"
+  },
+  "adapter_policy": "No LoRA",
+  "source_parent": "001 with refreshed exact sub1 budget/prompt",
+  "method": "baseline",
+  "parent_exp": "2026-10-09_093_baseline-control240-regression",
+  "reproduction_scope": "Exact pinned Andrey sub1 solver package; common external317 evaluator and serving",
+  "candidate_sha256": "909f302eb450f8e570248b179762664c5cea31dcc106afea79f25b797b20dd25",
+  "solver_files_sha256": {
+    "agent.yaml": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9",
+    "configs/sampling.yaml": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6",
+    "eval_config.yaml": "fb417d066f755f851cdc7e049a3a2cb63241635bd773278087791797478780e1",
+    "prompts/system.md": "b89f290982e493c600942589e489e97644da6a0abbc09f3022e9360cafbf4485"
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "top_k": 40,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 4096
+    }
+  },
+  "budget_profile": "conservative",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "compatibility_limitations": [
+    "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+    "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+    "Real four-L4 timing, parser parity and reserve still require a deployment replay"
+  ],
+  "variant": "control240",
+  "campaign": "failure-repair-240-v1",
+  "hypothesis": "Recover observed error classes while retaining successful repairs within a conservative deployment budget",
+  "single_change": "Exact registered solver follow-up on a newly declared cohort; no package changes",
+  "method_strategy": null,
+  "stage_sampling": {},
+  "parent_candidate_sha256": "17be54b6ecc7f863524963ccc285a47de5b230551ea6375977cba8353bff9219",
+  "failure_analysis_path": "experiments/2026-10-08_047_baseline-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "d06414b617bd5f62af0fa5f65bf0af3dafc5a6f7558d41958416c26b32bef077",
+  "submission_files": {
+    "agent.yaml": "50c1258758c3124aee7f00e60fc5bcc0196eecdabc22b666559bf0ff9712e1e9",
+    "configs/sampling.yaml": "7d62cd9764d76fa4d979b545b4751dd0a63bf4feb32419d73a48bf28d098fec6",
+    "eval_config.yaml": "986689bff250c4112a94d7c47403f71ee9b7eeaf5234b09c62ca64fef2d8ffc5",
+    "prompts/system.md": "5c31679c34e175ce8457a7031c505960ddcc2638e79d71ace4947416d5253fcc"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Twenty adaptive development cases for scratch persistence, protected tests/config, new module creation, neighboring public contracts and successful repair retention; additional method-preserving original-workflow/sampling repairs and their finisher descendants",
+      "parent_study": "20261009T072759",
+      "task_reasons": {
+        "x_iterative__dvc-10831": "existing failure mechanism or method-specific success control",
+        "x_sqlfluff__sqlfluff-7615": "existing failure mechanism or method-specific success control",
+        "x_graphistry__pygraphistry-1107_interface": "existing failure mechanism or method-specific success control",
+        "x_vprusso__toqito-1484_interface": "existing failure mechanism or method-specific success control",
+        "x_niconoe__pyinaturalist-643": "existing failure mechanism or method-specific success control",
+        "x_agronholm__sqlacodegen-419": "existing failure mechanism or method-specific success control",
+        "x_All-Hands-AI__openhands-aci-157": "existing failure mechanism or method-specific success control",
+        "x_Unidata__MetPy-3796": "previously audited functional boundary failure",
+        "x_QuantEcon__QuantEcon.py-769": "previously audited functional boundary failure",
+        "x_Kozea__Radicale-1766": "previously audited functional boundary failure",
+        "x_amaranth-lang__amaranth-1570": "previously audited functional boundary failure",
+        "x_AbsaOSS__generate-release-notes-207": "previously audited functional boundary failure",
+        "x_pypa__cibuildwheel-2541": "existing failure mechanism or method-specific success control",
+        "x_sqlfluff__sqlfluff-7622": "existing failure mechanism or method-specific success control",
+        "x_pydata__xarray-10185": "existing failure mechanism or method-specific success control",
+        "x_aeye-lab__pymovements-1408": "existing failure mechanism or method-specific success control",
+        "x_holoviz__param-1073": "existing failure mechanism or method-specific success control",
+        "x_jelmer__dulwich-1568": "existing failure mechanism or method-specific success control",
+        "x_MahjongRepository__mahjong-62": "existing failure mechanism or method-specific success control",
+        "x_marshmallow-code__marshmallow-2925_interface": "existing failure mechanism or method-specific success control"
+      },
+      "technical_predecessor": {
+        "path": "20261009T090856",
+        "status": "aborted_before_registration",
+        "reason": "Zero-thinking SDK requests omit thinking_token_budget=0; audit rejected the omission. Corrected semantic validation, frozen solvers unchanged."
+      }
+    },
+    "n": 20,
+    "specification_sha256": "20ded6cc3f2604ce8ac0a2001d934654634b1b17c9e2515693f41eb27d432ac7"
+  },
+  "search_budget": {
+    "candidates": 48,
+    "observations_per_candidate": 20,
+    "replicates": 1
+  },
+  "selection_rule": "Compare complete matched observations including fresh control240 replicates. Require restored persistent scratch behavior and no verifier test conflicts in guarded cases; measure PASS gains/losses and successful-case retention. Finisher must actually execute once and terminate. Reject regressions, preserve rejected inputs, and advance only frozen candidates to external317. Subset scores are diagnostic evidence. Compare preservation of original workflows/sampling against compact policies before full promotion.",
+  "package_origin_exp": "2026-10-09_093_baseline-control240-regression"
+}

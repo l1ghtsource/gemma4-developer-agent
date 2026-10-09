@@ -41,5 +41,85 @@
       ],
       "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
     }
+  },
+  "trace_review": {
+    "source_report_sha256": "47062f402d0e71b86331d032b9986a284b206e084ad389a4a098be6fd97337a6",
+    "cases": [
+      {
+        "instance_id": "x_delgan__loguru-1451",
+        "direction": "gained",
+        "control_outcome": "timeout",
+        "candidate_outcome": "pass",
+        "candidate_tool_errors": {
+          "syntax": 1
+        },
+        "review": "The candidate applies an implementation patch and passes the fixed verifier; the control has no applied implementation fix. This observation does not isolate policy changes from unseeded model variation."
+      },
+      {
+        "instance_id": "x_ucfopen__canvasapi-716",
+        "direction": "gained",
+        "control_outcome": "timeout",
+        "candidate_outcome": "pass",
+        "candidate_tool_errors": {
+          "edit_or_skill_error": 1,
+          "command_error": 1
+        },
+        "review": "The candidate applies an implementation patch and passes the fixed verifier; the control has no applied implementation fix. This observation does not isolate policy changes from unseeded model variation."
+      },
+      {
+        "instance_id": "x_astanin__python-tabulate-362",
+        "direction": "lost",
+        "control_outcome": "pass",
+        "candidate_outcome": "timeout",
+        "candidate_tool_errors": {
+          "command_error": 4
+        },
+        "review": "The candidate exhausts its budget without an implementation patch; temporary reproduction files are not counted as a repaired implementation."
+      },
+      {
+        "instance_id": "x_holoviz__param-1073",
+        "direction": "lost",
+        "control_outcome": "pass",
+        "candidate_outcome": "timeout",
+        "candidate_tool_errors": {
+          "search_miss": 1
+        },
+        "review": "The candidate exhausts its budget without an implementation patch; temporary reproduction files are not counted as a repaired implementation."
+      },
+      {
+        "instance_id": "x_jelmer__dulwich-1699",
+        "direction": "lost",
+        "control_outcome": "pass",
+        "candidate_outcome": "timeout",
+        "candidate_tool_errors": {
+          "search_miss": 3,
+          "edit_or_skill_error": 1,
+          "assertion": 1,
+          "collection": 1
+        },
+        "review": "The candidate places GIT_CONFIG_SYSTEM inside the GIT_CONFIG_NOSYSTEM gate, while the passing control gives the explicit path its required precedence. One precedence test fails."
+      },
+      {
+        "instance_id": "x_pyomo__pyomo-3541",
+        "direction": "lost",
+        "control_outcome": "pass",
+        "candidate_outcome": "timeout",
+        "candidate_tool_errors": {},
+        "review": "The candidate edits the generic numeric value helper instead of the line-search overflow recovery path repaired by the control. The issue test remains failing."
+      },
+      {
+        "instance_id": "x_terrapower__armi-2102",
+        "direction": "lost",
+        "control_outcome": "pass",
+        "candidate_outcome": "timeout",
+        "candidate_tool_errors": {
+          "edit_or_skill_error": 1,
+          "assertion": 5,
+          "wrong_path": 1
+        },
+        "review": "The only implementation change corrects an exception clause, while the passing control preserves list-vs-string settings based on underlyingType. It fixes a different defect and misses the reported output contract."
+      }
+    ],
+    "limitation": "Manual comparisons of observed traces and evaluated patches. Temporary-filename classification is heuristic; raw feedback is development-only and never supplied to the solver."
   }
 }

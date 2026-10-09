@@ -37,5 +37,57 @@
       ],
       "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
     }
+  },
+  "trace_review": {
+    "source_report_sha256": "47062f402d0e71b86331d032b9986a284b206e084ad389a4a098be6fd97337a6",
+    "cases": [
+      {
+        "instance_id": "x_BrianPugh__cyclopts-633",
+        "direction": "gained",
+        "control_outcome": "timeout",
+        "candidate_outcome": "pass",
+        "candidate_tool_errors": {
+          "command_error": 1,
+          "search_miss": 3,
+          "edit_or_skill_error": 2,
+          "wrong_path": 1
+        },
+        "review": "The candidate applies an implementation patch and passes the fixed verifier; the control has no applied implementation fix. This observation does not isolate policy changes from unseeded model variation."
+      },
+      {
+        "instance_id": "x_astanin__python-tabulate-362",
+        "direction": "gained",
+        "control_outcome": "timeout",
+        "candidate_outcome": "pass",
+        "candidate_tool_errors": {
+          "command_error": 4,
+          "search_miss": 1,
+          "edit_or_skill_error": 2
+        },
+        "review": "The candidate applies an implementation patch and passes the fixed verifier; the control has no applied implementation fix. This observation does not isolate policy changes from unseeded model variation."
+      },
+      {
+        "instance_id": "x_holoviz__param-1073",
+        "direction": "gained",
+        "control_outcome": "timeout",
+        "candidate_outcome": "pass",
+        "candidate_tool_errors": {
+          "edit_or_skill_error": 1,
+          "assertion": 1
+        },
+        "review": "The candidate applies an implementation patch and passes the fixed verifier; the control has no applied implementation fix. This observation does not isolate policy changes from unseeded model variation."
+      },
+      {
+        "instance_id": "x_pyomo__pyomo-3541",
+        "direction": "gained",
+        "control_outcome": "timeout",
+        "candidate_outcome": "pass",
+        "candidate_tool_errors": {
+          "command_error": 4
+        },
+        "review": "The candidate applies an implementation patch and passes the fixed verifier; the control has no applied implementation fix. This observation does not isolate policy changes from unseeded model variation."
+      }
+    ],
+    "limitation": "Manual comparisons of observed traces and evaluated patches. Temporary-filename classification is heuristic; raw feedback is development-only and never supplied to the solver."
   }
 }

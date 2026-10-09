@@ -58,6 +58,8 @@ def parents(tmp_path: Path) -> Path:
         "guarded-finish",
         "retained",
         "retained-finish",
+        "command-only",
+        "command-workbench",
     ],
 )
 def test_parent_is_preserved_and_each_exact_package_declares_the_common_budget(
@@ -76,7 +78,7 @@ def test_parent_is_preserved_and_each_exact_package_declares_the_common_budget(
     if variant != "control240":
         assert "{hints?}" not in (submission / "prompts/system.md").read_text()
         assert metadata["sampling"]["max_output_tokens"] == (
-            4096 if variant.startswith("retained") else 2048
+            4096 if variant.startswith("retained") or variant.startswith("command-") else 2048
         )
     if variant.startswith("guarded"):
         yaml_text = (
@@ -93,3 +95,51 @@ def test_parent_is_preserved_and_each_exact_package_declares_the_common_budget(
         assert "submit_patch" in finish
         assert "include_contents: none" in finish
         assert metadata["stage_sampling"]["finish"]["thinking_config"]["thinking_budget"] == 0
+    if variant == "command-only":
+        config = (submission / "agent.yaml").read_text()
+        assert "read_file" not in config
+        assert "skills:" not in config
+        assert "- run_command" in config
+        prompt = (submission / "prompts/system.md").read_text()
+        assert "old_string" not in prompt
+        assert "ast.parse" in prompt
+    if variant == "command-workbench":
+        assert (submission / "skills/command-workbench/scripts/bootstrap.py").is_file()
+        assert "OBSERVED_SHA" in (submission / "prompts/system.md").read_text()
+
+
+def test_command_tools_keep_agentless_planning_context_and_original_sampling(parents: Path) -> None:
+    parent = next((parents / "experiments").glob(f"*_{PARENTS['agentless']:03d}_*"))
+    original = parent / "config/submission"
+    stages = original / "sub_agents"
+    stages.mkdir()
+    repair = (original / "agent.yaml").read_text() + (
+        "skills:\n- skills/repair-helper\ninclude_contents: none\n"
+    )
+    (stages / "repair.yaml").write_text(repair)
+    planner = "name: planner\noutput_key: query_plan\ninclude_contents: none\ntools: []\n"
+    (stages / "localize.yaml").write_text(planner)
+    (original / "agent.yaml").write_text(
+        "agent_class: SequentialAgent\nname: original_workflow\nsub_agents:\n"
+        "- config_path: sub_agents/localize.yaml\n- config_path: sub_agents/repair.yaml\n"
+    )
+    (original / "skills/repair-helper").mkdir(parents=True)
+    prompt = original / "prompts/system.md"
+    prompt.write_text(prompt.read_text() + "\nIssue query plan:\n{query_plan?}\n")
+    plan = json.loads((parent / "run.json").read_text())
+    plan["candidate_sha256"] = tree_digest(original)
+    (parent / "run.json").write_text(json.dumps(plan))
+    submission = build_improvement(parents, "agentless", "command-only", parents / "command")
+    assert (submission / "agent.yaml").read_bytes() == (original / "agent.yaml").read_bytes()
+    assert (submission / "sub_agents/localize.yaml").read_text() == planner
+    assert (submission / "configs/sampling.yaml").read_bytes() == (
+        original / "configs/sampling.yaml"
+    ).read_bytes()
+    assert "- run_command" in (submission / "sub_agents/repair.yaml").read_text()
+    assert "skills:" not in (submission / "sub_agents/repair.yaml").read_text()
+    assert not (submission / "skills").exists()
+    assert "{query_plan?}" in (submission / "prompts/system.md").read_text()
+    assert "{problem_description}" in (submission / "prompts/system.md").read_text()
+    retained = build_improvement(parents, "agentless", "retained", parents / "retained")
+    assert "{query_plan?}" in (retained / "prompts/system.md").read_text()
+    assert "{problem_description}" in (retained / "prompts/system.md").read_text()

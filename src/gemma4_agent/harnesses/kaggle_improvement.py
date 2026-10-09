@@ -1,3 +1,4 @@
+import ast
 import json
 import re
 import shutil
@@ -78,14 +79,83 @@ pyproject.toml, test files or the pre-existing root conftest.py/pytest.ini.
 Do not repair the test environment. Preserve its existing scaffold in the diff.
 """
 
+COMMAND_CONTRACT = """
+
+Workspace action contract:
+Use only run_command for source navigation, editing and verification. Its sole
+argument is command, a plain shell string. Do not surround argument values with
+Markdown backticks. The other available functions are get_status and submit_patch.
+Use one executable command per response and inspect its actual result.
+
+Search literal identifiers with grep -nF -- and inspect a bounded source window
+with sed -n. Batch related read-only observations when their paths are known.
+For an edit, use a short Python heredoc: read the observed source, assert that the
+exact old block occurs once, replace it, parse the candidate with ast.parse for
+Python, then write it. For a required new module, parse its content before writing.
+If the exact block or syntax check fails, inspect and correct the payload once;
+do not repeat unchanged commands or switch to a guessed whole-file rewrite.
+
+Use the literal public behavior in the issue as the acceptance obligation: exact
+names, return values, exception text, signatures and defaults. Inspect the nearest
+caller or sibling and preserve its previous behavior. A check must assert the
+required output, not merely the absence of an exception. Execute generated code.
+
+Keep scripts and reproducer configuration in /tmp. Leave existing tests,
+dependencies and test/build configuration unchanged. Preserve the pre-existing
+root conftest.py and pytest.ini scaffold. Read existing tests as evidence.
+After one failed fixture/import setup, choose a small available causal check.
+Bound exploratory tests with timeout 30s, capture the exit code and print a short
+log tail. Apply the best evidenced implementation fix before further exploration.
+Call submit_patch once when ready, then reply Submitted and end immediately.
+"""
+
+COMMAND_WORKBENCH_CONTRACT = """
+
+Guarded shell workspace:
+At the start, load the command-workbench skill and run its scripts/bootstrap.py
+once with run_skill_script. Omit args. This installs /tmp/gemma-tools.py.
+After installation, all workspace actions use run_command with a plain command
+string. Do not call run_skill_script again. Keep observations and notes short.
+
+Read: python /tmp/gemma-tools.py open source.py 40 30
+Locate: python /tmp/gemma-tools.py locate 'literal_identifier' 'error text'
+Source windows are plain numbered text with a 12-character file SHA. To replace
+an observed inclusive line range, use a command with a heredoc:
+python /tmp/gemma-tools.py replace source.py START END OBSERVED_SHA <<'PY'
+replacement source lines, preserving the original indentation
+PY
+Copy the actual SHA and line numbers from a fresh read. The replacement contains
+source only, without line-number labels. End it with a newline. A stale file SHA,
+invalid Python or protected test/config path is rejected without mutation.
+Create a required module with create relative/path.py and a source heredoc.
+For checks, use exec 'one shell command'; it caps execution and restores protected
+test/config files. Keep reproductions in /tmp. A corrected scratch reproducer may
+rerun the same command. Review uses python /tmp/gemma-tools.py review.
+
+Apply the implementation fix as soon as its cause is established, before creating
+elaborate mocks or fixtures. Verify the literal output and one neighboring case.
+Preserve exact public names, signatures, defaults and exception text. Execute
+generated code rather than checking only its printed text.
+If bootstrap fails, use direct run_command with an exact Python replacement and
+ast.parse before writing. Preserve existing tests/config and harness scaffold.
+Call submit_patch once when ready, then reply Submitted and end immediately.
+"""
+
 
 def retained_policy(submission: Path, *, staged: bool) -> None:
     """Keep the method's workflow while repairing context and acceptance obligations."""
     path = submission / "prompts/system.md"
     text = path.read_text()
-    text = re.sub(
-        r"\n(?:# )?Issue[^\n]*\n\n?\{problem_description\}.*\Z", "\n", text, flags=re.DOTALL
+    root_config = (submission / "agent.yaml").read_text()
+    repair = submission / (
+        "sub_agents/repair.yaml" if "agent_class: SequentialAgent" in root_config else "agent.yaml"
     )
+    independent = re.search(
+        r"(?m)^include_contents:\s*(?:none|'none'|\"none\")\s*$", repair.read_text()
+    )
+    if not independent:
+        text = re.sub(r"\n(?:# )?Issue[^\n]*\n\n?\{problem_description\}\n?", "\n", text)
+    text = re.sub(r"\n(?:# )?Hints[^\n]*\n\n?\{hints\?\}\n?", "\n", text)
     text = text.replace(
         "270 virtual L4 seconds, 45 counted tools and 80 model turns",
         "240 virtual L4 seconds, 40 counted tools and 60 model turns",
@@ -110,6 +180,69 @@ def retained_policy(submission: Path, *, staged: bool) -> None:
             "Submitted and end with no further tool calls.\n"
         )
     path.write_text(text)
+
+
+def command_only_policy(submission: Path) -> None:
+    """Keep the method workflow while replacing multi-field workspace tool calls."""
+    retained_policy(submission, staged=False)
+    prompt = submission / "prompts/system.md"
+    unavailable = r"\b(read_file|edit_file|write_file|run_skill_script|load_skill_resource|load_skill|repair-helper|filepath|old_string|new_string)\b"
+    text = prompt.read_text().replace(RETAINED_CONTRACT, "")
+    text = "\n".join(line for line in text.splitlines() if not re.search(unavailable, line))
+    prompt.write_text(text + COMMAND_CONTRACT)
+    repair = submission / (
+        "sub_agents/repair.yaml"
+        if "agent_class: SequentialAgent" in (submission / "agent.yaml").read_text()
+        else "agent.yaml"
+    )
+    config = repair.read_text()
+    config, count = re.subn(
+        r"(?m)^tools:\n(?:[ \t]*- [^\n]+\n)+",
+        "tools:\n- run_command\n- get_status\n- submit_patch\n",
+        config,
+    )
+    if count != 1:
+        raise ValueError("Expected one repair tool declaration")
+    config = re.sub(r"(?m)^skills:\n(?:[ \t]*- [^\n]+\n)+", "", config)
+    repair.write_text(config)
+    if (submission / "skills").exists():
+        shutil.rmtree(submission / "skills")
+
+
+def command_workbench_policy(submission: Path) -> None:
+    """Install guarded shell helpers once, rather than dispatching every workspace action."""
+    command_only_policy(submission)
+    prompt = submission / "prompts/system.md"
+    prompt.write_text(prompt.read_text().replace(COMMAND_CONTRACT, COMMAND_WORKBENCH_CONTRACT))
+    repair = submission / (
+        "sub_agents/repair.yaml"
+        if "agent_class: SequentialAgent" in (submission / "agent.yaml").read_text()
+        else "agent.yaml"
+    )
+    repair.write_text(repair.read_text() + "skills:\n- skills/command-workbench\n")
+    skill = submission / "skills/command-workbench"
+    (skill / "scripts").mkdir(parents=True)
+    (skill / "SKILL.md").write_text(
+        "---\nname: command-workbench\ndescription: Install guarded shell workspace helpers once\n---\n\n"
+        'Run scripts/bootstrap.py once with skill_name="command-workbench" and no args. '
+        "It installs /tmp/gemma-tools.py. Then use run_command for every workspace action. "
+        "The agent instruction declares the helper CLI. Never rerun bootstrap.\n"
+    )
+    assets = Path(__file__).parent / "assets"
+    module = ast.parse((assets / "workbench.py").read_text())
+    module.body = [
+        n
+        for n in module.body
+        if not isinstance(n, ast.FunctionDef) or n.name not in {"workbench_main", "edit_source"}
+    ]
+    helper = (assets / "workspace_root.py").read_text() + "\n" + ast.unparse(module)
+    helper += '\nif __name__ == "__main__":\n    command_workbench_main(_workspace_root())\n'
+    (skill / "scripts/bootstrap.py").write_text(
+        "import tempfile\nfrom pathlib import Path\n\n"
+        + f"helper = {helper!r}\n"
+        + 'path = Path(tempfile.gettempdir()) / "gemma-tools.py"\n'
+        + 'path.write_text(helper)\nprint("Installed /tmp/gemma-tools.py; use run_command for all actions.")\n'
+    )
 
 
 def add_retained_finisher(submission: Path, method: str) -> dict[str, Any]:
@@ -171,6 +304,8 @@ def build_improvement(root: Path, method: str, variant: str, output: Path) -> Pa
         "guarded-finish",
         "retained",
         "retained-finish",
+        "command-only",
+        "command-workbench",
     }:
         raise ValueError("Unknown improvement variant")
     parent = next((root / "experiments").glob(f"*_{PARENTS[method]:03d}_*"))
@@ -200,6 +335,35 @@ def build_improvement(root: Path, method: str, variant: str, output: Path) -> Pa
             )
             prompt.write_text(text)
         change = "Parent solver with explicit 240-second / 40-tool / 60-turn / 60-second-command budgets and matching budget wording; sampling and solver structure retained"
+    elif variant == "command-only":
+        command_only_policy(submission)
+        change = (
+            "Retain original method workflow/stages and sampling; remove duplicated issue/hints, "
+            "replace multi-field workspace tools and skill dispatch with the single-command "
+            "shell tool, preserve issue/state handoffs in independent stage contexts, "
+            "and declare exact syntax-checked editing and acceptance contracts"
+        )
+    elif variant == "command-workbench":
+        command_workbench_policy(submission)
+        metadata["compatibility_requirements"] = {"bootstrap_once": True}
+        if method == "baseline":
+            sampling.update(
+                max_output_tokens=4096,
+                thinking_config={"include_thoughts": True, "thinking_budget": 1024},
+            )
+            (submission / "configs/sampling.yaml").write_text(
+                yaml.safe_dump(sampling, sort_keys=False)
+            )
+        change = (
+            "Retain method stages and issue/state handoffs; bootstrap protected workspace helpers once, "
+            "then use shell-only plain source reads, observed-SHA line edits, syntax checks and bounded "
+            "verification without skill dispatch or nested-JSON source; corrected scratch checks may rerun"
+            + (
+                "; cap baseline generation at 4096 output / 1024 thinking"
+                if method == "baseline"
+                else "; retain original sampling"
+            )
+        )
     elif variant.startswith("retained"):
         retained_policy(submission, staged=variant.endswith("-finish"))
         if variant.endswith("-finish"):
@@ -207,7 +371,8 @@ def build_improvement(root: Path, method: str, variant: str, output: Path) -> Pa
             stage_sampling = {**stage_sampling, "repair": sampling, "finish": finish_sampling}
         change = (
             "Retain original method workflow, optional skills and sampling; remove duplicated "
-            "issue/hints from system context; reinforce exact output and neighboring API "
+            "issue/hints from system context while preserving independent-stage issue/state "
+            "handoffs; reinforce exact output and neighboring API "
             "contracts, bounded observations and protected reproducer configuration"
             + ("; isolated zero-thinking submission stage" if variant.endswith("-finish") else "")
         )

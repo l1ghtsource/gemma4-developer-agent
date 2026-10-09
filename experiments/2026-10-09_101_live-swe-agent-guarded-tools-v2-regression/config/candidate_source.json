@@ -1,0 +1,114 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "failure-repair-240-v1",
+  "method": "live-swe-agent",
+  "source_url": "https://github.com/OpenAutoCoder/live-swe-agent",
+  "source_commit": "8d7dd8634580d1e09320b4c27d70380bc9ae74a8",
+  "source_pin": "8d7dd8634580d1e09320b4c27d70380bc9ae74a8",
+  "source_files_sha256": {
+    "config/livesweagent_swebench.yaml": "4845ff775e4f216e2d2e20f1bcfa85487bc472bf31fdfa2e63724ff6c98dcfea",
+    "LICENSE": "5c21ee76aaf59b1abd1bd6337526e92a9b197560c1364d70bae48259ca3dc5f3"
+  },
+  "transferred_tool_files_sha256": {},
+  "mechanism": "Shell repair loop with task-specific Python tool creation and repeated adaptation",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "compatibility_limitations": [
+    "Optimized ADK descendant with rewritten instructions and replacement skill tools; no upstream native-equivalence claim",
+    "Official ADK history/compaction and retry behavior retained; original native schedulers and context processors are not reproduced",
+    "Bundled policy, tools and generation changes cannot establish individual component gains",
+    "H200 inference and virtual TP4 L4 fit do not certify physical L4 throughput or memory",
+    "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+    "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+    "Real four-L4 timing, parser parity and reserve still require a deployment replay"
+  ],
+  "parent_exp": "2026-10-08_065_live-swe-agent-recovery-v1-kaggle-cv2",
+  "parent_candidate_sha256": "6905066542bc92cfbd2296ed09f412b3d6d03b56d1efc9bbc6a66fc4352e1983",
+  "candidate_sha256": "8724b51e38ba62c4e59a1a22183336e381506026b1f37cccdeedcba9a620cf37",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "35bf43ceccb3490300c1adec7ef3b708bccf25ef5562b88751a42778ab03087d",
+    "configs/sampling.yaml": "4a747c49938b1ae72a68951feac4fa45eb4879346315f7e56d3b33cac0e71b2d",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "3a2280d779038c0c4e298577c98866e652c40481c6ec7e15ac9dc5fb777c6252",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 0.95,
+    "max_output_tokens": 2048,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 512
+    }
+  },
+  "budget_profile": "conservative",
+  "evaluation_budgets": {
+    "max_time_minutes": 4.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "source_parent_quality": "Complete native reference",
+  "variant": "guarded-tools-v2",
+  "hypothesis": "Recover observed error classes while retaining successful repairs within a conservative deployment budget",
+  "single_change": "Bundled method-specific compact policy, literal requirement/boundary verification, no duplicate issue/hints in system instruction, terminal submission policy, 512 thinking / 2048 output, mandatory guarded workspace skill, persistent sandbox scratch with virtual-path translation, syntax-safe new modules and 30-second command wrapper",
+  "method_strategy": "Use an adaptive shell loop. If two commands fail for the same reason, change the approach. Create a small task-specific helper only when it replaces several repeated searches or checks; keep temporary helpers under /tmp and run them with run_command. Stop exploring when the source shows a plausible cause and apply the fix before refining the helper.",
+  "stage_sampling": {},
+  "failure_analysis_path": "experiments/2026-10-08_041_live-swe-agent-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "83f15032af7ebfae58b7c623139fd18501ddd3d5d61326e937655836b270eb64",
+  "submission_files": {
+    "agent.yaml": "f5b53ffb9f3e5478044b35a9eb11d48358036122416b1c0b8bb8a1efcadafc9b",
+    "configs/sampling.yaml": "4974cd8e62f4a7611d58601914e9ebc9ab4e5238a43cd47442213139c05402c7",
+    "eval_config.yaml": "986689bff250c4112a94d7c47403f71ee9b7eeaf5234b09c62ca64fef2d8ffc5",
+    "prompts/system.md": "558f038242ef6f13029c0cbf26c45fe8a940c5fa4f070d25f3398204aaa5d9fa",
+    "skills/workbench/SKILL.md": "aff8f7b3b75a7181c436d1a301f27c2f3d5418a3899cd22d5c23742792189619",
+    "skills/workbench/scripts/tools.py": "db3adf38ad738eec64d7cffe40b91d5a7aea63f8bfa0ac6995866cb1138a2f40"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Twenty adaptive development cases for scratch persistence, protected tests/config, new module creation, neighboring public contracts and successful repair retention; additional method-preserving original-workflow/sampling repairs and their finisher descendants",
+      "parent_study": "20261009T072759",
+      "task_reasons": {
+        "x_iterative__dvc-10831": "existing failure mechanism or method-specific success control",
+        "x_sqlfluff__sqlfluff-7615": "existing failure mechanism or method-specific success control",
+        "x_graphistry__pygraphistry-1107_interface": "existing failure mechanism or method-specific success control",
+        "x_vprusso__toqito-1484_interface": "existing failure mechanism or method-specific success control",
+        "x_niconoe__pyinaturalist-643": "existing failure mechanism or method-specific success control",
+        "x_agronholm__sqlacodegen-419": "existing failure mechanism or method-specific success control",
+        "x_All-Hands-AI__openhands-aci-157": "existing failure mechanism or method-specific success control",
+        "x_Unidata__MetPy-3796": "previously audited functional boundary failure",
+        "x_QuantEcon__QuantEcon.py-769": "previously audited functional boundary failure",
+        "x_Kozea__Radicale-1766": "previously audited functional boundary failure",
+        "x_amaranth-lang__amaranth-1570": "previously audited functional boundary failure",
+        "x_AbsaOSS__generate-release-notes-207": "previously audited functional boundary failure",
+        "x_pypa__cibuildwheel-2541": "existing failure mechanism or method-specific success control",
+        "x_sqlfluff__sqlfluff-7622": "existing failure mechanism or method-specific success control",
+        "x_pydata__xarray-10185": "existing failure mechanism or method-specific success control",
+        "x_aeye-lab__pymovements-1408": "existing failure mechanism or method-specific success control",
+        "x_holoviz__param-1073": "existing failure mechanism or method-specific success control",
+        "x_jelmer__dulwich-1568": "existing failure mechanism or method-specific success control",
+        "x_MahjongRepository__mahjong-62": "existing failure mechanism or method-specific success control",
+        "x_marshmallow-code__marshmallow-2925_interface": "existing failure mechanism or method-specific success control"
+      },
+      "technical_predecessor": {
+        "path": "20261009T090856",
+        "status": "aborted_before_registration",
+        "reason": "Zero-thinking SDK requests omit thinking_token_budget=0; audit rejected the omission. Corrected semantic validation, frozen solvers unchanged."
+      }
+    },
+    "n": 20,
+    "specification_sha256": "20ded6cc3f2604ce8ac0a2001d934654634b1b17c9e2515693f41eb27d432ac7"
+  },
+  "search_budget": {
+    "candidates": 48,
+    "observations_per_candidate": 20,
+    "replicates": 1
+  },
+  "selection_rule": "Compare complete matched observations including fresh control240 replicates. Require restored persistent scratch behavior and no verifier test conflicts in guarded cases; measure PASS gains/losses and successful-case retention. Finisher must actually execute once and terminate. Reject regressions, preserve rejected inputs, and advance only frozen candidates to external317. Subset scores are diagnostic evidence. Compare preservation of original workflows/sampling against compact policies before full promotion."
+}
