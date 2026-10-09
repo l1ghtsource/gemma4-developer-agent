@@ -10,6 +10,16 @@ Substitutions and original source pins: config/candidate_source.json. Immutable 
 
 Task/tool/turn budgets: {'max_time_minutes': 4.5, 'max_tool_calls': 45, 'max_turns': 80, 'timeout_seconds': 300}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.
 
-Status: planned.
+Status: done.
 
 Serving condition: gemma4-parser-progress-v1. The solver package is byte-identical to 2026-10-08_059_agentless-recovery-v1-kaggle-cv2; common sampling, budgets, task order and validation data are unchanged. This is a fresh registration under a hash-pinned serving parser repair, frozen in config/serving-overlay and run.json. The previous series was aborted after API parsing stalls and is not a fair paired reference. All eight packages passed new synthetic compatibility probes before external317 execution. Installed serving wheel bytes are unchanged; the patch is child-only. Competition parser parity and real L4 compliance remain unverified.
+
+Completed external317 measurements: [metrics.json](metrics.json). Candidate selection and real L4 qualification remain pending.
+
+## Completed comparison
+
+Completed 317/317 external development observations: 70 PASS (22.08%), repository macro 20.79%. The previous completed method run 2026-10-08_043_agentless-kaggle-cv2 recorded 16 PASS; the raw difference is +54. The serving parser condition changed and both runs are unseeded single replicates, so this difference does not isolate individual policy effects. The contemporaneous baseline exp071 recorded 91/317 PASS. On matched task IDs this run has 10 exclusive PASS and misses 31 baseline PASS.
+
+Outcome counts: {'timeout': 226, 'fail': 17, 'pass': 70, 'agent_error': 4}. Provider-usage accounting is incomplete for 3 observations. The recorded 120-task virtual-L4 projection is 8.97 hours; missing usage prevents L4 budget qualification. Every observation is retained, including timeouts and failed tests. No healthy-only mask or post-hoc exclusions are introduced.
+
+The shared eight-method campaign completed 2536 observations in 4.63 hours on H200 GPUs 4-7 (547.4 observations/hour), excluding the compatibility/startup period. This is research-pool throughput, not four-L4 submission throughput. Scored solver directories and frozen run inputs were unchanged.

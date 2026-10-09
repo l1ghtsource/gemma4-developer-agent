@@ -147,12 +147,21 @@ Experiments 056–063 were aborted with 67–68 observations per method after al
 shared serving API event loops stalled in Gemma4 array parsing. Preserve every
 partial outcome; these measurements cannot establish solver gains. A hash-pinned
 serving parser repair passed fresh compatibility gates for all eight packages.
-Experiments 064–071 now evaluate the same solver bytes under that repaired runtime.
-Next gate: complete the recovery descendants and baseline under the repaired
-serving runtime, compare development outcomes, errors and measured throughput,
-then qualify sequential virtual L4 cost. Preserve
-package hashes and declared substitutions; ADK ports are not native reproductions
-and the H200 token fit does not certify real L4 compliance.
+Experiments 064–071 completed all 317 observations per method under the repaired
+runtime. The unchanged baseline has the highest observed solve count. Agentless,
+OpenHands and Qwen Code improved over their previous completed comparisons, while
+OpenCode regressed; these differences also include a changed serving parser and
+unseeded repeat variation. Results and paired differences belong in the run index.
+The campaign completed 2536 observations in 4 hours 38 minutes, without serving
+health aborts. All frozen input hashes were verified. The baseline has complete
+virtual L4 usage accounting; the seven ports have 1–3 observations each with unknown
+usage, so their deployment budget qualification remains incomplete.
+Next gate: analyze candidate-caused failures and repeat matched comparisons of
+source edits, tool handling and token allocation against the unchanged baseline.
+Preserve the full development denominator and resolve missing usage accounting
+before candidate promotion. Preserve package hashes and declared substitutions;
+ADK ports are not native reproductions, and the H200 token fit does not certify
+real L4 compliance or competition parser parity.
 
 Validation and protected historical pools belong in [validation.md](../../skills/gemma4-developer-agent/validation.md).
 Run registration belongs in [experiments.md](../../skills/gemma4-developer-agent/experiments.md).
