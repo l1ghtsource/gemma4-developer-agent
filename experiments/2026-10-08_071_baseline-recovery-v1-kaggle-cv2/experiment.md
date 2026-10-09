@@ -215,3 +215,15 @@ most one source correction. There are no new helpers, examples or stages. Review
 paired gains/losses and complete usage before repeating retained candidates; require
 complete external317 comparison before claiming a stronger agent. Alpha remains
 blocked by this quality gate, not by a presumed benefit from combining architectures.
+
+The same study also includes the complete readable w4-nvg package as an external
+reference: four source files with recorded original hashes, original eight tools
+and 8192-output/4096-thinking sampling. Only eval_config and the two explicit budget
+phrases are normalized to 240 seconds/40 tools/60 turns/60-second commands. It pairs
+to the same baseline control under the common official SDK. Graph tools remain
+declared, but research graph/embedding assets are unpopulated; no original v29
+runtime parity is claimed. No denied source file or worked example is reconstructed.
+The complete prepared study has 25 candidates and 500 planned observations. Technical
+source/provenance corrections were made before any research registration/execution;
+superseded prepared inputs remain in technical diagnostics. Existing experiments and
+their frozen inputs are untouched.

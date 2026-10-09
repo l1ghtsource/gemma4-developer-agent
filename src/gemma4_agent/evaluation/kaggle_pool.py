@@ -256,7 +256,13 @@ def prepare(
         "model_manifest_sha256": hashlib.sha256(
             (MODEL / "download_manifest.json").read_bytes()
         ).hexdigest(),
-        "validation_backend": "Byte-pinned Andrey swegemma_eval.py/isolate.sh; same external locks, snapshots and scoring; no new filtering",
+        "validation_backend": (
+            "Byte-pinned Andrey swegemma_eval.py/isolate.sh; same external data, locks, "
+            "snapshots and tests; the explicitly registered official SDK changes protected-file "
+            "patch handling for all controls and descendants"
+            if evaluation_sdk is not None
+            else "Byte-pinned Andrey swegemma_eval.py/isolate.sh; same external locks, snapshots and scoring; no new filtering"
+        ),
         "execution_overlay": "Read-open existing shared CPU slot lock files so another user can flock them; isolation and scoring unchanged. Independent reflink copy of Andrey uv 0.8.16 cache",
         "selection_rule": source.get(
             "selection_rule",

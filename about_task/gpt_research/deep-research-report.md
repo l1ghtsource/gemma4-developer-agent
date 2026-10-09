@@ -174,7 +174,9 @@ identifies an evaluator SDK difference. Next gate: compare complete API/caller/d
 repairs with one import check versus one bounded existing test, retaining the method
 workflow and sampling. A twenty-task matched debugging study is prepared with twelve
 successful-case controls and eight observed failure cases, with a common frozen official
-SDK update. Require fresh compilation, actual tools and end-to-end fixture gates before
+SDK update. Add the complete readable Andrey w4-nvg package as a normalized-budget
+reference against the same baseline control; retain its prompt/tool/sampling source
+hashes and declare all runtime differences. Require fresh compilation, actual tools and end-to-end fixture gates before
 registering its research runs. Preserve old SDK results and use contemporaneous controls;
 SDK differences cannot be interpreted as isolated solver improvements. Then
 compare justified retained descendants on complete external317. Use the conservative
