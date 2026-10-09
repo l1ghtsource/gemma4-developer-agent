@@ -2,6 +2,7 @@ import ast
 import importlib
 import json
 import shutil
+import tarfile
 from pathlib import Path
 from typing import Any
 
@@ -53,6 +54,38 @@ def base_symbols(checkout: Path) -> list[dict[str, Any]]:
                         "kind": type(node).__name__,
                     }
                 )
+    return symbols
+
+
+def snapshot_symbols(snapshot: Path) -> list[dict[str, Any]]:
+    symbols = []
+    with tarfile.open(snapshot) as archive:
+        for member in sorted(archive.getmembers(), key=lambda item: item.name):
+            path = Path(member.name)
+            if (
+                not member.isfile()
+                or path.suffix != ".py"
+                or path.is_absolute()
+                or any(part in {"..", ".git"} for part in path.parts)
+            ):
+                continue
+            source = archive.extractfile(member)
+            if source is None:
+                continue
+            try:
+                tree = ast.parse(source.read().decode("utf-8"))
+            except (SyntaxError, UnicodeError):
+                continue
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    symbols.append(
+                        {
+                            "path": path.as_posix(),
+                            "name": node.name,
+                            "line": node.lineno,
+                            "kind": type(node).__name__,
+                        }
+                    )
     return symbols
 
 
@@ -177,7 +210,8 @@ def export(config: PipelineConfig, root: Path) -> dict[str, Any]:
         )
         shutil.copyfile(source / "snapshot.tgz", solver / "snapshots" / f"{candidate.task_id}.tgz")
         write_json(
-            solver / "symbols" / f"{candidate.task_id}.json", base_symbols(source / "checkout")
+            solver / "symbols" / f"{candidate.task_id}.json",
+            snapshot_symbols(source / "snapshot.tgz"),
         )
         profile = next(p for p in config.repositories if p.repo == candidate.repo)
         harbor_export(candidate, record, source, destination / "harbor", profile.pytest_args)

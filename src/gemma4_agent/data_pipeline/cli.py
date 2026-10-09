@@ -32,6 +32,7 @@ def main() -> None:
     parser.add_argument("--queued", action="store_true")
     parser.add_argument("--max-tasks", type=int, default=0)
     parser.add_argument("--workers", type=int, default=128)
+    parser.add_argument("--verification-workers", type=int, choices=range(1, 9), default=1)
     parser.add_argument("--pr-limit", type=int, default=100)
     parser.add_argument("--repo-limit", type=int, default=0)
     parser.add_argument("--since", type=date.fromisoformat, default=date(2023, 10, 6))
@@ -91,5 +92,7 @@ def main() -> None:
                 max_tasks=args.max_tasks,
             )
         else:
-            result = verify(config, args.output.resolve(), limit=args.limit)
+            result = verify(
+                config, args.output.resolve(), limit=args.limit, workers=args.verification_workers
+            )
     print(json.dumps(result, indent=2))

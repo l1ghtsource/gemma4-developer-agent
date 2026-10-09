@@ -1,7 +1,10 @@
+import fcntl
 import json
+import os
 import shutil
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 from xml.etree.ElementTree import ParseError as ElementParseError
@@ -35,9 +38,16 @@ def pinned_base(config: PipelineConfig, root: Path) -> str:
     path = root / "base-image.json"
     if path.exists():
         return json.loads(path.read_text())["digest"]
-    docker("pull", "--platform", config.platform, config.python_image, timeout=600)
-    info = json.loads(docker("image", "inspect", config.python_image))[0]
-    digest = info["RepoDigests"][0]
+    try:
+        info = json.loads(docker("image", "inspect", config.python_image))[0]
+    except RuntimeError:
+        docker("pull", "--platform", config.platform, config.python_image, timeout=600)
+        info = json.loads(docker("image", "inspect", config.python_image))[0]
+    repository = config.python_image.split("@", 1)[0]
+    if ":" in repository.rsplit("/", 1)[-1]:
+        repository = repository.rsplit(":", 1)[0]
+    digests = info["RepoDigests"]
+    digest = next((d for d in digests if d.split("@", 1)[0] == repository), digests[0])
     write_json(
         path, {"requested": config.python_image, "digest": digest, "platform": config.platform}
     )
@@ -54,6 +64,40 @@ def check_assets(candidate: Candidate, directory: Path) -> None:
             raise ValueError(f"Candidate asset changed: {name}")
 
 
+def offline_build_contexts(root: Path) -> dict[str, Path]:
+    contexts = {
+        key: Path(value).resolve()
+        for key, variable in [
+            ("wheels", "GEMMA4_BUILD_WHEELHOUSE"),
+            ("debian", "GEMMA4_BUILD_DEBIAN"),
+        ]
+        if (value := os.environ.get(variable))
+    }
+    if not contexts:
+        return {}
+    if set(contexts) != {"wheels", "debian"}:
+        raise ValueError("Offline builds require both wheelhouse and Debian repository")
+    assets = {}
+    for key, directory in contexts.items():
+        files = (
+            list(directory.glob("*.whl"))
+            if key == "wheels"
+            else [directory / "Packages", *directory.rglob("*.deb")]
+        )
+        if not files:
+            raise ValueError(f"Empty offline build context: {key}")
+        assets[key] = {
+            "path": str(directory),
+            "files": {str(f.relative_to(directory)): sha256(f.read_bytes()) for f in sorted(files)},
+        }
+    path = root / "build-assets.json"
+    if path.exists() and json.loads(path.read_text()) != assets:
+        raise ValueError("Offline build assets changed; use a new output directory")
+    if not path.exists():
+        write_json(path, assets)
+    return contexts
+
+
 def build_image(
     candidate: Candidate, profile: Repository, root: Path, config: PipelineConfig, base_digest: str
 ) -> tuple[str, str]:
@@ -63,14 +107,30 @@ def build_image(
     shutil.copyfile(directory / "snapshot.tgz", context / "snapshot.tgz")
     shutil.copyfile(Path(__file__).with_name("stage.py"), context / "stage.py")
     dependencies = ["pip==25.3", "setuptools==80.9.0", "pytest==8.4.2", *profile.install]
+    offline = offline_build_contexts(root)
+    provision = (
+        "RUN --mount=type=bind,from=debian,target=/packages,ro "
+        "printf 'deb [trusted=yes] file:/packages ./\\n' > /tmp/offline.list "
+        "&& apt-get -o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=- update "
+        "&& apt-get -o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=- "
+        "install -y --no-install-recommends git "
+        "&& rm -rf /var/lib/apt/lists/* /tmp/offline.list\n"
+        if offline
+        else "RUN apt-get update && apt-get install -y --no-install-recommends git less "
+        "&& rm -rf /var/lib/apt/lists/*\n"
+    )
+    install = ["python", "-m", "pip", "install"]
+    mount = "--mount=type=bind,from=wheels,target=/wheels,ro " if offline else ""
+    if offline:
+        install.extend(["--no-index", "--find-links=/wheels"])
     dockerfile = (
         f"FROM {base_digest}\n"
-        "RUN apt-get update && apt-get install -y --no-install-recommends git less "
-        "&& rm -rf /var/lib/apt/lists/*\n"
+        "ENV PIP_DISABLE_PIP_VERSION_CHECK=1\n"
+        f"{provision}"
+        f"RUN {mount}{json.dumps([*install, *dependencies])}\n"
         "COPY snapshot.tgz /tmp/snapshot.tgz\n"
         "RUN mkdir /workspace && tar -xzf /tmp/snapshot.tgz -C /workspace "
         "&& rm /tmp/snapshot.tgz\n"
-        f"RUN python -m pip install {' '.join(dependencies)}\n"
         "RUN python -m pip install --no-deps --no-build-isolation -e /workspace\n"
         "RUN python -m pip freeze --all > /opt/install-lock.txt "
         "&& rm -rf /workspace /root/.cache\n"
@@ -79,7 +139,10 @@ def build_image(
     )
     (context / "Dockerfile").write_text(dockerfile)
     recipe_hash = sha256(
-        dockerfile + sha256((context / "stage.py").read_bytes()) + candidate.snapshot_sha256
+        dockerfile
+        + sha256((context / "stage.py").read_bytes())
+        + candidate.snapshot_sha256
+        + (sha256((root / "build-assets.json").read_bytes()) if offline else "")
     )
     tag = f"gemma4-data:{candidate.task_id.lower()}-{recipe_hash[:12]}"
     checkpoint = context / "image.json"
@@ -89,6 +152,34 @@ def build_image(
         if record["recipe_sha256"] != recipe_hash:
             raise ValueError("Build configuration changed after checkpoint")
         return record["image_id"], record["install_lock_sha256"]
+    build_args = (
+        [
+            "--network=host",
+            *[
+                arg
+                for name in ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY")
+                if os.environ.get(name)
+                for arg in ("--build-arg", name)
+            ],
+        ]
+        if os.environ.get("GEMMA4_BUILD_HOST_PROXY") == "1"
+        else []
+    )
+    if offline:
+        build_args = [
+            "--network=none",
+            *[
+                arg
+                for key, directory in offline.items()
+                for arg in ("--build-context", f"{key}={directory}")
+            ],
+        ]
+    environment = os.environ.copy()
+    if build_args:
+        for name in ("HTTP_PROXY", "HTTPS_PROXY"):
+            value = environment.get(name)
+            if value and "://" not in value:
+                environment[name] = "http://" + value
     result = subprocess.run(
         [
             "docker",
@@ -96,6 +187,7 @@ def build_image(
             "--platform",
             config.platform,
             "--progress=plain",
+            *build_args,
             "-t",
             tag,
             str(context),
@@ -104,6 +196,7 @@ def build_image(
         text=True,
         timeout=900,
         check=False,
+        env=environment,
     )
     (context / "build.log").write_text(result.stdout + result.stderr)
     if result.returncode:
@@ -144,12 +237,15 @@ def execute_stage(
     source = root / "candidates" / candidate.task_id
     output = source / "verification" / f"{stage}-{repeat}"
     output.mkdir(parents=True, exist_ok=True)
+    # Docker user namespace remapping can give container root a different host UID.
+    output.chmod(0o1777)
     checkpoint = output / "result.json"
     if checkpoint.exists():
         row = StageResult.model_validate_json(checkpoint.read_text())
         if sha256((output / "run.log").read_bytes()) != row.log_sha256:
             raise ValueError("Stage log changed")
-        if sha256((output / "junit.xml").read_bytes()) != row.junit_sha256:
+        junit = output / "junit.xml"
+        if (sha256(junit.read_bytes()) if junit.exists() else "") != row.junit_sha256:
             raise ValueError("Stage JUnit changed")
         return row
     started = time.monotonic()
@@ -216,7 +312,72 @@ def execute_stage(
     return row
 
 
-def verify(config: PipelineConfig, root: Path, *, limit: int) -> dict[str, Any]:
+def verify_candidate(
+    candidate: Candidate,
+    profile: Repository,
+    root: Path,
+    config: PipelineConfig,
+    base_digest: str,
+    *,
+    duplicate_reason: str | None,
+    config_hash: str,
+    code_hash: str,
+) -> Verification:
+    check_assets(candidate, root / "candidates" / candidate.task_id)
+    stages, reasons, image_id, lock_hash, f2p, p2p = [], [], "", "", [], []
+    try:
+        if duplicate_reason:
+            raise ValueError(duplicate_reason)
+        image_id, lock_hash = build_image(candidate, profile, root, config, base_digest)
+        for repeat in range(config.repeats):
+            for stage in ("base", "test_only", "gold"):
+                stages.append(
+                    execute_stage(candidate, profile, root, config, image_id, stage, repeat)
+                )
+        reasons, f2p, p2p = acceptance(stages, config.repeats)
+        changed_tests = {
+            key for key in stages[-1].tests if key.split("::")[0] in candidate.test_paths
+        }
+        if not changed_tests or not set(f2p) & changed_tests:
+            reasons.append("fail_to_pass_not_in_withheld_test_paths")
+    except (RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
+        reasons = [str(error)]
+    record = Verification(
+        task_id=candidate.task_id,
+        status="quarantine" if reasons else "accepted",
+        reasons=reasons,
+        image_id=image_id,
+        base_image_digest=base_digest,
+        platform=config.platform,
+        install_lock_sha256=lock_hash,
+        config_sha256=config_hash,
+        candidate_sha256=sha256(candidate.model_dump_json()),
+        implementation_sha256=code_hash,
+        stages=stages,
+        required_f2p=f2p,
+        required_p2p=p2p,
+        compatibility="quarantine" if reasons else "native_valid_python312",
+    )
+    write_json(
+        root / "candidates" / candidate.task_id / "verification.json",
+        record.model_dump(mode="json"),
+    )
+    return record
+
+
+def verify(config: PipelineConfig, root: Path, *, limit: int, workers: int = 1) -> dict[str, Any]:
+    if not 1 <= workers <= 8 or limit < 1:
+        raise ValueError("Verification requires 1..8 workers and a positive limit")
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / "verifier.lock").open("a") as lease:
+        try:
+            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError("Another verifier owns this output") from None
+        return verify_run(config, root, limit=limit, workers=workers)
+
+
+def verify_run(config: PipelineConfig, root: Path, *, limit: int, workers: int) -> dict[str, Any]:
     config_hash = freeze(config, root)
     code_hash = implementation_hash()
     source_copy = root / "implementation" / code_hash / "src/gemma4_agent/data_pipeline"
@@ -241,12 +402,12 @@ def verify(config: PipelineConfig, root: Path, *, limit: int) -> dict[str, Any]:
     write_json(root / "duplicate-exclusions.json", duplicates)
     base_digest = pinned_base(config, root)
     profiles = {profile.repo: profile for profile in config.repositories}
-    completed = 0
+    offline_build_contexts(root)
+    jobs = []
     for candidate in candidates:
         if candidate.pool != "external_dev":
             raise ValueError("Held-out verification requires a separately authorized audit")
-        directory = root / "candidates" / candidate.task_id
-        path = directory / "verification.json"
+        path = root / "candidates" / candidate.task_id / "verification.json"
         if path.exists():
             prior = Verification.model_validate_json(path.read_text())
             if prior.config_sha256 != config_hash or prior.candidate_sha256 != sha256(
@@ -256,63 +417,45 @@ def verify(config: PipelineConfig, root: Path, *, limit: int) -> dict[str, Any]:
                     "Verification inputs changed; preserve prior evidence and use a new run"
                 )
             continue
-        if completed >= limit:
-            break
-        check_assets(candidate, directory)
-        stages, reasons, image_id, lock_hash, f2p, p2p = [], [], "", "", [], []
-        try:
-            if candidate.task_id in duplicates:
-                raise ValueError(duplicates[candidate.task_id])
-            profile = profiles[candidate.repo]
-            image_id, lock_hash = build_image(candidate, profile, root, config, base_digest)
-            for repeat in range(config.repeats):
-                for stage in ("base", "test_only", "gold"):
-                    stages.append(
-                        execute_stage(candidate, profile, root, config, image_id, stage, repeat)
-                    )
-            reasons, f2p, p2p = acceptance(stages, config.repeats)
-            changed_tests = {
-                key for key in stages[-1].tests if key.split("::")[0] in candidate.test_paths
-            }
-            if not changed_tests or not set(f2p) & changed_tests:
-                reasons.append("fail_to_pass_not_in_withheld_test_paths")
-        except (RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
-            reasons = [str(error)]
-        record = Verification(
-            task_id=candidate.task_id,
-            status="quarantine" if reasons else "accepted",
-            reasons=reasons,
-            image_id=image_id,
-            base_image_digest=base_digest,
-            platform=config.platform,
-            install_lock_sha256=lock_hash,
-            config_sha256=config_hash,
-            candidate_sha256=sha256(candidate.model_dump_json()),
-            implementation_sha256=code_hash,
-            stages=stages,
-            required_f2p=f2p,
-            required_p2p=p2p,
-            compatibility="quarantine" if reasons else "native_valid_python312",
-        )
-        write_json(path, record.model_dump(mode="json"))
-        print(
-            json.dumps(
-                {
-                    "task_id": candidate.task_id,
-                    "status": record.status,
-                    "reasons": reasons,
-                    "f2p": len(f2p),
-                    "p2p": len(p2p),
-                }
-            ),
-            flush=True,
-        )
-        completed += 1
+        if len(jobs) < limit:
+            jobs.append(candidate)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [
+            pool.submit(
+                verify_candidate,
+                candidate,
+                profiles[candidate.repo],
+                root,
+                config,
+                base_digest,
+                duplicate_reason=duplicates.get(candidate.task_id),
+                config_hash=config_hash,
+                code_hash=code_hash,
+            )
+            for candidate in jobs
+        ]
+        for future in as_completed(futures):
+            record = future.result()
+            print(
+                json.dumps(
+                    {
+                        "task_id": record.task_id,
+                        "status": record.status,
+                        "reasons": record.reasons,
+                        "f2p": len(record.required_f2p),
+                        "p2p": len(record.required_p2p),
+                    }
+                ),
+                flush=True,
+            )
     records = [
         Verification.model_validate_json(p.read_text())
         for p in sorted((root / "candidates").glob("*/verification.json"))
     ]
     report = {
+        "planned_candidates": len(candidates),
+        "remaining": len(candidates) - len(records),
+        "workers": workers,
         "verified_candidates": len(records),
         "execution_accepted": sum(r.status == "accepted" for r in records),
         "quarantined": sum(r.status == "quarantine" for r in records),

@@ -91,6 +91,43 @@ and `collect --queued`. See CLI help for their configuration/output arguments.
 Broad collection does not automatically build Docker images, call models, generate
 teacher trajectories or mark tasks training-eligible.
 
+### Curate collected candidates
+
+Run corpus deduplication before preparing a separate verification output:
+
+```bash
+uv run --locked python -m scripts.data_pipeline.curate dedup \
+  --source data/pipelines/github-scale-v1/tasks --output data/pipelines/github-scale-v1/curation-v1
+uv run --locked python -m scripts.data_pipeline.curate prepare \
+  --source data/pipelines/github-scale-v1/tasks --dedup-output data/pipelines/github-scale-v1/curation-v1 \
+  --config data/pipelines/verification-profiles.json --output data/pipelines/verification-v1
+```
+
+Verification profiles must contain development repositories only. Freeze reviewed
+installation/test profiles and the requested Python image before preparation.
+Prepared outputs copy small source records and hard-link immutable snapshots on the
+same filesystem. Corpus input hashes, exclusion hashes and task bindings are retained.
+The indexed duplicate search retains all pairs passing the existing MinHash screen
+and confirms exact shingle similarity; patch/test hashes, issue chains and same-base
+families remain connected. Semantic code and benchmark overlap audits remain separate.
+
+The verifier reuses an available local base image and pins its digest on first use.
+On worker hosts with a loopback build proxy, `GEMMA4_BUILD_HOST_PROXY=1` enables host
+networking for image builds and passes proxy environment names through Docker's
+predefined build arguments. Proxy credentials are not included in command arguments.
+Test stages still run with `--network=none`. Verification produces execution acceptance;
+hash-bound issue/test alignment and leakage review remain required before export.
+For offline builds, set both `GEMMA4_BUILD_WHEELHOUSE` and `GEMMA4_BUILD_DEBIAN` to
+prepared worker directories. The Debian directory contains `Packages` and its local
+`.deb` files. Named BuildKit contexts mount these assets read-only; apt uses only the
+local index and pip uses `--no-index`. Builds run with `--network=none`, and asset
+hashes are frozen in `build-assets.json` and included in each image recipe hash.
+Use `verify --verification-workers N` for 1–8 independent task workers; the default
+is one. Each task retains all three stages and both repetitions. An exclusive output
+lease prevents duplicate verifier processes, and completed task records are reused
+only when candidate/config hashes match. Dependency layers precede snapshot copies
+so repositories with the same frozen profile can reuse installation layers.
+
 ## Reports and exported inputs
 
 | Artifact | Meaning |

@@ -1,4 +1,6 @@
+import math
 import re
+from collections import defaultdict
 
 from datasketch import MinHash
 
@@ -18,29 +20,57 @@ def signature(text: str) -> MinHash:
 
 
 def duplicate_edges(candidates: list[Candidate], threshold: float) -> list[dict[str, str]]:
+    if not 0 < threshold <= 1:
+        raise ValueError("Similarity threshold must be in (0, 1]")
     hashes = {c.task_id: signature(c.problem_statement) for c in candidates}
+    buckets: dict[tuple[object, ...], list[int]] = defaultdict(list)
+    # More bands than allowed mismatches guarantee a collision for every pair
+    # passing the existing MinHash threshold. Exact shingle confirmation is unchanged.
+    bands = 129 - math.ceil(128 * threshold)
+    for index, candidate in enumerate(candidates):
+        keys: list[tuple[object, ...]] = [
+            ("patch", candidate.patch_sha256),
+            ("tests", candidate.test_patch_sha256),
+            ("base", candidate.family, candidate.base_commit),
+            *[("issue", candidate.repo.lower(), number) for number in candidate.issue_numbers],
+            *[("url", url) for url in candidate.issue_urls],
+        ]
+        values = hashes[candidate.task_id].hashvalues
+        keys.extend(
+            ("band", band, values[band * 128 // bands : (band + 1) * 128 // bands].tobytes())
+            for band in range(bands)
+        )
+        for key in set(keys):
+            buckets[key].append(index)
+    pairs = set()
+    for indices in buckets.values():
+        pairs.update(
+            (left, right)
+            for position, left in enumerate(indices)
+            for right in indices[position + 1 :]
+        )
     edges = []
-    for index, left in enumerate(candidates):
-        for right in candidates[index + 1 :]:
-            same_family = left.family == right.family
-            reason = ""
-            if left.patch_sha256 == right.patch_sha256:
-                reason = "production_patch"
-            elif left.test_patch_sha256 == right.test_patch_sha256:
-                reason = "test_patch"
-            elif (
-                left.repo.lower() == right.repo.lower()
-                and set(left.issue_numbers) & set(right.issue_numbers)
-            ) or set(left.issue_urls) & set(right.issue_urls):
-                reason = "issue_chain"
-            elif same_family and left.base_commit == right.base_commit:
-                reason = "base_component"
-            elif hashes[left.task_id].jaccard(hashes[right.task_id]) >= threshold:
-                a, b = shingles(left.problem_statement), shingles(right.problem_statement)
-                if len(a & b) / max(1, len(a | b)) >= threshold:
-                    reason = "problem_similarity"
-            if reason:
-                edges.append({"left": left.task_id, "right": right.task_id, "reason": reason})
+    for left_index, right_index in sorted(pairs):
+        left, right = candidates[left_index], candidates[right_index]
+        same_family = left.family == right.family
+        reason = ""
+        if left.patch_sha256 == right.patch_sha256:
+            reason = "production_patch"
+        elif left.test_patch_sha256 == right.test_patch_sha256:
+            reason = "test_patch"
+        elif (
+            left.repo.lower() == right.repo.lower()
+            and set(left.issue_numbers) & set(right.issue_numbers)
+        ) or set(left.issue_urls) & set(right.issue_urls):
+            reason = "issue_chain"
+        elif same_family and left.base_commit == right.base_commit:
+            reason = "base_component"
+        elif hashes[left.task_id].jaccard(hashes[right.task_id]) >= threshold:
+            a, b = shingles(left.problem_statement), shingles(right.problem_statement)
+            if len(a & b) / max(1, len(a | b)) >= threshold:
+                reason = "problem_similarity"
+        if reason:
+            edges.append({"left": left.task_id, "right": right.task_id, "reason": reason})
     return edges
 
 
