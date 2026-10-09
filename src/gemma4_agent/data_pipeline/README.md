@@ -122,6 +122,10 @@ prepared worker directories. The Debian directory contains `Packages` and its lo
 `.deb` files. Named BuildKit contexts mount these assets read-only; apt uses only the
 local index and pip uses `--no-index`. Builds run with `--network=none`, and asset
 hashes are frozen in `build-assets.json` and included in each image recipe hash.
+The local Debian closure must include both `git` and `less`. Repository profiles
+can declare `prepare_commands` as argument vectors to generate base-derived build
+assets, such as gettext catalogs, before patches and tests in each fresh stage.
+The exported verifier repeats those commands in its reconstructed workspace.
 Use `verify --verification-workers N` for 1–8 independent task workers; the default
 is one. Each task retains all three stages and both repetitions. An exclusive output
 lease prevents duplicate verifier processes, and completed task records are reused

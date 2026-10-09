@@ -265,3 +265,46 @@ def test_export_symbols_use_base_snapshot_without_checkout(tmp_path: Path) -> No
     assert snapshot_symbols(snapshot) == [
         {"path": "pkg/base.py", "name": "original", "line": 1, "kind": "FunctionDef"}
     ]
+
+
+def test_stage_prepares_fresh_assets_before_patches_and_tests(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gemma4_agent.data_pipeline import stage
+
+    source = tmp_path / "source"
+    source.mkdir()
+    with tarfile.open(source / "snapshot.tgz", "w:gz"):
+        pass
+    workspace = tmp_path / "workspace"
+    monkeypatch.setattr(
+        stage, "Path", lambda value: workspace if value == "/workspace" else Path(value)
+    )
+    calls = []
+
+    def run(command: list[str], **kwargs: object) -> SimpleNamespace:
+        assert kwargs["cwd"] == workspace
+        calls.append(command)
+        if command[0] == "compiler":
+            (workspace / "catalog.mo").write_text("compiled base asset")
+        else:
+            assert (workspace / "catalog.mo").read_text() == "compiled base asset"
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(stage.subprocess, "run", run)
+    assert (
+        stage.run_stage(
+            source, tmp_path / "output", "test_only", ["tests"], [["compiler", "catalog"]]
+        )
+        == 0
+    )
+    assert calls[0] == ["compiler", "catalog"]
+    assert calls[1][:3] == ["git", "apply", "--check"]
+    assert calls[-1][:3] == ["python", "-m", "pytest"]
+
+
+def test_empty_preparation_preserves_existing_profile_serialization() -> None:
+    profile = Repository(repo="owner/repo", family="owner", pool="external_dev", domain="test")
+    assert "prepare_commands" not in profile.model_dump()
+    profile.prepare_commands = [["compiler", "catalog"]]
+    assert profile.model_dump()["prepare_commands"] == [["compiler", "catalog"]]

@@ -42,6 +42,8 @@ def run_verifier() -> bool:
         )
         if diff:
             subprocess.run(["git", "apply", "-"], input=diff, cwd=workspace, check=True)
+        for command in labels.get("prepare_commands", []):
+            subprocess.run(command, cwd=workspace, check=True)
         subprocess.run(["git", "apply", "/tests/test_patch.diff"], cwd=workspace, check=True)
         junit = Path(temporary) / "junit.xml"
         result = subprocess.run(

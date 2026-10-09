@@ -30,6 +30,9 @@ class Repository(StrictModel):
     domain: str
     install: list[str] = Field(default_factory=list)
     pytest_args: list[str] = Field(default_factory=lambda: ["tests"])
+    prepare_commands: list[list[str]] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
 
 
 class PipelineConfig(StrictModel):

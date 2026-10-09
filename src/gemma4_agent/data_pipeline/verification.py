@@ -113,7 +113,7 @@ def build_image(
         "printf 'deb [trusted=yes] file:/packages ./\\n' > /tmp/offline.list "
         "&& apt-get -o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=- update "
         "&& apt-get -o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=- "
-        "install -y --no-install-recommends git "
+        "install -y --no-install-recommends git less "
         "&& rm -rf /var/lib/apt/lists/* /tmp/offline.list\n"
         if offline
         else "RUN apt-get update && apt-get install -y --no-install-recommends git less "
@@ -282,6 +282,7 @@ def execute_stage(
         "/opt/stage.py",
         stage,
         json.dumps(profile.pytest_args),
+        json.dumps(profile.prepare_commands),
     ]
     try:
         result = subprocess.run(

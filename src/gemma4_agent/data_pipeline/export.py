@@ -95,6 +95,7 @@ def harbor_export(
     source: Path,
     destination: Path,
     profile_args: list[str],
+    prepare_commands: list[list[str]] | None = None,
 ) -> Path:
     upstream = importlib.import_module("repo2rlenv.emitter.harbor")
     image = json.loads((source / "build/image.json").read_text())["tag"]
@@ -105,6 +106,8 @@ def harbor_export(
         "base_commit": candidate.base_commit,
         "pytest_args": profile_args,
     }
+    if prepare_commands:
+        labels["prepare_commands"] = prepare_commands
     task = upstream.HarborTask(
         name=candidate.task_id,
         org="gemma4-local",
@@ -134,6 +137,7 @@ def harbor_export(
             "COPY snapshot.tgz /tmp/snapshot.tgz\n"
             "RUN mkdir /workspace && tar -xzf /tmp/snapshot.tgz -C /workspace "
             "&& rm /tmp/snapshot.tgz\nWORKDIR /workspace\n"
+            + "".join(f"RUN {json.dumps(command)}\n" for command in prepare_commands or [])
         ),
         test_script="#!/bin/sh\nset -eu\npython /tests/verifier.py\n",
         aux_files={
@@ -214,7 +218,14 @@ def export(config: PipelineConfig, root: Path) -> dict[str, Any]:
             snapshot_symbols(source / "snapshot.tgz"),
         )
         profile = next(p for p in config.repositories if p.repo == candidate.repo)
-        harbor_export(candidate, record, source, destination / "harbor", profile.pytest_args)
+        harbor_export(
+            candidate,
+            record,
+            source,
+            destination / "harbor",
+            profile.pytest_args,
+            profile.prepare_commands,
+        )
         provenance.append(
             {
                 "task_id": candidate.task_id,

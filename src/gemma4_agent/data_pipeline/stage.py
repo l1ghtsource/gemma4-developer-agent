@@ -6,11 +6,19 @@ import tarfile
 from pathlib import Path
 
 
-def run_stage(source: Path, output: Path, stage: str, pytest_args: list[str]) -> int:
+def run_stage(
+    source: Path,
+    output: Path,
+    stage: str,
+    pytest_args: list[str],
+    prepare_commands: list[list[str]] | None = None,
+) -> int:
     workspace = Path("/workspace")
     workspace.mkdir(exist_ok=True)
     with tarfile.open(source / "snapshot.tgz") as archive:
         archive.extractall(workspace, filter="data")
+    for command in prepare_commands or []:
+        subprocess.run(command, cwd=workspace, check=True)
     for name in (
         ["patch.diff", "test_patch.diff"]
         if stage == "gold"
@@ -45,7 +53,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run one fresh offline verification stage")
     parser.add_argument("stage", choices=["base", "test_only", "gold"])
     parser.add_argument("pytest_args")
+    parser.add_argument("prepare_commands", nargs="?", default="[]")
     args = parser.parse_args()
     raise SystemExit(
-        run_stage(Path("/input"), Path("/output"), args.stage, json.loads(args.pytest_args))
+        run_stage(
+            Path("/input"),
+            Path("/output"),
+            args.stage,
+            json.loads(args.pytest_args),
+            json.loads(args.prepare_commands),
+        )
     )
