@@ -1,5 +1,26 @@
 # Public agent evaluation
 
+`contract_systems.py` builds a common single-loop control and separately declared
+contract-context, guarded-edit, paired-import-probe and combined descendants of a
+completed six-minute baseline. All retain the parent's sampling and caps. Their
+deterministic scripts ship inside the supported `contract-tools` skill; there is
+no bootstrap or research-only solver wrapper. The context variant removes stock
+`read_file` and returns bounded Python definitions and lexical possible use sites,
+including async definitions. These are not resolved call edges. The edit variant
+removes stock `edit_file` and reuses the existing exact-match/pre-write syntax guard;
+shell and write tools still permit mutation, so actual compliance needs auditing.
+
+The import probe runs short issue-grounded assertions in two fresh processes with
+base/current bytes substituted for normal imports of changed existing Python
+modules. It never swaps the actual patch and bypasses stale pyc for these modules.
+It reports changed-module loading, exceptions and source mutation. Print-only,
+non-discriminating, missing-import and timeout checks cannot report an assertion
+transition. Filesystem/native/dynamic loading remains outside the substitution;
+generated checks are diagnostic evidence, not the official verifier. Each version
+has a ten-second cap; preparation, both executions and failed attempts consume the
+shared task clock. Actual source/edit/assertion-transition compatibility gates run
+before quality registration. Fixed159 search and full317 confirmation follow cv_v2.
+
 `native_campaign.py` freezes complete upstream sources and connectors before
 inference. `native_sandbox.py` preserves the official local task setup and verifier,
 then launches a separate Python worker. The worker receives a whitelisted issue

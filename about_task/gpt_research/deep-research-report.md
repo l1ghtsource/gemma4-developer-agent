@@ -369,6 +369,17 @@ screening;this is evaluation,not promotion or an independent blind result.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.
+The user subsequently authorized fixed159-task comparisons to accelerate search.
+Future structural comparisons use search_half_v1 with contemporaneous controls;
+exp331–338 retain their full317 inputs. Promising unchanged packages advance to
+complete matched external317 confirmation. The cohort protocol belongs in cv_v2.
+Prepare single-loop component comparisons for compact contract/caller source
+context, syntax-guarded exact edits and discriminating base/current import probes,
+separately and combined, against both exact baseline and a common coherent-loop
+control. These address prior missed consumers, edit payload errors and self-confirming
+checks without another compulsory long source-analysis stage. Keep inherited
+sampling and shared costs; require actual packaged feature execution before research
+registration. Generated assertions and lexical relations remain diagnostics.
 Completed outcomes determine subsequent branches and unchanged full317 advancement.
 Preserve the full development denominator and resolve missing usage accounting
 before candidate promotion. Preserve package hashes and declared substitutions;

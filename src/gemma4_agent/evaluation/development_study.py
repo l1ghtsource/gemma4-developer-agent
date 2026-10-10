@@ -108,6 +108,10 @@ def validate_probe_context(probe: Path, fixture_id: str) -> None:
     checks = {}
     metadata = json.loads((probe / "config/candidate_source.json").read_text())
     requirements = metadata.get("compatibility_requirements", {})
+    if "contract_features" in requirements:
+        from gemma4_agent.evaluation.contract_probe import validate_contract_features
+
+        validate_contract_features(case, requirements["contract_features"])
     if requirements.get("staged_source_work"):
         from gemma4_agent.evaluation.expert_probe import validate_staged_source_work
 

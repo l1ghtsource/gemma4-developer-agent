@@ -102,6 +102,19 @@ subsequent full comparison still uses the unchanged 317 IDs in source order.
 Reject fixes that lose prior successful behavior or merely hide errors. Preserve
 failed candidates and promote only after a complete matched comparison.
 
+On 2026-10-10 the user also authorized half-set comparisons to accelerate search.
+Use the fixed [search_half_v1 cohort](../../experiments/_splits/cv_v2/search_half_v1/manifest.json):
+159 of the unchanged 317 external_dev IDs, ranked by SHA-256 of the recorded seed
+and task identity, then executed in source order. Selection uses no result labels;
+the seed and IDs are frozen once and are not reselected for a candidate. All arms
+and contemporaneous controls receive these same 159 IDs. Register these runs as
+prompt_search and report the actual 159-task denominator, matched gains/losses,
+retention and complete cost. This supersedes the full317-only search requirement
+for future campaigns; the existing exp331–338 full317 series remains unchanged.
+Promising unchanged packages still require complete matched external317 confirmation
+and repeats of unstable gains before deployment selection. Neither the half-set nor
+its remaining tasks become a blind holdout; all317 are development-exposed.
+
 For deployment selection, require complete usage, explicit startup/setup/tool cost
 and at least two hours of the 12-hour total reserved beyond the fitted 120-task cost.
 The reserve is a development acceptance rule, not a guarantee of real L4 compliance.
