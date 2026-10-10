@@ -4,6 +4,7 @@ import shlex
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
+from typing import Any
 
 import httpx
 
@@ -312,7 +313,24 @@ def rewrite_messages(request: RewriteRequest) -> list[dict[str, str]]:
     ]
 
 
-def gemma_rewriter(port: int, *, max_tokens: int = 120) -> Callable[[RewriteRequest], str]:
+def rewrite_text(choice: dict[str, Any]) -> str:
+    """Extract and validate rewritten text, enforcing the 80-token bound."""
+    content = (choice["message"].get("content") or "").strip()
+    if not content:
+        raise ValueError("Empty rewrite")
+    if choice.get("finish_reason") == "length":
+        last_period = max(
+            content.rfind("."),
+            content.rfind("!"),
+            content.rfind("?"),
+        )
+        if last_period == -1:
+            raise ValueError("Truncated rewrite without a complete sentence")
+        content = content[: last_period + 1].strip()
+    return content
+
+
+def gemma_rewriter(port: int, *, max_tokens: int = 80) -> Callable[[RewriteRequest], str]:
     def rewrite(request: RewriteRequest) -> str:
         response = httpx.post(
             f"http://127.0.0.1:{port}/v1/chat/completions",
@@ -327,6 +345,6 @@ def gemma_rewriter(port: int, *, max_tokens: int = 120) -> Callable[[RewriteRequ
             trust_env=False,
         )
         response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"] or ""
+        return rewrite_text(response.json()["choices"][0])
 
     return rewrite

@@ -13,6 +13,7 @@ from gemma4_agent.traces.compress import (
     read_path,
     reads_before_edits,
     rewrite_messages,
+    rewrite_text,
     shorten_reasoning,
 )
 from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
@@ -290,3 +291,72 @@ def test_rewrite_messages_carry_issue_history_and_action() -> None:
     assert "Issue text" in messages[1]["content"]
     assert "original" in messages[1]["content"]
     assert "edit_file" in messages[1]["content"]
+
+
+@pytest.mark.parametrize(
+    ("choice", "expected"),
+    [
+        ({"message": {"content": "Normal text."}, "finish_reason": "stop"}, "Normal text."),
+        (
+            {
+                "message": {"content": "One. Two half"},
+                "finish_reason": "length",
+            },
+            "One.",
+        ),
+    ],
+)
+def test_rewrite_text_handles_normal_and_truncated(choice: dict[str, Any], expected: str) -> None:
+    assert rewrite_text(choice) == expected
+
+
+def test_rewrite_text_truncated_without_sentence() -> None:
+    choice = {"message": {"content": "no end"}, "finish_reason": "length"}
+    with pytest.raises(ValueError, match="Truncated rewrite without a complete sentence"):
+        rewrite_text(choice)
+
+
+def test_rewrite_text_empty_content() -> None:
+    choice = {"message": {"content": ""}, "finish_reason": "stop"}
+    with pytest.raises(ValueError, match="Empty rewrite"):
+        rewrite_text(choice)
+
+    choice_none = {"message": {"content": None}, "finish_reason": "stop"}
+    with pytest.raises(ValueError, match="Empty rewrite"):
+        rewrite_text(choice_none)
+
+
+def test_shorten_reasoning_maintains_no_hindsight_invariant() -> None:
+    source = trajectory(
+        step((tool("read_file", filepath="a.py"), "R1"), reasoning="reason1"),
+        step(
+            (tool("edit_file", filepath="a.py", old_string="x", new_string="y"), "R2"),
+            reasoning="reason2",
+        ),
+        step((tool("run_command", command="pytest"), "R3"), reasoning="reason3"),
+    )
+    seen: list[RewriteRequest] = []
+
+    def recording_rewrite(request: RewriteRequest) -> str:
+        seen.append(request)
+        return " short "
+
+    shorten_reasoning(source, "Test issue", recording_rewrite)
+
+    # Verify three requests were made
+    assert len(seen) == 3
+
+    # First step has no history
+    assert seen[0].history == ""
+    assert '"read_file"' in seen[0].next_action
+
+    # Second step has only first result
+    assert "R1" in seen[1].history
+    assert "R2" not in seen[1].history
+    assert '"edit_file"' in seen[1].next_action
+
+    # Third step has first two results but not third
+    assert "R1" in seen[2].history
+    assert "R2" in seen[2].history
+    assert "R3" not in seen[2].history
+    assert '"run_command"' in seen[2].next_action
