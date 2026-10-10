@@ -5,10 +5,12 @@ import pytest
 import yaml
 
 from gemma4_agent.harnesses.alpha_candidates import (
+    PAYLOAD_BLOCK,
     VARIANTS,
     build_alpha,
     build_boundary_fork,
     build_generation_fork,
+    build_payload_fork,
     completed_source,
     reallocate_candidate,
 )
@@ -220,3 +222,72 @@ def test_boundary_fork_preserves_non_prompt_bytes_and_source(ancestor: Path) -> 
 def test_boundary_fork_rejects_another_family(ancestor: Path) -> None:
     with pytest.raises(ValueError, match="completed alpha policy"):
         build_boundary_fork(ancestor, ancestor.parent / "boundary", "invalid")
+
+
+@pytest.fixture
+def payload_ancestor(ancestor: Path) -> Path:
+    source = reallocate_candidate(
+        ancestor / "config",
+        ancestor.parent / "payload-source/config",
+        "control360",
+        parent_exp=ancestor.name,
+    )
+    run = source.parent.parent
+    (source / "agent.yaml").write_text("name: repair\ninstruction: !include prompts/system.md\n")
+    (source / "prompts/system.md").write_text(
+        "Keep the original repair policy.\n" + PAYLOAD_BLOCK + "\n"
+    )
+    metadata = json.loads((source.parent / "candidate_source.json").read_text())
+    metadata["candidate_sha256"] = tree_digest(source)
+    (source.parent / "candidate_source.json").write_text(json.dumps(metadata))
+    (run / "run.json").write_text(
+        json.dumps(
+            {
+                "eval_protocol": "external_dev",
+                "method": "baseline",
+                "variant": "control360",
+                "candidate_sha256": metadata["candidate_sha256"],
+            }
+        )
+    )
+    (run / "metrics.json").write_text(json.dumps({"status": "done", "incomplete": False}))
+    return run
+
+
+def test_payload_fork_changes_only_duplicate_block(payload_ancestor: Path) -> None:
+    before = tree_hashes(payload_ancestor)
+    source = payload_ancestor / "config/submission"
+    descendant = build_payload_fork(
+        payload_ancestor, payload_ancestor.parent / "payload", "single-payload360"
+    )
+    assert tree_hashes(payload_ancestor) == before
+    original = tree_hashes(source)
+    changed = tree_hashes(descendant)
+    assert original.keys() == changed.keys()
+    assert [p for p in original if original[p] != changed[p]] == ["prompts/system.md"]
+    assert (descendant / "prompts/system.md").read_text() == (
+        source / "prompts/system.md"
+    ).read_text().replace(PAYLOAD_BLOCK, "", 1)
+    metadata = json.loads((descendant.parent / "candidate_source.json").read_text())
+    assert metadata["compatibility_requirements"]["single_user_payload"]
+    assert metadata["candidate_sha256"] == tree_digest(descendant)
+
+
+@pytest.mark.parametrize("defect", ["stage", "no_user", "missing", "budget"])
+def test_payload_fork_rejects_incompatible_delivery(payload_ancestor: Path, defect: str) -> None:
+    source = payload_ancestor / "config/submission"
+    if defect == "stage":
+        with (source / "agent.yaml").open("a") as file:
+            file.write("sub_agents: [other]\n")
+    elif defect == "no_user":
+        with (source / "agent.yaml").open("a") as file:
+            file.write("include_contents: none\n")
+    elif defect == "missing":
+        (source / "prompts/system.md").write_text("No duplicate block.\n")
+    else:
+        (source / "eval_config.yaml").write_text("evaluation: {}\n")
+    plan = json.loads((payload_ancestor / "run.json").read_text())
+    plan["candidate_sha256"] = tree_digest(source)
+    (payload_ancestor / "run.json").write_text(json.dumps(plan))
+    with pytest.raises(ValueError, match=r"root agent|instruction block|budget profile"):
+        build_payload_fork(payload_ancestor, payload_ancestor.parent / "invalid", "invalid")

@@ -1,0 +1,100 @@
+{
+  "method": "alpha-agent",
+  "variant": "control360",
+  "parent_exp": "2026-10-09_244_alpha-agent-contract-regression",
+  "campaign": "alpha-360-v1",
+  "source_references": [
+    {
+      "experiment": "2026-10-09_244_alpha-agent-contract-regression",
+      "method": "alpha-agent",
+      "variant": "contract",
+      "candidate_sha256": "387fb58ba2ac0525667ab2d6efc7dab2bea4b0cd5aa43d6c9044d6cef0a4ea6c",
+      "run_sha256": "82df868e489f7d897dcdd5a71165281c68b4956117893367c98b17c65315e713"
+    }
+  ],
+  "hypothesis": "Repeat the unchanged completed alpha contract package as a contemporaneous control for the generic boundary-review descendant",
+  "single_change": "360-second session allocation and matching declared budget wording; tools, workflow and sampling retained",
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "stage_sampling": {},
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "budget_profile": "six-minute",
+  "compatibility_requirements": {
+    "stock_workspace_only": true
+  },
+  "candidate_sha256": "387fb58ba2ac0525667ab2d6efc7dab2bea4b0cd5aa43d6c9044d6cef0a4ea6c",
+  "submission_files": {
+    "agent.yaml": "e93e0a3d4202a9ab658952b7e9a27d20f4a65d2c71655054582cea8030cb1141",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "c13b92ea72914176b85ec69fc2f2be2f501703c6efb2678e1872e83faeb4a9d4"
+  },
+  "compatibility_limitations": [
+    "New Kaggle ADK policy synthesis; not a native public-agent reproduction",
+    "A prompt-only 240-second finish target is not an enforced deadline or measured global runtime guarantee",
+    "Adaptive development search needs contemporaneous controls, retained-case review and full external317 confirmation",
+    "Real four-L4 runtime, memory and global reserve remain unverified"
+  ],
+  "external_policy_references": {
+    "method": "andrey-w4-nvg",
+    "sources": {
+      "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+      "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+      "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+    },
+    "prepared_reference_sha256": "47632ea825712b76ef5e9f79e3cc2544654ab3bc7316e5b813dbe87334117400",
+    "transfer": "Generic minimal-action/import-check and affected-sites hypotheses from the readable external-only review; no task examples copied",
+    "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Exact registered forty-task adaptive failure/retention cohort. Two matched comparisons: reduced root generation allowances for the readable Andrey reference, and generic branch/type/default review for completed alpha contract exp244. All solver content is generic; diagnostic task identities and evaluator evidence stay outside packages.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "diagnostic_failure_evidence": {
+        "source_experiment": "2026-10-09_253_baseline-andrey-w4-nvg360-regression",
+        "observed_error": "32768 context exceeded by requested 8192 output plus at least 24577 input",
+        "source_run_still_incomplete": false
+      },
+      "boundary_failure_evidence": {
+        "source_experiments": [
+          "2026-10-09_244_alpha-agent-contract-regression",
+          "2026-10-09_246_alpha-agent-adaptive-regression"
+        ],
+        "mechanisms": [
+          "independent option branches accidentally nested",
+          "incomplete return/default paths",
+          "wrong warning category"
+        ],
+        "all_changed_pairs_review": ".runtime/diagnostics/alpha-search/20261010/alpha-v1-changed-case-review.json"
+      }
+    },
+    "n": 40,
+    "specification_sha256": "96345b3d7d8b13abb6bef1945ad118c8bde4057c21575e8b7fb8e57818e74591"
+  },
+  "search_budget": {
+    "candidates": 4,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Require every planned outcome. Compare each descendant against its own method-specific contemporaneous control, reviewing all gains/losses, context failures, truncation, termination and complete virtual L4 usage. Output/thinking changes form one bundled allowance hypothesis; boundary review is a separate prompt hypothesis. Do not drop failures or use serving-side output clamps. Reject lost successful behavior; advance only after complete matched evidence, repeats where unstable, then unchanged full external317 and the documented runtime reserve. Real L4 deployment timing remains required.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "387fb58ba2ac0525667ab2d6efc7dab2bea4b0cd5aa43d6c9044d6cef0a4ea6c"
+}

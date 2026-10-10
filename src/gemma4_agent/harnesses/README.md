@@ -57,6 +57,15 @@ wrapper. Use `python -m scripts.harnesses.alpha generation-fork --source-run ...
 --variant ... --max-output-tokens 4096 --thinking-budget 1024 --output ...`.
 Compatibility gates and matched quality/runtime comparisons remain required.
 
+`build_payload_fork` removes only the repeated issue/hints template block from a
+completed single-agent instruction at unchanged six-minute caps. The official SDK
+user message retains their complete text. Sources with independent stages or
+disabled user contents are rejected. Use `python -m scripts.harnesses.alpha
+payload-fork --source-run ... --variant single-payload360 --output ...`.
+The actual compatibility request must contain each full issue/hints payload once
+in user content and zero times in system content; no truncation is introduced.
+This isolates duplication from other workflow, tool or generation changes.
+
 `build_boundary_fork` adds a short option-interaction, canonical-type, default-path
 and exception-class review to a completed alpha policy's existing action loop.
 It retains tools, workflow, sampling and verification, with no extra planning stage

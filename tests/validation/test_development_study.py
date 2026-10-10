@@ -113,6 +113,37 @@ def compatible_probe(tmp_path: Path) -> Path:
     return tmp_path
 
 
+@pytest.mark.parametrize("defect", [None, "duplicate_issue", "missing_hints", "duplicate_hints"])
+def test_single_payload_gate_requires_full_unique_user_delivery(
+    compatible_probe: Path, defect: str | None
+) -> None:
+    metadata = compatible_probe / "config/candidate_source.json"
+    metadata.write_text(json.dumps({"compatibility_requirements": {"single_user_payload": True}}))
+    task_path = compatible_probe / "config/evaluator-fixture/tasks.jsonl"
+    task = json.loads(task_path.read_text())
+    task["hints_text"] = "Preserve the second public caller."
+    task_path.write_text(json.dumps(task) + "\n")
+    path = compatible_probe / "artifacts/fixture/http_requests.jsonl"
+    row = json.loads(path.read_text())
+    messages = row["request"]["messages"]
+    if defect != "missing_hints":
+        messages[1]["content"] += "\n" + task["hints_text"]
+    if defect == "duplicate_issue":
+        messages[0]["content"] += "\n" + task["problem_statement"]
+    elif defect == "duplicate_hints":
+        messages[0]["content"] += "\n" + task["hints_text"]
+    path.write_text(json.dumps(row) + "\n")
+    if defect is None:
+        validate_probe(compatible_probe, "fixture")
+        result = json.loads(
+            (compatible_probe / "artifacts/fixture/context_integrity.json").read_text()
+        )
+        assert result["single_user_payload_by_stage"]["repair"]["hints"] == {"system": 0, "user": 1}
+    else:
+        with pytest.raises(ValueError, match="one complete SDK user copy"):
+            validate_probe(compatible_probe, "fixture")
+
+
 @pytest.mark.parametrize("defect", [None, "missing_edit", "extra_skill"])
 def test_stock_tools_probe_checks_effective_schemas(
     compatible_probe: Path, defect: str | None

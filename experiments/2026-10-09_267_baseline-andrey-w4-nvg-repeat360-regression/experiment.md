@@ -12,4 +12,10 @@ Substitutions and original source pins: config/candidate_source.json. Immutable 
 
 Task/tool/turn budgets: {'max_time_minutes': 6.0, 'max_tool_calls': 40, 'max_turns': 60, 'timeout_seconds': 60}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.
 
-Status: planned.
+Status: done.
+
+## Completed comparison
+
+All 40 planned outcomes completed: **9/40 PASS**. Against 2026-10-09_266_baseline-control360-regression: 2 gains and 5 losses. Decision: reject. No net gain or a regression against its contemporaneous control; not promoted.
+
+Mean fitted phase1 cost: 249.7 seconds; complete usage: yes. Unknown costs remain unqualified. H200 estimates do not certify L4 deployment. The [retention review](../2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#retention-screening-254267) owns the shared failure/success analysis and next comparisons.

@@ -210,18 +210,23 @@ Small positive alpha counts retain losses and do not establish a winner; fast/de
 and other tied or negative branches are rejected. The
 [completed alpha review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#first-alpha-comparison-243253)
 owns scores, matched cases and timing qualifications. Preserve their frozen inputs.
-Experiments 254–267 now screen the six positive family branches and readable
-Andrey reference against their respective normalized controls on the expanded
-forty-task cohort: fourteen packages, 560 observations, 360-second sessions.
-Fresh execution gates passed before registration. Preserve failed branches and
-inspect every retained-case loss when this study finishes.
-The next sequenced four-package study tests generic branch/type/default/exception
-review in the completed alpha contract policy, and smaller root generation
-allowances in the readable Andrey reference. Each has its own unchanged-policy
-control, the same cohort and common six-minute caps. CPU compilation passes;
-actual execution gates precede research registration. These are observed-failure
-hypotheses, not assumed improvements. Keep a single active research controller
-and one sequenced follow-up; never mutate frozen solver inputs.
+Experiments 254–267 completed all 560 observations. Only the OpenHands and Qwen
+branches have small positive counts, with retained-case losses and unstable
+unseeded evidence; neither is promoted. The other family/reference branches tie
+or regress. The [retention review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#retention-screening-254267)
+owns all scores, usage defects and the 59 changed-case reviews. Six controls
+duplicate the full issue and hints already supplied by the SDK user message,
+overflowing one initial context; this is a separate minimal-fix hypothesis.
+Experiments 268–271 passed fresh execution/sampling/context/fixture gates and now
+test generic branch/type/default/exception review in the completed alpha policy,
+and smaller root generation allowances in the readable Andrey reference. Each
+has its own unchanged-policy control, the same cohort and six-minute caps.
+A sequenced six-package follow-up isolates removal of the SWE instruction's
+repeated payload and repeats the unchanged OpenHands and Qwen pairs. Full SDK
+user delivery is required; no truncation is introduced. CPU compilation passes
+all six; fresh actual compatibility gates still precede research registration.
+These are observed-failure hypotheses, not accepted improvements. Keep a single
+active research controller and one sequenced follow-up; never mutate frozen inputs.
 Technical packages and both specifications are under
 .runtime/diagnostics/alpha-search/20261010. Repeated thread continuation keeps the
 iterative analysis and follow-up work active; completed runs and their outcomes,

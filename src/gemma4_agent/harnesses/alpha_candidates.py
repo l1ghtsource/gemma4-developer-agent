@@ -92,6 +92,7 @@ public tests and sibling code. Before the single verification route, confirm
 the required branches and connected call sites are present in the source diff.
 Keep this review short and in the current action loop; add no planning stage.
 """
+PAYLOAD_BLOCK = "\nIssue:\n{problem_description}\n\nHints:\n{hints?}"
 
 
 def completed_source(run: Path) -> dict[str, Any]:
@@ -286,4 +287,45 @@ def build_boundary_fork(source_run: Path, output: Path, variant: str) -> Path:
         submission_files=tree_hashes(submission),
     )
     write_json(output / "candidate_source.json", metadata)
+    return submission
+
+
+def build_payload_fork(source_run: Path, output: Path, variant: str) -> Path:
+    """Remove duplicated instruction payload while requiring complete SDK user delivery."""
+    ancestry = completed_source(source_run)
+    source = source_run / "config"
+    metadata = json.loads((source / "candidate_source.json").read_text())
+    original = source / "submission"
+    node = yaml.compose((original / "agent.yaml").read_text())
+    if not isinstance(node, yaml.MappingNode):
+        raise ValueError("Payload fork requires a root agent mapping")
+    fields = {key.value: value.value for key, value in node.value}
+    if (
+        metadata.get("stage_sampling")
+        or "sub_agents" in fields
+        or fields.get("include_contents", "default") != "default"
+    ):
+        raise ValueError("Payload fork requires one root agent with default user contents")
+    budgets = yaml.safe_load((original / "eval_config.yaml").read_text())["evaluation"]
+    if budgets != EVALUATION_BUDGETS["six-minute"]:
+        raise ValueError("Payload fork requires the matched six-minute budget profile")
+    text = (original / "prompts/system.md").read_text()
+    if text.count(PAYLOAD_BLOCK) != 1:
+        raise ValueError("Payload fork requires one exact issue/hints instruction block")
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    (submission / "prompts/system.md").write_text(text.replace(PAYLOAD_BLOCK, "", 1))
+    requirements = metadata.get("compatibility_requirements", {}) | {"single_user_payload": True}
+    metadata.update(
+        variant=variant,
+        parent_exp=source_run.name,
+        campaign="single-payload360-v1",
+        source_references=[ancestry],
+        hypothesis="Removing the repeated full issue and hints from the system instruction preserves their SDK user copy while reducing initial and growing context pressure",
+        single_change="Remove only the issue/hints template block from the root instruction; retain complete SDK user input, tools, skills, workflow, sampling and six-minute caps",
+        compatibility_requirements=requirements,
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
     return submission

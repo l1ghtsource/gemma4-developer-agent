@@ -471,19 +471,102 @@ already exceeds a ten-hour fitted 120-task allocation before startup; contract's
 286.3-second cohort mean leaves proxy headroom, but this selected cohort cannot
 certify complete external317 cost or real four-L4 compliance.
 
-Experiments 254–267 now screen the seven retained family/reference branches
-against their own contemporary controls at 360 seconds on these forty tasks.
-Their actual compatibility gates passed before registration. A controller attempt
-with an omitted SDK import path failed before gates or registration; zero research
-observations were produced. The corrected controller preserves frozen inputs.
+## Retention screening 254–267
 
-After that screening, a sequenced four-package study tests two independent
-hypotheses: alpha 244 plus generic option/type/default/exception review versus the
-unchanged 244 package, and readable Andrey w4-nvg with 4096 output/1024 thinking
-versus its unchanged 8192/4096 reference. All use identical 360-second caps, tools
-and workflows within each pair. The allowance change is bundled, not a thinking
-ablation. No task-specific examples, denied sources, new planning stages or serving
-output clamps are added. CPU compilation passes all four; fresh actual model/tool/
-context/fixture gates remain required before research registration. Reject losses,
-repeat unstable improvements, and only then advance unchanged promising packages
-to complete external317 with complete timing and the documented deployment gates.
+All 560 observations completed: fourteen packages on the same forty adaptive
+failure/retention tasks, seven method-specific pairs, one unseeded replicate.
+The official 0.2.11/0.2.13/0.1.0 SDK, corrected skill clock and six-minute caps
+match the preceding alpha study. Forty-eight independent workers use GPUs 4–7.
+Every timeout, error and empty patch remains in the denominator. These counts
+are not new full external317 scores or independent validation.
+
+| Run / policy | PASS | Gain / loss versus own control | Mean fitted phase1 seconds | Complete usage | Decision |
+|---|---:|---:|---:|---|---|
+| 254 mini control | 10/40 | — | 317.1 | No | Reference |
+| 255 mini complete-import | 10/40 | 5/5 | 265.3 | No | Reject this comparison |
+| 256 live control | 12/40 | — | 322.8 | No | Reference |
+| 257 live complete-test | 9/40 | 3/6 | 301.8 | Yes | Reject this comparison |
+| 258 SWE control | 13/40 | — | 319.3 | No | Reference |
+| 259 SWE complete-import | 9/40 | 2/6 | 287.5 | Yes | Reject this comparison |
+| 260 OpenHands control | 11/40 | — | 313.5 | No | Reference |
+| 261 OpenHands complete-test | 12/40 | 6/5 | 300.9 | Yes | Repeat; not promoted |
+| 262 OpenCode control | 10/40 | — | 325.2 | No | Reference |
+| 263 OpenCode complete-test | 10/40 | 3/3 | 341.8 | Yes | Reject this comparison |
+| 264 Qwen control | 10/40 | — | 320.1 | No | Reference |
+| 265 Qwen complete-import | 12/40 | 5/3 | 264.0 | No | Repeat; not promoted |
+| 266 baseline control | 12/40 | — | 330.0 | Yes | Reference |
+| 267 Andrey w4-nvg repeat | 9/40 | 2/5 | 249.7 | Yes | Reject this comparison |
+
+All non-control repository-cluster difference intervals include zero; the intervals
+condition on adaptive cohort selection and do not correct for candidate search.
+OpenHands gains six and loses five; Qwen gains five and loses three. Neither is
+accepted as an improvement. Other branches tie or regress, including the readable
+Andrey repeat. Increased allocation did not rescue the earlier family screen.
+
+The automatic audit indexes all 560 traces, outcomes and cost defects. Manual
+excerpt review covers all 59 changed pair outcomes: proposed source changes,
+evaluator tails and final actions, with deeper inspection of repeated losses.
+Full original evidence remains in each experiment on the node; the indexed audit
+and changed-case review are in retention360 diagnostics. Key mechanisms are:
+
+- The successful binder repairs reuse the canonical exported type and connect it
+  to the actual hook; caller/helper or declaration-only edits fail. Successful
+  coordinate assignments, declared setting types and object-type validation retain
+  their public contracts. These are observed fixes, not isolated policy effects.
+- Both correct newline variants and backslash parity can pass the Dulwich1568 suite;
+  literal escaped bytes or incorrect CRLF ordering fail. SWE's lost repair uses a
+  multi-byte argument to ord and fails 27 tests. Qwen leaves literal escape text.
+  The independent override in Dulwich1699 remains incorrectly nested in several
+  policies, losing a retained case. More time and generic completeness wording
+  do not ensure that these decision branches are actually followed.
+- Skpro scalar conversion often misses fallback constants and early returns.
+  Qwen's np.float64 conversion passes three tests, while the other variants lose
+  default behavior. Tabulate repairs preserve None when string conversion is
+  required, or convert it to an empty string; the correct str(cell) path succeeds.
+  These losses motivate the already registered alpha boundary comparison.
+- OpenHands and Qwen lose the Kedro caller/helper repair; their added helper is not
+  connected to the caller. Mini loses object-type rejection while adding the string
+  route. Loguru changes the required exception class or incomplete formatting path.
+  A plausible local edit or passing import is insufficient evidence of the full
+  observable contract.
+- Empty, scratch-only or unfinished patches lose Cy633, Cfn4368, SQLmetadata625 and
+  Mahjong cases. SWE Param1073 ends with an agent error after 24 schema errors and
+  no implementation patch; OpenCode retains long unsuccessful editing/verification.
+  Verification and termination remain practical failure sources across both groups.
+
+The measured schema-error/post-submission-action totals are 22/21 vs 30/21 for
+mini, 2/28 vs 22/39 for live, 89/48 vs 67/18 for SWE, 53/16 vs 26/8 for OpenHands,
+37/6 vs 56/23 for OpenCode, 32/25 vs 27/30 for Qwen, and 25/92 vs 3/1 for the
+baseline/Andrey pair. They include passing tasks as well as failures; they are
+trace signals, not counts of independently caused failures. OpenHands reduces
+both counts but still loses five source repairs. A lower tool-error count alone
+is not a reason to promote a package.
+
+Usage is incomplete for the six skill controls 254/256/258/260/262/264 on DVC10831:
+their first request reserves 4096 output and needs at least 28673 prompt tokens,
+exceeding 32768. Separate unreturned requests occur in 255 jsonargparse839 and
+Schemathesis3933, and 265 Flexget4441. No case or cost defect is removed. Means in
+rows with incomplete usage are incomplete-cost summaries, not runtime guarantees.
+Even most complete rows exceed 300 seconds per task before startup and therefore
+fail the ten-hour fitted 120-task allocation. Andrey's lower cohort mean cannot
+establish quality superiority or four-L4 deployment compliance.
+
+Actual initial HTTP requests prove that all six skill controls duplicate the full
+issue and hints: 10815 issue characters plus 26280 hint characters appear once in
+system content and once in the SDK user message. The official agent_runner already
+supplies both user payloads. The new single-payload fork removes only the repeated
+system block; it retains full input, workflow, tools, skills, sampling and caps.
+An execution compatibility gate checks full unique user delivery. No truncation,
+task-specific example or serving output clamp is added. The isolated test uses
+SWE control 258, which has the strongest count in this screening, while accepting
+neither its incomplete usage nor its 13/40 count as a deployment result.
+
+Experiments 268–271 passed fresh actual execution/sampling/context/fixture gates
+and are running two separate matched comparisons: unchanged alpha contract 244
+versus generic branch/type/default/exception review, and readable Andrey w4-nvg
+8192/4096 output/thinking versus 4096/1024. Their exact forty-task cohort and caps
+remain frozen. A sequenced six-package follow-up tests the single-payload SWE
+fork and repeats unchanged OpenHands 260/261 and Qwen 264/265 pairs. Repeats check
+unstable gains rather than accepting them. Review every matched loss and complete
+usage before any unchanged-package full external317 evaluation; actual four-L4
+runtime and the documented two-hour reserve remain required deployment gates.

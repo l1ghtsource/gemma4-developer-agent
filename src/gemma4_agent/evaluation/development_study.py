@@ -106,6 +106,9 @@ def validate_probe_context(probe: Path, fixture_id: str) -> None:
         first_requests.setdefault(stage, {"role": row["sampling_role"], "request": row["request"]})
     errors = []
     checks = {}
+    metadata = json.loads((probe / "config/candidate_source.json").read_text())
+    single_payload = metadata.get("compatibility_requirements", {}).get("single_user_payload")
+    payload_checks = {}
     for stage, row in first_requests.items():
         if row["role"] in {"finish", "bootstrap"}:
             continue
@@ -115,6 +118,27 @@ def validate_probe_context(probe: Path, fixture_id: str) -> None:
         checks[stage] = issue in text
         if not checks[stage]:
             errors.append("Issue missing from first model request of " + stage)
+        if single_payload:
+            messages = row["request"]["messages"]
+            by_role = {
+                role: " ".join(
+                    " ".join(
+                        str(m.get("content", "")) for m in messages if m["role"] == role
+                    ).split()
+                )
+                for role in ("system", "user")
+            }
+            payload_checks[stage] = {}
+            for label, payload in (
+                ("issue", issue),
+                ("hints", " ".join((task.get("hints_text") or "").split())),
+            ):
+                if not payload:
+                    continue
+                counts = {role: content.count(payload) for role, content in by_role.items()}
+                payload_checks[stage][label] = counts
+                if counts != {"system": 0, "user": 1}:
+                    errors.append("Expected one complete SDK user copy of " + label + ": " + stage)
     if not checks:
         errors.append("No task-solving model request was recorded")
     workspace_request = any(
@@ -162,6 +186,7 @@ def validate_probe_context(probe: Path, fixture_id: str) -> None:
         {
             "issue_sha256": hashlib.sha256(task["problem_statement"].encode()).hexdigest(),
             "issue_present_by_stage": checks,
+            "single_user_payload_by_stage": payload_checks,
             "workspace_request_present": workspace_request,
             "handoffs": handoffs,
             "errors": errors,
