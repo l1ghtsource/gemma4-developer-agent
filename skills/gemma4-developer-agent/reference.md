@@ -1,7 +1,7 @@
-# Research registry — sources and applicability, 2026-10-04
+# Research registry — sources and applicability, 2026-10-10
 
 Primary sources define a research queue, not a cross-benchmark ranking. Phase order:
-[SKILL.md](SKILL.md); validation: [cv_v1](validation.md). Listed methods are candidates,
+[SKILL.md](SKILL.md); validation: [cv_v2](validation.md). Listed methods are candidates,
 not locally reproduced wins. Paper pass@k/TTS scores cannot predict Kaggle resolution.
 
 ## Harness and prompt repositories
@@ -18,7 +18,10 @@ not locally reproduced wins. Paper pass@k/TTS scores cannot predict Kaggle resol
 | [Qwen Code](https://github.com/QwenLM/qwen-code) | CLI action policies and prompts | Teacher/policy source; all scored inference remains Gemma |
 | [OpenCode](https://github.com/anomalyco/opencode) | Tool UX, context, prompts | Product repo, not directly comparable SWE benchmark runtime |
 | [RepoGraph](https://github.com/ozyyshr/RepoGraph), [ICLR paper](https://proceedings.iclr.cc/paper_files/paper/2025/hash/4a4a3c197deac042461c677219efd36c-Abstract-Conference.html) | Structured repo relationships | Our graph lacks directed-call/async completeness |
+| [LocAgent](https://github.com/gersteinlab/LocAgent), [paper v1](https://arxiv.org/html/2503.09089v1) | Entity search, directed dependency navigation and folded/preview/full source observations | Localization framework; its model training and repair pass@10 are separate mechanisms. A deterministic bounded source-navigation skill is an inspired component, not the complete agent. Pin source and measure indexing plus model cost before reproduction |
 | [Repoformer paper](https://arxiv.org/abs/2403.10059v2), [authors' code](https://github.com/amazon-science/Repoformer) | Trained StarCoderBase retrieval selector and completion model with two added tokens | Completion framework, without a SWE issue-to-patch agent. A Gemma-only reproduction needs separate selector training, compatible tokenization and an agent integration; a retrieval prompt is not the original learned policy |
+| [SWE-Pruner](https://github.com/Ayanami1314/swe-pruner), [paper v1](https://arxiv.org/html/2601.16746v1) | Goal-conditioned line selection using a trained auxiliary neural skimmer | Requires separate model assets and retrieval middleware. A bounded AST source view does not reproduce neural pruning; additional-model and exact deployment compatibility remain unverified |
+| [SWE-Pruner Pro](https://github.com/Ayanami1314/swe-pruner-pro), [paper](https://arxiv.org/abs/2607.18213) | Line masks from backbone hidden states through a trained pruning head | Released implementation requires hidden-state access and patched SGLang. Those serving mechanisms are absent from the current declared Kaggle YAML/skill package; no local reproduction or quality claim |
 | [GEPA](https://github.com/gepa-ai/gepa), [paper](https://arxiv.org/abs/2507.19457) | Trace reflection, Pareto prompt/policy evolution | Offline dev search, restricted selection access |
 | [gskill](https://gepa-ai.github.io/gepa/blog/2026/02/18/automatically-learning-skills-for-coding-agents/) | SWE-smith+GEPA learned coding skills | Development repo families only; unseen-repo generalization unproven locally |
 | [CASD](https://arxiv.org/abs/2609.26261) | One-pass corpus-scale static-trace analysis→behavioral rules | Agentic non-SWE benchmarks; compare on our dev traces and execution |
