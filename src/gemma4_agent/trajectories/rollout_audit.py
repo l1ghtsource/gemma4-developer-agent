@@ -19,6 +19,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     TraceVerdict,
     check_causal_replay,
     compile_evidence_selection,
+    expected_replay_errors,
     prefix_review_request,
     require_prefix_acceptance,
     require_semantic_acceptance,
@@ -109,6 +110,11 @@ def audit_rollout_record(
     ) or plan.model_dump() != json.loads((short_dir / "plan.json").read_text()):
         raise ValueError("Compression preservation map changed")
     replay = [json.loads(line) for line in (short_dir / "tools.jsonl").read_text().splitlines()]
+    from gemma4_agent.trajectories.sandbox import check_replay_tool_error
+
+    expected_errors = expected_replay_errors(ledger, proposal)
+    for index, execution in enumerate(replay):
+        check_replay_tool_error(execution["result"], expected_errors.get(index))
     check_causal_replay(plan, replay, (short_dir / "patch.diff").read_text(), alignment)
     expected_review = semantic_review_request(
         task["problem_statement"],

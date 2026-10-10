@@ -134,6 +134,8 @@ def check_guided_grounding(
                 for text in visible.get(path, [])
             ):
                 raise ValueError("Read the complete old_string before editing " + str(path))
+            if execution["result"].get("status") == "error":
+                continue
             visible[path] = [
                 text.replace(old, new)
                 if old in text

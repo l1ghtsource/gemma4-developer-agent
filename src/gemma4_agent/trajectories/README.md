@@ -72,6 +72,10 @@ The new mode has three stages:
    recomputes each prefix and its provider verdict. If complete
    evidence exceeds teacher context or essential steps cannot fit student limits,
    preserve the original and reject compression; do not silently discard records.
+   Actual original tool errors retain their subsequent recovery. Replay may continue
+   only a non-timeout error with the original selected action's error type; unmatched
+   failures still reject. Failed edits do not update the visible-source model. The
+   auditor independently recomputes this error allowance from original lineage.
 
 Maintained stage prompts are [alignment](prompts/alignment.md),
 [teacher rollout](prompts/reference_rollout.md),

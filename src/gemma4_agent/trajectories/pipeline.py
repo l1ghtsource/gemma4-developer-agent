@@ -258,8 +258,20 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             },
                             {"role": "user", "content": initial_prompt(task, ctx)},
                         ]
+                        expected_errors = None
+                        if proposal is not None:
+                            from gemma4_agent.trajectories.evidence_compression import (
+                                expected_replay_errors,
+                            )
+
+                            expected_errors = expected_replay_errors(
+                                long["rollout"]["executed_tools"], proposal
+                            )
                         observations, seconds = execute_plan(
-                            plan.steps, instrument_tools(ctx, short_dir), messages
+                            plan.steps,
+                            instrument_tools(ctx, short_dir),
+                            messages,
+                            expected_errors=expected_errors,
                         )
                         if not ctx.patch_submitted or not ctx.submitted_patch:
                             raise ValueError("Replay did not submit a nonempty production patch")

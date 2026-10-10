@@ -235,7 +235,25 @@ def essential_source_indices(
         last_test = max(i for i, failed in test_results if failed is not None)
         # Preserve actual investigation/rechecks, not only the eventual green summary.
         essential.update(range(failed_tests[0], last_test + 1))
+    original_errors = [i for i, row in enumerate(ledger) if row["result"].get("status") == "error"]
+    if original_errors:
+        essential.update(range(original_errors[0], len(ledger)))
     return essential
+
+
+def expected_replay_errors(ledger: list[dict[str, Any]], proposal: EvidencePlan) -> dict[int, str]:
+    """Bind recoverable tool failures to selected unmodified original actions."""
+    expected = {}
+    for index, sources in enumerate(proposal.source_steps):
+        if len(sources) != 1:
+            raise ValueError("Recovery requires one exact original action per replay step")
+        result = ledger[sources[0]]["result"]
+        if result.get("status") == "error":
+            error = result.get("error_type")
+            if not isinstance(error, str) or not error or "timeout" in error.lower():
+                raise ValueError("Original failure lacks a replayable non-timeout error identity")
+            expected[index] = error
+    return expected
 
 
 def behavioral_test_failed(row: dict[str, Any]) -> bool | None:

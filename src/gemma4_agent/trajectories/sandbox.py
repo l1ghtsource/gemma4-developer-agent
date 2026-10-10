@@ -220,6 +220,8 @@ def execute_plan(
     steps: list[Any],
     functions: dict[str, Any],
     messages: list[dict[str, Any]],
+    *,
+    expected_errors: dict[int, str] | None = None,
 ) -> tuple[list[dict[str, Any]], float]:
     """Record each fresh tool result; a plan can supply actions but never observations."""
     observations = []
@@ -252,6 +254,13 @@ def execute_plan(
             {"role": "tool", "tool_call_id": identifier, "name": step.tool_name, "content": content}
         )
         observations.append({"tool_call_id": identifier, "result": result, "wall_s": seconds})
-        if isinstance(result, dict) and result.get("status") == "error":
-            raise ValueError("Replay tool action failed: " + content[:2000])
+        check_replay_tool_error(result, (expected_errors or {}).get(index))
     return observations, elapsed
+
+
+def check_replay_tool_error(result: Any, expected_error: str | None) -> None:
+    """Allow a real original failure to be replayed and recovered, never an unregistered one."""
+    if isinstance(result, dict) and result.get("status") == "error":
+        actual = result.get("error_type")
+        if not expected_error or actual != expected_error or "timeout" in expected_error.lower():
+            raise ValueError("Replay tool action failed: " + json.dumps(result)[:2000])

@@ -556,3 +556,78 @@ def test_compression_preserves_failed_test_investigation_and_rechecks(
     ]
     ledger[5:5] = extras
     assert essential_source_indices(ledger, alignment) == {0, 2, 4, 5, 6, 7}
+
+
+@pytest.mark.parametrize("error_type", ["DifferentError", "TimeoutError"])
+def test_replay_does_not_allow_unmatched_or_timed_out_errors(error_type: str) -> None:
+    from gemma4_agent.trajectories.sandbox import check_replay_tool_error
+
+    with pytest.raises(ValueError, match="Replay tool action failed"):
+        check_replay_tool_error(
+            {"status": "error", "error_type": error_type},
+            "CommandError" if error_type == "DifferentError" else error_type,
+        )
+
+
+def test_replay_continues_real_original_failure_into_recovery() -> None:
+    from gemma4_agent.trajectories.sandbox import execute_plan
+
+    plan = CompactPlan(
+        steps=[
+            CompactAction(tool_name="check", arguments={}),
+            CompactAction(tool_name="recover", arguments={}),
+        ]
+    )
+    messages: list[dict[str, Any]] = []
+    error = {"status": "error", "error_type": "CommandError", "error_message": "AssertionError"}
+    observations, _ = execute_plan(
+        plan.steps,
+        {"check": lambda: error, "recover": lambda: {"status": "ok", "stdout": "fixed"}},
+        messages,
+        expected_errors={0: "CommandError"},
+    )
+    assert observations[0]["result"] == error
+    assert observations[1]["result"]["stdout"] == "fixed"
+    assert json.loads(messages[1]["content"]) == error
+
+
+def test_original_tool_failure_and_recovery_cannot_be_omitted(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    ledger.insert(
+        3,
+        {
+            "tool": "run_command",
+            "arguments": {"command": "python -c 'assert False'"},
+            "result": {"status": "error", "error_type": "CommandError"},
+        },
+    )
+    assert essential_source_indices(ledger, alignment) == {0, 2, 3, 4, 5, 6}
+    from gemma4_agent.trajectories.evidence_compression import EvidencePlan, expected_replay_errors
+
+    evidence = EvidencePlan.model_validate(proposal(ledger))
+    assert expected_replay_errors(ledger, evidence) == {3: "CommandError"}
+
+
+def test_failed_exact_edit_does_not_change_visible_source() -> None:
+    from gemma4_agent.trajectories.guided import check_guided_grounding
+
+    plan = CompactPlan(
+        steps=[
+            CompactAction(tool_name="read_file", arguments={"filepath": "core.py"}),
+            CompactAction(
+                tool_name="edit_file",
+                arguments={"filepath": "core.py", "old_string": "old", "new_string": "wrong"},
+            ),
+            CompactAction(
+                tool_name="edit_file",
+                arguments={"filepath": "core.py", "old_string": "old", "new_string": "new"},
+            ),
+        ]
+    )
+    ledger = [
+        {"result": {"status": "ok", "content": "old"}},
+        {"result": {"status": "error", "error_type": "EditError"}},
+        {"result": {"status": "ok"}},
+    ]
+    check_guided_grounding(plan, ledger, PATCH)

@@ -99,7 +99,10 @@ def test_read_name_alone_does_not_ground_unseen_replacement(
     plan: dict[str, Any],
     reference_patch: str,
 ) -> None:
-    ledger = [{"result": {"content": "unrelated code"}}, {}, {}, {}]
+    ledger = [
+        {"result": {"content": "unrelated code"}},
+        *[{"result": {"status": "ok"}} for _ in range(3)],
+    ]
     with pytest.raises(ValueError, match="complete old_string"):
         check_guided_grounding(CompactPlan.model_validate(plan), ledger, reference_patch)
     ledger[0]["result"]["content"] = "answer = 0\nsuffix = 1\n"
@@ -126,7 +129,10 @@ def test_source_grounding_preserves_official_read_line_boundary_semantics(
     plan: dict[str, Any], reference_patch: str
 ) -> None:
     plan["steps"][1]["arguments"]["old_string"] = "answer = 0\nsuffix = 1\n"
-    ledger = [{"result": {"content": "answer = 0\nsuffix = 1"}}, {}, {}, {}]
+    ledger = [
+        {"result": {"content": "answer = 0\nsuffix = 1"}},
+        *[{"result": {"status": "ok"}} for _ in range(3)],
+    ]
     check_guided_grounding(CompactPlan.model_validate(plan), ledger, reference_patch)
     plan["steps"].insert(
         1,
@@ -139,9 +145,7 @@ def test_source_grounding_preserves_official_read_line_boundary_semantics(
     ledger = [
         {"result": {"content": "answer = 0", "start_line": 1, "end_line": 1}},
         {"result": {"content": "suffix = 1", "start_line": 2, "end_line": 2}},
-        {},
-        {},
-        {},
+        *[{"result": {"status": "ok"}} for _ in range(3)],
     ]
     check_guided_grounding(CompactPlan.model_validate(plan), ledger, reference_patch)
     ledger[1]["result"]["start_line"] = 3
@@ -164,7 +168,10 @@ def test_sequential_edits_use_source_as_actually_updated(
             },
         },
     )
-    ledger = [{"result": {"content": "answer = 0\nsuffix = 1\n"}}, {}, {}, {}, {}]
+    ledger = [
+        {"result": {"content": "answer = 0\nsuffix = 1\n"}},
+        *[{"result": {"status": "ok"}} for _ in range(4)],
+    ]
     check_guided_grounding(CompactPlan.model_validate(plan), ledger, reference_patch)
     plan["steps"][2]["arguments"]["old_string"] = "answer = 0"
     with pytest.raises(ValueError, match="complete old_string"):

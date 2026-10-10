@@ -43,6 +43,10 @@ or flaky without evidence available in the retained prefix. A shell exit code of
 can hide a failed pytest behind a pipe: read the actual test summary. Rationale may
 pose a question about flakiness, never predict a rerun's outcome. A fresh replay can
 behave differently; every intention and final summary must fit that replay's results.
+Original tool errors and the subsequent recovery up to the final public check are
+also protected. Keep them; the executor can replay that original non-timeout error
+identity and continue the actual recovery. New unexpected errors reject replay.
+Do not weaken the validated public assertions to make an auxiliary check green.
 
 Remove only genuine duplicates, irrelevant detours and superseded actions whose
 removal does not break subsequent edits or lose causal understanding. Do not remove
