@@ -38,14 +38,18 @@ def ladder_variants(
     yield "L2", shorten_reasoning(pruned, problem_statement, rewrite)
 
 
+def counted_cost(run: dict[str, Any], trajectory: Trajectory) -> TraceCost:
+    """The run's cost with tool calls counted from its actions, not the saturating harness counter."""
+    return replace(TraceCost(**run["cost"]), tool_calls=counted_tool_calls(trajectory.tool_names))
+
+
 def native_reasons(task: TaskRecord, run: dict[str, Any], audit: Path) -> list[str]:
     """Reasons the bounded run cannot be used without replay."""
     trajectory = load_trajectory(audit, task.instance_id, "bounded")
-    cost = replace(TraceCost(**run["cost"]), tool_calls=counted_tool_calls(trajectory.tool_names))
     verdict = acceptance(
         replay_complete=True,
         resolved=run["resolved"],
-        cost=cost,
+        cost=counted_cost(run, trajectory),
         trajectory=trajectory,
         test_patch=task.test_patch,
         usage_complete=run["phase1"]["clock_complete"],

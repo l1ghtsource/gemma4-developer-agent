@@ -10,9 +10,15 @@ import httpx
 from gemma4_agent.traces.compress import gemma_rewriter
 from gemma4_agent.traces.cost import trace_cost
 from gemma4_agent.traces.harness import BOUNDED, UNBOUNDED, run_phase1, write_submission
-from gemma4_agent.traces.ladder import best_unbounded, climb, native_reasons
+from gemma4_agent.traces.ladder import (
+    LEVEL_NAMES,
+    best_unbounded,
+    climb,
+    counted_cost,
+    native_reasons,
+)
 from gemma4_agent.traces.tasks import TaskRecord, read_tasks
-from gemma4_agent.traces.trajectory import agent_exchanges
+from gemma4_agent.traces.trajectory import agent_exchanges, load_trajectory
 from gemma4_agent.traces.verify import gate_task, verify_patch
 
 SERVER_KINDS = frozenset({"rollout", "ladder"})
@@ -117,31 +123,48 @@ def _ladder(job: Job, task: TaskRecord) -> dict[str, Any]:
     expected = unbounded_samples(job.campaign)
     if expected is not None and any(name not in runs for name in rollout_samples(expected)):
         return incomplete
+    sources: list[tuple[str, tuple[str, ...]]] = []
     bounded = runs.get("bounded")
     if bounded is not None and bounded["resolved"]:
-        if not native_reasons(task, bounded, rollouts / "bounded" / "audit"):
-            cost = bounded["cost"]
-            audit = str(rollouts / "bounded" / "audit")
+        audit = rollouts / "bounded" / "audit"
+        if not native_reasons(task, bounded, audit):
+            trajectory = load_trajectory(audit, task.instance_id, "bounded")
+            cost = asdict(counted_cost(bounded, trajectory))
             return {
                 "status": "accepted",
                 "level": "native",
                 "sample": "bounded",
-                "audit": audit,
+                "audit": str(audit),
                 "cost_before": cost,
                 "cost_after": cost,
                 "attempts": [],
             }
-        sample: str | None = "bounded"
-    else:
-        sample = best_unbounded(runs)
-    if sample is None:
+        # Its L0 is the native trajectory, already judged without scripted token counts.
+        sources.append(("bounded", LEVEL_NAMES[1:]))
+    if unbounded := best_unbounded(runs):
+        sources.append((unbounded, LEVEL_NAMES))
+    if not sources:
         return {"status": "no_success"}
     submission = job.directory / "submission"
     write_submission(job.submission, submission, BOUNDED)
-    record = climb(
-        task, rollouts, sample, job.directory, submission, job.port, gemma_rewriter(job.port)
-    )
-    return {**record, "cost_before": runs[sample]["cost"]}
+    attempts: list[dict[str, Any]] = []
+    record: dict[str, Any] = {}
+    for sample, levels in sources:
+        record = climb(
+            task,
+            rollouts,
+            sample,
+            job.directory / sample,
+            submission,
+            job.port,
+            gemma_rewriter(job.port),
+            levels=levels,
+        )
+        attempts += record["attempts"]
+        record = {**record, "attempts": attempts, "cost_before": runs[sample]["cost"]}
+        if record["status"] != "not_fit":
+            break
+    return record
 
 
 def run_job(job: Job) -> dict[str, Any]:
