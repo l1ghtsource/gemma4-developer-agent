@@ -166,7 +166,7 @@ def test_render_markdown_cuts_long_tool_lists_and_handles_no_examples() -> None:
                 "unbounded_pass_at_k": 0.0,
             },
             "costs": {"l4_seconds": {"bounded": distribution([])}},
-            "levels": {},
+            "levels": {"native": 2},
             "examples": [],
             "accepted": 0,
             "solvable": 0,
@@ -174,4 +174,4 @@ def test_render_markdown_cuts_long_tool_lists_and_handles_no_examples() -> None:
             "unbounded_samples": None,
         }
     )
-    assert "No accepted trajectories." in text_no_examples
+    assert "No compressed trajectories accepted (native: 2)." in text_no_examples

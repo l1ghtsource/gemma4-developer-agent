@@ -102,7 +102,8 @@ def render_markdown(report: dict[str, Any]) -> str:
                 after_str += " → …"
             lines += ["", f"Before: {before_str}", "", f"After: {after_str}"]
     else:
-        lines += ["", "## Examples", "", "No accepted trajectories."]
+        native = report["levels"].get("native", 0)
+        lines += ["", "## Examples", "", f"No compressed trajectories accepted (native: {native})."]
     lines += [
         "",
         "## Scale decision",

@@ -1,6 +1,7 @@
 # Compact Gemma trajectories under the L4 budget
 
-Status: design approved on 2026-10-10; not implemented. No measured result exists yet.
+Status: design approved on 2026-10-10; implemented on branch `msm1rnov/compact-traces`.
+No measured result exists yet.
 
 This module produces supervised fine-tuning trajectories that Gemma can reproduce
 inside the competition budget. It belongs to stage C of the
@@ -44,7 +45,8 @@ Selection, applied in this order and counted in the report:
    BSD-3-Clause, Apache-2.0, ISC, Unlicense, CC0-1.0). `custom-check-github` and
    copyleft licenses are excluded from the pilot.
 3. Exclude every repository in [cv_v2](../../../experiments/_splits/cv_v2/manifest.json)
-   and the four public competition repositories (fastapi, rich, requests, httpx).
+   and the four public competition repositories (fastapi, rich, requests, httpx),
+   matched by repository name under any owner because some repositories changed owners.
 4. Quality metadata: all `detected_issues` false, `intent_completeness == "complete"`,
    empty `test_alignment_issues`, non-empty FAIL_TO_PASS.
 5. Name inference: identifiers named in `interface` entries (for example
@@ -67,8 +69,8 @@ Container A (agent), one per run:
 
 - `docker run` from the task image with `--network none --memory 4g --cpus 2`,
   matching the Kaggle sandbox limits.
-- Replace `/workspace` with a symlink to the repository directory so swegemma tools
-  and the editable install both resolve.
+- Move the repository to `/workspace` and replace its original path with a symlink to
+  `/workspace`, so swegemma tools and the editable install both resolve.
 - Append the organizer exclude patterns to `.git/info/exclude` and create the
   `baseline` commit. The organizer `pytest.ini` and `conftest.py` are deliberately
   not written: they override repository test configuration. This differs from the
@@ -156,7 +158,7 @@ acceptance:
 
 | Level | Operation | Model |
 |---|---|---|
-| L0 select | Take the bounded run if it succeeded and fits; otherwise the successful unbounded run with the lowest cost | No |
+| L0 select | Take the bounded run if it succeeded; otherwise the successful unbounded run with the lowest cost | No |
 | L1 prune | Remove actions after the final `submit_patch`, invalid calls, failed `edit_file` attempts superseded by a later edit, exact repeats, and reads or searches whose result shares no path or identifier with any retained later action. Keep only the last check after the final edit | No |
 | L2 shorten | Rewrite each retained thought to at most 80 tokens | Gemma as editor |
 
@@ -189,8 +191,9 @@ A trajectory is accepted when:
 4. every edited file was read earlier in the same trajectory;
 5. no thought mentions a test function or test file that `test_patch` adds.
 
-A resolved bounded run that already satisfies criteria 2–5 is accepted without
-replay at level `native`: its requests were produced under the scoring budget.
+A resolved bounded run that already satisfies criteria 2–5, ended without a harness
+error and has no action stopped by a budget or timeout is accepted without replay at
+level `native`: its requests were produced under the scoring budget.
 
 ## Export and storage
 
@@ -209,9 +212,13 @@ configuration and the pilot report.
 
 ## Status, resumption and failures
 
-Every task and run ends with one status: `gate_failed`, `rollout_error`,
-`no_success`, `not_fit`, `replay_failed`, `verify_failed` or `accepted`, with a
-reason and the failing step where applicable. Completed units are skipped on resume.
+Every job ends with one status: gate jobs `gate_passed`, `gate_failed` or
+`gate_error`; rollout jobs `rollout_done` or `rollout_error`; ladder jobs `accepted`,
+`not_fit`, `no_success` or `ladder_error`. The report adds `pull_failed` for tasks
+whose image could not be pulled and `pending` for tasks without a final status.
+`replay_failed`, `verify_failed`, `budget_*` and `action_failed` are per-level reasons
+inside ladder attempts, with the failing step where applicable. Completed units are
+skipped on resume; jobs that ended with `*_error` rerun with `--retry-errors`.
 An unhealthy model server stops the campaign with its state retained, as in
 `kaggle_pool`. Nothing is dropped without a recorded status.
 
@@ -257,7 +264,7 @@ mostly thinking), the contribution of each ladder level and three before/after e
 Scale to more SWE-rebench tasks and Kirill's mined tasks when both hold:
 
 - unbounded pass@4 exceeds the bounded solve rate by at least 10 percentage points;
-- accepted trajectories cover at least 30% of tasks with any unbounded success.
+- accepted trajectories cover at least 30% of tasks with any successful run.
 
 Otherwise the funnel decides which stage to revise first.
 

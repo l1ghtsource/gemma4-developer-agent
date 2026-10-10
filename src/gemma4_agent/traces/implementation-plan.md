@@ -2169,7 +2169,7 @@ git -c user.name=msm1rnov -c user.email=nepovtorimaria@gmail.com commit -m "Prun
 
 **Interfaces:**
 - Consumes: `MODEL_ALIAS` (Task 5).
-- Produces: `RewriteRequest(problem_statement, history, reasoning, next_action)`, `REWRITE_INSTRUCTION`, `rewrite_requests(trajectory, problem_statement) -> list[RewriteRequest]`, `shorten_reasoning(trajectory, problem_statement, rewrite) -> Trajectory`, `rewrite_messages(request) -> list[dict[str, str]]`, `gemma_rewriter(port, *, max_tokens=120) -> Callable[[RewriteRequest], str]`.
+- Produces: `RewriteRequest(problem_statement, history, reasoning, next_action)`, `REWRITE_INSTRUCTION`, `rewrite_requests(trajectory, problem_statement) -> list[RewriteRequest]`, `shorten_reasoning(trajectory, problem_statement, rewrite) -> Trajectory`, `rewrite_messages(request) -> list[dict[str, str]]`, `gemma_rewriter(port, *, max_tokens=80) -> Callable[[RewriteRequest], str]`.
 
 - [ ] **Step 1: Append the failing tests**
 
@@ -2274,7 +2274,7 @@ def rewrite_messages(request: RewriteRequest) -> list[dict[str, str]]:
     ]
 
 
-def gemma_rewriter(port: int, *, max_tokens: int = 120) -> Callable[[RewriteRequest], str]:
+def gemma_rewriter(port: int, *, max_tokens: int = 80) -> Callable[[RewriteRequest], str]:
     def rewrite(request: RewriteRequest) -> str:
         response = httpx.post(
             f"http://127.0.0.1:{port}/v1/chat/completions",
