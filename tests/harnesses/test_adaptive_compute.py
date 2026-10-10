@@ -12,6 +12,7 @@ from gemma4_agent.harnesses.adaptive_compute import (
 from gemma4_agent.harnesses.alpha_candidates import BASELINE_IMPORT_CHECK
 from gemma4_agent.harnesses.candidates import BASIC_TOOLS
 from gemma4_agent.harnesses.kaggle_candidates import EVALUATION_BUDGETS
+from gemma4_agent.harnesses.staged_systems import build_staged_system
 from scripts.runtime.research_state import tree_digest, tree_hashes
 
 
@@ -24,6 +25,7 @@ def adaptive_parent(tmp_path: Path) -> Path:
     (source / "agent.yaml").write_text(
         "name: repair\ninstruction: !include prompts/system.md\n"
         "generate_content_config: !include configs/sampling.yaml\n"
+        + yaml.safe_dump({"tools": BASIC_TOOLS})
     )
     (source / "prompts/system.md").write_text(BASELINE_IMPORT_CHECK)
     (source / "configs/sampling.yaml").write_text("max_output_tokens: 8192\n")
@@ -38,7 +40,19 @@ def adaptive_parent(tmp_path: Path) -> Path:
     }
     (run / "run.json").write_text(json.dumps(plan))
     (run / "metrics.json").write_text(json.dumps({"status": "done", "incomplete": False}))
-    (source.parent / "candidate_source.json").write_text(json.dumps(plan))
+    (source.parent / "candidate_source.json").write_text(
+        json.dumps(
+            plan
+            | {
+                "sampling": {
+                    "temperature": 0.2,
+                    "top_p": 0.95,
+                    "max_output_tokens": 8192,
+                    "thinking_config": {"include_thoughts": True, "thinking_budget": 4096},
+                }
+            }
+        )
+    )
     return run
 
 
@@ -126,3 +140,46 @@ def test_unknown_expert_contract_does_not_create_output(
     with pytest.raises(ValueError, match="Unknown expert"):
         build_adaptive_compute_fork(adaptive_parent, output, "bad", mode=mode, profile=profile)
     assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("family", "mode", "profile"),
+    [
+        ("review", "required", "medium"),
+        ("review", "conditional", "medium"),
+        ("expert", "analyze", "medium"),
+        ("expert", "analyze", "deep"),
+        ("expert", "repair", "medium"),
+        ("expert", "repair", "deep"),
+    ],
+)
+def test_staged_system_enforces_phase_order_and_separates_final_submission(
+    adaptive_parent: Path, family: str, mode: str, profile: str
+) -> None:
+    output = adaptive_parent.parent / "staged"
+    package = build_staged_system(
+        adaptive_parent, output, "staged", family=family, mode=mode, profile=profile
+    )
+    root = yaml.safe_load((package / "agent.yaml").read_text())
+    assert root["agent_class"] == "SequentialAgent"
+    names = [Path(stage["config_path"]).stem for stage in root["sub_agents"]]
+    assert names == (
+        ["implement", "review_patch", "finalize"]
+        if family == "review"
+        else ["source_expert", "finalize"]
+    )
+    for name in names:
+        node = yaml.compose((package / f"sub_agents/{name}.yaml").read_text())
+        assert isinstance(node, yaml.MappingNode)
+        fields = {key.value: value for key, value in node.value}
+        assert fields["include_contents"].value == "none"
+        tools = [tool.value for tool in fields["tools"].value]
+        assert ("submit_patch" in tools) == (name == "finalize")
+        assert (package / f"prompts/{name}.md").read_text().count("{problem_description}") == 1
+        if name != "finalize":
+            assert "output_key" in fields
+    assert "patch_size" in (package / "prompts/finalize.md").read_text()
+    assert not (package / "prompts/system.md").exists()
+    metadata = json.loads((output / "candidate_source.json").read_text())
+    assert metadata["candidate_sha256"] == tree_digest(package)
+    assert metadata["compatibility_requirements"] == {"staged_source_work": family, "mode": mode}

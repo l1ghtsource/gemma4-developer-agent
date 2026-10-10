@@ -459,13 +459,25 @@ compatibility, context fit, solve quality or competition portability.
 
 ## Fresh-context alpha systems
 
-`scripts.harnesses.patch_review` freezes a completed import baseline with one
+`scripts.harnesses.staged_systems` freezes explicit SequentialAgent systems with
+`--family review --mode required|conditional` or `--family expert --mode analyze|repair`
+and `--profile medium|deep`. Reviews sequence implementation, source review and
+correction/submission; experts sequence source work and final repair/submission.
+Each fresh-context stage independently receives the full issue, and output_key
+reports reach the following stages. Only the final stage can submit. Analyze uses
+shell navigation, so avoiding mutation is guidance; review has enforced read-only
+schemas. All roles share the original global budget.
+
+The earlier `scripts.harnesses.patch_review` freezes a completed import baseline with one
 read-only Gemma AgentTool reviewer, either required or conditional on a contract
 change. `scripts.harnesses.adaptive_compute` builds a thin root with an optional
 fresh-context expert: `--mode analyze|repair` and `--profile medium|deep`.
 Invoke both with `uv run --locked python -m`, `--source-run`, `--output` and
 `--variant`. The child independently receives the full issue. Analyze/review roles
 cannot edit; the repair expert shares the workspace but cannot submit.
+The first actual technical campaign found these optional AgentTools were never
+invoked; its role gate rejected registration. Those builders remain source evidence,
+not validated architecture or quality improvements.
 
 Every model, tool and official compaction call consumes the common session budget.
 Invocation thresholds and action bounds are prompt guidance. Technical gates

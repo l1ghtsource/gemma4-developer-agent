@@ -338,10 +338,14 @@ The user challenged40-task candidate assessment;next compare full systems on all
 317 exact external_dev IDs with contemporaneous controls.Small cohorts serve bug
 checks only. The next eight full systems comprise exact import and inline controls,
 two fresh-context read-only patch reviewers (required or conditional), and four
-thin-root/expert systems (source analysis or delegated implementation, each with
-medium or deep expert generation). The latter are bundled architectural changes,
+source-expert systems (source analysis or implementation, each with medium or
+deep expert generation). Optional AgentTools were ignored in all six technical
+descendants; the actual-role gate rejected the v1 campaign before any research
+registration. Its frozen inputs remain technical evidence. Revised systems use
+explicit SequentialAgent stages and output_key handoffs: implement/review/finalize
+or expert/finalize. Only the final stage can submit. These are bundled changes,
 not isolated prompt or sampling ablations. Delegation and review costs share the
-360-second budget; invocation bounds and remaining-time triggers are guidance.
+360-second budget; per-stage action bounds and review skip conditions are guidance.
 Require actual nested source/tool/usage/result delivery gates, then complete
 matched quality, retention and total cost. No candidate is a combined oracle.
 A full317 development system comparison is authorized despite inconclusive small

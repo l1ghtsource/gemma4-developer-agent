@@ -6,6 +6,63 @@ from gemma4_agent.harnesses.candidates import BASIC_TOOLS
 from scripts.runtime.research_state import write_json
 
 
+def validate_staged_source_work(case: Path, family: str, mode: str) -> None:
+    """Require actual source work in the declared sequential expert/review role."""
+    requests = [
+        json.loads(line) for line in (case / "http_requests.jsonl").read_text().splitlines()
+    ]
+    responses = {
+        row["request_number"]: row
+        for line in (case / "http_responses.jsonl").read_text().splitlines()
+        if (row := json.loads(line))
+    }
+    role = "review_patch" if family == "review" else "source_expert"
+    selected = [
+        row for row in requests if row["request_kind"] == "agent" and row["sampling_role"] == role
+    ]
+    expected = (
+        {"read_file", "get_status"}
+        if family == "review"
+        else (
+            {"run_command", "read_file", "get_status"}
+            if mode == "analyze"
+            else set(BASIC_TOOLS[:-1])
+        )
+    )
+    errors = []
+    if not selected:
+        errors.append("Declared sequential role made no actual model request")
+    observed_source = False
+    for row in selected:
+        schema = {tool.get("function", {}).get("name") for tool in row["request"].get("tools", [])}
+        if schema != expected:
+            errors.append("Sequential role schemas differ from the declared tools")
+        for message in tool_messages(row["request"], "read_file"):
+            content = str(message.get("content", ""))
+            observed_source |= (
+                "def answer(value=2)" in content if family == "review" else "def answer(" in content
+            )
+        response = responses.get(row["request_number"], {})
+        if response.get("status") != 200 or not response.get("usage"):
+            errors.append("Sequential role response has incomplete provider usage")
+    if not observed_source:
+        errors.append("Sequential role did not observe the actual fixture source")
+    write_json(
+        case / "staged_source_integrity.json",
+        {
+            "family": family,
+            "mode": mode,
+            "model_calls": len(selected),
+            "source_observed": observed_source,
+            "errors": errors,
+            "passed": not errors,
+            "limitation": "Technical fixture. Stage report delivery, overall resolution, effective issue context and complete shared clock are validated separately.",
+        },
+    )
+    if errors:
+        raise ValueError("Staged source compatibility failed: " + "; ".join(errors))
+
+
 def validate_expert_probe(case: Path, mode: str) -> None:
     """Require real fresh-context expert source work, return delivery and provider usage."""
     if mode not in {"analyze", "repair"}:

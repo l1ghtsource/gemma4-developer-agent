@@ -3,8 +3,52 @@ from pathlib import Path
 
 import pytest
 
-from gemma4_agent.evaluation.expert_probe import validate_expert_probe
+from gemma4_agent.evaluation.expert_probe import validate_expert_probe, validate_staged_source_work
 from gemma4_agent.harnesses.candidates import BASIC_TOOLS
+
+
+@pytest.mark.parametrize(
+    ("family", "mode"), [("review", "required"), ("expert", "analyze"), ("expert", "repair")]
+)
+@pytest.mark.parametrize("defect", [None, "no_source", "no_usage", "wrong_role"])
+def test_staged_source_gate_requires_actual_role_source_and_usage(
+    tmp_path: Path, family: str, mode: str, defect: str | None
+) -> None:
+    tools = (
+        ["read_file", "get_status"]
+        if family == "review"
+        else (["run_command", "read_file", "get_status"] if mode == "analyze" else BASIC_TOOLS[:-1])
+    )
+    row = {
+        "request_number": 1,
+        "request_kind": "agent",
+        "sampling_role": "review_patch" if family == "review" else "source_expert",
+        "request": {
+            "tools": [{"function": {"name": name}} for name in tools],
+            "messages": [
+                {
+                    "role": "tool",
+                    "name": "read_file",
+                    "content": "def answer(value=2):\n    return value",
+                }
+            ],
+        },
+    }
+    response = {"request_number": 1, "status": 200, "usage": {"completion_tokens": 4}}
+    if defect == "no_source":
+        row["request"]["messages"] = []
+    elif defect == "no_usage":
+        response["usage"] = None
+    elif defect == "wrong_role":
+        row["sampling_role"] = "main"
+    (tmp_path / "http_requests.jsonl").write_text(json.dumps(row) + "\n")
+    (tmp_path / "http_responses.jsonl").write_text(json.dumps(response) + "\n")
+    if defect:
+        with pytest.raises(ValueError, match="Staged source compatibility failed"):
+            validate_staged_source_work(tmp_path, family, mode)
+    else:
+        validate_staged_source_work(tmp_path, family, mode)
+        assert json.loads((tmp_path / "staged_source_integrity.json").read_text())["passed"]
 
 
 @pytest.mark.parametrize("mode", ["analyze", "repair"])
