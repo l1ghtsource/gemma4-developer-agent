@@ -5,7 +5,11 @@ repository. It may contain incidental changes: implement only the original issue
 Do not apply it with git apply, paste it via a shell patch, or treat its paths/line
 numbers as already discovered. No prebuilt action catalog is supplied.
 
-Start from issue identifiers and run a focused repository search. Read actual
+After the baseline reproducer, BEFORE reading any production source file, run a
+focused repository search based on issue identifiers. Use git grep, rg or find
+with real path/symbol results; ls and git log alone are not localization. Do not
+read an exact privately supplied implementation path and add a token search later.
+Start from the publicly observed search results. Read actual
 implementation with read_file before every exact edit. Follow necessary public
 entry points, callers, defaults, exports and fallbacks; justify choices with what
 has already been observed. Search results may guide reads; they do not substitute

@@ -416,6 +416,12 @@ def check_causal_replay(
     for i, (step, execution) in enumerate(zip(plan.steps, ledger, strict=True)):
         if step.tool_name != execution["tool"] or step.arguments != execution["arguments"]:
             raise ValueError("Causal plan differs from executed actions")
+        if (
+            step.tool_name == "read_file"
+            and step.arguments.get("filepath") in changed
+            and not localized
+        ):
+            raise ValueError("Production diagnosis must follow actual repository localization")
         if step.tool_name == "run_command":
             command = step.arguments.get("command", "")
             if localization_succeeded(execution):

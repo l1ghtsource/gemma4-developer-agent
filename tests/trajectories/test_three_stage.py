@@ -631,3 +631,12 @@ def test_failed_exact_edit_does_not_change_visible_source() -> None:
         {"result": {"status": "ok"}},
     ]
     check_guided_grounding(plan, ledger, PATCH)
+
+
+def test_production_read_before_localization_is_rejected(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    ledger[0], ledger[1] = ledger[1], ledger[0]
+    plan = CompactPlan(steps=proposal(ledger)["steps"])
+    with pytest.raises(ValueError, match="diagnosis must follow actual repository localization"):
+        check_causal_replay(plan, ledger, PATCH, alignment)
