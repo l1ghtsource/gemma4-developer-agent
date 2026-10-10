@@ -58,6 +58,16 @@ def validate_alignment(decision: AlignmentDecision, issue: str, patch: str) -> N
     forbidden = {"open", "exec", "eval", "compile", "__import__", "input"}
     blocked_modules = {"os", "subprocess", "pathlib", "inspect", "shutil", "socket", "requests"}
     for node in ast.walk(tree):
+        if isinstance(node, ast.ExceptHandler) and (
+            node.type is None
+            or any(
+                isinstance(part, ast.Name) and part.id in {"Exception", "BaseException"}
+                for part in ast.walk(node.type)
+            )
+        ):
+            raise ValueError(
+                "Public checks must not swallow unexpected API/setup errors with broad exception handlers"
+            )
         if (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Name)

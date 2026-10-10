@@ -63,7 +63,11 @@ The new mode has three stages:
    to the actual original and replayed records. Native verification and causal
    teacher qualification are counted separately. Every pre-action intention also
    receives a separate review with only the original issue and preceding replay
-   observations. The pending result and all future actions are withheld from that
+   observations. The final summary has a separate review using only completed
+   replay observations, excluding omitted original steps and native verification.
+   Detected pytest/unittest failures preserve the investigation through the last
+   actual test recheck, including failures hidden by shell pipelines. The pending
+   result and all future actions are withheld from each pre-action
    review; a plausible future success is still unsupported. The independent audit
    recomputes each prefix and its provider verdict. If complete
    evidence exceeds teacher context or essential steps cannot fit student limits,

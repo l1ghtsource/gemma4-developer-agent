@@ -325,7 +325,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         )
 
                         prefix_verdicts = []
-                        for index in range(len(plan.steps)):
+                        for index in range(len(plan.steps) + bool(plan.final)):
                             text_prefix, _ = await structured_call(
                                 config,
                                 short_dir / f"prefix-review/step-{index}",

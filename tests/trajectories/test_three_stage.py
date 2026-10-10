@@ -17,6 +17,7 @@ from gemma4_agent.trajectories.contracts import CompactAction, CompactPlan, Stud
 from gemma4_agent.trajectories.evidence_compression import (
     PrefixVerdict,
     TraceVerdict,
+    behavioral_test_failed,
     check_causal_replay,
     compile_evidence_selection,
     essential_source_indices,
@@ -152,6 +153,20 @@ def test_alignment_proves_real_transition_not_setup_failure(alignment: Alignment
         check_differential(versions, alignment.requirements)
 
 
+@pytest.mark.parametrize(
+    "handler", ["except:", "except Exception:", "except (KeyError, BaseException):"]
+)
+def test_judge_cannot_hide_a_broken_reproducer(alignment: AlignmentDecision, handler: str) -> None:
+    alignment.check_script = "try:\n    bad_api()\n" + handler + "\n    pass\n"
+    with pytest.raises(ValueError, match="broad exception"):
+        validate_alignment(alignment, "return new", PATCH)
+
+
+def test_judge_can_catch_a_specific_reported_error(alignment: AlignmentDecision) -> None:
+    alignment.check_script = "try:\n    missing_attribute()\nexcept KeyError:\n    pass\n"
+    validate_alignment(alignment, "return new", PATCH)
+
+
 def test_public_check_allows_only_exact_script_and_actual_workspace(
     alignment: AlignmentDecision,
 ) -> None:
@@ -276,6 +291,9 @@ def test_private_reasoning_never_enters_compressor(
     indexed = json.loads(request[1]["content"])["successful_rollout"]["executed_tools"]
     assert indexed == [{"source_index": index, **row} for index, row in enumerate(ledger)]
     assert json.loads(request[1]["content"])["essential_source_indices"] == [0, 2, 4]
+    assert json.loads(request[1]["content"])["source_edit_dependencies"] == [
+        {"source_index": 3, "filepath": "core.py", "candidate_prior_read_indices": [1]}
+    ]
 
 
 @pytest.mark.parametrize(
@@ -356,6 +374,23 @@ def test_prefix_future_claim_rejection_is_binding() -> None:
     )
     with pytest.raises(ValueError, match="Causal-prefix"):
         require_prefix_acceptance(verdict)
+
+
+def test_final_summary_has_only_replay_evidence(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    plan, _ = parse_evidence_plan(
+        json.dumps(proposal(ledger)),
+        ledger,
+        {r["tool"] for r in ledger},
+        StudentLimits(),
+        alignment,
+    )
+    request = prefix_review_request("return new", ledger, plan, len(plan.steps), "policy")
+    payload = json.loads(request[1]["content"])
+    assert payload["pending_action"] == {"kind": "final_summary", "content": plan.final}
+    assert payload["prior_executed_actions_and_observations"] == ledger
+    assert "private native-verification results are unavailable" in payload["timing"]
 
 
 def test_selection_compiler_preserves_actual_actions_and_lineage(
@@ -475,3 +510,49 @@ def test_native_search_threads_are_pinned_without_rewriting_command(
     assert calls[0][-1] == command
     for value in ["GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=grep.threads", "GIT_CONFIG_VALUE_0=1"]:
         assert value in calls[0]
+
+
+@pytest.mark.parametrize(
+    ("command", "stdout", "expected"),
+    [
+        ("python -m pytest tests/ -q | tail -4", "1 failed, 444 passed", True),
+        ("pytest -q", "2 errors in 1s", True),
+        ("cd /workspace && python -m unittest", "FAILED (failures=1)", True),
+        ("python -m pytest -q", "445 passed", False),
+        ("printf 'pytest'", "1 failed", None),
+        ("git grep -n pytest", "1 failed", None),
+    ],
+)
+def test_actual_test_failure_recognizes_piped_summaries(
+    command: str, stdout: str, expected: bool | None
+) -> None:
+    row = {
+        "tool": "run_command",
+        "arguments": {"command": command},
+        "result": {"status": "ok", "stdout": stdout, "stderr": "", "exit_code": 0},
+    }
+    assert behavioral_test_failed(row) is expected
+
+
+def test_compression_preserves_failed_test_investigation_and_rechecks(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    extras = [
+        {
+            "tool": "run_command",
+            "arguments": {"command": "python -m pytest -q | tail -4"},
+            "result": {"status": "ok", "exit_code": 0, "stdout": "1 failed, 444 passed"},
+        },
+        {
+            "tool": "read_file",
+            "arguments": {"filepath": "tests/test_roundtrip.py"},
+            "result": {"status": "ok", "content": "existing test source"},
+        },
+        {
+            "tool": "run_command",
+            "arguments": {"command": "python -m pytest -q"},
+            "result": {"status": "ok", "exit_code": 0, "stdout": "445 passed"},
+        },
+    ]
+    ledger[5:5] = extras
+    assert essential_source_indices(ledger, alignment) == {0, 2, 4, 5, 6, 7}

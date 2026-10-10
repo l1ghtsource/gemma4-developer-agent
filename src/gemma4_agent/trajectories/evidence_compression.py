@@ -92,9 +92,13 @@ def prefix_review_request(
     payload = {
         "original_issue": issue,
         "prior_executed_actions_and_observations": ledger[:index],
-        "pending_action": plan.steps[index].model_dump(),
+        "pending_action": plan.steps[index].model_dump()
+        if index < len(plan.steps)
+        else {"kind": "final_summary", "content": plan.final},
         "output_schema": PrefixVerdict.model_json_schema(),
-        "timing": "The pending action has NOT been executed. Its observation is unavailable.",
+        "timing": "The pending action has NOT been executed. Its observation is unavailable."
+        if index < len(plan.steps)
+        else "All supplied actions have completed. Summarize only their observations; omitted original and private native-verification results are unavailable.",
     }
     return [
         {"role": "system", "content": policy},
@@ -175,6 +179,20 @@ def evidence_request(
             essential_source_indices(rollout["executed_tools"], alignment)
         ),
         "essential_action_rule": "Retain EVERY listed original index unchanged, even if its file is not edited. Investigation and checks are part of the demonstration, not dispensable decoration.",
+        "source_edit_dependencies": [
+            {
+                "source_index": index,
+                "filepath": row["arguments"].get("filepath"),
+                "candidate_prior_read_indices": [
+                    prior
+                    for prior, read in enumerate(rollout["executed_tools"][:index])
+                    if read["tool"] == "read_file"
+                    and read["arguments"].get("filepath") == row["arguments"].get("filepath")
+                ],
+            }
+            for index, row in enumerate(rollout["executed_tools"])
+            if row["tool"] in {"edit_file", "write_file"}
+        ],
     }
     return [
         {"role": "system", "content": policy},
@@ -211,7 +229,49 @@ def essential_source_indices(
             passed = False
         if not passed:
             essential.add(index)
+    test_results = [(i, behavioral_test_failed(row)) for i, row in enumerate(ledger)]
+    failed_tests = [i for i, failed in test_results if failed is True]
+    if failed_tests:
+        last_test = max(i for i, failed in test_results if failed is not None)
+        # Preserve actual investigation/rechecks, not only the eventual green summary.
+        essential.update(range(failed_tests[0], last_test + 1))
     return essential
+
+
+def behavioral_test_failed(row: dict[str, Any]) -> bool | None:
+    """Recognize standard executed test runners and failures hidden by shell pipelines."""
+    if row["tool"] != "run_command":
+        return None
+    try:
+        lexer = shlex.shlex(
+            row["arguments"].get("command", ""), punctuation_chars=";&|", posix=True
+        )
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:
+        return None
+    beginning = True
+    test = False
+    for index, token in enumerate(tokens):
+        if token and set(token) <= set(";&|"):
+            beginning = True
+        elif beginning:
+            test |= token == "pytest" or (
+                token in {"python", "python3"}
+                and tokens[index + 1 : index + 3] in [["-m", "pytest"], ["-m", "unittest"]]
+            )
+            beginning = False
+    if not test:
+        return None
+    result = row["result"]
+    output = result.get("stdout", "") + "\n" + result.get("stderr", "")
+    return (
+        result.get("exit_code", 0) != 0
+        or result.get("status") != "ok"
+        or bool(
+            re.search(r"\b[1-9]\d* (?:failed|errors?)\b|^FAILED\b|^ERROR\b|FAILED \(", output, re.M)
+        )
+    )
 
 
 def compile_evidence_selection(

@@ -17,9 +17,12 @@ original source_index; the compiler calculates compact positions. final is a sho
 summary supported by the replay observations.
 
 essential_source_indices is an explicit mandatory set computed from ACTUAL successful
-search and public check observations. Retain every listed index. Do not classify any
+search, public check and actual test-failure/recovery observations. Retain every listed index. Do not classify any
 of these as a detour because no test file was edited or a later code read seems enough.
 Check that mandatory set against your selected indices before returning.
+source_edit_dependencies identifies earlier actual reads for each source edit.
+Retain enough of those reads to show its complete old_string; they are not detours.
+When prior edits changed that old_string, retain the necessary edit/read chain too.
 
 Keep the first successful meaningful repository search, all required source diagnosis
 and the unchanged issue-only behavior check before editing and after the final edit.
@@ -33,6 +36,13 @@ check. A repeated successful intermediate check may be omitted as a duplicate on
 when the final unchanged check retains all its information; explain the removal.
 Keep submit_patch. If the useful original fits, retain its necessary actions and
 shorten intentions; removing investigation is not a goal in itself.
+
+An existing test failure is not disposable merely because a later rerun is green.
+Preserve its actual investigation and repeat checks; do not assert it is unrelated
+or flaky without evidence available in the retained prefix. A shell exit code of zero
+can hide a failed pytest behind a pipe: read the actual test summary. Rationale may
+pose a question about flakiness, never predict a rerun's outcome. A fresh replay can
+behave differently; every intention and final summary must fit that replay's results.
 
 Remove only genuine duplicates, irrelevant detours and superseded actions whose
 removal does not break subsequent edits or lose causal understanding. Do not remove

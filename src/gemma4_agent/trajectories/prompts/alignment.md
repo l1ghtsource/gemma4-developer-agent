@@ -30,6 +30,15 @@ Use Boolean comparisons of actual behavior and caught expected exceptions, not
 print-only smoke tests, mocked implementation internals or source-string assertions.
 Do not manufacture a check that merely confirms patch-specific helper names.
 
+No bare except, except Exception or except BaseException. Catch only a concrete
+exception representing the actual reported defect or an expected missing new API
+(for example, the specific KeyError from an unsupported requested attribute).
+Unexpected API/fixture/setup errors must propagate so the public traceback can
+repair your check. Do not turn mistakes in the reproducer itself into False values.
+Inspect the API result shape before accessing it: a selected scalar field is not
+a parent dictionary. On a retry, correct the actual failing operation rather than
+adding a handler to hide it or reusing a script whose patched assertions stay False.
+
 No file reads/writes, shell/network commands, dynamic eval/import, .git inspection,
 private patch files, hidden tests, verifier labels or external resources. Use actual API signatures from supplied full source, including explicit flags needed
 to activate behavior in a noninteractive environment. Standard

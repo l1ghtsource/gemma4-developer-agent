@@ -134,7 +134,7 @@ def audit_rollout_record(
         raise ValueError("Semantic verdict differs from provider answer")
     require_semantic_acceptance(verdict)
     prefixes = json.loads((short_dir / "prefix-review/result.json").read_text())
-    if len(prefixes) != len(plan.steps):
+    if len(prefixes) != len(plan.steps) + bool(plan.final):
         raise ValueError("Missing pre-action causal verdicts")
     for index, row in enumerate(prefixes):
         stage = short_dir / f"prefix-review/step-{index}"
