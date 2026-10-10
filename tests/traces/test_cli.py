@@ -424,10 +424,14 @@ def test_export_writes_only_accepted_trajectories(
     assert yaml.safe_load((package / "configs" / "sampling.yaml").read_text())["temperature"] == 0.2
     assert exported["messages"][-1] == {"role": "assistant", "content": "Done."}
     assert exported["tools"] == tools
-    (submission / "agent.yaml").write_text("name: changed\n")
     main(["export", "--campaign", str(campaign), "--submission", str(submission)])
     again = json.loads((campaign / "dataset.jsonl").read_text().splitlines()[0])
     assert again["package_sha256"] == exported["package_sha256"]
+    (submission / "agent.yaml").write_text("name: changed\n")
+    with pytest.raises(SystemExit, match="package-bounded"):
+        main(["export", "--campaign", str(campaign), "--submission", str(submission)])
+    assert package_digest(package) == exported["package_sha256"]
+    assert not (campaign / "package-bounded.tmp").exists()
 
 
 def test_main_resolves_the_campaign_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

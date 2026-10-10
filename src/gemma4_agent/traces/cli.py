@@ -186,21 +186,29 @@ def command_ladder(args: argparse.Namespace) -> None:
     _dispatch(args, "ladder", [(task_id, "all") for task_id in _passed_gate(args.campaign)])
 
 
-def _bounded_package(campaign: Path, submission: Path) -> Path:
-    """The agent package with the bounded profile that replays use, written once per campaign."""
+def _bounded_package_digest(campaign: Path, submission: Path) -> str:
+    """Digest of the bounded profile of --submission; it must match the campaign's recorded copy."""
     package = campaign / BOUNDED_PACKAGE
+    fresh = package.with_name(package.name + ".tmp")
+    shutil.rmtree(fresh, ignore_errors=True)
+    write_submission(submission, fresh, BOUNDED)
+    digest = package_digest(fresh)
     if not package.is_dir():
-        temporary = package.with_name(package.name + ".tmp")
-        shutil.rmtree(temporary, ignore_errors=True)
-        write_submission(submission, temporary, BOUNDED)
-        os.replace(temporary, package)
-    return package
+        os.replace(fresh, package)
+        return digest
+    shutil.rmtree(fresh)
+    if package_digest(package) != digest:
+        raise SystemExit(
+            f"{package} differs from the bounded profile of {submission}; "
+            "export with the package the campaign used, or remove the directory"
+        )
+    return digest
 
 
 def command_export(args: argparse.Namespace) -> None:
     source = json.loads((args.campaign / "source.json").read_text())
     images = json.loads((args.campaign / "images.json").read_text())
-    package = package_digest(_bounded_package(args.campaign, args.submission))
+    package = _bounded_package_digest(args.campaign, args.submission)
     rows = []
     for task_id in read_tasks(args.campaign / "tasks.jsonl"):
         status = _status(args.campaign, "ladder", task_id)
