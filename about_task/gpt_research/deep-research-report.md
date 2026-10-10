@@ -330,6 +330,22 @@ workers on GPUs4–7.The [comparison](../../experiments/2026-10-08_071_baseline-
 owns321 versus319(import precedence) and322 versus320(inline-only),with exact315
 and318 controls.Keep both new hypotheses separate;review complete matched repairs,
 actual compliance,retention and full cost before selection.
+All160 observations completed:10/12/10/13 PASS per40.321 has no net gain;322 has
+an inconclusive net+3 versus baseline,retained losses and18-second proxy reserve
+margin;320 has one unknown model usage.The completed review owns36 changed pairs,
+45 successful patches and all unresolved denominators.No deployment promotion.
+The user challenged40-task candidate assessment;next compare full systems on all
+317 exact external_dev IDs with contemporaneous controls.Small cohorts serve bug
+checks only. The next eight full systems comprise exact import and inline controls,
+two fresh-context read-only patch reviewers (required or conditional), and four
+thin-root/expert systems (source analysis or delegated implementation, each with
+medium or deep expert generation). The latter are bundled architectural changes,
+not isolated prompt or sampling ablations. Delegation and review costs share the
+360-second budget; invocation bounds and remaining-time triggers are guidance.
+Require actual nested source/tool/usage/result delivery gates, then complete
+matched quality, retention and total cost. No candidate is a combined oracle.
+A full317 development system comparison is authorized despite inconclusive small
+screening;this is evaluation,not promotion or an independent blind result.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.

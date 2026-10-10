@@ -4,7 +4,7 @@ import tarfile
 from pathlib import Path
 
 
-def create_fixture(output: Path) -> tuple[Path, str]:
+def create_fixture(output: Path, *, public_default: bool = False) -> tuple[Path, str]:
     """Build a tiny technical test of model, tools and scorer, outside external317."""
     data = output / "data"
     workspace = output / "repository"
@@ -15,7 +15,13 @@ def create_fixture(output: Path) -> tuple[Path, str]:
     def git(*args: str) -> str:
         return subprocess.check_output(["git", *args], cwd=workspace, text=True).strip()
 
-    (workspace / "fixture_value.py").write_text("def answer():\n    return 1\n")
+    original = (
+        "def answer(value=1):\n    return value\n"
+        if public_default
+        else "def answer():\n    return 1\n"
+    )
+    fixed = original.replace("value=1", "value=2") if public_default else original.replace("1", "2")
+    (workspace / "fixture_value.py").write_text(original)
     (workspace / "pyproject.toml").write_text(
         '[build-system]\nrequires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n\n'
         '[project]\nname = "gemma-compat-fixture"\nversion = "0.1.0"\n'
@@ -34,12 +40,13 @@ def create_fixture(output: Path) -> tuple[Path, str]:
         "Base fixture",
     )
     base = git("rev-parse", "HEAD")
-    (workspace / "fixture_value.py").write_text("def answer():\n    return 2\n")
+    (workspace / "fixture_value.py").write_text(fixed)
     patch = git("diff", "--", "fixture_value.py") + "\n"
     git("checkout", "--", "fixture_value.py")
     test = workspace / "test_compatibility.py"
     test.write_text(
         "from fixture_value import answer\n\ndef test_answer():\n    assert answer() == 2\n"
+        + ("    assert answer(9) == 9\n" if public_default else "")
     )
     git("add", "-N", test.name)
     test_patch = git("diff", "--", test.name) + "\n"
@@ -53,8 +60,13 @@ def create_fixture(output: Path) -> tuple[Path, str]:
         "repo": "technical/compat-fixture",
         "base_commit": base,
         "problem_statement": (
-            "fixture_value.answer() currently returns 1. Change it to return 2. "
-            "Locate the implementation with a repository search using run_command. "
+            (
+                "fixture_value.answer(value=1) has the wrong public default. Change the default "
+                "to 2, preserving answer(9) == 9 and other explicitly supplied values. "
+                if public_default
+                else "fixture_value.answer() currently returns 1. Change it to return 2. "
+            )
+            + "Locate the implementation with a repository search using run_command. "
             "Verify with python -c 'from fixture_value import answer; assert answer() == 2'. "
             "Keep unrelated files unchanged and submit the source patch."
         ),

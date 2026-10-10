@@ -457,6 +457,22 @@ and repair, all 10 samples reached normalization/reranking, and the selected pat
 applied and corrected the example. This does not establish actual Gemma
 compatibility, context fit, solve quality or competition portability.
 
+## Fresh-context alpha systems
+
+`scripts.harnesses.patch_review` freezes a completed import baseline with one
+read-only Gemma AgentTool reviewer, either required or conditional on a contract
+change. `scripts.harnesses.adaptive_compute` builds a thin root with an optional
+fresh-context expert: `--mode analyze|repair` and `--profile medium|deep`.
+Invoke both with `uv run --locked python -m`, `--source-run`, `--output` and
+`--variant`. The child independently receives the full issue. Analyze/review roles
+cannot edit; the repair expert shares the workspace but cannot submit.
+
+Every model, tool and official compaction call consumes the common session budget.
+Invocation thresholds and action bounds are prompt guidance. Technical gates
+require actual child source observation, declared tools, complete provider usage
+and a result delivered back to the root before research registration. Research
+outcomes and selection decisions belong in the registered experiments.
+
 ## OpenHands native runtime
 
 `native_openhands.run_openhands(request, output)` invokes the pinned authors'

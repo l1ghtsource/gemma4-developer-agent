@@ -12,6 +12,8 @@ Substitutions and original source pins: config/candidate_source.json. Immutable 
 
 Task/tool/turn budgets: {'max_time_minutes': 6.0, 'max_tool_calls': 40, 'max_turns': 60, 'timeout_seconds': 60}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.
 
-Status: running;research started2026-10-10T08:00:48.855554+00:00 after fresh actual execution gates.
+Status: completed;all40 planned outcomes retained.
 
-The [joint comparison](../2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-check-route319322) owns the separate import-precedence and inline-only hypotheses,exact controls and retention/cost rule.Results pending.
+Result: 10/40 PASS (25.0%) on the adaptive failure/retention cohort.Decision: baseline;10/40;complete usage;reference only.
+
+The [joint review](../2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-check-route319322) owns repairs,retention and cost.This is not a complete external317 score or real L4 qualification.

@@ -1757,4 +1757,67 @@ Keep timeouts,agent errors,no patches and all unknown usage.Reject regressions a
 reserve failures.Repeat unstable cost-qualified gains unchanged;only stable
 retained-case improvement with complete usage and120-task projection plus2h reserve
 advances unchanged to full317.Adaptive40-task H200 evidence does not certify real
-L4 compliance or blind transfer.Results pending.
+L4 compliance or blind transfer.All160 observations completed2026-10-10T08:22:19.282710UTC,
+21 minutes30 seconds after research start,about446 observations/hour on four H200.
+Frozen package/execution/split inputs were verified before analysis.
+
+|Run|PASS/40|Mean fitted seconds|Complete usage|120 tasks plus2h reserve,seconds|
+|---|---|---|---|---|
+|319 import control|10|277.746|Yes|40606.170|
+|320 inline-direct control|12|297.579|No;one unreturned call|42986.148;unqualified|
+|321 import-direct|10|272.868|Yes|40020.792|
+|322 inline-only|13|299.210|Yes|43181.854;18.146 seconds margin|
+
+321 gains three/loses three against319:no net gain,repository-cluster95% interval
+[-0.125,0.1190].322 gains six/loses five against320:net+1,interval[-0.1579,0.2143].
+Against319,322 gains seven/loses four:net+3,interval[-0.0811,0.2439].320 gains five/
+loses three against319 but has unknown usage on Jsonargparse717.All intervals
+include zero.No candidate advances to deployment or is claimed stronger overall.
+322 technically fits the proxy rule but its18-second margin cannot qualify L4.
+
+All160 traces were automatically audited;all36 changed comparison pairs were
+reviewed through55 distinct sides and19 IDs,including implementation hunks,
+evaluator evidence and relevant actions.All45 successful implementations and18
+common unresolved summaries were inspected;not every full trace was manually read.
+
+|Case|Observed mechanism|
+|---|---|
+
+|BrianPugh__cyclopts-609|319/320/322 preserve delimiter behavior:81 pass.321 renames the help-index function without fixing its callers,ending with11 failures and a timeout.This is an incomplete caller repair,not proof that edit-first guidance always harms.|
+|aeye-lab__pymovements-1408|319/321 add filtering but omit legend-label changes:1 fail10 pass.320/322 change both labels:11 pass.322 nevertheless uses mock/probe setup twice;prompt-only check bounds are not enforced.|
+|astanin__python-tabulate-362|319 uses str(cell) without a None bypass:11 pass3 skip.320/321/322 bypass None conversion/wrapping:1 fail10 pass3 skip.Print probes and their expected values do not preserve neighboring optional-bool-string output.|
+|delgan__loguru-1451|319/321 preserve canonical Invalid format key diagnostics:24 pass.320 repeatedly reads formatting code and times out without a patch.322 invents different wording:2 fail22 pass.Independent source/issue review is a hypothesis for preventing this mismatch,not an established recovery.|
+|graphistry__pygraphistry-1107_interface|319 passes an extra params argument and constructs BoundIR with an unsupported keyword:6 fail1 pass.320/321/322 use the concrete two-argument binder/default compiler hook:7 pass.Import-only checks cannot establish the binder contract.|
+|holoviz__param-1073|319 uses the wrong warning category:1 fail28 pass.320 leaves kwargs migration unfinished;321 only adds a sentinel.322 uses a module sentinel and ParamFutureWarning:29 pass,despite three failing fixture probes.|
+|jelmer__dulwich-1568|319/321/322 handle continuation parity and CRLF:83 pass2 skip.320 checks LF before CRLF and strips the wrong byte span:1 fail82 pass2 skip;repeated malformed heredocs exhaust its budget.322 passes current tests but its zero-length suffix slice remains a transfer concern.|
+|jelmer__dulwich-1699|319/320/321 place the explicit system override inside the NOSYSTEM guard:1 fail102 pass2 skip.322 gives the explicit path precedence:103 pass2 skip.It leaves scratch configuration files;passing this verifier does not endorse those artifacts.|
+|kedro-org__kedro-4540|319 removes the helper expected by callers/tests:3 fail49 pass1 skip.320/322 only collapse the caller branch and leave the obsolete helper signature:1 fail51 pass1 skip.321 keeps the helper and removes its obsolete flag/ipylab path:52 pass1 skip.Mock checks can miss the remaining helper contract.|
+|macbre__sql-metadata-625_interface|319 only creates a reproducer;321 suppresses Python warnings although the message is a logger event.320 handles nested generator logging and restores logger state:10 pass.322 repeatedly probes channels without editing.320s PASS does not establish that its broad logging suppression is safe beyond this case.|
+|omni-us__jsonargparse-717|319/320 exhaust exploration with no source patch;320 has one unreturned model request,so usage is unknown.321 returns no patch after failed edit calls.322 preserves linked targets through validation in both dump/save,then strips them:57 pass22 subtests pass.It still performs five verification probes.|
+|omni-us__jsonargparse-839|319/320 do not edit.321 spends its allocation writing a179-line reproducer and leaves the actual predicate unchanged.322 removes the extra-key rejection in the existing subclass predicate:54 pass1 skip12 subtests pass;its remaining unittest scratch script and failed imports show incomplete policy compliance.|
+|pydata__xarray-10185|319/320/321 resolve string coordinates while preserving literal labels:517 pass8 skip1 xfail1 xpass.322 only stores x/y fields and times out before changing label conversion:1 fail516 pass.Quality loss is an incomplete implementation.|
+|pyomo__pyomo-3541|319 writes only a reproducer.321 guards one evaluation but omits line-search arithmetic.322 guards evaluation yet leaves fkp1**2 overflow.320 guards both evaluation and comparison:7 pass5 skip.320 still creates/repeats fixtures;the added check route is not an isolated causal explanation.|
+|pypsa__pypsa-1653|319/320 drop index levels;321 resets index alignment and fails20 of26 tests.322 avoids assigning columns already represented in the index:26 pass.A print-only pandas simulation cannot independently certify the repository accessor.|
+|sktime__skpro-574|319/322 explicitly return np.float64:3 pass.320 unwraps scalars and changes integer-zero defaults to floats:3 pass.321 unwraps x[()] while preserving integer-zero defaults:1 fail2 pass.The neighboring default matters even when the reported nonzero example works.|
+|sqlfluff__sqlfluff-7622|319 has no implementation.320 adds the option metadata/type declaration and dialect-specific quoted-segment fixes:33 pass.321 adds a config keyword without a loaded default:2 fail31 pass.322 additionally omits metadata/uses RawSegment:7 fail26 pass.Configuration declaration and consuming code must agree.|
+|ucfopen__canvasapi-716|319/320/322 return an arbitrary object attribute before validating allowed types:1 fail61 pass.321 validates allowed object branches before extracting the attribute:62 pass.Mock probes that omit attributes on invalid types miss the bypass.|
+|vprusso__toqito-1484_interface|319/320/321 implement and export seeded real/complex rank-checked generation:15 pass.322 tests a scratch function without creating the implementation and times out with no patch.320 unnecessarily attempts to delete protected scaffold after a successful check.|
+
+Three common successes remain:Cyclopts633 removes duplicate negative flags or
+excludes None variants,Pyinaturalist643 uses seekable BytesIO of response content,
+andARMI2102 follows the declared list-setting type.Case PASS does not establish
+semantic equivalence of alternative implementations beyond this verifier.All18
+common unresolved IDs retain timeout,functional/environment failure and no-patch
+outcomes;there is no healthy-only exclusion.
+
+The user explicitly challenged the40-task assessment size.Next evaluate complete
+systems on all317 exact external_dev IDs in source order,with contemporaneous
+baseline and diagnostic inline-only controls.Small cohorts remain for targeted
+bug checks;they cannot choose a final winner.Independent read-only Gemma source
+review is a new structural hypothesis drawn from incomplete caller/default/error
+repairs and misleading self-confirming probes.The root retains its import route,
+stock tools and sampling;the reviewer has a fresh issue context,read_file/get_status
+only and2048-output/512-thinking allowance in the same360-second session.
+Compare required versus conditional review,including actual invocation/correction,
+retained losses and complete nested costs.No bootstrap or mandatory localization
+stage is reintroduced.No labels or task-specific examples enter the package.

@@ -107,6 +107,15 @@ def validate_probe_context(probe: Path, fixture_id: str) -> None:
     errors = []
     checks = {}
     metadata = json.loads((probe / "config/candidate_source.json").read_text())
+    if metadata.get("compatibility_requirements", {}).get("independent_review"):
+        from gemma4_agent.evaluation.review_probe import validate_review_probe
+
+        validate_review_probe(case)
+    expert_mode = metadata.get("compatibility_requirements", {}).get("adaptive_expert")
+    if expert_mode:
+        from gemma4_agent.evaluation.expert_probe import validate_expert_probe
+
+        validate_expert_probe(case, expert_mode)
     single_payload = metadata.get("compatibility_requirements", {}).get("single_user_payload")
     payload_checks = {}
     for stage, row in first_requests.items():
@@ -320,7 +329,12 @@ def launch_study(root: Path, specification: Path, *, base_port: int = 8440) -> N
     backend = root / ".runtime/diagnostics/cv2-migration/backend"
     candidates = []
     probes = []
-    fixture, fixture_id = create_fixture(diagnostic / "technical-fixture")
+    profile = spec.get("compatibility_fixture_profile", "value")
+    if profile not in {"value", "public_default"}:
+        raise ValueError("Unknown technical fixture profile")
+    fixture, fixture_id = create_fixture(
+        diagnostic / "technical-fixture", public_default=profile == "public_default"
+    )
     for item in spec["candidates"]:
         name = item["method"] + "-" + item["variant"]
         candidate = study_candidate(root, item, diagnostic / "candidates" / name)
