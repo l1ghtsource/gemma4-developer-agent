@@ -1,5 +1,6 @@
 import json
 import re
+import shlex
 from dataclasses import replace
 from pathlib import PurePosixPath
 
@@ -9,13 +10,13 @@ EDIT_TOOLS = frozenset({"edit_file", "write_file"})
 INSPECTION_TOOLS = frozenset(
     {"read_file", "get_code_neighbors", "search_similar_code", "get_code_subgraph"}
 )
-READ_COMMAND = re.compile(
-    r"(?:^|&&|;)\s*(?:cat|head|tail|nl|sed\s+-n\s+\S+)\s+(?:-\S+\s+)*([\w./-]+)"
-)
 SEARCH_COMMAND = re.compile(
     r"^\s*(?:cd\s+\S+\s*&&\s*)?(?:grep|rg|git\s+grep|git\s+log|find|ls|cat|head|tail|nl|wc|tree|sed\s+-n)\b"
 )
 CHECK_COMMAND = re.compile(r"\bpytest\b|\bpython3?\s+(?:-m\s+pytest|-c|\S+\.py)")
+WRITE_MARKERS = re.compile(
+    r">|(?:\btee\b)|(?:-delete\b)|(?:-exec\b)|(?:\bsed\s+-i\b)|(?:\brm\b)|(?:\bmv\b)|(?:\bcp\b)|(?:\btouch\b)|(?:\bmkdir\b)"
+)
 PATH_TOKEN = re.compile(r"[\w.-]+(?:/[\w.-]+)*\.(?:py|pyi|cfg|toml|txt|md|rst|json|yaml|yml|ini)\b")
 IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{3,}\b")
 STOPWORDS = frozenset(
@@ -58,8 +59,8 @@ STOPWORDS = frozenset(
 )
 FAILED_PREFIXES = ("error", "invalid", "unknown tool", "failed")
 NEW_FILE = re.compile(r"^--- /dev/null\n\+\+\+ b/(\S+)", re.MULTILINE)
-ADDED_TEST = re.compile(r"^\+\s*(?:async\s+)?def\s+(test_\w+)", re.MULTILINE)
-REMOVED_TEST = re.compile(r"^-\s*(?:async\s+)?def\s+(test_\w+)", re.MULTILINE)
+ADDED_TEST = re.compile(r"^\+[ \t]*(?:async[ \t]+)?def[ \t]+(test_\w+)", re.MULTILINE)
+REMOVED_TEST = re.compile(r"^-[ \t]*(?:async[ \t]+)?def[ \t]+(test_\w+)", re.MULTILINE)
 
 
 def normalize_path(path: str) -> str:
@@ -83,15 +84,39 @@ def read_path(call: ToolCall) -> str | None:
     target = call.arguments.get("filepath")
     if call.name == "read_file" and isinstance(target, str):
         return normalize_path(target)
-    if call.name == "run_command" and (match := READ_COMMAND.search(_command(call))):
-        return normalize_path(match.group(1))
+    if call.name == "run_command":
+        command = _command(call)
+        for segment in re.split(r"[&;|]", command):
+            segment = segment.strip()
+            try:
+                tokens = shlex.split(segment)
+            except ValueError:
+                tokens = segment.split()
+            if not tokens:
+                continue
+            first = tokens[0]
+            if first in ("cat", "head", "tail", "nl") or (first == "sed" and "-n" in tokens):
+                candidates = [
+                    t
+                    for t in tokens[1:]
+                    if not t.startswith("-") and not re.fullmatch(r"\d+(?:,\d+)?p?", t)
+                ]
+                if candidates:
+                    return normalize_path(candidates[-1])
     return None
 
 
 def is_inspection(call: ToolCall) -> bool:
     if call.name in INSPECTION_TOOLS:
         return True
-    return call.name == "run_command" and bool(SEARCH_COMMAND.match(_command(call)))
+    if call.name != "run_command":
+        return False
+    command = _command(call)
+    if not SEARCH_COMMAND.match(command):
+        return False
+    cleaned = re.sub(r"\d?>\s*/dev/null", "", command)
+    cleaned = re.sub(r"2>&1", "", cleaned)
+    return not bool(WRITE_MARKERS.search(cleaned))
 
 
 def is_check(call: ToolCall) -> bool:
@@ -133,9 +158,12 @@ def _signature(call: ToolCall) -> str:
 
 
 def _until_submit(steps: list[Step]) -> list[Step]:
-    for index, step in enumerate(steps):
-        if any(call.name == "submit_patch" for call in step.tool_calls):
-            return steps[: index + 1]
+    last_submit = max(
+        (i for i, s in enumerate(steps) if any(c.name == "submit_patch" for c in s.tool_calls)),
+        default=-1,
+    )
+    if last_submit >= 0:
+        return steps[: last_submit + 1]
     return steps
 
 
@@ -179,7 +207,7 @@ def _without_dead_ends(steps: list[Step]) -> list[Step]:
                 continue
         kept.append(step)
         for call in step.tool_calls:
-            later_tokens |= _tokens(json.dumps(call.arguments, sort_keys=True))
+            later_tokens |= _tokens(" ".join(str(value) for value in call.arguments.values()))
             if path := edited_path(call):
                 later_edits.add(path)
     return list(reversed(kept))

@@ -6,8 +6,10 @@ import pytest
 from gemma4_agent.traces.compress import (
     hidden_test_markers,
     is_failed,
+    is_inspection,
     mentions_hidden_tests,
     prune,
+    read_path,
     reads_before_edits,
 )
 from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
@@ -145,3 +147,113 @@ def test_mentions_of_hidden_tests_are_flagged() -> None:
     visible = trajectory(step((tool("get_status"), "{}"), reasoning="see tests/test_fields.py"))
     assert mentions_hidden_tests(leaked, EXISTING_TEST_FILE)
     assert not mentions_hidden_tests(visible, EXISTING_TEST_FILE)
+
+
+def test_prune_keeps_last_submit() -> None:
+    source = trajectory(
+        step((tool("edit_file", filepath="a.py", old_string="x", new_string="y"), "Edited.")),
+        step((tool("submit_patch"), '{"status": "error", "message": "nothing to submit"}')),
+        step((tool("read_file", filepath="b.py"), "1 def foo")),
+        step((tool("edit_file", filepath="b.py", old_string="foo", new_string="bar"), "Edited.")),
+        step((tool("submit_patch"), '{"patch_size": 9}')),
+    )
+    pruned = prune(source)
+    assert [s.tool_calls[0].name for s in pruned.steps] == [
+        "edit_file",
+        "read_file",
+        "edit_file",
+        "submit_patch",
+    ]
+    assert pruned.steps[-1].observations == ('{"patch_size": 9}',)
+
+
+@pytest.mark.parametrize(
+    ("command", "expected"),
+    [
+        ("head -n 50 pkg/a.py", "pkg/a.py"),
+        ("tail -n 20 pkg/a.py", "pkg/a.py"),
+        ("head -50 pkg/a.py", "pkg/a.py"),
+        ("sed -n 1,40p pkg/a.py", "pkg/a.py"),
+        ("cat -n pkg/a.py", "pkg/a.py"),
+        ("cd /workspace && cat ./pkg/a.py", "pkg/a.py"),
+        ("grep -rn foo .", None),
+    ],
+)
+def test_read_path_from_commands(command: str, expected: str | None) -> None:
+    call = tool("run_command", command=command)
+    assert read_path(call) == expected
+
+
+def test_reads_before_edits_with_head() -> None:
+    traj = trajectory(
+        step((tool("run_command", command="head -n 50 pkg/a.py"), "1 import os\n2 import sys")),
+        step(
+            (
+                tool(
+                    "edit_file",
+                    filepath="pkg/a.py",
+                    old_string="import os",
+                    new_string="import sys",
+                ),
+                "Edited.",
+            )
+        ),
+    )
+    assert reads_before_edits(traj)
+
+
+def test_test_markers_with_newlines() -> None:
+    patch_with_newlines = (
+        "diff --git a/tests/test_fields.py b/tests/test_fields.py\n"
+        "--- a/tests/test_fields.py\n"
+        "+++ b/tests/test_fields.py\n"
+        "@@ -1 +1,3 @@\n"
+        "+def test_added():\n"
+        "+    pass\n"
+        "+\n"
+        " def test_existing_two():\n"
+        "     pass\n"
+    )
+    assert hidden_test_markers(patch_with_newlines) == {"test_added"}
+
+
+@pytest.mark.parametrize(
+    ("command", "is_insp"),
+    [
+        ("cat > repro.py <<'EOF'\nprint(1)\nEOF", False),
+        ("ls > out.txt", False),
+        ("find . -name '*.pyc' -delete", False),
+        ("grep -rn foo . 2>/dev/null", True),
+        ("ls src", True),
+    ],
+)
+def test_is_inspection_checks_write_ops(command: str, is_insp: bool) -> None:
+    call = tool("run_command", command=command)
+    assert is_inspection(call) is is_insp
+
+
+def test_prune_keeps_heredoc_writer() -> None:
+    source = trajectory(
+        step((tool("run_command", command="cat > repro.py <<'EOF'\nprint(1)\nEOF"), "Written")),
+        step((tool("run_command", command="python repro.py"), "1")),
+        step((tool("submit_patch"), '{"patch_size": 5}')),
+    )
+    pruned = prune(source)
+    assert [s.tool_calls[0].name for s in pruned.steps] == [
+        "run_command",
+        "run_command",
+        "submit_patch",
+    ]
+
+
+def test_argument_values_only_in_dead_end_detection() -> None:
+    source = trajectory(
+        step((tool("read_file", filepath="other.py"), "command = 1")),
+        step((tool("run_command", command="pytest -q"), "1 passed")),
+        step((tool("submit_patch"), '{"patch_size": 10}')),
+    )
+    pruned = prune(source)
+    assert [s.tool_calls[0].name for s in pruned.steps] == [
+        "run_command",
+        "submit_patch",
+    ]
