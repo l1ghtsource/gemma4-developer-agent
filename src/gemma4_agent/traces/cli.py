@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -35,6 +36,21 @@ COST_SETS = ("bounded", "unbounded_solved", "accepted_before", "accepted_after")
 EXAMPLE_COUNT = 3
 
 
+def _write_json(path: Path, data: Any) -> None:
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(data, indent=2))
+    os.replace(temporary, path)
+
+
+def _read_images(campaign: Path) -> dict[str, str]:
+    path = campaign / "images.json"
+    return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def _pull_failed(value: str) -> bool:
+    return value.startswith("pull_failed")
+
+
 def _ports(text: str) -> list[int]:
     return [int(port) for port in text.split(",") if port]
 
@@ -53,16 +69,18 @@ def _passed_gate(campaign: Path) -> list[str]:
 
 def _dispatch(args: argparse.Namespace, kind: str, targets: list[tuple[str, str]]) -> None:
     ports = _ports(args.ports)
-    if kind in ("rollout", "ladder"):
-        for port in ports:
-            if not server_healthy(port):
-                raise SystemExit(f"Model server on port {port} is unhealthy; campaign stopped")
     jobs = [
         Job(kind, task_id, sample, ports[index % len(ports)], args.campaign, args.submission)
         for index, (task_id, sample) in enumerate(targets)
     ]
     todo = pending(jobs, retry_errors=args.retry_errors)
     print(f"{kind}: {len(todo)} of {len(jobs)} jobs pending", flush=True)
+    if not todo:
+        return
+    if kind in ("rollout", "ladder"):
+        for port in ports:
+            if not server_healthy(port):
+                raise SystemExit(f"Model server on port {port} is unhealthy; campaign stopped")
     results = run_pool(todo, run_job, max_workers=args.workers)
     print(json.dumps(funnel([str(result.get("status")) for result in results])), flush=True)
 
@@ -77,9 +95,9 @@ def command_select(args: argparse.Namespace) -> None:
     )
     args.campaign.mkdir(parents=True, exist_ok=True)
     write_tasks(args.campaign / "tasks.jsonl", tasks)
-    (args.campaign / "selection_funnel.json").write_text(json.dumps(counts, indent=2))
+    _write_json(args.campaign / "selection_funnel.json", counts)
     source = {"dataset": SOURCE_DATASET, "revision": args.revision, "rows": str(args.rows)}
-    (args.campaign / "source.json").write_text(json.dumps(source, indent=2))
+    _write_json(args.campaign / "source.json", source)
     print(json.dumps(counts), flush=True)
 
 
@@ -96,9 +114,9 @@ def _local_digest(image: str) -> str | None:
 
 def command_pull(args: argparse.Namespace) -> None:
     path = args.campaign / "images.json"
-    images: dict[str, str] = json.loads(path.read_text()) if path.is_file() else {}
+    images = _read_images(args.campaign)
     for task in read_tasks(args.campaign / "tasks.jsonl").values():
-        if task.instance_id in images:
+        if task.instance_id in images and not _pull_failed(images[task.instance_id]):
             continue
         digest = _local_digest(task.image_name)
         if digest is None:
@@ -116,12 +134,9 @@ def command_pull(args: argparse.Namespace) -> None:
             else:
                 digest = "pull_failed: " + pulled.stderr.strip()[-200:]
         images[task.instance_id] = digest
-        path.write_text(json.dumps(images, indent=2))
-    path.write_text(json.dumps(images, indent=2))
-    print(
-        f"{sum(not v.startswith('pull_failed') for v in images.values())} images available",
-        flush=True,
-    )
+        _write_json(path, images)
+    _write_json(path, images)
+    print(f"{sum(not _pull_failed(v) for v in images.values())} images available", flush=True)
 
 
 def command_serve(args: argparse.Namespace) -> None:
@@ -137,11 +152,11 @@ def command_serve(args: argparse.Namespace) -> None:
 
 
 def command_gate(args: argparse.Namespace) -> None:
-    images = json.loads((args.campaign / "images.json").read_text())
+    images = _read_images(args.campaign)
     targets = [
         (task_id, "all")
         for task_id in read_tasks(args.campaign / "tasks.jsonl")
-        if not str(images.get(task_id, "pull_failed")).startswith("pull_failed")
+        if not _pull_failed(images.get(task_id, "pull_failed"))
     ]
     _dispatch(args, "gate", targets)
 
@@ -198,7 +213,7 @@ def _tool_names(audit: Path | None, task_id: str, label: str) -> list[str]:
         return []
     try:
         return list(load_trajectory(audit, task_id, label).tool_names)
-    except (FileNotFoundError, KeyError, ValueError):
+    except (OSError, KeyError, ValueError):
         return []
 
 
@@ -239,7 +254,25 @@ def _examples(campaign: Path, accepted: dict[str, dict[str, Any]]) -> list[dict[
     return examples
 
 
+def _outcome(
+    gate: dict[str, Any] | None,
+    ladder: dict[str, Any] | None,
+    image: str | None,
+    rollout_failed: bool,
+) -> str:
+    """The furthest stage a task reached, or the error that stopped it."""
+    if gate is None or gate["status"] != "gate_passed":
+        if image is not None and _pull_failed(image):
+            return "pull_failed"
+        return gate["status"] if gate else "pending"
+    incomplete = ladder is not None and ladder.get("error") == "rollouts_incomplete"
+    if rollout_failed or incomplete:
+        return "rollout_error"
+    return ladder["status"] if ladder else "pending"
+
+
 def build_report(campaign: Path) -> dict[str, Any]:
+    images = _read_images(campaign)
     final: list[str] = []
     bounded: dict[str, bool] = {}
     unbounded: dict[str, list[bool]] = {}
@@ -247,11 +280,15 @@ def build_report(campaign: Path) -> dict[str, Any]:
     levels: dict[str, int] = {}
     accepted_ladders: dict[str, dict[str, Any]] = {}
     for task_id in read_tasks(campaign / "tasks.jsonl"):
-        gate = _status(campaign, "gate", task_id) or {"status": "pending"}
+        rollout_failed = False
         rollout_root = campaign / "jobs" / "rollout" / task_id
         for directory in sorted(rollout_root.iterdir()) if rollout_root.is_dir() else []:
-            run = read_status(directory)
-            if "." in directory.name or not run or run.get("status") != "rollout_done":
+            run = read_status(directory) if "." not in directory.name else None
+            if not run:
+                continue
+            if str(run.get("status")).endswith("_error"):
+                rollout_failed = True
+            if run.get("status") != "rollout_done":
                 continue
             cost = TraceCost(**run["cost"])
             if directory.name == "bounded":
@@ -261,18 +298,14 @@ def build_report(campaign: Path) -> dict[str, Any]:
                 unbounded.setdefault(task_id, []).append(bool(run["resolved"]))
                 if run["resolved"]:
                     costs["unbounded_solved"].append(cost)
+        gate = _status(campaign, "gate", task_id)
         ladder = _status(campaign, "ladder", task_id)
-        if gate["status"] != "gate_passed":
-            final.append(gate["status"])
-        elif ladder is None:
-            final.append("pending")
-        else:
-            final.append(ladder["status"])
-            if ladder["status"] == "accepted":
-                accepted_ladders[task_id] = ladder
-                levels[ladder["level"]] = levels.get(ladder["level"], 0) + 1
-                costs["accepted_before"].append(TraceCost(**ladder["cost_before"]))
-                costs["accepted_after"].append(TraceCost(**ladder["cost_after"]))
+        final.append(_outcome(gate, ladder, images.get(task_id), rollout_failed))
+        if ladder is not None and ladder["status"] == "accepted":
+            accepted_ladders[task_id] = ladder
+            levels[ladder["level"]] = levels.get(ladder["level"], 0) + 1
+            costs["accepted_before"].append(TraceCost(**ladder["cost_before"]))
+            costs["accepted_after"].append(TraceCost(**ladder["cost_after"]))
     head = headroom(bounded, unbounded)
     solvable = sum(
         bounded.get(i, False) or any(unbounded.get(i, [])) for i in set(bounded) | set(unbounded)
@@ -300,7 +333,7 @@ def build_report(campaign: Path) -> dict[str, Any]:
 
 def command_report(args: argparse.Namespace) -> None:
     report = build_report(args.campaign)
-    (args.campaign / "metrics.json").write_text(json.dumps(report, indent=2))
+    _write_json(args.campaign / "metrics.json", report)
     (args.campaign / "report.md").write_text(render_markdown(report))
     print(json.dumps(report["funnel"]), flush=True)
 

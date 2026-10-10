@@ -1,3 +1,5 @@
+import contextlib
+import signal
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -27,6 +29,18 @@ def replica_environment(base: dict[str, str], gpu: int, cuda_compat: Path | None
     return environment
 
 
+def new_run_directory(diagnostic: Path) -> Path:
+    """A directory for one start, so a restart never reuses an earlier overlay or log."""
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    run = diagnostic / stamp
+    suffix = 0
+    while run.exists():
+        suffix += 1
+        run = diagnostic / f"{stamp}-{suffix}"
+    run.mkdir(parents=True)
+    return run
+
+
 def start_servers(
     root: Path,
     diagnostic: Path,
@@ -35,13 +49,13 @@ def start_servers(
     cuda_compat: Path | None = None,
 ) -> list[Any]:
     """Start one TP1 Gemma replica per allocated GPU with the team's serving overlays."""
-    from adk_submission import VllmConfig, VllmServer  # ty: ignore[unresolved-import]
-
     if cuda_compat is not None and not cuda_compat.is_dir():
         raise FileNotFoundError(f"CUDA compatibility libraries not found: {cuda_compat}")
-    diagnostic.mkdir(parents=True, exist_ok=True)
+    from adk_submission import VllmConfig, VllmServer  # ty: ignore[unresolved-import]
+
+    run = new_run_directory(diagnostic)
     overlay, _ = verified_serving_overlay(root)
-    parser, _ = build_parser_overlay(root, diagnostic / "parser-overlay")
+    parser, _ = build_parser_overlay(root, run / "parser-overlay")
     servers: list[Any] = []
     for offset, gpu in enumerate(gpus):
         server = VllmServer(
@@ -60,7 +74,7 @@ def start_servers(
                 extra_args=["--max-num-seqs", "64", "--served-model-name", MODEL_ALIAS],
             )
         )
-        server.log_path = str(diagnostic / f"vllm-gpu{gpu}.log")
+        server.log_path = str(run / f"vllm-gpu{gpu}.log")
         apply_serving_overlay(server, overlay)
         apply_parser_overlay(server, parser)
         build = server.build_env
@@ -70,13 +84,33 @@ def start_servers(
 
         server.build_env = environment
         servers.append(server)
-    with ThreadPoolExecutor(max_workers=len(servers)) as pool:
-        list(pool.map(lambda item: item.start(), servers))
-    for offset in range(len(gpus)):
-        httpx.get(
-            f"http://127.0.0.1:{base_port + offset}/health", trust_env=False, timeout=30
-        ).raise_for_status()
+    try:
+        with ThreadPoolExecutor(max_workers=len(servers)) as pool:
+            for gpu, server, started in zip(
+                gpus, servers, pool.map(lambda item: item.start(), servers), strict=True
+            ):
+                if started is False:
+                    raise RuntimeError(
+                        f"vLLM replica on GPU {gpu} failed to start; see {server.log_path}"
+                    )
+        for offset in range(len(gpus)):
+            httpx.get(
+                f"http://127.0.0.1:{base_port + offset}/health", trust_env=False, timeout=30
+            ).raise_for_status()
+    except BaseException:
+        stop_servers(servers)
+        raise
     return servers
+
+
+def stop_servers(servers: list[Any]) -> None:
+    for server in servers:
+        with contextlib.suppress(Exception):
+            server.stop()
+
+
+def _terminate(signum: int, frame: Any) -> None:
+    raise SystemExit(0)
 
 
 def serve_forever(
@@ -86,11 +120,15 @@ def serve_forever(
     base_port: int,
     cuda_compat: Path | None = None,
 ) -> None:
+    signal.signal(signal.SIGTERM, _terminate)
     servers = start_servers(root, diagnostic, gpus, base_port, cuda_compat)
-    print(f"Serving {MODEL_ALIAS} on ports {base_port}-{base_port + len(gpus) - 1}", flush=True)
+    print(
+        f"Serving {MODEL_ALIAS} on ports {base_port}-{base_port + len(gpus) - 1}; "
+        f"logs in {Path(servers[0].log_path).parent}",
+        flush=True,
+    )
     try:
         while True:
             time.sleep(60)
     finally:
-        for server in servers:
-            server.stop()
+        stop_servers(servers)

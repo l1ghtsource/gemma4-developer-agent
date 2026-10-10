@@ -10,6 +10,7 @@ import pytest
 
 from gemma4_agent.traces.cli import build_parser, build_report, main
 from gemma4_agent.traces.cost import trace_cost
+from gemma4_agent.traces.export import package_digest
 from gemma4_agent.traces.jobs import Job, write_status
 
 
@@ -128,6 +129,51 @@ def test_report_summarizes_statuses(tmp_path: Path) -> None:
     assert (campaign / "metrics.json").is_file()
 
 
+def test_report_funnel_names_pull_and_rollout_failures(tmp_path: Path) -> None:
+    campaign = select_campaign(tmp_path, count=4)
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    jobs = campaign / "jobs"
+    (campaign / "images.json").write_text(
+        json.dumps({"r__r-0": "pull_failed: x", "r__r-1": "img@sha256:a", "r__r-2": "img@sha256:b"})
+    )
+    write_status(jobs / "gate" / "r__r-1" / "all", {"status": "gate_passed"})
+    write_status(jobs / "rollout" / "r__r-1" / "bounded", {"status": "rollout_error"})
+    write_status(
+        jobs / "rollout" / "r__r-1" / "bounded.attempt1", {"status": "rollout_done", "cost": cost}
+    )
+    write_status(jobs / "gate" / "r__r-2" / "all", {"status": "gate_passed"})
+    write_status(
+        jobs / "ladder" / "r__r-2" / "all",
+        {"status": "ladder_error", "error": "rollouts_incomplete"},
+    )
+    write_status(jobs / "gate" / "r__r-3" / "all", {"status": "gate_error"})
+    assert build_report(campaign)["funnel"] == {
+        "gate_error": 1,
+        "pull_failed": 1,
+        "rollout_error": 2,
+    }
+
+
+def test_report_tolerates_an_unreadable_audit_path(tmp_path: Path) -> None:
+    campaign = select_campaign(tmp_path, count=1)
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    not_a_directory = tmp_path / "audit-file"
+    not_a_directory.write_text("")
+    jobs = campaign / "jobs"
+    write_status(jobs / "gate" / "r__r-0" / "all", {"status": "gate_passed"})
+    status = {
+        "status": "accepted",
+        "level": "L1",
+        "sample": "u1",
+        "audit": str(not_a_directory),
+        "cost_before": cost,
+        "cost_after": cost,
+    }
+    write_status(jobs / "ladder" / "r__r-0" / "all", status)
+    examples = build_report(campaign)["examples"]
+    assert examples[0]["after"]["tools"] == []
+
+
 def test_report_examples_pick_the_largest_savings_and_load_tools(
     tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
 ) -> None:
@@ -211,12 +257,32 @@ def test_pull_records_local_digests_without_pulling(
     images = json.loads((campaign / "images.json").read_text())
     assert images == {"r__r-0": "img@sha256:abc", "r__r-1": "img@sha256:abc"}
     assert len(commands) == 2
+    assert not list(campaign.glob("*.tmp"))
+
+
+def test_pull_retries_earlier_failures_and_keeps_good_digests(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path)
+    (campaign / "images.json").write_text(
+        json.dumps({"r__r-0": "pull_failed: timeout", "r__r-1": "img@sha256:keep"})
+    )
+
+    def fake_run(argv: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
+        assert argv[:3] == ["docker", "image", "inspect"], "image is already local"
+        return subprocess.CompletedProcess(argv, 0, stdout="img@sha256:new\n", stderr="")
+
+    monkeypatch.setattr("gemma4_agent.traces.cli.subprocess.run", fake_run)
+    main(["pull", "--campaign", str(campaign)])
+    images = json.loads((campaign / "images.json").read_text())
+    assert images == {"r__r-0": "img@sha256:new", "r__r-1": "img@sha256:keep"}
 
 
 def test_rollout_stops_when_a_model_server_is_unhealthy(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    campaign = select_campaign(tmp_path)
+    campaign = select_campaign(tmp_path, count=1)
+    write_status(campaign / "jobs" / "gate" / "r__r-0" / "all", {"status": "gate_passed"})
     monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: port != 8601)
     with pytest.raises(SystemExit, match="8601"):
         main(["rollout", "--campaign", str(campaign), "--ports", "8600,8601"])
@@ -251,6 +317,85 @@ def test_rollout_assigns_ports_round_robin_to_pending_jobs(
         ("u1", 8601),
         ("u2", 8600),
     ]
+
+
+def test_rollout_does_not_check_health_when_nothing_is_pending(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path, count=1)
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    jobs = campaign / "jobs"
+    write_status(jobs / "gate" / "r__r-0" / "all", {"status": "gate_passed"})
+    for sample in ("bounded", "u1"):
+        status = {"status": "rollout_done", "resolved": False, "cost": cost}
+        write_status(jobs / "rollout" / "r__r-0" / sample, status)
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: False)
+    main(["rollout", "--campaign", str(campaign), "--unbounded-samples", "1"])
+
+
+def test_gate_skips_tasks_whose_image_failed_to_pull(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path)
+    (campaign / "images.json").write_text(
+        json.dumps({"r__r-0": "img@sha256:abc", "r__r-1": "pull_failed: x"})
+    )
+    queued: list[Job] = []
+
+    def fake_pool(jobs: list[Job], worker: Any, *, max_workers: int) -> list[Any]:
+        queued.extend(jobs)
+        return []
+
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", fake_pool)
+    main(["gate", "--campaign", str(campaign)])
+    assert [(job.kind, job.task_id, job.sample) for job in queued] == [("gate", "r__r-0", "all")]
+
+
+def test_export_writes_only_accepted_trajectories(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
+    campaign = select_campaign(tmp_path)
+    (campaign / "images.json").write_text(
+        json.dumps({"r__r-0": "img@sha256:abc", "r__r-1": "img@sha256:def"})
+    )
+    final_audit = tmp_path / "final-audit"
+    tools = [{"type": "function", "function": {"name": "read_file"}}]
+    audit(
+        final_audit,
+        [
+            {
+                "request": {"messages": [{"role": "user", "content": "task"}], "tools": tools},
+                "message": {"role": "assistant", "content": "Done."},
+            }
+        ],
+    )
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    jobs = campaign / "jobs"
+    accepted = {
+        "status": "accepted",
+        "level": "L2",
+        "sample": "u1",
+        "audit": str(final_audit),
+        "cost_before": cost,
+        "cost_after": cost,
+    }
+    write_status(jobs / "ladder" / "r__r-0" / "all", accepted)
+    write_status(jobs / "ladder" / "r__r-1" / "all", {"status": "not_fit"})
+    submission = tmp_path / "submission"
+    submission.mkdir()
+    (submission / "agent.yaml").write_text("name: agent\n")
+    main(["export", "--campaign", str(campaign), "--submission", str(submission)])
+    lines = (campaign / "dataset.jsonl").read_text().splitlines()
+    assert len(lines) == 1
+    exported = json.loads(lines[0])
+    assert exported["task_id"] == "r__r-0"
+    assert exported["image_digest"] == "img@sha256:abc"
+    assert exported["compression_level"] == "L2"
+    assert exported["sample_id"] == "u1"
+    assert exported["dataset_revision"] == "abc"
+    assert exported["package_sha256"] == package_digest(submission)
+    assert exported["messages"][-1] == {"role": "assistant", "content": "Done."}
+    assert exported["tools"] == tools
 
 
 def test_main_resolves_the_campaign_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
