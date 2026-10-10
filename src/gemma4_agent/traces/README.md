@@ -86,8 +86,9 @@ Container B (verification), fresh from the same image per check:
    `tox.ini`, `setup.cfg`, `sitecustomize.py`, `usercustomize.py`,
    `_swegemma_stubs.py` and `*.pth`.
 2. Apply `test_patch`.
-3. Run `test_cmd` with a 600-second timeout and parse the log with SWE-rebench's
-   `parse_log_pytest`, vendored at a pinned commit after a license check.
+3. Run `test_cmd` with a 600-second timeout and parse the log with a tested
+   reimplementation of SWE-bench's `parse_log_pytest`, the parser every selected
+   task declares.
 4. Resolved means every FAIL_TO_PASS and every PASS_TO_PASS test passed.
 
 Task gate before any model run:
@@ -101,9 +102,11 @@ Task gate before any model run:
 ## Rollouts
 
 Serving matches scoring: `gemma-4-31b-it-qat-w4a16-ct` from Kaggle, the pinned
-wheelhouse v28 vLLM with the team's Gemma4 parser repair, `max_model_len=32768`,
-`gemma4` tool and reasoning parsers and thinking enabled. Five TP1 replicas run on
-GPUs 3–7.
+wheelhouse vLLM with the team's Gemma4 parser repair, `max_model_len=32768`,
+`gemma4` tool and reasoning parsers and thinking enabled. Two TP1 replicas run on
+GPUs 6 and 7, the devices allocated to this work. Weights and the official
+wheelhouse are fetched on the server through short-lived signed download URLs
+obtained on the controller, so the Kaggle token stays on the controller.
 
 The agent package is the exp331 quality reference: its `agent.yaml`, `prompts/system.md`
 and `configs/sampling.yaml` (temperature 0.2, top_p 0.95, 8192 output tokens,
@@ -117,8 +120,10 @@ temperature change:
 
 Each run stores `http_requests.jsonl` and `http_responses.jsonl` through the team's
 `http_observer`, the swegemma trace, the extracted patch and the container B result.
-About 40 concurrent containers fit the server's 112 CPUs; 1500 runs are expected to
-take one night.
+Up to 24 concurrent agents (12 per replica, as in the team's pool) share the two
+replicas. The single-task smoke run measures throughput; if the projected pilot
+exceeds 24 hours, the number of unbounded samples is reduced and the change is
+recorded in the pilot report.
 
 ## Cost model
 
@@ -182,7 +187,10 @@ A trajectory is accepted when:
 2. the submitted patch resolves the task in container B;
 3. the replayed run fits the budget defined in [Cost model](#cost-model);
 4. every edited file was read earlier in the same trajectory;
-5. no thought mentions a test name or test file path from `test_patch`.
+5. no thought mentions a test function or test file that `test_patch` adds.
+
+A resolved bounded run that already satisfies criteria 2–5 is accepted without
+replay at level `native`: its requests were produced under the scoring budget.
 
 ## Export and storage
 
@@ -212,16 +220,22 @@ An unhealthy model server stops the campaign with its state retained, as in
 | Path | Responsibility |
 |---|---|
 | `src/gemma4_agent/traces/tasks.py` | Load, filter and sample SWE-rebench-V2 tasks |
-| `src/gemma4_agent/traces/environment.py` | Docker sandbox manager for swegemma |
+| `src/gemma4_agent/traces/environment.py` | Container A setup inside a prebuilt task image |
 | `src/gemma4_agent/traces/verify.py` | Container B verification and the task gate |
-| `src/gemma4_agent/traces/rollout.py` | Bounded and unbounded runs |
+| `src/gemma4_agent/traces/harness.py` | Budget profiles and one official-harness container A run |
+| `src/gemma4_agent/traces/trajectory.py` | Actions and tool results rebuilt from the HTTP audit |
 | `src/gemma4_agent/traces/cost.py` | Virtual L4 cost and budget fit |
-| `src/gemma4_agent/traces/compress.py` | Compression ladder |
-| `src/gemma4_agent/traces/scripted_model.py` | Scripted OpenAI-compatible endpoint |
-| `src/gemma4_agent/traces/replay.py` | Replay through the official harness |
+| `src/gemma4_agent/traces/compress.py` | Pruning, thought shortening and trajectory checks |
+| `src/gemma4_agent/traces/scripted_model.py` | Scripted OpenAI-compatible transport |
+| `src/gemma4_agent/traces/replay.py` | Replay through the official harness and acceptance |
+| `src/gemma4_agent/traces/ladder.py` | Per-task compression ladder |
+| `src/gemma4_agent/traces/jobs.py` | Gate, rollout and ladder jobs with status records |
+| `src/gemma4_agent/traces/pool.py` | Resumable process pool |
+| `src/gemma4_agent/traces/serving.py` | Gemma vLLM replicas on the allocated GPUs |
 | `src/gemma4_agent/traces/export.py` | Dataset rows |
 | `src/gemma4_agent/traces/report.py` | Funnel, headroom and cost report |
-| `scripts/traces/run.py` | CLI with one subcommand per stage |
+| `src/gemma4_agent/traces/cli.py` | Command-line stages |
+| `scripts/traces/run.py` | CLI entry point |
 | `tests/traces/` | Offline behavioral tests |
 
 ## Testing
