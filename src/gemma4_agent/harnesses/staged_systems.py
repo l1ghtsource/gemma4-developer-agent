@@ -52,9 +52,10 @@ Issue:
 {problem_description}
 
 Prior source work:
-{source_report}
+{source_report?}
 
 {review}
+An absent report supplies no evidence of completed work or a successful review.
 Inspect the actual source or short git diff to understand prior changes; do
 not blindly trust the report. Keep an evidenced complete patch. If a report
 identifies a concrete issue contradiction, verify that source site and correct
@@ -135,7 +136,12 @@ def build_staged_system(
             if mode == "required"
             else "Inspect source when the patch affects a public signature/default/type/exception contract or multiple implementation files, or a concrete caller remains uncertain. Otherwise return SKIP without an investigation."
         )
-        review = REVIEW_PROMPT + "\nPrior implementation report:\n{source_report}\n" + trigger
+        review = (
+            REVIEW_PROMPT
+            + "\nPrior implementation report:\n{source_report?}\n"
+            + "If that report is absent, return UNVERIFIED without inventing source locations.\n"
+            + trigger
+        )
         stage(
             submission,
             "review_patch",
@@ -146,7 +152,7 @@ def build_staged_system(
         )
         final = FINAL_POLICY.replace(
             "{review}",
-            "Independent review:\n{patch_review_report}\nCorrect only a concrete source-grounded DEFECT. NO_OBSERVED_DEFECT, UNVERIFIED and SKIP do not justify rewriting.",
+            "Independent review:\n{patch_review_report?}\nCorrect only a concrete source-grounded DEFECT. NO_OBSERVED_DEFECT, UNVERIFIED and SKIP do not justify rewriting.",
         )
         stage(submission, "finalize", final, BASIC_TOOLS, generation(4096, 1024))
         names = ["implement", "review_patch", "finalize"]
@@ -210,10 +216,11 @@ def build_staged_system(
         text.replace(issue, "The full issue is supplied in the SDK user message.\n\n")
     )
     metadata.update(
-        campaign="staged-alpha-systems360-v3",
+        campaign="staged-alpha-systems360-v4",
         architecture="explicit SequentialAgent source-work stages with fresh contexts and output_key handoff",
-        hypothesis="Mechanically realize independent source review or deep source work after optional AgentTools were ignored in the task-free technical fixture",
-        single_change="Bundled staged system with one complete issue per stage: initial SDK user message, later fresh-context system instructions. Preserves global budgets and official compactor. No isolated component attribution or optional-delegation equivalence",
+        hypothesis="Mechanically realize independent source review or deep source work and tolerate an empty role response without a missing-report abort; actual source work and report delivery remain required compatibility evidence",
+        single_change="Bundled staged system with one complete issue per stage: initial SDK user message, later fresh-context system instructions. Optional report-state placeholders tolerate an empty role response without claiming source work or review occurred. Preserves global budgets and official compactor. No isolated component attribution or optional-delegation equivalence",
+        report_handoff="ADK optional state syntax tolerates missing source/review reports; required issue delivery and actual role/report compatibility gates remain intact. Final correction inspects actual source, not an invented report",
         stage_sampling=roles,
         compatibility_requirements={
             "staged_source_work": family,

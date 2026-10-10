@@ -491,6 +491,11 @@ schemas. All roles share the original global budget.
 The first stage uses the SDK's complete user issue without another system copy;
 later stages receive one full instruction-state copy. Actual compatibility gates
 reject missing or duplicated issue delivery before research registration.
+Newly built packages use optional ADK state references for source/review reports:
+an empty model response cannot abort the next stage on a missing report key. An
+absent report supplies no evidence; the final stage inspects the actual source.
+Issue state remains required, and technical role gates still require actual work
+and report delivery. Previously frozen packages retain their original bytes.
 
 The earlier `scripts.harnesses.patch_review` freezes a completed import baseline with one
 read-only Gemma AgentTool reviewer, either required or conditional on a contract

@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -168,6 +169,7 @@ def test_staged_system_enforces_phase_order_and_separates_final_submission(
         if family == "review"
         else ["source_expert", "finalize"]
     )
+    report_keys = set()
     for name in names:
         node = yaml.compose((package / f"sub_agents/{name}.yaml").read_text())
         assert isinstance(node, yaml.MappingNode)
@@ -180,6 +182,15 @@ def test_staged_system_enforces_phase_order_and_separates_final_submission(
         )
         if name != "finalize":
             assert "output_key" in fields
+            report_keys.add(fields["output_key"].value)
+    for name in names[1:]:
+        prompt = (package / f"prompts/{name}.md").read_text()
+        variables = dict(re.findall(r"\{([a-zA-Z_]\w*)(\?)?\}", prompt))
+        assert variables["problem_description"] == ""
+        assert all(variables[key] == "?" for key in variables.keys() & report_keys)
+        assert {key for key, optional in variables.items() if not optional} == {
+            "problem_description"
+        }
     assert "patch_size" in (package / "prompts/finalize.md").read_text()
     assert not (package / "prompts/system.md").exists()
     metadata = json.loads((output / "candidate_source.json").read_text())
