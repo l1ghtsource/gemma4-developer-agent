@@ -1,9 +1,13 @@
 import asyncio
+import json
 from typing import Any
 
 import httpx
+import pytest
 
-from gemma4_agent.traces.scripted_model import ScriptedModel
+from gemma4_agent.traces import scripted_model
+from gemma4_agent.traces.harness import MODEL_ALIAS
+from gemma4_agent.traces.scripted_model import ScriptedModel, completion_text, vllm_counters
 
 CALL = {"id": "c1", "type": "function", "function": {"name": "read_file", "arguments": "{}"}}
 SCRIPT = [
@@ -70,3 +74,50 @@ def test_compaction_and_exhaustion_are_rejected() -> None:
     )
     assert (compaction.status_code, exhausted.status_code) == (400, 400)
     assert model.errors == ["compaction request", "script exhausted"]
+
+
+def call(identifier: str, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    function = {"name": name, "arguments": json.dumps(arguments)}
+    return {"id": identifier, "type": "function", "function": function}
+
+
+def test_completion_text_is_reasoning_content_and_plain_calls() -> None:
+    message = {
+        "role": "assistant",
+        "content": None,
+        "reasoning_content": "Read the module.",
+        "tool_calls": [
+            call("chatcmpl-tool-1", "read_file", {"filepath": "pkg/ü.py"}),
+            call("chatcmpl-tool-2", "run_command", {"command": 'grep -n "x" a.py'}),
+        ],
+    }
+    assert completion_text(message) == (
+        'Read the module.\n\nread_file{"filepath": "pkg/ü.py"}\n'
+        'run_command{"command": "grep -n \\"x\\" a.py"}'
+    )
+
+
+def test_completion_text_of_a_closing_reply() -> None:
+    message = {"role": "assistant", "content": "Done.", "reasoning": "All tests pass."}
+    assert completion_text(message) == "All tests pass.\nDone.\n"
+
+
+def test_completion_tokens_are_counted_as_a_plain_prompt(monkeypatch: pytest.MonkeyPatch) -> None:
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"count": 11})
+
+    client = httpx.AsyncClient
+    monkeypatch.setattr(
+        scripted_model.httpx,
+        "AsyncClient",
+        lambda **options: client(transport=httpx.MockTransport(handler), **options),
+    )
+    message = {"role": "assistant", "content": "Done.", "reasoning_content": "ok"}
+    _, completion = vllm_counters(8600)
+    assert asyncio.run(completion(message)) == 11
+    assert bodies == [
+        {"model": MODEL_ALIAS, "prompt": completion_text(message), "add_special_tokens": False}
+    ]

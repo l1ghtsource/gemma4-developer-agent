@@ -6,6 +6,7 @@ from typing import Any
 import httpx
 
 from gemma4_agent.traces.harness import MODEL_ALIAS
+from gemma4_agent.traces.trajectory import parse_arguments
 
 Counter = Callable[[dict[str, Any]], Awaitable[int]]
 
@@ -79,6 +80,17 @@ class ScriptedModel:
         return httpx.MockTransport(self.handle)
 
 
+def completion_text(message: dict[str, Any]) -> str:
+    """What the model generated: reasoning, content and each call as its name and arguments."""
+    reasoning = message.get("reasoning_content") or message.get("reasoning") or ""
+    calls = [
+        item["function"]["name"]
+        + json.dumps(parse_arguments(item["function"].get("arguments")), ensure_ascii=False)
+        for item in message.get("tool_calls") or []
+    ]
+    return f"{reasoning}\n{message.get('content') or ''}\n" + "\n".join(calls)
+
+
 def vllm_counters(port: int) -> tuple[Counter, Counter]:
     """Count tokens with the served Gemma tokenizer and chat template."""
     url = f"http://127.0.0.1:{port}/tokenize"
@@ -99,10 +111,6 @@ def vllm_counters(port: int) -> tuple[Counter, Counter]:
         )
 
     async def completion(message: dict[str, Any]) -> int:
-        text = "".join(
-            str(message.get(key) or "") for key in ("reasoning_content", "reasoning", "content")
-        )
-        text += json.dumps(message.get("tool_calls") or [])
-        return await tokenize({"prompt": text, "add_special_tokens": False})
+        return await tokenize({"prompt": completion_text(message), "add_special_tokens": False})
 
     return prompt, completion
