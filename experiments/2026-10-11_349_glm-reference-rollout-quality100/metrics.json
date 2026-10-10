@@ -1,14 +1,105 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-11_349_glm-reference-rollout-quality100",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "started_at_utc": "2026-10-10T23:38:26.049641+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-10T23:47:24.602633+00:00",
   "planned": 100,
-  "completed": 0,
+  "completed": 23,
   "accepted": null,
-  "derived": null,
-  "decision": "pending",
-  "decision_reason": null
+  "derived": {
+    "schema": "verified_teacher_collection_report_v1",
+    "complete": false,
+    "planned": 100,
+    "completed": 23,
+    "pending": 77,
+    "teacher_attempts_completed": 7,
+    "teacher_success_first_attempt": 2,
+    "teacher_success_any_attempt": 2,
+    "teacher_any_attempt_yield_all_planned": 0.02,
+    "compression_attempts_completed": 2,
+    "compression_budget_rejections": 0,
+    "compression_errors": 1,
+    "verified_replay_attempts": 1,
+    "accepted_by_producer": 1,
+    "accepted_by_audit": null,
+    "sft_yield_all_planned": null,
+    "sft_retention_of_teacher_solved_tasks": null,
+    "n_families": 100,
+    "license_counts": {
+      "BSD-2-Clause": 3,
+      "MIT": 66,
+      "Apache-2.0": 22,
+      "BSD-3-Clause": 9
+    },
+    "provider_cost": {
+      "observed_calls": 214,
+      "calls_with_usage": 214,
+      "prompt_tokens_known": 1841498,
+      "completion_tokens_known": 110940,
+      "reasoning_tokens_known": 52874,
+      "sum_call_wall_s": 2583.2640275728772,
+      "interrupted_calls_possible": [
+        {
+          "stage": "artifacts/tirth8205__code-review-graph-754/teacher-0",
+          "error": "KeyError: 'Context variable not found: `placeholders`.'",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/tirth8205__code-review-graph-754/teacher-1",
+          "error": "KeyError: 'Context variable not found: `placeholders`.'",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/tirth8205__code-review-graph-754/teacher-2",
+          "error": "KeyError: 'Context variable not found: `placeholders`.'",
+          "additional_usage": null
+        }
+      ],
+      "unfinished_requests": [
+        {
+          "stage": "artifacts/django-treebeard__django-treebeard-330/judging/attempt-2/proposal",
+          "requests": 1,
+          "responses": 0,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/habit-hooks__habit-hooks-195/teacher-0",
+          "requests": 17,
+          "responses": 16,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/inertiajs__inertia-django-89/teacher-0",
+          "requests": 4,
+          "responses": 3,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/jordantete__OddsHarvester-90/teacher-0/compressed-0/prefix-review/step-12",
+          "requests": 1,
+          "responses": 0,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/rai-opensource__spatialmath-python-207/judging/attempt-0/proposal",
+          "requests": 1,
+          "responses": 0,
+          "additional_usage": null
+        }
+      ],
+      "complete_cost": false,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "audit": null,
+    "scope": "Privileged actual teacher rollouts after issue/patch judgment, dependency-closed compression and causal replay; not blind teacher pass@1. All100 IDs, costs and skips retained. No Gemma training/deployment quality claim.",
+    "mode": "reference_rollout",
+    "alignment_accepted": 3,
+    "alignment_skipped": 20,
+    "teacher_causal_qualified_tasks": 1,
+    "teacher_causal_qualified_attempts": 1
+  },
+  "decision": "reject_technical_run",
+  "decision_reason": "Literal private production source was appended to ADK string instruction; braces such as {placeholders} were interpreted as session-state variables and prevented teacher inference. Preserve all skips/attempts and interrupted provider usage. No source, policy or prior outcome changed."
 }

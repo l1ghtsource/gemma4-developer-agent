@@ -48,12 +48,17 @@ def validate_alignment(decision: AlignmentDecision, issue: str, patch: str) -> N
         raise ValueError("Duplicate issue requirement identity")
     paths = {file.path for file in PatchSet(patch)}
     for requirement in decision.requirements:
-        if (
-            " ".join(requirement.quote.split()) not in " ".join(issue.split())
-            or not requirement.patch_paths
-            or not set(requirement.patch_paths) <= paths
-        ):
-            raise ValueError("Requirement was not grounded in original issue and production paths")
+        if " ".join(requirement.quote.split()) not in " ".join(issue.split()):
+            raise ValueError(
+                f"Requirement {requirement.identifier!r} quote is not a contiguous verbatim "
+                f"original issue excerpt: {requirement.quote!r}. Copy an exact issue span; "
+                "do not concatenate excerpts or add ellipses."
+            )
+        if not requirement.patch_paths or not set(requirement.patch_paths) <= paths:
+            raise ValueError(
+                f"Requirement {requirement.identifier!r} has invalid production paths "
+                f"{requirement.patch_paths!r}; allowed paths: {sorted(paths)!r}"
+            )
     tree = ast.parse(decision.check_script)
     forbidden = {"open", "exec", "eval", "compile", "__import__", "input"}
     blocked_modules = {"os", "subprocess", "pathlib", "inspect", "shutil", "socket", "requests"}

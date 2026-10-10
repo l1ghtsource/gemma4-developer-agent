@@ -2,6 +2,7 @@ import asyncio
 import functools
 import json
 import time
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -22,6 +23,24 @@ TOOLS = (
     "get_code_neighbors",
     "search_similar_code",
 )
+
+
+def literal_teaching_instruction(
+    template: str, private_teaching: str
+) -> Callable[[Any], Awaitable[str]]:
+    """Resolve policy placeholders once, then append private source as literal data."""
+
+    async def instruction(readonly_context: Any) -> str:
+        from google.adk.utils.instructions_utils import (  # ty: ignore[unresolved-import]
+            inject_session_state,
+        )
+
+        resolved = await inject_session_state(template, readonly_context)
+        return resolved + "\n\n" + private_teaching
+
+    # ADK instruction providers bypass a second session-state injection. Literal patch
+    # braces and public-check dictionaries must never become template placeholders.
+    return instruction
 
 
 def context(
@@ -163,7 +182,7 @@ async def solve(
         if private_teaching is not None:
             if not isinstance(agent.instruction, str):
                 raise ValueError("Privileged rollout requires an explicit string root instruction")
-            agent.instruction += "\n\n" + private_teaching
+            agent.instruction = literal_teaching_instruction(agent.instruction, private_teaching)
             (directory / "private-teaching.txt").write_text(private_teaching)
         session_service = InMemorySessionService()
         session = await session_service.create_session(

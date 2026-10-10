@@ -47,3 +47,18 @@ quality. Automatic model judgment is fallible; a native patch pass alone is not
 training-data approval. Results pending.
 
 The directory date mistakenly uses the authoring local date; the original UTC registration is2026-10-10. See artifacts/registration-date-note.json. Frozen execution paths and run bytes remain unchanged.
+
+## Stopped partial outcome
+
+The controller was stopped after23/100 completed outcomes:1 automatic acceptance,
+20 alignment/public-check skips and2 other completed rejections;77 were unfinished.
+This is not a complete collection or quality comparison. A literal brace-bearing
+production patch was interpreted by ADK as session-state placeholders, causing
+teachers to exit before inference. Frozen source and inputs remain unchanged.
+Interrupted provider requests retain unknown cost. The sole automatic acceptance
+(ssort108) is manually held because one pre-action intention claims a future test
+failure absent from its prefix; its native passes and model-review acceptance do
+not make it training-ready. No349 record is approved for training. See
+[technical stop](artifacts/technical-stop.json) and
+[manual hold](artifacts/manual-quality-hold.json). A separately frozen correction
+must pass real ADK/GLM gates and rerun the same100 IDs with fresh judgment.

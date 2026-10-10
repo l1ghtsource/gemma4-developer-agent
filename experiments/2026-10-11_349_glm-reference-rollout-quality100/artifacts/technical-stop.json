@@ -1,0 +1,45 @@
+{
+  "pid": 3785684,
+  "experiment": "2026-10-11_349_glm-reference-rollout-quality100",
+  "root": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-reference-rollout-100-v1",
+  "source": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-11_349_glm-reference-rollout-quality100/config/source",
+  "sdk": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-11_349_glm-reference-rollout-quality100/config/official-sdk",
+  "registered_run_sha256": "ff832f66a87a00aae9948cc94e856a3152b2356ffa1ac3052078bc4331d7d91d",
+  "started_at_utc": "2026-10-10T23:38:26.049641+00:00",
+  "planned": 100,
+  "workers": 8,
+  "previous_campaigns_stopped_or_completed": true,
+  "old_fixtures_reused_as_research": false,
+  "server_pid": 3459772,
+  "cuda_devices": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "status": "stopped_technical_failure",
+  "manual_final_review_required": true,
+  "stopped_at_utc": "2026-10-10T23:47:24.602633+00:00",
+  "reason": "Literal private production source was appended to ADK string instruction; braces such as {placeholders} were interpreted as session-state variables and prevented teacher inference. Preserve all skips/attempts and interrupted provider usage. No source, policy or prior outcome changed.",
+  "stopped_process_group": [
+    3785684,
+    3785688,
+    3785689,
+    3785692,
+    3785693,
+    3785694,
+    3785695,
+    3785696,
+    3785697,
+    3785698,
+    3874972,
+    3875086
+  ],
+  "removed_owned_containers": [
+    "0c5417bb7e6b",
+    "d8a2d2397689",
+    "a1b7ad0d18d3",
+    "4c47e0063fff",
+    "a2f63ad55fa0"
+  ]
+}

@@ -163,7 +163,13 @@ of silently discarding it. Implementation and prompt ownership are in the
 No training starts from this change.
 
 [Experiment349](../../experiments/2026-10-11_349_glm-reference-rollout-quality100/experiment.md)
-now collects the identical100 tasks with separately frozen three-stage execution.
+was stopped after23/100 completed outcomes because private patch braces were
+interpreted as ADK session-state placeholders. Preserve the partial results and
+unknown interrupted usage; do not restart its frozen controller. Its sole automatic
+acceptance is manually held for a future-observation claim; no349 record is approved
+for training. The current gate is actual ADK literal instruction delivery and GLM
+rollout/replay of a separately frozen correction, followed by a fresh identical100
+collection. Original policy placeholders must resolve once; private source is data.
 Actual positive/negative GLM/native fixtures, causal-prefix/final-summary checks and
 an original-error recovery replay passed before registration; fixture counts and
 cost remain separate. The current completion gate is all100 outcomes, complete

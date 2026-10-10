@@ -1,10 +1,14 @@
+import asyncio
 import json
 import subprocess
+import sys
 from copy import deepcopy
+from types import ModuleType
 from typing import Any
 
 import pytest
 
+from gemma4_agent.trajectories.agent import literal_teaching_instruction
 from gemma4_agent.trajectories.alignment import (
     AlignmentDecision,
     check_differential,
@@ -127,8 +131,35 @@ def selection_coverage(ledger: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def test_alignment_rejects_patch_invented_requirement(alignment: AlignmentDecision) -> None:
-    with pytest.raises(ValueError, match="grounded"):
+    with pytest.raises(ValueError, match="contiguous verbatim"):
         validate_alignment(alignment, "a different issue", PATCH)
+
+
+def test_alignment_retry_identifies_invalid_path(alignment: AlignmentDecision) -> None:
+    alignment.requirements[0].patch_paths = ["imagined.py"]
+    with pytest.raises(ValueError, match=r"imagined\.py.*allowed paths.*core\.py"):
+        validate_alignment(alignment, "return new", PATCH)
+
+
+def test_private_teaching_is_not_a_state_template(monkeypatch: pytest.MonkeyPatch) -> None:
+    private = "Reference f'{placeholders}' and {'R1': True}; literal {problem_description}."
+    context = object()
+    calls: list[tuple[str, Any]] = []
+
+    async def inject(template: str, readonly_context: Any) -> str:
+        calls.append((template, readonly_context))
+        return template.replace("{problem_description}", "Issue with {missing_state}")
+
+    module = ModuleType("google.adk.utils.instructions_utils")
+    monkeypatch.setattr(module, "inject_session_state", inject, raising=False)
+    monkeypatch.setitem(sys.modules, "google.adk.utils.instructions_utils", module)
+
+    async def resolve() -> str:
+        return await literal_teaching_instruction("Solve {problem_description}", private)(context)
+
+    resolved = asyncio.run(resolve())
+    assert resolved == "Solve Issue with {missing_state}\n\n" + private
+    assert calls == [("Solve {problem_description}", context)]
 
 
 @pytest.mark.parametrize(

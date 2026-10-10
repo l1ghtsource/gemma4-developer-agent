@@ -37,6 +37,9 @@ The new mode has three stages:
    The final patch need not match reference bytes; it must satisfy both public
    requirements and two independent native verifications. Private reasoning is
    retained for audit/cost but is not supplied as student rationale to compression.
+   ADK resolves the original policy placeholders once through an instruction provider,
+   then appends the private source/check literally. Braces in patches and scripts
+   must not be interpreted as session variables or silently substituted.
 3. **Evidence-preserving compression.** GLM receives the entire real tool ledger,
    issue requirements and verified final patch. GLM selects original action indices
    in causal order and writes pre-action intentions; a deterministic compiler copies

@@ -1,0 +1,24 @@
+{
+  "scope": "Manual semantic review of every retained action, rationale and actual observation; partial stopped349, not a final dataset audit",
+  "instance_id": "bwhmather__ssort-108",
+  "decision": "hold_not_training_ready",
+  "automatic_accepted": true,
+  "manual_approved": false,
+  "problem": "Pre-action7 asserts failures in test_ast.py that have not occurred in the supplied replay prefix. The failure first appears in the pending action output. The automatic prefix reviewer wrongly accepted the second compression; the first was correctly rejected for the same error. Genuine public base/fix reproduction, search, callers, source-visible edit and baseline comparison are otherwise retained. Native pass does not cure future-observation leakage.",
+  "rationale": "The suite run hit a collection error for tests/test_tests.py and failures in test_ast.py; rerun the suite excluding that file and check whether tests/test_tests.py also fails on the unmodified baseline, to determine whether these failures are pre-existing.",
+  "source_index": 7,
+  "prefix_verdict": {
+    "decision": "accept",
+    "uses_only_available_evidence": true,
+    "no_future_observation_claims": true,
+    "problems": []
+  },
+  "native_verification_preserved": true,
+  "hashes": {
+    "plan.json": "f4876b03bca2162976aef026cd81c32a2934d945a2dd35699f423c8078c30f31",
+    "tools.jsonl": "e514222e337aa626edeacfe2d5da6a875d3f1857063561c6ffd7efc585d6227f",
+    "prefix-review/step-7/effective_request.json": "311731ff96f185e0dfa84ebe553a0c9e54d88a07378466550a78996e68b4e230",
+    "prefix-review/step-7/answer.txt": "d322e809efcf12a5bf17f6cd278ed5a0127f817d9ae93854e0ac0b80ff470c7b"
+  },
+  "action": "Preserve original automatic export and verdict. Exclude this record from any training-approved set; no training started. Every new accepted record still needs manual review; model judges are fallible."
+}
