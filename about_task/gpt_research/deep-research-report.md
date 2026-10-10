@@ -354,10 +354,13 @@ incomplete outcomes and frozen inputs. Corrected packages require one complete
 issue per first stage request: SDK user delivery initially, instruction state in
 later fresh stages. Restart all eight full317 arms with contemporaneous controls
 after this additional compatibility gate; do not rank the stopped series.
-Experiments331–338 passed fresh execution, source-role, shared usage, full issue
-uniqueness and report-delivery gates. The eight full317 comparisons are running;
-all2536 outcomes are required. Compare333–338 to contemporaneous331 and diagnostic332,
-including all losses, retained repairs and complete cost. The target127/317 is an
+Experiments331–338 completed all2536 observations after fresh actual gates. The
+[completed systems review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-full-systems331338)
+owns paired gains/losses, mechanisms and cost.331 remains the quality reference;
+none of the staged descendants improves it, and missing usage prevents every arm
+from runtime qualification. Reject current333–338 packages and preserve332 as an
+unpromoted diagnostic. Proceed with the prepared six-arm fixed159 structural study
+only after actual packaged component gates; keep contemporaneous controls. The target127/317 is an
 objective, not an achieved result. After complete review, prioritize structural
 descendants addressing measured remaining failures: source slices connecting
 changed APIs to callers/exports/default consumers, cheaper navigation followed
@@ -380,6 +383,11 @@ control. These address prior missed consumers, edit payload errors and self-conf
 checks without another compulsory long source-analysis stage. Keep inherited
 sampling and shared costs; require actual packaged feature execution before research
 registration. Generated assertions and lexical relations remain diagnostics.
+The first six technical fixtures solved the public-default example but bypassed all
+four declared script-bearing mechanisms; v3 was rejected before any research
+registration. Preserve its traces. Revise only early skill-loading guidance in
+new packages and repeat the same actual feature gates; do not accept a solved
+fixture without executed mechanisms or mutate prior inputs.
 Completed outcomes determine subsequent branches and unchanged full317 advancement.
 Preserve the full development denominator and resolve missing usage accounting
 before candidate promotion. Preserve package hashes and declared substitutions;

@@ -54,8 +54,10 @@ After a mismatch, reread that small window and retry exactly once. Shell edits
 must check one exact match and ast.parse revised Python before writing."""
 STOCK_VERIFY = """Run one import check bounded to 20 seconds. If an unchanged dependency blocks
 it, use py_compile on the changed Python files once. Do not repair setup."""
-SKILL_LOAD = """The contract-tools skill is packaged locally. Load it once with
-load_skill(skill_name="contract-tools") before its first script call. Call
+SKILL_LOAD = """First call load_skill(skill_name="contract-tools"). This packaged skill defines
+your source/edit/check operations. Load it before searching or changing source,
+then follow the relevant script route below rather than replacing it with shell
+reads, writes or checks. Do not reload the skill. Call
 run_skill_script with skill_name="contract-tools", file_path as shown below,
 and args as an array of plain strings with actual newlines, no extra quoting.
 Do not bootstrap or install a helper. These calls consume the shared budget.
@@ -128,8 +130,8 @@ def build_contract_system(source_run: Path, output: Path, variant: str, *, mode:
     shutil.copytree(original, submission)
     features = FEATURES[mode]
     prefix = SKILL_LOAD if features else ""
-    prompt = POLICY.format(
-        context=prefix + (CONTEXT_POLICY if "context" in features else ""),
+    prompt = prefix + POLICY.format(
+        context=CONTEXT_POLICY if "context" in features else "",
         edit=EDIT_POLICY if "edit" in features else STOCK_EDIT,
         verify=(
             PROBE_POLICY

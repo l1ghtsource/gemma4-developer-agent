@@ -9,6 +9,10 @@ no bootstrap or research-only solver wrapper. The context variant removes stock
 including async definitions. These are not resolved call edges. The edit variant
 removes stock `edit_file` and reuses the existing exact-match/pre-write syntax guard;
 shell and write tools still permit mutation, so actual compliance needs auditing.
+Skill-bearing packages request `load_skill` as their first action, before source
+search, so the script interface is visible when choosing operations. Actual gates
+reject successful fixtures that bypass the claimed mechanisms. Early loading is
+policy guidance; compliance and overhead must be measured in quality runs.
 
 The import probe runs short issue-grounded assertions in two fresh processes with
 base/current bytes substituted for normal imports of changed existing Python

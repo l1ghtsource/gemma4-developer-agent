@@ -1,12 +1,1026 @@
 {
   "schema_version": "experiment_v2",
-  "status": "running",
-  "incomplete": true,
-  "derived": null,
-  "progress": {
-    "completed": 0,
-    "planned": 317
+  "status": "done",
+  "incomplete": false,
+  "derived": {
+    "n_tasks": 317,
+    "n_eval": 317,
+    "n_solved": 79,
+    "resolve_rate_all": 0.24921135646687698,
+    "resolve_rate_healthy": null,
+    "health_status": "Inherited Andrey validation; strict healthy-only mask unavailable",
+    "outcome_counts": {
+      "fail": 32,
+      "timeout": 203,
+      "pass": 79,
+      "no_patch": 1,
+      "agent_error": 2
+    },
+    "per_repo": {
+      "AbsaOSS/generate-release-notes": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "All-Hands-AI/openhands-aci": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "BrianPugh/cyclopts": {
+        "n": 3,
+        "n_solved": 2,
+        "resolve_rate": 0.6666666666666666
+      },
+      "Flexget/Flexget": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Kozea/Radicale": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Kozea/WeasyPrint": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "MahjongRepository/mahjong": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "MindscapeHQ/raygun4py": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "PennyLaneAI/pennylane": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "PyPSA/PyPSA": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "PyPSA/linopy": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Pyomo/pyomo": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "QuantEcon/QuantEcon.py": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "SciTools/iris": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Unidata/MetPy": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "aeon-toolkit/aeon": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "aeye-lab/pymovements": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "agronholm/sqlacodegen": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "amaranth-lang/amaranth": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "ASPP/pelita": {
+        "n": 2,
+        "n_solved": 2,
+        "resolve_rate": 1.0
+      },
+      "astanin/python-tabulate": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "authlib/authlib": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Avaiga/taipy": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "aws-cloudformation/cfn-lint": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "aws-cloudformation/cfn-python-lint": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "AzureAD/microsoft-authentication-library-for-python": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "beeware/briefcase": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "bridgecrewio/checkov": {
+        "n": 3,
+        "n_solved": 2,
+        "resolve_rate": 0.6666666666666666
+      },
+      "callowayproject/bump-my-version": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "canonical/operator": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "canopen-python/canopen": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "capitalone/datacompy": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "cdent/gabbi": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "cekit/cekit": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "cloudtools/troposphere": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "con/nwb2bids": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "conan-io/conan": {
+        "n": 3,
+        "n_solved": 2,
+        "resolve_rate": 0.6666666666666666
+      },
+      "containers/ramalama": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "cpp-linter/cpp-linter-hooks": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "CS-SI/eodag": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "cta-observatory/ctapipe": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "dask/fastparquet": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "databricks/dbt-databricks": {
+        "n": 3,
+        "n_solved": 2,
+        "resolve_rate": 0.6666666666666666
+      },
+      "deepset-ai/haystack": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Delgan/loguru": {
+        "n": 3,
+        "n_solved": 2,
+        "resolve_rate": 0.6666666666666666
+      },
+      "deshaw/pyflyby": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "dpkp/kafka-python": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "dstackai/gpuhunt": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "dwavesystems/dwave-system": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "dynaconf/dynaconf": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "encode/django-rest-framework": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "facelessuser/pymdown-extensions": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "feature-engine/feature_engine": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "fonttools/fonttools": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "fsspec/universal_pathlib": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Galileo-Galilei/kedro-mlflow": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "gammapy/gammapy": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "geopandas/geopandas": {
+        "n": 3,
+        "n_solved": 3,
+        "resolve_rate": 1.0
+      },
+      "getmoto/moto": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "google/secops-wrapper": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "googlefonts/ufo2ft": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "graphistry/pygraphistry": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "hgrecco/pint": {
+        "n": 3,
+        "n_solved": 2,
+        "resolve_rate": 0.6666666666666666
+      },
+      "hgrecco/pint-pandas": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "holoviz/holoviews": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "holoviz/param": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "idaholab/MontePy": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "iluvcapra/pycmx": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "ipython/ipython": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "iterative/dvc": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "iterative/shtab": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "jelmer/dulwich": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "joke2k/django-environ": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "joke2k/faker": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "joshuadavidthomas/django-bird": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "jsonpickle/jsonpickle": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "juaAI/stationbench": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "kedro-org/kedro": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "keon/algorithms": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Kinto/kinto-http.py": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "koaning/scikit-lego": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "koxudaxi/datamodel-code-generator": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "lektor/lektor": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "lincolnloop/goodconf": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "litestar-org/polyfactory": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "luolingchun/flask-openapi3": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "macbre/sql-metadata": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "MarketSquare/robotframework-robocop": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "marshmallow-code/marshmallow": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "matchms/matchms": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "materialsproject/custodian": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "matthewwithanm/python-markdownify": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "meltano/sdk": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "mesonbuild/meson": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "microsoft/fabric-cicd": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "microsoft/Qcodes": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "mitmproxy/mitmproxy": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "mitmproxy/pdoc": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "mmcdermott/MEDS_transforms": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "more-itertools/more-itertools": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "mpmath/mpmath": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "mwouts/jupytext": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "narwhals-dev/narwhals": {
+        "n": 3,
+        "n_solved": 2,
+        "resolve_rate": 0.6666666666666666
+      },
+      "nesquena/hermes-webui": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "networkx/networkx": {
+        "n": 3,
+        "n_solved": 2,
+        "resolve_rate": 0.6666666666666666
+      },
+      "niconoe/pyinaturalist": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "nilearn/nilearn": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "octodns/octodns": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "ome-zarr-models/ome-zarr-models-py": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "omni-us/jsonargparse": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "OpenMDAO/dymos": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "openmrslab/suspect": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "oracle/macaron": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pallets/click": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "pasqal-io/Pulser": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pdfminer/pdfminer.six": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "piskvorky/smart_open": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "praw-dev/praw": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "privacyidea/privacyidea": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "prjemian/spec2nexus": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "projectmesa/mesa": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "psd-tools/psd-tools": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pvlib/pvlib-python": {
+        "n": 2,
+        "n_solved": 2,
+        "resolve_rate": 1.0
+      },
+      "PyCQA/isort": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pydata/sparse": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "pydata/xarray": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "pydicom/pydicom": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pyjanitor-devs/pyjanitor": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pymc-devs/pymc": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "pypa/build": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pypa/cibuildwheel": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "pypa/setuptools": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pypa/twine": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pypa/virtualenv": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "pysmt/pysmt": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pytest-dev/pyfakefs": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "python-babel/babel": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "python-control/python-control": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Python-Markdown/markdown": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "python-scim/scim2-models": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "python-wheel-build/fromager": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "python/typing_extensions": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "qBraid/pyqasm": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "reflex-dev/reflex": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "ResearchObject/ro-crate-py": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "rwth-i6/returnn": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "schemathesis/schemathesis": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "scikit-learn/scikit-learn": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "scikit-rf/scikit-rf": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "scipp/plopp": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sciunto-org/python-bibtexparser": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "scrapy/scrapy": {
+        "n": 2,
+        "n_solved": 2,
+        "resolve_rate": 1.0
+      },
+      "sdv-dev/Copulas": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sdv-dev/RDT": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "skrub-data/skrub": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sktime/skpro": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "softlayer/softlayer-python": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "spacetelescope/gwcs": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "spack/spack": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "spdx/tools-python": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sphinx-doc/sphinx": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "spulec/freezegun": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "sqlfluff/sqlfluff": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "stanfordnlp/dspy": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "stefmolin/data-morph": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "stfc/PSyclone": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "stfc/fparser": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "stravalib/stravalib": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sunpy/sunpy": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "sympy/sympy": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "systemd/mkosi": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "tefra/xsdata": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "terrapower/armi": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "theupdateframework/python-tuf": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "tianocore/edk2-pytool-library": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "tobymao/sqlglot": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "tox-dev/pipdeptree": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "tox-dev/tox": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "tweag/FawltyDeps": {
+        "n": 2,
+        "n_solved": 2,
+        "resolve_rate": 1.0
+      },
+      "ucfopen/canvasapi": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "unit8co/darts": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "useblocks/sphinx-needs": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "vega/altair": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "vndee/llm-sandbox": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "vprusso/toqito": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "wemake-services/wemake-python-styleguide": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "wireservice/csvkit": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "wntrblm/nox": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "XLSForm/pyxform": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "youssofal/MTPLX": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "yt-dlp/yt-dlp": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "yt-project/unyt": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "yukinarit/pyserde": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "zwicker-group/py-pde": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      }
+    },
+    "repo_macro": 0.25171821305841924,
+    "l4_virtual": {
+      "complete_usage": false,
+      "startup_h200_s": 79.75607047002995,
+      "sum_phase1_s": 113878.97818846886,
+      "mean_phase1_s": 359.23967882797746,
+      "max_phase1_s": 484.6061240701373,
+      "projected_120_tasks_s": 43188.517529827324,
+      "development_reserve_s": 7200,
+      "projected_with_reserve_s": 50388.517529827324,
+      "passes_fitted_reserve_rule": false,
+      "real_l4_qualified": false,
+      "budget_s": 43200,
+      "budget_scaled_to_planned_s": 114120.0,
+      "budget_scaled_to_317_s": 114120.0,
+      "completed_before_scaled_budget": 317,
+      "resolved_before_scaled_budget": 79,
+      "budget_prefix_resolve_rate_all": 0.24921135646687698,
+      "limitation": "Sequential TP4 L4 token-latency estimate; H200 setup/tools retained. Prefix uses frozen source task order and registered per-task budgets. Does not establish real L4 memory/batching or runtime compliance.",
+      "infrastructure_interrupted_attempts": 0,
+      "includes_interrupted_attempt_costs": false,
+      "end_to_end_research_clock_complete": true
+    }
   },
-  "decision": "pending",
-  "started_at_utc": "2026-10-10T09:26:20.247468+00:00"
+  "progress": {
+    "completed": 317,
+    "planned": 317,
+    "observed_passes": 79,
+    "partial": false
+  },
+  "decision": "reject",
+  "started_at_utc": "2026-10-10T09:26:20.247468+00:00",
+  "pid": 1014613,
+  "finished_at_utc": "2026-10-10T15:09:54.855339+00:00",
+  "decision_reason": "Lower complete quality, retained successful-case losses and fitted120-task cost plus reserve already over12h; missing usage also prevents qualification."
 }

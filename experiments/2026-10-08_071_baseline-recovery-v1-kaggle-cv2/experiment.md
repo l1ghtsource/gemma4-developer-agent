@@ -1821,3 +1821,109 @@ only and2048-output/512-thinking allowance in the same360-second session.
 Compare required versus conditional review,including actual invocation/correction,
 retained losses and complete nested costs.No bootstrap or mandatory localization
 stage is reintroduced.No labels or task-specific examples enter the package.
+
+### Baseline full systems331338
+
+All2536 observations completed on the unchanged317 cv_v2 external_dev IDs.
+Frozen solver, worker, SDK, environment, split and evaluator bindings were verified
+before completed analysis.331 repeats exact319;332 repeats exact322.333/334 use
+required/conditional implement-review-finalize stages;335/336 use medium/deep
+source analysis before final repair;337/338 use medium/deep source implementation
+before final repair. These are bundled ADK system ports, not native reproductions.
+Only the initial SDK user message or later stage system contains the complete issue,
+once per request. Each stage shares the360s/40tools/60turns/60command allocation.
+The role/report and complete effective-issue gates preceded registration.
+
+|Run|PASS/317|Timeouts|Gains/losses vs331|Recorded mean L4 seconds|Unknown usage tasks|120 tasks plus2h reserve, seconds|
+|---|---:|---:|---:|---:|---:|---:|
+|331|106|65|0/0|234.803|1|35456.110|
+|332|102|115|12/16|278.389|2|40686.409|
+|333|79|203|7/34|359.240|3|50388.518|
+|334|77|202|4/33|356.186|3|50022.046|
+|335|70|193|6/42|353.602|4|49712.027|
+|336|55|211|4/55|351.915|5|49509.569|
+|337|95|178|10/21|353.181|2|49661.471|
+|338|86|197|11/31|355.899|2|49987.648|
+
+331 remains the strongest measured solver in this contemporaneous full comparison:
+106/317,33.44%. No descendant improves it.332 is net-4 with repository-cluster95%
+interval[-0.0462,0.0220];337 is net-11 with interval[-0.0685,0].333–336 and338 have
+negative intervals excluding zero. All intervals are conditional on adaptively used
+development repositories, without multiple-search correction or paired model RNG.
+Reject333–338 as current packages; retain332 as an unpromoted diagnostic. The127/317
+objective is unmet. Scores from earlier SDK/budget epochs cannot isolate a policy gain.
+
+The cost columns preserve known portions of incomplete tasks and are lower bounds,
+not qualified complete means. Every arm has missing usage. All22 incomplete cases have an unreturned official
+compaction request with no output-token cap; cancellation at the3x H200 hang guard
+leaves its model usage unknown. This is an observed accounting/compaction failure,
+not a recovered zero-cost response. All fitted reserve gates
+remain false, including331/332 whose recorded lower bounds fit.333–338 already exceed
+43200 seconds including startup and7200-second reserve on recorded cost alone.
+Overshooting calls are retained. H200 execution does not certify actual L4 runtime.
+Complete quality denominators include every timeout, no patch and agent error;
+healthy-only rates remain null. A scorer PASS can coexist with incomplete agent usage,
+as for338/Pint2203; preserve both facts. Resolve accounting before any promotion.
+
+All2536 cases were audited automatically. The completed changed-case review covers
+554 matched gain/loss pairs across both controls,519 distinct run/ID sides and93 IDs.
+Implementation hunks and evaluator evidence were inspected for the93 changed IDs,
+including all non-timeout functional losses; action/HTTP summaries establish stage
+arrival, first source edit, malformed actions and cost for every case. This is not
+manual reading of every full trace.187 IDs remain unresolved in every arm; they stay
+in the denominator and their exact root causes are not all established.
+
+The dominant stage loss is exhaustion before final repair: timeout cases with no
+finalize model request are174/203,174/202,120/193,137/211,131/178 and138/197 for333–338.
+This does not imply no useful edit:38,31,9,5,33 and30 of their respective PASS cases
+have no finalize request. Expert patches can survive timeout and score successfully.
+Read-only source analysis delays the first source edit: median generated output
+before it is7935/7568 tokens for335/336, versus4397 for331 and2853/3493 for337/338.
+Ordinary model generation dominates the fitted expense; compaction output accounts
+for about7–12%, and recorded tool wall totals are763–2495 seconds per arm. Stated
+stage bounds are guidance, not enforcement, so these outcomes reject these complete
+packages rather than all possible delegation or review architectures.
+
+Functional losses expose concrete contracts. Stravalib709 fixes must preserve medium
+priority's half-quota branch while respecting both rate windows;332/335 omit it and
+333 broadens it incorrectly. Fromager1106 requires mutating lists inside a frozen
+node, not rebinding its children field. Pelita863 requires the exact blue/red display,
+not the team name. Skpro574 requires np.float64 for default zero as well as nonzero
+results. Sparse870 needs correct signed complex zero equality, not a loose flag that
+leaves -0j rejected. Pint2203 needs registry validation of serialized units;335 also
+removes the function signature and introduces an indentation failure. Dynaconf1293
+misses the list command's error exit; Meson14611 leaves option precedence unchanged.
+Missing source_report/patch_review_report causes several agent errors; an optional
+report repair has CPU rendering coverage but no demonstrated model or quality gain,
+and cannot explain or repair the much larger timeout regression alone.
+
+Successful changed patches connect both sides of a contract: FontTools lexer/parser
+and numeric serialization, IPython stream aggregation and notebook consumers,
+NetworkX graph constructors, Nilearn option declaration and consumer, SCIM schema
+hooks for both Path and Reference, Dulwich continuation parity and CRLF handling,
+Conan conversion and serialization, and Meson configuration precedence. Small precise
+changes handle PSD UTF-16 code-unit length, NumPy scalar/default types and warning or
+exception categories. Successful verification does not endorse unrelated scratch
+artifacts or prove arbitrary alternative patches equivalent beyond this verifier.
+
+Stock edit mismatch/schema/syntax errors and missed caller/default/fallback sites
+support a cheaper structural search. Next compare six single-loop packages on the
+frozen159 search_half_v1 IDs: exact331-compatible control, a coherent loop control,
+compact AST/source context, unique syntax-checked edits, identical real base/current
+import assertions, and the three components combined. Components compare to the
+coherent loop; bundled policy compares to the exact baseline. Lexical uses do not
+establish a resolved call graph and generated assertions are not independent gold
+verification. Each actual packaged feature must execute in the technical fixture,
+with correct full issue, sampling, usage and public-behavior retention, before any
+research registration. No quality score is inferred from CPU probes. Promising
+unchanged packages require complete matched317 confirmation and unstable gains repeat.
+
+A separate conditional signature/caller audit is packaged and CPU-dispatched through
+the actual official skill executor. It flags literal imported calls that bind to the
+base signature but not the changed signature, then requires caller repair and a
+second clean audit. Dynamic calls, methods and reexports remain coverage limitations.
+It is not inserted into the frozen six-arm study, and still requires an actual Gemma
+mechanism gate and matched quality comparison before any improvement claim.
+
+Raw analysis, verification, paired reviews and timing evidence remain in
+.runtime/diagnostics/alpha-search/20261010; frozen run inputs remain in each experiment.
