@@ -62,10 +62,19 @@ STOPWORDS = frozenset(
         "workspace",
     }
 )
-FAILED_PREFIXES = ("error", "invalid", "unknown tool", "failed")
+COMMAND_OUTCOMES = frozenset({"CommandError", "TimeoutExceeded"})
+RESULT_TEXT_KEYS = ("stdout", "stderr", "content", "diff", "error_message")
+DETAIL_TEXT_KEYS = ("stdout", "stderr")
+READ_COMMANDS = frozenset({"cat", "head", "tail", "nl", "less"})
+SEGMENT_SEPARATORS = frozenset({"&&", "||", ";", "|"})
+REDIRECTION = re.compile(r"&?[<>]+&?")
+WRITE_REDIRECTIONS = frozenset({">", ">>", "&>", "&>>"})
+LINE_RANGE = re.compile(r"[+-]?\d+(?:,\d+)?p?")
+HEREDOC = re.compile(r"(?<!<)<<(?!<)-?[ \t]*(['\"]?)(\w+)\1")
 NEW_FILE = re.compile(r"^--- /dev/null\n\+\+\+ b/(\S+)", re.MULTILINE)
 ADDED_TEST = re.compile(r"^\+[ \t]*(?:async[ \t]+)?def[ \t]+(test_\w+)", re.MULTILINE)
 REMOVED_TEST = re.compile(r"^-[ \t]*(?:async[ \t]+)?def[ \t]+(test_\w+)", re.MULTILINE)
+TEST_MODULE = re.compile(r"test_.*\.py|.*_test\.py")
 
 
 def normalize_path(path: str) -> str:
@@ -85,30 +94,89 @@ def edited_path(call: ToolCall) -> str | None:
     return normalize_path(target) if call.name in EDIT_TOOLS and isinstance(target, str) else None
 
 
-def read_path(call: ToolCall) -> str | None:
+def _segments(command: str) -> list[list[str]]:
+    """Shell tokens per command segment; heredoc bodies are dropped, lines are separate commands."""
+    lines: list[str] = []
+    delimiter: str | None = None
+    for line in command.replace("\\\n", " ").split("\n"):
+        if delimiter is not None:
+            if line.strip() == delimiter:
+                delimiter = None
+            continue
+        lines.append(line)
+        if match := HEREDOC.search(line):
+            delimiter = match.group(2)
+    lexer = shlex.shlex(" ; ".join(lines), posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        return []
+    segments: list[list[str]] = [[]]
+    for token in tokens:
+        if token in SEGMENT_SEPARATORS:
+            segments.append([])
+        else:
+            segments[-1].append(token)
+    return [segment for segment in segments if segment]
+
+
+def _is_heredoc(segment: list[str]) -> bool:
+    return any(token.startswith("<<") for token in segment)
+
+
+def _without_redirections(segment: list[str]) -> list[str]:
+    kept: list[str] = []
+    target = False
+    for token in segment:
+        if target:
+            target = False
+        elif REDIRECTION.fullmatch(token):
+            if kept and kept[-1].isdigit():
+                kept.pop()
+            target = True
+        else:
+            kept.append(token)
+    return kept
+
+
+def read_paths(call: ToolCall) -> set[str]:
+    """Files whose content the call shows: read_file, or file operands of cat-like commands."""
     target = call.arguments.get("filepath")
     if call.name == "read_file" and isinstance(target, str):
-        return normalize_path(target)
-    if call.name == "run_command":
-        command = _command(call)
-        for segment in re.split(r"[&;|]", command):
-            segment = segment.strip()
-            try:
-                tokens = shlex.split(segment)
-            except ValueError:
-                tokens = segment.split()
-            if not tokens:
-                continue
-            first = tokens[0]
-            if first in ("cat", "head", "tail", "nl") or (first == "sed" and "-n" in tokens):
-                candidates = [
-                    t
-                    for t in tokens[1:]
-                    if not t.startswith("-") and not re.fullmatch(r"\d+(?:,\d+)?p?", t)
-                ]
-                if candidates:
-                    return normalize_path(candidates[-1])
-    return None
+        return {normalize_path(target)}
+    if call.name != "run_command":
+        return set()
+    paths: set[str] = set()
+    for segment in _segments(_command(call)):
+        if _is_heredoc(segment):
+            continue
+        tokens = _without_redirections(segment)
+        if not tokens:
+            continue
+        operands = [token for token in tokens[1:] if not token.startswith("-")]
+        if tokens[0] == "sed" and "-n" in tokens:
+            operands = operands[1:]
+        elif tokens[0] not in READ_COMMANDS:
+            continue
+        paths |= {normalize_path(token) for token in operands if not LINE_RANGE.fullmatch(token)}
+    return paths
+
+
+def created_paths(call: ToolCall) -> set[str]:
+    """Files the call writes from content the agent wrote itself: write_file and heredocs."""
+    target = call.arguments.get("filepath")
+    if call.name == "write_file" and isinstance(target, str):
+        return {normalize_path(target)}
+    if call.name != "run_command":
+        return set()
+    return {
+        normalize_path(segment[index + 1])
+        for segment in _segments(_command(call))
+        if _is_heredoc(segment)
+        for index, token in enumerate(segment[:-1])
+        if token in WRITE_REDIRECTIONS
+    }
 
 
 def is_inspection(call: ToolCall) -> bool:
@@ -128,27 +196,45 @@ def is_check(call: ToolCall) -> bool:
     return call.name == "run_command" and bool(CHECK_COMMAND.search(_command(call)))
 
 
-def is_failed(call: ToolCall, observation: str) -> bool:
-    """Calls that changed nothing because the tool rejected them."""
-    text = observation.strip()
+def _parsed_result(observation: str) -> dict[str, Any] | None:
     try:
-        parsed = json.loads(text)
+        parsed = json.loads(observation)
     except ValueError:
-        parsed = None
-    if isinstance(parsed, str):
-        text = parsed.strip()
-    if isinstance(parsed, dict):
-        if str(parsed.get("status", "")).lower() in {"error", "failed"}:
-            return True
-        if parsed.get("error") and call.name != "run_command":
-            return True
-        text = str(parsed.get("output") or parsed.get("result") or text)
-    lowered = text.lower()
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def tool_error(observation: str) -> str | None:
+    """The error type of a tool result: swegemma error results and ADK argument errors."""
+    parsed = _parsed_result(observation)
+    if parsed is None:
+        return None
+    if parsed.get("status") == "error":
+        return str(parsed.get("error_type") or "UnknownError")
+    error = parsed.get("error")
+    if "status" not in parsed and isinstance(error, str) and error.startswith("Invoking"):
+        return "ArgumentError"
+    return None
+
+
+def is_failed(call: ToolCall, observation: str) -> bool:
+    """Calls that changed nothing because the tool rejected them; a nonzero exit is still work."""
+    error = tool_error(observation)
     if call.name == "run_command":
-        return lowered.startswith(("unknown tool", "invalid"))
-    if call.name == "edit_file" and ("not found" in lowered or "no match" in lowered):
-        return True
-    return lowered.startswith(FAILED_PREFIXES)
+        return error is not None and error not in COMMAND_OUTCOMES
+    return error is not None
+
+
+def _result_text(observation: str) -> str:
+    """Decoded text fields of a JSON tool result; other observations as they are."""
+    parsed = _parsed_result(observation)
+    if parsed is None:
+        return observation
+    values = [parsed.get(key) for key in RESULT_TEXT_KEYS]
+    details = parsed.get("details")
+    if isinstance(details, dict):
+        values += [details.get(key) for key in DETAIL_TEXT_KEYS]
+    return "\n".join(value for value in values if isinstance(value, str))
 
 
 def _tokens(text: str) -> set[str]:
@@ -206,8 +292,8 @@ def _without_dead_ends(steps: list[Step]) -> list[Step]:
     later_edits: set[str] = set()
     for step in reversed(steps):
         if all(is_inspection(call) for call in step.tool_calls):
-            protected = any(read_path(call) in later_edits for call in step.tool_calls)
-            found = set().union(*(_tokens(o) for o in step.observations))
+            protected = any(read_paths(call) & later_edits for call in step.tool_calls)
+            found = set().union(*(_tokens(_result_text(o)) for o in step.observations))
             if not protected and not found & later_tokens:
                 continue
         kept.append(step)
@@ -233,26 +319,31 @@ def prune(trajectory: Trajectory) -> Trajectory:
 
 
 def reads_before_edits(trajectory: Trajectory) -> bool:
-    """Every edit_file target was read earlier; write_file may create new files."""
-    read: set[str] = set()
+    """Every edit_file target was read, or created by the agent, earlier."""
+    known: set[str] = set()
     for step in trajectory.steps:
         for call in step.tool_calls:
-            if path := read_path(call):
-                read.add(path)
-            if call.name == "edit_file" and edited_path(call) not in read:
+            known |= read_paths(call) | created_paths(call)
+            if call.name == "edit_file" and edited_path(call) not in known:
                 return False
     return True
 
 
 def hidden_test_markers(test_patch: str) -> set[str]:
-    names = set(ADDED_TEST.findall(test_patch)) - set(REMOVED_TEST.findall(test_patch))
-    return names | {PurePosixPath(path).name for path in NEW_FILE.findall(test_patch)}
+    """Added test names, and added files: a test module by name, any other file by path."""
+    markers = set(ADDED_TEST.findall(test_patch)) - set(REMOVED_TEST.findall(test_patch))
+    for path in NEW_FILE.findall(test_patch):
+        name = PurePosixPath(path).name
+        markers.add(name if TEST_MODULE.fullmatch(name) else path)
+    return markers
 
 
 def mentions_hidden_tests(trajectory: Trajectory, test_patch: str) -> bool:
-    markers = hidden_test_markers(test_patch)
     text = " ".join(f"{s.reasoning} {s.content}" for s in trajectory.steps) + trajectory.final_text
-    return any(marker in text for marker in markers)
+    return any(
+        re.search(rf"(?<!\w){re.escape(marker)}(?!\w)", text)
+        for marker in hidden_test_markers(test_patch)
+    )
 
 
 MAX_RESULT_CHARS = 1500
