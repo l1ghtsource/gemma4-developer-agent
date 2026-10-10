@@ -368,7 +368,10 @@ def test_eligible_row_has_no_rejection() -> None:
     ("overrides", "reason"),
     [
         ({"language": "js"}, "not_python_pytest"),
-        ({"install_config": {"test_cmd": "go test", "log_parser": "parse_log_go"}}, "not_python_pytest"),
+        (
+            {"install_config": {"test_cmd": "go test", "log_parser": "parse_log_go"}},
+            "not_python_pytest",
+        ),
         ({"license": "GPL-3.0"}, "license"),
         ({"license": "custom-check-github"}, "license"),
         ({"repo": "fastapi/fastapi"}, "excluded_repository"),
@@ -781,7 +784,17 @@ def test_script_applies_patches_before_tests(make_task: Callable[..., TaskRecord
 
 def test_docker_command_matches_sandbox_limits(tmp_path: Path) -> None:
     command = docker_command("img", tmp_path, "true")
-    assert command[:9] == ["docker", "run", "--rm", "--network", "none", "--memory", "4g", "--cpus", "2"]
+    assert command[:9] == [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--memory",
+        "4g",
+        "--cpus",
+        "2",
+    ]
     assert f"{tmp_path.resolve()}:/patches:ro" in command
 
 
@@ -797,7 +810,9 @@ def test_verify_patch_requires_every_listed_test(
     assert (tmp_path / "ok" / "test.diff").read_text() == task.test_patch
 
 
-def test_verify_patch_reports_timeouts(tmp_path: Path, make_task: Callable[..., TaskRecord]) -> None:
+def test_verify_patch_reports_timeouts(
+    tmp_path: Path, make_task: Callable[..., TaskRecord]
+) -> None:
     def runner(command: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
         raise subprocess.TimeoutExpired(command, 600)
 
@@ -965,7 +980,9 @@ def verify_patch(
     (workdir / "test.log").write_text(log)
     statuses = parse_log_pytest(log)
     failed = tuple(test for test in required if statuses.get(test) not in SUCCESS)
-    return Verification(bool(task.fail_to_pass) and not failed, completed.returncode, failed, log[-4000:])
+    return Verification(
+        bool(task.fail_to_pass) and not failed, completed.returncode, failed, log[-4000:]
+    )
 
 
 @dataclass(frozen=True)
@@ -1061,7 +1078,9 @@ def test_install_replaces_setup_steps() -> None:
     for name in SKIPPED_SETUP:
         assert getattr(module, name)("docker", "cid", repo="x") is None
     docker = FakeDocker([0, 0])
-    module.extract_snapshot(docker, "cid", Path("ignored.tgz"), patch_path=None, base_snapshot_path=None)
+    module.extract_snapshot(
+        docker, "cid", Path("ignored.tgz"), patch_path=None, base_snapshot_path=None
+    )
     assert docker.commands[0] == relocate_command("/wtforms")
     assert "rev-list" in docker.commands[1]
 
@@ -1203,7 +1222,11 @@ def make_package(root: Path) -> Path:
 def test_profiles_match_the_spec() -> None:
     assert (BOUNDED.max_time_minutes, BOUNDED.max_tool_calls, BOUNDED.max_turns) == (6.0, 40, 60)
     assert (BOUNDED.timeout_seconds, BOUNDED.temperature) == (60, 0.2)
-    assert (UNBOUNDED.max_time_minutes, UNBOUNDED.max_tool_calls, UNBOUNDED.max_turns) == (30.0, 150, 200)
+    assert (UNBOUNDED.max_time_minutes, UNBOUNDED.max_tool_calls, UNBOUNDED.max_turns) == (
+        30.0,
+        150,
+        200,
+    )
     assert (UNBOUNDED.timeout_seconds, UNBOUNDED.temperature) == (300, 0.6)
 
 
@@ -1400,7 +1423,9 @@ async def run_phase1(
         display_mode="quiet",
         graph_dir=str(output / "no-graphs"),
         embeddings_dir=str(output / "no-embeddings"),
-        context_cache_config=ContextCacheConfig(min_tokens=2048, ttl_seconds=1800, cache_intervals=10),
+        context_cache_config=ContextCacheConfig(
+            min_tokens=2048, ttl_seconds=1800, cache_intervals=10
+        ),
         events_compaction_config=EventsCompactionConfig(
             compaction_interval=5, overlap_size=2, token_threshold=14336, event_retention_size=5
         ),
@@ -1419,7 +1444,9 @@ async def run_phase1(
         harness=config.harness,
     )
     try:
-        patch, error, _ = await evaluator._run_agent_sandbox(swe_task, snapshot, 1, 1, context=context)
+        patch, error, _ = await evaluator._run_agent_sandbox(
+            swe_task, snapshot, 1, 1, context=context
+        )
         virtual = context.agent_elapsed_seconds if context.agent_start_time is not None else 0.0
         return Phase1Result(
             patch=patch or "",
@@ -1471,7 +1498,11 @@ from gemma4_agent.traces.trajectory import load_trajectory, message_text, parse_
 
 
 def call(identifier: str, name: str, arguments: str) -> dict[str, Any]:
-    return {"id": identifier, "type": "function", "function": {"name": name, "arguments": arguments}}
+    return {
+        "id": identifier,
+        "type": "function",
+        "function": {"name": name, "arguments": arguments},
+    }
 
 
 def test_load_trajectory_rebuilds_actions_and_results(
@@ -1489,22 +1520,53 @@ def test_load_trajectory_rebuilds_actions_and_results(
         [
             {"request": {"messages": system}, "message": {**turn1, "reasoning_content": "look"}},
             {
-                "request": {"messages": [*system, turn1, {"role": "tool", "tool_call_id": "c1", "content": "1 x"}]},
+                "request": {
+                    "messages": [
+                        *system,
+                        turn1,
+                        {"role": "tool", "tool_call_id": "c1", "content": "1 x"},
+                    ]
+                },
                 "message": {**turn2, "reasoning_content": "fix"},
             },
-            {"request": {"messages": [{"role": "user", "content": "summary"}]}, "kind": "official_compaction", "message": {"role": "assistant", "content": "s"}},
             {
-                "request": {"messages": [*system, turn1, turn2, {"role": "tool", "tool_call_id": "c2", "content": [{"type": "text", "text": "ok"}]}]},
+                "request": {"messages": [{"role": "user", "content": "summary"}]},
+                "kind": "official_compaction",
+                "message": {"role": "assistant", "content": "s"},
+            },
+            {
+                "request": {
+                    "messages": [
+                        *system,
+                        turn1,
+                        turn2,
+                        {
+                            "role": "tool",
+                            "tool_call_id": "c2",
+                            "content": [{"type": "text", "text": "ok"}],
+                        },
+                    ]
+                },
                 "message": turn3,
             },
             {
-                "request": {"messages": [*system, turn3, {"role": "tool", "tool_call_id": "c3", "content": "{}"}]},
+                "request": {
+                    "messages": [
+                        *system,
+                        turn3,
+                        {"role": "tool", "tool_call_id": "c3", "content": "{}"},
+                    ]
+                },
                 "message": {"role": "assistant", "content": "Done."},
             },
         ],
     )
     trajectory = load_trajectory(tmp_path, "t", "u1")
-    assert [step.tool_calls[0].name for step in trajectory.steps] == ["read_file", "edit_file", "submit_patch"]
+    assert [step.tool_calls[0].name for step in trajectory.steps] == [
+        "read_file",
+        "edit_file",
+        "submit_patch",
+    ]
     assert [step.observations for step in trajectory.steps] == [("1 x",), ("ok",), ("{}",)]
     assert trajectory.steps[1].tool_calls[0].arguments["new_string"] == "y"
     assert trajectory.steps[0].reasoning == "look"
@@ -1514,12 +1576,24 @@ def test_load_trajectory_rebuilds_actions_and_results(
     assert trajectory.tool_names == ["read_file", "edit_file", "submit_patch"]
 
 
-def test_reasoning_key_follows_the_server(tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]) -> None:
+def test_reasoning_key_follows_the_server(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
     audit(
         tmp_path,
         [
-            {"request": {"messages": []}, "message": {"role": "assistant", "reasoning": "r", "tool_calls": [call("c1", "get_status", "{}")]}},
-            {"request": {"messages": [{"role": "tool", "tool_call_id": "c1", "content": "s"}]}, "message": {"role": "assistant", "content": "end"}},
+            {
+                "request": {"messages": []},
+                "message": {
+                    "role": "assistant",
+                    "reasoning": "r",
+                    "tool_calls": [call("c1", "get_status", "{}")],
+                },
+            },
+            {
+                "request": {"messages": [{"role": "tool", "tool_call_id": "c1", "content": "s"}]},
+                "message": {"role": "assistant", "content": "end"},
+            },
         ],
     )
     trajectory = load_trajectory(tmp_path, "t", "s")
@@ -1608,7 +1682,9 @@ def parse_arguments(raw: Any) -> dict[str, Any]:
 def agent_exchanges(directory: Path) -> tuple[list[tuple[dict[str, Any], dict[str, Any]]], bool]:
     """Pair agent requests with their responses and report whether compaction ran."""
     requests = read_jsonl(directory / "http_requests.jsonl")
-    responses = {item["request_number"]: item for item in read_jsonl(directory / "http_responses.jsonl")}
+    responses = {
+        item["request_number"]: item for item in read_jsonl(directory / "http_responses.jsonl")
+    }
     pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
     compacted = False
     for number, record in enumerate(requests, start=1):
@@ -1631,7 +1707,9 @@ def load_trajectory(directory: Path, task_id: str, sample_id: str) -> Trajectory
     for index, (_, response) in enumerate(pairs):
         message = response["choices"][0]["message"]
         usage = response.get("usage") or {}
-        usages.append((int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)))
+        usages.append(
+            (int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0))
+        )
         reasoning = ""
         for key in REASONING_KEYS:
             if message.get(key):
@@ -1656,7 +1734,9 @@ def load_trajectory(directory: Path, task_id: str, sample_id: str) -> Trajectory
             if item.get("role") == "tool"
         }
         steps.append(Step(reasoning, content, calls, tuple(results.get(c.id, "") for c in calls)))
-    return Trajectory(task_id, sample_id, tuple(steps), final_text, reasoning_key, tuple(usages), compacted)
+    return Trajectory(
+        task_id, sample_id, tuple(steps), final_text, reasoning_key, tuple(usages), compacted
+    )
 ```
 
 - [ ] **Step 4: Run the shared checks** — expected: all pass.
@@ -1719,11 +1799,33 @@ CORE = "wtforms/fields/core.py"
 
 def test_prune_keeps_the_solution_path() -> None:
     source = trajectory(
-        step((tool("run_command", command="grep -rn render_flag ."), f"{CORE}:10: def render_flag")),
+        step(
+            (tool("run_command", command="grep -rn render_flag ."), f"{CORE}:10: def render_flag")
+        ),
         step((tool("run_command", command="ls docs"), "index.rst conf.py")),
         step((tool("read_file", filepath=CORE), "10 def render_flag(self):\n11     return False")),
-        step((tool("edit_file", filepath=f"/workspace/{CORE}", old_string="return Fals", new_string="return None"), "Error: old_string not found")),
-        step((tool("edit_file", filepath=f"/workspace/{CORE}", old_string="return False", new_string="return None"), "Edited.")),
+        step(
+            (
+                tool(
+                    "edit_file",
+                    filepath=f"/workspace/{CORE}",
+                    old_string="return Fals",
+                    new_string="return None",
+                ),
+                "Error: old_string not found",
+            )
+        ),
+        step(
+            (
+                tool(
+                    "edit_file",
+                    filepath=f"/workspace/{CORE}",
+                    old_string="return False",
+                    new_string="return None",
+                ),
+                "Edited.",
+            )
+        ),
         step((tool("read_file", filepath=CORE), "10 def render_flag(self):\n11     return None")),
         step((tool("get_status"), '{"remaining": 10}')),
         Step("hmm", "Let me think.", (), ()),
@@ -1775,8 +1877,12 @@ def test_failed_call_detection(name: str, observation: str, failed: bool) -> Non
 
 
 def test_edit_without_read_is_detected() -> None:
-    blind = trajectory(step((tool("edit_file", filepath=CORE, old_string="a", new_string="b"), "Edited.")))
-    created = trajectory(step((tool("write_file", filepath="pkg/new.py", content="x = 1\n"), "Written.")))
+    blind = trajectory(
+        step((tool("edit_file", filepath=CORE, old_string="a", new_string="b"), "Edited."))
+    )
+    created = trajectory(
+        step((tool("write_file", filepath="pkg/new.py", content="x = 1\n"), "Written."))
+    )
     via_shell = trajectory(
         step((tool("run_command", command=f"sed -n 1,40p {CORE}"), "x")),
         step((tool("edit_file", filepath=f"./{CORE}", old_string="a", new_string="b"), "Edited.")),
@@ -1836,16 +1942,44 @@ SEARCH_COMMAND = re.compile(
     r"^\s*(?:cd\s+\S+\s*&&\s*)?(?:grep|rg|git\s+grep|git\s+log|find|ls|cat|head|tail|nl|wc|tree|sed\s+-n)\b"
 )
 CHECK_COMMAND = re.compile(r"\bpytest\b|\bpython3?\s+(?:-m\s+pytest|-c|\S+\.py)")
-PATH_TOKEN = re.compile(
-    r"[\w.-]+(?:/[\w.-]+)*\.(?:py|pyi|cfg|toml|txt|md|rst|json|yaml|yml|ini)\b"
-)
+PATH_TOKEN = re.compile(r"[\w.-]+(?:/[\w.-]+)*\.(?:py|pyi|cfg|toml|txt|md|rst|json|yaml|yml|ini)\b")
 IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{3,}\b")
 STOPWORDS = frozenset(
     {
-        "self", "return", "import", "from", "None", "True", "False", "class", "pass",
-        "raise", "with", "assert", "print", "else", "elif", "while", "lambda", "yield",
-        "async", "await", "test", "tests", "value", "name", "data", "args", "kwargs",
-        "type", "this", "that", "file", "line", "error", "workspace",
+        "self",
+        "return",
+        "import",
+        "from",
+        "None",
+        "True",
+        "False",
+        "class",
+        "pass",
+        "raise",
+        "with",
+        "assert",
+        "print",
+        "else",
+        "elif",
+        "while",
+        "lambda",
+        "yield",
+        "async",
+        "await",
+        "test",
+        "tests",
+        "value",
+        "name",
+        "data",
+        "args",
+        "kwargs",
+        "type",
+        "this",
+        "that",
+        "file",
+        "line",
+        "error",
+        "workspace",
     }
 )
 FAILED_PREFIXES = ("error", "invalid", "unknown tool", "failed")
@@ -2062,7 +2196,9 @@ def test_shorten_reasoning_uses_only_earlier_context() -> None:
 
 
 def test_rewrite_messages_carry_issue_history_and_action() -> None:
-    request = RewriteRequest("Issue text", "ACTION read_file", "original", '[{"name": "edit_file"}]')
+    request = RewriteRequest(
+        "Issue text", "ACTION read_file", "original", '[{"name": "edit_file"}]'
+    )
     messages = rewrite_messages(request)
     assert messages[0]["role"] == "system"
     assert "Issue text" in messages[1]["content"]
@@ -2102,7 +2238,9 @@ def rewrite_requests(trajectory: Trajectory, problem_statement: str) -> list[Rew
     history: list[str] = []
     for step in trajectory.steps:
         action = json.dumps([{"name": c.name, "arguments": c.arguments} for c in step.tool_calls])
-        requests.append(RewriteRequest(problem_statement, "\n".join(history), step.reasoning, action))
+        requests.append(
+            RewriteRequest(problem_statement, "\n".join(history), step.reasoning, action)
+        )
         for call, result in zip(step.tool_calls, step.observations, strict=True):
             arguments = json.dumps(call.arguments)[:500]
             history.append(f"ACTION {call.name} {arguments}\nRESULT {result[:MAX_RESULT_CHARS]}")
@@ -2202,7 +2340,9 @@ async def seven(_: dict[str, Any]) -> int:
 
 def exchange(model: ScriptedModel, histories: list[list[dict[str, Any]]]) -> list[httpx.Response]:
     async def scenario() -> list[httpx.Response]:
-        async with httpx.AsyncClient(transport=model.transport(), base_url="http://scripted") as client:
+        async with httpx.AsyncClient(
+            transport=model.transport(), base_url="http://scripted"
+        ) as client:
             return [
                 await client.post("/v1/chat/completions", json={"model": "m", "messages": history})
                 for history in histories
@@ -2217,7 +2357,11 @@ def test_serves_messages_in_order() -> None:
         model,
         [
             [{"role": "user", "content": "task"}],
-            [{"role": "user", "content": "task"}, SCRIPT[0], {"role": "tool", "tool_call_id": "c1", "content": "x"}],
+            [
+                {"role": "user", "content": "task"},
+                SCRIPT[0],
+                {"role": "tool", "tool_call_id": "c1", "content": "x"},
+            ],
         ],
     )
     assert first.json()["choices"][0]["finish_reason"] == "tool_calls"
@@ -2243,7 +2387,8 @@ def test_unexpected_history_is_rejected() -> None:
 def test_compaction_and_exhaustion_are_rejected() -> None:
     model = ScriptedModel([], seven, seven, "SUMMARIZE:")
     compaction, exhausted = exchange(
-        model, [[{"role": "user", "content": "SUMMARIZE: events"}], [{"role": "user", "content": "t"}]]
+        model,
+        [[{"role": "user", "content": "SUMMARIZE: events"}], [{"role": "user", "content": "t"}]],
     )
     assert (compaction.status_code, exhausted.status_code) == (400, 400)
     assert model.errors == ["compaction request", "script exhausted"]
@@ -2286,7 +2431,8 @@ class ScriptedModel:
         payload = json.loads(request.content)
         history = payload.get("messages", [])
         if any(
-            isinstance(item.get("content"), str) and item["content"].startswith(self.compaction_prefix)
+            isinstance(item.get("content"), str)
+            and item["content"].startswith(self.compaction_prefix)
             for item in history
         ):
             return self._reject("compaction request")
@@ -2324,7 +2470,10 @@ class ScriptedModel:
     def _reject(self, reason: str) -> httpx.Response:
         self.errors.append(reason)
         return httpx.Response(
-            400, json={"error": {"message": "scripted replay: " + reason, "type": "invalid_request_error"}}
+            400,
+            json={
+                "error": {"message": "scripted replay: " + reason, "type": "invalid_request_error"}
+            },
         )
 
     @property
@@ -2356,7 +2505,9 @@ def vllm_counters(port: int) -> tuple[Counter, Counter]:
         )
 
     async def completion(message: dict[str, Any]) -> int:
-        text = "".join(str(message.get(key) or "") for key in ("reasoning_content", "reasoning", "content"))
+        text = "".join(
+            str(message.get(key) or "") for key in ("reasoning_content", "reasoning", "content")
+        )
         text += json.dumps(message.get("tool_calls") or [])
         return await tokenize({"prompt": text, "add_special_tokens": False})
 
@@ -2413,12 +2564,24 @@ def test_scripted_messages_rebuild_provider_replies() -> None:
 
 def test_acceptance_requires_every_criterion() -> None:
     good = Trajectory("t", "s", STEPS, "Done.")
-    assert acceptance(replay_complete=True, resolved=True, cost=FITS, trajectory=good, test_patch="").accepted
+    assert acceptance(
+        replay_complete=True, resolved=True, cost=FITS, trajectory=good, test_patch=""
+    ).accepted
     blind = Trajectory("t", "s", STEPS[1:], "Done.")
-    leaking = Trajectory("t", "s", (Step("test_hidden passes", "", (READ,), ("1",)), *STEPS[1:]), "Done.")
+    leaking = Trajectory(
+        "t", "s", (Step("test_hidden passes", "", (READ,), ("1",)), *STEPS[1:]), "Done."
+    )
     slow = trace_cost([(30000, 11000)], 2, 10.0, compacted=False)
-    result = acceptance(replay_complete=False, resolved=False, cost=slow, trajectory=blind, test_patch="")
-    assert result.reasons == ("replay_failed", "verify_failed", "budget_l4_seconds", "budget_context", "edit_without_read")
+    result = acceptance(
+        replay_complete=False, resolved=False, cost=slow, trajectory=blind, test_patch=""
+    )
+    assert result.reasons == (
+        "replay_failed",
+        "verify_failed",
+        "budget_l4_seconds",
+        "budget_context",
+        "edit_without_read",
+    )
     leaked = acceptance(
         replay_complete=True,
         resolved=True,
@@ -2446,7 +2609,12 @@ def run(seconds: float, resolved: bool) -> dict[str, Any]:
 
 
 def test_best_unbounded_prefers_the_cheapest_success() -> None:
-    runs = {"bounded": run(10, True), "u1": run(500, True), "u2": run(300, True), "u3": run(100, False)}
+    runs = {
+        "bounded": run(10, True),
+        "u1": run(500, True),
+        "u2": run(300, True),
+        "u3": run(100, False),
+    }
     assert best_unbounded(runs) == "u2"
     assert best_unbounded({"bounded": run(10, True), "u1": run(5, False)}) is None
 
@@ -2546,7 +2714,9 @@ async def replay(
 ) -> tuple[Phase1Result, ScriptedModel]:
     """Re-execute fixed model actions through the official harness and real tools."""
     count_prompt, count_completion = vllm_counters(port)
-    model = ScriptedModel(scripted_messages(trajectory), count_prompt, count_completion, compaction_prefix())
+    model = ScriptedModel(
+        scripted_messages(trajectory), count_prompt, count_completion, compaction_prefix()
+    )
     result = await run_phase1(task, submission, output, port, transport=model.transport())
     return result, model
 ```
@@ -2627,7 +2797,9 @@ def climb(
         result, model = asyncio.run(replay(task, variant, submission, output / "audit", port))
         verification = verify_patch(task, result.patch, output / "verify")
         _, compacted = agent_exchanges(output / "audit")
-        cost = trace_cost(list(result.usages), result.tool_calls, result.command_seconds, compacted=compacted)
+        cost = trace_cost(
+            list(result.usages), result.tool_calls, result.command_seconds, compacted=compacted
+        )
         verdict = acceptance(
             replay_complete=model.complete and result.error is None,
             resolved=verification.resolved,
@@ -2733,11 +2905,18 @@ def test_final_conversation_is_the_last_agent_request_plus_reply(
         [
             {"request": {"messages": []}, "message": {"role": "assistant", "content": "a"}},
             {"request": last, "message": {"role": "assistant", "content": "Done."}},
-            {"request": {"messages": []}, "kind": "official_compaction", "message": {"role": "assistant", "content": "s"}},
+            {
+                "request": {"messages": []},
+                "kind": "official_compaction",
+                "message": {"role": "assistant", "content": "s"},
+            },
         ],
     )
     messages, schemas = final_conversation(tmp_path)
-    assert messages == [{"role": "user", "content": "task"}, {"role": "assistant", "content": "Done."}]
+    assert messages == [
+        {"role": "user", "content": "task"},
+        {"role": "assistant", "content": "Done."},
+    ]
     assert schemas == tools
 
 
@@ -2760,7 +2939,13 @@ def test_package_digest_tracks_names_and_bytes(tmp_path: Path) -> None:
 ```python
 import pytest
 
-from gemma4_agent.traces.report import distribution, funnel, headroom, render_markdown, scale_decision
+from gemma4_agent.traces.report import (
+    distribution,
+    funnel,
+    headroom,
+    render_markdown,
+    scale_decision,
+)
 
 
 def test_funnel_counts_statuses() -> None:
@@ -2779,15 +2964,26 @@ def test_headroom_compares_bounded_with_unbounded() -> None:
 
 
 def test_distribution_reports_median_and_p90() -> None:
-    assert distribution([float(v) for v in range(1, 11)]) == {"count": 10, "median": 5.5, "p90": 9.0}
+    assert distribution([float(v) for v in range(1, 11)]) == {
+        "count": 10,
+        "median": 5.5,
+        "p90": 9.0,
+    }
     assert distribution([]) == {"count": 0, "median": 0.0, "p90": 0.0}
 
 
 @pytest.mark.parametrize(
     ("bounded", "pass_k", "accepted", "solvable", "scale"),
-    [(0.30, 0.40, 30, 100, True), (0.35, 0.40, 30, 100, False), (0.30, 0.45, 29, 100, False), (0.3, 0.5, 0, 0, False)],
+    [
+        (0.30, 0.40, 30, 100, True),
+        (0.35, 0.40, 30, 100, False),
+        (0.30, 0.45, 29, 100, False),
+        (0.3, 0.5, 0, 0, False),
+    ],
 )
-def test_scale_decision(bounded: float, pass_k: float, accepted: int, solvable: int, scale: bool) -> None:
+def test_scale_decision(
+    bounded: float, pass_k: float, accepted: int, solvable: int, scale: bool
+) -> None:
     head = {"bounded_solve_rate": bounded, "unbounded_pass_at_k": pass_k}
     assert scale_decision(head, accepted, solvable) is scale
 
@@ -2796,7 +2992,12 @@ def test_render_markdown_has_every_section() -> None:
     text = render_markdown(
         {
             "funnel": {"accepted": 1},
-            "headroom": {"tasks": 1, "bounded_solve_rate": 0.0, "unbounded_pass_at_1": 1.0, "unbounded_pass_at_k": 1.0},
+            "headroom": {
+                "tasks": 1,
+                "bounded_solve_rate": 0.0,
+                "unbounded_pass_at_1": 1.0,
+                "unbounded_pass_at_k": 1.0,
+            },
             "costs": {"bounded": distribution([1.0])},
             "levels": {"L1": 1},
             "accepted": 1,
@@ -2804,7 +3005,13 @@ def test_render_markdown_has_every_section() -> None:
             "scale": True,
         }
     )
-    for heading in ("## Funnel", "## Headroom", "## Cost", "## Compression levels", "## Scale decision"):
+    for heading in (
+        "## Funnel",
+        "## Headroom",
+        "## Cost",
+        "## Compression levels",
+        "## Scale decision",
+    ):
         assert heading in text
 ```
 
@@ -2879,7 +3086,9 @@ def _rollout(job: Job, task: TaskRecord) -> dict[str, Any]:
     result = asyncio.run(run_phase1(task, submission, job.directory / "audit", job.port))
     verification = verify_patch(task, result.patch, job.directory / "verify")
     _, compacted = agent_exchanges(job.directory / "audit")
-    cost = trace_cost(list(result.usages), result.tool_calls, result.command_seconds, compacted=compacted)
+    cost = trace_cost(
+        list(result.usages), result.tool_calls, result.command_seconds, compacted=compacted
+    )
     return {
         "status": "rollout_done",
         "profile": profile.name,
@@ -2897,16 +3106,28 @@ def _ladder(job: Job, task: TaskRecord) -> dict[str, Any]:
         status = read_status(directory)
         if "." not in directory.name and status and status["status"] == "rollout_done":
             runs[directory.name] = status
-    if "bounded" in runs and not native_reasons(task, runs["bounded"], rollouts / "bounded" / "audit"):
+    if "bounded" in runs and not native_reasons(
+        task, runs["bounded"], rollouts / "bounded" / "audit"
+    ):
         cost = runs["bounded"]["cost"]
         audit = str(rollouts / "bounded" / "audit")
-        return {"status": "accepted", "level": "native", "sample": "bounded", "audit": audit, "cost_before": cost, "cost_after": cost, "attempts": []}
+        return {
+            "status": "accepted",
+            "level": "native",
+            "sample": "bounded",
+            "audit": audit,
+            "cost_before": cost,
+            "cost_after": cost,
+            "attempts": [],
+        }
     sample = best_unbounded(runs)
     if sample is None:
         return {"status": "no_success"}
     submission = job.directory / "submission"
     write_submission(job.submission, submission, BOUNDED)
-    record = climb(task, rollouts, sample, job.directory, submission, job.port, gemma_rewriter(job.port))
+    record = climb(
+        task, rollouts, sample, job.directory, submission, job.port, gemma_rewriter(job.port)
+    )
     return {**record, "cost_before": runs[sample]["cost"]}
 
 
@@ -2995,7 +3216,9 @@ EXPORT_FIELDS = (
 def final_conversation(audit: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """The last agent request's messages plus the final reply, and its tool schemas."""
     requests = read_jsonl(audit / "http_requests.jsonl")
-    responses = {item["request_number"]: item for item in read_jsonl(audit / "http_responses.jsonl")}
+    responses = {
+        item["request_number"]: item for item in read_jsonl(audit / "http_responses.jsonl")
+    }
     number = max(
         index
         for index, record in enumerate(requests, start=1)
@@ -3041,12 +3264,20 @@ def funnel(statuses: list[str]) -> dict[str, int]:
 def headroom(bounded: dict[str, bool], unbounded: dict[str, list[bool]]) -> dict[str, float]:
     ids = sorted(set(bounded) & set(unbounded))
     if not ids:
-        return {"tasks": 0, "bounded_solve_rate": 0.0, "unbounded_pass_at_1": 0.0, "unbounded_pass_at_k": 0.0}
+        return {
+            "tasks": 0,
+            "bounded_solve_rate": 0.0,
+            "unbounded_pass_at_1": 0.0,
+            "unbounded_pass_at_k": 0.0,
+        }
     count = len(ids)
     return {
         "tasks": count,
         "bounded_solve_rate": sum(bounded[i] for i in ids) / count,
-        "unbounded_pass_at_1": sum(sum(unbounded[i]) / len(unbounded[i]) for i in ids if unbounded[i]) / count,
+        "unbounded_pass_at_1": sum(
+            sum(unbounded[i]) / len(unbounded[i]) for i in ids if unbounded[i]
+        )
+        / count,
         "unbounded_pass_at_k": sum(any(unbounded[i]) for i in ids) / count,
     }
 
@@ -3068,7 +3299,11 @@ def scale_decision(head: dict[str, float], accepted: int, solvable: int) -> bool
 
 
 def _table(rows: dict[str, Any]) -> list[str]:
-    return ["| Key | Value |", "|---|---:|", *(f"| {key} | {value} |" for key, value in rows.items())]
+    return [
+        "| Key | Value |",
+        "|---|---:|",
+        *(f"| {key} | {value} |" for key, value in rows.items()),
+    ]
 
 
 def render_markdown(report: dict[str, Any]) -> str:
@@ -3143,7 +3378,13 @@ def row(identifier: str, repo: str) -> dict[str, object]:
         "FAIL_TO_PASS": ["t.py::test_a"],
         "PASS_TO_PASS": [],
         "install_config": {"test_cmd": "pytest -rA", "log_parser": "parse_log_pytest"},
-        "meta": {"llm_metadata": {"detected_issues": {}, "intent_completeness": "complete", "test_alignment_issues": []}},
+        "meta": {
+            "llm_metadata": {
+                "detected_issues": {},
+                "intent_completeness": "complete",
+                "test_alignment_issues": [],
+            }
+        },
     }
 
 
@@ -3153,7 +3394,21 @@ def test_select_writes_tasks_and_funnel(tmp_path: Path) -> None:
     manifest = tmp_path / "manifest.json"
     manifest.write_text(json.dumps({"metadata": [{"repo": "r0/r"}]}))
     campaign = tmp_path / "campaign"
-    main(["select", "--rows", str(rows), "--campaign", str(campaign), "--cv2-manifest", str(manifest), "--size", "5", "--revision", "abc"])
+    main(
+        [
+            "select",
+            "--rows",
+            str(rows),
+            "--campaign",
+            str(campaign),
+            "--cv2-manifest",
+            str(manifest),
+            "--size",
+            "5",
+            "--revision",
+            "abc",
+        ]
+    )
     assert len((campaign / "tasks.jsonl").read_text().splitlines()) == 2
     assert json.loads((campaign / "selection_funnel.json").read_text())["excluded_repository"] == 1
     assert json.loads((campaign / "source.json").read_text())["revision"] == "abc"
@@ -3165,14 +3420,35 @@ def test_report_summarizes_statuses(tmp_path: Path) -> None:
     manifest = tmp_path / "manifest.json"
     manifest.write_text(json.dumps({"metadata": []}))
     campaign = tmp_path / "campaign"
-    main(["select", "--rows", str(rows), "--campaign", str(campaign), "--cv2-manifest", str(manifest), "--revision", "abc"])
+    main(
+        [
+            "select",
+            "--rows",
+            str(rows),
+            "--campaign",
+            str(campaign),
+            "--cv2-manifest",
+            str(manifest),
+            "--revision",
+            "abc",
+        ]
+    )
     cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
     jobs = campaign / "jobs"
     write_status(jobs / "gate" / "r__r-0" / "all", {"status": "gate_passed"})
     write_status(jobs / "gate" / "r__r-1" / "all", {"status": "gate_failed"})
-    write_status(jobs / "rollout" / "r__r-0" / "bounded", {"status": "rollout_done", "resolved": False, "cost": cost})
-    write_status(jobs / "rollout" / "r__r-0" / "u1", {"status": "rollout_done", "resolved": True, "cost": cost})
-    write_status(jobs / "ladder" / "r__r-0" / "all", {"status": "accepted", "level": "L1", "cost_before": cost, "cost_after": cost})
+    write_status(
+        jobs / "rollout" / "r__r-0" / "bounded",
+        {"status": "rollout_done", "resolved": False, "cost": cost},
+    )
+    write_status(
+        jobs / "rollout" / "r__r-0" / "u1",
+        {"status": "rollout_done", "resolved": True, "cost": cost},
+    )
+    write_status(
+        jobs / "ladder" / "r__r-0" / "all",
+        {"status": "accepted", "level": "L1", "cost_before": cost, "cost_after": cost},
+    )
     report = build_report(campaign)
     assert report["funnel"] == {"accepted": 1, "gate_failed": 1}
     assert report["headroom"]["unbounded_pass_at_k"] == 1.0
@@ -3247,7 +3523,9 @@ def start_servers(root: Path, diagnostic: Path, gpus: list[int], base_port: int)
     with ThreadPoolExecutor(max_workers=len(servers)) as pool:
         list(pool.map(lambda item: item.start(), servers))
     for offset in range(len(gpus)):
-        httpx.get(f"http://127.0.0.1:{base_port + offset}/health", trust_env=False, timeout=30).raise_for_status()
+        httpx.get(
+            f"http://127.0.0.1:{base_port + offset}/health", trust_env=False, timeout=30
+        ).raise_for_status()
     return servers
 
 
@@ -3278,8 +3556,20 @@ from gemma4_agent.traces.export import export_row, final_conversation, package_d
 from gemma4_agent.traces.harness import MODEL_ALIAS
 from gemma4_agent.traces.jobs import Job, read_status, run_job
 from gemma4_agent.traces.pool import pending, run_pool
-from gemma4_agent.traces.report import distribution, funnel, headroom, render_markdown, scale_decision
-from gemma4_agent.traces.tasks import excluded_repositories, load_rows, read_tasks, select_tasks, write_tasks
+from gemma4_agent.traces.report import (
+    distribution,
+    funnel,
+    headroom,
+    render_markdown,
+    scale_decision,
+)
+from gemma4_agent.traces.tasks import (
+    excluded_repositories,
+    load_rows,
+    read_tasks,
+    select_tasks,
+    write_tasks,
+)
 from gemma4_agent.traces.trajectory import load_trajectory
 from scripts import ROOT
 
@@ -3338,7 +3628,9 @@ def command_pull(args: argparse.Namespace) -> None:
     for task in read_tasks(args.campaign / "tasks.jsonl").values():
         if task.instance_id in images:
             continue
-        pulled = subprocess.run(["docker", "pull", "-q", task.image_name], capture_output=True, text=True, check=False)
+        pulled = subprocess.run(
+            ["docker", "pull", "-q", task.image_name], capture_output=True, text=True, check=False
+        )
         if pulled.returncode != 0:
             if "toomanyrequests" in pulled.stderr:
                 print("Docker Hub pull limit reached; rerun later to continue", flush=True)
@@ -3354,13 +3646,18 @@ def command_pull(args: argparse.Namespace) -> None:
         images[task.instance_id] = digest
         path.write_text(json.dumps(images, indent=2))
     path.write_text(json.dumps(images, indent=2))
-    print(f"{sum(not v.startswith('pull_failed') for v in images.values())} images available", flush=True)
+    print(
+        f"{sum(not v.startswith('pull_failed') for v in images.values())} images available",
+        flush=True,
+    )
 
 
 def command_serve(args: argparse.Namespace) -> None:
     from gemma4_agent.traces.serving import serve_forever
 
-    serve_forever(ROOT, args.campaign / "serving", [int(gpu) for gpu in args.gpus.split(",")], args.base_port)
+    serve_forever(
+        ROOT, args.campaign / "serving", [int(gpu) for gpu in args.gpus.split(",")], args.base_port
+    )
 
 
 def command_gate(args: argparse.Namespace) -> None:
@@ -3375,7 +3672,11 @@ def command_gate(args: argparse.Namespace) -> None:
 
 def command_rollout(args: argparse.Namespace) -> None:
     samples = ["bounded", *(f"u{index}" for index in range(1, args.unbounded_samples + 1))]
-    _dispatch(args, "rollout", [(task_id, sample) for task_id in _passed_gate(args.campaign) for sample in samples])
+    _dispatch(
+        args,
+        "rollout",
+        [(task_id, sample) for task_id in _passed_gate(args.campaign) for sample in samples],
+    )
 
 
 def command_ladder(args: argparse.Namespace) -> None:
@@ -3420,7 +3721,12 @@ def build_report(campaign: Path) -> dict[str, Any]:
     final: list[str] = []
     bounded: dict[str, bool] = {}
     unbounded: dict[str, list[bool]] = {}
-    costs: dict[str, list[float]] = {"bounded": [], "unbounded_solved": [], "accepted_before": [], "accepted_after": []}
+    costs: dict[str, list[float]] = {
+        "bounded": [],
+        "unbounded_solved": [],
+        "accepted_before": [],
+        "accepted_after": [],
+    }
     levels: dict[str, int] = {}
     for task_id in read_tasks(campaign / "tasks.jsonl"):
         gate = _status(campaign, "gate", task_id) or {"status": "pending"}
@@ -3449,7 +3755,9 @@ def build_report(campaign: Path) -> dict[str, Any]:
                 costs["accepted_before"].append(TraceCost(**ladder["cost_before"]).l4_seconds)
                 costs["accepted_after"].append(TraceCost(**ladder["cost_after"]).l4_seconds)
     head = headroom(bounded, unbounded)
-    solvable = sum(bounded.get(i, False) or any(unbounded.get(i, [])) for i in set(bounded) | set(unbounded))
+    solvable = sum(
+        bounded.get(i, False) or any(unbounded.get(i, [])) for i in set(bounded) | set(unbounded)
+    )
     accepted = sum(levels.values())
     return {
         "funnel": funnel(final),
@@ -3471,11 +3779,15 @@ def command_report(args: argparse.Namespace) -> None:
 
 def command_inspect(args: argparse.Namespace) -> None:
     trajectory = load_trajectory(args.run, "inspect", "inspect")
-    print(f"reasoning_key={trajectory.reasoning_key} compacted={trajectory.compacted} usages={len(trajectory.usages)}")
+    print(
+        f"reasoning_key={trajectory.reasoning_key} compacted={trajectory.compacted} usages={len(trajectory.usages)}"
+    )
     for index, step in enumerate(trajectory.steps):
         for call, result in zip(step.tool_calls, step.observations, strict=True):
             arguments = json.dumps(call.arguments)[:120]
-            print(f"{index:02d} {call.name} {arguments} -> {result[:120]!r} (thought {len(step.reasoning)} chars)")
+            print(
+                f"{index:02d} {call.name} {arguments} -> {result[:120]!r} (thought {len(step.reasoning)} chars)"
+            )
     print(f"final: {trajectory.final_text[:200]!r}")
 
 
@@ -3485,28 +3797,43 @@ def build_parser() -> argparse.ArgumentParser:
 
     def stage(name: str, handler: Any, help_text: str) -> argparse.ArgumentParser:
         sub = commands.add_parser(name, help=help_text)
-        sub.add_argument("--campaign", type=Path, required=name != "inspect", help="Campaign directory")
+        sub.add_argument(
+            "--campaign", type=Path, required=name != "inspect", help="Campaign directory"
+        )
         sub.set_defaults(handler=handler)
         return sub
 
     select = stage("select", command_select, "Filter and sample SWE-rebench-V2 tasks")
     select.add_argument("--rows", type=Path, required=True, help="Parquet file or JSONL rows")
     select.add_argument("--revision", required=True, help="Dataset revision of the rows")
-    select.add_argument("--cv2-manifest", type=Path, default=DEFAULT_MANIFEST, help="cv_v2 manifest")
+    select.add_argument(
+        "--cv2-manifest", type=Path, default=DEFAULT_MANIFEST, help="cv_v2 manifest"
+    )
     select.add_argument("--size", type=int, default=300, help="Number of tasks to sample")
     select.add_argument("--instance-id", action="append", default=[], help="Restrict to these IDs")
     stage("pull", command_pull, "Pull task images and record digests")
     serve = stage("serve", command_serve, "Serve Gemma replicas until interrupted")
     serve.add_argument("--gpus", default="6,7", help="Comma-separated physical GPU indices")
     serve.add_argument("--base-port", type=int, default=8600, help="Port of the first replica")
-    for name, handler in (("gate", command_gate), ("rollout", command_rollout), ("ladder", command_ladder), ("export", command_export)):
+    for name, handler in (
+        ("gate", command_gate),
+        ("rollout", command_rollout),
+        ("ladder", command_ladder),
+        ("export", command_export),
+    ):
         sub = stage(name, handler, f"Run the {name} stage")
-        sub.add_argument("--submission", type=Path, default=DEFAULT_SUBMISSION, help="Agent package")
+        sub.add_argument(
+            "--submission", type=Path, default=DEFAULT_SUBMISSION, help="Agent package"
+        )
         sub.add_argument("--ports", default="8600,8601", help="Comma-separated replica ports")
         sub.add_argument("--workers", type=int, default=8, help="Parallel jobs")
-        sub.add_argument("--retry-errors", action="store_true", help="Rerun jobs that ended with *_error")
+        sub.add_argument(
+            "--retry-errors", action="store_true", help="Rerun jobs that ended with *_error"
+        )
         if name == "rollout":
-            sub.add_argument("--unbounded-samples", type=int, default=4, help="Unbounded runs per task")
+            sub.add_argument(
+                "--unbounded-samples", type=int, default=4, help="Unbounded runs per task"
+            )
     stage("report", command_report, "Write metrics.json and report.md")
     inspect = stage("inspect", command_inspect, "Print a parsed trajectory")
     inspect.add_argument("--run", type=Path, required=True, help="Audit directory of one run")
