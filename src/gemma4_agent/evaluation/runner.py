@@ -75,6 +75,7 @@ def official_compaction(sampling: dict[str, Any] | None = None) -> dict[str, Any
 
     template = LlmEventSummarizer._DEFAULT_PROMPT_TEMPLATE
     generation = json.loads((MODEL / "generation_config.json").read_text())
+    thinking = sampling.get("thinking_config", {}) if sampling else {}
     return {
         "type": "google.adk.apps.llm_event_summarizer.LlmEventSummarizer",
         "source_sha256": sha256(Path(inspect.getfile(LlmEventSummarizer))),
@@ -86,8 +87,8 @@ def official_compaction(sampling: dict[str, Any] | None = None) -> dict[str, Any
             "top_k": sampling.get("top_k") if sampling else None,
             "max_output_tokens": None,
             "seed": "Unchanged sample policy; HTTP seed unspecified",
-            "thinking_token_budget": 4096,
-            "enable_thinking": True,
+            "thinking_token_budget": thinking.get("thinking_budget", 4096),
+            "enable_thinking": thinking.get("include_thoughts", True),
         },
         "omitted_sampling_policy": "ADK omits standard generation fields; top_k can persist in the candidate model route's provider kwargs",
         "resolved_generation_defaults": {

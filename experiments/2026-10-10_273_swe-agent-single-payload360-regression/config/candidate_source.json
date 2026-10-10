@@ -1,0 +1,115 @@
+{
+  "schema_version": "kaggle_candidate_v2",
+  "campaign": "single-payload360-v1",
+  "method": "swe-agent",
+  "source_url": "https://github.com/SWE-agent/SWE-agent",
+  "source_commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+  "source_pin": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+  "source_files_sha256": {
+    "config/default.yaml": "96aeb863cbfaa768044527155f8555c9b401c6644e937b5b6b0bba5538b6eee4",
+    "LICENSE": "7610ed3916f6674e34b78417894abd57ff538b3cfdda3085e3643d82acbaf31f"
+  },
+  "transferred_tool_files_sha256": {
+    "tools/edit_anthropic/bin/str_replace_editor": "bb36c0d244c820b31d92ed46ced6ba2588a52b482058a71321175dfaba1b0ff3",
+    "tools/registry/lib/registry.py": "b0353815467e2f5562995e96039c4e1604475fe27b31daa51b064070df56e130",
+    "adapter/transfer.py": "44cd4fc59043c9ab3e1852d43555c5b7452a31007a54104d1f64621c759ed7bb"
+  },
+  "mechanism": "Current default repair workflow, bounded file navigation/editing, submit review; transferred native deterministic tools in sandbox skills",
+  "reproduction_scope": "Optimized Kaggle ADK descendant; original method is ancestry, not a native reproduction",
+  "compatibility_limitations": [
+    "Optimized Kaggle ADK descendant; not a native upstream reproduction",
+    "Development regression cohorts are adaptively selected from parent traces; subset gains are not validation gains",
+    "Real four-L4 timing, parser parity and reserve still require a deployment replay"
+  ],
+  "parent_exp": "2026-10-09_258_swe-agent-control360-regression",
+  "parent_candidate_sha256": "c1b903811c4fa8839715e595dd7b7ecd48e57c7bb5ec8372749e4f42f27be9ef",
+  "candidate_sha256": "64dba09aa8d96f07a6847b1f5fc5359acff19187e46f264c4b9763bffd5d846a",
+  "sampling_and_budget": "Observed native sampling when explicit; declared 8192 output allowance; explicit experiment budgets; one unseeded replicate",
+  "model_context": 32768,
+  "l4_replay_gate": "pending",
+  "solver_files_sha256": {
+    "agent.yaml": "13c4923bb9ff4493b7caf0d0b853cfd4893518f526c5e0263ed36d88f7d271e6",
+    "configs/sampling.yaml": "149e7073d35c156993892306d31fe146108ee5d55f658221657e450739ac2624",
+    "eval_config.yaml": "fbab6586bfde60342b3bfa2366af67e3433e3cdf689e453e5768eb25a0aa749c",
+    "prompts/system.md": "7a56c30ef59eda5585a2c8595c0078450b77b368b1bbfc2df85d3e3d19b92ff1",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "limits": "Explicit experiment budgets in eval_config.yaml; inherited output/continuation defaults retained",
+  "source_parent_quality": "Latest usable native reference; incomplete/invalid native runs do not establish a best score",
+  "variant": "single-payload360",
+  "hypothesis": "Removing the repeated full issue and hints from the system instruction preserves their SDK user copy while reducing initial and growing context pressure",
+  "single_change": "Remove only the issue/hints template block from the root instruction; retain complete SDK user input, tools, skills, workflow, sampling and six-minute caps",
+  "method_strategy": "Use bounded navigation and exact block editing. Locate a symbol with search, read a 60-line window, then edit. After an old_string mismatch use repair-helper replace or re-read the indicated block; do not repeat the same failed edit. Review the changed source and cover the nearest caller or boundary condition.",
+  "stage_sampling": {},
+  "failure_analysis_path": "experiments/2026-10-08_042_swe-agent-kaggle-cv2/artifacts/failure_analysis.json",
+  "failure_analysis_sha256": "6c0ff4b51b71254e8217d017fdc95dbc511586ca127cc6a2fbf2a8683b04e9eb",
+  "submission_files": {
+    "agent.yaml": "13c4923bb9ff4493b7caf0d0b853cfd4893518f526c5e0263ed36d88f7d271e6",
+    "configs/sampling.yaml": "149e7073d35c156993892306d31fe146108ee5d55f658221657e450739ac2624",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "8be84e08db0542ca07dda2da870cd6f8256e45d5747664d8fa83048c96d9647a",
+    "skills/repair-helper/SKILL.md": "6af75f8a416c1b54084e5b11664c7f10702aa45d3be7b17ce65258c249d510ee",
+    "skills/repair-helper/scripts/tools.py": "44712599a967d143fc945aaf44aa42a426152881a277504e6eac974f0c5db48b"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "The exact forty-task adaptive failure/retention cohort. Isolate removal of duplicated issue/hints in the SWE root prompt, and repeat the small unseeded OpenHands/Qwen gains using unchanged packages against contemporaneous controls.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "failure_evidence": [
+        "retention360-final-analysis.json",
+        "retention360-final-audit.json",
+        "retention360-changed-case-review.json",
+        "initial-context-duplicate-review.json",
+        "initial-context-hints-review.json"
+      ],
+      "sdk_user_input_source": ".runtime/diagnostics/agent-audit/20261009/official-sdk/swegemma/harness/agent_runner.py",
+      "changes": "Only SWE instruction payload repetition changes. Both other family comparisons repeat exact registered solver bytes; no task-specific examples or output clamps."
+    },
+    "n": 40,
+    "specification_sha256": "a8cf5b1ec34f45966a2f2c3d87f4813fb8746e09b1ed919249b95e389d749e4b"
+  },
+  "search_budget": {
+    "candidates": 6,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Require all forty outcomes for each package. Compare only within each method-specific pair, review every gain/loss and context/tool/termination failure, and retain unknown-cost failures. The single-payload fork must prove full unique issue/hints user delivery in the actual compatibility request. OH/Qwen are unseeded repeat tests of small earlier gains, not approved improvements. Reject regressions; no promotion before retained-case and complete usage evidence, unchanged full external317 and the documented two-hour fitted reserve plus real L4 deployment gates.",
+  "package_origin_exp": "2026-10-09_078_swe-agent-control240-regression",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "1e297e0ca653ea7189a63d0c39b129192a2a95beefffcd1b11dfaa5dbbbd3bac",
+  "source_references": [
+    {
+      "experiment": "2026-10-09_258_swe-agent-control360-regression",
+      "method": "swe-agent",
+      "variant": "control360",
+      "candidate_sha256": "b4977a5f791a99096d9b5e43d147ca934729072a1db0b536d951e0a56b94f87a",
+      "run_sha256": "86499b0aa9579567b30768ef09b82ff39ae65db73fd23f1a4af1b3571e732e94"
+    }
+  ],
+  "source_single_change": "Exact registered solver follow-up on a newly declared cohort; no package changes",
+  "compatibility_requirements": {
+    "single_user_payload": true
+  }
+}

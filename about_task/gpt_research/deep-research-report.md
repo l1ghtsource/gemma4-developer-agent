@@ -217,16 +217,20 @@ or regress. The [retention review](../../experiments/2026-10-08_071_baseline-rec
 owns all scores, usage defects and the 59 changed-case reviews. Six controls
 duplicate the full issue and hints already supplied by the SDK user message,
 overflowing one initial context; this is a separate minimal-fix hypothesis.
-Experiments 268–271 passed fresh execution/sampling/context/fixture gates and now
-test generic branch/type/default/exception review in the completed alpha policy,
-and smaller root generation allowances in the readable Andrey reference. Each
-has its own unchanged-policy control, the same cohort and six-minute caps.
-A sequenced six-package follow-up isolates removal of the SWE instruction's
-repeated payload and repeats the unchanged OpenHands and Qwen pairs. Full SDK
-user delivery is required; no truncation is introduced. CPU compilation passes
-all six; fresh actual compatibility gates still precede research registration.
-These are observed-failure hypotheses, not accepted improvements. Keep a single
-active research controller and one sequenced follow-up; never mutate frozen inputs.
+Experiments 268–271 completed all 160 observations. Alpha boundary review gains
+six and loses three tasks, while smaller Andrey generation allowances regress;
+neither is promoted. The [boundary/generation review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#boundary-and-generation-comparison-268271)
+owns every changed pair and the measured uncapped-compaction tail risk. Cohort
+proxy costs fit the reserve, but full317 and real L4 runtime remain open gates.
+Experiments 272–277 passed fresh execution/sampling/context/fixture gates and now
+isolate removal of the SWE instruction's repeated payload and repeat unchanged
+OpenHands and Qwen pairs. Full SDK user delivery is checked; no truncation is added.
+The next sequenced three-package study repeats unchanged alpha control270,
+boundary271 and baseline268. CPU compilation passes; fresh execution gates still
+precede registration. Assess both the alpha pair and the common baseline, including
+every retained-case loss and complete compaction cost. These remain development
+hypotheses, not accepted improvements. Keep a single active research controller
+and one sequenced follow-up; never mutate frozen inputs or clamp serving outputs.
 Technical packages and both specifications are under
 .runtime/diagnostics/alpha-search/20261010. Repeated thread continuation keeps the
 iterative analysis and follow-up work active; completed runs and their outcomes,

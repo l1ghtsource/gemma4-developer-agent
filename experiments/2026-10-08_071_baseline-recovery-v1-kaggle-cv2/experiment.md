@@ -561,12 +561,92 @@ task-specific example or serving output clamp is added. The isolated test uses
 SWE control 258, which has the strongest count in this screening, while accepting
 neither its incomplete usage nor its 13/40 count as a deployment result.
 
-Experiments 268–271 passed fresh actual execution/sampling/context/fixture gates
-and are running two separate matched comparisons: unchanged alpha contract 244
-versus generic branch/type/default/exception review, and readable Andrey w4-nvg
-8192/4096 output/thinking versus 4096/1024. Their exact forty-task cohort and caps
-remain frozen. A sequenced six-package follow-up tests the single-payload SWE
-fork and repeats unchanged OpenHands 260/261 and Qwen 264/265 pairs. Repeats check
-unstable gains rather than accepting them. Review every matched loss and complete
-usage before any unchanged-package full external317 evaluation; actual four-L4
-runtime and the documented two-hour reserve remain required deployment gates.
+Experiments 272–277 passed fresh execution/sampling/context/fixture gates and now
+run the isolated single-payload SWE comparison and unchanged OpenHands/Qwen repeats.
+The actual SWE compatibility request retains the complete issue once in user content
+and zero times in system content. The fixture has no hints; nonempty-hint retention
+is covered by gate unit tests, SDK source and the actual long-input DVC research
+request in 273: full issue and hints each occur once in user content and zero times
+in system content. Its first response uses 18897 prompt and 570 output tokens.
+The initial overflow is removed, but the task still times out; this is input-integrity
+evidence, not a solve gain. No truncation or frozen-input changes were introduced.
+
+## Boundary and generation comparison 268–271
+
+All 160 outcomes completed in the same official SDK epoch and six-minute profile,
+with the exact forty-task adaptive cohort. Each hypothesis has its own unchanged
+policy control; all failures and overshooting response costs remain included.
+Every usage record is complete. The audit covers 160 traces; manual patch/evaluator/
+final-action excerpt review covers all thirteen changed pair outcomes.
+
+| Run / policy | PASS | Gain / loss versus own control | Mean fitted phase1 seconds | Decision |
+|---|---:|---:|---:|---|
+| 268 readable Andrey control | 14/40 | — | 253.8 | Contemporary reference |
+| 269 smaller generation allowances | 12/40 | 1/3 | 237.4 | Reject quality regression |
+| 270 alpha contract control | 11/40 | — | 286.0 | Contemporary reference |
+| 271 alpha boundary review | 14/40 | 6/3 | 283.1 | Inconclusive; repeat unchanged |
+
+The conditional repository-cluster difference interval for 271 is
+[-0.0541, 0.2143]; for 269 it is [-0.1500, 0.0488]. Both include zero. These
+adaptive, unseeded comparisons do not establish a general or isolated causal gain.
+Boundary's three net cases require repetition because it still loses three
+successful tasks. Its count ties the contemporaneous readable Andrey reference;
+it has not established superiority or a new full external317 result.
+
+The successful boundary repairs follow the intended mechanisms: canonical BoundIR
+and its actual compiler hook (7 tests), the exact FutureWarning category and a
+sentinel distinguishing omitted input (29 tests), both CRLF/LF continuation sites
+(83 tests, 2 skipped), a connected caller/helper notebook change (52 tests, 1 skipped),
+validation before stripping linked target fields in both dump/save paths (57 tests,
+22 subtests), and declared setting types rather than inferred runtime container
+shape (28 tests). The ARMI repair is also the smaller-generation branch's sole gain.
+Successful Graphistry and Dulwich traces contain earlier recovered syntax errors;
+these signals are retained, not treated as failing final patches.
+
+Boundary still loses the scalar fallback contract: it fixes x[()] but leaves integer
+PMF/PDF constants, whereas the control fixes those constants too. Its new SQLfluff
+option reaches the default and registry keyword list but omits config_info and the
+consuming behavior; seven tests fail after a malformed final edit and timeout.
+Its Canvas string route retains a permissive getattr before type validation, so an
+unsupported object still passes instead of raising TypeError. These are incomplete
+source repairs, not environment or scorer failures. The boundary paragraph alone
+does not guarantee that the agent actually performs each requested check.
+
+Smaller generation reduces measured mean cost but loses the canonical binder type,
+CRLF precedence (checking LF first consumes the Windows suffix), and coordinate
+membership (data rather than data.coords). All three are behavior regressions;
+no extra verification or fallback repairs them here. The allowance change is
+bundled: the root output/thinking configuration also changes inherited summarizer
+thinking. It is not an isolated output or thinking ablation and is not promoted.
+
+Schema-error/post-submission totals are 1/23 versus 0/4 in the Andrey pair and
+23/53 versus 13/41 in the alpha pair. No-edit timeout counts are 4/0/3/4 across
+268–271; no guarded-skill task-deadline refusal is observed. Boundary still spends
+4949 mean output tokens before a source edit versus 4559 in its control; compact
+spends 4532 versus 5641. These observational signals do not establish why an
+individual repair changed. Lower overhead counts cannot compensate for lost fixes.
+
+All four selected-cohort cost summaries satisfy the fitted two-hour reserve rule,
+but none establishes full317 or real four-L4 compliance. A concrete tail risk remains:
+268 Schemathesis3933 performs nineteen agent requests without a source edit, then
+an official compaction request with no output cap. That request consumes 5029 input
+and 20077 output tokens, 584 fitted model seconds and 738 H200 seconds; total phase1
+cost is 701 fitted seconds. The complete cost and timeout remain included. Root
+max_output_tokens does not bound this official request. Actual compaction thinking
+is 4096 for 268 and 1024 for 269–271, with no output cap in all 200 observed calls.
+
+The stock compaction configuration belongs to the evaluator App. No package-supported
+compaction override has been demonstrated; schema callback names require an organizer
+registry that this runner does not supply. Do not introduce a serving-side clamp or
+claim that the six-minute allocation is a strict per-call wall-time ceiling. The
+legacy compaction metadata helper now reflects inherited route thinking instead of
+hardcoded 4096/true; this changes recording only. Existing run.json/config bytes
+remain frozen, with measured HTTP details retained in compaction diagnostics.
+
+An unchanged-package three-way repeat is sequenced after 272–277: alpha control270,
+boundary271 and readable baseline268 on the same forty tasks. Both the method-specific
+alpha pair and the common baseline comparison will be reported. CPU compilation
+passes all three; fresh execution gates are still required before registration.
+Reject repeated losses and regressions; only stable, usage-complete evidence can
+advance an unchanged package to full external317. The 12-hour objective, documented
+reserve and actual L4 deployment check remain open gates.
