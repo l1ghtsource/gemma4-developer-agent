@@ -27,12 +27,12 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
-| [2026-10-10_339_baseline-control360-regression](2026-10-10_339_baseline-control360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
-| [2026-10-10_340_baseline-contract-loop-early-skill360-regression](2026-10-10_340_baseline-contract-loop-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
-| [2026-10-10_341_baseline-contract-context-early-skill360-regression](2026-10-10_341_baseline-contract-context-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
-| [2026-10-10_342_baseline-contract-edit-early-skill360-regression](2026-10-10_342_baseline-contract-edit-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
-| [2026-10-10_343_baseline-contract-probe-early-skill360-regression](2026-10-10_343_baseline-contract-probe-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
-| [2026-10-10_344_baseline-contract-combined-early-skill360-regression](2026-10-10_344_baseline-contract-combined-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
+| [2026-10-10_339_baseline-control360-regression](2026-10-10_339_baseline-control360-regression/experiment.md) | cv_v2 component_search, 360s | 106/159 observed | — | aborted; inconclusive |
+| [2026-10-10_340_baseline-contract-loop-early-skill360-regression](2026-10-10_340_baseline-contract-loop-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 106/159 observed | — | aborted; inconclusive |
+| [2026-10-10_341_baseline-contract-context-early-skill360-regression](2026-10-10_341_baseline-contract-context-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 105/159 observed | — | aborted; inconclusive |
+| [2026-10-10_342_baseline-contract-edit-early-skill360-regression](2026-10-10_342_baseline-contract-edit-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 104/159 observed | — | aborted; inconclusive |
+| [2026-10-10_343_baseline-contract-probe-early-skill360-regression](2026-10-10_343_baseline-contract-probe-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 106/159 observed | — | aborted; inconclusive |
+| [2026-10-10_344_baseline-contract-combined-early-skill360-regression](2026-10-10_344_baseline-contract-combined-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 105/159 observed | — | aborted; inconclusive |
 | [2026-10-10_302_baseline-literal-headroom6144-regression](2026-10-10_302_baseline-literal-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 11/40; unstable; narrow fitted reserve |
 | [2026-10-10_301_baseline-headroom6144-regression](2026-10-10_301_baseline-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 8/40; second headroom regression |
 | [2026-10-10_300_baseline-literal-edits360-regression](2026-10-10_300_baseline-literal-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 10/40; literal gain not reproduced |
@@ -385,3 +385,5 @@ Local-final blindness remains qualified; independent external_blind confirmation
 | [2026-10-10_336_baseline-staged-analyze-deep-single360-cv2](2026-10-10_336_baseline-staged-analyze-deep-single360-cv2/experiment.md) | cv_v2 full_comparison, 360s | 55/317 = 17.35% | Complete outcomes; usage unknown in 5 | done; reject |
 | [2026-10-10_337_baseline-staged-repair-medium-single360-cv2](2026-10-10_337_baseline-staged-repair-medium-single360-cv2/experiment.md) | cv_v2 full_comparison, 360s | 95/317 = 29.97% | Complete outcomes; usage unknown in 2 | done; reject |
 | [2026-10-10_338_baseline-staged-repair-deep-single360-cv2](2026-10-10_338_baseline-staged-repair-deep-single360-cv2/experiment.md) | cv_v2 full_comparison, 360s | 86/317 = 27.13% | Complete outcomes; usage unknown in 2 | done; reject |
+| [2026-10-10_345_glm-w4-verified-compression100](2026-10-10_345_glm-w4-verified-compression100/experiment.md) | external development,100 families | 0 verified originals/5 observed;15 attempts | Wide GLM → action compression → fresh replay | aborted; context failure;95 unrun |
+| [2026-10-10_346_glm-w4-compaction-compression100](2026-10-10_346_glm-w4-compaction-compression100/experiment.md) | Same fixed100 development tasks | Pending100 outcomes | Audited compaction → verified action replay | planned |

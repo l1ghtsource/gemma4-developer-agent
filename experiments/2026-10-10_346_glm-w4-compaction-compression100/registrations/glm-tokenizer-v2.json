@@ -1,0 +1,11 @@
+{
+  "model_revision": "eb9eb208eb0d988989d07a6a12d0fdeb5f52574a",
+  "path": "/data/projects/a_akifev/models/glm-5-3-flash",
+  "files": {
+    "chat_template.jinja": "0c4099f3382d6c92700dfb99725025360966fd73032f0ecf32377c0d9e6309c5",
+    "config.json": "bb8f01c42cb92a52ca72e65afb4d5bd8d11aef083cd210e8de25dfb904f23e9f",
+    "tokenizer.json": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+    "tokenizer_config.json": "98b1271574f41abf89427ae2dda030d94dc9478f0edc5a8bd240db213c6fd5fc"
+  },
+  "role": "Compressor input preflight tokenizer; frozen before collection launch"
+}

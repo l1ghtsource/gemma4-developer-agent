@@ -21,6 +21,9 @@ dependencies = [
 
 [project.optional-dependencies]
 mining = ["repo2rlenv==0.9.3"]
+trajectories = [
+    "transformers==5.13.1",
+]
 
 [build-system]
 requires = ["hatchling==1.32.4"]

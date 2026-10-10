@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "actual_GLM_plan": true,
+  "fresh_base_replay": true,
+  "real_observations": true,
+  "functional_fixture_passed": true,
+  "SFT_masks_proved": true,
+  "budget": {
+    "passed": true,
+    "errors": [],
+    "sequence_tokens": 2506,
+    "max_context_tokens": 2506,
+    "generated_tokens": 233,
+    "tool_calls": 4,
+    "turns": 5,
+    "tool_wall_s": 0.9247016820008866,
+    "virtual_l4_s": 9.970436682000885,
+    "per_request": [
+      {
+        "prompt_tokens": 2099,
+        "completion_tokens": 54,
+        "virtual_l4_s": 3.124355
+      },
+      {
+        "prompt_tokens": 2188,
+        "completion_tokens": 35,
+        "virtual_l4_s": 1.19325
+      },
+      {
+        "prompt_tokens": 2292,
+        "completion_tokens": 54,
+        "virtual_l4_s": 1.75842
+      },
+      {
+        "prompt_tokens": 2380,
+        "completion_tokens": 26,
+        "virtual_l4_s": 0.94302
+      },
+      {
+        "prompt_tokens": 2442,
+        "completion_tokens": 64,
+        "virtual_l4_s": 2.02669
+      }
+    ],
+    "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+    "real_l4_qualified": false
+  },
+  "fixture_only": true
+}

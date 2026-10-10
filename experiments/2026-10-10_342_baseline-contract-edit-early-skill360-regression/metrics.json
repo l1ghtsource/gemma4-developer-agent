@@ -1,12 +1,17 @@
 {
   "schema_version": "experiment_v2",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "derived": null,
   "progress": {
-    "completed": 0,
-    "planned": 159
+    "completed": 104,
+    "planned": 159,
+    "observed_passes": 29,
+    "partial": true
   },
-  "decision": "pending",
-  "started_at_utc": "2026-10-10T15:46:20.259968+00:00"
+  "decision": "inconclusive",
+  "started_at_utc": "2026-10-10T15:46:20.259968+00:00",
+  "pid": 2104972,
+  "stopped_at_utc": "2026-10-10T17:09:57.538522+00:00",
+  "stop_reason": "Stopped by user to transition to GLM teacher trace collection; incomplete quality series is inconclusive."
 }

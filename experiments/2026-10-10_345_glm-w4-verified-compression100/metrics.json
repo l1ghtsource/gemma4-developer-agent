@@ -1,0 +1,45 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-10_345_glm-w4-verified-compression100",
+  "status": "aborted",
+  "incomplete": true,
+  "planned": 100,
+  "completed": 5,
+  "unrun": 95,
+  "accepted": 0,
+  "teacher_attempts": 15,
+  "teacher_success_first_attempt": 0,
+  "teacher_success_any_attempt": 0,
+  "finished_at_utc": "2026-10-10T18:44:13.216187+00:00",
+  "provider_cost": {
+    "observed_calls": 1000,
+    "calls_with_usage": 997,
+    "prompt_tokens_known": 40500757,
+    "completion_tokens_known": 525547,
+    "reasoning_tokens_known": 413509,
+    "sum_call_wall_s": 9825.709362228168,
+    "interrupted_calls_possible": [
+      {
+        "stage": "artifacts/tirth8205__code-review-graph-754/teacher-0",
+        "error": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - This model's maximum context length is 131072 tokens. However, you requested 32768 output tokens and your prompt contains at least 98305 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=98305)",
+        "additional_usage": null
+      },
+      {
+        "stage": "artifacts/tirth8205__code-review-graph-754/teacher-1",
+        "error": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - This model's maximum context length is 131072 tokens. However, you requested 32768 output tokens and your prompt contains at least 98305 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=98305)",
+        "additional_usage": null
+      },
+      {
+        "stage": "artifacts/tirth8205__code-review-graph-754/teacher-2",
+        "error": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - This model's maximum context length is 131072 tokens. However, you requested 32768 output tokens and your prompt contains at least 98305 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=98305)",
+        "additional_usage": null
+      }
+    ],
+    "unfinished_requests": [],
+    "complete_cost": false,
+    "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+  },
+  "decision": "inconclusive",
+  "decision_reason": "Initial five finished with zero verified originals; three attempts hit context overflow. The remaining95 are unrun. A separately frozen revision keeps all100 IDs and environments; no complete yield or quality comparison is claimed.",
+  "replacement_exp": "2026-10-10_346_glm-w4-compaction-compression100"
+}

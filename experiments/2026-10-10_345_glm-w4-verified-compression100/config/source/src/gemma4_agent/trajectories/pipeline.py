@@ -1,0 +1,312 @@
+import asyncio
+import fcntl
+import json
+import multiprocessing
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+from typing import Any
+
+from gemma4_agent.trajectories.agent import context, initial_prompt, instrument_tools, solve
+from gemma4_agent.trajectories.budgets import check_limits, gemma_messages, training_encoding
+from gemma4_agent.trajectories.compression import compression_request, parse_plan
+from gemma4_agent.trajectories.contracts import CollectionConfig, digest, write_json
+from gemma4_agent.trajectories.provider import compress
+from gemma4_agent.trajectories.sandbox import NativeSandbox, execute_plan
+from gemma4_agent.trajectories.verifier import verify
+
+
+def validate_inputs(root: Path) -> tuple[CollectionConfig, dict[str, Any]]:
+    manifest = json.loads((root / "manifest.json").read_text())
+    for name, expected in [
+        ("config.json", manifest["config_sha256"]),
+        ("tasks.jsonl", manifest["tasks_sha256"]),
+        ("evaluator/tasks.jsonl", manifest["evaluator_tasks_sha256"]),
+    ]:
+        if digest(root / name) != expected:
+            raise ValueError("Frozen input changed: " + name)
+    for name, expected in manifest.get("policy_hashes", {}).items():
+        if digest(root / "policy" / name) != expected:
+            raise ValueError("Frozen policy changed: " + name)
+    return CollectionConfig.model_validate_json((root / "config.json").read_text()), manifest
+
+
+async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
+    config, manifest = validate_inputs(root)
+    iid = task["instance_id"]
+    output = root / "artifacts" / iid
+    output.mkdir(parents=True, exist_ok=True)
+    checkpoint = output / "result.json"
+    if checkpoint.exists():
+        return json.loads(checkpoint.read_text())
+    binding = manifest["bindings"][iid]
+    snapshot, evidence = Path(binding["snapshot"]), Path(binding["evidence"])
+    if (
+        digest(snapshot) != binding["snapshot_sha256"]
+        or digest(evidence / "verification.json") != binding["verification_sha256"]
+    ):
+        raise ValueError("Pinned task evidence changed")
+    for name, expected in binding.get("evidence_hashes", {}).items():
+        if digest(evidence / name) != expected:
+            raise ValueError("Pinned environment evidence changed: " + name)
+    evaluator = next(
+        json.loads(line)
+        for line in (root / "evaluator/tasks.jsonl").read_text().splitlines()
+        if json.loads(line)["instance_id"] == iid
+    )
+    profile = json.loads((evidence / "config.json").read_text())["repositories"][0]
+    sandbox = NativeSandbox(config.docker_host, digest(root / "manifest.json")[:16])
+    result: dict[str, Any] = {"instance_id": iid, "accepted": False, "attempts": []}
+    started = time.monotonic()
+    try:
+        image = await asyncio.to_thread(sandbox.image, evidence)
+        for teacher_attempt in range(config.teacher_attempts):
+            long_dir = output / f"teacher-{teacher_attempt}"
+            long_dir.mkdir(exist_ok=True)
+            solve_file = long_dir / "solve.json"
+            if solve_file.exists():
+                long = json.loads(solve_file.read_text())
+            else:
+                container = await asyncio.to_thread(
+                    sandbox.start, image, snapshot, task["base_commit"], str(long_dir)
+                )
+                try:
+                    sandbox.prepare(container, profile.get("prepare_commands", []))
+                    long = await solve(
+                        config, sandbox, container, task, root / "policy/teacher", long_dir
+                    )
+                finally:
+                    await asyncio.to_thread(sandbox.stop, container)
+            attempt: dict[str, Any] = {
+                "teacher_attempt": teacher_attempt,
+                "solver_error": long["error"],
+                "compressions": [],
+            }
+            result["attempts"].append(attempt)
+            try:
+                original_verification = long_dir / "verification/result.json"
+                verified = (
+                    json.loads(original_verification.read_text())
+                    if original_verification.exists()
+                    else await asyncio.to_thread(
+                        verify,
+                        sandbox,
+                        image,
+                        snapshot,
+                        task,
+                        evaluator,
+                        evidence,
+                        long_dir / "patch.diff",
+                        long_dir / "verification",
+                    )
+                )
+                attempt["verified"] = verified["passed"]
+                if not verified["passed"] or not long["provider"]["usage_complete"]:
+                    continue
+            except Exception as exc:
+                attempt["verification_error"] = type(exc).__name__ + ": " + str(exc)
+                continue
+            previous_error = ""
+            for compression_attempt in range(config.compression_attempts):
+                short_dir = long_dir / f"compressed-{compression_attempt}"
+                short_dir.mkdir(exist_ok=True)
+                compression_result: dict[str, Any] = {"attempt": compression_attempt}
+                attempt["compressions"].append(compression_result)
+                try:
+                    request = compression_request(
+                        task["problem_statement"],
+                        long["rollout"],
+                        long["tools"],
+                        config.student,
+                        compression_attempt,
+                        previous_error,
+                    )
+                    (short_dir / "compression_request.json").write_text(
+                        json.dumps(request, ensure_ascii=False)
+                    )
+                    if (short_dir / "plan.txt").exists():
+                        text = (short_dir / "plan.txt").read_text()
+                        usage = json.loads((short_dir / "usage.json").read_text())
+                    else:
+                        text, usage = await compress(config, short_dir, request)
+                        (short_dir / "plan.txt").write_text(text)
+                        write_json(short_dir / "usage.json", usage)
+                    plan = parse_plan(
+                        text, {tool["function"]["name"] for tool in long["tools"]}, config.student
+                    )
+                    write_json(short_dir / "plan.json", plan.model_dump())
+                    container = await asyncio.to_thread(
+                        sandbox.start, image, snapshot, task["base_commit"], str(short_dir)
+                    )
+                    try:
+                        sandbox.prepare(container, profile.get("prepare_commands", []))
+                        ctx = context(config, sandbox, container, task, short_dir, teacher=False)
+                        messages = [
+                            {
+                                "role": "system",
+                                "content": (root / "policy/student/prompts/system.md").read_text(),
+                            },
+                            {"role": "user", "content": initial_prompt(task, ctx)},
+                        ]
+                        observations, seconds = execute_plan(
+                            plan.steps, instrument_tools(ctx, short_dir), messages
+                        )
+                        if not ctx.patch_submitted or not ctx.submitted_patch:
+                            raise ValueError("Replay did not submit a nonempty production patch")
+                        if plan.final:
+                            messages.append({"role": "assistant", "content": plan.final})
+                        write_json(short_dir / "messages.json", messages)
+                        write_json(short_dir / "observations.json", observations)
+                        (short_dir / "patch.diff").write_text(ctx.submitted_patch)
+                    finally:
+                        await asyncio.to_thread(sandbox.stop, container)
+                    from transformers import AutoTokenizer
+
+                    tokenizer = AutoTokenizer.from_pretrained(
+                        config.gemma_tokenizer, local_files_only=True, trust_remote_code=True
+                    )
+                    if tokenizer is None:
+                        raise ValueError("Gemma tokenizer could not be loaded")
+                    budget = check_limits(
+                        tokenizer, messages, long["tools"], config.student, seconds
+                    )
+                    write_json(short_dir / "budget.json", budget)
+                    compression_result["budget"] = budget
+                    if not budget["passed"]:
+                        previous_error = "Budget exceeded: " + "; ".join(budget["errors"])
+                        continue
+                    verified = await asyncio.to_thread(
+                        verify,
+                        sandbox,
+                        image,
+                        snapshot,
+                        task,
+                        evaluator,
+                        evidence,
+                        short_dir / "patch.diff",
+                        short_dir / "verification",
+                    )
+                    compression_result["verified"] = verified["passed"]
+                    if not verified["passed"]:
+                        # No hidden test names, outputs or expected values reach the compressor.
+                        previous_error = ""
+                        continue
+                    record = {
+                        "instance_id": iid,
+                        "repo": task["repo"],
+                        "base_commit": task["base_commit"],
+                        "messages": gemma_messages(messages),
+                        "tools": long["tools"],
+                        "budget": budget,
+                        "patch_sha256": digest(short_dir / "patch.diff"),
+                        "replay_sha256": digest(short_dir / "observations.json"),
+                        "verification_sha256": digest(short_dir / "verification/result.json"),
+                        "cohort_sha256": digest(root / "manifest.json"),
+                        "teacher_attempt": teacher_attempt,
+                        "compression_attempt": compression_attempt,
+                        "loss_policy": "Assistant messages only; real tool observations are context, never targets",
+                        "scope": manifest["isolation_scope"],
+                        "teacher_pretraining_overlap_unknown": True,
+                        "license_spdx": binding["license"],
+                        "teacher_usage_sha256": digest(long_dir / "solve.json"),
+                        "compressor_usage_sha256": digest(short_dir / "usage.json"),
+                        "encoding": training_encoding(tokenizer, messages, long["tools"]),
+                    }
+                    write_json(short_dir / "sft.json", record)
+                    result.update(accepted=True, sft=str(short_dir / "sft.json"))
+                    break
+                except Exception as exc:
+                    previous_error = type(exc).__name__ + ": " + str(exc)
+                    compression_result["error"] = previous_error
+                    write_json(short_dir / "failure.json", {"error": previous_error})
+            if result["accepted"]:
+                break
+    except Exception as exc:
+        result["error"] = type(exc).__name__ + ": " + str(exc)
+    finally:
+        sandbox.close()
+    result["wall_s"] = time.monotonic() - started
+    write_json(checkpoint, result)
+    return result
+
+
+def task_worker(root: str, task: dict[str, Any]) -> dict[str, Any]:
+    return asyncio.run(collect_task(Path(root), task))
+
+
+def export(root: Path) -> dict[str, Any]:
+    config, manifest = validate_inputs(root)
+    results = []
+    rows = []
+    for task in map(json.loads, (root / "tasks.jsonl").read_text().splitlines()):
+        checkpoint = root / "artifacts" / task["instance_id"] / "result.json"
+        if not checkpoint.exists():
+            continue
+        result = json.loads(checkpoint.read_text())
+        results.append(result)
+        if result["accepted"]:
+            record = json.loads(Path(result["sft"]).read_text())
+            if not record["budget"]["passed"]:
+                raise ValueError("Attempt to export a rejected trajectory")
+            rows.append(record)
+    target = root / "sft.jsonl"
+    temporary = root / "sft.jsonl.tmp"
+    temporary.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+    temporary.replace(target)
+    summary = {
+        "schema": "verified_teacher_sft_v1",
+        "planned": config.tasks,
+        "completed": len(results),
+        "accepted": len(rows),
+        "rejected": len(results) - len(rows),
+        "status": "complete" if len(results) == config.tasks else "running",
+        "sft_sha256": digest(target),
+        "cohort_sha256": digest(root / "manifest.json"),
+        "n_families": manifest["n_families"],
+        "teacher_success_first_attempt": sum(
+            bool(r["attempts"] and r["attempts"][0].get("verified")) for r in results
+        ),
+        "teacher_success_any_attempt": sum(
+            any(a.get("verified") for a in r["attempts"]) for r in results
+        ),
+        "quality_scope": "Two independent clean verifications of teacher patch and replay patch; fixed 100-task development cohort",
+        "runtime_scope": "Gemma tokenizer and virtual L4 estimate; no real L4 certification",
+        "failures": [
+            {"instance_id": r["instance_id"], "error": r.get("error"), "attempts": r["attempts"]}
+            for r in results
+            if not r["accepted"]
+        ],
+    }
+    write_json(root / "status.json", summary)
+    return summary
+
+
+def run_collection(root: Path, limit: int | None = None) -> dict[str, Any]:
+    config, _ = validate_inputs(root)
+    lock = (root / "controller.lock").open("w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        tasks = list(map(json.loads, (root / "tasks.jsonl").read_text().splitlines()))
+        if limit is not None:
+            tasks = tasks[:limit]
+        pending = [
+            task
+            for task in tasks
+            if not (root / "artifacts" / task["instance_id"] / "result.json").exists()
+        ]
+        with ProcessPoolExecutor(
+            max_workers=config.workers, mp_context=multiprocessing.get_context("spawn")
+        ) as pool:
+            futures = {pool.submit(task_worker, str(root), task): task for task in pending}
+            for future in as_completed(futures):
+                result = future.result()
+                print(
+                    json.dumps(
+                        {"instance_id": result["instance_id"], "accepted": result["accepted"]}
+                    ),
+                    flush=True,
+                )
+                export(root)
+        return export(root)
+    finally:
+        lock.close()

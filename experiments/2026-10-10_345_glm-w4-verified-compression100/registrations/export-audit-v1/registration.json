@@ -1,0 +1,17 @@
+{
+  "registered_at_utc": "2026-10-10T18:06:59.055393+00:00",
+  "role": "Independent read-only artifact verifier; producer inputs and source unchanged",
+  "files": {
+    "audit.py": "7d8db8cdb5fd8277d6cab9a9f5265112676f09b6bc348d69376d8cddd7305404",
+    "budgets.py": "1d36755a36cce108ed0b1055d42383fe5f72b87adc60420c6ad6fba86627f6ba",
+    "contracts.py": "f76b0dcba6d466e158737f37a382de4ba6cf6a6415798f92f4371615763a2a8c"
+  },
+  "required_checks": [
+    "complete provider usage without interrupted solve",
+    "two fresh teacher and replay verdicts",
+    "exact execution-ledger observations",
+    "Gemma budgets and assistant-only labels recomputed",
+    "provenance hashes"
+  ],
+  "runtime_limitations": "Projected successful-target mean is descriptive; it excludes failed student sessions and does not certify the12h full deployment workload"
+}

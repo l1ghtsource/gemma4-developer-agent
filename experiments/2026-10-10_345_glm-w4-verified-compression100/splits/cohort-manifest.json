@@ -1,0 +1,3423 @@
+{
+  "schema": "teacher_cohort_v1",
+  "policy_hashes": {
+    "provenance.json": "3422111e1e0e6f86cb589b2674505a5b8e18d6e680854e4173c75ee1cdb6b415",
+    "original/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "original/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+    "teacher/agent.yaml": "4bbb06718a6b69681fe3655bb5861325c4998903185f25a1af08be6068e539ca",
+    "teacher/eval_config.yaml": "224c03b2a34240c08855f2d81005b070119bbfa01e58be9c3ec63a37fd149fb0",
+    "student/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "student/eval_config.yaml": "3e93f7fac6a6916e96963d504ebcbcd2270aea314169d2620bf56de043cf271a",
+    "original/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "original/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a",
+    "teacher/configs/sampling.yaml": "176c9de22727346368c9eb38164ad261b785e2781e7ad16279c352fa3375f9c8",
+    "teacher/prompts/system.md": "98b32b7811114a84d6be214f945a521e6b4e28a4ac76c81d240f0ba1efb8491b",
+    "student/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "student/prompts/system.md": "2947ba2e1d3206197d3de63d1327f82effd48a22ca904df816506bf694af00c6"
+  },
+  "source_release": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/.native-dataset-v2-publisher/release-67578b8f8f0c4bdfaf59c6e95895cde5",
+  "source_manifest_sha256": "3cd2df7d10e3370cc9bae8728002817c5abb86a958dc75c79c648b5b7f0d53ca",
+  "source_solver_sha256": "0893c16425a701414600de663af849683f6cc13b3e83b003b2400b7a2077282e",
+  "config_sha256": "ee3e9322125addd9b719f0cb04e0db1713eaabc6844a90ef19f64992a4d5ebf4",
+  "tasks_sha256": "015a755bdd683ec99e548e20e853b8afbe233957e168e8b46bc2297b71dc7185",
+  "n_tasks": 100,
+  "evaluator_tasks_sha256": "ea0753f77e0d527d1d3f5c88746e9b223e82c36497c2e190d222d6f7edd6779e",
+  "n_families": 100,
+  "selection": "Seeded owner-family round robin; no teacher outcome selection",
+  "exclusions": [
+    "absaoss",
+    "absaoss/generate-release-notes",
+    "aeon-toolkit",
+    "aeon-toolkit/aeon",
+    "aeye-lab",
+    "aeye-lab/pymovements",
+    "agronholm",
+    "agronholm/sqlacodegen",
+    "all-hands-ai",
+    "all-hands-ai/openhands-aci",
+    "amaranth-lang",
+    "amaranth-lang/amaranth",
+    "aspp",
+    "aspp/pelita",
+    "astanin",
+    "astanin/python-tabulate",
+    "astropy",
+    "authlib",
+    "authlib/authlib",
+    "avaiga",
+    "avaiga/taipy",
+    "aws-cloudformation",
+    "aws-cloudformation/cfn-lint",
+    "aws-cloudformation/cfn-python-lint",
+    "azuread",
+    "azuread/microsoft-authentication-library-for-python",
+    "beeware",
+    "beeware/briefcase",
+    "brianpugh",
+    "brianpugh/cyclopts",
+    "bridgecrewio",
+    "bridgecrewio/checkov",
+    "callowayproject",
+    "callowayproject/bump-my-version",
+    "canonical",
+    "canonical/operator",
+    "canopen-python",
+    "canopen-python/canopen",
+    "capitalone",
+    "capitalone/datacompy",
+    "cdent",
+    "cdent/gabbi",
+    "cekit",
+    "cekit/cekit",
+    "cloudtools",
+    "cloudtools/troposphere",
+    "con",
+    "con/nwb2bids",
+    "conan-io",
+    "conan-io/conan",
+    "containers",
+    "containers/ramalama",
+    "cpp-linter",
+    "cpp-linter/cpp-linter-hooks",
+    "cs-si",
+    "cs-si/eodag",
+    "cta-observatory",
+    "cta-observatory/ctapipe",
+    "dask",
+    "dask/fastparquet",
+    "databricks",
+    "databricks/dbt-databricks",
+    "deepset-ai",
+    "deepset-ai/haystack",
+    "delgan",
+    "delgan/loguru",
+    "deshaw",
+    "deshaw/pyflyby",
+    "django",
+    "dpkp",
+    "dpkp/kafka-python",
+    "dstackai",
+    "dstackai/gpuhunt",
+    "dwavesystems",
+    "dwavesystems/dwave-system",
+    "dynaconf",
+    "dynaconf/dynaconf",
+    "encode",
+    "encode/django-rest-framework",
+    "facelessuser",
+    "facelessuser/pymdown-extensions",
+    "fastapi",
+    "feature-engine",
+    "feature-engine/feature_engine",
+    "flexget",
+    "flexget/flexget",
+    "fonttools",
+    "fonttools/fonttools",
+    "fsspec",
+    "fsspec/universal_pathlib",
+    "galileo-galilei",
+    "galileo-galilei/kedro-mlflow",
+    "gammapy",
+    "gammapy/gammapy",
+    "geopandas",
+    "geopandas/geopandas",
+    "getmoto",
+    "getmoto/moto",
+    "google",
+    "google/secops-wrapper",
+    "googlefonts",
+    "googlefonts/ufo2ft",
+    "graphistry",
+    "graphistry/pygraphistry",
+    "hgrecco",
+    "hgrecco/pint",
+    "hgrecco/pint-pandas",
+    "holoviz",
+    "holoviz/holoviews",
+    "holoviz/param",
+    "idaholab",
+    "idaholab/montepy",
+    "iluvcapra",
+    "iluvcapra/pycmx",
+    "ipython",
+    "ipython/ipython",
+    "iterative",
+    "iterative/dvc",
+    "iterative/shtab",
+    "jelmer",
+    "jelmer/dulwich",
+    "joke2k",
+    "joke2k/django-environ",
+    "joke2k/faker",
+    "joshuadavidthomas",
+    "joshuadavidthomas/django-bird",
+    "jsonpickle",
+    "jsonpickle/jsonpickle",
+    "juaai",
+    "juaai/stationbench",
+    "kedro-org",
+    "kedro-org/kedro",
+    "keon",
+    "keon/algorithms",
+    "kinto",
+    "kinto/kinto-http.py",
+    "koaning",
+    "koaning/scikit-lego",
+    "koxudaxi",
+    "koxudaxi/datamodel-code-generator",
+    "kozea",
+    "kozea/radicale",
+    "kozea/weasyprint",
+    "lektor",
+    "lektor/lektor",
+    "lincolnloop",
+    "lincolnloop/goodconf",
+    "litestar-org",
+    "litestar-org/polyfactory",
+    "luolingchun",
+    "luolingchun/flask-openapi3",
+    "macbre",
+    "macbre/sql-metadata",
+    "mahjongrepository",
+    "mahjongrepository/mahjong",
+    "marketsquare",
+    "marketsquare/robotframework-robocop",
+    "marshmallow-code",
+    "marshmallow-code/marshmallow",
+    "matchms",
+    "matchms/matchms",
+    "materialsproject",
+    "materialsproject/custodian",
+    "matplotlib",
+    "matthewwithanm",
+    "matthewwithanm/python-markdownify",
+    "meltano",
+    "meltano/sdk",
+    "mesonbuild",
+    "mesonbuild/meson",
+    "microsoft",
+    "microsoft/fabric-cicd",
+    "microsoft/qcodes",
+    "mindscapehq",
+    "mindscapehq/raygun4py",
+    "mitmproxy",
+    "mitmproxy/mitmproxy",
+    "mitmproxy/pdoc",
+    "mmcdermott",
+    "mmcdermott/meds_transforms",
+    "more-itertools",
+    "more-itertools/more-itertools",
+    "mpmath",
+    "mpmath/mpmath",
+    "mwouts",
+    "mwouts/jupytext",
+    "narwhals-dev",
+    "narwhals-dev/narwhals",
+    "nesquena",
+    "nesquena/hermes-webui",
+    "networkx",
+    "networkx/networkx",
+    "niconoe",
+    "niconoe/pyinaturalist",
+    "nilearn",
+    "nilearn/nilearn",
+    "numpy",
+    "octodns",
+    "octodns/octodns",
+    "ome-zarr-models",
+    "ome-zarr-models/ome-zarr-models-py",
+    "omni-us",
+    "omni-us/jsonargparse",
+    "openmdao",
+    "openmdao/dymos",
+    "openmrslab",
+    "openmrslab/suspect",
+    "oracle",
+    "oracle/macaron",
+    "pallets",
+    "pallets/click",
+    "pandas-dev",
+    "pasqal-io",
+    "pasqal-io/pulser",
+    "pdfminer",
+    "pdfminer/pdfminer.six",
+    "pennylaneai",
+    "pennylaneai/pennylane",
+    "piskvorky",
+    "piskvorky/smart_open",
+    "praw-dev",
+    "praw-dev/praw",
+    "privacyidea",
+    "privacyidea/privacyidea",
+    "prjemian",
+    "prjemian/spec2nexus",
+    "projectmesa",
+    "projectmesa/mesa",
+    "psd-tools",
+    "psd-tools/psd-tools",
+    "psf",
+    "pvlib",
+    "pvlib/pvlib-python",
+    "pycqa",
+    "pycqa/isort",
+    "pydata",
+    "pydata/sparse",
+    "pydata/xarray",
+    "pydicom",
+    "pydicom/pydicom",
+    "pyjanitor-devs",
+    "pyjanitor-devs/pyjanitor",
+    "pylint-dev",
+    "pymc-devs",
+    "pymc-devs/pymc",
+    "pyomo",
+    "pyomo/pyomo",
+    "pypa",
+    "pypa/build",
+    "pypa/cibuildwheel",
+    "pypa/setuptools",
+    "pypa/twine",
+    "pypa/virtualenv",
+    "pypsa",
+    "pypsa/linopy",
+    "pypsa/pypsa",
+    "pysmt",
+    "pysmt/pysmt",
+    "pytest-dev",
+    "pytest-dev/pyfakefs",
+    "python",
+    "python-babel",
+    "python-babel/babel",
+    "python-control",
+    "python-control/python-control",
+    "python-markdown",
+    "python-markdown/markdown",
+    "python-scim",
+    "python-scim/scim2-models",
+    "python-wheel-build",
+    "python-wheel-build/fromager",
+    "python/typing_extensions",
+    "qbraid",
+    "qbraid/pyqasm",
+    "quantecon",
+    "quantecon/quantecon.py",
+    "reflex-dev",
+    "reflex-dev/reflex",
+    "researchobject",
+    "researchobject/ro-crate-py",
+    "rwth-i6",
+    "rwth-i6/returnn",
+    "schemathesis",
+    "schemathesis/schemathesis",
+    "scikit-learn",
+    "scikit-learn/scikit-learn",
+    "scikit-rf",
+    "scikit-rf/scikit-rf",
+    "scipp",
+    "scipp/plopp",
+    "scipy",
+    "scitools",
+    "scitools/iris",
+    "sciunto-org",
+    "sciunto-org/python-bibtexparser",
+    "scrapy",
+    "scrapy/scrapy",
+    "sdv-dev",
+    "sdv-dev/copulas",
+    "sdv-dev/rdt",
+    "skrub-data",
+    "skrub-data/skrub",
+    "sktime",
+    "sktime/skpro",
+    "softlayer",
+    "softlayer/softlayer-python",
+    "spacetelescope",
+    "spacetelescope/gwcs",
+    "spack",
+    "spack/spack",
+    "spdx",
+    "spdx/tools-python",
+    "sphinx-doc",
+    "sphinx-doc/sphinx",
+    "spulec",
+    "spulec/freezegun",
+    "sqlfluff",
+    "sqlfluff/sqlfluff",
+    "stanfordnlp",
+    "stanfordnlp/dspy",
+    "stefmolin",
+    "stefmolin/data-morph",
+    "stfc",
+    "stfc/fparser",
+    "stfc/psyclone",
+    "stravalib",
+    "stravalib/stravalib",
+    "sunpy",
+    "sunpy/sunpy",
+    "sympy",
+    "sympy/sympy",
+    "systemd",
+    "systemd/mkosi",
+    "tefra",
+    "tefra/xsdata",
+    "terrapower",
+    "terrapower/armi",
+    "textualize",
+    "theupdateframework",
+    "theupdateframework/python-tuf",
+    "tianocore",
+    "tianocore/edk2-pytool-library",
+    "tobymao",
+    "tobymao/sqlglot",
+    "tox-dev",
+    "tox-dev/pipdeptree",
+    "tox-dev/tox",
+    "tweag",
+    "tweag/fawltydeps",
+    "ucfopen",
+    "ucfopen/canvasapi",
+    "unidata",
+    "unidata/metpy",
+    "unit8co",
+    "unit8co/darts",
+    "useblocks",
+    "useblocks/sphinx-needs",
+    "vega",
+    "vega/altair",
+    "vndee",
+    "vndee/llm-sandbox",
+    "vprusso",
+    "vprusso/toqito",
+    "wemake-services",
+    "wemake-services/wemake-python-styleguide",
+    "wireservice",
+    "wireservice/csvkit",
+    "wntrblm",
+    "wntrblm/nox",
+    "xlsform",
+    "xlsform/pyxform",
+    "youssofal",
+    "youssofal/mtplx",
+    "yt-dlp",
+    "yt-dlp/yt-dlp",
+    "yt-project",
+    "yt-project/unyt",
+    "yukinarit",
+    "yukinarit/pyserde",
+    "zwicker-group",
+    "zwicker-group/py-pde"
+  ],
+  "exclusion_manifests": [
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/_splits/cv_v2/manifest.json",
+      "sha256": "f6f089d0d44d618d1f82673d792febb879ca6fd920dd15c4b5b518e2749363c9"
+    }
+  ],
+  "rejected": [
+    {
+      "instance_id": "BrianPugh__cyclopts-843",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "BrianPugh__cyclopts-845",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "BrianPugh__cyclopts-846",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "BrianPugh__cyclopts-877",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "BrianPugh__cyclopts-879",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "BrianPugh__cyclopts-881",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "BrianPugh__cyclopts-934",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "CS-SI__eodag-2267",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "CS-SI__eodag-2279",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "CS-SI__eodag-2320",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "CS-SI__eodag-2354",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Delgan__loguru-1236",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Delgan__loguru-1304",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Delgan__loguru-1410",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Delgan__loguru-1451",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "MarketSquare__robotframework-requests-393",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "MarketSquare__robotframework-robocop-1788",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "OpenMDAO__dymos-1182",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "OpenMDAO__dymos-1191",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__autoflake-285",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__autoflake-291",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__autoflake-338",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__autoflake-339",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__autoflake-354",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__autoflake-366",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__docformatter-313",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__docformatter-362",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__docformatter-363",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__docformatter-364",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__docformatter-374",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__isort-2542",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__isort-2547",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__isort-2558",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__isort-2563",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__isort-2568",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__isort-2574",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__isort-2581",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__isort-2597",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__isort-2647",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__isort-2653",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__pyflakes-799",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__pyflakes-801",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "PyCQA__pyflakes-836",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Python-Markdown__markdown-1440",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Python-Markdown__markdown-1494",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Python-Markdown__markdown-1546",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Python-Markdown__markdown-1572",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Python-Markdown__markdown-1587",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Python-Markdown__markdown-1592",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "Python-Markdown__markdown-1649",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "QuantEcon__QuantEcon.py-769",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "astanin__python-tabulate-243",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "astanin__python-tabulate-268",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "astanin__python-tabulate-308",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "astanin__python-tabulate-362",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "astanin__python-tabulate-386",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "astanin__python-tabulate-410",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "astropy__astroplan-636",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "capitalone__datacompy-563",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "capitalone__datacompy-569",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "cloudtools__troposphere-2225",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "cloudtools__troposphere-2270",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "cloudtools__troposphere-2331",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20146",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20150",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20156",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20158",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20163",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20172",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20188",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20189",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20198",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20208",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20217",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20218",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20219",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20228",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20263",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20265",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20266",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20269",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20271",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20283",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20336",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20341",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20354",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20356",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20363",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20369",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "conan-io__conan-20371",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "dask__dask-12380",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "dask__dask-jobqueue-675",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "django__asgiref-471",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "django__asgiref-478",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "django__asgiref-508",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "django__asgiref-523",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "django__asgiref-563",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "facelessuser__soupsieve-308",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "feature-engine__feature_engine-970",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "fsspec__filesystem_spec-2070",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "fsspec__filesystem_spec-2073",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "fsspec__filesystem_spec-2114",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "fsspec__filesystem_spec-2118",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "fsspec__filesystem_spec-2137",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "fsspec__filesystem_spec-2165",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "fsspec__filesystem_spec-2212",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "fsspec__s3fs-1041",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "getmoto__moto-10175",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "getmoto__moto-10180",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "getmoto__moto-10197",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "getmoto__moto-10213",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "getmoto__moto-10246",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "google__langextract-189",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "google__langextract-211",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "google__langextract-227",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "google__langextract-359",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "google__langextract-423",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "google__langextract-464",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "google__langextract-544",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "google__mobly-1001",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "google__mobly-1019",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "google__yapf-1173",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "googlefonts__fontmake-1173",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "googlefonts__glyphsLib-1060",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "googlefonts__glyphsLib-1108",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "googlefonts__glyphsLib-1133",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "googlefonts__glyphsLib-1137",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "googlefonts__glyphsLib-1168",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "googlefonts__glyphsLib-1173",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "googlefonts__glyphsLib-1183",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__ipykernel-1521",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__ipykernel-1558",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__ipykernel-1565",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__ipython-15185",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__ipython-15236",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__ipython-15265",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__ipython-15288",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__ipython-15348",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__ipython-15355",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__ipython-15381",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ipython__traitlets-903",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__django-environ-520",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__django-environ-573",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__django-environ-588",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__django-environ-589",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__django-environ-591",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__django-environ-592",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__django-environ-607",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__django-environ-618",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2279",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2291",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2299",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2302",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2306",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2309",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2324",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2363",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2373",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2378",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2396",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2403",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2404",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "joke2k__faker-2427",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "keon__algorithms-2743",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "koaning__scikit-lego-736",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "koaning__scikit-lego-812",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "litestar-org__polyfactory-712",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "litestar-org__polyfactory-788",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "litestar-org__polyfactory-793",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "litestar-org__polyfactory-858",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "luolingchun__flask-openapi-123",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "luolingchun__flask-openapi-133",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "luolingchun__flask-openapi-141",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "luolingchun__flask-openapi-180",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "luolingchun__flask-openapi-194",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "luolingchun__flask-openapi-201",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "luolingchun__flask-openapi-225",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "luolingchun__flask-openapi-232",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "luolingchun__flask-openapi-241",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "macbre__sql-metadata-583",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "macbre__sql-metadata-603",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "macbre__sql-metadata-625",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "macbre__sql-metadata-630",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "macbre__sql-metadata-690",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-104",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-110",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-117",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-118",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-165",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-167",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-169",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-173",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-200",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-202",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-214",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "matthewwithanm__python-markdownify-230",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "meltano__meltano-10058",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "microsoft__SkillOpt-165",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "microsoft__SkillOpt-285",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "mitmproxy__mitmproxy-8408",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "mitmproxy__mitmproxy-8471",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1153",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1193",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1248",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1253",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1261",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1276",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1278",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1305",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "nesquena__hermes-webui-8012",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "nesquena__hermes-webui-8043",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__click-2840",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__click-3058",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__click-3079",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__click-3152",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__click-3534",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__click-3769",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__click-3781",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__click-3818",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__jinja-1664",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__jinja-1665",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__jinja-1702",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__jinja-1762",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__jinja-1852",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__jinja-2029",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__werkzeug-3008",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__werkzeug-3066",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__werkzeug-3078",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__werkzeug-3109",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__werkzeug-3110",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__werkzeug-3136",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__werkzeug-3147",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__werkzeug-3218",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__werkzeug-3273",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pallets__werkzeug-3276",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "piskvorky__smart_open-825",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "piskvorky__smart_open-889",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "piskvorky__smart_open-923",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2631",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2646",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2648",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2702",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2712",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2715",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2745",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2749",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2756",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2771",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2820",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2821",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2830",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2832",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2841",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2842",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pypa__cibuildwheel-2972",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pypa__flit-822",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pypa__pip-audit-1119",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pypa__pip-audit-981",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pypa__wheel-614",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pypa__wheel-641",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pypa__wheel-646",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pypa__wheel-686",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pypa__wheel-690",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pypa__wheel-695",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pytest-dev__pyfakefs-1277",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pytest-dev__pyfakefs-1332",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pytest-dev__pytest-bdd-725",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pytest-dev__pytest-bdd-737",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pytest-dev__pytest-bdd-738",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pytest-dev__pytest-bdd-743",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pytest-dev__pytest-bdd-749",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "pytest-dev__pytest-bdd-820",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "python-babel__babel-1196",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "schemathesis__schemathesis-5024",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scikit-rf__scikit-rf-1336",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scikit-rf__scikit-rf-1392",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scikit-rf__scikit-rf-1414",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scikit-rf__scikit-rf-1416",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scikit-rf__scikit-rf-1430",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scikit-rf__scikit-rf-1435",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-424",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-425",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-442",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-445",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-460",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-511",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-515",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-528",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-559",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-560",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-561",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-563",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-566",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-617",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sciunto-org__python-bibtexparser-620",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scrapy__parsel-366",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scrapy__queuelib-86",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scrapy__queuelib-89",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scrapy__scrapy-8086",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "scrapy__scrapy-8192",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "skrub-data__skrub-2122",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "spdx__tools-python-772",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "spdx__tools-python-778",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "spdx__tools-python-799",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-autobuild-192",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "stanfordnlp__dspy-10065",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "stravalib__stravalib-709",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "stravalib__stravalib-734",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "stravalib__stravalib-739",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "tefra__xsdata-1022",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "tefra__xsdata-1025",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "tefra__xsdata-1224",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "ucfopen__canvasapi-716",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "wireservice__csvkit-1340",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "wireservice__leather-124",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "yukinarit__pyserde-733",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "yukinarit__pyserde-754",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "yukinarit__pyserde-756",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "yukinarit__pyserde-762",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "yukinarit__pyserde-773",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "yukinarit__pyserde-774",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "yukinarit__pyserde-775",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "yukinarit__pyserde-778",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "yukinarit__pyserde-781",
+      "reason": "evaluation_or_reserved_family"
+    },
+    {
+      "instance_id": "yukinarit__pyserde-783",
+      "reason": "evaluation_or_reserved_family"
+    }
+  ],
+  "bindings": {
+    "django-commons__django-cookie-consent-122": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/django-commons__django-cookie-consent-122.tgz",
+      "snapshot_sha256": "3fbee94285f951de4f77d061d0b25a4e83705c47e855de36554ee564ddd86aa3",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/django-commons__django-cookie-consent-122",
+      "verification_sha256": "876717934f7bc013d285e0611528867e9a8bf8685561968a05c10417fff830a7",
+      "evidence_hashes": {
+        "config.json": "db702ada1d35c639a8280e6fd3a14926123861eac0b3b47df0ac730c67ebc613",
+        "candidate.json": "951bcdab471c075c55e4fcb129e3f1dced66e6e0887dd70143f0f5d197aacba8",
+        "verification.json": "876717934f7bc013d285e0611528867e9a8bf8685561968a05c10417fff830a7",
+        "issue_sources.json": "e32414d3058a008368b86b4b28ddf2a088bcf615a7cd467a25441c2820d43543",
+        "export-checks.json": "48570f4d03dc5ea48fea890e4976f66323e0603fba2d6981dc6d5f7337f557e2",
+        "image-archive.json": "889bfaa22327a40abae6ef191df935a484de1404d5e9c623c0f1cc92297b462e"
+      },
+      "family": "django-commons",
+      "license": "BSD-2-Clause",
+      "base_commit": "b24a0950e774b4760190f89b53bc53c0ac78cdc5"
+    },
+    "tirth8205__code-review-graph-754": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/tirth8205__code-review-graph-754.tgz",
+      "snapshot_sha256": "d983cc5da45e37db7cadb63f1b35cf34e8740aa163d5fe0ea414958866aef96f",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/tirth8205__code-review-graph-754",
+      "verification_sha256": "0b9d6e295a5fbff223050f522627b5c64ed4f3a97ebced5e04ca9c6b691673c5",
+      "evidence_hashes": {
+        "config.json": "b6523fa6a6087028928be87555b2bbfa88572d6ebc57d86619339b1082017dd9",
+        "candidate.json": "26d88691571885d54afafe6ba944524bc2f46b763f088519820474464e1a45b2",
+        "verification.json": "0b9d6e295a5fbff223050f522627b5c64ed4f3a97ebced5e04ca9c6b691673c5",
+        "issue_sources.json": "b42819fd8874513bd854396489a79c56fc4bdfeeac478988b347caff400aeb75",
+        "export-checks.json": "0f3614cd45a1dcaa885e022221aef1a3b904eee3caec46fa818300f573d93407",
+        "image-archive.json": "573836069b2772721dd2a1254c99699e6c280625ee6e2033d24f0800436071c8"
+      },
+      "family": "tirth8205",
+      "license": "MIT",
+      "base_commit": "d6b4ad1e45f47211ada2eb6187774ae01590f0ec"
+    },
+    "websocket-client__websocket-client-1063": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/websocket-client__websocket-client-1063.tgz",
+      "snapshot_sha256": "4df8dcab65fb29da994873b977292c4686ea8b33d26e91c58557e1a24588be58",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/websocket-client__websocket-client-1063",
+      "verification_sha256": "478509116f17b01d1056b3c6aaedda506785b3b4aa3dc29dde1dd6fedfb23753",
+      "evidence_hashes": {
+        "config.json": "444cc96cb5660cc5de4ad7c4074657c335380e1346f43a3f4ad259c0b0029bdf",
+        "candidate.json": "4afb53973012dc19d6440ae9b78df7beaa29e4cc77171fb8c35127e0f39fcfe7",
+        "verification.json": "478509116f17b01d1056b3c6aaedda506785b3b4aa3dc29dde1dd6fedfb23753",
+        "issue_sources.json": "c936c3cabc3baf709e8ea16278c1a86e398d2b4ae26a1f23fd4ceb5f7304eae6",
+        "export-checks.json": "a699cf6849977dc104ad739e574b5e1f396992916926355ec86c2fe697c4f7e9",
+        "image-archive.json": "935ee759af7cf547619688c7b7008c9aebf828782bccd74e9cb15ec431fb4cbb"
+      },
+      "family": "websocket-client",
+      "license": "Apache-2.0",
+      "base_commit": "12225f5ce6e27536be3b0da85fd763ed75581bcc"
+    },
+    "guardrails-ai__guardrails-1403": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/guardrails-ai__guardrails-1403.tgz",
+      "snapshot_sha256": "4e6c5e43cac1a17d8a3a4bd99c455782963a31b4932d3e721c81a6194a3a2303",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/guardrails-ai__guardrails-1403",
+      "verification_sha256": "2b7bb2869b70523f6e21cb846018d5a9071c2a567b58af7ad642d0b978563c22",
+      "evidence_hashes": {
+        "config.json": "d767f91d8fb1776581f169ab8bec2fed7d6bb175ebdffaf32eeb96b825ef2211",
+        "candidate.json": "e54a1d2a226fa76af62df559e6839ef00d5d989c0e6779b3c6dbf8a85d32c7c8",
+        "verification.json": "2b7bb2869b70523f6e21cb846018d5a9071c2a567b58af7ad642d0b978563c22",
+        "issue_sources.json": "0508ef3d1ffc99a9b903f39a363dd8f83037e18542ee38ede3e8a9f1720023c9",
+        "export-checks.json": "d3565eb45f6c2c8affb2bc602ca4ce17e2da8374e49d7afd77684afa6154d072",
+        "image-archive.json": "c3df0cee5fcf662e9d79c2cadaf560a7310fffedfe1020f74d26e758270bbb6b"
+      },
+      "family": "guardrails-ai",
+      "license": "Apache-2.0",
+      "base_commit": "9dda471084c75aee5dfcab637957080878f6ae53"
+    },
+    "Python-roborock__python-roborock-968": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/Python-roborock__python-roborock-968.tgz",
+      "snapshot_sha256": "e34aae6cde9ff598e2f8384515ad060ba7d2a041a6a11a87716bde3aa866a427",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/Python-roborock__python-roborock-968",
+      "verification_sha256": "c3424e49a5bcdc8dea08a6f818f0e9545ee1517c284fe00da7f658e3864f3b23",
+      "evidence_hashes": {
+        "config.json": "85612b86cab946cba82996945ca69a6bb7530ac74f1237b5bf8830283171e6b5",
+        "candidate.json": "a938ba9a4ac1e3c98f57f1c60f04c74246cb70beaa133ce16517dabcb6d9f4cd",
+        "verification.json": "c3424e49a5bcdc8dea08a6f818f0e9545ee1517c284fe00da7f658e3864f3b23",
+        "issue_sources.json": "156e0fc800708ba8f4b1d74f66a25996399ad025a8ccb285061a9e43ab2b200c",
+        "export-checks.json": "5438cfaf2e1164819d05e2db1d9a37f0d280b309b30e53657b2c7acef0c3b302",
+        "image-archive.json": "0ad096a9a9b395fbfe6522a605d7273eb7542e6c23453481343ae89ca414b15c"
+      },
+      "family": "python-roborock",
+      "license": "Apache-2.0",
+      "base_commit": "9581964f6a09605f5286648053575565f48e7488"
+    },
+    "aerleon__aerleon-377": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/aerleon__aerleon-377.tgz",
+      "snapshot_sha256": "9bd793bc6ef09de625f4295c7ef9f1cd3515613a0814068b4c5ed768369e780e",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/aerleon__aerleon-377",
+      "verification_sha256": "5cc8e0c0baa081627768ef51c8e119e78e0fbe82b34aee8dea83fe0b72a48762",
+      "evidence_hashes": {
+        "config.json": "c123be902867b1f4f2afbcb609cbd85aeb523047d08170186fd6c7cc2d207c33",
+        "candidate.json": "4dfc69c9d29031e3d03ac10bb54343280ee2e243121435257381f127b0381670",
+        "verification.json": "5cc8e0c0baa081627768ef51c8e119e78e0fbe82b34aee8dea83fe0b72a48762",
+        "issue_sources.json": "8fc45fab7e76f5061490eefadccbdf74f4ea4546b411cc40a2f6e9003a190f48",
+        "export-checks.json": "ad9bbeae523f846fa1a79eb95597374ee2187ae7cea94dabed4f607d0f219063",
+        "image-archive.json": "1b6b8cc418f8b9dd48c14ea537fe881a96a93ce7f0fc5f01e544138a6236a067"
+      },
+      "family": "aerleon",
+      "license": "Apache-2.0",
+      "base_commit": "3ab1019ad8b2cfeb8be10dc90e5a8a6b8adadaa8"
+    },
+    "dbt-checkpoint__dbt-checkpoint-354": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/dbt-checkpoint__dbt-checkpoint-354.tgz",
+      "snapshot_sha256": "3ab1bf4d391c95c9576f522b03cbb29734f3d96c7218f22e3d68a350efe8a5b9",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/dbt-checkpoint__dbt-checkpoint-354",
+      "verification_sha256": "27ea807aaf76a6bb7de8df3a06e3d0720e12d59ad98b2825c5f80fe196f76e28",
+      "evidence_hashes": {
+        "config.json": "217038bb4af9772c9d361762914a4fc0f265a1711519520e0b4d72b5f64e0858",
+        "candidate.json": "77bb87c4447d89a9406a94086ada4ff811b60d65f0bd30ff016d368b10d87aba",
+        "verification.json": "27ea807aaf76a6bb7de8df3a06e3d0720e12d59ad98b2825c5f80fe196f76e28",
+        "issue_sources.json": "ae541745110c78825a36b6c456501fcd2705532d51442f960c4df0c4c896e568",
+        "export-checks.json": "41cc5c4df4a93fa21d53126af0d022e855e97dfa3bae1a7c5f7d194536666d46",
+        "image-archive.json": "8437d34c22893a5c34e1d22da549d0282d40384f4ec95012441a492f6ed73953"
+      },
+      "family": "dbt-checkpoint",
+      "license": "MIT",
+      "base_commit": "f1c0412e82764520e5c18ed6ca88dd401f75093d"
+    },
+    "googlecolab__google-colab-cli-65": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/googlecolab__google-colab-cli-65.tgz",
+      "snapshot_sha256": "30a5fa87246b605ee67d454d1e471ecd2b9fef7c6594d47b6af24de15800d13e",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/googlecolab__google-colab-cli-65",
+      "verification_sha256": "00ff0a6ba6e5c49c68ff2ffa421bec5ffe91911debe6f57dbef472a7c227c49f",
+      "evidence_hashes": {
+        "config.json": "2f26ffc804ee5201407258d96daeeca2fad0be845df32c0f00027c19ac6dece3",
+        "candidate.json": "be4a77beda12acbf9b50de2d2c9c52499ee0a67316e1acd738b35f115cf9c45e",
+        "verification.json": "00ff0a6ba6e5c49c68ff2ffa421bec5ffe91911debe6f57dbef472a7c227c49f",
+        "issue_sources.json": "53a8870d067191577e3bf0b3570e2c2d565bccad2420c58449149b0697a12e27",
+        "export-checks.json": "c35aadee9a0115643305984590b51848e4ca7abc6e0ba8eb2ade1c5b2c16604d",
+        "image-archive.json": "7d8471a67f3b44b8a2b00e21a3a177235f669edb82501fa2cbd31718b6af50fd"
+      },
+      "family": "googlecolab",
+      "license": "Apache-2.0",
+      "base_commit": "14c8f37bb65b4692bdd6d5209c1a443cbfba0c7f"
+    },
+    "bwhmather__ssort-108": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/bwhmather__ssort-108.tgz",
+      "snapshot_sha256": "c4d86a88a71a5def75f4790edbbe249b4e6ba54ce10ae0ca451ee98b1853a24a",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/bwhmather__ssort-108",
+      "verification_sha256": "df34dc3f9f0b18d3db74eb51abd59ec54957f30d5e2163986bc1a3c7c46774dc",
+      "evidence_hashes": {
+        "config.json": "52e2cbbc3546d88b1c0c74e68a7838658ec1fbb70ff157ca12320d3c33263534",
+        "candidate.json": "37bdcf59a0cc311842d3f8b2687222e86cac9b7c955d44e6e4dc52159f013bed",
+        "verification.json": "df34dc3f9f0b18d3db74eb51abd59ec54957f30d5e2163986bc1a3c7c46774dc",
+        "issue_sources.json": "0f7b4ef5f9cd8cda5c1e20e01ae806efc392718fe31e747fc714dae5c64637f0",
+        "export-checks.json": "e345e60e971fa6a38ada02826584f246a5eedb5177a742cdd9eff2cea261cf35",
+        "image-archive.json": "bd4d9066b1d89b01259b136e0262526d522ae6e60525fbe5bad95797f6c90ee4"
+      },
+      "family": "bwhmather",
+      "license": "MIT",
+      "base_commit": "3d87560a666575310125f46a3be39194a26ade53"
+    },
+    "yanyongyu__githubkit-247": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/yanyongyu__githubkit-247.tgz",
+      "snapshot_sha256": "8bf4d5f84c2e162bb068ccd6b929cb4dd89c52a505975a5d03e59186a9a2a122",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/yanyongyu__githubkit-247",
+      "verification_sha256": "be2504edd738beb7fef180a1e792da1d26879647933427e3357e8ec0b0fc356b",
+      "evidence_hashes": {
+        "config.json": "0c546d51274b95b40c8e9dcd695a732bd81792f207308835142dcfa832d99e64",
+        "candidate.json": "d0a691da0f5f386352d9a47c5daf1926352508df71c5705afb7f3a33fd7ec378",
+        "verification.json": "be2504edd738beb7fef180a1e792da1d26879647933427e3357e8ec0b0fc356b",
+        "issue_sources.json": "94d7add73b0f0e627c4201b2debce2afaed28481bd6565c3a6a1001101fac106",
+        "export-checks.json": "674ed37e81dc140b496f5ed96bd2944d16b46b8cf126152f048673c9ea5fb9ac",
+        "image-archive.json": "7fa18ef79f8285979e4f4265c5fb7ab4d4b52d7f5cd1bd9f53ecfbe04e7e2413"
+      },
+      "family": "yanyongyu",
+      "license": "MIT",
+      "base_commit": "18ed668dd322d6dd308a99c5277484868db1bccf"
+    },
+    "sgl-project__genai-bench-163": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/sgl-project__genai-bench-163.tgz",
+      "snapshot_sha256": "48f69a1fb47e09e4013d5fea8ab677b1c3be3617cb44fb5d55b2c0d9e70d12aa",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/sgl-project__genai-bench-163",
+      "verification_sha256": "9f144d3b3a0139b47d7f7203e260b2aa702e998fc51743958e9942cfd0bf944a",
+      "evidence_hashes": {
+        "config.json": "838c346536fd849b7e89c5a59fe223df330d4d4acc997ad0debdce275d40615f",
+        "candidate.json": "acb8edd4d5f55d32708f4f1302dc51b260b9d174d9f72f255d58debb2c2936c8",
+        "verification.json": "9f144d3b3a0139b47d7f7203e260b2aa702e998fc51743958e9942cfd0bf944a",
+        "issue_sources.json": "832b2da298a2efd4e418eab34e4918adda91252e443935aac46e5fb44720ec8c",
+        "export-checks.json": "13e6bb79283d223ad75d1eaa4adf70e02b194cc6ee000e3a2223833b3ef0e7ea",
+        "image-archive.json": "97dbe3690ea639017f41a5f859ef733e48a2952e75b71fc3cc24d9794c9030eb"
+      },
+      "family": "sgl-project",
+      "license": "MIT",
+      "base_commit": "7eff699211b67868096b3aa81dd352d3651cd5a6"
+    },
+    "hunyadi__md2conf-287": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/hunyadi__md2conf-287.tgz",
+      "snapshot_sha256": "c2c52e1cc139969300f8feae3e8c4f703ec4119026e747afa69071ee0ebbe8c1",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/hunyadi__md2conf-287",
+      "verification_sha256": "35f6382c9a5468b4b6b8ebf7398e4d910c3798546687c986f6a56b5876ef662c",
+      "evidence_hashes": {
+        "config.json": "1140660874e55ab77df67fb7d756f546e9d41755b317cc68df6c6033a5be4dcb",
+        "candidate.json": "2ae40c3f9a5187916a1406e81a93ba643f32821afe4fd994e080e810639763ef",
+        "verification.json": "35f6382c9a5468b4b6b8ebf7398e4d910c3798546687c986f6a56b5876ef662c",
+        "issue_sources.json": "c592ac6125ecb9b7f44740d2757363e66da30834b1d31cc232c45d33ef7867af",
+        "export-checks.json": "fa86040c58be4fe6e92c52e8c8f0b30bec040ddb85a592b923a11dd99b3b4c5e",
+        "image-archive.json": "4bd14c79408439d5d54d77927c44a4622f0df3cb13269f5394c708723422aa15"
+      },
+      "family": "hunyadi",
+      "license": "MIT",
+      "base_commit": "c5b562e03d765e57861f95ce17eef2112c8b0d9b"
+    },
+    "aws__aws-sdk-pandas-3488": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/aws__aws-sdk-pandas-3488.tgz",
+      "snapshot_sha256": "15027eaef898d707f19bfd942164f750e7e90da612585a58ca9a5ea050b0239b",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/aws__aws-sdk-pandas-3488",
+      "verification_sha256": "35ca2d73f8d60c98b75b7b7a045628d0920f5ca715afda8e1b33636f3943e481",
+      "evidence_hashes": {
+        "config.json": "908d05aac5af60f0423fd54c1059810aa711668f08c8ec1f854705fb24773d3a",
+        "candidate.json": "4bedcf90f46ffd1ed47dc1681290411cb38fc9c7d5cc93359adaafb59c814f40",
+        "verification.json": "35ca2d73f8d60c98b75b7b7a045628d0920f5ca715afda8e1b33636f3943e481",
+        "issue_sources.json": "5dcf3f58ec951824b7266f12cc16c6332b17da342f06b1d2df0fcc9f9ccd3d3f",
+        "export-checks.json": "6faf7c5fc53c546c339a3f13bc2d07234dfefc223048d13f5a4f049c99fd1911",
+        "image-archive.json": "2a026f874681e8555e374bce2e5ea466b2c2de295f404cdcfa90e92de183aa07"
+      },
+      "family": "aws",
+      "license": "Apache-2.0",
+      "base_commit": "ac1f3b3d6387131e975feb7d872235f57834056e"
+    },
+    "mrexodia__ida-pro-mcp-478": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/mrexodia__ida-pro-mcp-478.tgz",
+      "snapshot_sha256": "e65e3e85ba2a3972f24b194c78fa6d3c716e7267fa6ead3e8aa87580fa032d40",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/mrexodia__ida-pro-mcp-478",
+      "verification_sha256": "730c7e95681017dd9d9811ed079578448bf14ab105d02cc763329db7403c3051",
+      "evidence_hashes": {
+        "config.json": "796c1ad72dbe76e329a63fe62bafbcd773d9773c6deae8b506639671762e03ba",
+        "candidate.json": "6a81a0480b816f7b86da11ec2af63cb414e0f3120f4f055c2f6256a0907fa3c7",
+        "verification.json": "730c7e95681017dd9d9811ed079578448bf14ab105d02cc763329db7403c3051",
+        "issue_sources.json": "948ad1ae83543d87ca55229d33dba90e627167186b3e129a8b2911ed0da4b6a6",
+        "export-checks.json": "d857d6df8dbd48099d86c04c9f1ff52afcdb9cb01843884259818bd06e693b4e",
+        "image-archive.json": "40bc00cbe1cdeca098962cb3db3721400ba764159e8ba2f0609a6bf29350ef50"
+      },
+      "family": "mrexodia",
+      "license": "MIT",
+      "base_commit": "060d15d33c4567c6179d002fe1c6805270e2738a"
+    },
+    "google-deepmind__mujoco_warp-1663": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/google-deepmind__mujoco_warp-1663.tgz",
+      "snapshot_sha256": "1a4631f1617f1c291884179bbcecfac75e88d4485005212aad734626acc3baa1",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/google-deepmind__mujoco_warp-1663",
+      "verification_sha256": "5ef7659d673c1ab323908406770e52c2abe58fe33846ff1579ad5c81567498c1",
+      "evidence_hashes": {
+        "config.json": "5f45770561d4e36e95dc89922cdf9b4f2f9ff9d07bb611c24d1b8e14dc6f8ae2",
+        "candidate.json": "54b5d22d9e041e3a1c13fb52232fdbc0bfdd4b416217026f10561d0b07add9ef",
+        "verification.json": "5ef7659d673c1ab323908406770e52c2abe58fe33846ff1579ad5c81567498c1",
+        "issue_sources.json": "7ea9ca152e33fb8829b7a8d704fa3d8df74db28b6c9f17d3bcbd50ca480f9f2a",
+        "export-checks.json": "cc0e81b98b74c3a824805a4d8c37552fabfb240069abaf3e4a7ec2b2efdd28a8",
+        "image-archive.json": "379bfb295aaa5392fa98964f89b6de045a493ad6fb25eb4f773b871b71e891f6"
+      },
+      "family": "google-deepmind",
+      "license": "Apache-2.0",
+      "base_commit": "bfafc013ca5374292e3beb1d5f7f712fffba060c"
+    },
+    "roboflow__roboflow-python-502": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/roboflow__roboflow-python-502.tgz",
+      "snapshot_sha256": "32a082d9c2872abae7133143a96a572140e2bfae283379126a2231c5d8074bc2",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/roboflow__roboflow-python-502",
+      "verification_sha256": "284a5642918b7e13266dd6b86df44fca83ee7f08a0e4682b8e2873cf59b35171",
+      "evidence_hashes": {
+        "config.json": "32b5a2037382eb82b6bb0d40f175df0bc164c02c7f4b4deebe6abb9037e2ddbe",
+        "candidate.json": "4588989203cf3346535f96d15414268696c62f14e31234c1067e1024201f9c54",
+        "verification.json": "284a5642918b7e13266dd6b86df44fca83ee7f08a0e4682b8e2873cf59b35171",
+        "issue_sources.json": "ead99f7346e482b7fdaa52a7db0b5d273ad976415e776c87c99259159d9720c9",
+        "export-checks.json": "dec21bdaad475fa9cda6ea537cf1acdb072661ae3ea676907d284a3b2ed03b4e",
+        "image-archive.json": "010996d129326b97cfa04560a511520e9ea0898893280113e0179ffd162d7b4b"
+      },
+      "family": "roboflow",
+      "license": "Apache-2.0",
+      "base_commit": "613e9f27d20346342b1f7ae36180baa469937c63"
+    },
+    "MantisAI__nervaluate-109": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/MantisAI__nervaluate-109.tgz",
+      "snapshot_sha256": "6e0a089e832523481c151fa4fee819ef423c8d0ddfdb83b54f716575a8615d7a",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/MantisAI__nervaluate-109",
+      "verification_sha256": "ef075a7b6a4fbfc72257c9324d7b22e1e6cbc1d29ab40ea3d20f2a227a9baa58",
+      "evidence_hashes": {
+        "config.json": "113cef42d7cae16dff7e171f1c4e566418c46f6fb0fe89e8e47cda03be5ea07d",
+        "candidate.json": "d0ae7e7537e6bb08b0bc5aa861ce99689b7e4ab296438b6e9d689fc1545e7505",
+        "verification.json": "ef075a7b6a4fbfc72257c9324d7b22e1e6cbc1d29ab40ea3d20f2a227a9baa58",
+        "issue_sources.json": "fd919d8c376dcc57c4cb4077e3d7148eb6c8d09a2826d866d65631945f31774f",
+        "export-checks.json": "b6858a72bb9a44a214e95573d356a68aef609e51ea05d8933c78306c0324d779",
+        "image-archive.json": "de8b1cd05593ac34fc6fb03b17b4660ea2c046933f1f28d8bf1c1f28a88ff81a"
+      },
+      "family": "mantisai",
+      "license": "MIT",
+      "base_commit": "287adf027d91bb9e6bbf0b412e9261de1b90f511"
+    },
+    "habit-hooks__habit-hooks-195": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/habit-hooks__habit-hooks-195.tgz",
+      "snapshot_sha256": "c674ad025ebefabbb59743d6147872384983d2e471bf6f727af504150823a6ca",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/habit-hooks__habit-hooks-195",
+      "verification_sha256": "8538a1a336b6a19e64f4962ddd7b52fa2df058884acaf167fffe4e573b992356",
+      "evidence_hashes": {
+        "config.json": "d137010a599107119d08560d01f42234d195c0328d417785f61daae25b6263d0",
+        "candidate.json": "fc85670d621a29731a9555fb1eb13185e86e2c9f9686bfba39b41bd34ffe086d",
+        "verification.json": "8538a1a336b6a19e64f4962ddd7b52fa2df058884acaf167fffe4e573b992356",
+        "issue_sources.json": "3500359062c6e2a5971f56d0c9406e708071b426307992f72933a81edbe40e10",
+        "export-checks.json": "0fb4d2c3acc389aa530a89047d2948a4b4aa097042e60b1287a57b18b9516894",
+        "image-archive.json": "28f7f4f7e5a5495641062f5277d7c9f0591b1c271c379594fe62aed402ac174b"
+      },
+      "family": "habit-hooks",
+      "license": "MIT",
+      "base_commit": "f68456660116d94d7cdc39fa548f82371af9d78d"
+    },
+    "django-treebeard__django-treebeard-330": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/django-treebeard__django-treebeard-330.tgz",
+      "snapshot_sha256": "1ea206f309fae2e0e35ade538052d7c80ccc98973631e766fd21c819c9880634",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/django-treebeard__django-treebeard-330",
+      "verification_sha256": "b8a34f78fb77727307c99c20789c341131d9f8e93fd9659074976af0f977ee78",
+      "evidence_hashes": {
+        "config.json": "c86713a9bb593e63782ea91c30ff63cc68d0a100bf26a0d9466694bca2165ceb",
+        "candidate.json": "ba3b12f0afa7f030ef57e8780deeaa7eb0fc1fac376e635d79cecc1ebcdb3222",
+        "verification.json": "b8a34f78fb77727307c99c20789c341131d9f8e93fd9659074976af0f977ee78",
+        "issue_sources.json": "2e9e52e0252eef3d4ccfc3ed974d7e2680a4db2938f70722b381c544c3adc39c",
+        "export-checks.json": "5c828983acda7a16efcfc1dbc2d47e72e20ff9ccf6aff62732bb4b23a331446c",
+        "image-archive.json": "2185c601649719fd949b940201785801d8dce10e51a452856e83bfa0553fd451"
+      },
+      "family": "django-treebeard",
+      "license": "Apache-2.0",
+      "base_commit": "e57a3b79d2ba09790a38c28abdd8d3982f9f160e"
+    },
+    "pyglet__pyglet-1506": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/pyglet__pyglet-1506.tgz",
+      "snapshot_sha256": "9d785e7e1a8c71c6ab261547da8a3947cd463b5031e6db75ea9d75dd3c213957",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/pyglet__pyglet-1506",
+      "verification_sha256": "91d409b2e30efc0e92df65bde7c0ba5fcc6d4b608dde1a7aea940b3c604d0c05",
+      "evidence_hashes": {
+        "config.json": "8ea4c52c968541bdeb90bc67c104fc2746ff9158d34d49de97a45e649693cbdd",
+        "candidate.json": "efa53c330a3c7b7dd0b7f18d31426c429045fca347c568441165aea019d1c1b0",
+        "verification.json": "91d409b2e30efc0e92df65bde7c0ba5fcc6d4b608dde1a7aea940b3c604d0c05",
+        "issue_sources.json": "bc05d79747b12c05f48512cff8368d654612943561370a4cdf5eea78cdec87ea",
+        "export-checks.json": "ac3d437d757f241d32cd15605bb1855b098f9510a1b35cfdccadb76459b0d388",
+        "image-archive.json": "adc0f658a46e1a5decb88a6b04b8afeeebfbe7a7bd52ce47cb49f346b582342c"
+      },
+      "family": "pyglet",
+      "license": "BSD-3-Clause",
+      "base_commit": "d36a9c479b384e66ed0599b04b2b003a6fa70e49"
+    },
+    "nhairs__python-json-logger-54": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/nhairs__python-json-logger-54.tgz",
+      "snapshot_sha256": "b72eb3eb87fb149d3793348519484c79a0ffeb4ea2f1c501dd1c913d1b814469",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/nhairs__python-json-logger-54",
+      "verification_sha256": "af49f65c54897ef11d2d758b2f88443283a24abb10b309e7f19afffa7e8dd29a",
+      "evidence_hashes": {
+        "config.json": "64beb96a144b0635fe8b7789c095e5390d1be50f6c75d300be2527845e2cd1d7",
+        "candidate.json": "3792cc409b55a0f99e2bbaa0e87c908acb6e6447033be397f697975c56d183e3",
+        "verification.json": "af49f65c54897ef11d2d758b2f88443283a24abb10b309e7f19afffa7e8dd29a",
+        "issue_sources.json": "df6747200669ea9ae4b509cb2a955ce8ae8bea791f0df20af3075f1725af6d3e",
+        "export-checks.json": "6e75773551e9bfebe2d2972c8777934457e320a111488f851f308efec3006dda",
+        "image-archive.json": "16fc7b2e482aee7be041da932b7ed393947a9546a3ea4812b8fc60d9f1099f42"
+      },
+      "family": "nhairs",
+      "license": "BSD-2-Clause",
+      "base_commit": "0428e2b2e06013ac0c2213411815194a2b9338aa"
+    },
+    "jordantete__OddsHarvester-90": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/jordantete__OddsHarvester-90.tgz",
+      "snapshot_sha256": "123ac1813b63b3f1e93b17f6439fd8e23e67d1262a3e02ec46a48980fc87ee43",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/jordantete__OddsHarvester-90",
+      "verification_sha256": "f8cf277eef551b417dbc5437cb834676127b4b66f2007d2e2030aad5f64ce82a",
+      "evidence_hashes": {
+        "config.json": "9c7c2b851c4cab81cc306235897be90ac2b86d29e634faffe7333d354fd31d3e",
+        "candidate.json": "8890129fa93adf27e95a5e535008d8b2857bcdfbb017e97c75d8c80ad21b1de5",
+        "verification.json": "f8cf277eef551b417dbc5437cb834676127b4b66f2007d2e2030aad5f64ce82a",
+        "issue_sources.json": "a569d2d7de4def96e0f7b1e24053cd77116115deb48849dce67a68b645b01a3a",
+        "export-checks.json": "216040b0f20c3d5cd7ddd61ddadfd3783632b0302508169e392ef94d1c35e3cc",
+        "image-archive.json": "f49a01c7b43b390aee888888ab448d1bf0a4cf462ce3f9e3a7b022725cb78abc"
+      },
+      "family": "jordantete",
+      "license": "MIT",
+      "base_commit": "06e57082a82673e090438d0638eb83591e5dd6ce"
+    },
+    "pygae__galgebra-580": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/pygae__galgebra-580.tgz",
+      "snapshot_sha256": "5de6080c9379e9864594dec5ca9e1c297d51848adabb93e74465e8882be5db1d",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/pygae__galgebra-580",
+      "verification_sha256": "ba928aae93a004380411ac08f8627cc2d098eedcbf96806df480c2824a381079",
+      "evidence_hashes": {
+        "config.json": "60e8f2f84159c6f60a2389a88682ebb4d69563e9d0bde9e6c9374f7543f832cc",
+        "candidate.json": "3eda0a773a96b43f5214191be4b5da27ccebe7eeddcc0f513468ee84973d1e05",
+        "verification.json": "ba928aae93a004380411ac08f8627cc2d098eedcbf96806df480c2824a381079",
+        "issue_sources.json": "93b1ab303ed8c25e5da70002886a625b866047a2c87bb46c895e0422123ee234",
+        "export-checks.json": "151a3c982a906eb8a5553bceb0d60c69c4dc54e21df70382495712d4e9747c58",
+        "image-archive.json": "42fed310de6e333165e2ebc74ac03d82e5bff6cdf0551616e1c5e9eae73ff1ef"
+      },
+      "family": "pygae",
+      "license": "BSD-3-Clause",
+      "base_commit": "fd76695bc62f5b3f06b8806e318328c0c754ca02"
+    },
+    "vutran1710__PyrateLimiter-285": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/vutran1710__PyrateLimiter-285.tgz",
+      "snapshot_sha256": "92bc2da3fc24e9ae47db7e23fb0b0c2843809c240d425aaf3d6e8224fe5adf42",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/vutran1710__PyrateLimiter-285",
+      "verification_sha256": "77d26b1b75d84d2c29d97a833ff93642b426d4b3acfaa70a478a147a1cde71c3",
+      "evidence_hashes": {
+        "config.json": "7862abf883b1b193fec07f50acaae52b128ccdda6dd363c494214c786418316f",
+        "candidate.json": "345ddeebba31d8dc9ffe3c9f6fc6ccb8c48b9c76814a25665cc5cb872eb249f6",
+        "verification.json": "77d26b1b75d84d2c29d97a833ff93642b426d4b3acfaa70a478a147a1cde71c3",
+        "issue_sources.json": "904cc882718b3801e1f25b6856cc4af345f48419d80f8b4f1b8f4aa55c6ebbaf",
+        "export-checks.json": "5a8af971e8c18d07b58ae43627b57df80008aa116611d292b9c8eaf74613e152",
+        "image-archive.json": "d40a7d316273b576b4f1e762efe30ea5e57ab657d356c40f377fb87801d85eeb"
+      },
+      "family": "vutran1710",
+      "license": "MIT",
+      "base_commit": "cc552b8910ed0644ab664e54dc0c2dd484b15ca9"
+    },
+    "dnplus__streamlit-oauth-88": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/dnplus__streamlit-oauth-88.tgz",
+      "snapshot_sha256": "cd30968ad4ac1a5b716b4103423f0e10fd6c4ea5c9157735760218b3fbdf1d98",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/dnplus__streamlit-oauth-88",
+      "verification_sha256": "8ae6b5b7f184cc121924243b3979f901ce79593247a084fcbd769ca34a28caf1",
+      "evidence_hashes": {
+        "config.json": "e59cd0598f8a5d642dac2b4292e737a81e0ff4ea1cf5e408cdc6929109d775bb",
+        "candidate.json": "cc20f2e64f2b6172c0a077f56dfeb41bdda3ce8a5daa3af7fd57132e6cce9d88",
+        "verification.json": "8ae6b5b7f184cc121924243b3979f901ce79593247a084fcbd769ca34a28caf1",
+        "issue_sources.json": "22ca2e774cfe4101dc3071f7e20aca15c192b7fb5cff60c86be54d751c386396",
+        "export-checks.json": "76f65f429fda76325063e9003db1074b396542859b55baaa467434736a48dfbb",
+        "image-archive.json": "adeb3d6feb1658fdc1c25953d573fa1ff3bdae2f51292db54dc04a4070104108"
+      },
+      "family": "dnplus",
+      "license": "MIT",
+      "base_commit": "cba4767208ca6b3f8f4bd3b02f099f6cfdeda4f9"
+    },
+    "pnuckowski__aioresponses-232": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/pnuckowski__aioresponses-232.tgz",
+      "snapshot_sha256": "5946b788124d9f0bddea001df6006886c4500dc4f14b75c709c5927ff91146a0",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/pnuckowski__aioresponses-232",
+      "verification_sha256": "5b1080f49e695d885969be0810847627562733920aee631593ee3aef4b40555f",
+      "evidence_hashes": {
+        "config.json": "ec2d24075039525e718c862a178eb95c0c9ea2dbdb95f078fb6b538380a27d9b",
+        "candidate.json": "f9efd04fdd501a8efd3d3ca871a508ce62e5c837922a98ab0a23a987755decf0",
+        "verification.json": "5b1080f49e695d885969be0810847627562733920aee631593ee3aef4b40555f",
+        "issue_sources.json": "c9784af8673fefdfa92a4f4b6ea2b7f1bc4082d5e76ce06a8e3a8dfbe1a2ab0e",
+        "export-checks.json": "3bbea1d04a90ffa6f5d8f9a96738fa91414fea1ec1a7ebbbe616dbc597acf050",
+        "image-archive.json": "74b4f86b2ee85085fd5731229004c772dfd0a46db8273ce3a05d3a9f78af4618"
+      },
+      "family": "pnuckowski",
+      "license": "MIT",
+      "base_commit": "c32a6b26dd2acde4628179c1b780fb03bbfc588a"
+    },
+    "cactus-compute__needle-123": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/cactus-compute__needle-123.tgz",
+      "snapshot_sha256": "d4c1860c12118c8c9080eea9ef83b1b48ab8c1d09fa8b24a89e267c491df88f4",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/cactus-compute__needle-123",
+      "verification_sha256": "831de816490a751124fcf5c0ee1e0c3574714a2ca1fee83ef18132c839928765",
+      "evidence_hashes": {
+        "config.json": "98c4ae983af762a3e454f8c7fe1420801b72d45f58fcd08084085146bd954a78",
+        "candidate.json": "398bb04a7738e19528928e7eef75cfaaafbc646b2bc550795156a27c87e71df9",
+        "verification.json": "831de816490a751124fcf5c0ee1e0c3574714a2ca1fee83ef18132c839928765",
+        "issue_sources.json": "eb8cb53ab260880cf118fe2316cb68b5486f7f74532f23434b6a83307cda6e5a",
+        "export-checks.json": "3ca1e446724eb50e3a5d3c9e458b781cd1691a2a326c0c09ea51d0336a605479",
+        "image-archive.json": "41e02ade96aff4b75df8aede491a0e4e3e26b51a91aac34194828f1cdaa8ebb2"
+      },
+      "family": "cactus-compute",
+      "license": "Apache-2.0",
+      "base_commit": "9bbc9d77af414d730b6c046da5a95588ef41676d"
+    },
+    "inertiajs__inertia-django-89": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/inertiajs__inertia-django-89.tgz",
+      "snapshot_sha256": "e934cf72c5114bfe04cb5e0f12ca836dc79c63984c491616736fec099f9dc766",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/inertiajs__inertia-django-89",
+      "verification_sha256": "0374dec13848de5242fe66b22eebb79d906014cd6db1f222100acf4e41c5f16b",
+      "evidence_hashes": {
+        "config.json": "9beb11f9b0f6ce5d3b6c77b43c9e65e47c7e0237d8a5ec3f2b988b7e9687af8c",
+        "candidate.json": "2ad427612fa54d8ebdc8e3de3fbbb4cf2b1aaf6a6245c3ddd9ce24f20f7c6592",
+        "verification.json": "0374dec13848de5242fe66b22eebb79d906014cd6db1f222100acf4e41c5f16b",
+        "issue_sources.json": "4660a2c584e448491dea853c615f89f43f6d0c8b51f2e3f33cb4963aef574800",
+        "export-checks.json": "70fd05e222a74efc75559a438a7d22f0421a13e50c44d83c5469df1e52711e84",
+        "image-archive.json": "02b022cc45bd372b1182cdd924fc6e78417ae00b3c5298c3f443f52f9a789110"
+      },
+      "family": "inertiajs",
+      "license": "MIT",
+      "base_commit": "97227b2eaf24ec10f79e41debacb7b01236311db"
+    },
+    "ollama__ollama-python-444": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/ollama__ollama-python-444.tgz",
+      "snapshot_sha256": "eff6d6060cf456ea0fbabec420bd41b3fc191ce8721d6da3dc219daabeb84934",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/ollama__ollama-python-444",
+      "verification_sha256": "2b066fc051d1bc900f4b9ad90d4eb0efe133589b32bfa3626dd499364881826e",
+      "evidence_hashes": {
+        "config.json": "6e0652c255f0d12c5a4ec44330b82a4805b1f777dea07ee855d0b04b8bfa5c61",
+        "candidate.json": "50944a6dcf08062d7b0a0701686c416998ce46676295c282b1f55f2844e23534",
+        "verification.json": "2b066fc051d1bc900f4b9ad90d4eb0efe133589b32bfa3626dd499364881826e",
+        "issue_sources.json": "357e33d4a3f099c04d0e8d15e0a2e973f5b708d34d87fa1b8977554fd895cbb4",
+        "export-checks.json": "4c7e351447f64685df4ec4390e8e4bc2d67a9cbd0b12239525508a882de2dd39",
+        "image-archive.json": "9aacbe0a9b7f7a115bcf75412bd20c0dfddf8f81abd25a14bd175eafaefa2f6d"
+      },
+      "family": "ollama",
+      "license": "MIT",
+      "base_commit": "115792583ed248411d68334050ffed03ce9bc065"
+    },
+    "rai-opensource__spatialmath-python-207": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/rai-opensource__spatialmath-python-207.tgz",
+      "snapshot_sha256": "10697a72ecb0f33e392a9419d8bf00a70cb0bcdf4994b980fa1fbc677f2f0e9a",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/rai-opensource__spatialmath-python-207",
+      "verification_sha256": "69c4c4e588cfc577c992e2bbb93a7ce09add7af6a13ffc445835f643d42e983f",
+      "evidence_hashes": {
+        "config.json": "edbc37d2c79efe631bad20388fcbb67d087b6b5ac1505abc23b312e2a58c285e",
+        "candidate.json": "1f53c184fceb81c32b89875e8f8569ec98e7a79a6154bd0f3cedbf25b45234c7",
+        "verification.json": "69c4c4e588cfc577c992e2bbb93a7ce09add7af6a13ffc445835f643d42e983f",
+        "issue_sources.json": "413e90088b61f515fb841ee798da6ee483032dd2e7d1f7bbed21b37d343ddb45",
+        "export-checks.json": "7d4791ce675e5af1fc1ad8fca99e2946be6760bb25d88ef18b7070cc5c185d1e",
+        "image-archive.json": "918c6effb9312db16caf17a378add03309e283b3115d1bbfcf102a9aa4a87119"
+      },
+      "family": "rai-opensource",
+      "license": "MIT",
+      "base_commit": "f6a572c6e75e2a7e3c06e632bc34153941e00404"
+    },
+    "igrek51__wat-21": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/igrek51__wat-21.tgz",
+      "snapshot_sha256": "9b4e60d2bf7d9cf9e0ebe7c28418647c63620d69c6c4af0cdddcae3b13d43cd9",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/igrek51__wat-21",
+      "verification_sha256": "7f90500e91b2ba773830fdd4e2445980a35923dac4905fb1536a97aeb4787a60",
+      "evidence_hashes": {
+        "config.json": "542396f6d26db288e4f95460aa6d1ebb347fec68e5fde869ad3b68248a743ecf",
+        "candidate.json": "427ccc1bcac074f4fa70f649f513d71928308c6354b48b2bcf0d164af36d41da",
+        "verification.json": "7f90500e91b2ba773830fdd4e2445980a35923dac4905fb1536a97aeb4787a60",
+        "issue_sources.json": "8b4fd403ac1f9f05d67f33811576d51ff2a02efc60edfd8107ed79f1432d4010",
+        "export-checks.json": "fea17fb67508ad84b63e53ade5a63c9b9a7b01687d9b33fbcc07c755cc5b6473",
+        "image-archive.json": "6b68e5d3830b2263c878f6525eb84a0d717d60fd5315d2dd5228f527d163d9a0"
+      },
+      "family": "igrek51",
+      "license": "MIT",
+      "base_commit": "88838b686cb6ab37d7a44d536dda4aa0eaa58b96"
+    },
+    "palewire__django-bakery-317": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/palewire__django-bakery-317.tgz",
+      "snapshot_sha256": "3a3797ec4ea9dd05410ac6dbfb0b6e0ef44699b07cac58d45b3f3410ae2647d9",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/palewire__django-bakery-317",
+      "verification_sha256": "b3975ba01319e9b45f531507e649623e051a7638beb4956b3ee505caa965bf9c",
+      "evidence_hashes": {
+        "config.json": "5ccee7621361202eee715e0366e7793ced359b400f2624fe2af74112528d1547",
+        "candidate.json": "50e6d639e2e4b2ba6823012295288fdcf15fa11f67d30eb009a2f3ac7db5aa0f",
+        "verification.json": "b3975ba01319e9b45f531507e649623e051a7638beb4956b3ee505caa965bf9c",
+        "issue_sources.json": "4416ef0fdf296a561b503a8c553b3df8d11cec5e818b1f37210a28d21e4a327f",
+        "export-checks.json": "81a567eb905f3bf823d841682cb17c97c2932cc8f82244b62191aa18f0dc641d",
+        "image-archive.json": "070792dd3ad5f3d53fe0a799855c40decc693cc83c9c1fdf3f19c7aa228c0b5e"
+      },
+      "family": "palewire",
+      "license": "MIT",
+      "base_commit": "13e0befb36c23b204b29af08a63ad36a013f446d"
+    },
+    "CTFd__ctfcli-148": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/CTFd__ctfcli-148.tgz",
+      "snapshot_sha256": "e764f991fdc3237fbdba790a9815fcdacfe9eb2a10a7019bb398264a2c7715d3",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/CTFd__ctfcli-148",
+      "verification_sha256": "58c7e3dff1139ccde146322d78caf6b30d003b6ff70c9a6d337f3c4ccfdb7fb1",
+      "evidence_hashes": {
+        "config.json": "4dfeab53cae829bac5e9541ca4f1850c7b42698b327a7609645f02e960204beb",
+        "candidate.json": "c1bfc313645de9dc9442e80978594fbd30c6d9a6f1e9dc8c08a8964ab3ae301d",
+        "verification.json": "58c7e3dff1139ccde146322d78caf6b30d003b6ff70c9a6d337f3c4ccfdb7fb1",
+        "issue_sources.json": "0ab525cc9a6bb04b5494f373260d67a09979fe3bfff68e518ba69737d9043814",
+        "export-checks.json": "4d0f77b7e5fa710e255acec38f730d023d14f6e8ff65ddc9ce7e9273d736ebd5",
+        "image-archive.json": "b1c3921292018677f41bc634ee0d67385d1a772b530b08f8c730f789c7307d29"
+      },
+      "family": "ctfd",
+      "license": "Apache-2.0",
+      "base_commit": "891852ea988049f498e4b7b04e6ffa65af9b9ae6"
+    },
+    "docling-project__docling-mcp-104": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/docling-project__docling-mcp-104.tgz",
+      "snapshot_sha256": "c6ea77f3053785c9b2ad73a3a3596d0873e9026db34712f8fe38693f13a053af",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/docling-project__docling-mcp-104",
+      "verification_sha256": "a7c588fb37b9f27a32f4e26c7d6fa9bcdbcff26b28a56032f94ac08094e60448",
+      "evidence_hashes": {
+        "config.json": "81f57c8d62899fb46bcd6d0642699c73854f512c5509819d1e0a4c379f7ba42c",
+        "candidate.json": "58f77e3ea29e878a0940303692b232f26d55e044624d57170e29d000b516a7ef",
+        "verification.json": "a7c588fb37b9f27a32f4e26c7d6fa9bcdbcff26b28a56032f94ac08094e60448",
+        "issue_sources.json": "3c9cac17aad70cf1c078bb6b618b2eeb140f17cd9e14f1860c1746809ebbf5a1",
+        "export-checks.json": "7cedb2e72548ee55fda80eb8e1e728ded493095cc0d45f7778cf909109f857cc",
+        "image-archive.json": "ce6757b67db1a269981a46fa551b481ba2698ccbd114e1016e6f636077522897"
+      },
+      "family": "docling-project",
+      "license": "MIT",
+      "base_commit": "6fc5aa96d2188f223460b649ed6c78875d2674bf"
+    },
+    "NVIDIA__SkillEvaluator-99": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/NVIDIA__SkillEvaluator-99.tgz",
+      "snapshot_sha256": "618a51bfecd3931b3500120b6eec26cc93e2a2233656adb98461c416a2908f6a",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/NVIDIA__SkillEvaluator-99",
+      "verification_sha256": "9b9112119e35ec6d99242281bfc7f6934852659f2dfecad58bfd82a66e4bf3fc",
+      "evidence_hashes": {
+        "config.json": "f810b971a3a78649ea06042774d7928475df15cf35725e2453210e5164a32929",
+        "candidate.json": "6af24d5aa73b53a514a9aadef5263e5c5ec36bff9ecc8bb764f641d73b0cfec1",
+        "verification.json": "9b9112119e35ec6d99242281bfc7f6934852659f2dfecad58bfd82a66e4bf3fc",
+        "issue_sources.json": "c1884d7d1c51d143468411e7f7436315be9ff2753e0cd4b5fc836988d74cfff6",
+        "export-checks.json": "89d32edb0d0dec79a7d9d5eccce6507dcfa12513ebccc07c007516863b9bc5a6",
+        "image-archive.json": "a0fb922d9279f5eac8673d8ea29a13edfabeda740787af3fe99b87f27bc3aa4d"
+      },
+      "family": "nvidia",
+      "license": "Apache-2.0",
+      "base_commit": "f2d8f5d2914ecd7390182eaf9cdb545a3fbe3f18"
+    },
+    "lfnovo__esperanto-157": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/lfnovo__esperanto-157.tgz",
+      "snapshot_sha256": "0121a5b9779ddbc5ec4593f975cd23b23af9670e2c4b0daa2fac7daadd9c70dd",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/lfnovo__esperanto-157",
+      "verification_sha256": "a289cba05cd3cf612cd1e3dc4931ce669d45812de5a2697a641e8b82d197bc00",
+      "evidence_hashes": {
+        "config.json": "587fc75c796ddf54b89036161dea28d1bca754fca6566c7bc6d9490df6c5723b",
+        "candidate.json": "d4e038798036a5510295d4d1b815143708d119878da37915795336dc71faaefa",
+        "verification.json": "a289cba05cd3cf612cd1e3dc4931ce669d45812de5a2697a641e8b82d197bc00",
+        "issue_sources.json": "928514ea8ac0f22eab6863fb3ef3dacbd7213bfc6a3153b874e62aa5c711c234",
+        "export-checks.json": "3ef17099d5fb9ccda96f31ad68991b3114609ee051ea58430adeab171c6029fe",
+        "image-archive.json": "19a965d63d0733a3c8d2f14fdd21967e869030dccf8b4a15d39ff36354c1d5ca"
+      },
+      "family": "lfnovo",
+      "license": "MIT",
+      "base_commit": "3ef6d0153dc6756d80fcb9ead2b3204df679ba75"
+    },
+    "timvink__mkdocs-git-revision-date-localized-plugin-165": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/timvink__mkdocs-git-revision-date-localized-plugin-165.tgz",
+      "snapshot_sha256": "c6a28346d49c8332ad928b9a1a06b6dacc05626a3df77341b60f62df4b700520",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/timvink__mkdocs-git-revision-date-localized-plugin-165",
+      "verification_sha256": "371f727a415d44ea39487646129f3ae8acb3ad9219124e2143064fef00e17ffa",
+      "evidence_hashes": {
+        "config.json": "7d4c2565909ec1ac95d5c77a851ce7f4e2df3850ead68c5dbe71b8a730edf5be",
+        "candidate.json": "2ca3ad96237c85a1d38f3a8a4cf82f5c2ccfd5df66d34e42182d20335d00f007",
+        "verification.json": "371f727a415d44ea39487646129f3ae8acb3ad9219124e2143064fef00e17ffa",
+        "issue_sources.json": "0e7f69126b791a2aa8f678405e0f2f67b6c7fda64f55126054e4d1ec65774e55",
+        "export-checks.json": "6bbaa9c639d95aeb57420035fa336aeb237fc413994832706235b2fd57cdbf20",
+        "image-archive.json": "654fc06274b7a7075a8b72d31e687dec6ed06c7f6b6bc03068bd420f391c4753"
+      },
+      "family": "timvink",
+      "license": "MIT",
+      "base_commit": "843a33a18e33fb7d2a6ff8caac58550497d4c1a9"
+    },
+    "The-PR-Agent__pr-agent-3950": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/The-PR-Agent__pr-agent-3950.tgz",
+      "snapshot_sha256": "c6e97f82a327de3a2c66364210810e6a378b8a3d51b117ec43c02f493cd7c7d6",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/The-PR-Agent__pr-agent-3950",
+      "verification_sha256": "329481be4c628bd8303b5e56863bc177f3278430ae0e21100a87929913b90b53",
+      "evidence_hashes": {
+        "config.json": "f49a57a86e94edf32e0f0f3dd21abad3a41e7b1801ae7fd9487171474187c1c8",
+        "candidate.json": "ef9ee549a8e83f42cbba3ecf4750686089b80f39f335cd31d7cc7681326e10ad",
+        "verification.json": "329481be4c628bd8303b5e56863bc177f3278430ae0e21100a87929913b90b53",
+        "issue_sources.json": "bab249b22cabfbe345cfaac7bd273e8dda40fcd3579ff27be1c9239f601139cc",
+        "export-checks.json": "6ad1ced3fd63338cdbcc373d46f3f4ea0d3f34445c918d2edefe4620ddd21f50",
+        "image-archive.json": "ac53d8652a6af6160bdc1f6bac99438d15595e56e6738d6900f76a5f9202ca45"
+      },
+      "family": "the-pr-agent",
+      "license": "MIT",
+      "base_commit": "dabe1a367ec732b13bfef070f86cf4d776e3a210"
+    },
+    "fgmacedo__python-statemachine-605": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/fgmacedo__python-statemachine-605.tgz",
+      "snapshot_sha256": "709fa70e2de2a497ecca0787cfbf2c0f98bd91a10838e92a2fbe14a71fa34409",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/fgmacedo__python-statemachine-605",
+      "verification_sha256": "e3d4882b8e313b4d91f42cb5a25f3bed7fd39cde819be82adb94c39e68a7230c",
+      "evidence_hashes": {
+        "config.json": "2b3afd8bb102b7952bf992369b533b2a483ec4b7f62f46b82cb3246cafbdf03f",
+        "candidate.json": "e4fda2538cf7dce532866a50be0dbb6592fc93503962459f53bb416426594e86",
+        "verification.json": "e3d4882b8e313b4d91f42cb5a25f3bed7fd39cde819be82adb94c39e68a7230c",
+        "issue_sources.json": "e299dfcca7ebd6e0bdf685497af07d1f6739a53355a243f4885e4a93c26cdd72",
+        "export-checks.json": "2581508af3d43b2f393d47d7022bf3b6577939595c9f1f1464e26d7aa60dcd67",
+        "image-archive.json": "6c295539b08674aefd337843950b4a9a657022c49f068bbd733263b8d2f62ba7"
+      },
+      "family": "fgmacedo",
+      "license": "MIT",
+      "base_commit": "ee3607a7b9b55eca83d3386ac04c5178dce5f36b"
+    },
+    "lemon24__reader-415": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/lemon24__reader-415.tgz",
+      "snapshot_sha256": "339784e72cf41bc49c9dcd0438028fa5313ce98738eebd4af077859ee570a0ce",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/lemon24__reader-415",
+      "verification_sha256": "2004e329c89e84936d62f8bbc1abf5f43c3a639791334b89143bbe7415a889f4",
+      "evidence_hashes": {
+        "config.json": "5d80ed77e301ccf73eae4ac095da2fe441e0f156390d2d37106d9d8ba28ab801",
+        "candidate.json": "e3481aad03f13ab2f831e5e7108c8a65b9892da004042f089032f67983fe36a0",
+        "verification.json": "2004e329c89e84936d62f8bbc1abf5f43c3a639791334b89143bbe7415a889f4",
+        "issue_sources.json": "0251181b5bb247879b1eefe95ae4c32bd2c73b6d000140b1dc6d874543d656b5",
+        "export-checks.json": "452f8e63688b33c1f895d0b7c328569ee6b02f15bb479157f4e231a9fe89b8ca",
+        "image-archive.json": "1ec47e51bfb12689317033fc61235b665cb97336a87ce10d1c31d80143865ab9"
+      },
+      "family": "lemon24",
+      "license": "BSD-3-Clause",
+      "base_commit": "9e56041e85d6a1e873d8a24bc436f86c15becf9f"
+    },
+    "MerrimanInd__drawpyo-141": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/MerrimanInd__drawpyo-141.tgz",
+      "snapshot_sha256": "a37a6a503f6a1be778ae208ae77e886c0d1bf32d37dd3102125131ad0288cbdc",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/MerrimanInd__drawpyo-141",
+      "verification_sha256": "89396eaf32ee6aec6509d07c3a9b17afed7089c5014ca1eef971fed5388aaed2",
+      "evidence_hashes": {
+        "config.json": "f08733f0d4c35173251ed17ba81ea9ca5f051ea26dc1d8565bcde0de09252281",
+        "candidate.json": "e9d4806c10a3a2c45f719d8b8d629c38b433aca0de5e039617cfe30a23e3aecf",
+        "verification.json": "89396eaf32ee6aec6509d07c3a9b17afed7089c5014ca1eef971fed5388aaed2",
+        "issue_sources.json": "6b29d960d5f5626ad5fd71536abf2364c759ccad33f7077fc242333e34379019",
+        "export-checks.json": "40be3d773f49c38399d78031fc3c4fd401e6981f24004aadeb98ba20429bcaa5",
+        "image-archive.json": "16a36fa0fca9ad69fb87f6fbb3dd17686ad7cf2c66df7586edaec9886107337d"
+      },
+      "family": "merrimanind",
+      "license": "MIT",
+      "base_commit": "d4077a0ea226c261b13d3c8818e2977f1aff542f"
+    },
+    "django-cas-ng__django-cas-ng-397": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/django-cas-ng__django-cas-ng-397.tgz",
+      "snapshot_sha256": "640adcbd6e5b7a0fa9376d8014f616cff52c0f409c2b8c5456191b582034f0f2",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/django-cas-ng__django-cas-ng-397",
+      "verification_sha256": "a56ba9c04934f24e20e484e7d2666f6841012063c28e1a6636f6b6b50d6e775f",
+      "evidence_hashes": {
+        "config.json": "1b68e73b7225a6d4b791eab72bd1273ff423e9caa6ec27e722a10f92b43d6601",
+        "candidate.json": "68c436e03cf2dafda01c31ecc8365344dbd415ffd0b90c0fb0c3a4c36c7368a9",
+        "verification.json": "a56ba9c04934f24e20e484e7d2666f6841012063c28e1a6636f6b6b50d6e775f",
+        "issue_sources.json": "eacb3ead254180452e2c50361d1f80b0b9ad29baf310b84a8e7ce5910432c180",
+        "export-checks.json": "95d219ed18f23e64c2cb4cbe2551c2a642a9ec5d76035bc5ca22385cd5f5ae06",
+        "image-archive.json": "b7a21fbd0455903bded991ef6178c4025bee3cd223a78284720947b987bf2ea2"
+      },
+      "family": "django-cas-ng",
+      "license": "MIT",
+      "base_commit": "b0ec3eb1451214df148a41dfe925faed83fddc6e"
+    },
+    "owasp-dep-scan__dep-scan-514": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/owasp-dep-scan__dep-scan-514.tgz",
+      "snapshot_sha256": "39dea8388034a3857bcbf1e9dbf898f814f55b6965e91058f66b44457679599b",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/owasp-dep-scan__dep-scan-514",
+      "verification_sha256": "9c24a1c73e58a05309202bfa0440be4fa6a885bed5ddf4c16202b9e718c44c73",
+      "evidence_hashes": {
+        "config.json": "20082f8008380f37e848c365bcbdd599c80a8173c1ea6d49057de1193f9d058c",
+        "candidate.json": "4d1e7bcb4af2d157905a8b1ce6d560b1a85e11a4962cc04e5832b1bd36d3115b",
+        "verification.json": "9c24a1c73e58a05309202bfa0440be4fa6a885bed5ddf4c16202b9e718c44c73",
+        "issue_sources.json": "6f0a8c909db9fb6a3110da468d37c3256008fce3f3532fd4bf975854ebfa0187",
+        "export-checks.json": "416f06a3b78fd1a8cde50f8c4daeaaf4a4c5428d53fc9c840886d2c052bf4587",
+        "image-archive.json": "05d97540df207808f0050f12a3e975eb72344f70b6ceaa0e7a4398420b4c2804"
+      },
+      "family": "owasp-dep-scan",
+      "license": "MIT",
+      "base_commit": "8acd7f72a1b45a88c2c245014300da2a41e187ce"
+    },
+    "JWock82__Pynite-340": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/JWock82__Pynite-340.tgz",
+      "snapshot_sha256": "4a9bbcecb0e69204b63a358542cc13475040e248763d37d95f5b46c6b139eb6a",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/JWock82__Pynite-340",
+      "verification_sha256": "88e0143cb794240994a6df7d89b09d184e71b269f39f58c43aa63b6ce1297897",
+      "evidence_hashes": {
+        "config.json": "c05d93ca362d99b1e1f22d14becd1f4a7d165110165fcb300d2281b82fae7c2c",
+        "candidate.json": "1fde9fc6199a5549fa35d1f99619e3b2f2e88af97fd0b00b716a95d0dca7f242",
+        "verification.json": "88e0143cb794240994a6df7d89b09d184e71b269f39f58c43aa63b6ce1297897",
+        "issue_sources.json": "f60a55a44c82e39e1ee536dc0d39831e2d0b77b4484cfc36893c752ef5be31ec",
+        "export-checks.json": "2f68c9857a993fe980cb9511bcc4989d308394cb62e7ddbef9a9918cdaed2a44",
+        "image-archive.json": "d8315f4d57bd795f36a79c5df0fd8379faa41376e70f9a6385d762243a3adc10"
+      },
+      "family": "jwock82",
+      "license": "MIT",
+      "base_commit": "2bee7e43b14671cd839e698453b5cdb2bf590178"
+    },
+    "maldoinc__wireup-107": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/maldoinc__wireup-107.tgz",
+      "snapshot_sha256": "c39e07e6c89e0b30a164e055ebe54843686a8ae9c17ee7918a5274df6b834fae",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/maldoinc__wireup-107",
+      "verification_sha256": "73e7792a18dbe10efa994d4123a302dd576bffbac850dbbc38848300f43bf179",
+      "evidence_hashes": {
+        "config.json": "5ac1021b715e8272119229d4d846fe2195cd49a274f5a3cb8894dbd4524cb5a1",
+        "candidate.json": "343999f5172c787775fab61e451721d0db23ce6041aaf5ab2b24f4bda3b9ed48",
+        "verification.json": "73e7792a18dbe10efa994d4123a302dd576bffbac850dbbc38848300f43bf179",
+        "issue_sources.json": "4f325fe6cc219c1f472e5bd593785acca425b9619c228f8835d6a80b5f6591f8",
+        "export-checks.json": "de6d44a2f3736377d8e061467849f1c38b15e1b4b6f6d30f70e489cfae1ee62f",
+        "image-archive.json": "634e9f23026b269f583639e8b419563be63cd068eff7483feea028f52df7e1d8"
+      },
+      "family": "maldoinc",
+      "license": "MIT",
+      "base_commit": "edfd407894cd131de8d5fd3101fa286c3c4aa2dc"
+    },
+    "UCSBarchlab__PyRTL-466": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/UCSBarchlab__PyRTL-466.tgz",
+      "snapshot_sha256": "1be304d9d22b2ca8a9cba303520e2ef32bb6a2067b4c7eb987d94ebd4847c0bd",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/UCSBarchlab__PyRTL-466",
+      "verification_sha256": "abf5da6636efa4f09f04260b4bf9508ab00bbaa3a6b0cc6a41a499cb4ba024d8",
+      "evidence_hashes": {
+        "config.json": "987698602769bc4ade5cb2e94dc88a9c44b889f03f414b3fc0a0b38354aa81ca",
+        "candidate.json": "fa2fde987a05bee49965214dfe93685913e55300632bb01f210b46def31e83f7",
+        "verification.json": "abf5da6636efa4f09f04260b4bf9508ab00bbaa3a6b0cc6a41a499cb4ba024d8",
+        "issue_sources.json": "064344983880deb22f871d3b23d06ab007c6f2f7723c673ef5f9b4a65fd9ee57",
+        "export-checks.json": "53bf9f37338a9843ac34d8ed4cec2dbebde99618a0b7e54211af6e1427bb93db",
+        "image-archive.json": "65ffb864608fdf3dcb862d4c35f2aa7bed5f57636e6340a9f403a0938d9da6f4"
+      },
+      "family": "ucsbarchlab",
+      "license": "BSD-3-Clause",
+      "base_commit": "e25b20c8f0e84eba3290eae26fa46be5e0b661e4"
+    },
+    "SeraphimSerapis__tool-eval-bench-73": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/SeraphimSerapis__tool-eval-bench-73.tgz",
+      "snapshot_sha256": "1f00e7b33d58b76802d1a66205947b68a44858d572312336735d3d92b0090776",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/SeraphimSerapis__tool-eval-bench-73",
+      "verification_sha256": "89d1dd4a6d203eaf7dab5d27d727e82c79e0c6b33ed7034b62541db0ec47ab36",
+      "evidence_hashes": {
+        "config.json": "dd60811137602fcaa8da3e4f230ebd73153f0595749da10ee114e0f6f882fe17",
+        "candidate.json": "cbbfe7ecb4bd2a5846927511b14392728fa031895bf736d4d91cab250566e664",
+        "verification.json": "89d1dd4a6d203eaf7dab5d27d727e82c79e0c6b33ed7034b62541db0ec47ab36",
+        "issue_sources.json": "f8ff6fa6ef93286f213d7a7c34d15660aac9c422447f36ff067b780a861191b4",
+        "export-checks.json": "e500c07ea72dbbc0aeaa52833f95427f86e88398c519bbbed90217134effdca6",
+        "image-archive.json": "f70127ba4c8afcd3757c62cb2a8a8e68ad55b6377a8cf7003dd24a9d487bab22"
+      },
+      "family": "seraphimserapis",
+      "license": "MIT",
+      "base_commit": "02644a320b666be7b93dd89351854b915c00dca4"
+    },
+    "tkem__cachetools-408": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/tkem__cachetools-408.tgz",
+      "snapshot_sha256": "2fd97121b5cac43c0628910bbdae7b9400c7f4b99c1e72f1e221afcf4374588f",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/tkem__cachetools-408",
+      "verification_sha256": "63493289bf12ca848e6c9601a03ac07e136468f5cbd57da0353686c104b6d699",
+      "evidence_hashes": {
+        "config.json": "c95d16394945b01e1a9eb7a62ab323c4386a36be756773f71f760981e9d1045c",
+        "candidate.json": "c7e05892e36424108b7fd027b3815b3409cf8227e512866dd402e63abd37d330",
+        "verification.json": "63493289bf12ca848e6c9601a03ac07e136468f5cbd57da0353686c104b6d699",
+        "issue_sources.json": "bde42d1c8f7b53e7144a768845831acbbb5284ccdb23e609418efce5a97886f9",
+        "export-checks.json": "46ceaeaec726a6aa1455ea4f4eebff9a109f4fdca809367caa36b1cb026b44cc",
+        "image-archive.json": "155feb2af02f4ac508f52cdad8f6c2b6838ce6e7b2c94306a8886a7a28972222"
+      },
+      "family": "tkem",
+      "license": "MIT",
+      "base_commit": "13bb86a55e36e501cf0b3e4c35db516ed9409fd7"
+    },
+    "MyreMylar__pygame_gui-566": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/MyreMylar__pygame_gui-566.tgz",
+      "snapshot_sha256": "a61474900c980bfe882417c9d15030717cf93d3da8d955c652cc16dd3c831b77",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/MyreMylar__pygame_gui-566",
+      "verification_sha256": "8036552014fbfdebf3d1aef294451fc22ce65a272f866483e0f11a6662550134",
+      "evidence_hashes": {
+        "config.json": "8a1db360903dcb1e7ac142127a49e2db5f3a44fec3a5275ec358159078338776",
+        "candidate.json": "9d3d827658d5c2ac609cfdc1d01fcaf8de308897aac90acf2f5bb8166b382d84",
+        "verification.json": "8036552014fbfdebf3d1aef294451fc22ce65a272f866483e0f11a6662550134",
+        "issue_sources.json": "d05f5a4eb7cbbf7c12674377c862907333f813cb400c7f92c5b9ac9f97190890",
+        "export-checks.json": "549fbd92992c2ee6a2072995df990b618d6c39610a597244b7e9bf3a35645f5f",
+        "image-archive.json": "87e4ebdf58a532b7f284459785e0f2f700b932a42410d5ca731502e6db126e9d"
+      },
+      "family": "myremylar",
+      "license": "MIT",
+      "base_commit": "d8c3c194481b5a5c1f0ee2cfe0e410518cc10791"
+    },
+    "tqec__tqec-1069": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/tqec__tqec-1069.tgz",
+      "snapshot_sha256": "ef9b8e669943bf0c711bcc861af6e42fc32af45ffa12f9257f9fed93dafc3713",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/tqec__tqec-1069",
+      "verification_sha256": "7879663b87d42ca89eee541f93f1a8de9b1d613a5d6e238dfea4f2c207082ff9",
+      "evidence_hashes": {
+        "config.json": "0e0dc3909d4d4ef9f30f7c57f1f60f9f5f3b99a00ec40137e26f4dc2ec227777",
+        "candidate.json": "5b65f2a4a0954426ff2f0c287e5425c7a1d6438174edd72995bb75ffb46dc626",
+        "verification.json": "7879663b87d42ca89eee541f93f1a8de9b1d613a5d6e238dfea4f2c207082ff9",
+        "issue_sources.json": "8ffbd1c5c73b943f365eec416f0446d5af2cbd8d3baba5f0f6b13f7445471d7b",
+        "export-checks.json": "9f5c46506e0f8b3587c278051b66ce98edd36ad09d7484042c9da2783d6de74d",
+        "image-archive.json": "210526eadaf43fbf1b997533412b469ff2bf149fe4c4fa5ecb249cc739670762"
+      },
+      "family": "tqec",
+      "license": "Apache-2.0",
+      "base_commit": "81cbd7142ced80c756897b20d0602a67e45db4b7"
+    },
+    "oasis-open__cti-python-stix2-605": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/oasis-open__cti-python-stix2-605.tgz",
+      "snapshot_sha256": "ea95eeed9dcfe7fb6d157a6c960550e9be03691565af5d2fbb0a303dd01e2736",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/oasis-open__cti-python-stix2-605",
+      "verification_sha256": "a344a2708fd2b582a932f283de0814122c40c9e6f8868a7d25fa4d047d383e47",
+      "evidence_hashes": {
+        "config.json": "3d4afdab69a67a4923dc4dbb9dcc91ee371887160e6668ed013d0bdb8150c1c8",
+        "candidate.json": "4bc7e5fcec2b00ea04352ff66af2114251f989bee22c992107b362f92b8b8017",
+        "verification.json": "a344a2708fd2b582a932f283de0814122c40c9e6f8868a7d25fa4d047d383e47",
+        "issue_sources.json": "b6f3fed30bc5a355ae056130c9af949f24f98f91b9ffb6c71b50d774827929b4",
+        "export-checks.json": "67145e730b5286651e82f6d30c83bf7295627db0c5af94c0b4091eac4e84b6a7",
+        "image-archive.json": "1b170bb188d0fd05b7f16186d029c9f99606a5bfb085c968da7fd17b5ac82d49"
+      },
+      "family": "oasis-open",
+      "license": "BSD-3-Clause",
+      "base_commit": "fa8c95bba783c9dce8e2c56391077aee22767553"
+    },
+    "dstl__Stone-Soup-1312": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/dstl__Stone-Soup-1312.tgz",
+      "snapshot_sha256": "b68d2ecbb19bfa4e72285aefab1a6815d643036c7c64fa7f962b3183f288fdc7",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/dstl__Stone-Soup-1312",
+      "verification_sha256": "8ba41993e901f69f1fc04c3066499623bb4379f762bb0402c6a69880a44d12a5",
+      "evidence_hashes": {
+        "config.json": "338f087b21736e82b96de94ae016d8606b375be68aca79037f607c32f7a2db21",
+        "candidate.json": "7524e7f51fa415b05a3d3697a5fa20ac6b1030356ea5483acf86f234ae081d1e",
+        "verification.json": "8ba41993e901f69f1fc04c3066499623bb4379f762bb0402c6a69880a44d12a5",
+        "issue_sources.json": "9845e5d925b5d69356aa3b5762be8aa6020348f30d974d44c21d04120205b7bd",
+        "export-checks.json": "42543e14738232271d2de94027c5c1d2183921643326ed8151498d976cb2baa0",
+        "image-archive.json": "6a73828e49268f52666b7cc2791f09f10d258a9933307e918787df9e7ac998a3"
+      },
+      "family": "dstl",
+      "license": "MIT",
+      "base_commit": "6a7d8621d6e4e1a2ce53842f47c5565b08004ea6"
+    },
+    "Snowflake-Labs__schemachange-355": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/Snowflake-Labs__schemachange-355.tgz",
+      "snapshot_sha256": "e88c848ee0a7cef988708472a9d5daf409314706a1e27d7e8aa7a54213d578a0",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/Snowflake-Labs__schemachange-355",
+      "verification_sha256": "9c9ced13048bedbdcb040c8500244917b846f545afa77403b787128bb9e27cbe",
+      "evidence_hashes": {
+        "config.json": "948bcd84a708d216d5a2ae32cfc9fde86bd70d142c644447dfc03a8031831395",
+        "candidate.json": "c74a380dfeadfb07607e5108320ecdf107ee9ce838866864bed7ba6aa85e4748",
+        "verification.json": "9c9ced13048bedbdcb040c8500244917b846f545afa77403b787128bb9e27cbe",
+        "issue_sources.json": "31c3f826e294dad58d865f61050cd2c468c011c94d6ff53bb4e18284bbbf54a6",
+        "export-checks.json": "59dca09c8bc228e38ee8feaa4d4464771b09d19e427d43e1e4820fc990621966",
+        "image-archive.json": "d6e94d1fb1f8045d5fe3a038dfe821d06f15b5b332ce9e14cea1572f10125790"
+      },
+      "family": "snowflake-labs",
+      "license": "Apache-2.0",
+      "base_commit": "4e529e6254d929627ab80204016d676eac6cc01b"
+    },
+    "stephenhillier__starlette_exporter-89": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/stephenhillier__starlette_exporter-89.tgz",
+      "snapshot_sha256": "f9d994ffa743a09368bfb0e1cecf689e50031f1e7c8ecd9978e864ed33638c82",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/stephenhillier__starlette_exporter-89",
+      "verification_sha256": "ff2771e54acba789c56829af0b94ccdd7f259def4eeb0183fb4e6231e04cbd6c",
+      "evidence_hashes": {
+        "config.json": "63b4e73c7e7b045e1ab747088bc02d9f79efe12f1a184c121b1b71a279b01ff3",
+        "candidate.json": "99e519a2439cbe9421f247cf363f2482a9c9fa5e1695e091e871a1b267bf8442",
+        "verification.json": "ff2771e54acba789c56829af0b94ccdd7f259def4eeb0183fb4e6231e04cbd6c",
+        "issue_sources.json": "7bbbd4408cb89a1367b5fe900aa5913bdec0d9098a12130ef53452c2c810054e",
+        "export-checks.json": "989a37e97bf04b89411faffc5c7ce59bedd5346d3df4ec23ef5141de8fa1cf74",
+        "image-archive.json": "1d95aa379a15b763d11f39b00ee59dfa7593543868c71e01df7b89d78ef581e1"
+      },
+      "family": "stephenhillier",
+      "license": "Apache-2.0",
+      "base_commit": "df3e70b2b1faf0d95d3686c79f67f5415275413b"
+    },
+    "teng-lin__notebooklm-py-2262": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/teng-lin__notebooklm-py-2262.tgz",
+      "snapshot_sha256": "d32c3e153809b799365e4d2acb2e9bac13e59ce786eca2255c7bcea50ce453a1",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/teng-lin__notebooklm-py-2262",
+      "verification_sha256": "dd8c76a02e401469afaf244719e03bfd99308677fc39b577421075a8ea4ef358",
+      "evidence_hashes": {
+        "config.json": "7adc732d844eefc6ff61d3cce78bdabdac60e4a9fffdf85945f2734c19bb79ab",
+        "candidate.json": "538926ef4b55f7408e412e3a1dfc4bce6865fb071be75abe9fc2e28b29a61852",
+        "verification.json": "dd8c76a02e401469afaf244719e03bfd99308677fc39b577421075a8ea4ef358",
+        "issue_sources.json": "3b948906f79d99aca46670833a152fc628994342ca970e1e6ff5f6d81f13fbfc",
+        "export-checks.json": "088378bb40295dd6c6328383e50d42e5ab6e78053b3f35e3a4a0a064a1d65c9f",
+        "image-archive.json": "7fa78158eb075ce9a5e204d4f05f86e682d78e4fe11539eb2ab3c8e6994db8de"
+      },
+      "family": "teng-lin",
+      "license": "MIT",
+      "base_commit": "fc2f7729d97ded4ac91e458399c03a1f9c677285"
+    },
+    "sooperset__mcp-atlassian-1603": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/sooperset__mcp-atlassian-1603.tgz",
+      "snapshot_sha256": "f78ccf084eda4d15b979e1030a7ec27959c6493352d8a494e6b327040b9541b6",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/sooperset__mcp-atlassian-1603",
+      "verification_sha256": "ae02472e989af1e5071cb37adf44f6acae83dc15dfc77b5c259cedc224089ada",
+      "evidence_hashes": {
+        "config.json": "649cd2577d8dbfeb1b7d7da462f10241214df3971f73d817892522a3fa589532",
+        "candidate.json": "b432ee6d140033d7b25474cfb6a702b9aaa65b3bd7178ef53d586bad1b839647",
+        "verification.json": "ae02472e989af1e5071cb37adf44f6acae83dc15dfc77b5c259cedc224089ada",
+        "issue_sources.json": "b65d771719288f4cc58a56155c68b53e0662f9d847ccff3fc5e89cae5c568970",
+        "export-checks.json": "59350f2782835d700de0c6f6c66c2d35e599282a3cfd6d3402a7e2c5d092b89f",
+        "image-archive.json": "316460c161448885a4edeb92ddaaa090ca2c8ed564caee474c79ffdec1b73fe6"
+      },
+      "family": "sooperset",
+      "license": "MIT",
+      "base_commit": "09703a009249928c1bab9eab4ccd9c3914830692"
+    },
+    "lyonzin__knowledge-rag-178": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/lyonzin__knowledge-rag-178.tgz",
+      "snapshot_sha256": "dc955cb4693d6ab0d6c77a2c1008b4272d8e6ebf8ed189b9660023c90824620b",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/lyonzin__knowledge-rag-178",
+      "verification_sha256": "745c936f1a1a5ec2aa0be3b47baa363d43f1b985da7276ed713a8ed021ec9de2",
+      "evidence_hashes": {
+        "config.json": "3b52835c5419541b2ecf4431164e814585c2f33064f1e2253fc4aa5e313d3611",
+        "candidate.json": "fed94cf14c4f4dd2af53779867f7c621712668ffbe5d315248f79ca2d44d7e0e",
+        "verification.json": "745c936f1a1a5ec2aa0be3b47baa363d43f1b985da7276ed713a8ed021ec9de2",
+        "issue_sources.json": "aa0e9630770f1574a3c5ef0a2399197218d968c1922772d09e6881276f5ecd96",
+        "export-checks.json": "0f90347321d9bcae088136b5ce6027d6aa3e81ca405e708533c7193ac84fa0ae",
+        "image-archive.json": "09574638366f2922c730446da341aa24fac86f13c73c9c4de1473ab3c01988dc"
+      },
+      "family": "lyonzin",
+      "license": "MIT",
+      "base_commit": "7192e18d83d40afeed00427cb32990fee95aa15c"
+    },
+    "fabriziosalmi__proxmox-lxc-autoscale-73": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/fabriziosalmi__proxmox-lxc-autoscale-73.tgz",
+      "snapshot_sha256": "245aa205d5490835509e5d1554173ce72c6f3fdb57eb50e8336ca44a9893ebd2",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/fabriziosalmi__proxmox-lxc-autoscale-73",
+      "verification_sha256": "b05cef345303486be471b7fec517e1bbced5a60db65e75165c233c55fb0b0c7a",
+      "evidence_hashes": {
+        "config.json": "f8166d1077076c8da223e8a6acac45cfab72f8fc87db765d3dfbc8d0a1ad479f",
+        "candidate.json": "1e2e9062f56208d33e3ca0a99ddab2dfea87859bd4cacc87b6eaa8940ed595a6",
+        "verification.json": "b05cef345303486be471b7fec517e1bbced5a60db65e75165c233c55fb0b0c7a",
+        "issue_sources.json": "f3958c72c5f84177bcb2f48c5ac0120135f3578931feb02384f7749b9c73f2ac",
+        "export-checks.json": "876f0476b21c42d359f17ddcaaaf3dd77a090bb06300c9a37f97c0200ce6e6c0",
+        "image-archive.json": "c7cf4c8e04a5069e87e38a2d1a73b8e1a139e1819026896bdae49054be98ea5a"
+      },
+      "family": "fabriziosalmi",
+      "license": "MIT",
+      "base_commit": "0f6d6be8daee1585191aaff5395c2d23feed90e2"
+    },
+    "EmilStenstrom__conllu-99": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/EmilStenstrom__conllu-99.tgz",
+      "snapshot_sha256": "c30234bf5188d977f50ba74b99f1e206668dff62182c8580e8e3863b2fef17d4",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/EmilStenstrom__conllu-99",
+      "verification_sha256": "ce172c5f1df146d095bb52d079e28c173813889a13d6db319166baa35af11f07",
+      "evidence_hashes": {
+        "config.json": "a21c15dd341fd206d790e1687a6bb236d6fdd6e33a05a83b14d40fe1d7796471",
+        "candidate.json": "5f087943bd58257f8344e35ec87fec350d7c6d39099fd436f5a7278f7cb00ba5",
+        "verification.json": "ce172c5f1df146d095bb52d079e28c173813889a13d6db319166baa35af11f07",
+        "issue_sources.json": "24e683fc5cf0013371b87d0b3197a63709d02d9abe0c383111f3aa824cddab3f",
+        "export-checks.json": "2d408aa2dec7b6487980bffdf3d943a728a2b94a40252e2ae146a0c5d297cdc5",
+        "image-archive.json": "e5ca90df217e10b42c77379cf443b4161bd35c3a448e49ac3a1b87c25964ff21"
+      },
+      "family": "emilstenstrom",
+      "license": "MIT",
+      "base_commit": "54e55afc1e045ea32c5327333214ee59ffcbc650"
+    },
+    "camelot-dev__camelot-789": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/camelot-dev__camelot-789.tgz",
+      "snapshot_sha256": "4340befb0100f3143020fbdce344228a235ca56c6c224fbe37d33053c0c995e6",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/camelot-dev__camelot-789",
+      "verification_sha256": "986f733c6486fc37aca701b54204fa3b2dd745176946cef8131a615fdf79fb88",
+      "evidence_hashes": {
+        "config.json": "f5c9bbd0e0196a941c82c8ab47c84baed919c6718be0e4b01a32443fb63edf28",
+        "candidate.json": "70003abdfc812d882ec9ff675ff1d3fa008cb86977604ef33b4957c9db3c2308",
+        "verification.json": "986f733c6486fc37aca701b54204fa3b2dd745176946cef8131a615fdf79fb88",
+        "issue_sources.json": "01f895b24845239adc23a89655e238f43f78fce739b8cadf2304616bb7cdebdf",
+        "export-checks.json": "aba07f735122f3366b516d764fa6adeaba2cb2c3da4eb86df4564b43c7dc83af",
+        "image-archive.json": "871cdc740aa4a5dbbe8e826c63ca73fa2993749089e4b58fe774e80f6e45f2c0"
+      },
+      "family": "camelot-dev",
+      "license": "MIT",
+      "base_commit": "65c397aeb237aed8bcf97f9bdadb44d539821a63"
+    },
+    "django-extensions__django-extensions-1997": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/django-extensions__django-extensions-1997.tgz",
+      "snapshot_sha256": "02e8bb0ffb729883cb012a8508e829e307ebaf1c7a42b5b5a38e62bcaaa7fe3a",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/django-extensions__django-extensions-1997",
+      "verification_sha256": "3c0f227af3cfb8805dbcf12a27c334e13285745626c20c94f39cbacb2d6c4710",
+      "evidence_hashes": {
+        "config.json": "a23fec920601f7914c498adec529ef66ce7b071a043ff9ed20615a2206f29389",
+        "candidate.json": "9ec5a876e14694d87d7ec83c6ff5cc30cb26bab58f980602aad7275ba46441fc",
+        "verification.json": "3c0f227af3cfb8805dbcf12a27c334e13285745626c20c94f39cbacb2d6c4710",
+        "issue_sources.json": "9e9fb9233a65ec649f738e55839e40949cfd5de581c2ce15601b565b688213a2",
+        "export-checks.json": "1ae7a17e6a9ae0bbb9af7c188d835928e789ce600164657f9cb787514c0f0218",
+        "image-archive.json": "bd49b45f0503d5bd3255ef69def33620f3bcf68752c09e757848d11fbd13952e"
+      },
+      "family": "django-extensions",
+      "license": "MIT",
+      "base_commit": "5e10fb167a4c2d710588e9bfc4331c05f9f6868a"
+    },
+    "gouline__dbt-metabase-384": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/gouline__dbt-metabase-384.tgz",
+      "snapshot_sha256": "388d7c484ecbdec6ab3eb86a9dcbcbff193020371c34df648152e5687ce3a319",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/gouline__dbt-metabase-384",
+      "verification_sha256": "67ae8e07699a4a49ddaafb71559a0498d9d437f7e88187cce81f4fe4e99ff49e",
+      "evidence_hashes": {
+        "config.json": "bba82334f07fd01d92c917d6b11f7b0c5369ac3484598377e8f03ee39182210b",
+        "candidate.json": "b625f9ae27542139d2c6b93c6315947486595d18dc6d5c72398393afdb83ae74",
+        "verification.json": "67ae8e07699a4a49ddaafb71559a0498d9d437f7e88187cce81f4fe4e99ff49e",
+        "issue_sources.json": "2fef81b4b3dc94622e0f5594ce288cdeaf17ca0e19d1c87964f51b9abdc2ad51",
+        "export-checks.json": "83249c2a2591c33e3337d7add1523e8ab2c4a522b8f6df1be2dcbac7868d4ca6",
+        "image-archive.json": "b01871bccad99457015073d7e068e4d471a810e6e605442e6996c0edafad0a1a"
+      },
+      "family": "gouline",
+      "license": "MIT",
+      "base_commit": "4ccd55bd2bd3769cf3d0f2a3c5765cd95c17bd4e"
+    },
+    "OWASP__DockSec-151": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/OWASP__DockSec-151.tgz",
+      "snapshot_sha256": "c4cb4a1ec974631005f9bfb51f9cff4041b9c9ad6628903a1029923c38c36131",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/OWASP__DockSec-151",
+      "verification_sha256": "eaad54071dbe06a8497639899446e406bd68654a1e49cd05f61c52558ee76889",
+      "evidence_hashes": {
+        "config.json": "6ab216a452a8b4f1e4d6466d50e14a172faee6091057e7ac8d03b4ac1c854fb7",
+        "candidate.json": "306c9f545f94da9c02aca462acbd3a4b8b90a6e6c51f1097ce7dea83177fa80b",
+        "verification.json": "eaad54071dbe06a8497639899446e406bd68654a1e49cd05f61c52558ee76889",
+        "issue_sources.json": "c1d2792d524380e841618d7b7b1c109db79c900e51c4dbaaf3429af96cf95185",
+        "export-checks.json": "722a607f1edc7995a37622ec9dbdb1d503db6994ee2c4ceb5a33f9b41bec63d7",
+        "image-archive.json": "041bf038c92f9b012641cd4a8550e44cc2454a2c23aaded701e645fde3b5be0a"
+      },
+      "family": "owasp",
+      "license": "MIT",
+      "base_commit": "69918a49ca50428dfd1aa5d2cbee8fbac69819ef"
+    },
+    "Parquery__icontract-297": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/Parquery__icontract-297.tgz",
+      "snapshot_sha256": "5d01c259387843ea4d72faf5d104014ad2de43c3b974d81bb935ede6e02d54ac",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/Parquery__icontract-297",
+      "verification_sha256": "9b217f3438c5747dc5b87ffc8d9484be7ce3ba5c90e2a14caea3fde02a4e9941",
+      "evidence_hashes": {
+        "config.json": "e3ba6d7bafc5de01bad8fac7a0d7135df5a7f9e96cc3e7d8abd92f2a34eac9e5",
+        "candidate.json": "5025c06c635317d1647dc7af98491152b7afca04a4d0751a4a01c8a485cd3daa",
+        "verification.json": "9b217f3438c5747dc5b87ffc8d9484be7ce3ba5c90e2a14caea3fde02a4e9941",
+        "issue_sources.json": "64fa6c379733568edf8f46e161a0475d56e963d8fc7a10dccc91cd257c85066a",
+        "export-checks.json": "2a0dd5e7e276515d56e497b02fe5a41b24ef9ff918854680ee84fe0fcd1794cb",
+        "image-archive.json": "9df1bfe0910aa16e9201c414a6bc8574d6b45b35a078091cae35e4be63fc163a"
+      },
+      "family": "parquery",
+      "license": "MIT",
+      "base_commit": "577b5031e0542d4960745051b8138b1a861b1bd2"
+    },
+    "wyfo__apischema-597": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/wyfo__apischema-597.tgz",
+      "snapshot_sha256": "b8626493d8f9d549b8c3e05c72c4ba0620b1c5060e586143e2a79d9958e13b29",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/wyfo__apischema-597",
+      "verification_sha256": "1e57514cc225f37358b2013ded5009db368b193a0ad1c4291fc0aaf350c9ab5b",
+      "evidence_hashes": {
+        "config.json": "eb7973df087ac4e24899d764d8a25ddaacba2fc426cfdd155d446669ea7dae51",
+        "candidate.json": "407cdb32aa60c18be23fe335bf40186f51f50c24a9fbc1c169614ca466b87d0c",
+        "verification.json": "1e57514cc225f37358b2013ded5009db368b193a0ad1c4291fc0aaf350c9ab5b",
+        "issue_sources.json": "52dd18439a41724b1c5e345ee9b0c25bc6e396bd6a0950c839584a8dbec36213",
+        "export-checks.json": "d6f0f5d2276f8ab51356614c668183654979378a2b26cab14b6a5d11dac8862a",
+        "image-archive.json": "315aa2213fd87c23afd1ef69312bc3264757f88d192f75c71eb0b9a2ba2a434e"
+      },
+      "family": "wyfo",
+      "license": "MIT",
+      "base_commit": "c4755d55c5ed334454ac6908e0f447713c67968e"
+    },
+    "scrapy-plugins__scrapy-zyte-smartproxy-116": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/scrapy-plugins__scrapy-zyte-smartproxy-116.tgz",
+      "snapshot_sha256": "62a6113cc078a5eec4f4735d7428a14cc3675c36d7ea3feb9b40bfc6e67158b9",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/scrapy-plugins__scrapy-zyte-smartproxy-116",
+      "verification_sha256": "2d1f761037cbdaebd9884c8bc7005e35e2704d6192682dc0d49a202b45a7fe6c",
+      "evidence_hashes": {
+        "config.json": "0a4501ff553e8b789aadae5480e4f5c3cb895972f5aaebde77d4c0c3fa489bcd",
+        "candidate.json": "85ff7eff7269ea2f8c552d75ee3d08017a2e8510780ae6a4e38f4a0e7b12814e",
+        "verification.json": "2d1f761037cbdaebd9884c8bc7005e35e2704d6192682dc0d49a202b45a7fe6c",
+        "issue_sources.json": "c13fe04d45140b6b11f06ef65da8da14a775033e3493a63022d85bd500decd8f",
+        "export-checks.json": "60cf7dcbe7c94fe47d689573e09367c56cd950b7ef71fb8972341c366b7d101c",
+        "image-archive.json": "9cf615a8bda2cd4935d56bceed0df979e25a4d7f75118ebc6c8b5bc990c3a217"
+      },
+      "family": "scrapy-plugins",
+      "license": "BSD-3-Clause",
+      "base_commit": "e43f5a284f4008cd4c2383286a6d7c91584490d7"
+    },
+    "cogeotiff__rio-tiler-999": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/cogeotiff__rio-tiler-999.tgz",
+      "snapshot_sha256": "98918cce4ea69d70196c144457898c97ea40b8ee81bee173f5be9152b82e74f2",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/cogeotiff__rio-tiler-999",
+      "verification_sha256": "59d59d4eb829ee787f24300d5dc5b91251daf441408484435f42554f142edd3b",
+      "evidence_hashes": {
+        "config.json": "61c0b8916fe9b9e74a2f9634368a71ba613950d468b5d625a800aabb10a651c5",
+        "candidate.json": "b902a91c78e064e733edce19562a18e9708e807ab9454f2aa77693cb2d00c545",
+        "verification.json": "59d59d4eb829ee787f24300d5dc5b91251daf441408484435f42554f142edd3b",
+        "issue_sources.json": "eccb14227940dcb5d1fb966e2ce14a08d55aead6c99be9b50d8cd7d710ef2d29",
+        "export-checks.json": "16a70f70f11c28828813087bdbf3dfe78d7e3db996eb0798a60dd9f58f818c53",
+        "image-archive.json": "d1d517bc3154f9ea7170de83fc1d93771da328294e334348eab11adf9c58d5c0"
+      },
+      "family": "cogeotiff",
+      "license": "BSD-3-Clause",
+      "base_commit": "ae8847b286e6c2923696460b137c4a18e9f4397f"
+    },
+    "fuhrysteve__marshmallow-jsonschema-202": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/fuhrysteve__marshmallow-jsonschema-202.tgz",
+      "snapshot_sha256": "835df3ad3981860f3912cfc70af3fcd4a22f3eebf2558bfe96bdc14c82ce7c25",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/fuhrysteve__marshmallow-jsonschema-202",
+      "verification_sha256": "c5801a01b80d093e23353f02c7cd36976b80918f581fc502fc8ac007cff12820",
+      "evidence_hashes": {
+        "config.json": "0dd74c80c463c288b527b018a50239d09d66e467eb2f1bca999abaf6ae1b6b6a",
+        "candidate.json": "49d1c3aa5bc7802f09f2eb4b9ec9bc59092552568d8fe57231dd04c387ae6284",
+        "verification.json": "c5801a01b80d093e23353f02c7cd36976b80918f581fc502fc8ac007cff12820",
+        "issue_sources.json": "19d0db7f7dc921bce5fcd84f085f9e07e0a8a139fa33ed9544e2fdf37d25e30e",
+        "export-checks.json": "d8cabcc7d4e0b6c5d8ae93f532c4fc39aeee89efa8557c15a3f0535c5eb540b6",
+        "image-archive.json": "171fbb705628337ef4368538a29f903677e952a34c8d8353073c7d8f8cb32e2d"
+      },
+      "family": "fuhrysteve",
+      "license": "MIT",
+      "base_commit": "bac34e9231eee256b45b4347289bb54f1511935d"
+    },
+    "intake__intake-888": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/intake__intake-888.tgz",
+      "snapshot_sha256": "415533cbbf92ef38915a3fd1397a573af1a5a9cc9521c091789098c074f06d58",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/intake__intake-888",
+      "verification_sha256": "db8488981cae153562d01968cb63f6c352ed0f84b19e232c24e6fda40245bc78",
+      "evidence_hashes": {
+        "config.json": "2a6c46047b5e03751a108b6908d1ea720f88a2f7fa75cc2db9fdf93698adaf9f",
+        "candidate.json": "c7fb0e869d5c9bc74dd6eaea27e1746431456d2c8a4341af48747d6486647ab4",
+        "verification.json": "db8488981cae153562d01968cb63f6c352ed0f84b19e232c24e6fda40245bc78",
+        "issue_sources.json": "760d5c989afdd848704e4d3fe8a2d8ad3d6836035898b6e41404edc37aef7b6a",
+        "export-checks.json": "5aa5452b711d9dbb41113184bcbebf76e6d02f920fa34465ac8006d4d6094c89",
+        "image-archive.json": "f316f1047666d0d71dae50aa910c7c9337f4e61b43e3573f9b02938e7ed43fcf"
+      },
+      "family": "intake",
+      "license": "BSD-2-Clause",
+      "base_commit": "a04cec104a9b1633d7a58ebf3830ae2a60e46cec"
+    },
+    "SFDO-Tooling__CumulusCI-3991": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/SFDO-Tooling__CumulusCI-3991.tgz",
+      "snapshot_sha256": "6928fe527b694bed68fa21f956a800d91cdc7db2b63305ce4333e4b998a2eda3",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/SFDO-Tooling__CumulusCI-3991",
+      "verification_sha256": "de06e763c17688740878b0417cd6d940ba833135ba3d3cdd1665f77c32db7142",
+      "evidence_hashes": {
+        "config.json": "3fc961fc7ef1ac8b830bc2bcf2290e6c18d4527725cf16b7cd39d9b144452edf",
+        "candidate.json": "094b24d18231127f589c2beca4b33aaee5b88d0b2f8c2141636567bd02ba5c9a",
+        "verification.json": "de06e763c17688740878b0417cd6d940ba833135ba3d3cdd1665f77c32db7142",
+        "issue_sources.json": "b924653eb5832f3472c210fc3b3e76ba10e9f33adbb1400fd952b624fe81cf08",
+        "export-checks.json": "418a7698cb0690e3d0ab4b866d4505b4d105d7981d4d4e8d67806014454333cf",
+        "image-archive.json": "7099457d5226a69360221f1b76552002eb34edc64bb216ea92b4fd3f06bb426a"
+      },
+      "family": "sfdo-tooling",
+      "license": "BSD-3-Clause",
+      "base_commit": "bd7669548d34bb0ea776969724fb5294ee55cb16"
+    },
+    "jsonpath-ng__jsonpath-ng-241": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/jsonpath-ng__jsonpath-ng-241.tgz",
+      "snapshot_sha256": "9fa7771bb2a3865acbc7508e14c0ea5aab15a320806f92fc2130af4e85a6b361",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/jsonpath-ng__jsonpath-ng-241",
+      "verification_sha256": "1e1da57432180db2d267d9a93d89701d86aeab0b13befb1bb5e697bab379c2bd",
+      "evidence_hashes": {
+        "config.json": "8f7fb14b36698f3182ff43c5e5ee09651d71b0e946a72c233f404c4918d9b298",
+        "candidate.json": "39bef4051028967a1f698966ed63fd6c72b3dda0e2240ed49e98e16389d40617",
+        "verification.json": "1e1da57432180db2d267d9a93d89701d86aeab0b13befb1bb5e697bab379c2bd",
+        "issue_sources.json": "16762e3d3ba9d8aa5ed160bc96b9dd451b5a75945f6c68cdb34174f11a31665b",
+        "export-checks.json": "4f1a7c4987c65883e3d7f7318f4b42a3c732b865a43829db2a636bf7e0b6b121",
+        "image-archive.json": "0793b609e7ba02257fb817d4ffd4720fd5e0faaff80e5d88717b88f26ea6b25e"
+      },
+      "family": "jsonpath-ng",
+      "license": "Apache-2.0",
+      "base_commit": "31245da49e1c7cd4c8eaf86dedb6c3355f8fcd6d"
+    },
+    "termcolor__termcolor-128": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/termcolor__termcolor-128.tgz",
+      "snapshot_sha256": "29e4a0c0b1843801178048f7d48f99160c7a321e6c0265b78c378bc080a1c6e5",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/termcolor__termcolor-128",
+      "verification_sha256": "11537e3d72cfda01d9a47a3b8880812c68d8a5d04dcb8f0c26495d1937ef309f",
+      "evidence_hashes": {
+        "config.json": "0cae2be35dd0e6e73efdfbc410bb6f91c18642655bdce5fd10b94c5ab8557f0a",
+        "candidate.json": "df058681473adcfabeb50893c68db203170e10f7714d3458a3417bfb4462af66",
+        "verification.json": "11537e3d72cfda01d9a47a3b8880812c68d8a5d04dcb8f0c26495d1937ef309f",
+        "issue_sources.json": "b5665c0902520ff2121156a68907ddaa5b99a763659f3fdc9050fd0f2bafb0f3",
+        "export-checks.json": "62b62d2aa34f2e4969e9b909346d1c34dfd529328d66547d92b4d1001ae61a93",
+        "image-archive.json": "7cd99904c90f8d912272a6e91bf13626e8de0ba826ad3750bfc02d4c072622b2"
+      },
+      "family": "termcolor",
+      "license": "MIT",
+      "base_commit": "78bb9be5dfe55aa5840a02cd0cbb8ab9dc597c71"
+    },
+    "karpetrosyan__hishel-445": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/karpetrosyan__hishel-445.tgz",
+      "snapshot_sha256": "1a48bd19b5e6f14177adde082d52307f6238bf80bab46367b8ca5938ea76e530",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/karpetrosyan__hishel-445",
+      "verification_sha256": "1abe7e96d7df30ce18ea274b31e6a9b5142ac49215e3a18757746eeb130bbe56",
+      "evidence_hashes": {
+        "config.json": "f90fcd23012dea6058388927d6474b1478d737fb7a29819c5b59f66ae6aac7f2",
+        "candidate.json": "3db2d14a325ea901f9c5b05c913afadeef3203185bd6708b28311f87de168e44",
+        "verification.json": "1abe7e96d7df30ce18ea274b31e6a9b5142ac49215e3a18757746eeb130bbe56",
+        "issue_sources.json": "0787601dfc03cfb56f2e5495e994cb7e36d81b0f1f14ab14c7a22dde26b9afc3",
+        "export-checks.json": "d43f03a7580c2c589778d17c084d5ec7b6aa614a3dac77036a02bece7daeddfc",
+        "image-archive.json": "aba775d7a9a638317a977053a1e330d2d5b5173992e673abde3634067a4693ef"
+      },
+      "family": "karpetrosyan",
+      "license": "BSD-3-Clause",
+      "base_commit": "31099e327035bf0e4d9265ca50124593a48eccf0"
+    },
+    "Taxuspt__garmin_mcp-314": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/Taxuspt__garmin_mcp-314.tgz",
+      "snapshot_sha256": "c409c34e0e6ef46f43670ce0c265dcbaa2ee88f1c9cb2b8c7354ef86c66cecb9",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/Taxuspt__garmin_mcp-314",
+      "verification_sha256": "b5e809e9c8085abcedc7c3cdf371d6a57d2d240c8702ca5e69e64fc5cfa4df97",
+      "evidence_hashes": {
+        "config.json": "c339500eedda70f31f561993291135f5c267558fc76defb0b003e2792d237c4f",
+        "candidate.json": "73a1cc02701889e1d8f3b47be43bc22a35b9c3aea3eb235e528fe0d10caafdaf",
+        "verification.json": "b5e809e9c8085abcedc7c3cdf371d6a57d2d240c8702ca5e69e64fc5cfa4df97",
+        "issue_sources.json": "eaa95f78d0b6b8d32bdd86bca0e77bacb082bc40f8c1363513d22af52fc23be5",
+        "export-checks.json": "0c0f98df6c26618a2276d398139c77b528dc0782353d8869c79c46b53c85622f",
+        "image-archive.json": "bd92db5935f3eede38b048e25101ac6927b045e6e1a2a96e6ae2e5f7abd284ec"
+      },
+      "family": "taxuspt",
+      "license": "MIT",
+      "base_commit": "0c59dd2791a932693e9371306412c43bca8da1fe"
+    },
+    "Bouni__kicad-jlcpcb-tools-852": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/Bouni__kicad-jlcpcb-tools-852.tgz",
+      "snapshot_sha256": "6de611ed17d270be57b761eb577a3bc5b07b33976cb6a951589e3a07f4ed6978",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/Bouni__kicad-jlcpcb-tools-852",
+      "verification_sha256": "a6458e11959ac54e614b8faeb1083db1bbc07bb09d76f7fd084fb2f10b5cb0cb",
+      "evidence_hashes": {
+        "config.json": "ac9eb59ca9be6440585ba6d7b049a522e6e08f93983fd6ef52f2cf48fe8a3c9e",
+        "candidate.json": "4bf99c0161f3aa839075ebfbe7c751a82b382ff8a4012f4003693eb8498a8851",
+        "verification.json": "a6458e11959ac54e614b8faeb1083db1bbc07bb09d76f7fd084fb2f10b5cb0cb",
+        "issue_sources.json": "7fc4da891bcd02ba76257786aa2f9fc8b3a39c466bed0ac82bfc6a5132f3352f",
+        "export-checks.json": "afb9ea8d944e9781ec8125272854200949e1359b67bdc71e50b07266f4c0d6b2",
+        "image-archive.json": "27a9f00af0765473cb60f4e5a7ede3c92460f888e5e166350ecd1ad7a4204e3d"
+      },
+      "family": "bouni",
+      "license": "MIT",
+      "base_commit": "13a1a280e72c18d222e3d7854246dca5eae3ddbd"
+    },
+    "opensearch-project__opensearch-py-932": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/opensearch-project__opensearch-py-932.tgz",
+      "snapshot_sha256": "2cf087c6047f2ac4cb2d71cffac10ff4bf2e28f79df3be874f54282986d91979",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/opensearch-project__opensearch-py-932",
+      "verification_sha256": "d6bcf1af8d98198bb0c4c7b08f5f1775fdca4aefb10d1274e561f8721537acca",
+      "evidence_hashes": {
+        "config.json": "5b68ea00b8037b29d07be7c6e8ec06e6aac106255694395c58012f48cb545df8",
+        "candidate.json": "e75891a9efcb765a0c92f7cad5629c18bfbae0356336ce0d0c9b195f6aa965eb",
+        "verification.json": "d6bcf1af8d98198bb0c4c7b08f5f1775fdca4aefb10d1274e561f8721537acca",
+        "issue_sources.json": "16bf1044cd972af8483fadbe6ea4be731c233d2b395faacf9bb9279e09de357c",
+        "export-checks.json": "b4c1b62063b1ecb12cac4505bf4035fad2a90c9d7b1b5d06a42a1cd25d478feb",
+        "image-archive.json": "8a59cc2493edd6e5d1f79105a5185a3090727486ce7f892c224013ded4468096"
+      },
+      "family": "opensearch-project",
+      "license": "Apache-2.0",
+      "base_commit": "e6782d71e1361862741dd8e5181cfda749315034"
+    },
+    "thespianpy__Thespian-87": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/thespianpy__Thespian-87.tgz",
+      "snapshot_sha256": "2308f6fb9b381bdeae927090ddd59baedfe961dbf9035b2bf725d1fde640cf4e",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/thespianpy__Thespian-87",
+      "verification_sha256": "a1ceeeeeffd7ffce24ae7dafa593a0fcc1a82828da51644e36090658f0ae2bdb",
+      "evidence_hashes": {
+        "config.json": "55e2963397346ba7a868a8c226b9c2f6238aaf2472498fc50bf5fd70c8a24ff5",
+        "candidate.json": "271b75905958fdd126aa41929c99a6f70dacbf01d81844cede3ec707f6db3326",
+        "verification.json": "a1ceeeeeffd7ffce24ae7dafa593a0fcc1a82828da51644e36090658f0ae2bdb",
+        "issue_sources.json": "75d63c26d20d50965bd5cb3f7ec21dc886c6da934bdd2ddd6bc0104b62b279e6",
+        "export-checks.json": "b412c68abc7e3525abd3a467589a8364698e5bcf69de40d53a4bd8ba8d87ba68",
+        "image-archive.json": "a0a1768a5ce92ddf83c1d45781ff5a0253b45bf46cc82020102983a8525de0b8"
+      },
+      "family": "thespianpy",
+      "license": "MIT",
+      "base_commit": "d47e88f235edd42b4f935eaf2d8c64d9cdcef169"
+    },
+    "SWE-agent__SWE-agent-1446": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/SWE-agent__SWE-agent-1446.tgz",
+      "snapshot_sha256": "ae378f73cb2417e5835f8707f37a050ec9f4a3fabf990c14041c2d28ce3f0555",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/SWE-agent__SWE-agent-1446",
+      "verification_sha256": "59ccc00b6fb78abc9458b88aa59669b529beef7021c95a36f4eff271fae008a2",
+      "evidence_hashes": {
+        "config.json": "796f4cc5f1d13c9bdc5838828ef6da343355a613f6d2ad333eeb2ae7a8ad297d",
+        "candidate.json": "4c017b9d30c4270c155f261891ff0b9031bc79d501fc2a9b1a9cb16e620bcfbe",
+        "verification.json": "59ccc00b6fb78abc9458b88aa59669b529beef7021c95a36f4eff271fae008a2",
+        "issue_sources.json": "5d6acd7bca5b09eabf87b0d970d597032ceb56b141497dac2bfd100d639d5641",
+        "export-checks.json": "ee9611d4396eff047e3a2ff2c1b9ec5b4210ba015e61ec5ddab4e4b1c83ba6f3",
+        "image-archive.json": "b668bee949e894f9d381db39eaddc731bf2cb6befd404915e852fb2b27d1b9d8"
+      },
+      "family": "swe-agent",
+      "license": "MIT",
+      "base_commit": "0363b9ef787a667d96120e132e8d3d59a692adcd"
+    },
+    "samuelcolvin__dirty-equals-92": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/samuelcolvin__dirty-equals-92.tgz",
+      "snapshot_sha256": "f22f70b4e5928a0cc6c2eb081ac34a1cbb52c7fceb47f4123acea5d59ce67b8e",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/samuelcolvin__dirty-equals-92",
+      "verification_sha256": "a1ec93041d17caefc6e877b2164e41d44c99793e12e123d9890eb2bd169a3158",
+      "evidence_hashes": {
+        "config.json": "b628f8a495f56ecb5bd1069ae58cf6802fd70f0b7cc93875f82b6807da671cf3",
+        "candidate.json": "1ac57cd790b8f9013a90820a534c9356a54e4f5f54e9fc85c0acb93f133f0e16",
+        "verification.json": "a1ec93041d17caefc6e877b2164e41d44c99793e12e123d9890eb2bd169a3158",
+        "issue_sources.json": "9c0e7f452d447608f75dcdddcda9e6d69d3f82af5af2303e84534b935d43de45",
+        "export-checks.json": "04c59e76439747aff9112dbff6a3efc21ee5d9db13810f106a9114cb1c089d9a",
+        "image-archive.json": "1b24c6897572aefc6e1636098c77b018bdd0a89fcc3ea4e9fecff189a16d8a99"
+      },
+      "family": "samuelcolvin",
+      "license": "MIT",
+      "base_commit": "b1e6384dff30d766187658421951873a3e3ef43e"
+    },
+    "swansonk14__typed-argument-parser-175": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/swansonk14__typed-argument-parser-175.tgz",
+      "snapshot_sha256": "a4ac48040629b66c8241cdc176de7596186d2a1dd884fb49a5a39bcc744f9026",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/swansonk14__typed-argument-parser-175",
+      "verification_sha256": "517aea2cb3d08b4bb64480e0005d32ed4c10d60fdef0e629c0fb9e953bdeff9f",
+      "evidence_hashes": {
+        "config.json": "1d59ef885e58dcaec1784d31ad477e68022cc03714c1e33363746447913cddbe",
+        "candidate.json": "622ec05bc7430804ad8935e94f69065201e4719524e6b934218093cf4c525c87",
+        "verification.json": "517aea2cb3d08b4bb64480e0005d32ed4c10d60fdef0e629c0fb9e953bdeff9f",
+        "issue_sources.json": "b5f6e3c45258138929a1084d086789dc853c466ddc64e17b88d25dc045461a00",
+        "export-checks.json": "5f62300a251f809adf4a0b99bece9ac8a6d8f0fd0596dc5bbb94cd748c70d89f",
+        "image-archive.json": "ffde72eca32a4c4b2f44bf890596a0d415aeb4c798bbdc94bc30c4017aa645c2"
+      },
+      "family": "swansonk14",
+      "license": "MIT",
+      "base_commit": "ac813d34725a22dbfc32fcdd2c6daf3f8cb7e4cc"
+    },
+    "kiwiz__gkeepapi-153": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/kiwiz__gkeepapi-153.tgz",
+      "snapshot_sha256": "a0360f1c96d49107f9b931c6d4c76a13942603c06b1dc1448f5654e633effb23",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/kiwiz__gkeepapi-153",
+      "verification_sha256": "2dd3800ce8018aa6437163416445e47f01a562b081b8e3d4adafd9a2bcf91373",
+      "evidence_hashes": {
+        "config.json": "73a747d47e7344920b6c0a03d42576cc2918f01e0992141ba32048c20035a888",
+        "candidate.json": "83d4e717423c9ce3ee4ae146745fe3a60b1682eb8fea3f3f085a232ab11e9756",
+        "verification.json": "2dd3800ce8018aa6437163416445e47f01a562b081b8e3d4adafd9a2bcf91373",
+        "issue_sources.json": "1ef695bbbde5476e29fb76bd82b42bcf0af862c421385af60d4198ca3712f0c7",
+        "export-checks.json": "ec7b426301dcbc17162a3ec0e5c6a7468fa4a9e92e9f2c3c4f335d76af3aacdc",
+        "image-archive.json": "4a17c5f8a457939dd10fd93ca4373c953cd0b3e4fa45fa847631eeafcff986cf"
+      },
+      "family": "kiwiz",
+      "license": "MIT",
+      "base_commit": "47b9a2bcd9228505a0f3362c5fbf54c46d140a93"
+    },
+    "amplify-education__python-hcl2-318": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/amplify-education__python-hcl2-318.tgz",
+      "snapshot_sha256": "2c7ea52008a41d9f4c7b127e35e438f3769d5ad0638cd3bca2fec2898f9218f2",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/amplify-education__python-hcl2-318",
+      "verification_sha256": "460ce322782d57708f09094210ab7a4b62f550fe4dedccac124ea0f06de80904",
+      "evidence_hashes": {
+        "config.json": "c007efebdcd0eae14fe22c4c71b4af780503bd2dfce986e0e88126fb65c3d91c",
+        "candidate.json": "37350dcb0a3ec7f96842d25743320996a4b893806725b1d6885f3b3951ed8385",
+        "verification.json": "460ce322782d57708f09094210ab7a4b62f550fe4dedccac124ea0f06de80904",
+        "issue_sources.json": "36915cc34b673361d5839cd5e9dd4af45bbc32fa95d2a8c0bd44b6fa69d3b561",
+        "export-checks.json": "b24aed6580632d9d3d2498c6a96eaf1f7586a15ff0903d7f8b0be8cc9443b740",
+        "image-archive.json": "eebcc7f7790039e90c420615dcc58ff975fe23af91865003629e2a7c9bf91105"
+      },
+      "family": "amplify-education",
+      "license": "MIT",
+      "base_commit": "8973c4c7c16faeb119114b679a89dcf4afb65a80"
+    },
+    "Bachmann1234__diff_cover-617": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/Bachmann1234__diff_cover-617.tgz",
+      "snapshot_sha256": "91918f1bcfbc12b714cf5314700a64a60b7764e609227037f2bd305a7781e526",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/Bachmann1234__diff_cover-617",
+      "verification_sha256": "37bf3946c8720748b4cb96383b8063f2bc0d7121ecd7cdafe677526494fa1899",
+      "evidence_hashes": {
+        "config.json": "a4b75c69aa07761c41b4a37afaf783370153eae78f3bb623b7add3c74b37a961",
+        "candidate.json": "14bd0d183d5f086ad800854280fbc2fe98783000f4c73d8889501dfaba49703b",
+        "verification.json": "37bf3946c8720748b4cb96383b8063f2bc0d7121ecd7cdafe677526494fa1899",
+        "issue_sources.json": "6dffeca62514348f1dbac2b02cfd3d5dfd918f51d8df9ba108854e93b2cb22fe",
+        "export-checks.json": "87ef4990a0bd46a2906abf09f34bbc9a308a9e7929c3b2aaf1392c5e97e615ef",
+        "image-archive.json": "313a89715b575668abaa0562927cc7dc5d04718e2246a2a078ffaeefb5520435"
+      },
+      "family": "bachmann1234",
+      "license": "Apache-2.0",
+      "base_commit": "f6a43b78f3a1e286cd0849601655cdba881bcab4"
+    },
+    "srinivasr__nirimod-47": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/srinivasr__nirimod-47.tgz",
+      "snapshot_sha256": "c9dde00abbf74aedcb2a1e86f0f823ede5f94977095d3a9fd925183de0bf9ce4",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/srinivasr__nirimod-47",
+      "verification_sha256": "0146e951bee45b617c147c850e9b21567785538a7ea8add63df2eb3fdade176a",
+      "evidence_hashes": {
+        "config.json": "5906868a9fcd701e152270333941f68eb08f8f83345846d2a173e0d019d52a8e",
+        "candidate.json": "3d0351515bde7159a107889c52f28e603f40fec9bae666d50078c8cb0de62c61",
+        "verification.json": "0146e951bee45b617c147c850e9b21567785538a7ea8add63df2eb3fdade176a",
+        "issue_sources.json": "41d9ba490476706b04a60a6d928f6a349bd8d917fa69401614994ba5cecef695",
+        "export-checks.json": "30854edb58ae6a08d5352343e69cc43d28bf5e2f7519377778431880d7af693b",
+        "image-archive.json": "6f7f22e7f5bc7eaf6aa4098deffdeced1e525d6687233ec666c0ad7d871a8aa0"
+      },
+      "family": "srinivasr",
+      "license": "MIT",
+      "base_commit": "fb62bb30a060cb37868231846810c98bc1eb22d4"
+    },
+    "beartype__beartype-654": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/beartype__beartype-654.tgz",
+      "snapshot_sha256": "b37000503eef90b4e4def0e0cce4e270387e7bd9b6d5a27e7fdcaaccf521f062",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/beartype__beartype-654",
+      "verification_sha256": "f09d128e68f17376be2c3bc76f7ffb8338caa14bde6301bd1b86c95561377ee8",
+      "evidence_hashes": {
+        "config.json": "1de684bb17e9cdb3d5d49973f9d46d99c4c3ad06cae15fc56206da1753dfd5f9",
+        "candidate.json": "9b487eaf61d6cbe186d9926b83bcbdba4197cc8d8a819f7913487aea8644dc82",
+        "verification.json": "f09d128e68f17376be2c3bc76f7ffb8338caa14bde6301bd1b86c95561377ee8",
+        "issue_sources.json": "411242933f5997affb6cf82dddf5a7b09fcc65e3e692f33ab63a3feedefd9201",
+        "export-checks.json": "f0dbdd13d12df369dbfeb966ad20d86918754f64d6e92c0a6a31551c30079f2f",
+        "image-archive.json": "021f1a2849cdb6df9543bf225dda5ef0660fd575973d26a2ca56eeccdd3bf252"
+      },
+      "family": "beartype",
+      "license": "MIT",
+      "base_commit": "cf8c2db42dfdb2a07a17d3696ce8500c8aa98f20"
+    },
+    "darrenburns__posting-392": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/darrenburns__posting-392.tgz",
+      "snapshot_sha256": "fa73e43566b6a0311ae4ba1441886dbcea2b529b9858952a8158f89c90df40a5",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/darrenburns__posting-392",
+      "verification_sha256": "b69bf1171174a711cc142e06709f5bd1c5481d3f359182cd4d8e67ef1322472e",
+      "evidence_hashes": {
+        "config.json": "7a8749f3c55c2ec37ef4c58ab3a9c19617fec570916325cb08e4ece144fc7ed3",
+        "candidate.json": "0bb82ade2b508d04e7cc9979a09239724f2c9864facf4beabe33a815bf2e3e83",
+        "verification.json": "b69bf1171174a711cc142e06709f5bd1c5481d3f359182cd4d8e67ef1322472e",
+        "issue_sources.json": "743edd9959daee11a2824ee4b0ccccf4435d770753bf6f89370f60f2046e41d8",
+        "export-checks.json": "544692f16502e529134e23362bc9fc4606671710b05cc444e72575d5efeac475",
+        "image-archive.json": "49463a275d1bc0865bbbb01a8350701966813f735fd58e818421b97654e245b7"
+      },
+      "family": "darrenburns",
+      "license": "Apache-2.0",
+      "base_commit": "0a4ce11d9a7fcd845c624b83d9185447365060e6"
+    },
+    "Erotemic__xdoctest-198": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/Erotemic__xdoctest-198.tgz",
+      "snapshot_sha256": "8428ee5d31cac6fe4222b47694627550ccbf885364b58664eef7da4c389174cd",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/Erotemic__xdoctest-198",
+      "verification_sha256": "a6b94059321cf7e3564499822bc94090520ab3c8229878b8d7b7ad8d5a108e95",
+      "evidence_hashes": {
+        "config.json": "231e72765dd1f2618033c539fda3ffeb6457e36becffa8986a9e7f4da351a467",
+        "candidate.json": "53f6483db3cbff8c7c5cfb5b953eafe2c8ab5a123edafe7db4bfa510f8a5c9b0",
+        "verification.json": "a6b94059321cf7e3564499822bc94090520ab3c8229878b8d7b7ad8d5a108e95",
+        "issue_sources.json": "b4a195095bde4e621997871a0518eb42e05301190e98ed710c90bff7a6700efb",
+        "export-checks.json": "6aed4c8778b9aaf10c77c4191a51ea2131d7cf7b9cff94ddef2d0f1c86854b28",
+        "image-archive.json": "b0cd8848fd8cc9c4db1dea917b821b470fab6d85cda2d7c69487957a6ea063dd"
+      },
+      "family": "erotemic",
+      "license": "Apache-2.0",
+      "base_commit": "60d99d0abe0fb6eb41dca74b477225f3445b12cd"
+    },
+    "saintslab__carbontracker-76": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/saintslab__carbontracker-76.tgz",
+      "snapshot_sha256": "b164657f8d4ccf208e33601df1a3e3e5a7d8acc37e948ab7ce16aeecaf12b4bf",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/saintslab__carbontracker-76",
+      "verification_sha256": "59a071d5aec09e0a06539ab320a2cf9e9347d9689b92b2babd033002e20e5a10",
+      "evidence_hashes": {
+        "config.json": "906b968d046adfc8c068ec68a75386d2663351606eb4f7a300785574e9e12932",
+        "candidate.json": "9956e756ffabe704eef0fd5e7af0f2aaf8541805bd2054ff616b8cbf5dc1ac06",
+        "verification.json": "59a071d5aec09e0a06539ab320a2cf9e9347d9689b92b2babd033002e20e5a10",
+        "issue_sources.json": "04bfb8ffa830918a72114004b395114eb7b5389ccb76a2c5f3fe8c99dc78ba39",
+        "export-checks.json": "4ea6302369aa6e69044cd9bddee836f07cb3a4bc9e0c58b045ba00c80585a853",
+        "image-archive.json": "aca37b0309a9a498e1c9af8c46d0fe82d89067d61e5f188c507d1ffd82bf079b"
+      },
+      "family": "saintslab",
+      "license": "MIT",
+      "base_commit": "050cc4559b29af17327edd256ac556f1a50c155f"
+    },
+    "pallets-eco__croniter-202": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/pallets-eco__croniter-202.tgz",
+      "snapshot_sha256": "8f1d6312cddee2e333d8b194c4c07aca4e8f7d7e9484544b35b0711455350951",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/pallets-eco__croniter-202",
+      "verification_sha256": "5279e338d7dc59f075b80870a75b36cf68cf9f5e5b015378fe765a2c11fe3cd2",
+      "evidence_hashes": {
+        "config.json": "959f6cdf199feb09ad34d59bb427713753dfeeff7f54e747574afb4203f85413",
+        "candidate.json": "bebaa3d29cf65605ccf1f40f0bf2fce0e153bf90407ae5548da80ac2888e34ea",
+        "verification.json": "5279e338d7dc59f075b80870a75b36cf68cf9f5e5b015378fe765a2c11fe3cd2",
+        "issue_sources.json": "d4b022aa75b1b79c488af16337a87aeb9e03ac97f7a9a0a2134a8cce572111c3",
+        "export-checks.json": "9ff725f04748ef6e6f5aceb7a0c70b43510d14e12cae3ce91b245aa20011b313",
+        "image-archive.json": "5ff788ddcf7b524a3a5821aa170e1d5fc8e48c195183bb3418cfd2c1bb431012"
+      },
+      "family": "pallets-eco",
+      "license": "MIT",
+      "base_commit": "289bf733a7cc718cdcf49c7d13f3c9f16998ea00"
+    },
+    "Taxel__PlexTraktSync-2559": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/Taxel__PlexTraktSync-2559.tgz",
+      "snapshot_sha256": "06c9c2b46369e6d17dd0ac00bcf67d19ed1b9febc4cc20c87c59971c3561107c",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/Taxel__PlexTraktSync-2559",
+      "verification_sha256": "da1cdcb8e3ba585cf8c8d637838ede58290151897dc7e2272b27e2ca37e3cdc7",
+      "evidence_hashes": {
+        "config.json": "7da70c51597c24a4ed7db367376cc2b387c02a524bdb905dae0e5894c379180a",
+        "candidate.json": "5577143ff562e2e0630536435d7a953cf75bf56b0a8afa8f92dc716613b50fed",
+        "verification.json": "da1cdcb8e3ba585cf8c8d637838ede58290151897dc7e2272b27e2ca37e3cdc7",
+        "issue_sources.json": "e6ab244f4d92131a8e0d7fff421646e94df63c20dfecb2281f5a3d467eadbc05",
+        "export-checks.json": "7956b749cceb149f806e76e8eb18bdec4f88a8cad726b7399f95e1f718144330",
+        "image-archive.json": "63b19b3a50d11d66e0b37c173c4feebfbf8d31c0c4f2eb73773fe5e18618487f"
+      },
+      "family": "taxel",
+      "license": "MIT",
+      "base_commit": "8fb686663a6f3d6c23f8e6c265f8e89d52c19476"
+    },
+    "python-validators__validators-411": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/python-validators__validators-411.tgz",
+      "snapshot_sha256": "2fd8c1101cdda73d00fbfa1488c2beea4df6efb5c8efdf32c18314fea245d6fe",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/python-validators__validators-411",
+      "verification_sha256": "e8e5bf453027c1b460baad7820d3573c346572328fcf088926d2c2797cddde60",
+      "evidence_hashes": {
+        "config.json": "7fcf162193b99ee6e0556ce28e6cf400dd3f76b6c52800eed8b81970d2c95bd4",
+        "candidate.json": "a045467f023145d8aef59a31838099249600c6fa69b6aaca44843406fab586c6",
+        "verification.json": "e8e5bf453027c1b460baad7820d3573c346572328fcf088926d2c2797cddde60",
+        "issue_sources.json": "0fe665360f1805ac2c2b2788f19f29f96e0bb1e40c71a18feb83b998a9fb275b",
+        "export-checks.json": "5e87f7d27eca3dcb3161cfb38ff35cecd73a018e7e9b5e42197b8af895d08355",
+        "image-archive.json": "5b0538ce86d82a97afd6f2631b4685ff69634a641a1d7d4a324ad1a33984695a"
+      },
+      "family": "python-validators",
+      "license": "MIT",
+      "base_commit": "9dac863b452253f3ae1b7fd3370e509c52c46b85"
+    },
+    "dj-stripe__dj-stripe-2234": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/dj-stripe__dj-stripe-2234.tgz",
+      "snapshot_sha256": "57bf1a92389325b0075f5ef99f984d2437a01cd4b1e0e0f1aec76601a53f1aad",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/dj-stripe__dj-stripe-2234",
+      "verification_sha256": "f032b4e5843fd9dafa180c1d84e532f6c3ffa2b5a229aed24cbf1bad7b247783",
+      "evidence_hashes": {
+        "config.json": "7f2f3c02e1545618d6507799cd0ae4cd12b28aabe5c7b99f831092e564286d82",
+        "candidate.json": "3bfd2992bfe4b089d9c78244db0179d96d8bf5875a21c49e47afd77b6f0902a1",
+        "verification.json": "f032b4e5843fd9dafa180c1d84e532f6c3ffa2b5a229aed24cbf1bad7b247783",
+        "issue_sources.json": "5406d3acda8429a5db36aef5b581b6c2cd4f19a2a9d8c4f4e37fb444167ba7d6",
+        "export-checks.json": "a043957c4cb0d144b2a358e38a69028b99182e5c57cb992c2db08fac1164612e",
+        "image-archive.json": "f330bcf2708017ceaf3aad4263d2f8d931978c87c4569df3ed692a6e73e21d4b"
+      },
+      "family": "dj-stripe",
+      "license": "MIT",
+      "base_commit": "df5aacd4064723ef1da76f6a5a37e224fe8e6408"
+    },
+    "EmpiricaAI__empirica-375": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/EmpiricaAI__empirica-375.tgz",
+      "snapshot_sha256": "f4f1dd618bff7e1903b34f4a3e946148aef82ce948618aaf721147977333aebf",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/EmpiricaAI__empirica-375",
+      "verification_sha256": "a8a66460ff11717dd550ec7e21912a6590d65c121fac327e9629708ee3988aba",
+      "evidence_hashes": {
+        "config.json": "15ce55c41304ad34cf03e9a62200950c2c825066cdf27aa82261496613b1f017",
+        "candidate.json": "7d5c76d70a382d0d6ddfa164e210e6ad71808852f321d53ccd64c0df432967dd",
+        "verification.json": "a8a66460ff11717dd550ec7e21912a6590d65c121fac327e9629708ee3988aba",
+        "issue_sources.json": "a73e3f199b173b676c2a305a36852244df014361d74f0695fc035cdc23c00187",
+        "export-checks.json": "f2801262bb0feada49ef4fa8b9cfc2b4346f38b497075b591b7ed9695c193ffa",
+        "image-archive.json": "664ec1e01f45fb2addc4e2809181c9c55d7b60a80f3f199568147914b63636f4"
+      },
+      "family": "empiricaai",
+      "license": "MIT",
+      "base_commit": "819316c3955f411e89f5ee4b850f16d13a9297eb"
+    },
+    "netboxlabs__netbox-mcp-server-144": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/netboxlabs__netbox-mcp-server-144.tgz",
+      "snapshot_sha256": "9b6bca705f22222cd5844c65c46dea7d7a9cd15e43dc4c5ad0b54428b712469e",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/netboxlabs__netbox-mcp-server-144",
+      "verification_sha256": "73a4f327102ee941dcf48ee5635698f489af098b9facd14f53e6b7ba546c6846",
+      "evidence_hashes": {
+        "config.json": "b2708c830e68c7ef15affb1d9e83abc50b5bf972700f4e238acc422d1f9d4bef",
+        "candidate.json": "7b242d7ffab8106c1b96418bffe26422325d2b6f3a7a58cefcc8f5b348f4f065",
+        "verification.json": "73a4f327102ee941dcf48ee5635698f489af098b9facd14f53e6b7ba546c6846",
+        "issue_sources.json": "31e9baa8c6fb29a2e538bbece8a884628c9b2627c1d63736b8feb550d204b67b",
+        "export-checks.json": "9f8f19e36ca92b757c51aa2e3b646f2cf7d6e7f1e7b59de798cdda3d9ae4b1ee",
+        "image-archive.json": "f2ff80c92ef32e1dd6304f5750252cb7a33e2873a8c48de83090782b59826b2b"
+      },
+      "family": "netboxlabs",
+      "license": "Apache-2.0",
+      "base_commit": "17f48661230c14706418cd9e8b160f6252f4e6c6"
+    },
+    "HKUDS__nanobot-5940": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/HKUDS__nanobot-5940.tgz",
+      "snapshot_sha256": "031cdb5d436ee12c54024c88ba084ab2d05f3ba48098c2afc855df58ea0fbc18",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/HKUDS__nanobot-5940",
+      "verification_sha256": "88321c630fa004c36a2f38c43c4b6ed75a793e2b5526822b78e00ed9b9887018",
+      "evidence_hashes": {
+        "config.json": "7a47a965753257db5709933b4c9e6d0a7e3d1b9a3bd99c153af7c9ecd84fc1d6",
+        "candidate.json": "81c538c5c39eb6c3635c51321a419783303843c92b6198ff81f468ec1fcf14c6",
+        "verification.json": "88321c630fa004c36a2f38c43c4b6ed75a793e2b5526822b78e00ed9b9887018",
+        "issue_sources.json": "428801b7d8dfa4387aa5f1bd8cba4871fb03ea584611aa7ee6219f4acbb1686a",
+        "export-checks.json": "8887710523cf8a36f55c0812d8614c59e9f692e390515b1dac11deff0251bf20",
+        "image-archive.json": "87d4f5e04b62f8cd91cc27f344ee64eaa217807087139051cd00c609b8444987"
+      },
+      "family": "hkuds",
+      "license": "MIT",
+      "base_commit": "cc4e49f314541cfdf329710c182d3bd2fdd31b83"
+    },
+    "tekumara__fakesnow-388": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/tekumara__fakesnow-388.tgz",
+      "snapshot_sha256": "e8db75557ddf97a2e39692d30284dbe6d2fb5b03568a87388f9320592fb1612a",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/tekumara__fakesnow-388",
+      "verification_sha256": "824a753253526eadd0b81f853d8febe77bec5029d382fba8d07e5e209a17c3f5",
+      "evidence_hashes": {
+        "config.json": "586f427e9891985f3ea8691d077b079d7638fa4e50a3e5086d89d84a252eefba",
+        "candidate.json": "d46d6586b9dd74147c0f15cef52d168b8f77b2bc3491fe5881a803c09bff17b8",
+        "verification.json": "824a753253526eadd0b81f853d8febe77bec5029d382fba8d07e5e209a17c3f5",
+        "issue_sources.json": "572d195af0c6bae6c840f58e0e69f2ee2a83e457c1e39bb1b00f18c5640c27ae",
+        "export-checks.json": "732e1e74bd9576e2c9bd9bc6a089d5e6ec272e9a6d6a967e26eba3abe4d85501",
+        "image-archive.json": "17121b06b12434e0115096d721c0fad1a11cfce3032296e9faec2fb233e09b20"
+      },
+      "family": "tekumara",
+      "license": "Apache-2.0",
+      "base_commit": "d82731507df2d1ce52eff4cc58306dc985d68197"
+    },
+    "jordan-gibbs__hyperresearch-145": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/jordan-gibbs__hyperresearch-145.tgz",
+      "snapshot_sha256": "e92ea23585894e5fb4a22f4f32dbfe32287a3278532ecdc4ab58471fe18d7d1a",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/jordan-gibbs__hyperresearch-145",
+      "verification_sha256": "8316ce6ac4c5a2ca545ae7444536e69d8c5404382d722384d34c29d760b2e7c4",
+      "evidence_hashes": {
+        "config.json": "d2b6b6c7e429176d7b37955f2d5b5da8a7ee99ed853ac3d02076760b0f428a25",
+        "candidate.json": "1e32b0f53a50e1da741b395099b19832c33206b3a00e95d74e1435084eac569a",
+        "verification.json": "8316ce6ac4c5a2ca545ae7444536e69d8c5404382d722384d34c29d760b2e7c4",
+        "issue_sources.json": "eb7fcde4b8ac15725c59b8396ba49013abcfbfc8dac4fa1f42df809a2713a16f",
+        "export-checks.json": "6951ec8885f5005dc55e6c9b1a20c48d8ccd4ccf69d2976e78c5f1fbe208bae6",
+        "image-archive.json": "f0d02d2a8d2accce29072bf1cf5163f9b6b9fdfcce82ce5251f18cf2e3162663"
+      },
+      "family": "jordan-gibbs",
+      "license": "MIT",
+      "base_commit": "54af04b0234905e56a86dc3fb61624ef7932b910"
+    },
+    "StuffAnThings__qbit_manage-1359": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/StuffAnThings__qbit_manage-1359.tgz",
+      "snapshot_sha256": "a0f3832dd65edb35b0b5b1887751a3ddee85f9362a278753f75ad0ade06a08f1",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/StuffAnThings__qbit_manage-1359",
+      "verification_sha256": "eb80bf0580a2e50827aa88bfef19a82e5dd7f44a038a422b6fec7ab03452b318",
+      "evidence_hashes": {
+        "config.json": "761abe7506d8a08c66510cb9fe74d08a75b32f3efef6e1a6966c051af58cd76f",
+        "candidate.json": "17de44515929cffab1356fa1a2291b54c82b777590f6b85333ebd25885ba8b30",
+        "verification.json": "eb80bf0580a2e50827aa88bfef19a82e5dd7f44a038a422b6fec7ab03452b318",
+        "issue_sources.json": "8f2a5e838636741cbc1e01ff0fb5291157369a7fa44cc6b5e625eabe37d98217",
+        "export-checks.json": "6c5dad9cb47efcdec153a495c33f9ac6420778614a6c40e697fdd699f5db0ef1",
+        "image-archive.json": "e0c12b68c2a42e481352440e88dfedc82a8bbb2d959e5660b9ed9a1821c97787"
+      },
+      "family": "stuffanthings",
+      "license": "MIT",
+      "base_commit": "bb89fa4b1c1be9a086633c6e19098186b6aa70ab"
+    },
+    "atom2ueki__mcp-server-synology-37": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/atom2ueki__mcp-server-synology-37.tgz",
+      "snapshot_sha256": "86f51413e50fd40e4cb7318078f5d44b43eb00e2381860c2ab2404e3707cf683",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/atom2ueki__mcp-server-synology-37",
+      "verification_sha256": "79d179ea5bb99c8d24081fb7160d9f8017ef93c3d18cd3fbc530148425c25a43",
+      "evidence_hashes": {
+        "config.json": "2b4925cd18522fe7e72068b280f59f8aded5102ade8998a71835cbc10c3ab30d",
+        "candidate.json": "f5201127ab9b27bad344961976cbc58c67c56ceebb8f606ec5aae9439797ff68",
+        "verification.json": "79d179ea5bb99c8d24081fb7160d9f8017ef93c3d18cd3fbc530148425c25a43",
+        "issue_sources.json": "1842d926027a61207320592bafc9dd8a8572c3cbf9ddaafda7149c853432b715",
+        "export-checks.json": "a8c421e28ddf6263c202fdc14881261088a277dd6034744cea0024b94446193d",
+        "image-archive.json": "c123fff3ea8f18e74ac45dbec68d6a63c4d3ca45527cbd14c42a8d7b92c63203"
+      },
+      "family": "atom2ueki",
+      "license": "MIT",
+      "base_commit": "519d2bbe39c28b3d9988eb6d252fa6cba059508d"
+    },
+    "schireson__pytest-alembic-171": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/solver/snapshots/schireson__pytest-alembic-171.tgz",
+      "snapshot_sha256": "b07910dff55f8f1d9eaec3f95583ea8564902ba88fed2247272e536850c930fd",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/evidence/schireson__pytest-alembic-171",
+      "verification_sha256": "fa9152f51b2c23f9745cb8e5509d1ef6b1af89911c2192fb792d8e8964cdfc13",
+      "evidence_hashes": {
+        "config.json": "5c5ee721751aac16e87cd8de775f92445d199823a631e0ff02af5ee4a5dff0e6",
+        "candidate.json": "8ae21a7d731a98c97ae38126d769f78b9e4aa0ddabbf94d7f40e78cc7f54899a",
+        "verification.json": "fa9152f51b2c23f9745cb8e5509d1ef6b1af89911c2192fb792d8e8964cdfc13",
+        "issue_sources.json": "21cc895546b60bf6a02c2acf85205ee0f445f293817892cbacd2c7da2b27e400",
+        "export-checks.json": "513ef697b397a3267578638464337ad0143e1df718f7335163fe94267512e12b",
+        "image-archive.json": "90e075ba4af6f8366077dbbc0dedc0cc84788539cd02294f192dedf5a185f844"
+      },
+      "family": "schireson",
+      "license": "MIT",
+      "base_commit": "9e431afd7c9ccffd4475dd6c6607bb29a01f2ed1"
+    }
+  },
+  "isolation_scope": "cv_v1/cv_v2 and conservative public SWE benchmark owner exclusions",
+  "unknown_benchmark_or_teacher_pretraining_overlap": true,
+  "solver_inputs": "Sanitized original issue and clean base only; no evaluator mounts"
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-10_346_glm-w4-compaction-compression100",
+  "status": "running",
+  "incomplete": true,
+  "planned": 100,
+  "completed": 0,
+  "accepted": 0,
+  "decision": "pending",
+  "started_at_utc": "2026-10-10T18:45:50Z"
+}

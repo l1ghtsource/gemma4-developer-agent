@@ -1957,14 +1957,21 @@ analyzer waits for the entire controller and servers to exit, then records both
 control comparisons, all changed pairs, successful/failed implementations and
 actual feature adoption. No second inference controller runs.
 
-No quality winner is selected yet. Keep every timeout, no patch, agent error and
+The user stopped the series on2026-10-10 to release GPUs4–7 for a GLM teacher
+trajectory pipeline. The controller, four servers and waiting completed analyzer
+were stopped; all inputs and completed traces remain intact. Final observed counts
+are106,106,105,104,106,105 for339–344, out of159 planned per arm. Observed passes
+are36,32,32,29,31,29. These are incomplete, completion-selected counts, not final
+quality estimates or evidence for candidate selection. No promotion is made.
+
+Keep every timeout, no patch, agent error and
 unknown usage. Reject net regressions and runtime failures; repeat unstable gains
 and advance promising unchanged packages to complete matched317 confirmation.
 Half-set scores are adaptive development feedback. Missing usage and H200 timing
 cannot qualify a deployment; require complete cost and the documented reserve rule.
 
 A separate thought-history descendant of331 is prepared without changing the
-running arms. It changes only include_thoughts to false, retaining4096 internal
+stopped arms. It changes only include_thoughts to false, retaining4096 internal
 thinking and8192 output tokens. The pinned SDK CPU mock-provider check compiles
 both unchanged control and descendant, observes all four root/compaction requests,
 retains reasoning mode and returned usage, and confirms thought parts disappear

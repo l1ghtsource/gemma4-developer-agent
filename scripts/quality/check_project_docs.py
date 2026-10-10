@@ -64,7 +64,10 @@ def link_source(path: Path, root: Path) -> Path:
     if parts[0] == "experiments":
         for index, part in enumerate(parts):
             if part == "config" or part.endswith("_inputs"):
-                return root.joinpath(*parts[index + 1 :])
+                relative = parts[index + 1 :]
+                if relative[:1] == ("source",):
+                    relative = relative[1:]
+                return root.joinpath(*relative)
     return path
 
 

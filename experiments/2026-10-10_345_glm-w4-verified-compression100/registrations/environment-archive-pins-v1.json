@@ -1,0 +1,706 @@
+{
+  "registered_at_utc": "2026-10-10T18:12:03.980976+00:00",
+  "scope": "Retention of immutable native environment archives; original runtime bindings unchanged",
+  "images": [
+    {
+      "instance_id": "Bachmann1234__diff_cover-617",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/Bachmann1234__diff_cover-617-676cd73748a7.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/Bachmann1234__diff_cover-617-676cd73748a7.tar.gz",
+      "image_id": "sha256:676cd73748a748516f9720c37bdbcbcff9727012035709cee88a5d497a4ca814",
+      "sha256": "402ffa77a7755133cc6c62f435eb2445f89e5a1de9730ab86b600d2c68b47278"
+    },
+    {
+      "instance_id": "Bouni__kicad-jlcpcb-tools-852",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/Bouni__kicad-jlcpcb-tools-852-e6db4c5c9247.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/Bouni__kicad-jlcpcb-tools-852-e6db4c5c9247.tar.gz",
+      "image_id": "sha256:e6db4c5c92472436c2a0da32ec152dbae7ce88a52fab3639b6f6f0a72c1cb387",
+      "sha256": "2e8a21e22fe825424e120c76914148cf32a599b8e1a5998a9ff317ad280478b4"
+    },
+    {
+      "instance_id": "CTFd__ctfcli-148",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/CTFd__ctfcli-148-79cae536f8c4.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/CTFd__ctfcli-148-79cae536f8c4.tar.gz",
+      "image_id": "sha256:79cae536f8c43eff2fb2b7e5d42c6d7177773475aec4a8cfb8aaffa7e62c7b84",
+      "sha256": "190e62b51e197fb3c518433decf9c68b5c95808509947925a4c8cde9762b388f"
+    },
+    {
+      "instance_id": "EmilStenstrom__conllu-99",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/EmilStenstrom__conllu-99-dd2847a8f765.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/EmilStenstrom__conllu-99-dd2847a8f765.tar.gz",
+      "image_id": "sha256:dd2847a8f765517cdcda875b5c83fb804b2775615268f4d512cc15ebe6cf6e8d",
+      "sha256": "d0c1ddebab3ffcf3d0d61170a2dce618909f91c7b46115492fc4bdf53887c81d"
+    },
+    {
+      "instance_id": "EmpiricaAI__empirica-375",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/EmpiricaAI__empirica-375-bd99b4c00a53.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/EmpiricaAI__empirica-375-bd99b4c00a53.tar.gz",
+      "image_id": "sha256:bd99b4c00a53e66ac8b620aff48063929688a04cd15d12c68bd855d3e7389200",
+      "sha256": "f2da03cc56471ec0210926a0fe1dc5f6f8fac7e7c57544b253320f2715be6cb3"
+    },
+    {
+      "instance_id": "Erotemic__xdoctest-198",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/Erotemic__xdoctest-198-1ebad269c869.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/Erotemic__xdoctest-198-1ebad269c869.tar.gz",
+      "image_id": "sha256:1ebad269c869d0328633443d1b15bcc7169e43eb1dc9d6dd5fba9a0f9857cc2c",
+      "sha256": "83254debf0bf8189ffdf90295b40eeb9bd215d3d4c3adc6f5c1a9d54ae156869"
+    },
+    {
+      "instance_id": "HKUDS__nanobot-5940",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/HKUDS__nanobot-5940-d775a4a9bdd8.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/HKUDS__nanobot-5940-d775a4a9bdd8.tar.gz",
+      "image_id": "sha256:d775a4a9bdd8f0122fe226c1a28ce666db81b1ae95f485aa558cc997f542a3e1",
+      "sha256": "074225eff9dba0a889816c9a34607b85697a06299b26fa3baad98ddd0f500aad"
+    },
+    {
+      "instance_id": "JWock82__Pynite-340",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/JWock82__Pynite-340-8e0d6424d299.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/JWock82__Pynite-340-8e0d6424d299.tar.gz",
+      "image_id": "sha256:8e0d6424d299086a28a4eda85f356c66f7527aa8443016952b20640cb1716c4a",
+      "sha256": "f95aedb2be262fcf1676a46d358027a946dbe6a3ec3c2bce67f72c06757f1cd4"
+    },
+    {
+      "instance_id": "MantisAI__nervaluate-109",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/MantisAI__nervaluate-109-a7911e7525dc.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/MantisAI__nervaluate-109-a7911e7525dc.tar.gz",
+      "image_id": "sha256:a7911e7525dc45ff21ff2220cd2185479a30d44d100c8d800f939ad1f811ac61",
+      "sha256": "a7a59f5c91bf8954e026b654c883386d8cc9f9d04619f7cf23e186fde0417ca0"
+    },
+    {
+      "instance_id": "MerrimanInd__drawpyo-141",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/MerrimanInd__drawpyo-141-f71c14c82a42.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/MerrimanInd__drawpyo-141-f71c14c82a42.tar.gz",
+      "image_id": "sha256:f71c14c82a426bc8e89463d5717f89fcd3bd428a9c475e8932fdc3cc5526e51e",
+      "sha256": "e0ae954cd34860df881d01c8dd22ed4c1ca1d5d0eae1b9e4bdcbef3bbc8c8f82"
+    },
+    {
+      "instance_id": "MyreMylar__pygame_gui-566",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/MyreMylar__pygame_gui-566-c0d9e8d5fccf.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/MyreMylar__pygame_gui-566-c0d9e8d5fccf.tar.gz",
+      "image_id": "sha256:c0d9e8d5fccfec4b9923e31e91afb5746a7818f63da53b8f7d0dfd4caa744bd5",
+      "sha256": "aa1bddf68a8bcdb8acc74c64bb34dee9ab400a830575610851dace4c1b153855"
+    },
+    {
+      "instance_id": "NVIDIA__SkillEvaluator-99",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/NVIDIA__SkillEvaluator-99-f8ecb7bf758d.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/NVIDIA__SkillEvaluator-99-f8ecb7bf758d.tar.gz",
+      "image_id": "sha256:f8ecb7bf758dcbfb0776b50fad64db49bf4b28acca407fd764f7aa793cbb5634",
+      "sha256": "63d41ba758554e6e50a9a0b758ca9c2b70988835a7ff805540ff23bea79da8c9"
+    },
+    {
+      "instance_id": "OWASP__DockSec-151",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/OWASP__DockSec-151-f0264c22cd85.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/OWASP__DockSec-151-f0264c22cd85.tar.gz",
+      "image_id": "sha256:f0264c22cd85f515ad50a76456460c4b5ed13266cd3e6dcd6732c81c1a212841",
+      "sha256": "ab9f93faf93477bb5d2665101b5a83d726a635a13642e265f9db88bd31c1c1ec"
+    },
+    {
+      "instance_id": "Parquery__icontract-297",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/Parquery__icontract-297-329ebe421e14.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/Parquery__icontract-297-329ebe421e14.tar.gz",
+      "image_id": "sha256:329ebe421e1422b60c8687162d012742ac18f243181da33c5a7b9481af2c6843",
+      "sha256": "3fc88edb68b2dd77b989cf5e23d83c14ed1c95b9bea12d203e920fb607defa5d"
+    },
+    {
+      "instance_id": "Python-roborock__python-roborock-968",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/Python-roborock__python-roborock-968-c86023362c26.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/Python-roborock__python-roborock-968-c86023362c26.tar.gz",
+      "image_id": "sha256:c86023362c26bdc19310dc850696c35c35ce65b43904042dc72d86635b35e42d",
+      "sha256": "cedb487e551cac08dfdad531353921eaa35abbf6826651fdcbebb26867b4848f"
+    },
+    {
+      "instance_id": "SFDO-Tooling__CumulusCI-3991",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/SFDO-Tooling__CumulusCI-3991-663d90fe033d.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/SFDO-Tooling__CumulusCI-3991-663d90fe033d.tar.gz",
+      "image_id": "sha256:663d90fe033d28a3466f0beefd3eb9543c13feedc30b424d2106a42a85f00827",
+      "sha256": "400d8bd1c1093ffe0ea84214266621c17f9fe917fe05406f25e6dd86979800fc"
+    },
+    {
+      "instance_id": "SWE-agent__SWE-agent-1446",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/SWE-agent__SWE-agent-1446-90ee24177cd0.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/SWE-agent__SWE-agent-1446-90ee24177cd0.tar.gz",
+      "image_id": "sha256:90ee24177cd08e48d304f5bf0e23897eda91fc7f6eaf1028bd0d6513675217da",
+      "sha256": "2df059f2a5194a10eb4ee881169ad350725b5951a4362c11473de63aa4030dea"
+    },
+    {
+      "instance_id": "SeraphimSerapis__tool-eval-bench-73",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/SeraphimSerapis__tool-eval-bench-73-3541da18c888.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/SeraphimSerapis__tool-eval-bench-73-3541da18c888.tar.gz",
+      "image_id": "sha256:3541da18c8889ce2628ebc94e1e433f12a55df91ee7b6bba6e5362b6a0cef57d",
+      "sha256": "fc4caee17df04d6c36352ed6cbbede236fc348eab0b70260b9bdb82b1f9eb3dc"
+    },
+    {
+      "instance_id": "Snowflake-Labs__schemachange-355",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/Snowflake-Labs__schemachange-355-57d7fe583e77.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/Snowflake-Labs__schemachange-355-57d7fe583e77.tar.gz",
+      "image_id": "sha256:57d7fe583e77ac8000e3648fb516fea5e7ddbe4cd02fa6261e4b54264dc75247",
+      "sha256": "c941d8c7f918300d2c4b7fb9eebac2a851fda43059b8fd807c2b470485ebe40a"
+    },
+    {
+      "instance_id": "StuffAnThings__qbit_manage-1359",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/StuffAnThings__qbit_manage-1359-403450263675.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/StuffAnThings__qbit_manage-1359-403450263675.tar.gz",
+      "image_id": "sha256:40345026367511fd0919425123de1e79dad488323d8f7046de5222a34beb7071",
+      "sha256": "c14c861f1bdcfb09564ce51b5bbc58c120c35c30163906dc3e7d51febf45cb0a"
+    },
+    {
+      "instance_id": "Taxel__PlexTraktSync-2559",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/Taxel__PlexTraktSync-2559-5302359b4a50.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/Taxel__PlexTraktSync-2559-5302359b4a50.tar.gz",
+      "image_id": "sha256:5302359b4a50445fffcb82a02433ba6322a7ce8b28076903eae1d885905fb918",
+      "sha256": "fd29e806a166b6f7ce9783b48edabac0914ccb9327d1af33c63cadedb17a7819"
+    },
+    {
+      "instance_id": "Taxuspt__garmin_mcp-314",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/Taxuspt__garmin_mcp-314-fc0b5995064c.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/Taxuspt__garmin_mcp-314-fc0b5995064c.tar.gz",
+      "image_id": "sha256:fc0b5995064cfe8eae580e9cdba84d4bced34f2db9b42d48e28ac20b29f315a3",
+      "sha256": "345753d5168c39dece8728e424137c5977ebe6ba2397236d168b35b8e985ee50"
+    },
+    {
+      "instance_id": "The-PR-Agent__pr-agent-3950",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/The-PR-Agent__pr-agent-3950-6bc6fad3cef9.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/The-PR-Agent__pr-agent-3950-6bc6fad3cef9.tar.gz",
+      "image_id": "sha256:6bc6fad3cef989d2f353d25bf6d059fc8cd6e5ee4bc35bbe275d350d97edf106",
+      "sha256": "89502a7ff6a33ecd595ed1c4d2862fa7a2186220fe3a6728bb7ce0d06218e40d"
+    },
+    {
+      "instance_id": "UCSBarchlab__PyRTL-466",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/UCSBarchlab__PyRTL-466-33dfca805e43.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/UCSBarchlab__PyRTL-466-33dfca805e43.tar.gz",
+      "image_id": "sha256:33dfca805e43579dcf940b26e24354066fbe5de8edc11baeabb3d45773a5a18e",
+      "sha256": "9c3f8abbc4f46213c1d4900d33547a7307c4358f600571d1745a7d7794e58204"
+    },
+    {
+      "instance_id": "aerleon__aerleon-377",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/aerleon__aerleon-377-6b70c9aab584.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/aerleon__aerleon-377-6b70c9aab584.tar.gz",
+      "image_id": "sha256:6b70c9aab5848f6f85316f7183a1b3e44ed272736678baa25ae91f85d0aa8475",
+      "sha256": "9d2ca72a614821bff12440f1b45cf5eb41ce49436aa0e54e8e645a5ae3945784"
+    },
+    {
+      "instance_id": "amplify-education__python-hcl2-318",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/amplify-education__python-hcl2-318-346e207304cd.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/amplify-education__python-hcl2-318-346e207304cd.tar.gz",
+      "image_id": "sha256:346e207304cd0a3ba8fbfdd39c50ac0a5052d19194d9045c8b5a1d13b8d7bb06",
+      "sha256": "a8d69a9edb760565efe93a9d51c454edbec796e44c42efe9fdc48901151e3b6d"
+    },
+    {
+      "instance_id": "atom2ueki__mcp-server-synology-37",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/atom2ueki__mcp-server-synology-37-6f7a1b44abe4.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/atom2ueki__mcp-server-synology-37-6f7a1b44abe4.tar.gz",
+      "image_id": "sha256:6f7a1b44abe4c8ee1774d2af5a1ff2b23207d153383f5e8f3f72c5e0d91c28bb",
+      "sha256": "0f2b3e2e30213997e4d9405ad802c756433fae1d7acddfaead254759265246af"
+    },
+    {
+      "instance_id": "aws__aws-sdk-pandas-3488",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/aws__aws-sdk-pandas-3488-23bba2ca3118.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/aws__aws-sdk-pandas-3488-23bba2ca3118.tar.gz",
+      "image_id": "sha256:23bba2ca311826f0d17e8ca8ae75a77cadc6b2181a79f0c8c98c56609e37dcd1",
+      "sha256": "36e239c4eec6df83c680764cdb4acd29ee4a16c59255262f04707c2e22a2171f"
+    },
+    {
+      "instance_id": "beartype__beartype-654",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/beartype__beartype-654-99928ea43c9f.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/beartype__beartype-654-99928ea43c9f.tar.gz",
+      "image_id": "sha256:99928ea43c9f9309a50746e9e9928da730d1576be6a04286c9fcf5bb91d01dd0",
+      "sha256": "e68711020056ea9d6e3c3a7508ecaf68384eee3b38576c08deca1fcd1fe466a7"
+    },
+    {
+      "instance_id": "bwhmather__ssort-108",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/bwhmather__ssort-108-b5d1faa440a6.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/bwhmather__ssort-108-b5d1faa440a6.tar.gz",
+      "image_id": "sha256:b5d1faa440a63ba6bb51ed03ce2ec4308e0bb296e245d5823d929cde4ebd492b",
+      "sha256": "9d08bca1a0ed3287d284233a903c807f9619ee2fb753fe0e4b27af5412b57cc9"
+    },
+    {
+      "instance_id": "cactus-compute__needle-123",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/cactus-compute__needle-123-1d646538189c.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/cactus-compute__needle-123-1d646538189c.tar.gz",
+      "image_id": "sha256:1d646538189c4484eeae8b59d3d41781fa90c64d14732746408ebdddcd755818",
+      "sha256": "f6b612bf9ec2da346cff98fa29081de5471b8b625313aeef46e3a01859405433"
+    },
+    {
+      "instance_id": "camelot-dev__camelot-789",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/camelot-dev__camelot-789-648dd0ec82e6.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/camelot-dev__camelot-789-648dd0ec82e6.tar.gz",
+      "image_id": "sha256:648dd0ec82e624f5a4c0d22ea86de071c202e7a458a6f80ce0038b8ec042f0da",
+      "sha256": "84520be9835980972861a137ee4a39cd2e2f2ccac449acd386383cf59d5cb30a"
+    },
+    {
+      "instance_id": "cogeotiff__rio-tiler-999",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/cogeotiff__rio-tiler-999-f2317506489e.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/cogeotiff__rio-tiler-999-f2317506489e.tar.gz",
+      "image_id": "sha256:f2317506489ec834b1b50ad89258285fd9a00c4658db52d22dc6f4bb2da6aa74",
+      "sha256": "4e63354adbd1199bf8cb55d6ecf416751bb8d67b2cc5afb21e722d030a9a27f3"
+    },
+    {
+      "instance_id": "darrenburns__posting-392",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/darrenburns__posting-392-6f7f3b6cd46c.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/darrenburns__posting-392-6f7f3b6cd46c.tar.gz",
+      "image_id": "sha256:6f7f3b6cd46cfa7d751841a29f0dd5c72eeae4e668429145d57b29a707709bd3",
+      "sha256": "3f6fd9f809f63db1d7004309b910f1f4fe0cdd2288b6d001cb83c13cfee07d63"
+    },
+    {
+      "instance_id": "dbt-checkpoint__dbt-checkpoint-354",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/dbt-checkpoint__dbt-checkpoint-354-03e110c791cd.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/dbt-checkpoint__dbt-checkpoint-354-03e110c791cd.tar.gz",
+      "image_id": "sha256:03e110c791cd853523db8c89fc7d494c1f01a911fafeebafa7ec2cf2956f56c7",
+      "sha256": "49db3cdccbfc19d1b819a372e9a7e81b97b5a28293320e58c0a99a3fb445cf2c"
+    },
+    {
+      "instance_id": "dj-stripe__dj-stripe-2234",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/dj-stripe__dj-stripe-2234-eae3bf4a6e3e.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/dj-stripe__dj-stripe-2234-eae3bf4a6e3e.tar.gz",
+      "image_id": "sha256:eae3bf4a6e3e4050b0f76cbbc90933a87319f320904c2f649b375f91885eaa07",
+      "sha256": "3fcf2977ebe1550d83090e79dab024774a527cd8e2782cc7dbf5ffb6a8f14aa8"
+    },
+    {
+      "instance_id": "django-cas-ng__django-cas-ng-397",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/django-cas-ng__django-cas-ng-397-4f6ab2ac9691.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/django-cas-ng__django-cas-ng-397-4f6ab2ac9691.tar.gz",
+      "image_id": "sha256:4f6ab2ac9691c89326503ae4104aca3bd83d549c20ddc4456007a9427ad4ff9d",
+      "sha256": "4c2f87de34f094f42e0d9e57b624a089bf476b0a52b1018662a0cb9f118853df"
+    },
+    {
+      "instance_id": "django-commons__django-cookie-consent-122",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/django-commons__django-cookie-consent-122-d185d43c8d5f.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/django-commons__django-cookie-consent-122-d185d43c8d5f.tar.gz",
+      "image_id": "sha256:d185d43c8d5f16ba9a87c8ca0269d37175e5d81558326ed1b21f84d74452c4c6",
+      "sha256": "2fd224817843ec955bb89d70d63548eb13ad8d837854fec90c244ed24f54fcb4"
+    },
+    {
+      "instance_id": "django-extensions__django-extensions-1997",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/django-extensions__django-extensions-1997-6df82dcd8da6.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/django-extensions__django-extensions-1997-6df82dcd8da6.tar.gz",
+      "image_id": "sha256:6df82dcd8da64b1cb4dbdf49935eb8346227fc3267d4e92728a3ad4baa4b3202",
+      "sha256": "698db5a7943ce3cf36c5acf201aff1741118c5a26209cd565018350f00145423"
+    },
+    {
+      "instance_id": "django-treebeard__django-treebeard-330",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/django-treebeard__django-treebeard-330-78028e289098.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/django-treebeard__django-treebeard-330-78028e289098.tar.gz",
+      "image_id": "sha256:78028e2890985681312b417fd4826166a63b8241306b169045d298ed917591ad",
+      "sha256": "ef7796a8ac76670c56a5893e0b894c6d34e6b2dd10191f2ef70f84f4e5d502ab"
+    },
+    {
+      "instance_id": "dnplus__streamlit-oauth-88",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/dnplus__streamlit-oauth-88-abb10ebf8b04.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/dnplus__streamlit-oauth-88-abb10ebf8b04.tar.gz",
+      "image_id": "sha256:abb10ebf8b04c240761cea45395e315eb7f8ab324622ce013d28dfdda13852c2",
+      "sha256": "8ce05a160595269e4bfc70f63eaabe2414b0645a213d6132e73ba24598803cdc"
+    },
+    {
+      "instance_id": "docling-project__docling-mcp-104",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/docling-project__docling-mcp-104-7baf1c8535b4.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/docling-project__docling-mcp-104-7baf1c8535b4.tar.gz",
+      "image_id": "sha256:7baf1c8535b49f16e671263b24a3cf774826bcf02cd87d391b12b374bc851319",
+      "sha256": "c8387a8305acbe42a29cdbd0d5bd2d3814d02eb6bed7d5400ac61a24c5efe4e4"
+    },
+    {
+      "instance_id": "dstl__Stone-Soup-1312",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/dstl__Stone-Soup-1312-ad58c1820a69.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/dstl__Stone-Soup-1312-ad58c1820a69.tar.gz",
+      "image_id": "sha256:ad58c1820a696003021f608509b1f5a435780763bd3c27c21c877f87e1cd001f",
+      "sha256": "d8f1a5de1651d0369f23c3ad876abfdc654b7894e7fee5cac61fdab0dc6280a4"
+    },
+    {
+      "instance_id": "fabriziosalmi__proxmox-lxc-autoscale-73",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/fabriziosalmi__proxmox-lxc-autoscale-73-b88193ab5aa9.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/fabriziosalmi__proxmox-lxc-autoscale-73-b88193ab5aa9.tar.gz",
+      "image_id": "sha256:b88193ab5aa9c93bd5c0dca412ff9b93b43b67d45840227e085c371478312d14",
+      "sha256": "01a71dd5bdd97b19c8bc440ba01d9c1e6e1eb15ee4d637cf3427ddfc03b2e6d7"
+    },
+    {
+      "instance_id": "fgmacedo__python-statemachine-605",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/fgmacedo__python-statemachine-605-aa93115c0e3e.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/fgmacedo__python-statemachine-605-aa93115c0e3e.tar.gz",
+      "image_id": "sha256:aa93115c0e3ead91b0c9e7030ec8f69fcf07b71eca0f5d95d49408ed8d675cea",
+      "sha256": "8c8d112fb1332a5f483181e0b373c34e7bdaaca893471ddece98fc21ab643600"
+    },
+    {
+      "instance_id": "fuhrysteve__marshmallow-jsonschema-202",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/fuhrysteve__marshmallow-jsonschema-202-da5804513397.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/fuhrysteve__marshmallow-jsonschema-202-da5804513397.tar.gz",
+      "image_id": "sha256:da5804513397c8a61baf8f565af5b31ed04a950e01e8406a862108f012023642",
+      "sha256": "e7d826a8a612ff96488be5b78b7997b258ba0100070484587580953bd0a46120"
+    },
+    {
+      "instance_id": "google-deepmind__mujoco_warp-1663",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/google-deepmind__mujoco_warp-1663-8529f557c3ad.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/google-deepmind__mujoco_warp-1663-8529f557c3ad.tar.gz",
+      "image_id": "sha256:8529f557c3ad454bf802063f1f11b5971bb747bd15a136668fbb133f128b96cb",
+      "sha256": "be23a5d74001fb7e3371fa70e48c8db2e88cb203aab23a152bbb8208651288d4"
+    },
+    {
+      "instance_id": "googlecolab__google-colab-cli-65",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/googlecolab__google-colab-cli-65-6591757e3eb2.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/googlecolab__google-colab-cli-65-6591757e3eb2.tar.gz",
+      "image_id": "sha256:6591757e3eb27aba7ef1d5f95fa9adf09f9f9f9999a73173192464228b6b1d4b",
+      "sha256": "95f91555f1b41186ba49753ea02a4e9f027c738b62489fa291deb9e2891ec74a"
+    },
+    {
+      "instance_id": "gouline__dbt-metabase-384",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/gouline__dbt-metabase-384-416981626ded.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/gouline__dbt-metabase-384-416981626ded.tar.gz",
+      "image_id": "sha256:416981626dedf89b6098553832358377835e311fdba63861c7e4a302289cb53c",
+      "sha256": "f10d67462e17bdd8a6e3d9a73031388bc1e420c79b9989c6209fa89bb7831bcc"
+    },
+    {
+      "instance_id": "guardrails-ai__guardrails-1403",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/guardrails-ai__guardrails-1403-68067e1db613.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/guardrails-ai__guardrails-1403-68067e1db613.tar.gz",
+      "image_id": "sha256:68067e1db6136d7f1d91517b8e5abb6a785163041e98925e95c5a6ecad33cff1",
+      "sha256": "aa88f3323d17fdcb55c35d544f3eeb270969814bebba647766b961d5984fe9d6"
+    },
+    {
+      "instance_id": "habit-hooks__habit-hooks-195",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/habit-hooks__habit-hooks-195-7e6ac21f8393.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/habit-hooks__habit-hooks-195-7e6ac21f8393.tar.gz",
+      "image_id": "sha256:7e6ac21f839358ea96e92d17d7a987b1c9f26c49ec01821a0cb7d6726463f910",
+      "sha256": "d4252351e09d466a15fa05b53266579e7afb062c4a285c7e4084ea2f98ecf5b3"
+    },
+    {
+      "instance_id": "hunyadi__md2conf-287",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/hunyadi__md2conf-287-8363e1af4a86.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/hunyadi__md2conf-287-8363e1af4a86.tar.gz",
+      "image_id": "sha256:8363e1af4a8642dc0bd42765b5b177c2b47c0c344717870cbe49db95f05945e2",
+      "sha256": "95dfed308b3f82527c655750a9da5aec09300e307d61710bdb0f99b2e34b05f9"
+    },
+    {
+      "instance_id": "igrek51__wat-21",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/igrek51__wat-21-df898fc3822f.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/igrek51__wat-21-df898fc3822f.tar.gz",
+      "image_id": "sha256:df898fc3822fef6e6b418f7d51327149ea794e4796ecdd7491d0916450db8546",
+      "sha256": "e4f8c5452cf1bb1673e9759aabd0429cfb32101b99d276e6da27de94056bd6fb"
+    },
+    {
+      "instance_id": "inertiajs__inertia-django-89",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/inertiajs__inertia-django-89-5c1045f69831.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/inertiajs__inertia-django-89-5c1045f69831.tar.gz",
+      "image_id": "sha256:5c1045f69831ef3e1668af626f05f7f29198de9c69c1d98912506a5fe1192058",
+      "sha256": "7f012945f15ebf4ac3c4f9ecf936f4b53b82e0396a3cbc9dc7d0df84252ff181"
+    },
+    {
+      "instance_id": "intake__intake-888",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/intake__intake-888-6528eae895b8.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/intake__intake-888-6528eae895b8.tar.gz",
+      "image_id": "sha256:6528eae895b8a9a7871e315c36606d0f4499939fbfeb8c4245ff7d1a7da4cf36",
+      "sha256": "7eda56216f832a7683733c5735844c0ab0d7ae6bfaa23061180496cd32974547"
+    },
+    {
+      "instance_id": "jordan-gibbs__hyperresearch-145",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/jordan-gibbs__hyperresearch-145-8fc37aed54ea.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/jordan-gibbs__hyperresearch-145-8fc37aed54ea.tar.gz",
+      "image_id": "sha256:8fc37aed54eae7f6f07d399e7fb420198639d4095e7689eb5f8d338200f152e3",
+      "sha256": "bd8371dcb9abc7d1ef02cd2772cc49f11f1151e5b05ff28f9e605df81ea10f11"
+    },
+    {
+      "instance_id": "jordantete__OddsHarvester-90",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/jordantete__OddsHarvester-90-9ecb3bdbae06.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/jordantete__OddsHarvester-90-9ecb3bdbae06.tar.gz",
+      "image_id": "sha256:9ecb3bdbae062a2aa26853afe941d71ca69d4bc9df5b6cb84ada339a1413f756",
+      "sha256": "d611f82e4b24e9a276d7e70b400df082a1346c7e4f74194a22e2992f4a307a6c"
+    },
+    {
+      "instance_id": "jsonpath-ng__jsonpath-ng-241",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/jsonpath-ng__jsonpath-ng-241-17af755fd538.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/jsonpath-ng__jsonpath-ng-241-17af755fd538.tar.gz",
+      "image_id": "sha256:17af755fd5389631459c308d2cdf2d5b7d6957c473360906afda6ed2b28350b3",
+      "sha256": "0166a78106defcb7a85e025293c93cb0e20341a47f4d9d51131a5d12d13fdba1"
+    },
+    {
+      "instance_id": "karpetrosyan__hishel-445",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/karpetrosyan__hishel-445-67a77f14be9d.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/karpetrosyan__hishel-445-67a77f14be9d.tar.gz",
+      "image_id": "sha256:67a77f14be9d5dd06e59f5056dc14d4f76917ada01015cce7fc883276b5008b3",
+      "sha256": "6805739976d28f6e01656536185d62c6f16328505b178dea61d9f4264b988fa0"
+    },
+    {
+      "instance_id": "kiwiz__gkeepapi-153",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/kiwiz__gkeepapi-153-3b9052652734.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/kiwiz__gkeepapi-153-3b9052652734.tar.gz",
+      "image_id": "sha256:3b905265273462fcea16ec3a6b4ab7acd101f1e74fa8ce2dd73438f091a80f10",
+      "sha256": "e3bddbcce61256c19f66c9ded548d613239b23ad7e89e272f19b598cf15d0f78"
+    },
+    {
+      "instance_id": "lemon24__reader-415",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/lemon24__reader-415-3c1f5ed6a4d0.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/lemon24__reader-415-3c1f5ed6a4d0.tar.gz",
+      "image_id": "sha256:3c1f5ed6a4d0167f948134246a01978cca2047ac5c00752721af88ad4f621f6e",
+      "sha256": "6f23913bc328ee8eef393626a976ca996ff90c4707b420c1cac027449d2d5b58"
+    },
+    {
+      "instance_id": "lfnovo__esperanto-157",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/lfnovo__esperanto-157-04122d35193f.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/lfnovo__esperanto-157-04122d35193f.tar.gz",
+      "image_id": "sha256:04122d35193fc9f522244a63c9cbe16a36251bad949098b899045c9a13d9ef17",
+      "sha256": "75a8d4fdca05cba8ca392824ea28427cfdda0e5ccec9d58fc592553376b1aa1f"
+    },
+    {
+      "instance_id": "lyonzin__knowledge-rag-178",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/lyonzin__knowledge-rag-178-6f928226f321.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/lyonzin__knowledge-rag-178-6f928226f321.tar.gz",
+      "image_id": "sha256:6f928226f321c83ea261681a0f24b926caca42c49e783328471daa11da7c5831",
+      "sha256": "41f46dbd647d9cdadaaa5dbb7657c7c2db3a65d6946e3e84a55514052891ba53"
+    },
+    {
+      "instance_id": "maldoinc__wireup-107",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/maldoinc__wireup-107-8001f2dda201.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/maldoinc__wireup-107-8001f2dda201.tar.gz",
+      "image_id": "sha256:8001f2dda2014e80a6d60734c550473422fbc7b8b359e48fcaadc4e53bb5b53c",
+      "sha256": "22c4880e2a320c09b02fc69bc193ce6b70ccd76fad5bed29a369c50f00ba3473"
+    },
+    {
+      "instance_id": "mrexodia__ida-pro-mcp-478",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/mrexodia__ida-pro-mcp-478-228287ce2e87.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/mrexodia__ida-pro-mcp-478-228287ce2e87.tar.gz",
+      "image_id": "sha256:228287ce2e874c7c75ee18e73d55696dfd6014fe55766e2a58a1efe7c2e33d48",
+      "sha256": "6f43f4e6fe6697896075f88f0fcbfb3a0a8dc55ba2b826a1f0b53b067dcf0389"
+    },
+    {
+      "instance_id": "netboxlabs__netbox-mcp-server-144",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/netboxlabs__netbox-mcp-server-144-288dab56c177.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/netboxlabs__netbox-mcp-server-144-288dab56c177.tar.gz",
+      "image_id": "sha256:288dab56c1774e7612788e0a8f2e0b759888cfc3f490ec2f979a081c929af66a",
+      "sha256": "afcddca7fc96919c7eb363c935ec074354c328419f24726378f60270be4ec8db"
+    },
+    {
+      "instance_id": "nhairs__python-json-logger-54",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/nhairs__python-json-logger-54-f820626644c7.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/nhairs__python-json-logger-54-f820626644c7.tar.gz",
+      "image_id": "sha256:f820626644c78969a6a196f14ca204677c4d955134e99a8dc30db17b9c66a2a1",
+      "sha256": "a6dd6561dd0250270588bc27a0440911aef7821c5117798590f576ae8edd3013"
+    },
+    {
+      "instance_id": "oasis-open__cti-python-stix2-605",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/oasis-open__cti-python-stix2-605-a7bf500ccaec.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/oasis-open__cti-python-stix2-605-a7bf500ccaec.tar.gz",
+      "image_id": "sha256:a7bf500ccaec9227b4b98c854b8cfc237a4740803da0d254a951bc9960cbe096",
+      "sha256": "6d37e516eb739c6e968e01499eeccd25a536c7f2ecd72599b3a5877eaf0a35c0"
+    },
+    {
+      "instance_id": "ollama__ollama-python-444",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/ollama__ollama-python-444-c7b913dcf20c.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/ollama__ollama-python-444-c7b913dcf20c.tar.gz",
+      "image_id": "sha256:c7b913dcf20c715345f05349ea3a3b3d12c496d3668a644c3808deecbfd34ffb",
+      "sha256": "a4eaad8376c0a5af0d8b93918c881add198bd9e326b79e0fc1ca2d255d9c087c"
+    },
+    {
+      "instance_id": "opensearch-project__opensearch-py-932",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/opensearch-project__opensearch-py-932-4db227dae763.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/opensearch-project__opensearch-py-932-4db227dae763.tar.gz",
+      "image_id": "sha256:4db227dae763411ea31d772b88abd80dc3c14b70848274541fa068195073df1c",
+      "sha256": "b91586e2a9e48fe17df764c98468a96b1b0f8589b2cd6767a1309045bec33db1"
+    },
+    {
+      "instance_id": "owasp-dep-scan__dep-scan-514",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/owasp-dep-scan__dep-scan-514-03631717eb41.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/owasp-dep-scan__dep-scan-514-03631717eb41.tar.gz",
+      "image_id": "sha256:03631717eb4190b817785de19b6681db682193d84112d781eb84d409fbdf7ec3",
+      "sha256": "e9891bb97541c05a12a41f0d539460595ed44cedfea42882d9a86bfd5d4b1b21"
+    },
+    {
+      "instance_id": "palewire__django-bakery-317",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/palewire__django-bakery-317-7a00717a4299.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/palewire__django-bakery-317-7a00717a4299.tar.gz",
+      "image_id": "sha256:7a00717a429903bb5d333a76a0a843093e0fb2da72b88a23b4aa420a0207c495",
+      "sha256": "217e633d0dbef9510eb5fc406a46127f062f3616f4a0b76cc51be5db255c5b22"
+    },
+    {
+      "instance_id": "pallets-eco__croniter-202",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/pallets-eco__croniter-202-2025bb99ac3c.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/pallets-eco__croniter-202-2025bb99ac3c.tar.gz",
+      "image_id": "sha256:2025bb99ac3cd62dbdc194434a3dd7432b9809023b2bfdfdc8c0853e1b224131",
+      "sha256": "2152a29114a56570219b800b4474b6ac8855b35d09a583c540533894c9753438"
+    },
+    {
+      "instance_id": "pnuckowski__aioresponses-232",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/pnuckowski__aioresponses-232-740042efb319.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/pnuckowski__aioresponses-232-740042efb319.tar.gz",
+      "image_id": "sha256:740042efb319a900e4caa0c506c830bd363189f47306dd1a63462a473d18c6ed",
+      "sha256": "02e7936abbd8ee72b8cfce147faaa8f7d4c29c4d052c64bbdd293c79bf6259e3"
+    },
+    {
+      "instance_id": "pygae__galgebra-580",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/pygae__galgebra-580-f1b49eeef43b.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/pygae__galgebra-580-f1b49eeef43b.tar.gz",
+      "image_id": "sha256:f1b49eeef43b43a3bd8838a86d0100dae407e81287ccaa73b277a8617ec7c458",
+      "sha256": "938b665673c44ba1116a012391d0d1df872259c3b1d83e3f30fb9cfbfb625499"
+    },
+    {
+      "instance_id": "pyglet__pyglet-1506",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/pyglet__pyglet-1506-0e3c2aa16624.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/pyglet__pyglet-1506-0e3c2aa16624.tar.gz",
+      "image_id": "sha256:0e3c2aa166249bae66c62a9a698ef0755a64785b683d6a389263ac2cd087e57a",
+      "sha256": "9f2ba5ab2394c23fc62647df4c8f5e357be68aed8ddb7b64648f5cdd2919720d"
+    },
+    {
+      "instance_id": "python-validators__validators-411",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/python-validators__validators-411-45e9c217fb6e.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/python-validators__validators-411-45e9c217fb6e.tar.gz",
+      "image_id": "sha256:45e9c217fb6e62e6b62445da7853fc9536094446ebeff7b2cd5876aba5e94dd2",
+      "sha256": "9c9ebce3e1e339a39d273050234bf5092ef091bb5d2bdcc24066e6f7fda4e8b3"
+    },
+    {
+      "instance_id": "rai-opensource__spatialmath-python-207",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/rai-opensource__spatialmath-python-207-a6c5ea87c59a.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/rai-opensource__spatialmath-python-207-a6c5ea87c59a.tar.gz",
+      "image_id": "sha256:a6c5ea87c59a6c6ad04e61ed476dbb1c4f1d08ebf64952f96943ca22bac05b4b",
+      "sha256": "c91262797214de12b24c54dfce78669926911c7e40f205a4f4c5aa78cb951bae"
+    },
+    {
+      "instance_id": "roboflow__roboflow-python-502",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/roboflow__roboflow-python-502-96e5adfb869f.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/roboflow__roboflow-python-502-96e5adfb869f.tar.gz",
+      "image_id": "sha256:96e5adfb869f32028b13003376ede67c79d759b57048a4f7e89c6b54f8ae2b96",
+      "sha256": "069fc697f46f3605e77b5a12de81db4a35836b22c38fc3b0224a9dd369b64bf2"
+    },
+    {
+      "instance_id": "saintslab__carbontracker-76",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/saintslab__carbontracker-76-063ead6185c1.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/saintslab__carbontracker-76-063ead6185c1.tar.gz",
+      "image_id": "sha256:063ead6185c1d5980afb194db2336f09a8bf69c7a8d3db856f8a989849176de6",
+      "sha256": "b7c29e618659ffae790a832cf918e51b374e3b9a4d519a19ef1552d7496beacd"
+    },
+    {
+      "instance_id": "samuelcolvin__dirty-equals-92",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/samuelcolvin__dirty-equals-92-bce637e0270e.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/samuelcolvin__dirty-equals-92-bce637e0270e.tar.gz",
+      "image_id": "sha256:bce637e0270e7d03bb294fe19ae77fb14a55531c5663ab6da2647e8af9b290dc",
+      "sha256": "0257b5191e71e54dce82950c6da262495f4756a99326b5f1a47e108926bcb567"
+    },
+    {
+      "instance_id": "schireson__pytest-alembic-171",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/schireson__pytest-alembic-171-56ac4b717a13.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/schireson__pytest-alembic-171-56ac4b717a13.tar.gz",
+      "image_id": "sha256:56ac4b717a13ca91ef9eb9b5c0bdded188687a49a0508be2f80bf1b9d179fdaa",
+      "sha256": "09103e1a4fd4815de4f8962fde3fb03a60d5b6c94082e688d8694643e142cdf4"
+    },
+    {
+      "instance_id": "scrapy-plugins__scrapy-zyte-smartproxy-116",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/scrapy-plugins__scrapy-zyte-smartproxy-116-e32629c0da68.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/scrapy-plugins__scrapy-zyte-smartproxy-116-e32629c0da68.tar.gz",
+      "image_id": "sha256:e32629c0da68b1a796e270aae03bc53a1343c02e5c4be5b664a7edb5c565e3d1",
+      "sha256": "88e98bd04193bc5f9d384c2a10135a83929f1ea6b11b75996f2b1288ca22c878"
+    },
+    {
+      "instance_id": "sgl-project__genai-bench-163",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/sgl-project__genai-bench-163-0b9699a77fc4.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/sgl-project__genai-bench-163-0b9699a77fc4.tar.gz",
+      "image_id": "sha256:0b9699a77fc48c0d99719d8f7e3bb2f32cc9a1f8969c5f3828f12f7b6317ab73",
+      "sha256": "f7fb7534382826d68d3bb37f3cf77e8170543b1987c8dc8beca518dc23d7a904"
+    },
+    {
+      "instance_id": "sooperset__mcp-atlassian-1603",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/sooperset__mcp-atlassian-1603-88702b04389f.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/sooperset__mcp-atlassian-1603-88702b04389f.tar.gz",
+      "image_id": "sha256:88702b04389f9a0ada0ff967428402346b38dd28aaccd8c5cef3684af8b8d992",
+      "sha256": "74f1e71a3337d8c88eece07d8676d615172fdc9d85fc1b3eebb142857fbab722"
+    },
+    {
+      "instance_id": "srinivasr__nirimod-47",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/srinivasr__nirimod-47-16f80838b95d.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/srinivasr__nirimod-47-16f80838b95d.tar.gz",
+      "image_id": "sha256:16f80838b95d0db82b5514454eeaff7b9520c3199d280f994761d046b060ff0b",
+      "sha256": "a788ffa1388c4ee3ec20fdcfaafb4e3506b12e66025295742e01cbb7a3515f20"
+    },
+    {
+      "instance_id": "stephenhillier__starlette_exporter-89",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/stephenhillier__starlette_exporter-89-e30c2fe5e361.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/stephenhillier__starlette_exporter-89-e30c2fe5e361.tar.gz",
+      "image_id": "sha256:e30c2fe5e36161a6228fe789d308624bd4d13b86bb6cf3fa65a5ff6e86fffefd",
+      "sha256": "34ed5de8c994e268d8728ddbf933aa5b00e767345a54d5e6d14e31c31e13e47a"
+    },
+    {
+      "instance_id": "swansonk14__typed-argument-parser-175",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/swansonk14__typed-argument-parser-175-6a1591cac697.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/swansonk14__typed-argument-parser-175-6a1591cac697.tar.gz",
+      "image_id": "sha256:6a1591cac697cd782bd5d42929c2dc0aaac29e20c7c2869988039f3c67295b2e",
+      "sha256": "f98eb6a4d1e7edf6627d8c8d17cd97ddd7fd89b77a91bd57381c040161ffca1d"
+    },
+    {
+      "instance_id": "tekumara__fakesnow-388",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/tekumara__fakesnow-388-3ffe70b2b986.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/tekumara__fakesnow-388-3ffe70b2b986.tar.gz",
+      "image_id": "sha256:3ffe70b2b986a5de1aad77dbedb1869d25ed7a554339022bc3bec9614c2ac83a",
+      "sha256": "67a9bb68571624c2dc2a6bddb5169452393e6186600c318894cf5e88ec9865d4"
+    },
+    {
+      "instance_id": "teng-lin__notebooklm-py-2262",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/teng-lin__notebooklm-py-2262-97c01a843063.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/teng-lin__notebooklm-py-2262-97c01a843063.tar.gz",
+      "image_id": "sha256:97c01a843063d379d9f1ee9c01d25583fe385226e7483de6122e967b5d9d9c97",
+      "sha256": "b02f33f9351da8b38dd8eea85f2deb89c8017ef32a495807eeb40e9abd4b4179"
+    },
+    {
+      "instance_id": "termcolor__termcolor-128",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/termcolor__termcolor-128-5e9c00661c53.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/termcolor__termcolor-128-5e9c00661c53.tar.gz",
+      "image_id": "sha256:5e9c00661c537bd41dcc74f3344f6fe142293ad41398392a51bc1a7398322ac5",
+      "sha256": "95e81547a74e2fb19b4147cdbbd59350fee99714d9cf8090c1eca3768dc5baf1"
+    },
+    {
+      "instance_id": "thespianpy__Thespian-87",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/thespianpy__Thespian-87-3ec0cfa525c4.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/thespianpy__Thespian-87-3ec0cfa525c4.tar.gz",
+      "image_id": "sha256:3ec0cfa525c494190d58c6793ae03313d4ede645832b6783a481c3b1fe4d59ae",
+      "sha256": "0457757bae801611ec3209341d2deeff2d32c839891abba59e9eb37f4f25dc42"
+    },
+    {
+      "instance_id": "timvink__mkdocs-git-revision-date-localized-plugin-165",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/timvink__mkdocs-git-revision-date-localized-plugin-165-82c808223f49.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/timvink__mkdocs-git-revision-date-localized-plugin-165-82c808223f49.tar.gz",
+      "image_id": "sha256:82c808223f49b48a2d26565592ecc0a8627f47896913541448edb93c2e281f84",
+      "sha256": "e890b1122400e74b3ca3b74a426fa6439ceba769a707bb209497e26ff1fffb85"
+    },
+    {
+      "instance_id": "tirth8205__code-review-graph-754",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/tirth8205__code-review-graph-754-e0739da416c3.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/tirth8205__code-review-graph-754-e0739da416c3.tar.gz",
+      "image_id": "sha256:e0739da416c3c7ce4c9716e69104e6ee26e5a1cc30f9d115e6ed7af2a4ebfc2b",
+      "sha256": "65e5735d08f473bd82f9055a8c7613fa5713456af42c80fb49a06e7938dd0837"
+    },
+    {
+      "instance_id": "tkem__cachetools-408",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/tkem__cachetools-408-c0e3fcbb699a.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/tkem__cachetools-408-c0e3fcbb699a.tar.gz",
+      "image_id": "sha256:c0e3fcbb699a49659bac24920a0b082c8ee1fdd009a44a9fb63dd40d275c8e11",
+      "sha256": "92da84bbbec2b7c8c8b1d122e9b4d18b9ce7650b015bb19f849ef9acf999c0a7"
+    },
+    {
+      "instance_id": "tqec__tqec-1069",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/tqec__tqec-1069-46d343e477e3.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/tqec__tqec-1069-46d343e477e3.tar.gz",
+      "image_id": "sha256:46d343e477e364de35725be5df14d23a1fb97fb393abdd4d82d53dd67c8b9c18",
+      "sha256": "6b1ace2157986e0b00585831ed6aa9ee567e22ee0f83489ce1fdc46828ac2419"
+    },
+    {
+      "instance_id": "vutran1710__PyrateLimiter-285",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/vutran1710__PyrateLimiter-285-59cb3632f0df.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/vutran1710__PyrateLimiter-285-59cb3632f0df.tar.gz",
+      "image_id": "sha256:59cb3632f0dfc556c9a9206786a495d4bdac33e25738e56e0b2191fe37e752a9",
+      "sha256": "038d74a4e74994d7c906439f345d46d72edfc210c9a9c64c745011e992f14d12"
+    },
+    {
+      "instance_id": "websocket-client__websocket-client-1063",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/websocket-client__websocket-client-1063-a8487d27044b.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/websocket-client__websocket-client-1063-a8487d27044b.tar.gz",
+      "image_id": "sha256:a8487d27044bcabb03799e8c6c117715a152435bf866ac86cf57038aa76ee017",
+      "sha256": "68d3d9b155044c6ef0dc121656cb322d32ec5f69221bac8274b9735971cabe95"
+    },
+    {
+      "instance_id": "wyfo__apischema-597",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/wyfo__apischema-597-f6d3367feaf2.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/wyfo__apischema-597-f6d3367feaf2.tar.gz",
+      "image_id": "sha256:f6d3367feaf22a63bbe89cbadbb0689a0ec914bce5856795e0e9c6c5d989911e",
+      "sha256": "43dec49ba5596f2fd1c6b8a58d4ea63ecb34fa7fc155a3054a9e2d6c380ab6d8"
+    },
+    {
+      "instance_id": "yanyongyu__githubkit-247",
+      "source_path": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/mass-verification-v1/image-archives/yanyongyu__githubkit-247-1bd2c4d65dd2.tar.gz",
+      "pinned_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-100-v2/evaluator/image-archives/yanyongyu__githubkit-247-1bd2c4d65dd2.tar.gz",
+      "image_id": "sha256:1bd2c4d65dd23564622e9e0f9bbcd6b832a9cec135ab3c9e6633aae1cc6c3121",
+      "sha256": "ba6bba2b0f529964315e5c986ec9150a21968f2e89851ea0142601e6e92f8269"
+    }
+  ]
+}

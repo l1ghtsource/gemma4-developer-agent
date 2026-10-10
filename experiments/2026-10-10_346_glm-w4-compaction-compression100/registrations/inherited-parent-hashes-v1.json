@@ -1,0 +1,82 @@
+{
+  "recorded_at_utc": "2026-10-10T18:49:29Z",
+  "run_sha256": "ccb896b3de92536a0384a3ebf1adce2b96a56b94225c157d8dce7fb6b6b09513",
+  "issue": "input_hashes was inherited from parent345 while source_hashes contains this revision; the conflicting parent metadata is preserved, not an execution input.",
+  "authoritative_field": "source_hashes",
+  "authoritative_hashes_registered_before_execution": true,
+  "authoritative_hashes_verified_before_launch": true,
+  "solver_config_source_cohort_mutated": false,
+  "mismatches": [
+    {
+      "path": "config/policy/provenance.json",
+      "inherited_parent_sha256": "3422111e1e0e6f86cb589b2674505a5b8e18d6e680854e4173c75ee1cdb6b415",
+      "actual": "d3006fc009c7c0e0db526ef361b97c199b77e8e4e8b105982cea9e66dfdc3e3b"
+    },
+    {
+      "path": "config/policy/teacher/configs/sampling.yaml",
+      "inherited_parent_sha256": "176c9de22727346368c9eb38164ad261b785e2781e7ad16279c352fa3375f9c8",
+      "actual": "a4f681d57475e69dd0231aba64a4b40da73befaa3af4388683710e6eab7cf87b"
+    },
+    {
+      "path": "config/policy/teacher/prompts/system.md",
+      "inherited_parent_sha256": "98b32b7811114a84d6be214f945a521e6b4e28a4ac76c81d240f0ba1efb8491b",
+      "actual": "63a3b1efccbd24faf2da1885faa798e511fc0d4429d60757232f5cced02244a8"
+    },
+    {
+      "path": "config/policy/student/prompts/system.md",
+      "inherited_parent_sha256": "2947ba2e1d3206197d3de63d1327f82effd48a22ca904df816506bf694af00c6",
+      "actual": "64f2cfbf28564e7ea661eda939036f2db4500fbea4dab624f952f331f08a8a86"
+    },
+    {
+      "path": "config/source/src/gemma4_agent/evaluation/._failure_analysis.py",
+      "inherited_parent_sha256": "75ac99b7eb5f39e88bb28255a07aae6c539f114674a524bd84d88d63b81af159",
+      "actual": null
+    },
+    {
+      "path": "config/source/src/gemma4_agent/evaluation/._sampling.py",
+      "inherited_parent_sha256": "75ac99b7eb5f39e88bb28255a07aae6c539f114674a524bd84d88d63b81af159",
+      "actual": null
+    },
+    {
+      "path": "config/source/src/gemma4_agent/trajectories/agent.py",
+      "inherited_parent_sha256": "688f604afaade962bb8fa3d3531ef8bcf059509488c2966412e62766fba313ea",
+      "actual": "f2d70f897c2edf180996cc79968e2620a6f9e62a853d85d326348c5ecbf33520"
+    },
+    {
+      "path": "config/source/src/gemma4_agent/trajectories/cohort.py",
+      "inherited_parent_sha256": "bb5e4c66d34526e15b1384e4883bf0b55d23f82b911b2b09f4ef1aecdc7041c1",
+      "actual": "4863c2204ac1ddda1f1ad850539df533ea4eaac9a162d7996e2aecb9ded2c7ef"
+    },
+    {
+      "path": "config/source/src/gemma4_agent/trajectories/compression.py",
+      "inherited_parent_sha256": "2310416e47c22bc36fbbd90d6af4f298d5d7fc254f40e15f080b9a92f8e5241f",
+      "actual": "aa139241c32fdda0b8a2e01ed047cffd05b996b407d671e38f8472e748d74989"
+    },
+    {
+      "path": "config/source/src/gemma4_agent/trajectories/contracts.py",
+      "inherited_parent_sha256": "f76b0dcba6d466e158737f37a382de4ba6cf6a6415798f92f4371615763a2a8c",
+      "actual": "cfab897a1701fb4133054778493ddc4f342d6bdb458c5b97abd0ac91ad239b24"
+    },
+    {
+      "path": "config/source/src/gemma4_agent/trajectories/pipeline.py",
+      "inherited_parent_sha256": "e2ac168404880f636cbb407b5e495be4ed4c6cc9475f9144daabc0db9fcfd326",
+      "actual": "9b86ce87b06c630c8aa3eb5c407b3dd7dcb30037ccb82bdf8ff50c01e4df4cda"
+    },
+    {
+      "path": "config/source/src/gemma4_agent/trajectories/provider.py",
+      "inherited_parent_sha256": "50faee472530604c0b14af9588cee17349eeee118280327f6aa42024fc0057fd",
+      "actual": "4d6f61e56bb58962e5729ec8721a116fe64c4e958c8ffe2e7aea0822b334fb6d"
+    },
+    {
+      "path": "config/source/scripts/trajectories/collect.py",
+      "inherited_parent_sha256": "238a49889257b4d2a3ddea185ff4da6603ca729338af763177034cb0998e5492",
+      "actual": "c4022e82f3297800a584b1e02e92fb923ff067c7fcc189a8d92701b549d68f13"
+    },
+    {
+      "path": "splits/cohort-manifest.json",
+      "inherited_parent_sha256": "3051de3f9c43d3a67c07530c15692d0a986ace42dbe140803c31e9776b77c204",
+      "actual": "6eadf2cf442370fb6f08a89592d1ff3354def469e285159adedf6bd0522c41b3"
+    }
+  ],
+  "decision": "Use the already preregistered source_hashes for346 frozen-file audit; retain input_hashes only as parent metadata. No outcomes or inputs are rewritten."
+}

@@ -1,0 +1,17 @@
+{
+  "registered_at_utc": "2026-10-10T18:03:40.357969+00:00",
+  "stage": "Before first compact replay/export",
+  "tokenizer_path": "/data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+  "sha256": {
+    "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+    "tokenizer_config.json": "a284d1243b62be31faa9c13e1c28cece940c4abaa7bd9ad87b94f61b40687200",
+    "chat_template.jinja": "94899c0f917d93f6fe81c95744d1e8ddab2d21d39228d2e4aec1fb2a25bff413",
+    "config.json": "b100d85e571c25b688e82919d819253063a1defb0e6cee3b9b1c1fbad99bd0c2"
+  },
+  "transformers": "5.13.1",
+  "template_kwargs": {
+    "enable_thinking": true
+  },
+  "teacher_source": "config/source/src/gemma4_agent/trajectories",
+  "python_runtime": "Pinned official Python3.12 .venv-eval with separate pure unidiff/defusedxml wheels from uv.lock"
+}

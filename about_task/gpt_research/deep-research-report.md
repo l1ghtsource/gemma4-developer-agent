@@ -108,6 +108,28 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+On2026-10-10 the user stopped harness search and authorized implementation of a
+100-task verified teacher-trajectory pilot for later SFT/RL. Experiments339–344
+are aborted and inconclusive; preserve their frozen inputs and partial outcomes.
+Do not restart the old controllers. The new current gate is a pinned readable
+w4-nvg policy, exact GLM-5.3-Flash serving, a training-disjoint mined task subset,
+and solve→independent verification→compact action replay→verification→export.
+The user authorized wide-budget solving, independent verification, action-only
+compression, fresh replay and Gemma-tokenizer SFT export on100 diverse mined tasks.
+[Experiment345](../../experiments/2026-10-10_345_glm-w4-verified-compression100/experiment.md)
+froze the cohort. Its five-task gate produced no independently verified solution
+in15 attempts and exposed context overflow. Preserve those outcomes; do not resume
+that implementation. [Experiment346](../../experiments/2026-10-10_346_glm-w4-compaction-compression100/experiment.md)
+retains exactly the100 IDs and environments with separately frozen context
+compaction, complete request accounting and consistent compression/student checks.
+Actual GLM tool execution, compaction and fresh compressed replay fixtures gate
+the full100-task collection with8 workers. Only independently verified and
+Gemma-budgeted replay records qualify for SFT; no export yield is assumed. Component usage and export contracts
+are in [trajectories](../../src/gemma4_agent/trajectories/README.md). This changes
+the previous A+B prerequisite for this teacher pilot; it does not start training
+or establish deployment quality. Native task acceptance still requires overlap
+isolation and solver/verifier compatibility before trajectories become training data.
+
 The user changed the active evaluation campaign to exact external317 (cv_v2) and
 requires deployable Kaggle packages for every new comparison. All previous native
 runs and queues were stopped with their evidence retained. Completed native mini-SWE
@@ -394,12 +416,11 @@ explicitly requests available script dispatch without changing solver bytes or
 external task issues. This tests capability; quality runs must separately audit
 actual adoption, retention and total overhead.
 Experiments339–344 passed fresh actual dispatch, issue, usage and retention gates
-and started954 observations on the fixed159 IDs. The
+and started954 observations on the fixed159 IDs before the user stopped the series. The
 [component comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#contract-components339344)
-owns controls, technical-gate limitations and decisions. Keep its one controller
-and frozen inputs; inspect the waiting completed-analysis job before any follow-up.
-Require every matched gain/loss and actual adoption/cost before new selection.
-Completed outcomes determine subsequent branches and unchanged full317 advancement.
+owns controls, technical-gate limitations and the incomplete stop record. Its
+controller, servers and waiting completed-analysis job were stopped; preserve
+all frozen inputs and partial traces. No candidate is selected from this series.
 An independently prepared thought-history fork retains internal reasoning while
 omitting prior thoughts through permitted YAML. Pinned SDK CPU execution confirms
 the serialization distinction and preserved usage; no actual-model gate or quality
@@ -416,5 +437,6 @@ Run registration belongs in [experiments.md](../../skills/gemma4-developer-agent
 Technical compatibility checks stay in .runtime/diagnostics; measured research
 outcomes belong in the [run index](../../experiments/README.md).
 
-The GitHub data pipeline has a verified CPU pilot and resumable collection. Mass
-teacher trajectories, Gemma training and final submission selection have not started.
+The GitHub data pipeline has a verified CPU pilot and resumable collection. The
+new teacher pilot has started wide GLM inference and verified compression. Gemma
+training and final submission selection have not started.
