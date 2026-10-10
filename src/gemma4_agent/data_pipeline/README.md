@@ -292,3 +292,16 @@ produces a ready verified subset with `is_final=false` while the full queue rema
 unfinished. Manual approval is not required. Each selected task must have stable
 test transitions, unchanged source assets, its frozen environment and matching
 historical issue provenance; existing negative decisions are preserved.
+
+`python -m scripts.data_pipeline.sync_corpus --run RUN --output LIVE --review-root REVIEW`
+checks accepted membership every 60 seconds and publishes a fresh verified subset
+when it changes. LIVE becomes a symlink to a complete immutable generation, swapped
+atomically after export succeeds. Consumers loading several files should resolve
+LIVE once and read that generation. Existing releases are preserved under the
+adjacent publisher directory as `initial-release`; only the last three publisher
+managed generations are retained. Snapshot hardlinks avoid duplicating source data
+on the same filesystem. Failed exports preserve the previous publication and retry.
+`status.json` and `publication.json` in `.LIVE-publisher` record health and counts.
+Queue progress continues in the verification run's status file; publication progress
+changes only when accepted membership or quality exclusions change. Run this CLI
+as a supervised server service alongside the verifier.
