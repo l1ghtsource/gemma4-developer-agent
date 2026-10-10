@@ -13,6 +13,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     build_literal_edit_fork,
     build_payload_fork,
     build_temperature_fork,
+    build_thought_history_fork,
     build_tool_argument_fork,
     build_verification_fork,
     reallocate_candidate,
@@ -44,6 +45,10 @@ def main() -> None:
     temperature.add_argument("--variant", required=True)
     temperature.add_argument("--temperature", type=float, required=True)
     temperature.add_argument("--output", type=Path, required=True)
+    thought_history = commands.add_parser("thought-history-fork")
+    thought_history.add_argument("--source-run", type=Path, required=True)
+    thought_history.add_argument("--variant", required=True)
+    thought_history.add_argument("--output", type=Path, required=True)
     boundary = commands.add_parser("boundary-fork")
     boundary.add_argument("--source-run", type=Path, required=True)
     boundary.add_argument("--variant", required=True)
@@ -104,6 +109,8 @@ def main() -> None:
                 args.source_run, args.output, args.variant, temperature=args.temperature
             )
         )
+    elif args.command == "thought-history-fork":
+        print(build_thought_history_fork(args.source_run, args.output, args.variant))
     elif args.command == "boundary-fork":
         print(build_boundary_fork(args.source_run, args.output, args.variant))
     elif args.command == "payload-fork":

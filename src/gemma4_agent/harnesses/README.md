@@ -195,6 +195,16 @@ Temperature0 requests greedy decoding, without claiming deterministic batched
 outputs or lower cost. Require actual HTTP sampling gates and matched retention,
 complete usage and runtime review, including the unchanged official compactor.
 
+`build_thought_history_fork` changes only root `include_thoughts` to false in a
+completed single-LlmAgent package with positive thinking budget. The pinned
+compiler keeps internal reasoning enabled and omits thought parts from responses,
+history and later summarizer input. It preserves output allowance, prompts, tools
+and task caps. Use `python -m scripts.harnesses.alpha thought-history-fork
+--source-run ... --variant ... --output ...`. The evaluator distinguishes thought
+visibility from reasoning mode; all generated tokens still count. Official
+compaction remains uncapped. Require actual Gemma compatibility, matched retention
+and complete cost before claiming that shorter history improves quality or runtime.
+
 `kaggle_improvement.py` builds matched-budget controls and declared descendants of
 completed packaged methods. Efficient and guarded policies compress the repair
 loop; retained policies preserve the original workflow and sampling. Independent

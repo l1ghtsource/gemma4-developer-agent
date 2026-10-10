@@ -222,3 +222,50 @@ def test_compaction_inherits_the_registered_model_thinking_route(
                 httpx.Request("POST", "http://localhost/v1/chat/completions", json=payload)
             )
         )
+
+
+@pytest.mark.parametrize("compaction", [False, True])
+@pytest.mark.parametrize(
+    ("thinking", "enabled", "budget"),
+    [
+        ({"include_thoughts": False, "thinking_budget": 4096}, True, 4096),
+        ({"include_thoughts": True, "thinking_budget": 0}, False, None),
+        ({"include_thoughts": False, "thinking_level": "LOW"}, True, None),
+        (
+            {"include_thoughts": True, "thinking_budget": 4096, "thinking_level": "NONE"},
+            False,
+            None,
+        ),
+    ],
+)
+def test_thought_history_does_not_override_compiled_reasoning_mode(
+    observer: HttpObserver,
+    payload: dict,
+    compaction: bool,
+    thinking: dict,
+    enabled: bool,
+    budget: int | None,
+) -> None:
+    observer.sampling = observer.sampling | {"thinking_config": thinking}
+    payload["chat_template_kwargs"] = {"enable_thinking": enabled}
+    payload.pop("thinking_token_budget")
+    if budget is not None:
+        payload["thinking_token_budget"] = budget
+    if compaction:
+        payload["messages"] = [{"role": "user", "content": "Pinned summary: previous actions"}]
+        for key in ("temperature", "top_p", "max_tokens"):
+            payload.pop(key)
+    body = json.dumps(payload).encode()
+    request = httpx.Request("POST", "http://localhost/v1/chat/completions", content=body)
+    asyncio.run(observer.request(request))
+    assert request.content == body
+    assert not observer.errors
+    row = json.loads((observer.output / "http_requests.jsonl").read_text())
+    assert row["request_kind"] == ("official_compaction" if compaction else "agent")
+    payload["chat_template_kwargs"]["enable_thinking"] = not enabled
+    with pytest.raises(ValueError, match="HTTP thinking mode"):
+        asyncio.run(
+            observer.request(
+                httpx.Request("POST", "http://localhost/v1/chat/completions", json=payload)
+            )
+        )

@@ -33,6 +33,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     build_literal_edit_fork,
     build_payload_fork,
     build_temperature_fork,
+    build_thought_history_fork,
     build_tool_argument_fork,
     build_verification_fork,
     completed_source,
@@ -254,6 +255,63 @@ def test_temperature_fork_changes_only_root_temperature(
     assert metadata["sampling"] == sampling
     assert metadata["temperature_parent_sampling"] == parent_sampling
     assert metadata["candidate_sha256"] == tree_digest(descendant)
+
+
+def test_thought_history_fork_keeps_reasoning_capacity_and_all_other_inputs(
+    temperature_ancestor: Path,
+) -> None:
+    original = temperature_ancestor / "config/submission"
+    before = tree_hashes(temperature_ancestor)
+    descendant = build_thought_history_fork(
+        temperature_ancestor, temperature_ancestor.parent / "hidden", "hidden-thoughts360"
+    )
+    assert tree_hashes(temperature_ancestor) == before
+    old_files, new_files = tree_hashes(original), tree_hashes(descendant)
+    assert old_files.keys() == new_files.keys()
+    assert [p for p in old_files if old_files[p] != new_files[p]] == ["configs/sampling.yaml"]
+    parent_sampling = yaml.safe_load((original / "configs/sampling.yaml").read_text())
+    sampling = yaml.safe_load((descendant / "configs/sampling.yaml").read_text())
+    assert sampling == parent_sampling | {
+        "thinking_config": parent_sampling["thinking_config"] | {"include_thoughts": False}
+    }
+    metadata = json.loads((descendant.parent / "candidate_source.json").read_text())
+    assert metadata["sampling"] == sampling
+    assert metadata["thought_history_parent_sampling"] == parent_sampling
+    assert metadata["candidate_sha256"] == tree_digest(descendant)
+
+
+@pytest.mark.parametrize("defect", ["stage", "metadata", "disabled", "hidden", "class"])
+def test_thought_history_fork_rejects_ambiguous_or_unchanged_inputs(
+    temperature_ancestor: Path, defect: str
+) -> None:
+    source = temperature_ancestor / "config"
+    sampling_path = source / "submission/configs/sampling.yaml"
+    sampling = yaml.safe_load(sampling_path.read_text())
+    metadata_path = source / "candidate_source.json"
+    metadata = json.loads(metadata_path.read_text())
+    if defect == "stage":
+        metadata["stage_sampling"] = {"repair": metadata["sampling"]}
+    elif defect == "metadata":
+        metadata["sampling"]["temperature"] = 0.5
+    elif defect == "class":
+        agent_path = source / "submission/agent.yaml"
+        agent_path.write_text("agent_class: SequentialAgent\n" + agent_path.read_text())
+    else:
+        sampling["thinking_config"][
+            "thinking_budget" if defect == "disabled" else "include_thoughts"
+        ] = 0 if defect == "disabled" else False
+        sampling_path.write_text(yaml.safe_dump(sampling))
+        metadata["sampling"] = sampling
+    metadata_path.write_text(json.dumps(metadata))
+    plan_path = temperature_ancestor / "run.json"
+    plan = json.loads(plan_path.read_text())
+    plan_path.write_text(
+        json.dumps(plan | {"candidate_sha256": tree_digest(source / "submission")})
+    )
+    output = temperature_ancestor.parent / "rejected"
+    with pytest.raises(ValueError, match="one recorded root with enabled positive thinking"):
+        build_thought_history_fork(temperature_ancestor, output, "rejected")
+    assert not output.exists()
 
 
 @pytest.mark.parametrize("temperature", [-0.1, 0.2, 0.3, float("nan"), float("inf")])

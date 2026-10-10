@@ -1962,3 +1962,17 @@ unknown usage. Reject net regressions and runtime failures; repeat unstable gain
 and advance promising unchanged packages to complete matched317 confirmation.
 Half-set scores are adaptive development feedback. Missing usage and H200 timing
 cannot qualify a deployment; require complete cost and the documented reserve rule.
+
+A separate thought-history descendant of331 is prepared without changing the
+running arms. It changes only include_thoughts to false, retaining4096 internal
+thinking and8192 output tokens. The pinned SDK CPU mock-provider check compiles
+both unchanged control and descendant, observes all four root/compaction requests,
+retains reasoning mode and returned usage, and confirms thought parts disappear
+from history and summarizer input. This corrects the evaluator's prior assumption
+that thought visibility determines reasoning mode. Current registered configurations
+have identical visibility/mode, so their descriptors and frozen inputs stay intact.
+The full repository check passes1013 tests. No actual Gemma gate or quality gain
+is established for the new descendant. Official compaction still has no output
+cap; shorter history may reduce its occurrence but cannot guarantee bounded cost.
+After the complete339–344 review and cleanup, consider this independent mechanism
+with contemporaneous controls and actual issue/behavior/usage compatibility.

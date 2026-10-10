@@ -400,6 +400,12 @@ owns controls, technical-gate limitations and decisions. Keep its one controller
 and frozen inputs; inspect the waiting completed-analysis job before any follow-up.
 Require every matched gain/loss and actual adoption/cost before new selection.
 Completed outcomes determine subsequent branches and unchanged full317 advancement.
+An independently prepared thought-history fork retains internal reasoning while
+omitting prior thoughts through permitted YAML. Pinned SDK CPU execution confirms
+the serialization distinction and preserved usage; no actual-model gate or quality
+claim exists yet. After the active comparison, consider it with contemporaneous
+controls against measured context/compaction losses. It does not cap the official
+compactor or alter active frozen inputs.
 Preserve the full development denominator and resolve missing usage accounting
 before candidate promotion. Preserve package hashes and declared substitutions;
 ADK ports are not native reproductions, and the H200 token fit does not certify

@@ -397,6 +397,57 @@ def build_temperature_fork(
     return submission
 
 
+def build_thought_history_fork(source_run: Path, output: Path, variant: str) -> Path:
+    """Hide prior thoughts through supported YAML while retaining the reasoning allowance."""
+    ancestry = completed_source(source_run)
+    source = source_run / "config"
+    original = source / "submission"
+    metadata = json.loads((source / "candidate_source.json").read_text())
+    sampling = yaml.safe_load((original / "configs/sampling.yaml").read_text())
+    node = yaml.compose((original / "agent.yaml").read_text())
+    fields = (
+        {key.value: value for key, value in node.value}
+        if isinstance(node, yaml.MappingNode)
+        else {}
+    )
+    thinking = sampling.get("thinking_config", {})
+    if (
+        metadata.get("stage_sampling")
+        or sampling != metadata.get("sampling")
+        or "sub_agents" in fields
+        or fields.get("agent_class", yaml.ScalarNode("", "LlmAgent")).value != "LlmAgent"
+        or fields.get("generate_content_config", yaml.ScalarNode("", "")).value
+        != "configs/sampling.yaml"
+        or thinking.get("include_thoughts") is not True
+        or not isinstance(thinking.get("thinking_budget"), int)
+        or isinstance(thinking["thinking_budget"], bool)
+        or thinking["thinking_budget"] <= 0
+        or str(thinking.get("thinking_level", "")).lower() == "none"
+    ):
+        raise ValueError(
+            "Thought history fork requires one recorded root with enabled positive thinking"
+        )
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    parent_sampling = json.loads(json.dumps(sampling))
+    thinking["include_thoughts"] = False
+    (submission / "configs/sampling.yaml").write_text(yaml.safe_dump(sampling, sort_keys=False))
+    metadata.update(
+        variant=variant,
+        parent_exp=source_run.name,
+        campaign="thought-history360-v1",
+        source_references=[ancestry],
+        thought_history_parent_sampling=parent_sampling,
+        sampling=sampling,
+        hypothesis="Omitting prior thoughts from official ADK history while retaining internal reasoning may reduce repeated deliberation, context growth and compaction overhead; retention and complete cost require matched execution",
+        single_change="Set only root thinking_config.include_thoughts=false through permitted YAML; preserve positive thinking budget, output allowance, prompts, tools, sampling and shared caps. The pinned compiler retains enabled reasoning while stripping thought parts/history",
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission
+
+
 def build_boundary_fork(source_run: Path, output: Path, variant: str) -> Path:
     """Test generic interaction/type checks in a completed alpha policy without extra stages."""
     ancestry = completed_source(source_run)

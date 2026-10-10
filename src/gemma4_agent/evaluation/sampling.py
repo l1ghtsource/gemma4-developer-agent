@@ -1,6 +1,23 @@
 from typing import Any
 
 
+def thinking_route(config: dict[str, Any]) -> tuple[bool | None, int | None]:
+    """Resolve the pinned compiler's thinking mode independently of thought history."""
+    budget = config.get("thinking_budget")
+    level = config.get("thinking_level")
+    level = str(getattr(level, "value", level)).lower() if level is not None else None
+    has_budget = budget is not None and not isinstance(budget, bool)
+    if level == "none" or (has_budget and int(budget) <= 0):
+        enabled = False
+    elif level in {"minimal", "low", "medium", "high"} or (has_budget and int(budget) > 0):
+        enabled = True
+    else:
+        shown = config.get("include_thoughts")
+        enabled = shown if isinstance(shown, bool) else None
+    provider_budget = int(budget) if enabled and has_budget and int(budget) > 0 else None
+    return enabled, provider_budget
+
+
 def validate_sampling(
     payload: dict[str, Any],
     seed: int | None,
@@ -33,18 +50,11 @@ def validate_sampling(
     # ADK's summarizer reuses the compiled model route, including its thinking settings.
     # Its generation config omits temperature and output limits, but not route extras.
     thinking = policy["thinking_config"]
-    if (
-        payload.get("chat_template_kwargs", {}).get("enable_thinking")
-        != thinking["include_thoughts"]
-    ):
+    enabled, expected_budget = thinking_route(thinking)
+    if payload.get("chat_template_kwargs", {}).get("enable_thinking") != enabled:
         raise ValueError("Effective HTTP thinking mode differs")
-    expected_budget = thinking["thinking_budget"]
     actual_budget = payload.get("thinking_token_budget")
-    disabled_zero = (
-        thinking["include_thoughts"] is False
-        and expected_budget == 0
-        and actual_budget in (None, 0)
-    )
+    disabled_zero = enabled is False and expected_budget is None and actual_budget in (None, 0)
     if not disabled_zero and actual_budget != expected_budget:
         raise ValueError("Effective HTTP thinking budget differs")
     if compaction:
