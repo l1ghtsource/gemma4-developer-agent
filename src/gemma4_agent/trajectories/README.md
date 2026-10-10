@@ -46,9 +46,17 @@ The new mode has three stages:
    This is selection from a genuine agent execution, not the legacy gold-hunk
    catalog. If unmodified necessary actions cannot fit, preserve the original and
    reject instead of constructing a misleading shortened solve.
-   Search and all validated public check commands remain unchanged, including
-   genuine intermediate failures and their necessary correction. Coverage maps account
-   for every requirement. Fresh base replay obtains all observations again, checks
+   First successful search, first/final validated public checks and genuine
+   intermediate failures remain unchanged. Redundant successful middle checks
+   may be omitted with reasons. Coverage uses the same original action indices
+   throughout; the compiler derives compact positions. Coverage maps account
+   for each original requirement. Mandatory original indices are explicitly supplied
+   to the model and checked by the compiler; rejection identifies any missing indices.
+   Student source edits must belong to the final production diff, avoiding retained
+   test/scratch modifications that the submission filter would silently omit. The
+   native tool environment sets Git grep to one thread to avoid observed container
+   PID exhaustion; command text remains unchanged and results are real.
+   Fresh base replay obtains all observations again, checks
    visible exact edits and the original behavior transition, then undergoes semantic
    review against the complete original ledger, two native verifications and Gemma
    encoding/budget audit. The independent auditor binds that complete review input

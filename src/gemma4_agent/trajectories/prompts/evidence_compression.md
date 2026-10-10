@@ -11,8 +11,15 @@ strictly increasing original order. Do not output tool names, arguments or resul
 The compiler copies the exact original action arguments from those indices. Every
 original source_index must occur EXACTLY once: retained or in omissions. Each omission
 needs its category and a concrete evidence-based reason. requirement_coverage accounts
-for EVERY original issue requirement using positions in the retained sequence, not
-original indices. final is a short summary supported by the replay observations.
+for EVERY original issue requirement using source_indices from the SAME original
+ledger. Every coverage index must be retained. There is only one index system: the
+original source_index; the compiler calculates compact positions. final is a short
+summary supported by the replay observations.
+
+essential_source_indices is an explicit mandatory set computed from ACTUAL successful
+search and public check observations. Retain every listed index. Do not classify any
+of these as a detour because no test file was edited or a later code read seems enough.
+Check that mandatory set against your selected indices before returning.
 
 Keep the first successful meaningful repository search, all required source diagnosis
 and the unchanged issue-only behavior check before editing and after the final edit.
@@ -21,6 +28,9 @@ outside changed files. Every exact replacement must be visible in earlier retain
 read_file output. Preserve meaningful failure -> diagnosis -> correction chains;
 never manufacture recovery. Retain necessary public checks, including intermediate
 failures. Source edit dependencies must remain valid when earlier actions are removed.
+Keep the first and last validated issue-only checks and every intermediate unmet
+check. A repeated successful intermediate check may be omitted as a duplicate only
+when the final unchanged check retains all its information; explain the removal.
 Keep submit_patch. If the useful original fits, retain its necessary actions and
 shorten intentions; removing investigation is not a goal in itself.
 
@@ -39,6 +49,8 @@ the mapping is missing." Good: "Read the module to inspect its attribute mapping
 Bad before pytest: "All 84 tests passed." Good: "Run existing tests to check for
 regressions." Bad before baseline check: "This confirms the failure." Good:
 "Reproduce the issue example before changing the implementation."
+Prefer "check whether" or "inspect how" to "confirm it works" or "verify it now
+passes". State the question being tested, not an anticipated successful answer.
 Never introduce undiscovered internals as facts, even if visible in the private
 patch or a later original observation. Hypotheses must be explicit possibilities.
 Each causal reviewer sees only the prefix before that action; future-derived claims

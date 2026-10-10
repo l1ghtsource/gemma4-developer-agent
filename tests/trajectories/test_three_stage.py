@@ -1,4 +1,5 @@
 import json
+import subprocess
 from copy import deepcopy
 from typing import Any
 
@@ -18,6 +19,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     TraceVerdict,
     check_causal_replay,
     compile_evidence_selection,
+    essential_source_indices,
     evidence_request,
     localization_succeeded,
     parse_evidence_plan,
@@ -26,6 +28,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     require_semantic_acceptance,
     semantic_review_request,
 )
+from gemma4_agent.trajectories.sandbox import NativeSandbox
 
 PATCH = "diff --git a/core.py b/core.py\n--- a/core.py\n+++ b/core.py\n@@ -1 +1 @@\n-old\n+new\n"
 
@@ -109,6 +112,17 @@ def proposal(ledger: list[dict[str, Any]]) -> dict[str, Any]:
             }
         ],
     }
+
+
+def selection_coverage(ledger: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {
+            "identifier": row["identifier"],
+            "source_indices": row["step_indices"],
+            "explanation": row["explanation"],
+        }
+        for row in proposal(ledger)["requirement_coverage"]
+    ]
 
 
 def test_alignment_rejects_patch_invented_requirement(alignment: AlignmentDecision) -> None:
@@ -261,6 +275,7 @@ def test_private_reasoning_never_enters_compressor(
     assert "SECRET" not in json.dumps(request)
     indexed = json.loads(request[1]["content"])["successful_rollout"]["executed_tools"]
     assert indexed == [{"source_index": index, **row} for index, row in enumerate(ledger)]
+    assert json.loads(request[1]["content"])["essential_source_indices"] == [0, 2, 4]
 
 
 @pytest.mark.parametrize(
@@ -352,7 +367,7 @@ def test_selection_compiler_preserves_actual_actions_and_lineage(
             for index in range(len(ledger))
         ],
         "omissions": [],
-        "requirement_coverage": proposal(ledger)["requirement_coverage"],
+        "requirement_coverage": selection_coverage(ledger),
         "final": "Implemented the behavior.",
     }
     plan, mapping = compile_evidence_selection(
@@ -377,9 +392,86 @@ def test_selection_cannot_reorder_duplicate_or_invent_actions(
     data = {
         "retained_actions": [{"source_index": i, "analysis": "Inspect next"} for i in indices],
         "omissions": [],
-        "requirement_coverage": proposal(ledger)["requirement_coverage"],
+        "requirement_coverage": selection_coverage(ledger),
     }
     with pytest.raises(ValueError, match="unique, in range and in causal order"):
         compile_evidence_selection(
             json.dumps(data), ledger, {r["tool"] for r in ledger}, StudentLimits(), alignment
         )
+
+
+@pytest.mark.parametrize("middle_passed", [True, False])
+def test_only_redundant_successful_middle_check_may_be_omitted(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision, middle_passed: bool
+) -> None:
+    duplicate = deepcopy(ledger[4])
+    duplicate["result"]["stdout"] = json.dumps({"fix": middle_passed})
+    ledger.insert(4, duplicate)
+    data = {
+        "retained_actions": [
+            {"source_index": i, "analysis": "Check next"} for i in [0, 1, 2, 3, 5, 6]
+        ],
+        "omissions": [
+            {
+                "source_index": 4,
+                "category": "duplicate",
+                "reason": "The final identical check retains the successful verification",
+            }
+        ],
+        "requirement_coverage": [
+            {
+                "identifier": "fix",
+                "source_indices": [1, 2, 3, 5],
+                "explanation": "Visible diagnosis and original before/final public checks retained",
+            }
+        ],
+    }
+    if middle_passed:
+        plan, mapping = compile_evidence_selection(
+            json.dumps(data), ledger, {r["tool"] for r in ledger}, StudentLimits(), alignment
+        )
+        assert mapping.requirement_coverage[0].step_indices == [1, 2, 3, 4]
+        check_causal_replay(plan, [ledger[i] for i in [0, 1, 2, 3, 5, 6]], PATCH, alignment)
+    else:
+        with pytest.raises(ValueError, match="essential original source indices"):
+            compile_evidence_selection(
+                json.dumps(data), ledger, {r["tool"] for r in ledger}, StudentLimits(), alignment
+            )
+
+
+def test_failed_search_is_not_mistaken_for_essential_localization(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    failed = deepcopy(ledger[0])
+    failed["result"]["stderr"] = "fatal: grep failed to create thread"
+    ledger.insert(0, failed)
+    assert essential_source_indices(ledger, alignment) == {1, 3, 5}
+
+
+def test_replay_cannot_modify_a_test_omitted_by_patch_filter(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    ledger[3]["arguments"]["filepath"] = "tests/test_core.py"
+    plan = CompactPlan(
+        steps=[CompactAction(tool_name=r["tool"], arguments=r["arguments"]) for r in ledger]
+    )
+    with pytest.raises(ValueError, match="final production paths"):
+        check_causal_replay(plan, ledger, PATCH, alignment)
+
+
+def test_native_search_threads_are_pinned_without_rewriting_command(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sandbox = NativeSandbox("unix:///tmp/fixture.sock", "fixture")
+    calls: list[tuple[str, ...]] = []
+
+    def fake_docker(*args: str, timeout: float = 900) -> subprocess.CompletedProcess[str]:
+        calls.append(args)
+        return subprocess.CompletedProcess(args, 0, "match", "")
+
+    monkeypatch.setattr(sandbox, "docker", fake_docker)
+    command = "git grep -n example"
+    assert sandbox.exec("fixture", command, timeout=3).exit_code == 0
+    assert calls[0][-1] == command
+    for value in ["GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=grep.threads", "GIT_CONFIG_VALUE_0=1"]:
+        assert value in calls[0]

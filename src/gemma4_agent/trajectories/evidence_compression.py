@@ -52,10 +52,16 @@ class RetainedAction(StrictRecord):
     analysis: str = Field(max_length=2000)
 
 
+class SelectedCoverage(StrictRecord):
+    identifier: str
+    source_indices: list[int] = Field(min_length=1)
+    explanation: str = Field(min_length=12)
+
+
 class EvidenceSelection(StrictRecord):
     retained_actions: list[RetainedAction] = Field(min_length=1)
     omissions: list[OmittedAction]
-    requirement_coverage: list[RequirementCoverage]
+    requirement_coverage: list[SelectedCoverage]
     final: str = Field(default="", max_length=2000)
 
 
@@ -165,11 +171,47 @@ def evidence_request(
         "previous_public_executor_or_budget_error": error,
         "output_schema": EvidenceSelection.model_json_schema(),
         "full_evidence_required": True,
+        "essential_source_indices": sorted(
+            essential_source_indices(rollout["executed_tools"], alignment)
+        ),
+        "essential_action_rule": "Retain EVERY listed original index unchanged, even if its file is not edited. Investigation and checks are part of the demonstration, not dispensable decoration.",
     }
     return [
         {"role": "system", "content": policy},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]
+
+
+def essential_source_indices(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> set[int]:
+    checks = [
+        index
+        for index, row in enumerate(ledger)
+        if row["tool"] == "run_command"
+        and is_public_check_command(row["arguments"].get("command", ""), alignment.check_script)
+    ]
+    first_search = next((i for i, row in enumerate(ledger) if localization_succeeded(row)), None)
+    if len(checks) < 2 or first_search is None:
+        raise ValueError("Original needs a successful search and original before/final checks")
+    essential = {checks[0], checks[-1], first_search}
+    for index in checks[1:-1]:
+        result = ledger[index]["result"]
+        try:
+            passed = (
+                all(
+                    check_observation(
+                        result["stdout"], {r.identifier for r in alignment.requirements}
+                    ).values()
+                )
+                and result.get("exit_code", 0) == 0
+                and result.get("status") == "ok"
+            )
+        except (KeyError, ValueError):
+            passed = False
+        if not passed:
+            essential.add(index)
+    return essential
 
 
 def compile_evidence_selection(
@@ -184,6 +226,13 @@ def compile_evidence_selection(
     indices = [row.source_index for row in selection.retained_actions]
     if indices != sorted(set(indices)) or any(index >= len(ledger) for index in indices):
         raise ValueError("Selected original actions must be unique, in range and in causal order")
+    positions = {index: position for position, index in enumerate(indices)}
+    if any(
+        source not in positions
+        for coverage in selection.requirement_coverage
+        for source in coverage.source_indices
+    ):
+        raise ValueError("Every coverage source_index must refer to an actually retained action")
     proposal = EvidencePlan(
         steps=[
             CompactAction(
@@ -195,7 +244,14 @@ def compile_evidence_selection(
         ],
         source_steps=[[index] for index in indices],
         omissions=selection.omissions,
-        requirement_coverage=selection.requirement_coverage,
+        requirement_coverage=[
+            RequirementCoverage(
+                identifier=coverage.identifier,
+                step_indices=[positions[index] for index in coverage.source_indices],
+                explanation=coverage.explanation,
+            )
+            for coverage in selection.requirement_coverage
+        ],
         final=selection.final,
     )
     return parse_evidence_plan(proposal.model_dump_json(), ledger, tools, limits, alignment)
@@ -229,28 +285,18 @@ def parse_evidence_plan(
         raise ValueError(
             "Every original action must be retained exactly once or explicitly classified as omitted"
         )
-    protected = {
-        index
-        for index, row in enumerate(ledger)
-        if row["tool"] == "run_command"
-        and is_public_check_command(row["arguments"].get("command", ""), alignment.check_script)
-    }
-    first_search = next(
-        (i for i, r in enumerate(ledger) if localization_succeeded(r)),
-        None,
-    )
-    if (
-        first_search is None
-        or len(protected) < 2
-        or not (protected | {first_search}) <= set(retained)
-    ):
+    protected = essential_source_indices(ledger, alignment)
+    if not protected <= set(retained):
         raise ValueError(
-            "Compression removed localization or a required before/after behavior check"
+            "Compression removed essential original source indices: "
+            + str(sorted(protected - set(retained)))
+            + "; required: "
+            + str(sorted(protected))
         )
     for step, indices in zip(plan.steps, proposal.source_steps, strict=True):
         if any(ledger[index]["tool"] != step.tool_name for index in indices):
             raise ValueError("Compact action lineage refers to a different tool mechanism")
-        if any(index in protected or index == first_search for index in indices) and (
+        if any(index in protected for index in indices) and (
             len(indices) != 1 or step.arguments != ledger[indices[0]]["arguments"]
         ):
             raise ValueError("Keep essential localization and public behavior commands unchanged")
@@ -307,6 +353,10 @@ def check_causal_replay(
                 )
                 check_indices.append(i)
         elif step.tool_name in {"edit_file", "write_file"}:
+            if isinstance(plan, CompactPlan) and step.arguments.get("filepath") not in changed:
+                raise ValueError(
+                    "Student replay may edit only final production paths, not tests or scratch files"
+                )
             if not localized:
                 raise ValueError("An edit was not preceded by actual repository localization")
             editing.append(i)
