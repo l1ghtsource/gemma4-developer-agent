@@ -89,6 +89,7 @@ def test_render_markdown_has_every_section() -> None:
             "accepted": 1,
             "solvable": 1,
             "scale": True,
+            "unbounded_samples": 4,
         }
     )
     for heading in (
@@ -105,6 +106,7 @@ def test_render_markdown_has_every_section() -> None:
     assert "Before: read_file → run_command → edit_file" in text
     assert "| bounded_solve_rate | 0.000 |" in text
     assert "| unbounded_pass_at_1 | 1.000 |" in text
+    assert "| unbounded_samples | 4 |" in text
 
 
 def test_render_markdown_cuts_long_tool_lists_and_handles_no_examples() -> None:
@@ -144,6 +146,7 @@ def test_render_markdown_cuts_long_tool_lists_and_handles_no_examples() -> None:
             "accepted": 1,
             "solvable": 1,
             "scale": True,
+            "unbounded_samples": 4,
         }
     )
     assert (
@@ -168,6 +171,7 @@ def test_render_markdown_cuts_long_tool_lists_and_handles_no_examples() -> None:
             "accepted": 0,
             "solvable": 0,
             "scale": False,
+            "unbounded_samples": None,
         }
     )
     assert "No accepted trajectories." in text_no_examples

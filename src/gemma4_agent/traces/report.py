@@ -60,7 +60,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines = ["# Compact traces pilot report", ""]
     lines += ["## Selection funnel", "", *_table(report["selection"])]
     lines += ["", "## Execution funnel", "", *_table(report["funnel"])]
-    lines += ["", "## Headroom", "", *_table(report["headroom"])]
+    headroom_rows = {**report["headroom"], "unbounded_samples": report["unbounded_samples"]}
+    lines += ["", "## Headroom", "", *_table(headroom_rows)]
     lines += [
         "",
         "## Cost",

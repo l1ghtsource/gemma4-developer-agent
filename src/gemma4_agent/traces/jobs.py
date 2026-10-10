@@ -16,6 +16,7 @@ from gemma4_agent.traces.trajectory import agent_exchanges
 from gemma4_agent.traces.verify import gate_task, verify_patch
 
 SERVER_KINDS = frozenset({"rollout", "ladder"})
+ROLLOUT_SAMPLES = "rollout_samples.json"
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,16 @@ def server_healthy(port: int) -> bool:
     except httpx.HTTPError:
         return False
     return response.status_code == 200
+
+
+def rollout_samples(unbounded: int) -> list[str]:
+    return ["bounded", *(f"u{index}" for index in range(1, unbounded + 1))]
+
+
+def unbounded_samples(campaign: Path) -> int | None:
+    """The largest unbounded sample count any rollout stage was started with."""
+    path = campaign / ROLLOUT_SAMPLES
+    return int(json.loads(path.read_text())["unbounded_samples"]) if path.is_file() else None
 
 
 def _archive_previous_attempt(directory: Path) -> None:
@@ -92,31 +103,37 @@ def _rollout(job: Job, task: TaskRecord) -> dict[str, Any]:
 
 def _ladder(job: Job, task: TaskRecord) -> dict[str, Any]:
     rollouts = job.campaign / "jobs" / "rollout" / task.instance_id
+    incomplete = {"status": "ladder_error", "error": "rollouts_incomplete"}
     if not rollouts.is_dir():
-        return {"status": "ladder_error", "error": "rollouts_incomplete"}
+        return incomplete
     runs: dict[str, dict[str, Any]] = {}
     for directory in sorted(rollouts.iterdir()):
         if "." in directory.name:
             continue
         status = read_status(directory)
         if not status or status["status"] != "rollout_done":
-            return {"status": "ladder_error", "error": "rollouts_incomplete"}
+            return incomplete
         runs[directory.name] = status
-    if "bounded" in runs and not native_reasons(
-        task, runs["bounded"], rollouts / "bounded" / "audit"
-    ):
-        cost = runs["bounded"]["cost"]
-        audit = str(rollouts / "bounded" / "audit")
-        return {
-            "status": "accepted",
-            "level": "native",
-            "sample": "bounded",
-            "audit": audit,
-            "cost_before": cost,
-            "cost_after": cost,
-            "attempts": [],
-        }
-    sample = best_unbounded(runs)
+    expected = unbounded_samples(job.campaign)
+    if expected is not None and any(name not in runs for name in rollout_samples(expected)):
+        return incomplete
+    bounded = runs.get("bounded")
+    if bounded is not None and bounded["resolved"]:
+        if not native_reasons(task, bounded, rollouts / "bounded" / "audit"):
+            cost = bounded["cost"]
+            audit = str(rollouts / "bounded" / "audit")
+            return {
+                "status": "accepted",
+                "level": "native",
+                "sample": "bounded",
+                "audit": audit,
+                "cost_before": cost,
+                "cost_after": cost,
+                "attempts": [],
+            }
+        sample: str | None = "bounded"
+    else:
+        sample = best_unbounded(runs)
     if sample is None:
         return {"status": "no_success"}
     submission = job.directory / "submission"

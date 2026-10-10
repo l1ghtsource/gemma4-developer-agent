@@ -8,7 +8,15 @@ from typing import Any
 from gemma4_agent.traces.cost import TraceCost
 from gemma4_agent.traces.export import export_row, final_conversation, package_digest
 from gemma4_agent.traces.harness import MODEL_ALIAS
-from gemma4_agent.traces.jobs import Job, read_status, run_job, server_healthy
+from gemma4_agent.traces.jobs import (
+    ROLLOUT_SAMPLES,
+    Job,
+    read_status,
+    rollout_samples,
+    run_job,
+    server_healthy,
+    unbounded_samples,
+)
 from gemma4_agent.traces.pool import pending, run_pool
 from gemma4_agent.traces.report import (
     distribution,
@@ -162,7 +170,9 @@ def command_gate(args: argparse.Namespace) -> None:
 
 
 def command_rollout(args: argparse.Namespace) -> None:
-    samples = ["bounded", *(f"u{index}" for index in range(1, args.unbounded_samples + 1))]
+    recorded = max(args.unbounded_samples, unbounded_samples(args.campaign) or 0)
+    _write_json(args.campaign / ROLLOUT_SAMPLES, {"unbounded_samples": recorded})
+    samples = rollout_samples(args.unbounded_samples)
     _dispatch(
         args,
         "rollout",
@@ -316,6 +326,7 @@ def build_report(campaign: Path) -> dict[str, Any]:
         "selection": json.loads(funnel_path.read_text()) if funnel_path.is_file() else {},
         "funnel": funnel(final),
         "headroom": head,
+        "unbounded_samples": unbounded_samples(campaign),
         "costs": {
             metric: {
                 name: distribution([float(getattr(cost, metric)) for cost in costs[name]])

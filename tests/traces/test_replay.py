@@ -1,8 +1,27 @@
 import json
 
+import pytest
+
 from gemma4_agent.traces.cost import trace_cost
-from gemma4_agent.traces.replay import FALLBACK_FINAL_TEXT, acceptance, scripted_messages
+from gemma4_agent.traces.replay import (
+    FALLBACK_FINAL_TEXT,
+    acceptance,
+    action_failures,
+    limit_failures,
+    scripted_messages,
+)
 from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
+from tests.traces.tool_results import (
+    BUDGET_EXCEEDED,
+    COMMAND_TIMEOUT,
+    EDIT_MISS,
+    argument_error,
+    command_failed,
+    command_ok,
+    edit_ok,
+    read_ok,
+    submit_ok,
+)
 
 READ = ToolCall("c1", "read_file", {"filepath": "a.py"})
 EDIT = ToolCall("c2", "edit_file", {"filepath": "a.py", "old_string": "x", "new_string": "y"})
@@ -67,3 +86,94 @@ def test_acceptance_rejects_incomplete_usage_and_sampling_errors() -> None:
         "usage_incomplete",
         "http_sampling_error",
     )
+
+
+def test_action_reasons_follow_the_other_reasons() -> None:
+    blind = Trajectory("t", "s", STEPS[1:], "Done.")
+    result = acceptance(
+        replay_complete=True,
+        resolved=False,
+        cost=FITS,
+        trajectory=blind,
+        test_patch="",
+        action_reasons=("action_failed:0:edit_file:FileEditError",),
+    )
+    assert not result.accepted
+    assert result.reasons == (
+        "verify_failed",
+        "edit_without_read",
+        "action_failed:0:edit_file:FileEditError",
+    )
+
+
+def run_of(*steps: tuple[ToolCall, str]) -> Trajectory:
+    return Trajectory("t", "s", tuple(Step("", "", (c,), (o,)) for c, o in steps), "Done.")
+
+
+RUN = ToolCall("c3", "run_command", {"command": "python repro.py"})
+SUBMIT = ToolCall("c4", "submit_patch", {})
+SOURCE = run_of(
+    (READ, read_ok("a.py", "x\n")),
+    (RUN, command_failed(1, stderr="AssertionError\n")),
+    (EDIT, edit_ok("a.py")),
+    (SUBMIT, submit_ok()),
+)
+
+
+def test_replayed_actions_that_behave_like_the_source_pass() -> None:
+    assert action_failures(SOURCE, SOURCE) == []
+    same_errors = run_of(
+        (READ, read_ok("a.py", "x\n")),
+        (RUN, command_failed(1, stderr="other output\n")),
+        (EDIT, edit_ok("a.py")),
+        (SUBMIT, ""),
+    )
+    assert action_failures(SOURCE, same_errors) == []
+
+
+@pytest.mark.parametrize(
+    ("results", "expected"),
+    [
+        (
+            [read_ok("a.py", "x\n"), command_ok(), EDIT_MISS, submit_ok()],
+            ["action_failed:2:edit_file:FileEditError"],
+        ),
+        (
+            [read_ok("a.py", "x\n"), COMMAND_TIMEOUT, edit_ok("a.py"), submit_ok()],
+            ["action_failed:1:run_command:TimeoutExceeded"],
+        ),
+        (
+            [read_ok("a.py", "x\n"), command_ok(), BUDGET_EXCEEDED, submit_ok()],
+            ["action_failed:2:edit_file:BudgetExceeded"],
+        ),
+        (
+            [argument_error("read_file", "filepath"), command_ok(), edit_ok("a.py"), submit_ok()],
+            ["action_failed:0:read_file:ArgumentError"],
+        ),
+    ],
+)
+def test_replayed_results_with_new_errors_fail(results: list[str], expected: list[str]) -> None:
+    replayed = run_of(*zip([READ, RUN, EDIT, SUBMIT], results, strict=True))
+    assert action_failures(SOURCE, replayed) == expected
+
+
+def test_limit_errors_fail_even_when_the_source_had_them() -> None:
+    source = run_of((RUN, COMMAND_TIMEOUT), (EDIT, BUDGET_EXCEEDED))
+    assert action_failures(source, source) == [
+        "action_failed:0:run_command:TimeoutExceeded",
+        "action_failed:1:edit_file:BudgetExceeded",
+    ]
+    assert limit_failures(source) == action_failures(source, source)
+    assert limit_failures(SOURCE) == []
+
+
+def test_missing_or_different_replayed_actions_mismatch() -> None:
+    shorter = run_of((READ, read_ok("a.py", "x\n")), (RUN, command_ok()))
+    assert action_failures(SOURCE, shorter) == ["action_mismatch:2"]
+    other = run_of(
+        (READ, read_ok("a.py", "x\n")),
+        (ToolCall("c9", "read_file", {"filepath": "b.py"}), read_ok("b.py", "y\n")),
+        (EDIT, edit_ok("a.py")),
+        (SUBMIT, submit_ok()),
+    )
+    assert action_failures(SOURCE, other) == ["action_mismatch:1"]

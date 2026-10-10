@@ -1,9 +1,11 @@
 import http.server
+import json
 import os
 import threading
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -189,3 +191,91 @@ def test_ladder_accepts_native_solution(
 
 def test_server_healthy_is_false_when_nothing_listens() -> None:
     assert server_healthy(1) is False
+
+
+def rollout_status(seconds: float, resolved: bool) -> dict[str, Any]:
+    cost = asdict(trace_cost([(1000, 100)], 1, seconds, compacted=False))
+    return {"status": "rollout_done", "resolved": resolved, "cost": cost, "phase1": {}}
+
+
+def ladder_job(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    task: TaskRecord,
+    runs: dict[str, dict[str, Any]],
+    native: list[str],
+) -> tuple[Job, list[str]]:
+    """A ladder job over recorded rollouts whose climb only records the chosen source."""
+    write_tasks(tmp_path / "tasks.jsonl", [task])
+    rollouts = tmp_path / "jobs" / "rollout" / task.instance_id
+    for sample, status in runs.items():
+        write_status(rollouts / sample, status)
+    sources: list[str] = []
+
+    def climb(task: TaskRecord, rollouts: Path, sample: str, *_: Any) -> dict[str, Any]:
+        sources.append(sample)
+        return {"status": "not_fit", "sample": sample, "attempts": []}
+
+    monkeypatch.setattr(jobs_module, "server_healthy", lambda port: True)
+    monkeypatch.setattr(jobs_module, "native_reasons", lambda task, run, audit: native)
+    monkeypatch.setattr(jobs_module, "write_submission", lambda *_: None)
+    monkeypatch.setattr(jobs_module, "climb", climb)
+    return Job("ladder", task.instance_id, "all", 8600, tmp_path, tmp_path), sources
+
+
+def test_a_resolved_bounded_run_that_is_not_native_is_the_ladder_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {"bounded": rollout_status(400.0, True), "u1": rollout_status(100.0, True)}
+    job, sources = ladder_job(tmp_path, monkeypatch, make_task(), runs, ["budget_l4_seconds"])
+    result = run_job(job)
+    assert sources == ["bounded"]
+    assert (result["status"], result["sample"]) == ("not_fit", "bounded")
+    assert result["cost_before"] == runs["bounded"]["cost"]
+
+
+def test_a_resolved_bounded_run_alone_is_never_no_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {"bounded": rollout_status(400.0, True), "u1": rollout_status(100.0, False)}
+    job, sources = ladder_job(tmp_path, monkeypatch, make_task(), runs, ["budget_l4_seconds"])
+    assert run_job(job)["status"] == "not_fit"
+    assert sources == ["bounded"]
+
+
+def test_without_a_resolved_bounded_run_the_cheapest_unbounded_run_is_the_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {
+        "bounded": rollout_status(100.0, False),
+        "u1": rollout_status(300.0, True),
+        "u2": rollout_status(200.0, True),
+    }
+    job, sources = ladder_job(tmp_path, monkeypatch, make_task(), runs, ["verify_failed"])
+    assert run_job(job)["sample"] == "u2"
+    assert sources == ["u2"]
+
+
+def test_no_resolved_run_is_no_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {"bounded": rollout_status(100.0, False), "u1": rollout_status(300.0, False)}
+    job, sources = ladder_job(tmp_path, monkeypatch, make_task(), runs, ["verify_failed"])
+    assert run_job(job)["status"] == "no_success"
+    assert sources == []
+
+
+def test_ladder_waits_for_every_configured_rollout_sample(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {"bounded": rollout_status(100.0, False), "u1": rollout_status(300.0, True)}
+    job, sources = ladder_job(tmp_path, monkeypatch, make_task(), runs, ["verify_failed"])
+    (tmp_path / "rollout_samples.json").write_text(json.dumps({"unbounded_samples": 2}))
+    result = run_job(job)
+    assert (result["status"], result["error"]) == ("ladder_error", "rollouts_incomplete")
+    assert sources == []
+    rollouts = tmp_path / "jobs" / "rollout" / job.task_id
+    write_status(rollouts / "u2.attempt1", rollout_status(50.0, True))
+    assert run_job(job)["error"] == "rollouts_incomplete"
+    write_status(rollouts / "u2", rollout_status(200.0, True))
+    assert run_job(job)["sample"] == "u2"

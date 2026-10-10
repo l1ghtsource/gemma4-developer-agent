@@ -119,6 +119,7 @@ def test_report_summarizes_statuses(tmp_path: Path) -> None:
         "accepted_after",
     ]
     assert report["levels"] == {"L1": 1}
+    assert report["unbounded_samples"] is None
     assert [example["task_id"] for example in report["examples"]] == ["r__r-0"]
     assert report["examples"][0]["level"] == "L1"
     assert report["examples"][0]["before"]["tools"] == []
@@ -317,6 +318,22 @@ def test_rollout_assigns_ports_round_robin_to_pending_jobs(
         ("u1", 8601),
         ("u2", 8600),
     ]
+
+
+def test_rollout_records_the_largest_requested_sample_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path, count=1)
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", lambda jobs, worker, **_: [])
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: True)
+    samples = campaign / "rollout_samples.json"
+    main(["rollout", "--campaign", str(campaign), "--unbounded-samples", "2"])
+    assert json.loads(samples.read_text()) == {"unbounded_samples": 2}
+    main(["rollout", "--campaign", str(campaign), "--unbounded-samples", "1"])
+    assert json.loads(samples.read_text()) == {"unbounded_samples": 2}
+    main(["rollout", "--campaign", str(campaign), "--unbounded-samples", "4"])
+    assert json.loads(samples.read_text()) == {"unbounded_samples": 4}
+    assert build_report(campaign)["unbounded_samples"] == 4
 
 
 def test_rollout_does_not_check_health_when_nothing_is_pending(

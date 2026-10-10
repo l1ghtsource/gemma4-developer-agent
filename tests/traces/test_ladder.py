@@ -1,16 +1,20 @@
+import json
 from collections.abc import Callable, Iterator
 from dataclasses import asdict
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from gemma4_agent.traces import ladder
 from gemma4_agent.traces.cost import TraceCost, trace_cost
+from gemma4_agent.traces.harness import Phase1Result
 from gemma4_agent.traces.ladder import best_unbounded, climb, ladder_variants, native_reasons
 from gemma4_agent.traces.replay import Acceptance
 from gemma4_agent.traces.tasks import TaskRecord
 from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
+from tests.traces.tool_results import BUDGET_EXCEEDED, EDIT_MISS, edit_ok, ok, read_ok, submit_ok
 
 AuditWriter = Callable[[Path, list[dict[str, Any]]], None]
 
@@ -48,6 +52,36 @@ def write_reading_audit(directory: Path, audit: AuditWriter) -> None:
     )
 
 
+Action = tuple[str, dict[str, Any], str]
+
+
+def write_steps_audit(directory: Path, audit: AuditWriter, steps: list[list[Action]]) -> None:
+    """One agent turn per step with its tool results, then a final text."""
+    history: list[dict[str, Any]] = [
+        {"role": "system", "content": "sys"},
+        {"role": "user", "content": "task"},
+    ]
+    exchanges: list[dict[str, Any]] = []
+    number = 0
+    for actions in steps:
+        calls, results = [], []
+        for name, arguments, result in actions:
+            number += 1
+            function = {"name": name, "arguments": json.dumps(arguments)}
+            calls.append({"id": f"c{number}", "type": "function", "function": function})
+            results.append({"role": "tool", "tool_call_id": f"c{number}", "content": result})
+        message = {"role": "assistant", "content": None, "tool_calls": calls}
+        exchanges.append({"request": {"messages": list(history)}, "message": message})
+        history += [message, *results]
+    final = {"role": "assistant", "content": "Done."}
+    exchanges.append({"request": {"messages": list(history)}, "message": final})
+    audit(directory, exchanges)
+
+
+def phase1(error: str | None = None) -> dict[str, Any]:
+    return {"clock_complete": True, "http_errors": [], "error": error}
+
+
 def test_best_unbounded_prefers_the_cheapest_success() -> None:
     runs = {
         "bounded": run(10, True),
@@ -83,13 +117,13 @@ def test_native_reasons_flag_incomplete_usage_and_sampling_errors(
     record = {
         "resolved": True,
         "cost": asdict(trace_cost([(1000, 10)], 1, 1.0, compacted=False)),
-        "phase1": {"clock_complete": False, "http_errors": ["x"]},
+        "phase1": {"clock_complete": False, "http_errors": ["x"], "error": None},
     }
     assert native_reasons(make_task(), record, tmp_path) == [
         "usage_incomplete",
         "http_sampling_error",
     ]
-    record["phase1"] = {"clock_complete": True, "http_errors": []}
+    record["phase1"] = phase1()
     assert native_reasons(make_task(), record, tmp_path) == []
 
 
@@ -133,9 +167,42 @@ def test_native_reasons_follow_the_acceptance_order(
     record = {
         "resolved": resolved,
         "cost": asdict(cost),
-        "phase1": {"clock_complete": clock_complete, "http_errors": http_errors},
+        "phase1": {"clock_complete": clock_complete, "http_errors": http_errors, "error": None},
     }
     assert native_reasons(make_task(), record, tmp_path) == expected
+
+
+def test_native_reasons_count_tool_calls_from_the_trajectory(
+    tmp_path: Path, audit: AuditWriter, make_task: Callable[..., TaskRecord]
+) -> None:
+    reads = [("read_file", {"filepath": "a.py"}, read_ok("a.py", "x\n"))] * 41
+    write_steps_audit(tmp_path, audit, [reads])
+    saturated = trace_cost([(1000, 10)], 40, 1.0, compacted=False)
+    record = {"resolved": True, "cost": asdict(saturated), "phase1": phase1()}
+    assert native_reasons(make_task(), record, tmp_path) == ["budget_tool_calls"]
+
+
+def test_native_reasons_reject_harness_errors_and_exhausted_budgets(
+    tmp_path: Path, audit: AuditWriter, make_task: Callable[..., TaskRecord]
+) -> None:
+    edit = {"filepath": "a.py", "old_string": "x", "new_string": "y"}
+    write_steps_audit(
+        tmp_path,
+        audit,
+        [
+            [("read_file", {"filepath": "a.py"}, read_ok("a.py", "x\n"))],
+            [("edit_file", edit, BUDGET_EXCEEDED)],
+        ],
+    )
+    record = {
+        "resolved": True,
+        "cost": asdict(trace_cost([(1000, 10)], 2, 1.0, compacted=False)),
+        "phase1": phase1("Agent exceeded tool call budget (40 calls)"),
+    }
+    assert native_reasons(make_task(), record, tmp_path) == [
+        "harness_error",
+        "action_failed:1:edit_file:BudgetExceeded",
+    ]
 
 
 def test_climb_names_the_level_whose_generator_step_failed(
@@ -160,7 +227,11 @@ def test_climb_names_the_level_whose_generator_step_failed(
     outcome = climb(
         make_task(), tmp_path / "rollout", "u1", tmp_path / "work", tmp_path, 0, lambda _: ""
     )
-    assert outcome["status"] == "not_fit"
+    assert (outcome["status"], outcome["error"], outcome["sample"]) == (
+        "ladder_error",
+        "level_error",
+        "u1",
+    )
     assert [(a["level"], a["reasons"]) for a in outcome["attempts"]] == [
         ("L0", ["level_error: RuntimeError('replay failed')"]),
         ("L1", ["level_error: RuntimeError('replay failed')"]),
@@ -184,7 +255,8 @@ def test_climb_replays_every_level_through_run_isolated(
     def record_and_reject(function: Callable[..., Any], *args: Any) -> Any:
         calls.append((function, args))
         cost = trace_cost([], 0, 0.0, compacted=False)
-        return Acceptance(False, ("verify_failed",)), cost, {"level": args[1]}
+        attempt = {"level": args[1], "reasons": ["verify_failed"]}
+        return Acceptance(False, ("verify_failed",)), cost, attempt
 
     monkeypatch.setattr(ladder, "ladder_variants", lambda *_: iter(variants))
     monkeypatch.setattr(ladder, "run_isolated", record_and_reject)
@@ -197,3 +269,100 @@ def test_climb_replays_every_level_through_run_isolated(
     assert [args for _, args in calls] == [
         (task, level, variant, tmp_path / "work", tmp_path, 8600) for level, variant in variants
     ]
+
+
+def test_climb_skips_levels_whose_actions_exceed_the_budget(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_reading_audit(tmp_path / "rollout" / "u1" / "audit", audit)
+    reads = tuple(ToolCall(f"c{i}", "read_file", {"filepath": "a.py"}) for i in range(41))
+    many = Trajectory("t", "s", (Step("", "", reads, ("1",) * 41),), "Done.")
+    status = Step("", "", (ToolCall("s", "get_status", {}),), (ok(),))
+    long = Trajectory("t", "s", (status,) * 60, "Done.")
+    fits = Trajectory("t", "s", (Step("short", "", (), ()),), "Done.")
+    replayed: list[str] = []
+
+    def reject(function: Callable[..., Any], *args: Any) -> Any:
+        replayed.append(args[1])
+        attempt = {"level": args[1], "reasons": ["verify_failed"], "cost": {}}
+        return (
+            Acceptance(False, ("verify_failed",)),
+            trace_cost([], 0, 0.0, compacted=False),
+            attempt,
+        )
+
+    monkeypatch.setattr(
+        ladder, "ladder_variants", lambda *_: iter([("L0", many), ("L1", long), ("L2", fits)])
+    )
+    monkeypatch.setattr(ladder, "run_isolated", reject)
+    outcome = climb(
+        make_task(), tmp_path / "rollout", "u1", tmp_path / "work", tmp_path, 0, lambda _: ""
+    )
+    assert replayed == ["L2"]
+    assert outcome["status"] == "not_fit"
+    assert [(a["level"], a["reasons"], a["cost"]) for a in outcome["attempts"]] == [
+        ("L0", ["budget_tool_calls"], None),
+        ("L1", ["budget_turns"], None),
+        ("L2", ["verify_failed"], {}),
+    ]
+
+
+def test_replay_level_checks_replayed_actions_and_counts_their_tools(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    read = ToolCall("c1", "read_file", {"filepath": "a.py"})
+    edit = ToolCall("c2", "edit_file", {"filepath": "a.py", "old_string": "x", "new_string": "y"})
+    submit = ToolCall("c3", "submit_patch", {})
+    variant = Trajectory(
+        "t",
+        "s",
+        (
+            Step("", "", (read,), (read_ok("a.py", "x\n"),)),
+            Step("", "", (edit,), (edit_ok("a.py"),)),
+            Step("", "", (submit,), (submit_ok(),)),
+        ),
+        "Done.",
+    )
+    seen: list[Path] = []
+
+    async def fake_replay(*args: Any) -> tuple[Phase1Result, Any]:
+        output = args[3]
+        seen.append(output)
+        write_steps_audit(
+            output,
+            audit,
+            [
+                [("read_file", read.arguments, read_ok("a.py", "x\n"))],
+                [("edit_file", edit.arguments, EDIT_MISS)],
+                [("submit_patch", {}, submit_ok())],
+            ],
+        )
+        result = Phase1Result(
+            patch="diff",
+            error=None,
+            tool_calls=40,
+            model_calls=4,
+            agent_virtual_s=20.0,
+            model_l4_s=5.0,
+            clock_complete=True,
+            usages=((1000, 10),) * 4,
+            http_errors=(),
+        )
+        return result, SimpleNamespace(complete=True, errors=[])
+
+    monkeypatch.setattr(ladder, "replay", fake_replay)
+    monkeypatch.setattr(ladder, "verify_patch", lambda *_: SimpleNamespace(resolved=True))
+    verdict, cost, attempt = ladder.replay_level(
+        make_task(), "L1", variant, tmp_path, tmp_path / "submission", 8600
+    )
+    assert seen == [tmp_path / "L1" / "audit"]
+    assert verdict == Acceptance(False, ("action_failed:1:edit_file:FileEditError",))
+    assert attempt["reasons"] == ["action_failed:1:edit_file:FileEditError"]
+    assert cost.tool_calls == 2
+    assert attempt["cost"]["tool_calls"] == 2

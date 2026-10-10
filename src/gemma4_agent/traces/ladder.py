@@ -1,18 +1,31 @@
 import asyncio
 from collections.abc import Callable, Iterator
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
 from gemma4_agent.traces.compress import RewriteRequest, prune, shorten_reasoning
-from gemma4_agent.traces.cost import TraceCost, trace_cost
+from gemma4_agent.traces.cost import (
+    DEFAULT_LIMITS,
+    BudgetLimits,
+    TraceCost,
+    counted_tool_calls,
+    trace_cost,
+)
 from gemma4_agent.traces.isolation import run_isolated
-from gemma4_agent.traces.replay import Acceptance, acceptance, replay
+from gemma4_agent.traces.replay import (
+    Acceptance,
+    acceptance,
+    action_failures,
+    limit_failures,
+    replay,
+)
 from gemma4_agent.traces.tasks import TaskRecord
-from gemma4_agent.traces.trajectory import Trajectory, agent_exchanges, load_trajectory
+from gemma4_agent.traces.trajectory import Trajectory, load_trajectory
 from gemma4_agent.traces.verify import verify_patch
 
 LEVEL_NAMES = ("L0", "L1", "L2")
+LEVEL_ERROR = "level_error"
 
 
 def ladder_variants(
@@ -27,16 +40,19 @@ def ladder_variants(
 def native_reasons(task: TaskRecord, run: dict[str, Any], audit: Path) -> list[str]:
     """Reasons the bounded run cannot be used without replay."""
     trajectory = load_trajectory(audit, task.instance_id, "bounded")
+    cost = replace(TraceCost(**run["cost"]), tool_calls=counted_tool_calls(trajectory.tool_names))
     verdict = acceptance(
         replay_complete=True,
         resolved=run["resolved"],
-        cost=TraceCost(**run["cost"]),
+        cost=cost,
         trajectory=trajectory,
         test_patch=task.test_patch,
         usage_complete=run["phase1"]["clock_complete"],
         http_errors=tuple(run["phase1"]["http_errors"]),
+        action_reasons=tuple(limit_failures(trajectory)),
     )
-    return list(verdict.reasons)
+    harness = [] if run["phase1"]["error"] is None else ["harness_error"]
+    return harness + list(verdict.reasons)
 
 
 def best_unbounded(runs: dict[str, dict[str, Any]]) -> str | None:
@@ -55,9 +71,12 @@ def replay_level(
     output = workdir / level
     result, model = asyncio.run(replay(task, variant, submission, output / "audit", port))
     verification = verify_patch(task, result.patch, output / "verify")
-    _, compacted = agent_exchanges(output / "audit")
+    replayed = load_trajectory(output / "audit", task.instance_id, variant.sample_id)
     cost = trace_cost(
-        list(result.usages), result.tool_calls, result.command_seconds, compacted=compacted
+        list(result.usages),
+        counted_tool_calls(replayed.tool_names),
+        result.command_seconds,
+        compacted=replayed.compacted,
     )
     verdict = acceptance(
         replay_complete=model.complete and result.error is None,
@@ -67,6 +86,7 @@ def replay_level(
         test_patch=task.test_patch,
         usage_complete=result.clock_complete,
         http_errors=result.http_errors,
+        action_reasons=tuple(action_failures(variant, replayed)),
     )
     attempt = {
         "level": level,
@@ -78,14 +98,29 @@ def replay_level(
     return verdict, cost, attempt
 
 
-def level_error(level: str, error: Exception) -> dict[str, Any]:
+def unreplayed(level: str, reasons: list[str]) -> dict[str, Any]:
+    """The attempt record of a level that was not replayed."""
     return {
         "level": level,
-        "reasons": [f"level_error: {error!r}"],
+        "reasons": reasons,
         "cost": None,
         "script_errors": [],
         "harness_error": None,
     }
+
+
+def level_error(level: str, error: Exception) -> dict[str, Any]:
+    return unreplayed(level, [f"{LEVEL_ERROR}: {error!r}"])
+
+
+def action_budget_reasons(variant: Trajectory, limits: BudgetLimits = DEFAULT_LIMITS) -> list[str]:
+    """Budgets the variant's own actions already exceed, so no replay can fit."""
+    reasons = []
+    if counted_tool_calls(variant.tool_names) > limits.tool_calls:
+        reasons.append("budget_tool_calls")
+    if len(variant.steps) + 1 > limits.turns:
+        reasons.append("budget_turns")
+    return reasons
 
 
 def climb(
@@ -117,6 +152,9 @@ def climb(
         if previous is not None and variant.steps == previous.steps:
             continue
         previous = variant
+        if budget := action_budget_reasons(variant):
+            attempts.append(unreplayed(level, budget))
+            continue
         try:
             # One process per level: the harness patches the model client and clock process-wide.
             verdict, cost, attempt = run_isolated(
@@ -135,4 +173,12 @@ def climb(
                 "cost_after": asdict(cost),
                 "attempts": attempts,
             }
+    if any(reason.startswith(LEVEL_ERROR) for attempt in attempts for reason in attempt["reasons"]):
+        # An infrastructure failure, not a verdict: keep the task retryable.
+        return {
+            "status": "ladder_error",
+            "error": LEVEL_ERROR,
+            "sample": sample,
+            "attempts": attempts,
+        }
     return {"status": "not_fit", "sample": sample, "attempts": attempts}
