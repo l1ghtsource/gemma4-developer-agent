@@ -11,7 +11,9 @@ from gemma4_agent.harnesses.alpha_candidates import (
     BASELINE_EDIT_FIRST,
     BASELINE_IMPORT_CHECK,
     BASELINE_INLINE_CHECK,
+    BASELINE_INLINE_ONLY_CHECK,
     BASELINE_SHELL_EDIT,
+    BASELINE_VERIFICATION_REPLACEMENTS,
     CONDITIONAL_FINISH,
     FILTERED_FINISH,
     IMPORT,
@@ -22,6 +24,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     TOOL_ARGUMENTS,
     VARIANTS,
     build_alpha,
+    build_baseline_check_route_fork,
     build_baseline_inline_fork,
     build_baseline_verification_fork,
     build_boundary_fork,
@@ -719,6 +722,93 @@ def test_inline_rejects_unmatched_or_already_modified_parent_before_copy(
     output = baseline_behavior_ancestor.parent / "invalid-inline"
     with pytest.raises(ValueError, match="root six-minute baseline behavior policy"):
         build_baseline_inline_fork(baseline_behavior_ancestor, output, "invalid")
+    assert not output.exists()
+
+
+@pytest.fixture
+def check_route_parent(
+    baseline_import_ancestor: Path, request: pytest.FixtureRequest
+) -> tuple[Path, str]:
+    route = request.param
+    source = baseline_import_ancestor / "config/submission"
+    path = source / "prompts/system.md"
+    text = "## Core Objective: Fast, Minimal, and Precise Fixes\n" + path.read_text()
+    if route == "inline-only":
+        for marker, replacement in BASELINE_VERIFICATION_REPLACEMENTS.items():
+            text = text.replace(marker, replacement, 1)
+        text = BASELINE_EDIT_FIRST + text.replace(BASELINE_BEHAVIOR_CHECK, BASELINE_INLINE_CHECK, 1)
+    path.write_text(text)
+    plan_path = baseline_import_ancestor / "run.json"
+    plan = json.loads(plan_path.read_text()) | {"candidate_sha256": tree_digest(source)}
+    plan_path.write_text(json.dumps(plan))
+    return baseline_import_ancestor, route
+
+
+@pytest.mark.parametrize("check_route_parent", ["import-edit-first", "inline-only"], indirect=True)
+def test_check_route_preserves_ancestor_and_non_prompt_bytes(
+    check_route_parent: tuple[Path, str],
+) -> None:
+    parent, route = check_route_parent
+    original = parent / "config/submission"
+    before = tree_hashes(parent)
+    candidate = build_baseline_check_route_fork(parent, parent.parent / "route", route, route=route)
+    assert tree_hashes(parent) == before
+    assert {
+        p for p, digest in tree_hashes(candidate).items() if digest != tree_hashes(original)[p]
+    } == {"prompts/system.md"}
+    prompt = (candidate / "prompts/system.md").read_text()
+    original_prompt = (original / "prompts/system.md").read_text()
+    if route == "import-edit-first":
+        assert prompt.replace(BASELINE_EDIT_FIRST, "", 1) == original_prompt
+        assert BASELINE_IMPORT_CHECK in prompt
+    else:
+        assert prompt.count(BASELINE_INLINE_ONLY_CHECK) == 1
+        assert "already-known relevant existing test node" not in prompt
+        assert "an existing targeted test is read-only" not in prompt
+        assert prompt.count(BASELINE_EDIT_FIRST) == 1
+        assert "Do not run pytest or unittest." in prompt
+    metadata = json.loads((candidate.parent / "candidate_source.json").read_text())
+    assert metadata["candidate_sha256"] == tree_digest(candidate)
+    assert metadata["submission_files"] == tree_hashes(candidate)
+    assert metadata["check_route"] == route
+    assert metadata["source_references"][0]["candidate_sha256"] == tree_digest(original)
+
+
+@pytest.mark.parametrize("check_route_parent", ["import-edit-first", "inline-only"], indirect=True)
+@pytest.mark.parametrize("defect", ["missing", "duplicate", "include", "budget", "family", "stage"])
+def test_check_route_rejects_unmatched_parent_before_copy(
+    check_route_parent: tuple[Path, str], defect: str
+) -> None:
+    parent, route = check_route_parent
+    source = parent / "config/submission"
+    if defect in {"missing", "duplicate"}:
+        path = source / "prompts/system.md"
+        marker = BASELINE_IMPORT_CHECK if route == "import-edit-first" else BASELINE_INLINE_CHECK
+        text = path.read_text()
+        path.write_text(text.replace(marker, "", 1) if defect == "missing" else text + marker)
+    elif defect == "include":
+        path = source / "agent.yaml"
+        path.write_text(path.read_text().replace("prompts/system.md", "prompts/other.md"))
+    elif defect == "budget":
+        (source / "eval_config.yaml").write_text("evaluation: {max_time_minutes: 4}\n")
+    elif defect == "stage":
+        path = source.parent / "candidate_source.json"
+        path.write_text(json.dumps(json.loads(path.read_text()) | {"stage_sampling": {"a": {}}}))
+    plan_path = parent / "run.json"
+    plan = json.loads(plan_path.read_text()) | {"candidate_sha256": tree_digest(source)}
+    if defect == "family":
+        plan["method"] = "alpha-agent"
+    plan_path.write_text(json.dumps(plan))
+    output = parent.parent / "invalid-route"
+    with pytest.raises(ValueError, match="matching root six-minute baseline policy"):
+        build_baseline_check_route_fork(parent, output, "invalid", route=route)
+    assert not output.exists()
+
+
+def test_check_route_rejects_unknown_route_without_creating_output(tmp_path: Path) -> None:
+    output = tmp_path / "invalid"
+    with pytest.raises(ValueError, match="Unknown baseline check route"):
+        build_baseline_check_route_fork(tmp_path / "missing", output, "invalid", route="other")
     assert not output.exists()
 
 

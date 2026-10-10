@@ -109,6 +109,16 @@ enforced. Use `python -m scripts.harnesses.alpha baseline-inline-fork --source-r
 hash-verified six-minute baseline behavioral ancestor and preserves all other
 solver bytes. Review actual checks, missed failures, retained solves and full cost.
 
+`build_baseline_check_route_fork` isolates two subsequent route hypotheses.
+`--route import-edit-first` adds only the same precedence paragraph to a completed
+import-only baseline. `--route inline-only` removes the existing-test alternative
+and its repeated permission from a completed inline+edit-first baseline. Other
+solver bytes remain unchanged; the official compactor is retained. Use `python -m
+scripts.harnesses.alpha baseline-check-route-fork --source-run ... --variant ...
+--route ... --output ...`. Compare each with its exact parent, inspect actual
+compliance and retain all timeouts, errors and cost. A runtime-rejected parent is
+a diagnostic reference, not a promoted submission.
+
 `build_tool_argument_fork` tests malformed edit-payload recovery in a completed
 six-minute baseline while retaining its repair, verification and sampling policy.
 The default prepends generic separate-field guidance and a quoted Python route

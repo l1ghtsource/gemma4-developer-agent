@@ -318,7 +318,18 @@ gates,complete retention and full cost before repeat or unchanged full317.
 Experiments315–318 passed fresh actual gates and started160 observations with48
 workers on GPUs4–7.The [comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-inline-and-edit-first315318)
 owns317 versus316 and318 versus317,with exact315 import and316 behavior controls.
-Results pending;inspect route compliance,all changed pairs,retention and full cost.
+All160 outcomes completed:13/8/11/15 PASS per40.316 regresses;317 remains below
+baseline;318 has an inconclusive net+2 versus baseline and fails reserve by846s.
+The completed review owns36 changed pairs,47 successful patches and unenforced
+inline/edit-first routes.No candidate advances.Next isolate edit-first precedence
+in the cheaper import baseline and no-existing-test inline verification in318,
+with both exact contemporaneous controls.Require fresh actual gates,complete
+retention and full cost;318 remains an unpromoted diagnostic reference.
+Experiments319–322 passed fresh actual gates and started160 observations with48
+workers on GPUs4–7.The [comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-check-route319322)
+owns321 versus319(import precedence) and322 versus320(inline-only),with exact315
+and318 controls.Keep both new hypotheses separate;review complete matched repairs,
+actual compliance,retention and full cost before selection.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.

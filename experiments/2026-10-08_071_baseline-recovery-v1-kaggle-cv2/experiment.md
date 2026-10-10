@@ -1658,4 +1658,103 @@ and actual compliance/cost review.Keep timeouts,agent errors,no patches and ever
 missing usage record.Repeat unstable cost-qualified gains unchanged;reject
 regressions or reserve failures.Only stable retained-case gain with full usage and
 120-task projection plus2h reserve advances unchanged to full317.Adaptive40-task
-H200 evidence does not certify real L4 compliance or blind transfer.Results pending.
+All160 outcomes completed2026-10-10T07:36:21.326276UTC,20 minutes35 seconds after
+research start,about466 observations/hour on four H200.Frozen solver,execution,
+split,SDK and uv inputs were verified before analysis.
+
+|Run|PASS/40|Mean fitted task seconds|Complete usage|120 tasks plus2h reserve,seconds|
+|---|---|---|---|---|
+|315 import control|13|251.710|Yes|37489.872|
+|316 behavior control|8|317.516|Yes|45386.524;fails reserve|
+|317 inline|11|298.785|Yes|43138.830;61 seconds margin|
+|318 inline+edit-first|15|306.344|Yes|44045.908;fails reserve|
+
+317 gains six and loses three against316:net+3/40,repository-cluster95% interval
+[-0.0732,0.225].318 gains six and loses two against317:net+4/40,interval[-0.025,0.25].
+Against315,317 gains two/loses four and318 gains three/loses one;318's interval
+[-0.0488,0.1579] includes zero.316's earlier13/40 gain does not repeat:it now scores
+8/40 against13/40 control,2 gains7 losses.All cost observations have complete usage;
+316 and318 still fail the reserve.318 exceeds the fitted acceptance total by845.908
+seconds.No candidate advances unchanged to full317 or qualifies deployment.
+
+All160 traces were automatically audited.All36 unique changed comparison pairs
+were manually reviewed through49 distinct sides and14 IDs,with implementation
+hunks,evaluator evidence and relevant actions.All47 successful implementation
+patches and22 common unresolved summaries were inspected.This does not claim
+manual reading of every full trace.
+
+|Case|Observed mechanism|
+|---|---|
+
+|aeye-lab__pymovements-1408|315/317 filter event_name but retain saccade legend labels:1 fail10 pass.316/318 update both scatter labels:11 pass.318 checks several valid and invalid cases after editing;exit0 does not establish the measure=False legend branch.|
+|astanin__python-tabulate-362|315 spends its budget after a documentation-only edit.317 converts str(cell) but bypasses None wrapping:1 fail10 pass3 skip.318 converts without that bypass:11 pass3 skip.It still probes multiple APIs,including nonexistent numparse routes;the intended single route is not followed.|
+|delgan__loguru-1451|315/317 preserve canonical Invalid format key diagnostics across formatting branches:24 pass.318 instead constructs a different diagnostic:2 fail22 pass.Its inline assertions explicitly bless that new wording and pass;the probe is not independent of the implementation hypothesis.|
+|graphistry__pygraphistry-1107_interface|315/317/318 provide concrete instance binding to BoundIR and invoke it from the default compiler path:7 pass.316 declares a non-instantiable Protocol,wrong argument order and optional-only hook:7 fail.Its custom injected binder check passes while the required default hook is absent.|
+|holoviz__param-1073|315 uses Optional None and the correct future-warning category:29 pass;explicit None is unproved.316 uses the wrong pending-warning category:1 fail28 pass.317 puts the sentinel inside the class but references it as a global:NameError,1 fail28 pass;its unquoted heredoc also expands backticks.318 uses a module-global sentinel and correct category/order:29 pass,with direct warning assertions.|
+|kedro-org__kedro-4540|315/316/318 combine cells,remove is_jupyter and the ipylab branch,and call set_next_input once:52 pass1 skip.317 only changes the caller branch,retaining the obsolete helper contract:1 fail51 pass1 skip.Its mock check hides the unsupported helper signature and reports success.|
+|niconoe__pyinaturalist-643|315/317/318 wrap response.content in BytesIO:41 pass.316 tests hasattr(seek),which does not mean seek is supported:1 fail40 pass.An existing test passes before the evaluator adds the required case;its custom response mock also passes.317 adds raise_for_status and uses mocks/tempfiles despite the inline policy.|
+|pydata__xarray-10185|315 preserves literal labels when only dimension strings can be indexed;318 uses narrow KeyError/TypeError fallback:517 pass8 skip1 xfail1 xpass.316 never edits.317 blindly indexes all labels:10 fail507 pass,while a print-only repro shows the desired units and misses the neighboring literal-label case.318 succeeds despite repeated malformed/unavailable plotting probes,not because a successful behavior check proved the repair.|
+|pyomo__pyomo-3541|315/316 guard evaluation but omit overflow in squared comparison arithmetic:1 fail6 pass5 skip.317/318 guard both evaluation and arithmetic:7 pass5 skip.Traceback output identifies the missed arithmetic before correction.Caught errors nevertheless exit0 and repeated probes exceed the intended route;317 leaves scratch files.|
+|pypsa__pypsa-1653|315/318 avoid assigning columns already represented by index levels:26 pass.316 resets necessary index levels:20 fail6 pass.317 drops grouping levels:1 fail25 pass.Print-only probes can report empty or wrong results as success.318 also builds a MockAccessor and multiple pandas simulations despite the policy;its implementation preserves the index contract.|
+|sktime__skpro-574|315/317/318 explicitly produce np.float64 scalars:3 pass.316 unwraps x[()] and leaves integer-zero defaults as np.int64:1 fail2 pass.It later tests real-valued examples that miss this default.317 corrects a scalar assertion but then explores erroneous constructors and additional probes;check compliance is incomplete.|
+|spack__spack-51723|315/317/318 extract a whitespace token and retain nonnumeric suffixes:2 fail13 pass.316 extracts the numeric dotted prefix:15 pass.317 repairs probe imports and then changes its expected Windows value to match its own implementation,without exercising the suffix semantics that fail the scorer.|
+|ucfopen__canvasapi-716|315/316/318 return any object attribute before validating the allowed type:1 fail61 pass.317 validates string/allowed-object branches first:62 pass.Its probes are print-only and use a mock class;wrong-type checks lack an attribute and therefore miss the original bypass.Behavioral evidence does not independently explain this gain.|
+|vprusso__toqito-1484_interface|315/317/318 implement exported seeded real/complex matrix generation with dimension guard and rank rejection:15 pass.316 explores without a patch.317 runs uncapped pytest twice,including after a failed/timeout-labelled response;318 also uses existing pytest instead of the requested bounded inline route.|
+
+Four cases pass in all arms:Cyclopts609/633,Dulwich1568 andARMI2102.Successful
+repairs respect the delimiter boundary,negative-flag uniqueness,odd continuation
+parity and declared list-setting type.Cyclopts633 can pass by removing default
+negative types or deduplicating their union;PASS does not establish semantic
+equivalence or transfer beyond these tests.All22 common unresolved tasks remain
+in the denominator,including Flexget setup/test errors and empty-patch timeouts.
+Healthy-only scores remain null.No environment failure is retrospectively excluded.
+
+The inline and edit-first contracts are not enforced.Solver traces still create
+scratch scripts,mocks and fixture paths,repeat malformed probes and run uncapped
+pytest.Several successful patches lack a successful behavioral check;several failed
+ones have self-confirming assertions or caught errors with exit0.Different code
+repairs,tool-schema failures and exploration also change between arms;the policy
+comparison does not establish a causal check mechanism for every gained task.
+Official protected-file filtering and restoration remain intact.
+
+Reject316 quality/cost,317 advancement below baseline,and318 runtime advancement.
+Next isolate the same edit-first precedence in the cheaper import-only baseline
+against its exact control.Separately remove the existing-test alternative from318
+inline verification and repeat the unchanged318 package as an unpromoted diagnostic
+reference.Coherently forbid pytest/unittest in that descendant;keep tools,root0.2,
+output8192,thinking4096,top_p0.95,official compactor and all six-minute caps unchanged.
+Require fresh actual gates,complete retained-case comparison and full cost before
+selection.Prompts are not enforcement and H200 does not certify real L4.
+
+### Baseline check-route319322
+
+After complete315–318 review,319–322 register160 observations on the same40
+adaptive failure/retention IDs.319 repeats exact315 import0.2;320 repeats exact318
+inline+edit-first0.2 as an unpromoted runtime-rejected diagnostic reference.
+321 adds only the same edit-first precedence paragraph to319's import-only policy.
+322 removes the existing-test alternative and its repeated permission from320,
+coherently forbidding pytest/unittest while retaining the inline assertion and
+compile fallback.Primary comparisons are321 versus319 and322 versus320.Secondary
+322 versus321 and both against319 assess retained repairs and complete cost.
+
+Repeated/uncapped tests,pre-edit repros and self-confirming fixture probes motivate
+these distinct checks.The earlier behavior gain did not reproduce;318's15/40
+has retained losses and fails the fitted reserve by845.908 seconds.Prompts are not
+enforcement;measure actual route compliance and do not attribute every changed
+repair to a successful check.No task-specific names,labels or example patches enter
+the solver.Only the declared root instruction changes;all eight stock tools,
+sampling0.2/top_p0.95,output8192/thinking4096,official compactor and
+360s/40tools/60turns/60command caps preserve their bytes.
+
+All four packages compiled and passed fresh actual scoring fixtures with complete
+usage.Effective HTTP prompts/tools/sampling,32768 context,ordered IDs and archive
+bytes were verified.Startup took76.671 seconds;
+research started2026-10-10T08:00:48.855554+00:00 with48 workers
+on GPUs4–7.Only one controller runs;predecessor processes and servers exited.
+
+Require all160 outcomes,all matched gains/losses,retained successes and full cost.
+Keep timeouts,agent errors,no patches and all unknown usage.Reject regressions and
+reserve failures.Repeat unstable cost-qualified gains unchanged;only stable
+retained-case improvement with complete usage and120-task projection plus2h reserve
+advances unchanged to full317.Adaptive40-task H200 evidence does not certify real
+L4 compliance or blind transfer.Results pending.

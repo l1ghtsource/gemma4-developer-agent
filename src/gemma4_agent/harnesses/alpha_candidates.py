@@ -168,6 +168,10 @@ BASELINE_EDIT_FIRST = """## Task Workflow Precedence
 Use the reported problem and repository source as the starting evidence. The task's suggestion to reproduce the bug first is replaced by this workflow: locate the relevant implementation, edit it, then perform the single check in section 3. Do not execute a reproducer or build a verification setup before the first coherent source edit. Read enough of the affected source to connect the repair to its caller; then edit rather than expanding the search for a reproducer.
 
 """
+BASELINE_INLINE_ONLY_CHECK = BASELINE_INLINE_CHECK.replace(
+    "Use a quoted heredoc under `timeout 20s python3 -`, or one already-known relevant existing test node under `timeout 20s`. Do not search for a test route now.",
+    "Use a quoted heredoc under `timeout 20s python3 -`. Do not invoke pytest or unittest, even for an existing test node, and do not search for a test route now.",
+)
 BASELINE_VERIFICATION_REPLACEMENTS = {
     "apply the solution, run one import check, and submit.": "apply the solution, run one bounded behavior check, and submit.",
     BASELINE_IMPORT_CHECK: BASELINE_BEHAVIOR_CHECK,
@@ -646,6 +650,85 @@ def build_baseline_inline_fork(
         metadata["single_change"] += (
             "; add an explicit edit-first precedence paragraph, compared separately against the otherwise identical inline arm"
         )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission
+
+
+def build_baseline_check_route_fork(
+    source_run: Path, output: Path, variant: str, *, route: str
+) -> Path:
+    """Separate edit precedence from behavioral verification and its test alternative."""
+    if route not in {"import-edit-first", "inline-only"}:
+        raise ValueError("Unknown baseline check route")
+    ancestry = completed_source(source_run)
+    original = source_run / "config/submission"
+    metadata = json.loads((original.parent / "candidate_source.json").read_text())
+    budgets = yaml.safe_load((original / "eval_config.yaml").read_text())["evaluation"]
+    node = yaml.compose((original / "agent.yaml").read_text())
+    fields = (
+        {key.value: value for key, value in node.value}
+        if isinstance(node, yaml.MappingNode)
+        else {}
+    )
+    instruction = fields.get("instruction")
+    text = (original / "prompts/system.md").read_text()
+    marker = "## Core Objective: Fast, Minimal, and Precise Fixes"
+    targeted = BASELINE_VERIFICATION_REPLACEMENTS[
+        "- **NEVER run pytest or unittest**, not even on a single test file: after the edit, the import check from section 3 is the only check."
+    ]
+    valid_route = (
+        text.count(BASELINE_IMPORT_CHECK) == 1
+        and BASELINE_EDIT_FIRST not in text
+        and BASELINE_BEHAVIOR_CHECK not in text
+        and BASELINE_INLINE_CHECK not in text
+        if route == "import-edit-first"
+        else text.count(BASELINE_INLINE_CHECK) == 1
+        and text.count(BASELINE_EDIT_FIRST) == 1
+        and text.count(targeted) == 1
+        and BASELINE_IMPORT_CHECK not in text
+        and BASELINE_BEHAVIOR_CHECK not in text
+    )
+    if (
+        ancestry["method"] != "baseline"
+        or metadata.get("stage_sampling")
+        or "sub_agents" in fields
+        or "skills" in fields
+        or not isinstance(instruction, yaml.ScalarNode)
+        or instruction.tag != "!include"
+        or instruction.value != "prompts/system.md"
+        or budgets != EVALUATION_BUDGETS["six-minute"]
+        or text.count(marker) != 1
+        or BASELINE_INLINE_ONLY_CHECK in text
+        or not valid_route
+    ):
+        raise ValueError("Check-route fork requires a matching root six-minute baseline policy")
+    if route == "import-edit-first":
+        text = text.replace(marker, BASELINE_EDIT_FIRST + marker, 1)
+        hypothesis = "Edit-first precedence may retain coherent repairs while avoiding reproduction setup under the cheaper import-only baseline verification policy"
+        change = "Add only the exact edit-first precedence paragraph; preserve the baseline import route and all other solver bytes"
+    else:
+        text = text.replace(BASELINE_INLINE_CHECK, BASELINE_INLINE_ONLY_CHECK, 1)
+        text = text.replace(
+            targeted,
+            "- Do not run pytest or unittest. Section 3's inline assertion or compile fallback is the only verification route; do not create or modify tests/configuration.",
+            1,
+        )
+        hypothesis = "Removing the existing-test alternative may reduce repeated or uncapped test routes while preserving literal public-call assertions and edit-first repair"
+        change = "Remove only the existing-test alternative and its repeated permission; retain inline assertions, compile fallback, edit-first precedence and all other solver bytes"
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    (submission / "prompts/system.md").write_text(text)
+    metadata.update(
+        variant=variant,
+        parent_exp=source_run.name,
+        campaign="baseline-check-route360-v1",
+        source_references=[ancestry],
+        hypothesis=hypothesis,
+        single_change=change,
+        check_route=route,
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
     write_json(output / "candidate_source.json", metadata, exclusive=True)
     return submission
 

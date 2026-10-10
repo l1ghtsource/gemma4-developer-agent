@@ -4,6 +4,7 @@ from pathlib import Path
 from gemma4_agent.harnesses.alpha_candidates import (
     VARIANTS,
     build_alpha,
+    build_baseline_check_route_fork,
     build_baseline_inline_fork,
     build_baseline_verification_fork,
     build_boundary_fork,
@@ -68,6 +69,11 @@ def main() -> None:
     inline.add_argument("--variant", required=True)
     inline.add_argument("--edit-first", action="store_true")
     inline.add_argument("--output", type=Path, required=True)
+    check_route = commands.add_parser("baseline-check-route-fork")
+    check_route.add_argument("--source-run", type=Path, required=True)
+    check_route.add_argument("--variant", required=True)
+    check_route.add_argument("--route", choices=["import-edit-first", "inline-only"], required=True)
+    check_route.add_argument("--output", type=Path, required=True)
     arguments = commands.add_parser("tool-argument-fork")
     arguments.add_argument("--source-run", type=Path, required=True)
     arguments.add_argument("--variant", required=True)
@@ -112,6 +118,12 @@ def main() -> None:
         print(
             build_baseline_inline_fork(
                 args.source_run, args.output, args.variant, edit_first=args.edit_first
+            )
+        )
+    elif args.command == "baseline-check-route-fork":
+        print(
+            build_baseline_check_route_fork(
+                args.source_run, args.output, args.variant, route=args.route
             )
         )
     elif args.command == "tool-argument-fork":

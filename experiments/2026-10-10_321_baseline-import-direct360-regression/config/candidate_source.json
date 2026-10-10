@@ -1,0 +1,118 @@
+{
+  "method": "baseline",
+  "parent_exp": "2026-10-10_315_baseline-control360-regression",
+  "variant": "import-direct360",
+  "campaign": "baseline-check-route360-v1",
+  "hypothesis": "Edit-first precedence may retain coherent repairs while avoiding reproduction setup under the cheaper import-only baseline verification policy",
+  "single_change": "Add only the exact edit-first precedence paragraph; preserve the baseline import route and all other solver bytes",
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "thinking_budget": 4096,
+      "include_thoughts": true
+    }
+  },
+  "stage_sampling": {},
+  "candidate_sha256": "f92de4cf316f3de5b690c933598298d5b4c7a02dc33e6075325e5123dc7297e9",
+  "compatibility_requirements": {},
+  "external_reference": {
+    "source": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+    "source_files": {
+      "agents/w4/w4-nvg/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+      "agents/w4/w4-nvg/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+      "agents/w4/w4-nvg/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "agents/w4/w4-nvg/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+    },
+    "result": "57/159 at 480s/28tools, not a matched 240s score",
+    "manifest": "2026-10-09T20:29:24.011005+00:00",
+    "transfer_limitation": "Original graph tool declarations retained. Our pinned external evaluator has no populated graphs/embeddings, as in the inherited Andrey stubbed external dataset. This is a normalized-budget package replay on official SDK 0.2.11, not original v29 runtime parity. The generic FastAPI docs_src example is source policy text, not a worked task/solution; denied prompts and worked demonstrations are excluded."
+  },
+  "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+  "borrowed_at_utc": "2026-10-09T20:29:24.011005+00:00",
+  "source_parent": null,
+  "files_sha256": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+    "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+  },
+  "solver_files_sha256": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "986689bff250c4112a94d7c47403f71ee9b7eeaf5234b09c62ca64fef2d8ffc5",
+    "prompts/system.md": "0c655189cbe97421ae31856d9a6598fd7e1e684c8bc749a82a44b01c11725219"
+  },
+  "adapter_policy": "No adapters; all model calls use Gemma.",
+  "reproduction_scope": "Original readable package except declared common budget normalization; source hashes and runtime differences retained.",
+  "parent_candidate_sha256": "c8037588abb503b7a91d707c812045f83410539f3e4e928bf5f475ec0f6efecb",
+  "compatibility_limitations": [
+    "Official SDK 0.2.11 replaces original v29 0.2.10; controls use the same epoch.",
+    "Original graph tool declarations retained; research graph/embedding assets are unpopulated; no native Andrey runtime parity claim.",
+    "Research H200 batching/virtual L4 fit does not establish real L4 timing compliance."
+  ],
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Same40 adaptive failure/retention IDs after complete315-318 outcomes,36 unique changed comparison pairs,49 sides and47 successful implementations.Import31513/40;behavior3168/40;inline31711/40;edit-first31815/40 but reserve fails by845.908s.Repeated or uncapped tests,pre-edit probes and costly route exploration remain despite policy guidance.",
+      "source_cohort": "2026-10-10_315_baseline-control360-regression",
+      "source_experiments": [
+        315,
+        316,
+        317,
+        318
+      ],
+      "evidence": [
+        "baseline-inline-final-analysis.json",
+        "baseline-inline-final-audit.json",
+        "baseline-inline-changed-case-review.json",
+        "baseline-inline-mechanism-review.json"
+      ],
+      "observed_failures": [
+        "Existing-test alternative is used without its timeout and repeated after failure",
+        "Probe scaffolds and mock classes consume generation time despite after-edit guidance",
+        "Behavioral baseline gain did not reproduce;cheaper import policy merits separate precedence test",
+        "Self-confirming probes miss neighboring behavior,warning categories and allowed-object type contracts"
+      ]
+    },
+    "n": 40,
+    "specification_sha256": "b47f9d8dd0b203877b6b6b0e82cf5a99baa05e231cb68148bc326018250d73f7"
+  },
+  "search_budget": {
+    "candidates": 4,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Require all160 outcomes.Primary321import-direct versus319exactimport315 isolates only the same edit-first precedence.Primary322inline-only versus320exactdirect318 removes only existing-test permission coherently.Secondary322 versus321 and both against319 assess retained solves/cost.318 was rejected for runtime and remains an unpromoted diagnostic control.Roottemperature0.2,output8192,thinking4096,top_p0.95,all8stocktools,official compactor and360s/40tools/60turns/60command caps unchanged.Prompt route bounds are not enforced.No labels,task-specific solver examples or hidden tests.Retain all errors,timeouts,no-patch and unknown-usage records.Reject regression or reserve failure.Require repeated stable retained-case gain,complete usage and120-task cost plus2h reserve before unchanged full317.H200 timing does not certify L4 deployment.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "47632ea825712b76ef5e9f79e3cc2544654ab3bc7316e5b813dbe87334117400",
+  "submission_files": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "d7ecbaa985e48c47f17e8735de7afa614857b4a209280bc066e137fcb902961a"
+  },
+  "source_references": [
+    {
+      "experiment": "2026-10-10_315_baseline-control360-regression",
+      "method": "baseline",
+      "variant": "control360",
+      "candidate_sha256": "3439313ba8e6ed4f9e188afd11552834545031af995f46cfa56120b553eed9aa",
+      "run_sha256": "7fb9ebcfda85905528662511c991ed7497d87efdefda29e64b7ddc455a7735fd"
+    }
+  ],
+  "package_origin_exp": "2026-10-10_268_baseline-control360-regression",
+  "check_route": "import-edit-first"
+}
