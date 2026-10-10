@@ -1,0 +1,69 @@
+{
+  "completed": 100,
+  "accepted": 96,
+  "rejected": 4,
+  "first_plan_success": 94,
+  "lengths": {
+    "sequence_tokens": {
+      "median": 5744.0,
+      "mean": 6639.635416666667,
+      "max": 18839
+    },
+    "generated_tokens": {
+      "median": 890.5,
+      "mean": 1247.2708333333333,
+      "max": 5100
+    },
+    "tool_calls": {
+      "median": 6.0,
+      "mean": 7.770833333333333,
+      "max": 26
+    },
+    "turns": {
+      "median": 7.0,
+      "mean": 8.770833333333334,
+      "max": 27
+    },
+    "virtual_l4_s": {
+      "median": 32.44508318851352,
+      "mean": 44.346527088381514,
+      "max": 179.7867798240472
+    }
+  },
+  "provider_cost": {
+    "observed_calls": 114,
+    "calls_with_usage": 114,
+    "prompt_tokens_known": 782473,
+    "completion_tokens_known": 36690,
+    "reasoning_tokens_known": 7789,
+    "sum_call_wall_s": 462.4561956981197,
+    "interrupted_calls_possible": [],
+    "unfinished_requests": [],
+    "complete_cost": true,
+    "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+  },
+  "wall_to_final_report_s": 641.870196,
+  "comparison": {
+    "parent": "2026-10-10_347_glm-reference-guided100",
+    "matched_planned": 100,
+    "parent_accepted": 88,
+    "current_accepted": 96,
+    "retained": 88,
+    "gains": [
+      "Snowflake-Labs__schemachange-355",
+      "UCSBarchlab__PyRTL-466",
+      "bwhmather__ssort-108",
+      "gouline__dbt-metabase-384",
+      "owasp-dep-scan__dep-scan-514",
+      "timvink__mkdocs-git-revision-date-localized-plugin-165",
+      "tqec__tqec-1069",
+      "vutran1710__PyrateLimiter-285"
+    ],
+    "losses": [],
+    "scope": "Verified privileged demonstration reconstruction, no blind solve quality claim"
+  },
+  "sft_path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-reference-100-v2/sft-audited.jsonl",
+  "sft_sha256": "dc456b0b2e2515cb0864ffd4703b31b1f3c6032e814aefa5d52f871bc9076679",
+  "source_inputs_verified": true,
+  "real_l4_qualified": false
+}

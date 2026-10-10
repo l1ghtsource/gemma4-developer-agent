@@ -63,7 +63,7 @@ def collection_report(root: Path, *, require_complete: bool = False) -> dict[str
         cost = usage_cost(root)
     except (EOFError, OSError) as exc:
         cost = {"complete_cost": False, "journal_read_error": str(exc), "additional_usage": None}
-    return {
+    report = {
         "schema": "verified_teacher_collection_report_v1",
         "complete": complete,
         "planned": config.tasks,
@@ -94,6 +94,27 @@ def collection_report(root: Path, *, require_complete: bool = False) -> dict[str
         "per_item": rows,
         "scope": "Fixed mined development cohort; retries are not pass@1. Unfinished tasks retain the planned denominator. Accepted replay does not measure Gemma solve quality or certify L4.",
     }
+    if config.mode == "reference_guided":
+        report.update(
+            mode=config.mode,
+            teacher_attempts_completed=None,
+            teacher_success_first_attempt=None,
+            teacher_success_any_attempt=None,
+            teacher_any_attempt_yield_all_planned=None,
+            sft_retention_of_teacher_solved_tasks=None,
+            reference_verified_tasks=any_attempt,
+            guided_plan_attempts_completed=len(compressions),
+            guided_plan_first_attempt_success=sum(
+                bool(
+                    row["attempts"]
+                    and row["attempts"][0]["compressions"]
+                    and row["attempts"][0]["compressions"][0].get("verified")
+                )
+                for row in completed
+            ),
+            scope="Reference-guided privileged distillation, not blind teacher pass@1; all100 fixed IDs retained. No Gemma or real L4 quality claim.",
+        )
+    return report
 
 
 def record_experiment(
@@ -115,8 +136,8 @@ def record_experiment(
         if report["complete"]
         else "pending",
     )
-    if report["complete"]:
-        metrics.setdefault("finished_at_utc", datetime.now(UTC).isoformat())
+    if report["complete"] and metrics.get("finished_at_utc") is None:
+        metrics["finished_at_utc"] = datetime.now(UTC).isoformat()
     write_json(experiment / "metrics.json", metrics)
     (experiment / "per_item.jsonl").write_text(
         "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in report["per_item"])

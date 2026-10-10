@@ -1,0 +1,40 @@
+{
+  "python": "Python 3.12.15",
+  "versions": {
+    "swegemma": "0.2.11",
+    "adk-submission": "0.2.13",
+    "adk-eval-core": "0.1.0",
+    "google-adk": "1.36.1",
+    "litellm": "1.83.14",
+    "transformers": "5.13.1",
+    "httpx": "0.28.1",
+    "pydantic": "2.12.5",
+    "unidiff": "0.7.5"
+  },
+  "external_hashes": {
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/ElementTree.py": "18b4aaa42cf9f285c63c6cb37ff1f296c3d2f7f75c1953f948de1d2bbcafc8fc",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/__init__.py": "45ccde695246eb8a76160cb58e50b36ee45d72110f9c468206bc6093c249fe93",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/cElementTree.py": "3e968a321deb536f6c63c6a600ae1fcc740a97c81c0180f48752c2a16eb646d9",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/common.py": "ddddba8cd5b87cd5f38235a1bd47ecf3701f8b3e44571143ba941bba09123197",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/expatbuilder.py": "6f8434e6fb01309e52b6489315fe26cb6ac61a8d60672125fe10b931e1533800",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/expatreader.py": "28ea52af0912be3e5218e63da535ce336e839f3d34aec26ddf75ae795bf3a6f7",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/lxml.py": "1d6f8b14a76b7cc4731dd8b455cb9cab8fa7f32cfbbff390c04416160d494180",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/minidom.py": "dd0720ca057026a7160d0dc86768a897ccec1f8731dc1457ef448f71dd1b1b68",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/pulldom.py": "0d88f60f695cef1a31677f207f3ba35e67739ddf28bf30ea1855eac976edc639",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/sax.py": "f92174f0cb1cda6584600330eb6a49e4533059c70e72d1529d0c032d82cb9551",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/defusedxml/xmlrpc.py": "eeb6507b2deda9771cd61aeb337469ace20253a7e2167cbd07d9789e64e2a310",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/unidiff/__init__.py": "8d2e3b93cba66e3db1cfc9ff9c910ed53edeb251e22c030a138801a34cb156e6",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/unidiff/__version__.py": "55b9aaccfeaf1e4196d8fc42054f03cffa2e7f984ee32ab1465a82e79af43fc9",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/unidiff/constants.py": "34d5974985c0f64c9b5db29f089767123a3401610fd6cd2df3c6d7443ca810c5",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/unidiff/errors.py": "2fb558a292259bbd4f21c603b3669fc70154bf091dd416bd20b333c5a5c4697a",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps/unidiff/patch.py": "9f6843e8c16e514c2a5665801b5ce716a77de2a545bd95bb9118064992832d6c",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct/tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct/tokenizer_config.json": "a284d1243b62be31faa9c13e1c28cece940c4abaa7bd9ad87b94f61b40687200",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct/config.json": "b100d85e571c25b688e82919d819253063a1defb0e6cee3b9b1c1fbad99bd0c2",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct/chat_template.jinja": "94899c0f917d93f6fe81c95744d1e8ddab2d21d39228d2e4aec1fb2a25bff413",
+    "/data/projects/a_akifev/models/glm-5-3-flash/tokenizer.json": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+    "/data/projects/a_akifev/models/glm-5-3-flash/tokenizer_config.json": "98b1271574f41abf89427ae2dda030d94dc9478f0edc5a8bd240db213c6fd5fc",
+    "/data/projects/a_akifev/models/glm-5-3-flash/config.json": "bb8f01c42cb92a52ca72e65afb4d5bd8d11aef083cd210e8de25dfb904f23e9f",
+    "/data/projects/a_akifev/models/glm-5-3-flash/chat_template.jinja": "0c4099f3382d6c92700dfb99725025360966fd73032f0ecf32377c0d9e6309c5"
+  }
+}

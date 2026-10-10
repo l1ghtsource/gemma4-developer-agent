@@ -262,19 +262,26 @@ def audit_export(root: Path, *, require_complete: bool = False) -> dict[str, Any
                     raise ValueError("Pinned native evidence changed: " + name)
             solve = json.loads((long_dir / "solve.json").read_text())
             compressor = json.loads((short_dir / "usage.json").read_text())
-            if (
-                solve["error"]
-                or not solve["provider"]["usage_complete"]
-                or not compressor["usage_complete"]
-            ):
+            guided = config.mode == "reference_guided"
+            if solve["error"] or not compressor["usage_complete"]:
                 raise ValueError("Incomplete or interrupted provider usage")
-            check_provider_lineage(long_dir, solve["provider"])
+            if guided:
+                from gemma4_agent.trajectories.guided import audit_reference_input
+
+                audit_reference_input(root, task, record, long_dir, short_dir, config)
+            else:
+                if not solve["provider"]["usage_complete"]:
+                    raise ValueError("Incomplete teacher provider usage")
+                check_provider_lineage(long_dir, solve["provider"])
             check_provider_lineage(short_dir, compressor)
             for artifact, key in [
                 (short_dir / "patch.diff", "patch_sha256"),
                 (short_dir / "observations.json", "replay_sha256"),
                 (short_dir / "verification/result.json", "verification_sha256"),
-                (long_dir / "solve.json", "teacher_usage_sha256"),
+                (
+                    long_dir / "solve.json",
+                    "reference_preparation_sha256" if guided else "teacher_usage_sha256",
+                ),
                 (short_dir / "usage.json", "compressor_usage_sha256"),
             ]:
                 if digest(artifact) != record[key]:
@@ -315,6 +322,7 @@ def audit_export(root: Path, *, require_complete: bool = False) -> dict[str, Any
     costs = [row["budget"]["virtual_l4_s"] for row in accepted]
     report = {
         "schema": "teacher_sft_audit_v2",
+        "mode": config.mode,
         "planned": config.tasks,
         "completed": completed,
         "accepted": len(accepted),

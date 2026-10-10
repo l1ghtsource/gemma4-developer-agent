@@ -74,6 +74,12 @@ Solver starts from **base without withheld test_patch** and can read existing te
 Gold and test_patch reside only in separate verifier process/mount. Post-rollout apply
 only allowed production diff to fresh base, then install withheld tests and execute.
 Never feed evaluator output/test names back into teacher/student task solving.
+The user-authorized reference-guided offline teaching mode may supply the production
+patch to GLM on development training tasks. Declare this privileged mode explicitly;
+keep test_patch, expected labels and verifier outputs private. Student task prompts
+contain only the original issue and base, with real re-executed observations. This
+is supervised reconstruction, not blind teacher evaluation. Implementation and
+export gates are owned by the [trajectory guide](../../src/gemma4_agent/trajectories/README.md).
 Visible teacher tests/reproducers may differ from evaluator tests and are labelled.
 
 Dedup units: repo/fork family, issue/PR chain, same base, patch/test hashes, normalized

@@ -1,0 +1,54 @@
+import os
+import subprocess
+from pathlib import Path
+
+
+def isolated_package_command(
+    image: str, proxy: str, directory: Path, args: list[str]
+) -> subprocess.CompletedProcess[str]:
+    executable = Path("/data/projects/ryzhichkin/gemma4-miner/private-docker/bin/uv")
+    if "@sha256:" not in image or not executable.is_file():
+        raise ValueError("Package source builds require a pinned image and miner-owned uv binary")
+    directory.mkdir(parents=True, exist_ok=True)
+    directory.chmod(0o1777)
+    return subprocess.run(
+        [
+            "docker",
+            "run",
+            "--rm",
+            "--network=host",
+            "--read-only",
+            "--cpus=2",
+            "--memory=4g",
+            "--pids-limit=256",
+            "--cap-drop=ALL",
+            "--security-opt=no-new-privileges",
+            "--tmpfs",
+            "/tmp:exec,size=3g",
+            "--tmpfs",
+            "/root:size=64m",
+            "-e",
+            f"HTTPS_PROXY={proxy}",
+            "-e",
+            f"HTTP_PROXY={proxy}",
+            "-e",
+            "NO_PROXY=localhost,127.0.0.1",
+            "-e",
+            "UV_CACHE_DIR=/tmp/uv-cache",
+            "-e",
+            "UV_PYTHON_DOWNLOADS=never",
+            "-e",
+            "UV_LINK_MODE=copy",
+            "-v",
+            f"{executable}:/tools/uv:ro",
+            "-v",
+            f"{directory}:/job",
+            image,
+            "/tools/uv",
+            *args,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=600,
+        env=os.environ.copy(),
+    )

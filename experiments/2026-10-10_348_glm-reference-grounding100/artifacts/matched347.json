@@ -1,0 +1,19 @@
+{
+  "parent": "2026-10-10_347_glm-reference-guided100",
+  "matched_planned": 100,
+  "parent_accepted": 88,
+  "current_accepted": 96,
+  "retained": 88,
+  "gains": [
+    "Snowflake-Labs__schemachange-355",
+    "UCSBarchlab__PyRTL-466",
+    "bwhmather__ssort-108",
+    "gouline__dbt-metabase-384",
+    "owasp-dep-scan__dep-scan-514",
+    "timvink__mkdocs-git-revision-date-localized-plugin-165",
+    "tqec__tqec-1069",
+    "vutran1710__PyrateLimiter-285"
+  ],
+  "losses": [],
+  "scope": "Verified privileged demonstration reconstruction, no blind solve quality claim"
+}

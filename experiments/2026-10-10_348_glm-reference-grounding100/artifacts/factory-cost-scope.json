@@ -1,0 +1,194 @@
+{
+  "schema": "factory_cost_scope_v1",
+  "current_dataset_phase": "current348",
+  "phases": {
+    "current348": {
+      "observed_calls": 114,
+      "calls_with_usage": 114,
+      "prompt_tokens_known": 782473,
+      "completion_tokens_known": 36690,
+      "reasoning_tokens_known": 7789,
+      "sum_call_wall_s": 462.4561956981197,
+      "interrupted_calls_possible": [],
+      "unfinished_requests": [],
+      "complete_cost": true,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "completed347": {
+      "observed_calls": 136,
+      "calls_with_usage": 136,
+      "prompt_tokens_known": 888918,
+      "completion_tokens_known": 44358,
+      "reasoning_tokens_known": 10431,
+      "sum_call_wall_s": 611.9329103390919,
+      "interrupted_calls_possible": [],
+      "unfinished_requests": [],
+      "complete_cost": true,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "reference_fixture_v1": {
+      "observed_calls": 7,
+      "calls_with_usage": 7,
+      "prompt_tokens_known": 42828,
+      "completion_tokens_known": 10108,
+      "reasoning_tokens_known": 131,
+      "sum_call_wall_s": 96.19131020602072,
+      "interrupted_calls_possible": [],
+      "unfinished_requests": [],
+      "complete_cost": true,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "reference_fixture_v2": {
+      "observed_calls": 5,
+      "calls_with_usage": 5,
+      "prompt_tokens_known": 33005,
+      "completion_tokens_known": 7535,
+      "reasoning_tokens_known": 41,
+      "sum_call_wall_s": 66.27077608904801,
+      "interrupted_calls_possible": [],
+      "unfinished_requests": [],
+      "complete_cost": true,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "reference_fixture_v3": {
+      "observed_calls": 2,
+      "calls_with_usage": 2,
+      "prompt_tokens_known": 14975,
+      "completion_tokens_known": 713,
+      "reasoning_tokens_known": 0,
+      "sum_call_wall_s": 6.775847107928712,
+      "interrupted_calls_possible": [],
+      "unfinished_requests": [],
+      "complete_cost": true,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "reference_fixture_v4": {
+      "observed_calls": 6,
+      "calls_with_usage": 6,
+      "prompt_tokens_known": 40866,
+      "completion_tokens_known": 3989,
+      "reasoning_tokens_known": 2347,
+      "sum_call_wall_s": 34.239603518974036,
+      "interrupted_calls_possible": [],
+      "unfinished_requests": [],
+      "complete_cost": true,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "stopped346": {
+      "observed_calls": 2318,
+      "calls_with_usage": 2317,
+      "prompt_tokens_known": 72582051,
+      "completion_tokens_known": 1334127,
+      "reasoning_tokens_known": 998910,
+      "sum_call_wall_s": 31126.892170692387,
+      "interrupted_calls_possible": [
+        {
+          "stage": "artifacts/tirth8205__code-review-graph-754/teacher-2",
+          "error": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - This model's maximum context length is 131072 tokens. However, you requested 8192 output tokens and your prompt contains at least 122881 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=122881)",
+          "additional_usage": null
+        }
+      ],
+      "unfinished_requests": [
+        {
+          "stage": "artifacts/MantisAI__nervaluate-109/teacher-0",
+          "requests": 36,
+          "responses": 35,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/aws__aws-sdk-pandas-3488/teacher-0",
+          "requests": 95,
+          "responses": 94,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/teacher-2",
+          "requests": 17,
+          "responses": 16,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/habit-hooks__habit-hooks-195/teacher-0",
+          "requests": 2,
+          "responses": 1,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/mrexodia__ida-pro-mcp-478/teacher-1",
+          "requests": 24,
+          "responses": 23,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/roboflow__roboflow-python-502/teacher-1",
+          "requests": 9,
+          "responses": 8,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/yanyongyu__githubkit-247/teacher-1/compressed-0",
+          "requests": 1,
+          "responses": 0,
+          "additional_usage": null
+        }
+      ],
+      "complete_cost": false,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "stopped345": {
+      "recorded_metrics": {
+        "schema_version": "experiment_v2",
+        "exp_id": "2026-10-10_345_glm-w4-verified-compression100",
+        "status": "aborted",
+        "incomplete": true,
+        "planned": 100,
+        "completed": 5,
+        "unrun": 95,
+        "accepted": 0,
+        "teacher_attempts": 15,
+        "teacher_success_first_attempt": 0,
+        "teacher_success_any_attempt": 0,
+        "finished_at_utc": "2026-10-10T18:44:13.216187+00:00",
+        "provider_cost": {
+          "observed_calls": 1000,
+          "calls_with_usage": 997,
+          "prompt_tokens_known": 40500757,
+          "completion_tokens_known": 525547,
+          "reasoning_tokens_known": 413509,
+          "sum_call_wall_s": 9825.709362228168,
+          "interrupted_calls_possible": [
+            {
+              "stage": "artifacts/tirth8205__code-review-graph-754/teacher-0",
+              "error": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - This model's maximum context length is 131072 tokens. However, you requested 32768 output tokens and your prompt contains at least 98305 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=98305)",
+              "additional_usage": null
+            },
+            {
+              "stage": "artifacts/tirth8205__code-review-graph-754/teacher-1",
+              "error": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - This model's maximum context length is 131072 tokens. However, you requested 32768 output tokens and your prompt contains at least 98305 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=98305)",
+              "additional_usage": null
+            },
+            {
+              "stage": "artifacts/tirth8205__code-review-graph-754/teacher-2",
+              "error": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - This model's maximum context length is 131072 tokens. However, you requested 32768 output tokens and your prompt contains at least 98305 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=98305)",
+              "additional_usage": null
+            }
+          ],
+          "unfinished_requests": [],
+          "complete_cost": false,
+          "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+        },
+        "decision": "inconclusive",
+        "decision_reason": "Initial five finished with zero verified originals; three attempts hit context overflow. The remaining95 are unrun. A separately frozen revision keeps all100 IDs and environments; no complete yield or quality comparison is claimed.",
+        "replacement_exp": "2026-10-10_346_glm-w4-compaction-compression100"
+      },
+      "complete_cost": false,
+      "additional_usage": null,
+      "reason": "Earlier pilot instrumentation does not establish complete before-request accounting. Preserve original metrics; do not infer unknown cost as zero."
+    }
+  },
+  "named_phase_known_prompt_tokens": 74385116,
+  "named_phase_known_completion_tokens": 1437520,
+  "factory_complete_cost": false,
+  "additional_earlier_technical_fixture_usage": null,
+  "note": "Current348 is fully journaled and costed. Older blind pilot/interrupted and earlier compatibility costs remain separate and may be unknown. Counts are recorded provider tokens, not USD or GPU-hours; no fully known factory-wide total is claimed."
+}

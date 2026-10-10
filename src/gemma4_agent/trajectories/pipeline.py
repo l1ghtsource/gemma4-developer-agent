@@ -33,6 +33,10 @@ def validate_inputs(root: Path) -> tuple[CollectionConfig, dict[str, Any]]:
 
 async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
     config, manifest = validate_inputs(root)
+    if config.mode == "reference_guided":
+        from gemma4_agent.trajectories.guided import collect_reference_task
+
+        return await collect_reference_task(root, task, config, manifest)
     iid = task["instance_id"]
     output = root / "artifacts" / iid
     output.mkdir(parents=True, exist_ok=True)
@@ -259,6 +263,7 @@ def export(root: Path) -> dict[str, Any]:
     temporary.replace(target)
     summary = {
         "schema": "verified_teacher_sft_v1",
+        "mode": config.mode,
         "planned": config.tasks,
         "completed": len(results),
         "accepted": len(rows),
@@ -281,6 +286,22 @@ def export(root: Path) -> dict[str, Any]:
             if not r["accepted"]
         ],
     }
+    if config.mode == "reference_guided":
+        summary.update(
+            teacher_success_first_attempt=None,
+            teacher_success_any_attempt=None,
+            reference_verified_tasks=sum(
+                bool(result["attempts"] and result["attempts"][0].get("verified"))
+                for result in results
+            ),
+            guided_plan_first_attempt_success=sum(
+                bool(
+                    result["accepted"] and result["attempts"][0]["compressions"][0].get("verified")
+                )
+                for result in results
+            ),
+            quality_scope="Reference-guided privileged demonstrations, not blind teacher solve quality; fixed100 denominator",
+        )
     write_json(root / "status.json", summary)
     return summary
 

@@ -1,10 +1,10 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-10_346_glm-w4-compaction-compression100",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "planned": 100,
-  "completed": 6,
+  "completed": 10,
   "accepted": 3,
   "decision": "pending",
   "started_at_utc": "2026-10-10T18:45:50Z",
@@ -12,9 +12,9 @@
     "schema": "verified_teacher_collection_report_v1",
     "complete": false,
     "planned": 100,
-    "completed": 6,
-    "pending": 94,
-    "teacher_attempts_completed": 13,
+    "completed": 10,
+    "pending": 90,
+    "teacher_attempts_completed": 25,
     "teacher_success_first_attempt": 2,
     "teacher_success_any_attempt": 3,
     "teacher_any_attempt_yield_all_planned": 0.03,
@@ -34,52 +34,58 @@
       "BSD-3-Clause": 9
     },
     "provider_cost": {
-      "observed_calls": 1662,
-      "calls_with_usage": 1662,
-      "prompt_tokens_known": 49211283,
-      "completion_tokens_known": 976921,
-      "reasoning_tokens_known": 749029,
-      "sum_call_wall_s": 22846.9630502754,
-      "interrupted_calls_possible": [],
-      "unfinished_requests": [
-        {
-          "stage": "artifacts/aws__aws-sdk-pandas-3488/teacher-0",
-          "requests": 31,
-          "responses": 30,
-          "additional_usage": null
-        },
-        {
-          "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/teacher-1",
-          "requests": 21,
-          "responses": 20,
-          "additional_usage": null
-        },
-        {
-          "stage": "artifacts/django-commons__django-cookie-consent-122/teacher-2",
-          "requests": 67,
-          "responses": 66,
-          "additional_usage": null
-        },
-        {
-          "stage": "artifacts/hunyadi__md2conf-287/teacher-0",
-          "requests": 43,
-          "responses": 42,
-          "additional_usage": null
-        },
-        {
-          "stage": "artifacts/mrexodia__ida-pro-mcp-478/teacher-0",
-          "requests": 20,
-          "responses": 19,
-          "additional_usage": null
-        },
+      "observed_calls": 2318,
+      "calls_with_usage": 2317,
+      "prompt_tokens_known": 72582051,
+      "completion_tokens_known": 1334127,
+      "reasoning_tokens_known": 998910,
+      "sum_call_wall_s": 31126.892170692387,
+      "interrupted_calls_possible": [
         {
           "stage": "artifacts/tirth8205__code-review-graph-754/teacher-2",
-          "requests": 106,
-          "responses": 105,
+          "error": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - This model's maximum context length is 131072 tokens. However, you requested 8192 output tokens and your prompt contains at least 122881 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=122881)",
+          "additional_usage": null
+        }
+      ],
+      "unfinished_requests": [
+        {
+          "stage": "artifacts/MantisAI__nervaluate-109/teacher-0",
+          "requests": 36,
+          "responses": 35,
           "additional_usage": null
         },
         {
-          "stage": "artifacts/yanyongyu__githubkit-247/teacher-0/compressed-2",
+          "stage": "artifacts/aws__aws-sdk-pandas-3488/teacher-0",
+          "requests": 95,
+          "responses": 94,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/teacher-2",
+          "requests": 17,
+          "responses": 16,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/habit-hooks__habit-hooks-195/teacher-0",
+          "requests": 2,
+          "responses": 1,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/mrexodia__ida-pro-mcp-478/teacher-1",
+          "requests": 24,
+          "responses": 23,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/roboflow__roboflow-python-502/teacher-1",
+          "requests": 9,
+          "responses": 8,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/yanyongyu__githubkit-247/teacher-1/compressed-0",
           "requests": 1,
           "responses": 0,
           "additional_usage": null
@@ -163,5 +169,6 @@
       "sft_sha256": "a8842a2539528db8127f1326e93fdae04ec9cf27cb159b825724203fa15a79af"
     },
     "scope": "Fixed mined development cohort; retries are not pass@1. Unfinished tasks retain the planned denominator. Accepted replay does not measure Gemma solve quality or certify L4."
-  }
+  },
+  "stop_reason": "User explicitly switched to reference-patch-guided distillation. Preserve blind teacher outcomes and unknown interrupted usage."
 }

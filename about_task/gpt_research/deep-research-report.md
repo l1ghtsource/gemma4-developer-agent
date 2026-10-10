@@ -120,10 +120,29 @@ compression, fresh replay and Gemma-tokenizer SFT export on100 diverse mined tas
 froze the cohort. Its five-task gate produced no independently verified solution
 in15 attempts and exposed context overflow. Preserve those outcomes; do not resume
 that implementation. [Experiment346](../../experiments/2026-10-10_346_glm-w4-compaction-compression100/experiment.md)
-retains exactly the100 IDs and environments with separately frozen context
+retained exactly the100 IDs and environments with separately frozen context
 compaction, complete request accounting and consistent compression/student checks.
 Actual GLM tool execution, compaction and fresh compressed replay fixtures gate
-the full100-task collection with8 workers. Only independently verified and
+the full100-task collection with8 workers. The user subsequently stopped this blind
+collection and authorized GLM to see the correct production patch. Preserve its
+partial outcomes and interrupted usage; do not resume345 or346. The active gate is
+[Experiment347](../../experiments/2026-10-10_347_glm-reference-guided100/experiment.md),
+a separately frozen reference-guided100 revision: correct production patch and
+real base excerpts are private teacher inputs; original issue, real source actions
+and fresh observations form the student sequence. Withheld tests stay private.
+Require reference equality, repeated independent verification, complete provider
+cost and exact student-template isolation before registration and export. Its actual
+two-task GLM gate passed first attempt and independent SFT audit. Its completed
+100-task run produced88 audited records, with12 preserved rejections.
+[Experiment348](../../experiments/2026-10-10_348_glm-reference-grounding100/experiment.md)
+completed the identical100-task comparison after a three-task actual GLM/native/audit
+gate corrected official read-line boundaries and known optional whitespace-check
+failures. Its final96-record export passed both complete audits, retaining all88
+parent successes and adding8. Four rejected tasks remain recorded. The fixed100
+SFT collection gate is complete; training and actual Gemma/L4 deployment quality
+remain separate, unexecuted gates. Preserve both runs and their complete comparison. A literal production-hunk catalog prevents corrupted edit strings:
+GLM selects actions and writes brief intentions; the executor obtains observations.
+This is privileged reconstruction yield, not blind solve quality. Only independently verified and
 Gemma-budgeted replay records qualify for SFT; no export yield is assumed. Component usage and export contracts
 are in [trajectories](../../src/gemma4_agent/trajectories/README.md). This changes
 the previous A+B prerequisite for this teacher pilot; it does not start training
