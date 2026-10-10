@@ -128,7 +128,7 @@ def _prepare_wheelhouse(
                 "--python-version",
                 "3.12",
                 "--python-platform",
-                "x86_64-manylinux_2_28",
+                "x86_64-manylinux_2_40",
                 "--index-url",
                 "https://pypi.org/simple",
                 str(request),

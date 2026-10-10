@@ -313,3 +313,7 @@ CPU index; other dependencies use PyPI directly, following the
 [uv index contract](https://docs.astral.sh/uv/concepts/indexes/#pinning-a-package-to-an-index).
 Downloaded wheels remain hash checked. Deterministic resolver conflicts are retained
 as environment blockers immediately; network failures remain eligible for retry.
+
+The native resolver targets manylinux 2.40, supported by the pinned Debian trixie
+image (glibc 2.41). This permits compatible 2.35 wheels that a 2.28 target rejected;
+it does not establish official evaluator compatibility.

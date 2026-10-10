@@ -22,6 +22,7 @@ def test_only_torch_packages_use_the_explicit_cpu_index(
     with pytest.raises(RuntimeError, match="resolver stopped"):
         wheelhouse.prepare_wheelhouse(requirements, tmp_path, "http://localhost:1234")
     command = commands[0]
+    assert command[command.index("--python-platform") + 1] == "x86_64-manylinux_2_40"
     assert command[command.index("--index-url") + 1] == "https://pypi.org/simple"
     if cpu:
         config = tomllib.loads(Path(command[-1]).read_text())
