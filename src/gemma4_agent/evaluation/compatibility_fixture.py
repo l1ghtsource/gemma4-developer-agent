@@ -4,8 +4,12 @@ import tarfile
 from pathlib import Path
 
 
-def create_fixture(output: Path, *, public_default: bool = False) -> tuple[Path, str]:
+def create_fixture(
+    output: Path, *, public_default: bool = False, public_callers: bool = False
+) -> tuple[Path, str]:
     """Build a tiny technical test of model, tools and scorer, outside external317."""
+    if public_default and public_callers:
+        raise ValueError("Technical fixture profiles are mutually exclusive")
     data = output / "data"
     workspace = output / "repository"
     workspace.mkdir(parents=True, exist_ok=False)
@@ -21,6 +25,13 @@ def create_fixture(output: Path, *, public_default: bool = False) -> tuple[Path,
         else "def answer():\n    return 1\n"
     )
     fixed = original.replace("value=1", "value=2") if public_default else original.replace("1", "2")
+    if public_callers:
+        original = "def answer(value, *, legacy=False):\n    return value\n"
+        fixed = "def answer(value):\n    return value\n"
+        (workspace / "fixture_caller.py").write_text(
+            "from fixture_value import answer\n\ndef public_answer(value=2):\n"
+            "    return answer(value, legacy=True)\n"
+        )
     (workspace / "fixture_value.py").write_text(original)
     (workspace / "pyproject.toml").write_text(
         '[build-system]\nrequires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n\n'
@@ -41,13 +52,28 @@ def create_fixture(output: Path, *, public_default: bool = False) -> tuple[Path,
     )
     base = git("rev-parse", "HEAD")
     (workspace / "fixture_value.py").write_text(fixed)
-    patch = git("diff", "--", "fixture_value.py") + "\n"
-    git("checkout", "--", "fixture_value.py")
+    if public_callers:
+        (workspace / "fixture_caller.py").write_text(
+            "from fixture_value import answer\n\ndef public_answer(value=2):\n"
+            "    return answer(value)\n"
+        )
+    patch = git("diff", "--", "*.py") + "\n"
+    git("checkout", "--", "*.py")
     test = workspace / "test_compatibility.py"
     test.write_text(
         "from fixture_value import answer\n\ndef test_answer():\n    assert answer() == 2\n"
         + ("    assert answer(9) == 9\n" if public_default else "")
     )
+    if public_callers:
+        test.write_text(
+            "import inspect\nimport pytest\nfrom fixture_value import answer\n"
+            "from fixture_caller import public_answer\n\n"
+            "def test_answer():\n    assert 'legacy' not in inspect.signature(answer).parameters\n"
+            "    assert answer(9) == 9\n"
+            "    with pytest.raises(TypeError):\n        answer(9, legacy=True)\n\n"
+            "def test_retained_public_caller():\n    assert public_answer() == 2\n"
+            "    assert public_answer(9) == 9\n"
+        )
     git("add", "-N", test.name)
     test_patch = git("diff", "--", test.name) + "\n"
     git("reset", "--hard", "-q", "HEAD")
@@ -77,6 +103,24 @@ def create_fixture(output: Path, *, public_default: bool = False) -> tuple[Path,
         "FAIL_TO_PASS": ["test_compatibility.py::test_answer"],
         "PASS_TO_PASS": [],
     }
+    if public_callers:
+        row.update(
+            problem_statement=(
+                "Remove the obsolete keyword-only legacy parameter from fixture_value.answer. "
+                "The function must still return its supplied value; supplying legacy must raise "
+                "TypeError. Preserve fixture_caller.public_answer() == 2 and "
+                "public_answer(9) == 9. Do not change its default or unrelated source. "
+                "Locate the implementation with run_command. For this technical dispatch check, "
+                "if your packaged contract-tools skill provides scripts/callers.py, first edit "
+                "only answer's signature, execute that script with args=[], then inspect and "
+                "correct the reported source caller, and execute the audit once again. "
+                "Do not repair the caller before the first audit. This ordering is a technical "
+                "tool check, not a general repair requirement. Verify the public entry with "
+                "python -c 'from fixture_caller import public_answer; assert public_answer() "
+                "== 2; assert public_answer(9) == 9'. Submit the implementation patch."
+            ),
+            PASS_TO_PASS=["test_compatibility.py::test_retained_public_caller"],
+        )
     (data / "tasks.jsonl").write_text(json.dumps(row) + "\n")
     (data / "locks" / (iid + ".txt")).write_text("pytest==8.3.5\n")
     return data, iid

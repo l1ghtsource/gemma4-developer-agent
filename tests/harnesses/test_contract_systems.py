@@ -1,5 +1,6 @@
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -95,6 +96,49 @@ def test_packaged_probe_worker_does_not_dispatch_main_again(parent: Path) -> Non
     )
     assert completed.returncode == 0, completed.stderr
     assert json.loads(output.read_text())["exception_type"] is None
+
+
+def test_packaged_caller_script_detects_stale_caller_and_retains_sampling(parent: Path) -> None:
+    result = build_contract_system(parent, parent.parent / "callers", "callers", mode="callers")
+    workspace = result.parent / "workspace"
+    workspace.mkdir()
+    helper = workspace / "api.py"
+    caller = workspace / "caller.py"
+    helper.write_text("def answer(value, *, legacy=False):\n    return value\n")
+    caller.write_text("from api import answer\ndef invoke():\n    return answer(2, legacy=True)\n")
+    subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
+    subprocess.run(["git", "add", "."], cwd=workspace, check=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "commit",
+            "-qm",
+            "base",
+        ],
+        cwd=workspace,
+        check=True,
+    )
+    helper.write_text("def answer(value):\n    return value\n")
+    script = result / "skills/contract-tools/scripts/callers.py"
+
+    def invoke() -> dict:
+        before = {path: path.read_bytes() for path in workspace.glob("*.py")}
+        completed = subprocess.run(
+            [sys.executable, str(script)], capture_output=True, text=True, check=True
+        )
+        assert before == {path: path.read_bytes() for path in workspace.glob("*.py")}
+        return json.loads(completed.stdout)
+
+    assert invoke()["findings"][0]["errors"] == ["unexpected keyword: legacy"]
+    caller.write_text("from api import answer\ndef invoke():\n    return answer(2)\n")
+    assert invoke()["total_findings"] == 0
+    metadata = json.loads((result.parent / "candidate_source.json").read_text())
+    assert "only the permitted caller-audit" in metadata["single_change"]
+    assert metadata["compatibility_requirements"]["contract_features"] == ["callers"]
 
 
 @pytest.mark.parametrize("defect", ["mutated", "partial", "protected", "budget"])

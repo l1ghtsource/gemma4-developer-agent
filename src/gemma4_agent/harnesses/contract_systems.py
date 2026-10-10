@@ -15,6 +15,7 @@ FEATURES = {
     "edit": ("edit",),
     "probe": ("probe",),
     "combined": ("context", "edit", "probe"),
+    "callers": ("callers",),
 }
 POLICY = """Resolve the repository issue in /workspace with a small, complete implementation patch.
 The full issue arrives in the user message. Work from literal requirements and
@@ -93,6 +94,18 @@ create stubs or repair dependencies. If a tiny meaningful assertion is infeasibl
 use the ordinary 20-second import/compile route immediately. Never probe twice
 merely to manufacture a discriminating check. Generated checks are diagnostics.
 """
+CALLERS_POLICY = """If your patch changes or removes a Python module function's arguments/name,
+run the read-only caller audit once after that edit:
+file_path="scripts/callers.py", args=[]. It compares HEAD/current signatures
+with current source calls and explicit imports/aliases. It does not import or
+execute repository code. Inspect each reported source location against the
+actual issue before correcting an incompatible caller. Make one coherent
+caller correction and rerun the audit once only when it reported a mismatch.
+Do not change source to satisfy an unsupported static guess. An empty report
+is inconclusive, not proof of API compatibility. Methods, decorated functions,
+re-exports, dynamic calls, argument unpacking and shadowed names are unresolved.
+Do not run this for a body-only fix, and do not build a graph or repair setup.
+"""
 
 
 def build_contract_system(source_run: Path, output: Path, variant: str, *, mode: str) -> Path:
@@ -118,7 +131,11 @@ def build_contract_system(source_run: Path, output: Path, variant: str, *, mode:
     prompt = POLICY.format(
         context=prefix + (CONTEXT_POLICY if "context" in features else ""),
         edit=EDIT_POLICY if "edit" in features else STOCK_EDIT,
-        verify=PROBE_POLICY if "probe" in features else STOCK_VERIFY,
+        verify=(
+            PROBE_POLICY
+            if "probe" in features
+            else (CALLERS_POLICY if "callers" in features else "") + STOCK_VERIFY
+        ),
     )
     if "context" in features:
         prompt = prompt.replace(
@@ -147,7 +164,12 @@ def build_contract_system(source_run: Path, output: Path, variant: str, *, mode:
     if features:
         skill = submission / "skills/contract-tools"
         (skill / "scripts").mkdir(parents=True)
-        sections = {"context": CONTEXT_POLICY, "edit": EDIT_POLICY, "probe": PROBE_POLICY}
+        sections = {
+            "context": CONTEXT_POLICY,
+            "edit": EDIT_POLICY,
+            "probe": PROBE_POLICY,
+            "callers": CALLERS_POLICY,
+        }
         (skill / "SKILL.md").write_text(
             "---\nname: contract-tools\ndescription: Bounded source contract, guarded edits and import diagnostics.\n---\n\n"
             + "\n".join(sections[feature] for feature in features)
@@ -156,6 +178,7 @@ def build_contract_system(source_run: Path, output: Path, variant: str, *, mode:
             "context": "contract_context.py",
             "edit": "repair_helper.py",
             "probe": "import_probe.py",
+            "callers": "caller_audit.py",
         }
         for feature in features:
             (skill / f"scripts/{feature}.py").write_text(
@@ -188,5 +211,15 @@ def build_contract_system(source_run: Path, output: Path, variant: str, *, mode:
         candidate_sha256=tree_digest(submission),
         submission_files=tree_hashes(submission),
     )
+    if "callers" in features:
+        metadata.update(
+            hypothesis="A conditional read-only audit of changed function signatures and bound source calls may prevent incomplete API repairs without adding a separate reasoning stage",
+            single_change="Versus the common contract-loop control, add only the permitted caller-audit skill and conditional audit/correction guidance; preserve stock tools, verification, sampling and shared caps",
+            contract_limitations=metadata["contract_limitations"]
+            + [
+                "Caller audit resolves only conservative module-function bindings; no warnings do not prove compatibility",
+                "Caller corrections and conditional invocation are model guidance, not automatic source edits",
+            ],
+        )
     write_json(output / "candidate_source.json", metadata, exclusive=True)
     return submission

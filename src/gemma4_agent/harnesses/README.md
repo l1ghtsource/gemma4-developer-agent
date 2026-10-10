@@ -21,7 +21,8 @@ has a ten-second cap; preparation, both executions and failed attempts consume t
 shared task clock. Actual source/edit/assertion-transition compatibility gates run
 before quality registration. Fixed159 search and full317 confirmation follow cv_v2.
 
-`assets/caller_audit.py` is a read-only component for subsequent comparisons. It
+The `callers` mode packages `assets/caller_audit.py` as a separate read-only
+component, at unchanged stock tools, import verification, sampling and caps. It
 compares changed HEAD/current module-function signatures with current calls using
 same-module names and explicit imports/aliases, including relative imports and
 async functions. It reports newly incompatible literal argument bindings or
@@ -30,8 +31,15 @@ calls are not counted as new mismatches. Source is neither imported nor changed.
 Decorated functions, methods, re-exports, unpacked arguments, shadowed names and
 dynamic dispatch remain unresolved. Scans and output are bounded; omitted results
 remain counted. Findings require source/issue inspection and do not prove a failing
-test. This component is not added to frozen campaigns, and has no measured quality
-gain or actual model compatibility gate yet.
+test. The caller technical fixture preserves a public entry point while removing
+an obsolete helper argument. Its compatibility gate requires actual packaged
+script output identifying the intermediate stale caller, followed by a later
+scanned result without that mismatch. Resolution must also retain the public
+default and explicit-input behavior. Passing only the final fixture, undoing the
+signature change or invoking the audit only after repairing everything cannot
+satisfy this mechanism gate. The special intermediate ordering belongs only to
+the technical fixture. This component is not added to frozen campaigns and has
+no measured quality gain or actual model compatibility gate yet.
 
 `native_campaign.py` freezes complete upstream sources and connectors before
 inference. `native_sandbox.py` preserves the official local task setup and verifier,

@@ -6,13 +6,14 @@ from scripts.runtime.research_state import write_json
 
 
 def validate_contract_features(case: Path, features: list[str]) -> None:
-    """Require actual packaged source/edit/probe behavior before quality registration."""
-    if not set(features) <= {"context", "edit", "probe"}:
+    """Require actual packaged source/edit/probe/caller behavior before registration."""
+    if not set(features) <= {"context", "edit", "probe", "callers"}:
         raise ValueError("Unknown contract feature compatibility requirement")
     trace = next((case / "evaluator/traces").glob("trace_*.json"))
     steps = json.loads(trace.read_text())["steps"]
     observed = dict.fromkeys(features, False)
     details = []
+    caller_mismatch_seen = False
     actual = {}
     for step in steps:
         if not step.get("observation"):
@@ -48,6 +49,35 @@ def validate_contract_features(case: Path, features: list[str]) -> None:
                 and bool(payload.get("base", {}).get("loaded_changed_python"))
                 and bool(payload.get("patched", {}).get("loaded_changed_python"))
             )
+        if script == "scripts/callers.py" and "callers" in observed:
+            changed_signature = any(
+                change.get("path") == "fixture_value.py"
+                and change.get("target") == "fixture_value.answer"
+                and change.get("before") == "value, *, legacy=False"
+                and change.get("after") == "value"
+                for change in payload.get("signature_changes", [])
+            )
+            if (
+                changed_signature
+                and payload.get("status") == "static_call_mismatch_candidates"
+                and any(
+                    finding.get("path") == "fixture_caller.py"
+                    and finding.get("target") == "fixture_value.answer"
+                    and "unexpected keyword: legacy" in finding.get("errors", [])
+                    for finding in payload.get("findings", [])
+                )
+            ):
+                caller_mismatch_seen = True
+            elif (
+                caller_mismatch_seen
+                and changed_signature
+                and payload.get("status") == "inconclusive"
+                and payload.get("total_findings") == 0
+                and payload.get("findings") == []
+                and payload.get("files_scanned", 0) >= 2
+                and not payload.get("scan_truncated", True)
+            ):
+                observed["callers"] = True
         details.append({"script": script, "result": payload})
     errors = [
         "Declared feature did not execute successfully: " + f
@@ -62,7 +92,7 @@ def validate_contract_features(case: Path, features: list[str]) -> None:
             "details": details,
             "errors": errors,
             "passed": not errors,
-            "limitation": "Technical public-default fixture, not quality evidence. Complete HTTP usage, sampling, full issue uniqueness and resolution are checked separately.",
+            "limitation": "Technical public-default or caller fixture, not quality evidence. Caller gates require an observed intermediate mismatch followed by a scanned report without that mismatch. Complete HTTP usage, sampling, full issue uniqueness, final resolution and public caller retention are checked separately.",
         },
     )
     if errors:
