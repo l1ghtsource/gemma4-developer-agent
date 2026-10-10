@@ -25,6 +25,7 @@ from gemma4_agent.traces.trajectory import Trajectory, load_trajectory
 from gemma4_agent.traces.verify import verify_patch
 
 LEVEL_NAMES = ("L0", "L1", "L2")
+LAST_PRUNING_LEVEL = "L1"
 LEVEL_ERROR = "level_error"
 
 
@@ -131,29 +132,45 @@ def climb(
     submission: Path,
     port: int,
     rewrite: Callable[[RewriteRequest], str],
+    levels: tuple[str, ...] = LEVEL_NAMES,
 ) -> dict[str, Any]:
-    """Try L0, L1 and L2 of one successful run until a replay is accepted."""
+    """Try the given levels of one successful run in order until a replay is accepted."""
     source = load_trajectory(rollout_dir / sample / "audit", task.instance_id, sample)
     attempts: list[dict[str, Any]] = []
+
+    def record(attempt: dict[str, Any]) -> None:
+        attempts.append({"sample": sample, **attempt})
+
     previous: Trajectory | None = None
-    levels = ladder_variants(source, task.problem_statement, rewrite)
+    variants = ladder_variants(source, task.problem_statement, rewrite)
     yielded = 0
     while True:
         try:
-            level, variant = next(levels)
+            level, variant = next(variants)
         except StopIteration:
             break
         except Exception as error:
             # A generator that raised is exhausted, so no later level can follow.
             failed = LEVEL_NAMES[yielded] if yielded < len(LEVEL_NAMES) else "L?"
-            attempts.append(level_error(failed, error))
+            if isinstance(error, ValueError):
+                # An unusable rewrite is deterministic at temperature 0: a verdict, not a fault.
+                record(unreplayed(failed, [f"rewrite_failed: {error}"]))
+            else:
+                record(level_error(failed, error))
             break
         yielded += 1
-        if previous is not None and variant.steps == previous.steps:
+        if level not in levels:
             continue
+        duplicate = previous is not None and variant.steps == previous.steps
         previous = variant
         if budget := action_budget_reasons(variant):
-            attempts.append(unreplayed(level, budget))
+            if not duplicate:
+                record(unreplayed(level, budget))
+            if level == LAST_PRUNING_LEVEL:
+                # Later levels only rewrite thoughts, so their actions exceed the budget too.
+                break
+            continue
+        if duplicate:
             continue
         try:
             # One process per level: the harness patches the model client and clock process-wide.
@@ -161,9 +178,9 @@ def climb(
                 replay_level, task, level, variant, workdir, submission, port
             )
         except Exception as error:
-            attempts.append(level_error(level, error))
+            record(level_error(level, error))
             continue
-        attempts.append(attempt)
+        record(attempt)
         if verdict.accepted:
             return {
                 "status": "accepted",

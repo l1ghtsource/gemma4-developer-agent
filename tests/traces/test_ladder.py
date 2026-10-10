@@ -232,11 +232,87 @@ def test_climb_names_the_level_whose_generator_step_failed(
         "level_error",
         "u1",
     )
-    assert [(a["level"], a["reasons"]) for a in outcome["attempts"]] == [
-        ("L0", ["level_error: RuntimeError('replay failed')"]),
-        ("L1", ["level_error: RuntimeError('replay failed')"]),
-        ("L2", ["level_error: ValueError('rewrite failed')"]),
+    assert [(a["sample"], a["level"], a["reasons"]) for a in outcome["attempts"]] == [
+        ("u1", "L0", ["level_error: RuntimeError('replay failed')"]),
+        ("u1", "L1", ["level_error: RuntimeError('replay failed')"]),
+        ("u1", "L2", ["rewrite_failed: rewrite failed"]),
     ]
+
+
+def rejecting(replayed: list[str]) -> Callable[..., Any]:
+    """A run_isolated stand-in that records each replayed level and rejects it."""
+
+    def reject(function: Callable[..., Any], *args: Any) -> Any:
+        replayed.append(args[1])
+        attempt = {"level": args[1], "reasons": ["verify_failed"], "cost": {}}
+        return (
+            Acceptance(False, ("verify_failed",)),
+            trace_cost([], 0, 0.0, compacted=False),
+            attempt,
+        )
+
+    return reject
+
+
+def test_a_failed_rewrite_is_a_verdict_not_an_infrastructure_error(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_reading_audit(tmp_path / "rollout" / "u1" / "audit", audit)
+
+    def variants(*_: object) -> Iterator[tuple[str, Trajectory]]:
+        yield "L0", Trajectory("t", "s", (Step("L0", "", (), ()),), "Done.")
+        yield "L1", Trajectory("t", "s", (Step("L1", "", (), ()),), "Done.")
+        raise ValueError("Truncated rewrite without a complete sentence")
+
+    replayed: list[str] = []
+    monkeypatch.setattr(ladder, "ladder_variants", variants)
+    monkeypatch.setattr(ladder, "run_isolated", rejecting(replayed))
+    outcome = climb(
+        make_task(), tmp_path / "rollout", "u1", tmp_path / "work", tmp_path, 0, lambda _: ""
+    )
+    assert outcome["status"] == "not_fit"
+    assert replayed == ["L0", "L1"]
+    assert outcome["attempts"][-1] == {
+        "sample": "u1",
+        "level": "L2",
+        "reasons": ["rewrite_failed: Truncated rewrite without a complete sentence"],
+        "cost": None,
+        "script_errors": [],
+        "harness_error": None,
+    }
+
+
+def test_climb_replays_only_the_requested_levels(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_reading_audit(tmp_path / "rollout" / "bounded" / "audit", audit)
+    native = Trajectory("t", "s", (Step("native", "", (), ()),), "Done.")
+    shortened = Trajectory("t", "s", (Step("short", "", (), ()),), "Done.")
+    replayed: list[str] = []
+    monkeypatch.setattr(
+        ladder,
+        "ladder_variants",
+        lambda *_: iter([("L0", native), ("L1", native), ("L2", shortened)]),
+    )
+    monkeypatch.setattr(ladder, "run_isolated", rejecting(replayed))
+    outcome = climb(
+        make_task(),
+        tmp_path / "rollout",
+        "bounded",
+        tmp_path / "work",
+        tmp_path,
+        0,
+        lambda _: "",
+        levels=("L1", "L2"),
+    )
+    assert replayed == ["L1", "L2"]
+    assert [a["level"] for a in outcome["attempts"]] == ["L1", "L2"]
 
 
 def test_climb_replays_every_level_through_run_isolated(
@@ -271,43 +347,73 @@ def test_climb_replays_every_level_through_run_isolated(
     ]
 
 
-def test_climb_skips_levels_whose_actions_exceed_the_budget(
+READS = tuple(ToolCall(f"c{i}", "read_file", {"filepath": "a.py"}) for i in range(41))
+MANY_TOOLS = Trajectory("t", "s", (Step("", "", READS, ("1",) * 41),), "Done.")
+STATUS = Step("", "", (ToolCall("s", "get_status", {}),), (ok(),))
+MANY_TURNS = Trajectory("t", "s", (STATUS,) * 60, "Done.")
+FITS = Trajectory("t", "s", (Step("short", "", (), ()),), "Done.")
+
+
+def test_climb_skips_a_source_whose_actions_exceed_the_budget(
     tmp_path: Path,
     audit: AuditWriter,
     make_task: Callable[..., TaskRecord],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     write_reading_audit(tmp_path / "rollout" / "u1" / "audit", audit)
-    reads = tuple(ToolCall(f"c{i}", "read_file", {"filepath": "a.py"}) for i in range(41))
-    many = Trajectory("t", "s", (Step("", "", reads, ("1",) * 41),), "Done.")
-    status = Step("", "", (ToolCall("s", "get_status", {}),), (ok(),))
-    long = Trajectory("t", "s", (status,) * 60, "Done.")
-    fits = Trajectory("t", "s", (Step("short", "", (), ()),), "Done.")
     replayed: list[str] = []
-
-    def reject(function: Callable[..., Any], *args: Any) -> Any:
-        replayed.append(args[1])
-        attempt = {"level": args[1], "reasons": ["verify_failed"], "cost": {}}
-        return (
-            Acceptance(False, ("verify_failed",)),
-            trace_cost([], 0, 0.0, compacted=False),
-            attempt,
-        )
-
+    shortened = Trajectory("t", "s", (Step("shorter", "", (), ()),), "Done.")
     monkeypatch.setattr(
-        ladder, "ladder_variants", lambda *_: iter([("L0", many), ("L1", long), ("L2", fits)])
+        ladder,
+        "ladder_variants",
+        lambda *_: iter([("L0", MANY_TOOLS), ("L1", FITS), ("L2", shortened)]),
     )
-    monkeypatch.setattr(ladder, "run_isolated", reject)
+    monkeypatch.setattr(ladder, "run_isolated", rejecting(replayed))
     outcome = climb(
         make_task(), tmp_path / "rollout", "u1", tmp_path / "work", tmp_path, 0, lambda _: ""
     )
-    assert replayed == ["L2"]
+    assert replayed == ["L1", "L2"]
     assert outcome["status"] == "not_fit"
     assert [(a["level"], a["reasons"], a["cost"]) for a in outcome["attempts"]] == [
         ("L0", ["budget_tool_calls"], None),
-        ("L1", ["budget_turns"], None),
+        ("L1", ["verify_failed"], {}),
         ("L2", ["verify_failed"], {}),
     ]
+
+
+@pytest.mark.parametrize(
+    ("source", "pruned", "expected"),
+    [
+        (FITS, MANY_TURNS, [("L0", ["verify_failed"]), ("L1", ["budget_turns"])]),
+        (MANY_TOOLS, MANY_TOOLS, [("L0", ["budget_tool_calls"])]),
+    ],
+)
+def test_climb_stops_when_the_pruned_actions_exceed_the_budget(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+    source: Trajectory,
+    pruned: Trajectory,
+    expected: list[tuple[str, list[str]]],
+) -> None:
+    write_reading_audit(tmp_path / "rollout" / "u1" / "audit", audit)
+    built: list[str] = []
+
+    def variants(*_: object) -> Iterator[tuple[str, Trajectory]]:
+        yield "L0", source
+        yield "L1", pruned
+        built.append("L2")
+        yield "L2", FITS
+
+    monkeypatch.setattr(ladder, "ladder_variants", variants)
+    monkeypatch.setattr(ladder, "run_isolated", rejecting([]))
+    outcome = climb(
+        make_task(), tmp_path / "rollout", "u1", tmp_path / "work", tmp_path, 0, lambda _: ""
+    )
+    assert built == []
+    assert outcome["status"] == "not_fit"
+    assert [(a["level"], a["reasons"]) for a in outcome["attempts"]] == expected
 
 
 def test_replay_level_checks_replayed_actions_and_counts_their_tools(
