@@ -235,11 +235,17 @@ generic filtered-submission response contract and unchanged alpha/baseline contr
 The [finish review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#filtered-finish-comparison-281283)
 owns all20 changed pairs and the reduction in terminal actions without a mean-time
 gain. No candidate is promoted. Repeat the small unstable gain unchanged.
-Experiments284–286 passed fresh actual gates and change only boundary280's import
-verification to one bounded behavioral route, with unchanged boundary and baseline
-controls. The observed None/warning/coordinate losses surviving import justify
-this interaction test, not a claimed improvement. One sequenced follow-up repeats
-exact281–283 packages after that study; fresh gates must precede registration.
+Experiments284–286 completed120 outcomes. The behavioral-verification descendant
+regresses and fails the fitted reserve; it is rejected. The [behavior review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#boundary-behavior-comparison-284286)
+owns all26 changed pairs, check-route noncompliance and the retained failure denominator.
+Experiments287–289 completed another120 unchanged filtered-finish observations.
+Its second net+1 versus alpha still ties baseline, retains losses and supplies no
+overall speed gain. The [repeat review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#filtered-finish-repeat-287289)
+owns all20 changed pairs and the unsuccessful empty-patch correction branch.
+No candidate is promoted. Experiments290–292 passed fresh actual gates and test
+generic separate tool-field/recovery guidance and a separate shell-edit arm against
+the unchanged fast baseline. Preserve its repair/import policy, bounded reads,
+sampling and six-minute caps; do not infer quality from reduced schema errors alone.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.

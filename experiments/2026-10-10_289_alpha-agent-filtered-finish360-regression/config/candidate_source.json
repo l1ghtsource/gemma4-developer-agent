@@ -1,0 +1,100 @@
+{
+  "method": "alpha-agent",
+  "variant": "filtered-finish360",
+  "parent_exp": "2026-10-10_283_alpha-agent-filtered-finish360-regression",
+  "campaign": "filtered-finish360-v1",
+  "source_references": [
+    {
+      "experiment": "2026-10-10_270_alpha-agent-control360-regression",
+      "method": "alpha-agent",
+      "variant": "control360",
+      "candidate_sha256": "387fb58ba2ac0525667ab2d6efc7dab2bea4b0cd5aa43d6c9044d6cef0a4ea6c",
+      "run_sha256": "d160df30261bf71eca71ba2fa0b9b5f8d28f0eb7950eb3bb2024822205900b7a"
+    }
+  ],
+  "hypothesis": "Explaining the official filtered-patch counts avoids post-submission discrepancy loops without removing valid source repairs",
+  "single_change": "Exact registered solver follow-up on a newly declared cohort; no package changes",
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "stage_sampling": {},
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "budget_profile": "six-minute",
+  "compatibility_requirements": {
+    "stock_workspace_only": true
+  },
+  "candidate_sha256": "4170bd2f49b225f8bc67ae1497abc4c99911f2f8e4bad3742c82cf110607c8b3",
+  "submission_files": {
+    "agent.yaml": "e93e0a3d4202a9ab658952b7e9a27d20f4a65d2c71655054582cea8030cb1141",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "b6c786f53a9aa6835e53aee4223445fdd877305f56e8ac9f2c9d10a311586315"
+  },
+  "compatibility_limitations": [
+    "New Kaggle ADK policy synthesis; not a native public-agent reproduction",
+    "A prompt-only 240-second finish target is not an enforced deadline or measured global runtime guarantee",
+    "Adaptive development search needs contemporaneous controls, retained-case review and full external317 confirmation",
+    "Real four-L4 runtime, memory and global reserve remain unverified"
+  ],
+  "external_policy_references": {
+    "method": "andrey-w4-nvg",
+    "sources": {
+      "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+      "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+      "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+    },
+    "prepared_reference_sha256": "47632ea825712b76ef5e9f79e3cc2544654ab3bc7316e5b813dbe87334117400",
+    "transfer": "Generic minimal-action/import-check and affected-sites hypotheses from the readable external-only review; no task examples copied",
+    "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Repeat exact completed281-283 packages on the same40 tasks. Net+1 with4 lost prior solves and slower aggregate mean is unstable; require repeated gains, retained-case review and complete cost. Fewer post-capture tools alone cannot select a winner.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "source_experiments": [
+        281,
+        282,
+        283
+      ],
+      "evidence": [
+        "filtered-finish-final-analysis.json",
+        "filtered-finish-final-audit.json",
+        "filtered-finish-changed-case-review.json",
+        "filtered-finish-terminal-review.json"
+      ],
+      "observed_failures": [
+        "continued actions after a captured nonempty implementation patch",
+        "mistaking filtered files_changed for the complete working-tree count",
+        "repeating an empty submission without a source correction"
+      ]
+    },
+    "n": 40,
+    "specification_sha256": "607ee6398ed7f222bd0620ab20cea983d5cc1eaaee1c7f68938dea200ca353bf"
+  },
+  "search_budget": {
+    "candidates": 3,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Require complete forty-task outcomes for the unchanged alpha control, its filtered-response descendant and the common baseline. Inspect every gain and retained-case loss, nonempty/empty submission behavior, post-success costs and all compaction usage. Reduced overhead alone cannot compensate for solve regression. Reject quality regressions; retain only a repeated promising, usage-complete candidate for unchanged exact external317 confirmation and documented reserve plus real L4 deployment gates. This is an adaptive unseeded comparison, not a blind score.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "387fb58ba2ac0525667ab2d6efc7dab2bea4b0cd5aa43d6c9044d6cef0a4ea6c",
+  "package_origin_exp": "2026-10-10_283_alpha-agent-filtered-finish360-regression"
+}

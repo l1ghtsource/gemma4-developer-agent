@@ -27,9 +27,15 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
-| [2026-10-10_284_baseline-control360-regression](2026-10-10_284_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 8/40; 5 observed PASS | [Running](2026-10-10_284_baseline-control360-regression/metrics.json) | pending |
-| [2026-10-10_285_alpha-agent-control360-regression](2026-10-10_285_alpha-agent-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 4/40; 2 observed PASS | [Running](2026-10-10_285_alpha-agent-control360-regression/metrics.json) | pending |
-| [2026-10-10_286_alpha-agent-boundary-behavior360-regression](2026-10-10_286_alpha-agent-boundary-behavior360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 3/40; 2 observed PASS | [Running](2026-10-10_286_alpha-agent-boundary-behavior360-regression/metrics.json) | pending |
+| [2026-10-10_292_baseline-shell-edits360-regression](2026-10-10_292_baseline-shell-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 0/40 | running | pending |
+| [2026-10-10_291_baseline-tool-arguments360-regression](2026-10-10_291_baseline-tool-arguments360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 0/40 | running | pending |
+| [2026-10-10_290_baseline-control360-regression](2026-10-10_290_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 0/40 | running | pending |
+| [2026-10-10_289_alpha-agent-filtered-finish360-regression](2026-10-10_289_alpha-agent-filtered-finish360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40 | done; 11/40 PASS | inconclusive |
+| [2026-10-10_288_alpha-agent-control360-regression](2026-10-10_288_alpha-agent-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40 | done; 10/40 PASS | reference |
+| [2026-10-10_287_baseline-control360-regression](2026-10-10_287_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40 | done; 11/40 PASS | reference |
+| [2026-10-10_284_baseline-control360-regression](2026-10-10_284_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40 | done; 15/40 PASS | reference |
+| [2026-10-10_285_alpha-agent-control360-regression](2026-10-10_285_alpha-agent-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40 | done; 10/40 PASS | reference |
+| [2026-10-10_286_alpha-agent-boundary-behavior360-regression](2026-10-10_286_alpha-agent-boundary-behavior360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40 | done; 9/40 PASS | reject |
 | [2026-10-10_281_baseline-control360-regression](2026-10-10_281_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40; 11 PASS | [Done; 27.50% all](2026-10-10_281_baseline-control360-regression/metrics.json) | baseline |
 | [2026-10-10_282_alpha-agent-control360-regression](2026-10-10_282_alpha-agent-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40; 10 PASS | [Done; 25.00% all](2026-10-10_282_alpha-agent-control360-regression/metrics.json) | baseline |
 | [2026-10-10_283_alpha-agent-filtered-finish360-regression](2026-10-10_283_alpha-agent-filtered-finish360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40; 11 PASS | [Done; 27.50% all](2026-10-10_283_alpha-agent-filtered-finish360-regression/metrics.json) | inconclusive |

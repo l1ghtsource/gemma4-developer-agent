@@ -108,6 +108,31 @@ ORIGINAL_FINISH = """source diff once. Call submit_patch once; after status=ok r
 end immediately. Do not clean scaffold files or call any further tools."""
 CONDITIONAL_FINISH = """source diff once. Call submit_patch once for that diff and follow the submission
 contract above. Do not clean scaffold files."""
+TOOL_ARGUMENTS = """Tool arguments are separate JSON fields, not text appended to a path or value.
+For read_file use {"filepath":"path.py","start_line":10,"end_line":40};
+filepath contains only the repository path. run_command has one field, command,
+containing the shell command. Put multiline Python in a quoted heredoc:
+python3 - <<'PY'
+... observed-source replacement code ...
+PY
+The shell must receive real newlines. Keep code backslashes inside that quoted
+heredoc; do not run global escape replacements or unquoted command substitution.
+For Python changes, assert that the exact old block occurs once and ast.parse
+the complete candidate before writing it. A rejected syntax check leaves the
+previous source intact. For other formats, use their parser where available.
+"""
+EDIT_ARGUMENTS = """edit_file requires exactly three separate string fields: filepath, old_string,
+new_string. write_file requires filepath and content. Never put old_string's key
+inside new_string, double-escape a code block, or omit the target filepath.
+After one malformed edit/write call, use run_command and a quoted Python heredoc
+for that source change. Do not retry the malformed multi-field payload repeatedly.
+"""
+SHELL_EDITS = """Use run_command for source edits and new files; edit_file and write_file are
+not available. Keep read_file for bounded source observations. A short exact
+replacement is sufficient; preserve unrelated source and the existing scaffold.
+"""
+BASELINE_EDIT = "- Apply the minimal necessary fix or feature directly to the source files using `edit_file` or `write_file`."
+BASELINE_SHELL_EDIT = "- Apply the minimal necessary fix or feature directly to the source files using `run_command` with a short quoted Python heredoc."
 
 
 def completed_source(run: Path) -> dict[str, Any]:
@@ -422,6 +447,73 @@ def build_verification_fork(source_run: Path, output: Path, variant: str) -> Pat
         source_references=[ancestry],
         hypothesis="One bounded behavioral check can catch contract/default/neighbor regressions that survive import-only verification without adding a separate stage",
         single_change="Replace only the import verification paragraph with one adaptive 20-second public behavior or existing-test route and at most one evidenced correction; retain boundary review, tools, stages, sampling and six-minute caps",
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission
+
+
+def build_tool_argument_fork(
+    source_run: Path, output: Path, variant: str, *, shell_edits: bool = False
+) -> Path:
+    """Retain a baseline repair policy while testing argument recovery or shell edits."""
+    ancestry = completed_source(source_run)
+    source = source_run / "config"
+    original = source / "submission"
+    metadata = json.loads((source / "candidate_source.json").read_text())
+    budgets = yaml.safe_load((original / "eval_config.yaml").read_text())["evaluation"]
+    yaml_path = original / "agent.yaml"
+    node = yaml.compose(yaml_path.read_text())
+    fields = (
+        {key.value: value for key, value in node.value}
+        if isinstance(node, yaml.MappingNode)
+        else {}
+    )
+    tools_node = fields.get("tools")
+    tools = (
+        [item.value for item in tools_node.value]
+        if isinstance(tools_node, yaml.SequenceNode)
+        else []
+    )
+    text = (original / "prompts/system.md").read_text()
+    if (
+        ancestry["method"] != "baseline"
+        or metadata.get("stage_sampling")
+        or "sub_agents" in fields
+        or "skills" in fields
+        or not {"read_file", "run_command", "edit_file", "write_file"}.issubset(tools)
+        or budgets != EVALUATION_BUDGETS["six-minute"]
+        or text.count(BASELINE_EDIT) != 1
+        or TOOL_ARGUMENTS in text
+    ):
+        raise ValueError("Tool argument fork requires a root six-minute baseline workspace policy")
+    yaml_text = yaml_path.read_text()
+    if shell_edits:
+        for name in ("edit_file", "write_file"):
+            line = f"  - {name}\n"
+            if tools.count(name) != 1 or yaml_text.count(line) != 1:
+                raise ValueError("Shell edit fork requires unique canonical tool declarations")
+            yaml_text = yaml_text.replace(line, "", 1)
+        text = text.replace(BASELINE_EDIT, BASELINE_SHELL_EDIT, 1)
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    (submission / "prompts/system.md").write_text(
+        TOOL_ARGUMENTS + (SHELL_EDITS if shell_edits else EDIT_ARGUMENTS) + "\n" + text
+    )
+    if shell_edits:
+        (submission / "agent.yaml").write_text(yaml_text)
+    metadata.update(
+        variant=variant,
+        parent_exp=source_run.name,
+        campaign="tool-arguments360-v1",
+        source_references=[ancestry],
+        hypothesis="Observed malformed edit payload loops may be reduced while retaining the fast baseline's repair and verification policy",
+        single_change=(
+            "Remove only edit_file/write_file declarations and replace their edit instruction with a quoted Python command route; add argument/atomic syntax guidance, retaining reads, other tools, repair policy, sampling and caps"
+            if shell_edits
+            else "Prepend generic exact tool-field and one-error shell-recovery guidance; retain every tool, repair/verification instruction, sampling and cap"
+        ),
         candidate_sha256=tree_digest(submission),
         submission_files=tree_hashes(submission),
     )

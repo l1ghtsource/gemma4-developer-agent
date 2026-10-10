@@ -90,6 +90,17 @@ their original bytes. Use `python -m scripts.harnesses.alpha verification-fork
 --source-run ... --variant boundary-behavior360 --output ...`. Compare against the
 unchanged source and common baseline; repeated retained-case losses prevent promotion.
 
+`build_tool_argument_fork` tests malformed edit-payload recovery in a completed
+six-minute baseline while retaining its repair, verification and sampling policy.
+The default prepends generic separate-field guidance and a quoted Python route
+after one malformed edit/write call. With `--shell-edits`, it also removes only
+edit_file/write_file and replaces their edit instruction; bounded read_file and
+all other tools remain. This differs from earlier command-only candidates that
+removed reads and changed the complete repair workflow. Use `python -m
+scripts.harnesses.alpha tool-argument-fork --source-run ... --variant ...
+--output ... [--shell-edits]`. The two variants require fresh actual gates and
+matched retained-case/cost review; fewer schema errors alone do not establish a gain.
+
 `kaggle_improvement.py` builds matched-budget controls and declared descendants of
 completed packaged methods. Efficient and guarded policies compress the repair
 loop; retained policies preserve the original workflow and sampling. Independent

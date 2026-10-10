@@ -857,3 +857,131 @@ gain; do not merge the two hypotheses yet. Technical evidence is in
 .runtime/diagnostics/alpha-search/20261010/filtered-finish-final-analysis.json,
 filtered-finish-final-audit.json, filtered-finish-changed-case-review.json and
 filtered-finish-terminal-review.json. Full frozen evidence stays on node.
+
+## Boundary behavior comparison 284–286
+
+All120 observations completed on the same forty adaptive development tasks after
+fresh actual gates. All120 traces were audited and all26 changed pairs against own
+boundary control and common baseline were manually reviewed, covering39 distinct
+run/task sides. Run285 repeats the exact boundary280 package, despite its control360
+variant name. Run286 changes only its import-check paragraph to adaptive verification.
+
+| Run / policy | PASS | Gain / loss versus boundary | Mean phase1 seconds | Usage complete | Decision |
+|---|---:|---:|---:|---|---|
+| 284 baseline control | 15/40 | — | 249.5 | Yes | Reference |
+| 285 boundary control | 10/40 | — | 290.8 | Yes | Reference |
+| 286 boundary behavior | 9/40 | 3/4 | 321.4 | Yes | Reject |
+
+The three gains use the canonical future-warning class and omitted-argument
+sentinel, retrieve coordinate units through data.coords, and avoid assigning duplicate
+indexed grouping columns. They pass29,517 and26 tests respectively. The warning
+reproducer calls the wrong owning API and continues exploration; the plotting
+reproducer succeeds but is followed by unrelated secondary investigation; the grouping
+reproducer repeatedly returns uninformative empty statistics. Correct source repairs
+and measured PASS do not establish that the added verification caused the gains.
+
+Four retained-case losses remain: inferred bool conversion changes lexical strings;
+duplicate unconnected Loguru helper definitions leave formatting calls untouched;
+Kedro dispatch changes omit the required helper change; Canvasapi retains permissive
+getattr on unrelated types. The last case spends14 checks and proposes changing
+existing tests instead of correcting the source. The successful controls use lexical
+str(cell), connected formatter error handling, consistent caller/helper updates and
+declared-type validation. None is a fixture-only failure to remove from the denominator.
+
+Compared with baseline, boundary285 gains the two plot-label branches and lexical
+wrapping but loses ordered flag deduplication, rollback-bit restoration, warning class,
+LF/CRLF continuation, generator-warning suppression, requested grouping levels and
+numeric version-prefix parsing:2 gains/7 losses. Behavior286 gains plot labels and
+coordinate units but loses flag deduplication, rollback, formatter diagnostics,
+LF/CRLF, notebook helper, generator warning, version parsing and object validation:
+2 gains/8 losses. Both alpha variants exhaust40 tools before a source edit on some
+cases. The version descendant's generated four-example check passes while six
+required tests fail because standalone version output and vendor suffixes are absent
+from its examples. A passing custom check is not sufficient contract coverage.
+
+Verification actions rise from112 in boundary control to138 in behavior286; scratch
+routes rise56→63 and existing-test routes5→19. These are observational action counts,
+including checks before repair, not a count of successful verification. Neither policy
+obeys its single-check guidance consistently. Repeated fixture/API assumptions and
+escaped source edits produce16 timeouts in286 versus13 in285 and8 in284. Import
+verification also fails to enforce its own route, so this is an instruction comparison,
+not an isolated execution of exactly one check per task.
+
+All usage is complete, including full overshooting responses. The fitted120-task
+projection plus two-hour reserve is45845.2 seconds for286, exceeding43200; its mean
+is30.5 seconds higher than own control. Both controls satisfy this cohort proxy rule.
+The own-control conditional repository-cluster interval is[-0.1500,0.1053], but net
+regression, four retained losses and failed reserve suffice to reject286. No full317
+or real L4 deployment qualification follows from this cohort.
+
+Baseline284 also exposes93 malformed tool calls:53 on Pyjanitor,21 on Pymdown and15
+on Tabulate. Repeated missing old_string payloads and misplaced argument keys consume
+model time even when refused calls do not increment the normal counted-tool counter.
+This supports a narrow argument-recovery comparison on the fast baseline, preserving
+its repair/import policy. An independent shell-edit arm removes only edit_file and
+write_file, keeping bounded reads and the remaining tools. Earlier159 removed reads
+and replaced the whole repair workflow at240 seconds; its rejected result remains
+evidence against that broader recipe, not a measured gain for this new intervention.
+
+Evidence is in .runtime/diagnostics/alpha-search/20261010/
+boundary-behavior-final-analysis.json, boundary-behavior-final-audit.json,
+boundary-behavior-changed-case-review.json and boundary-behavior-verification-review.json.
+All raw source patches, scratch patches and evaluator outcomes remain on node.
+
+## Filtered finish repeat 287–289
+
+The unchanged281–283 packages completed another120 observations after fresh gates.
+All120 traces and all20 changed pairs received review, covering30 distinct run/task
+sides. No frozen solver inputs changed between repeats.
+
+| Run / policy | PASS | Gain / loss versus alpha | Mean phase1 seconds | Usage complete | Decision |
+|---|---:|---:|---:|---|---|
+| 287 baseline control | 11/40 | — | 263.0 | Yes | Reference |
+| 288 alpha control | 10/40 | — | 299.4 | Yes | Reference |
+| 289 filtered finish | 11/40 | 3/2 | 295.9 | Yes | Inconclusive |
+
+The candidate gains lexical wrapping, connected notebook caller/helper changes and
+float-valued scalar fallback on both pdf/pmf branches. Wrapping and notebook gains
+repeat the first comparison; scalar fallback is new. It loses Windows continuation
+because LF is checked before CRLF, and loses linked-argument dump/save repair to
+scratch-only exploration. The CRLF loss repeats; the linked-argument loss is new.
+These repairs differ before submission, so they cannot be attributed causally to the
+finish contract. Both repeats gain only one net solve over alpha and retain losses.
+
+Against baseline, both alpha variants gain connected canonical binder integration
+and declared-object validation. Alpha additionally gains CRLF and linked-argument
+validation order; filtered finish gains the notebook helper. Alpha loses lexical
+wrapping, complete numerical overflow handling, grouping-level retention, float scalar
+fallback and quote-style configuration. Filtered finish loses numerical overflow,
+grouping retention and quote-style configuration:3 gains/3 losses, equal baseline's
+11 solves. Its numerical guard omits squared residual; its grouping rewrite drops a
+requested existing level; its quote-style changes corrupt a validator declaration
+with literal newline escapes. The baseline covers both overflow expressions, retains
+requested index levels and connects configuration registration to a safe default.
+
+Across both unchanged repeats, filtered finish records22 PASS observations versus
+20 for alpha and22 for baseline, on the same40 tasks observed twice. These are80
+observations per package, not80 independent tasks. Its mean over both repeats is294.0
+seconds versus288.5 for alpha; there is no overall speed improvement. The second own-
+control interval is[-0.0769,0.1500], and the common-baseline interval[-0.1163,0.1250].
+No candidate is promoted or advanced to full317 from this unstable retained-case evidence.
+
+Actions after the first nonempty patch capture are24→11 in alpha versus filtered
+finish, compared with23→4 in the first study. Baseline itself has25 in this repeat.
+The candidate still reviews scratch counts on Skpro and takes extra actions on Loguru,
+the editor, generator-warning and version tasks. Unlike the first study, its empty-
+patch branch is exercised: Xarray captures zero three times after exhausting40 tools,
+retries malformed edits and receives BudgetExceeded for a correctly shaped edit.
+The prompt does not enforce either one empty-patch correction or immediate nonempty
+termination. No successful zero-patch recovery is demonstrated.
+
+All usage is complete. Baseline and filtered finish satisfy the cohort fitted reserve;
+alpha288 exceeds it slightly. Candidate289 projects42786.8 seconds including the
+two-hour reserve, leaving only413.2 fitted seconds beyond that reserve. The actual
+four-L4 runtime, full317 behavior and deployment parser remain open gates. Fewer
+terminal actions or a cohort fit cannot override the reported real Kaggle overrun.
+
+Evidence is in .runtime/diagnostics/alpha-search/20261010/
+filtered-finish-repeat-final-analysis.json, filtered-finish-repeat-final-audit.json,
+filtered-finish-repeat-changed-case-review.json and filtered-finish-repeat-terminal-review.json.
+Full frozen execution evidence remains on node.

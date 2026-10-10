@@ -8,6 +8,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     build_finish_fork,
     build_generation_fork,
     build_payload_fork,
+    build_tool_argument_fork,
     build_verification_fork,
     reallocate_candidate,
 )
@@ -49,6 +50,11 @@ def main() -> None:
     verification.add_argument("--source-run", type=Path, required=True)
     verification.add_argument("--variant", required=True)
     verification.add_argument("--output", type=Path, required=True)
+    arguments = commands.add_parser("tool-argument-fork")
+    arguments.add_argument("--source-run", type=Path, required=True)
+    arguments.add_argument("--variant", required=True)
+    arguments.add_argument("--shell-edits", action="store_true")
+    arguments.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "build":
         print(build_alpha(args.variant, args.output, args.reference))
@@ -70,8 +76,14 @@ def main() -> None:
         print(build_payload_fork(args.source_run, args.output, args.variant))
     elif args.command == "finish-fork":
         print(build_finish_fork(args.source_run, args.output, args.variant))
-    else:
+    elif args.command == "verification-fork":
         print(build_verification_fork(args.source_run, args.output, args.variant))
+    else:
+        print(
+            build_tool_argument_fork(
+                args.source_run, args.output, args.variant, shell_edits=args.shell_edits
+            )
+        )
 
 
 if __name__ == "__main__":

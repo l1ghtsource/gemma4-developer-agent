@@ -6,17 +6,22 @@ import yaml
 
 from gemma4_agent.harnesses.alpha_candidates import (
     ADAPTIVE,
+    BASELINE_EDIT,
+    BASELINE_SHELL_EDIT,
     CONDITIONAL_FINISH,
     FILTERED_FINISH,
     IMPORT,
     ORIGINAL_FINISH,
     PAYLOAD_BLOCK,
+    SHELL_EDITS,
+    TOOL_ARGUMENTS,
     VARIANTS,
     build_alpha,
     build_boundary_fork,
     build_finish_fork,
     build_generation_fork,
     build_payload_fork,
+    build_tool_argument_fork,
     build_verification_fork,
     completed_source,
     reallocate_candidate,
@@ -412,3 +417,97 @@ def test_payload_fork_rejects_incompatible_delivery(payload_ancestor: Path, defe
     (payload_ancestor / "run.json").write_text(json.dumps(plan))
     with pytest.raises(ValueError, match=r"root agent|instruction block|budget profile"):
         build_payload_fork(payload_ancestor, payload_ancestor.parent / "invalid", "invalid")
+
+
+@pytest.fixture
+def argument_ancestor(ancestor: Path) -> Path:
+    source = reallocate_candidate(
+        ancestor / "config",
+        ancestor.parent / "argument-source/config",
+        "control360",
+        parent_exp=ancestor.name,
+    )
+    run = source.parent.parent
+    (source / "agent.yaml").write_text(
+        "name: repair\ninstruction: !include prompts/system.md\n"
+        "tools:\n  - run_command\n  - read_file\n  - edit_file\n"
+        "  - write_file\n  - submit_patch\n"
+    )
+    (source / "prompts/system.md").write_text("Original repair policy.\n" + BASELINE_EDIT + "\n")
+    metadata = json.loads((source.parent / "candidate_source.json").read_text())
+    metadata["candidate_sha256"] = tree_digest(source)
+    (source.parent / "candidate_source.json").write_text(json.dumps(metadata))
+    (run / "run.json").write_text(
+        json.dumps(
+            {
+                "eval_protocol": "external_dev",
+                "method": "baseline",
+                "variant": "control360",
+                "candidate_sha256": metadata["candidate_sha256"],
+            }
+        )
+    )
+    (run / "metrics.json").write_text(json.dumps({"status": "done", "incomplete": False}))
+    return run
+
+
+@pytest.mark.parametrize("shell_edits", [False, True])
+def test_tool_arguments_preserve_parent_and_unrelated_solver_bytes(
+    argument_ancestor: Path, shell_edits: bool
+) -> None:
+    before = tree_hashes(argument_ancestor)
+    original = argument_ancestor / "config/submission"
+    result = build_tool_argument_fork(
+        argument_ancestor, argument_ancestor.parent / "arguments", "test", shell_edits=shell_edits
+    )
+    assert tree_hashes(argument_ancestor) == before
+    changed = tree_hashes(result)
+    assert {p for p, digest in tree_hashes(original).items() if changed[p] != digest} == (
+        {"prompts/system.md", "agent.yaml"} if shell_edits else {"prompts/system.md"}
+    )
+    original_yaml = yaml.compose((original / "agent.yaml").read_text())
+    result_yaml = yaml.compose((result / "agent.yaml").read_text())
+    assert isinstance(original_yaml, yaml.MappingNode)
+    assert isinstance(result_yaml, yaml.MappingNode)
+    original_tools = {k.value: v for k, v in original_yaml.value}["tools"]
+    result_tools = {k.value: v for k, v in result_yaml.value}["tools"]
+    assert [t.value for t in result_tools.value] == [
+        t.value
+        for t in original_tools.value
+        if not shell_edits or t.value not in {"edit_file", "write_file"}
+    ]
+    prompt = (result / "prompts/system.md").read_text()
+    assert prompt.startswith(TOOL_ARGUMENTS)
+    if shell_edits:
+        assert SHELL_EDITS in prompt
+        assert BASELINE_EDIT not in prompt
+        assert BASELINE_SHELL_EDIT in prompt
+    else:
+        assert prompt.endswith((original / "prompts/system.md").read_text())
+    metadata = json.loads((result.parent / "candidate_source.json").read_text())
+    assert metadata["candidate_sha256"] == tree_digest(result)
+    assert metadata["source_references"][0]["experiment"] == argument_ancestor.name
+
+
+@pytest.mark.parametrize("defect", ["stage", "budget", "missing_tool", "other_family"])
+def test_tool_argument_fork_rejects_incompatible_sources(
+    argument_ancestor: Path, defect: str
+) -> None:
+    source = argument_ancestor / "config/submission"
+    plan = json.loads((argument_ancestor / "run.json").read_text())
+    if defect == "stage":
+        with (source / "agent.yaml").open("a") as stream:
+            stream.write("sub_agents: [repair]\n")
+    elif defect == "budget":
+        (source / "eval_config.yaml").write_text("evaluation: {}\n")
+    elif defect == "missing_tool":
+        path = source / "agent.yaml"
+        path.write_text(path.read_text().replace("  - read_file\n", ""))
+    else:
+        plan["method"] = "alpha-agent"
+    plan["candidate_sha256"] = tree_digest(source)
+    (argument_ancestor / "run.json").write_text(json.dumps(plan))
+    destination = argument_ancestor.parent / "invalid-arguments"
+    with pytest.raises(ValueError, match="root six-minute baseline"):
+        build_tool_argument_fork(argument_ancestor, destination, "invalid")
+    assert not destination.exists()
