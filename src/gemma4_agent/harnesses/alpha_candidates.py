@@ -158,6 +158,16 @@ BASELINE_BEHAVIOR_CHECK = """### 3. One Bounded Behavior Check
 - Bound the check with `timeout 20s`. Preserve its actual exit code, including when printing a short output tail. Successful import alone does not demonstrate correct behavior.
 - If the check demonstrates a source regression, correct the implementation once and rerun the same check. If an untouched dependency/fixture prevents the check or it times out, stop that setup path, compile the changed Python file once and submit the coherent repair. Do not install dependencies, modify tests/configuration, build mocks or start another check route.
 """
+BASELINE_INLINE_CHECK = """### 3. One Bounded Behavior Check
+- After the coherent source edit, use run_command for ONE inline Python check of the actual modified public function: assert the literal required result and one neighboring/default case in the same command. Use a quoted heredoc under `timeout 20s python3 -`, or one already-known relevant existing test node under `timeout 20s`. Do not search for a test route now.
+- Use only inputs and dependencies already available. Do not create any scratch/reproduction/test files, fixtures, mocks or network requests. If the check would require any of them, compile the changed Python file once instead and submit. Do not use write_file to prepare verification.
+- Let incorrect results and exceptions produce a nonzero exit code. Do not catch an error and print success, rewrite the tested function in the check, or pipe away the failure status. A print-only result is not verification.
+- Correct the source once only if this check exposes your implementation error, then rerun the identical command. A timeout, unavailable dependency, fixture problem or erroneous probe ends that route; compile once and submit without constructing another check. After the check, proceed directly to section 4 without cleanup or new exploration.
+"""
+BASELINE_EDIT_FIRST = """## Task Workflow Precedence
+Use the reported problem and repository source as the starting evidence. The task's suggestion to reproduce the bug first is replaced by this workflow: locate the relevant implementation, edit it, then perform the single check in section 3. Do not execute a reproducer or build a verification setup before the first coherent source edit. Read enough of the affected source to connect the repair to its caller; then edit rather than expanding the search for a reproducer.
+
+"""
 BASELINE_VERIFICATION_REPLACEMENTS = {
     "apply the solution, run one import check, and submit.": "apply the solution, run one bounded behavior check, and submit.",
     BASELINE_IMPORT_CHECK: BASELINE_BEHAVIOR_CHECK,
@@ -576,6 +586,66 @@ def build_baseline_verification_fork(source_run: Path, output: Path, variant: st
         candidate_sha256=tree_digest(submission),
         submission_files=tree_hashes(submission),
     )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission
+
+
+def build_baseline_inline_fork(
+    source_run: Path, output: Path, variant: str, *, edit_first: bool = False
+) -> Path:
+    """Replace a completed baseline check route and separately isolate edit precedence."""
+    ancestry = completed_source(source_run)
+    original = source_run / "config/submission"
+    metadata = json.loads((original.parent / "candidate_source.json").read_text())
+    budgets = yaml.safe_load((original / "eval_config.yaml").read_text())["evaluation"]
+    node = yaml.compose((original / "agent.yaml").read_text())
+    fields = (
+        {key.value: value for key, value in node.value}
+        if isinstance(node, yaml.MappingNode)
+        else {}
+    )
+    instruction = fields.get("instruction")
+    text = (original / "prompts/system.md").read_text()
+    marker = "## Core Objective: Fast, Minimal, and Precise Fixes"
+    if (
+        ancestry["method"] != "baseline"
+        or metadata.get("stage_sampling")
+        or "sub_agents" in fields
+        or "skills" in fields
+        or not isinstance(instruction, yaml.ScalarNode)
+        or instruction.tag != "!include"
+        or instruction.value != "prompts/system.md"
+        or budgets != EVALUATION_BUDGETS["six-minute"]
+        or text.count(BASELINE_BEHAVIOR_CHECK) != 1
+        or text.count(marker) != 1
+        or BASELINE_INLINE_CHECK in text
+        or BASELINE_EDIT_FIRST in text
+    ):
+        raise ValueError("Inline fork requires a root six-minute baseline behavior policy")
+    text = text.replace(BASELINE_BEHAVIOR_CHECK, BASELINE_INLINE_CHECK, 1)
+    if edit_first:
+        text = text.replace(marker, BASELINE_EDIT_FIRST + marker, 1)
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    (submission / "prompts/system.md").write_text(text)
+    metadata.update(
+        variant=variant,
+        parent_exp=source_run.name,
+        campaign="baseline-inline360-v1",
+        source_references=[ancestry],
+        hypothesis="Inline true-result verification without new scratch files or fixtures may retain behavioral corrections while reducing probe setup, misleading success and cleanup loops",
+        single_change="Replace only the behavior-check section with one existing-environment inline assertion or known test node; retain tools, localization, repair, sampling, official compactor and six-minute caps",
+        edit_first_precedence=edit_first,
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    if edit_first:
+        metadata["hypothesis"] += (
+            "; a separate matched inline arm isolates explicit edit-before-reproduction precedence"
+        )
+        metadata["single_change"] += (
+            "; add an explicit edit-first precedence paragraph, compared separately against the otherwise identical inline arm"
+        )
     write_json(output / "candidate_source.json", metadata, exclusive=True)
     return submission
 

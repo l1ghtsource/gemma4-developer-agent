@@ -307,8 +307,18 @@ behavioral fork transfers. Experiments311–314 passed fresh actual HTTP/context
 [registered comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-behavioral-verification311314)
 owns312 versus311 and314 versus313. Wait for complete outcomes;inspect actual
 verification compliance,all matched gains/losses,retained solves and full cost.
-Repeat unstable gains unchanged;only stable complete-cost retained-case improvement
-can advance to unchanged full317.
+All160 outcomes completed:10/13/12/10 PASS per40.312 has an inconclusive net+3
+but fails usage/reserve;314 regresses.No candidate advances.The completed
+[review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-behavioral-verification311314)
+owns28 changed pairs,45 successful implementations,the scratch-tool path mismatch,
+misleading print-only probes and missing official compaction usage.Next isolate
+inline verification without new fixtures/files,then an edit-first precedence
+contract,against exact contemporaneous import/behavior0.2 controls.Require actual
+gates,complete retention and full cost before repeat or unchanged full317.
+Experiments315–318 passed fresh actual gates and started160 observations with48
+workers on GPUs4–7.The [comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-inline-and-edit-first315318)
+owns317 versus316 and318 versus317,with exact315 import and316 behavior controls.
+Results pending;inspect route compliance,all changed pairs,retention and full cost.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.

@@ -4,6 +4,7 @@ from pathlib import Path
 from gemma4_agent.harnesses.alpha_candidates import (
     VARIANTS,
     build_alpha,
+    build_baseline_inline_fork,
     build_baseline_verification_fork,
     build_boundary_fork,
     build_finish_fork,
@@ -62,6 +63,11 @@ def main() -> None:
     baseline_verification.add_argument("--source-run", type=Path, required=True)
     baseline_verification.add_argument("--variant", required=True)
     baseline_verification.add_argument("--output", type=Path, required=True)
+    inline = commands.add_parser("baseline-inline-fork")
+    inline.add_argument("--source-run", type=Path, required=True)
+    inline.add_argument("--variant", required=True)
+    inline.add_argument("--edit-first", action="store_true")
+    inline.add_argument("--output", type=Path, required=True)
     arguments = commands.add_parser("tool-argument-fork")
     arguments.add_argument("--source-run", type=Path, required=True)
     arguments.add_argument("--variant", required=True)
@@ -102,6 +108,12 @@ def main() -> None:
         print(build_verification_fork(args.source_run, args.output, args.variant))
     elif args.command == "baseline-verification-fork":
         print(build_baseline_verification_fork(args.source_run, args.output, args.variant))
+    elif args.command == "baseline-inline-fork":
+        print(
+            build_baseline_inline_fork(
+                args.source_run, args.output, args.variant, edit_first=args.edit_first
+            )
+        )
     elif args.command == "tool-argument-fork":
         print(
             build_tool_argument_fork(

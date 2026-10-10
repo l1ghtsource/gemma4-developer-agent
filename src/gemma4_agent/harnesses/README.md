@@ -99,6 +99,16 @@ Use `python -m scripts.harnesses.alpha baseline-verification-fork --source-run .
 --variant ... --output ...`. Compare at each temperature with its unchanged
 control; this is separate from the rejected alpha boundary-verification branch.
 
+`build_baseline_inline_fork` replaces that behavioral route with one inline public
+assertion or already-known test node. Unavailable fixtures end with a compile
+fallback; no scratch file or new setup route is requested. `--edit-first` adds
+only a precedence paragraph to the otherwise identical inline arm. Compare both
+changes separately with their contemporaneous parents; prompt compliance is not
+enforced. Use `python -m scripts.harnesses.alpha baseline-inline-fork --source-run
+... --variant ... --output ... [--edit-first]`. The builder requires a completed,
+hash-verified six-minute baseline behavioral ancestor and preserves all other
+solver bytes. Review actual checks, missed failures, retained solves and full cost.
+
 `build_tool_argument_fork` tests malformed edit-payload recovery in a completed
 six-minute baseline while retaining its repair, verification and sampling policy.
 The default prepends generic separate-field guidance and a quoted Python route

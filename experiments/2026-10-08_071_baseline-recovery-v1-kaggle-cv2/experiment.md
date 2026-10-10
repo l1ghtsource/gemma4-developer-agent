@@ -1558,4 +1558,104 @@ assuming prompt compliance. Preserve context errors,no patches,timeouts and
 missing usage. Repeat an unstable gain unchanged;reject regressions. A stable
 complete-cost gain and120-task projection with two-hour reserve are required
 before unchanged full317. This selected cohort is development evidence;H200
-fitting does not certify real L4 deployment. Results are pending.
+fitting does not certify real L4 deployment.All160 outcomes completed2026-10-10T06:48:49.276777UTC,
+21 minutes24 seconds after research start,about449 observations/hour on four H200.
+Frozen solver,execution,split,SDK and uv inputs were verified before analysis.
+
+|Run|PASS/40|Mean fitted task seconds|Complete usage|120 tasks plus2h reserve,seconds|
+|---|---|---|---|---|
+|311 baseline0.2|10|251.312|Yes|37439.221|
+|312 behavior0.2|13|302.273|No|43554.533;unqualified|
+|313 baseline0|12|255.808|Yes|37978.647|
+|314 behavior0|10|312.973|No|44838.478;unqualified|
+
+312 gains five and loses two against311:net+3/40,repository-cluster95% interval
+[-0.0488,0.2105].314 gains one and loses three against313:net-2/40,interval
+[-0.1538,0.0488].The quality gain in312 is inconclusive and its runtime fails the
+reserve;314 regresses and also fails it.Neither advances unchanged to full317.
+313 versus311 gains three/loses one,interval[-0.0465,0.1538].Across three unchanged
+temperature replicates,baseline solves33/120 and greedy37/120 on40 unique IDs.
+These are repeated-task observations,not120 independent tasks or paired model RNG.
+Greedy's mean is4.5 seconds higher in this wave;the previous speed advantage is unstable.
+
+All160 traces were automatically audited.All28 changed comparison pairs were
+manually reviewed:21 unique pairs,30 distinct sides and9 IDs.All45 successful
+implementation patches and common unresolved summaries were inspected.This does
+not claim manual reading of every full trace.
+
+|Case|Observed mechanism|
+|---|---|
+
+|astanin__python-tabulate-362|311 never edits successfully after29 schema errors and exhausts60 turns;312/313/314 preserve string cells with direct str(cell),11 pass3 skip. Behavior312 probes multiple public cases;schema recovery is also a changed mechanism,not isolated verification causality.|
+|graphistry__pygraphistry-1107_interface|311/313 use concrete instance binding to BoundIR with an instance compiler hook,7 pass.314 uses staticmethod binding;its own smoke check passes but the required instance binder spy fails,4 fail3 pass.312 also retains a concrete instance hook and passes.|
+|holoviz__param-1073|311/313 warn with _ParamFutureWarning before the retained invalid-value assertion,29 pass.312 uses _ParamPendingDeprecationWarning and ValueError,1 fails28 pass,after four erroneous callback probes.314 only declares an unused sentinel and times out,1 fails28 pass. Explicit-None equivalence is unproved.|
+|kedro-org__kedro-4540|311 combines cells but retains the old is_jupyter parameter/helper,1 fails51 pass1 skip.312/313/314 remove the flag and ipylab path and call set_next_input once,52 pass1 skip.312 mocks a public path with an assertion;write_file rejects its /tmp path,so it writes a repository test file instead.|
+|pydata__xarray-10185|311 uses membership on a DataArray,1 fails516 pass.312 reads coordinate/data labels via indexing and narrow exceptions,517 pass8 skip1 xfail1 xpass.312 has no actual behavioral check;the source repair succeeds without evidence that verification caused the gain.|
+|pyomo__pyomo-3541|311 leaves overflow in squared comparison arithmetic,1 fails6 pass5 skip.312 guards affected evaluation and arithmetic,7 pass5 skip. Its public repro exposes overflow and the later source correction solves it,but caught errors print with exit0 and four timeout20s runs exceed the intended route.314 changes an unrelated visitor and explores cleanup;it does not solve.|
+|pypsa__pypsa-1653|311/314 avoid assigning columns already present as index levels,26 pass.313 drops needed levels and returns an empty result,1 fails25 pass.312 consumes its budget reading without a patch.314 creates several probes;the final print-only check reports success on an empty Series and is insufficient to establish the required result.|
+|sktime__skpro-574|311 adds unconditional return res and bypasses DataFrame coercion,1 fails2 pass.312/313 unwrap zero-dimensional scalars and correct both integer-zero defaults,3 pass;314 uses np.float64 and passes. Direct scalar assertions support default corrections,but import-policy313 also performs them.|
+|terrapower__armi-2102|311/313 preserve list-valued settings by declared underlyingType,28 pass.314 tests the runtime files container instead of the declared setting type and times out,4 fail24 pass.312 uses the declared type and passes but builds an elaborate mock repro that prints errors without necessarily failing.|
+
+Six tasks pass in all four arms:Cyclopts609/633,Loguru1451,Dulwich1568,
+Pyinaturalist643 and Toqito1484.Common success preserves connected formatting
+errors,continuation parity,seekable bytes and exported vector generation.
+Cyclopts633 baseline311 removes negative-flag types while the other arms deduplicate;
+the same PASS does not establish semantic equivalence.25 tasks remain unresolved
+in every arm;all environment errors,no patches,timeouts and failed tests remain
+in the denominator.Healthy-only scores stay null.
+
+Checks are often started before editing.Multiple probes,unbounded network tests,
+mocks and scaffold cleanup consume the intended saving.Print-only probes catch
+errors with exit0,or report success on an empty result.The write_file tool rejects
+/tmp paths;Kedro312 then writes a forbidden repository test file.The official
+protected-file filter/restoration remains intact;these signals do not invalidate
+or remove a scorer outcome.Xarray312 succeeds without a behavioral check,while
+Skpro313 corrects defaults under the import-policy control.Causal quality gain
+cannot be assigned to every changed check.
+
+Schemathesis3933 in312/314 has an unreturned official-compaction request,both with
+thinking4096 and no explicit temperature/top_p/output cap.The three-times H200
+hang guard ends phase1 near1091 seconds;measured partial virtual costs212.775 and
+113.056 seconds omit that response.No missing tokens are imputed.Both usage and
+reserve qualifications fail;full returned compactor/overshoot cost remains counted.
+
+Reject314 and312 deployment advancement.The next narrow comparison retains exact
+311 import and312 behavioral0.2 controls.First replace only the check route with
+one inline assertion in the existing environment,without new files,fixtures or
+network dependencies;unavailable checks use one compile fallback.Second add only
+an edit-first precedence contract to that inline route.Review actual compliance,
+true failures/corrections,retention and full cost;prompt limits are not enforcement.
+Require fresh actual gates and complete matched evidence before any promotion.
+
+### Baseline inline and edit-first315318
+
+After complete311–314 review,315–318 register160 observations on the same40
+adaptive failure/retention IDs.315 repeats exact311 import0.2;316 repeats exact312
+behavior0.2.317 changes only the verification section to an inline assertion or
+an already-known existing test node,no scratch files or new fixtures.318 adds
+only an explicit edit-first precedence paragraph to the identical317 policy.
+Primary comparisons are317 versus316 and318 versus317;both must retain solves
+against315/316.312 remains a rejected runtime branch,not a promoted reference.
+
+Inline assertions exercise the actual modified public function,its literal result
+and one neighboring/default case with true failure exit and timeout20s.No new
+files,mocks,network requests or route search are requested.Unavailable setup ends
+with one compile fallback.A source correction permits only the same-command rerun;
+erroneous probes stop rather than creating new routes.318 separately replaces the
+SDK task's suggested pre-edit reproduction with source localization and editing.
+All of these are prompt instructions,not enforced route or timing limits.
+
+All tools,localization/repair,sampling0.2/top_p0.95,root8192/thinking4096,official
+compactor and360s/40tool/60turn/60command caps remain unchanged.All four packages
+compiled and passed fresh actual scoring fixtures with complete usage;effective
+HTTP prompts,all eight stock tools,sampling,32768 context and archive bytes were
+verified before research registration.Study startup took
+84.632 seconds;research started
+2026-10-10T07:15:45.898222+00:00 with48 workers on GPUs4–7.
+
+Require all160 outcomes,all matched gains/losses,retained successful mechanisms
+and actual compliance/cost review.Keep timeouts,agent errors,no patches and every
+missing usage record.Repeat unstable cost-qualified gains unchanged;reject
+regressions or reserve failures.Only stable retained-case gain with full usage and
+120-task projection plus2h reserve advances unchanged to full317.Adaptive40-task
+H200 evidence does not certify real L4 compliance or blind transfer.Results pending.

@@ -6,8 +6,11 @@ import yaml
 
 from gemma4_agent.harnesses.alpha_candidates import (
     ADAPTIVE,
+    BASELINE_BEHAVIOR_CHECK,
     BASELINE_EDIT,
+    BASELINE_EDIT_FIRST,
     BASELINE_IMPORT_CHECK,
+    BASELINE_INLINE_CHECK,
     BASELINE_SHELL_EDIT,
     CONDITIONAL_FINISH,
     FILTERED_FINISH,
@@ -19,6 +22,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     TOOL_ARGUMENTS,
     VARIANTS,
     build_alpha,
+    build_baseline_inline_fork,
     build_baseline_verification_fork,
     build_boundary_fork,
     build_finish_fork,
@@ -631,6 +635,90 @@ def test_baseline_behavior_rejects_ambiguous_or_unmatched_policy_before_copy(
     output = baseline_import_ancestor.parent / "invalid-behavior"
     with pytest.raises(ValueError, match="root six-minute baseline import policy"):
         build_baseline_verification_fork(baseline_import_ancestor, output, "invalid")
+    assert not output.exists()
+
+
+@pytest.fixture
+def baseline_behavior_ancestor(baseline_import_ancestor: Path) -> Path:
+    source = baseline_import_ancestor / "config/submission"
+    path = source / "prompts/system.md"
+    path.write_text(
+        "## Core Objective: Fast, Minimal, and Precise Fixes\n"
+        + path.read_text().replace(BASELINE_IMPORT_CHECK, BASELINE_BEHAVIOR_CHECK)
+    )
+    plan_path = baseline_import_ancestor / "run.json"
+    plan = json.loads(plan_path.read_text()) | {"candidate_sha256": tree_digest(source)}
+    plan_path.write_text(json.dumps(plan))
+    return baseline_import_ancestor
+
+
+def test_inline_precedence_is_separate_from_the_verification_route(
+    baseline_behavior_ancestor: Path,
+) -> None:
+    original = baseline_behavior_ancestor / "config/submission"
+    before = tree_hashes(baseline_behavior_ancestor)
+    inline, direct = [
+        build_baseline_inline_fork(
+            baseline_behavior_ancestor,
+            baseline_behavior_ancestor.parent / name,
+            name,
+            edit_first=edit_first,
+        )
+        for name, edit_first in [("inline", False), ("direct", True)]
+    ]
+    assert tree_hashes(baseline_behavior_ancestor) == before
+    for candidate in [inline, direct]:
+        changed = {
+            name
+            for name, digest in tree_hashes(candidate).items()
+            if digest != tree_hashes(original)[name]
+        }
+        assert changed == {"prompts/system.md"}
+        prompt = (candidate / "prompts/system.md").read_text()
+        assert BASELINE_BEHAVIOR_CHECK not in prompt
+        assert prompt.count(BASELINE_INLINE_CHECK) == 1
+        metadata = json.loads((candidate.parent / "candidate_source.json").read_text())
+        assert metadata["candidate_sha256"] == tree_digest(candidate)
+        assert metadata["submission_files"] == tree_hashes(candidate)
+        assert metadata["source_references"][0]["candidate_sha256"] == tree_digest(original)
+    direct_text = (direct / "prompts/system.md").read_text()
+    assert (
+        direct_text.replace(BASELINE_EDIT_FIRST, "", 1)
+        == (inline / "prompts/system.md").read_text()
+    )
+
+
+@pytest.mark.parametrize(
+    "defect", ["missing", "duplicate", "include", "stage", "budget", "family", "precedence"]
+)
+def test_inline_rejects_unmatched_or_already_modified_parent_before_copy(
+    baseline_behavior_ancestor: Path, defect: str
+) -> None:
+    source = baseline_behavior_ancestor / "config/submission"
+    if defect in {"missing", "duplicate", "precedence"}:
+        path = source / "prompts/system.md"
+        text = path.read_text()
+        if defect == "missing":
+            text = text.replace(BASELINE_BEHAVIOR_CHECK, "", 1)
+        else:
+            text += BASELINE_BEHAVIOR_CHECK if defect == "duplicate" else BASELINE_EDIT_FIRST
+        path.write_text(text)
+    elif defect == "include":
+        path = source / "agent.yaml"
+        path.write_text(path.read_text().replace("prompts/system.md", "prompts/other.md"))
+    elif defect == "stage":
+        path = source.parent / "candidate_source.json"
+        path.write_text(json.dumps(json.loads(path.read_text()) | {"stage_sampling": {"a": {}}}))
+    elif defect == "budget":
+        (source / "eval_config.yaml").write_text("evaluation: {max_time_minutes: 4}\n")
+    plan_path = baseline_behavior_ancestor / "run.json"
+    plan = json.loads(plan_path.read_text()) | {"candidate_sha256": tree_digest(source)}
+    if defect == "family":
+        plan["method"] = "alpha-agent"
+    plan_path.write_text(json.dumps(plan))
+    output = baseline_behavior_ancestor.parent / "invalid-inline"
+    with pytest.raises(ValueError, match="root six-minute baseline behavior policy"):
+        build_baseline_inline_fork(baseline_behavior_ancestor, output, "invalid")
     assert not output.exists()
 
 
