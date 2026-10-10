@@ -393,6 +393,12 @@ the generic fixture. Keep these rejected technical observations. The next fixtur
 explicitly requests available script dispatch without changing solver bytes or
 external task issues. This tests capability; quality runs must separately audit
 actual adoption, retention and total overhead.
+Experiments339–344 passed fresh actual dispatch, issue, usage and retention gates
+and started954 observations on the fixed159 IDs. The
+[component comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#contract-components339344)
+owns controls, technical-gate limitations and decisions. Keep its one controller
+and frozen inputs; inspect the waiting completed-analysis job before any follow-up.
+Require every matched gain/loss and actual adoption/cost before new selection.
 Completed outcomes determine subsequent branches and unchanged full317 advancement.
 Preserve the full development denominator and resolve missing usage accounting
 before candidate promotion. Preserve package hashes and declared substitutions;

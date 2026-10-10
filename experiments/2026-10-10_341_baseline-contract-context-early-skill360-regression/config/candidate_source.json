@@ -1,0 +1,192 @@
+{
+  "method": "baseline",
+  "parent_exp": "2026-10-10_319_baseline-control360-regression",
+  "variant": "contract-context-early-skill360",
+  "campaign": "contract-systems360-v2",
+  "hypothesis": "Bounded contract evidence, pre-write guards and discriminating import checks may reduce observed missed callers, malformed edits and self-confirming verification under the same six-minute allocation",
+  "single_change": "Common coherent single-loop policy and six stock tools versus exact baseline; component descendants add only their declared skill/tool/verification mechanism versus the new loop control. Combined candidate bundles all three. Root sampling and common runtime remain unchanged",
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "thinking_budget": 4096,
+      "include_thoughts": true
+    }
+  },
+  "stage_sampling": {},
+  "candidate_sha256": "b4a9a8ceebc230e49479f6a33dc25a1578802a8c9fb1d76d58150afdd3154970",
+  "compatibility_requirements": {
+    "contract_features": [
+      "context"
+    ],
+    "single_stage_issue": true
+  },
+  "external_reference": {
+    "source": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+    "source_files": {
+      "agents/w4/w4-nvg/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+      "agents/w4/w4-nvg/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+      "agents/w4/w4-nvg/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "agents/w4/w4-nvg/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+    },
+    "result": "57/159 at 480s/28tools, not a matched 240s score",
+    "manifest": "2026-10-09T20:29:24.011005+00:00",
+    "transfer_limitation": "Original graph tool declarations retained. Our pinned external evaluator has no populated graphs/embeddings, as in the inherited Andrey stubbed external dataset. This is a normalized-budget package replay on official SDK 0.2.11, not original v29 runtime parity. The generic FastAPI docs_src example is source policy text, not a worked task/solution; denied prompts and worked demonstrations are excluded."
+  },
+  "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+  "borrowed_at_utc": "2026-10-09T20:29:24.011005+00:00",
+  "source_parent": null,
+  "files_sha256": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+    "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+  },
+  "solver_files_sha256": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "986689bff250c4112a94d7c47403f71ee9b7eeaf5234b09c62ca64fef2d8ffc5",
+    "prompts/system.md": "0c655189cbe97421ae31856d9a6598fd7e1e684c8bc749a82a44b01c11725219"
+  },
+  "adapter_policy": "No adapters; all model calls use Gemma.",
+  "reproduction_scope": "Custom single-loop Gemma Kaggle system derived from the completed baseline; coherent policy, stock-tool changes and permitted deterministic skills are declared component comparisons, not a native upstream agent reproduction",
+  "parent_candidate_sha256": "c8037588abb503b7a91d707c812045f83410539f3e4e928bf5f475ec0f6efecb",
+  "compatibility_limitations": [
+    "Official SDK 0.2.11 replaces original v29 0.2.10; controls use the same epoch.",
+    "Original graph tool declarations retained; research graph/embedding assets are unpopulated; no native Andrey runtime parity claim.",
+    "Research H200 batching/virtual L4 fit does not establish real L4 timing compliance."
+  ],
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "component_search",
+    "selection": {
+      "cohort_manifest": "experiments/_splits/cv_v2/search_half_v1/manifest.json",
+      "cohort_manifest_sha256": "873918d980555af31b848afc2a29d99a090721dc15459735261fc84641eddc81",
+      "description": "User-authorized fixed159 identity-hash search cohort, source order. No score-based task selection or reseeding. All arms receive the same IDs; all317 remain development-exposed. Exact original control and common coherent-loop control distinguish bundled policy changes from component changes.",
+      "evidence_owner": "experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md",
+      "primary_sources": [
+        {
+          "repo": "OpenAutoCoder/Agentless",
+          "commit": "5ce5888b9f149beaace393957a55ea8ee46c9f71",
+          "date": "2024-12-22T19:29:28Z",
+          "files": [
+            {
+              "path": "agentless/repair/repair.py",
+              "sha256": "5bbd34d00a214624a7c01b44f96990dbe2cdb9ba60709b2571936eeb00b6bac7",
+              "url": "https://raw.githubusercontent.com/OpenAutoCoder/Agentless/5ce5888b9f149beaace393957a55ea8ee46c9f71/agentless/repair/repair.py"
+            }
+          ]
+        },
+        {
+          "repo": "SWE-agent/SWE-agent",
+          "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+          "date": "2026-07-16T15:21:18Z",
+          "files": [
+            {
+              "path": "tools/edit_anthropic/bin/str_replace_editor",
+              "sha256": "bb36c0d244c820b31d92ed46ced6ba2588a52b482058a71321175dfaba1b0ff3",
+              "url": "https://raw.githubusercontent.com/SWE-agent/SWE-agent/3ea751c087f32b16e039a2233dd6eefecef325d5/tools/edit_anthropic/bin/str_replace_editor"
+            }
+          ]
+        },
+        {
+          "repo": "microsoft/SWE-Edit",
+          "commit": "60ca6730714670a91bd6a48a53356be85e145248",
+          "date": "2026-07-13T21:41:07Z",
+          "files": [
+            {
+              "path": "README.md",
+              "sha256": "4bd31dcf50d6298f32c837fc23e4b5d51dde0bfc75bfeef19b3757c2b816174d",
+              "url": "https://raw.githubusercontent.com/microsoft/SWE-Edit/60ca6730714670a91bd6a48a53356be85e145248/README.md"
+            },
+            {
+              "path": "src/sweedit/tools/llm_file_editor.py",
+              "sha256": "d453719ba7f2b6a0948a726c0351d1a5e10fea1b6ea5cb8b9349d51b12aca809",
+              "url": "https://raw.githubusercontent.com/microsoft/SWE-Edit/60ca6730714670a91bd6a48a53356be85e145248/src/sweedit/tools/llm_file_editor.py"
+            },
+            {
+              "path": "src/sweedit/tools/llm_editor.py",
+              "sha256": "e3d6f2f36367fdbd1dc28f1a5b55d9b5fe534c47ff42495a64a054e012ce222a",
+              "url": "https://raw.githubusercontent.com/microsoft/SWE-Edit/60ca6730714670a91bd6a48a53356be85e145248/src/sweedit/tools/llm_editor.py"
+            }
+          ]
+        },
+        {
+          "repo": "ozyyshr/RepoGraph",
+          "commit": "6c3977d87845993bf2c0359b4ac752278d7f3c45",
+          "date": "2025-04-01T07:00:11Z",
+          "files": [
+            {
+              "path": "README.md",
+              "sha256": "48096c4c2039efeb48cab486b89d937cc0259d69fc1eba2b1bf558333272e339",
+              "url": "https://raw.githubusercontent.com/ozyyshr/RepoGraph/6c3977d87845993bf2c0359b4ac752278d7f3c45/README.md"
+            },
+            {
+              "path": "construct_graph.py",
+              "error": "HTTP Error 404: Not Found"
+            },
+            {
+              "path": "repograph/construct_graph.py",
+              "sha256": "6fe72908e8334dc9bcd2a9ca330a05269b63c99659e135bf7e77bbbb2cdad5f3",
+              "url": "https://raw.githubusercontent.com/ozyyshr/RepoGraph/6c3977d87845993bf2c0359b4ac752278d7f3c45/repograph/construct_graph.py"
+            }
+          ]
+        }
+      ]
+    },
+    "n": 159,
+    "specification_sha256": "cb5c8a5ba8117b960c4e64ba7cd41f0550eb3c02cade1df0eb81ca0a952d65c2"
+  },
+  "search_budget": {
+    "candidates": 6,
+    "observations_per_candidate": 159,
+    "replicates": 1
+  },
+  "selection_rule": "Complete all954 observations, exact baseline and common contract-loop contemporaneous controls. Compare context,guarded edit and paired-import diagnostic components separately,then combined. Retain every task and classify all matched gains/losses and prior-success regressions,actual helper/guard/probe use,late/no edits,timeouts and complete nested/compaction/overshooting usage. Generated assertions and lexical uses are diagnostics,not hidden verifier guarantees. Missing usage or120-task fitted cost plus7200s reserve above43200 prevents deployment selection. Reject regressions; advance promising unchanged solver bytes to full external317 confirmation and repeat unstable gains. Half159 is adaptive prompt search,not a blind validation or a127/317 claim. Do not compare different SDK epochs as isolated solver gains. Explicit one-time skill loading is moved to the first instruction for skill-bearing arms after v3 technical fixtures bypassed all scripts. Scripts, generic public-default fixture, control solver, sampling and caps remain unchanged; actual invocation gates still precede registration. Loop-control bytes remain identical. Technical public_contracts fixture explicitly requests each available packaged script; quality issues remain the exact external159 problem statements. This does not establish natural feature adoption. Preserve both failed generic-fixture gates and audit actual script usage in quality outcomes.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "47632ea825712b76ef5e9f79e3cc2544654ab3bc7316e5b813dbe87334117400",
+  "submission_files": {
+    "agent.yaml": "6f7dbc2c6428c5252145509378bc4eb190fd00a3ecf85d5dadb5b16ce90d4175",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "6a4dd59c51fc34ddd5aca7bf19f472c2a7ca119dbf11ab463dfd1174ff57145a",
+    "skills/contract-tools/SKILL.md": "06f1c4e89e3521c9af211d6de99b6de10dd4c3cd171789738db5c2a416230cd3",
+    "skills/contract-tools/scripts/context.py": "c1e225776b864af2de0cab8f61841ef6af47f9d79c725fa28dae8d55974cd484"
+  },
+  "source_references": [
+    {
+      "experiment": "2026-10-10_319_baseline-control360-regression",
+      "method": "baseline",
+      "variant": "control360",
+      "candidate_sha256": "3439313ba8e6ed4f9e188afd11552834545031af995f46cfa56120b553eed9aa",
+      "run_sha256": "8f23484ebc214888cd33fc6195edb4008e66f4e18d1e60aa54af7e035a9b9a89"
+    }
+  ],
+  "package_origin_exp": "2026-10-10_268_baseline-control360-regression",
+  "contract_features": [
+    "context"
+  ],
+  "contract_limitations": [
+    "Context use sites are bounded lexical candidates, not a complete directed call graph",
+    "Probe substitutes normal imports only; generated assertions are not hidden validation",
+    "Skill invocation, correction counts and early-finish reserve are guidance",
+    "Shell/write tools can bypass guarded edits; audit actual actions",
+    "External159 search remains adaptively exposed development; require full317 confirmation"
+  ],
+  "compatibility_repair": {
+    "previous_variant": "contract-context360",
+    "previous_sha256": "d703e3aee0f66dd680ecbe0274fa0738908aff3d2d5a51612827e9e534e19d14",
+    "reason": "Actual v3 model fixtures passed behavior but bypassed every declared script. Put one-time skill loading first, before navigation, without changing scripts, sampling, caps or generic fixture. No v3 quality runs registered."
+  }
+}

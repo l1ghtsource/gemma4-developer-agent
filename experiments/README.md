@@ -27,6 +27,12 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-10_339_baseline-control360-regression](2026-10-10_339_baseline-control360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
+| [2026-10-10_340_baseline-contract-loop-early-skill360-regression](2026-10-10_340_baseline-contract-loop-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
+| [2026-10-10_341_baseline-contract-context-early-skill360-regression](2026-10-10_341_baseline-contract-context-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
+| [2026-10-10_342_baseline-contract-edit-early-skill360-regression](2026-10-10_342_baseline-contract-edit-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
+| [2026-10-10_343_baseline-contract-probe-early-skill360-regression](2026-10-10_343_baseline-contract-probe-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
+| [2026-10-10_344_baseline-contract-combined-early-skill360-regression](2026-10-10_344_baseline-contract-combined-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 159 planned | — | running |
 | [2026-10-10_302_baseline-literal-headroom6144-regression](2026-10-10_302_baseline-literal-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 11/40; unstable; narrow fitted reserve |
 | [2026-10-10_301_baseline-headroom6144-regression](2026-10-10_301_baseline-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 8/40; second headroom regression |
 | [2026-10-10_300_baseline-literal-edits360-regression](2026-10-10_300_baseline-literal-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 10/40; literal gain not reproduced |

@@ -1927,3 +1927,38 @@ mechanism gate and matched quality comparison before any improvement claim.
 
 Raw analysis, verification, paired reviews and timing evidence remain in
 .runtime/diagnostics/alpha-search/20261010; frozen run inputs remain in each experiment.
+
+### Contract components339344
+
+The completed331–338 comparison retained331 as the strongest quality reference
+without runtime qualification. The subsequent six-arm search uses exactly the
+frozen159 search_half_v1 IDs in source order, one unseeded replicate, shared
+360s/40tools/60turns/60command caps and unchanged root sampling.339 repeats331's
+solver bytes;340 is the coherent single-loop control.341/342/343 add bounded
+source context, guarded edits or paired base/current import assertions respectively;
+344 combines all three. Compare components to340 and the bundled loop to339.
+These are permitted Kaggle skill packages, not native agent reproductions.
+
+Generic v3 fixtures passed behavior but bypassed all scripts; v4 early loading
+enabled edit and combined execution while separate context/probe still bypassed
+their routes. Both technical campaigns stopped before research registration.
+Their immutable inputs and observations remain in diagnostics. New v5 technical
+fixtures explicitly request available script dispatch on the same public default
+and explicit-input behavior. All six actual model/scorer gates passed, including
+full unique issue delivery, sampling and complete usage, before339–344 registration.
+All candidate bytes are identical to v4; external159 issues remain unchanged.
+Explicit technical dispatch establishes capability, not natural use or quality.
+Audit actual scripts, shell bypasses, malformed edits and assertions on real tasks.
+
+Research started2026-10-10T15:46:20.259208UTC with48 independent workers on GPUs4–7.
+Startup took78.871 seconds. All954 outcomes are required; frozen run inputs and
+ordered cohort bindings were verified after registration. A read-only completed
+analyzer waits for the entire controller and servers to exit, then records both
+control comparisons, all changed pairs, successful/failed implementations and
+actual feature adoption. No second inference controller runs.
+
+No quality winner is selected yet. Keep every timeout, no patch, agent error and
+unknown usage. Reject net regressions and runtime failures; repeat unstable gains
+and advance promising unchanged packages to complete matched317 confirmation.
+Half-set scores are adaptive development feedback. Missing usage and H200 timing
+cannot qualify a deployment; require complete cost and the documented reserve rule.
