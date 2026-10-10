@@ -117,7 +117,11 @@ def test_completion_tokens_are_counted_as_a_plain_prompt(monkeypatch: pytest.Mon
     )
     message = {"role": "assistant", "content": "Done.", "reasoning_content": "ok"}
     _, completion = vllm_counters(8600)
-    assert asyncio.run(completion(message)) == 11
+
+    async def count() -> int:
+        return await completion(message)
+
+    assert asyncio.run(count()) == 11
     assert bodies == [
         {"model": MODEL_ALIAS, "prompt": completion_text(message), "add_special_tokens": False}
     ]
