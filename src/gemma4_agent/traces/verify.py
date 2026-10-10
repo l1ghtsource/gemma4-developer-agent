@@ -1,9 +1,10 @@
 import shlex
 import subprocess
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
+from uuid import uuid4
 
 from unidiff import PatchSet
 from unidiff.errors import UnidiffParseError
@@ -55,8 +56,20 @@ def filter_protected(patch: str) -> str:
     try:
         files = PatchSet(patch)
     except UnidiffParseError:
-        return patch
-    return "".join(str(item) for item in files if not is_protected(item.path))
+        return ""
+
+    def path_is_protected(p: str) -> bool:
+        if p == "/dev/null":
+            return False
+        if p.startswith("a/") or p.startswith("b/"):
+            p = p[2:]
+        return is_protected(p)
+
+    return "".join(
+        str(item)
+        for item in files
+        if not (path_is_protected(item.source_file) or path_is_protected(item.target_file))
+    )
 
 
 def parse_log_pytest(log: str) -> dict[str, str]:
@@ -71,7 +84,7 @@ def parse_log_pytest(log: str) -> dict[str, str]:
     return statuses
 
 
-def verification_script(task: TaskRecord) -> str:
+def verification_script(task: TaskRecord, test_timeout: int = 600) -> str:
     return "\n".join(
         [
             f"cd {shlex.quote(task.repo_dir)} || exit 92",
@@ -82,14 +95,19 @@ def verification_script(task: TaskRecord) -> str:
             " || { echo APPLY_AGENT_FAILED; exit 90; }",
             "fi",
             "git apply --whitespace=nowarn /patches/test.diff || { echo APPLY_TEST_FAILED; exit 91; }",
-            task.test_cmd,
+            f"timeout -k 10 {test_timeout} /bin/bash -c {shlex.quote(task.test_cmd)}",
         ]
     )
 
 
-def docker_command(image: str, patch_dir: Path, script: str) -> list[str]:
+def docker_command(image: str, patch_dir: Path, script: str, name: str = "") -> list[str]:
     mount = f"{patch_dir.resolve()}:/patches:ro"
-    return ["docker", "run", "--rm", *SANDBOX_LIMITS, "-v", mount, image, "/bin/bash", "-c", script]
+    cmd = ["docker", "run", "--rm"]
+    if name:
+        cmd.extend(["--name", name])
+    cmd.extend(SANDBOX_LIMITS)
+    cmd.extend(["-v", mount, image, "/bin/bash", "-c", script])
+    return cmd
 
 
 @dataclass(frozen=True)
@@ -98,6 +116,7 @@ class Verification:
     exit_code: int
     failed_tests: tuple[str, ...]
     log_tail: str
+    statuses: dict[str, str] = field(default_factory=dict)
 
 
 def verify_patch(
@@ -113,17 +132,31 @@ def verify_patch(
     (workdir / "agent.diff").write_text(filter_protected(agent_patch))
     (workdir / "test.diff").write_text(task.test_patch)
     required = (*task.fail_to_pass, *task.pass_to_pass)
-    command = docker_command(task.image_name, workdir, verification_script(task))
+    container_name = f"traces-verify-{uuid4().hex}"
+    script = verification_script(task, test_timeout=timeout)
+    command = docker_command(task.image_name, workdir, script, name=container_name)
     try:
-        completed = runner(command, capture_output=True, text=True, timeout=timeout, check=False)
+        completed = runner(
+            command, capture_output=True, text=True, timeout=timeout + 60, check=False
+        )
     except subprocess.TimeoutExpired:
-        return Verification(False, 124, required, "verification timeout")
+        runner(
+            ["docker", "kill", container_name],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return Verification(False, 124, required, "verification timeout", {})
     log = completed.stdout + completed.stderr
     (workdir / "test.log").write_text(log)
     statuses = parse_log_pytest(log)
     failed = tuple(test for test in required if statuses.get(test) not in SUCCESS)
     return Verification(
-        bool(task.fail_to_pass) and not failed, completed.returncode, failed, log[-4000:]
+        bool(task.fail_to_pass) and not failed,
+        completed.returncode,
+        failed,
+        log[-4000:],
+        statuses,
     )
 
 
@@ -145,6 +178,10 @@ def gate_task(task: TaskRecord, workdir: Path, *, runner: Runner = subprocess.ru
         if not gold.resolved:
             return Gate(False, f"gold_failed_{attempt}")
     empty = verify_patch(task, "", workdir / "empty", runner=runner)
-    if not set(task.fail_to_pass) & set(empty.failed_tests):
+    f2p_tests = set(task.fail_to_pass)
+    f2p_statuses = {test: empty.statuses[test] for test in f2p_tests if test in empty.statuses}
+    if not f2p_statuses:
+        return Gate(False, "empty_patch_unverifiable")
+    if not f2p_tests & set(empty.failed_tests):
         return Gate(False, "empty_patch_resolves")
     return Gate(True, "ok")

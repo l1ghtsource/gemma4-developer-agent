@@ -33,7 +33,11 @@ class FakeRunner:
         self.commands.append(command)
         if "rev-list" in command[-1]:
             return subprocess.CompletedProcess(command, self.history_code, "", "")
-        mount = next(part for part in command if part.endswith(":/patches:ro"))
+        if "docker" in command[0] and "kill" in command:
+            return subprocess.CompletedProcess(command, 0, "", "")
+        mount = next((part for part in command if part.endswith(":/patches:ro")), None)
+        if mount is None:
+            return subprocess.CompletedProcess(command, 0, "", "")
         label = Path(mount.removesuffix(":/patches:ro")).name
         return subprocess.CompletedProcess(command, 0, self.logs[label], "")
 
@@ -68,6 +72,25 @@ def test_filter_protected_keeps_only_source_files() -> None:
     assert filter_protected("") == ""
 
 
+def test_filter_protected_fails_closed_on_malformed_patch() -> None:
+    malformed = (
+        "diff --git a/conftest.py b/conftest.py\n--- a/conftest.py\n"
+        "+++ b/conftest.py\n@@ -1,10 +1 @@\n-a\n"
+    )
+    assert filter_protected(malformed) == ""
+
+
+def test_filter_protected_removes_renames() -> None:
+    rename_patch = (
+        "diff --git a/tests/helpers.py b/pkg/helpers.py\n"
+        "similarity index 100%\n"
+        "rename from tests/helpers.py\n"
+        "rename to pkg/helpers.py\n"
+    )
+    result = filter_protected(rename_patch)
+    assert result == ""
+
+
 def test_parse_log_pytest_reads_summary_lines() -> None:
     log = "collected 2\n" + FAILING + "ERROR tests/x.py::test_e\nSKIPPED [1] tests/x.py:3: no\n"
     assert parse_log_pytest(log) == {
@@ -82,22 +105,18 @@ def test_script_applies_patches_before_tests(make_task: Callable[..., TaskRecord
     script = verification_script(make_task())
     assert script.index("/patches/agent.diff") < script.index("/patches/test.diff")
     assert script.splitlines()[0] == "cd /wtforms || exit 92"
-    assert script.splitlines()[-1] == "pytest -rA tests/test_fields.py"
+    assert "timeout -k 10 600" in script.splitlines()[-1]
 
 
 def test_docker_command_matches_sandbox_limits(tmp_path: Path) -> None:
     command = docker_command("img", tmp_path, "true")
-    assert command[:9] == [
-        "docker",
-        "run",
-        "--rm",
-        "--network",
-        "none",
-        "--memory",
-        "4g",
-        "--cpus",
-        "2",
-    ]
+    assert command[:3] == ["docker", "run", "--rm"]
+    assert "--network" in command
+    assert "none" in command
+    assert "--memory" in command
+    assert "4g" in command
+    assert "--cpus" in command
+    assert "2" in command
     assert f"{tmp_path.resolve()}:/patches:ro" in command
 
 
@@ -116,11 +135,19 @@ def test_verify_patch_requires_every_listed_test(
 def test_verify_patch_reports_timeouts(
     tmp_path: Path, make_task: Callable[..., TaskRecord]
 ) -> None:
+    commands: list[list[str]] = []
+
     def runner(command: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
-        raise subprocess.TimeoutExpired(command, 600)
+        commands.append(command)
+        if "docker" in command[0] and "kill" not in command:
+            raise subprocess.TimeoutExpired(command, 600)
+        return subprocess.CompletedProcess(command, 0, "", "")
 
     result = verify_patch(make_task(), "", tmp_path / "t", runner=runner)
     assert (result.resolved, result.exit_code) == (False, 124)
+    kill_cmds = [cmd for cmd in commands if "docker" in cmd[0] and "kill" in cmd]
+    assert len(kill_cmds) == 1
+    assert kill_cmds[0][1] == "kill"
 
 
 def test_gate_accepts_a_healthy_task(tmp_path: Path, make_task: Callable[..., TaskRecord]) -> None:
@@ -136,6 +163,7 @@ def test_gate_accepts_a_healthy_task(tmp_path: Path, make_task: Callable[..., Ta
         ({"gold-1": FAILING, "gold-2": PASSING, "empty": FAILING}, 0, "gold_failed_1"),
         ({"gold-1": PASSING, "gold-2": FAILING, "empty": FAILING}, 0, "gold_failed_2"),
         ({"gold-1": PASSING, "gold-2": PASSING, "empty": PASSING}, 0, "empty_patch_resolves"),
+        ({"gold-1": PASSING, "gold-2": PASSING, "empty": ""}, 0, "empty_patch_unverifiable"),
     ],
 )
 def test_gate_rejections(
