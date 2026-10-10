@@ -158,7 +158,7 @@ acceptance:
 
 | Level | Operation | Model |
 |---|---|---|
-| L0 select | Take the bounded run if it succeeded; otherwise the successful unbounded run with the lowest cost | No |
+| L0 select | Take the successful unbounded run with the lowest cost. A successful bounded run that is not accepted natively is climbed first, from L1, and the unbounded run follows if it does not fit | No |
 | L1 prune | Remove actions after the final `submit_patch`, invalid calls, failed `edit_file` attempts superseded by a later edit, exact repeats, and reads or searches whose result shares no path or identifier with any retained later action. Keep only the last check after the final edit | No |
 | L2 shorten | Rewrite each retained thought to at most 80 tokens | Gemma as editor |
 
@@ -185,7 +185,8 @@ session or the scripted endpoint receives an unexpected request.
 
 A trajectory is accepted when:
 
-1. every replayed action succeeds;
+1. every replayed action succeeds or fails exactly as it did in the source run (same
+   error type), and no budget or timeout error is accepted;
 2. the submitted patch resolves the task in container B;
 3. the replayed run fits the budget defined in [Cost model](#cost-model);
 4. every edited file was read earlier in the same trajectory;
@@ -205,10 +206,11 @@ teacher, sample_id, compression_level, messages, tools,
 l4_seconds_before, l4_seconds_after, tool_calls, turns, peak_prompt_tokens
 ```
 
-`messages` and `tools` are the final replay request plus the final assistant response,
-unchanged. Chat-template rendering and loss masks belong to training. Datasets, logs
-and images live on the server under `~/gemma4-traces/<run>/`; Git holds code,
-configuration and the pilot report.
+`messages` and `tools` are the final replay request plus the final assistant response.
+Assistant turns are normalized to one `reasoning_content` key, with provider fields
+and None values dropped. Chat-template rendering and loss masks belong to training.
+Datasets, logs and images live on the server under `~/gemma4-traces/<run>/`; Git holds
+code, configuration and the pilot report.
 
 ## Status, resumption and failures
 
