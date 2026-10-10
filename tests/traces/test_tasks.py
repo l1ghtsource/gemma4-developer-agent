@@ -1,0 +1,160 @@
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from gemma4_agent.traces.tasks import (
+    TaskRecord,
+    excluded_repositories,
+    node_ids,
+    organizer_row,
+    read_tasks,
+    rejection_reason,
+    select_tasks,
+    unguessable_names,
+    write_tasks,
+)
+
+
+def make_row(**overrides: Any) -> dict[str, Any]:
+    row: dict[str, Any] = {
+        "instance_id": "wtforms__wtforms-614",
+        "repo": "wtforms/wtforms",
+        "base_commit": "a" * 40,
+        "problem_statement": "Flags should return None.",
+        "patch": "+x = None\n",
+        "test_patch": "",
+        "created_at": "2020-05-31 15:27:12",
+        "image_name": "docker.io/swerebenchv2/wtforms-wtforms:614-848d28d",
+        "language": "python",
+        "license": "BSD-3-Clause",
+        "interface": "",
+        "FAIL_TO_PASS": ["tests/test_fields.py::test_a"],
+        "PASS_TO_PASS": [],
+        "install_config": {"test_cmd": "pytest -rA", "log_parser": "parse_log_pytest"},
+        "meta": {
+            "llm_metadata": {
+                "detected_issues": {"B1": False, "B2": False},
+                "intent_completeness": "complete",
+                "test_alignment_issues": [],
+            }
+        },
+    }
+    row.update(overrides)
+    return row
+
+
+def test_eligible_row_has_no_rejection() -> None:
+    assert rejection_reason(make_row(), set()) is None
+
+
+@pytest.mark.parametrize(
+    ("overrides", "reason"),
+    [
+        ({"language": "js"}, "not_python_pytest"),
+        (
+            {"install_config": {"test_cmd": "go test", "log_parser": "parse_log_go"}},
+            "not_python_pytest",
+        ),
+        ({"license": "GPL-3.0"}, "license"),
+        ({"license": "custom-check-github"}, "license"),
+        ({"repo": "fastapi/fastapi"}, "excluded_repository"),
+        ({"repo": "schemathesis/schemathesis"}, "excluded_repository"),
+        ({"FAIL_TO_PASS": []}, "quality"),
+        (
+            {
+                "meta": {
+                    "llm_metadata": {
+                        "detected_issues": {"B1": True},
+                        "intent_completeness": "complete",
+                        "test_alignment_issues": [],
+                    }
+                }
+            },
+            "quality",
+        ),
+        (
+            {
+                "meta": {
+                    "llm_metadata": {
+                        "detected_issues": {},
+                        "intent_completeness": "partial",
+                        "test_alignment_issues": [],
+                    }
+                }
+            },
+            "quality",
+        ),
+    ],
+)
+def test_rejection_reasons(overrides: dict[str, Any], reason: str) -> None:
+    excluded = {"schemathesis/schemathesis"}
+    assert rejection_reason(make_row(**overrides), excluded) == reason
+
+
+def test_names_missing_from_the_issue_are_rejected() -> None:
+    row = make_row(
+        interface="Method: Widget.render_flag(self)\nLocation: wtforms/widgets.py",
+        patch="+    def render_flag(self):\n+        return None\n",
+    )
+    assert rejection_reason(row, set()) == "unguessable_names"
+    named = make_row(
+        interface=row["interface"],
+        patch=row["patch"],
+        problem_statement="Add Widget.render_flag returning None.",
+    )
+    assert rejection_reason(named, set()) is None
+
+
+def test_private_and_existing_names_are_not_required(make_task: Callable[..., TaskRecord]) -> None:
+    task = make_task(
+        interface="Method: Flags.__getattr__(self, name)\nFunction: helper()",
+        patch="+    def __getattr__(self, name):\n-def helper():\n+def helper():\n",
+    )
+    assert unguessable_names(task) == set()
+
+
+def test_selection_caps_each_repository_and_is_deterministic() -> None:
+    rows = [make_row(instance_id=f"a__a-{i}", repo="a/a") for i in range(5)]
+    rows += [make_row(instance_id=f"b__b-{i}", repo="b/b") for i in range(2)]
+    first, funnel = select_tasks(rows, set(), size=10, per_repo=3)
+    second, _ = select_tasks(list(reversed(rows)), set(), size=10, per_repo=3)
+    assert [task.instance_id for task in first] == [task.instance_id for task in second]
+    assert sum(task.repo == "a/a" for task in first) == 3
+    assert funnel == {"input": 7, "eligible": 7, "selected": 5}
+    limited, _ = select_tasks(rows, set(), size=2, per_repo=3)
+    assert len(limited) == 2
+
+
+def test_selection_can_target_ids() -> None:
+    rows = [make_row(instance_id="x__x-1", repo="x/x"), make_row(instance_id="y__y-1", repo="y/y")]
+    tasks, funnel = select_tasks(rows, set(), only=frozenset({"y__y-1"}))
+    assert [task.instance_id for task in tasks] == ["y__y-1"]
+    assert funnel["input"] == 1
+
+
+def test_node_ids_accepts_lists_and_python_list_strings() -> None:
+    assert node_ids("['t.py::a', 't.py::b']") == ("t.py::a", "t.py::b")
+    assert node_ids(["t.py::a"]) == ("t.py::a",)
+    assert node_ids(None) == ()
+
+
+def test_organizer_row_hides_the_solution(make_task: Callable[..., TaskRecord]) -> None:
+    row = organizer_row(make_task())
+    assert row["patch"] == row["test_patch"] == row["hints_text"] == ""
+    assert row["problem_statement"].startswith("Flags should")
+
+
+def test_tasks_round_trip(tmp_path: Path, make_task: Callable[..., TaskRecord]) -> None:
+    task = make_task()
+    write_tasks(tmp_path / "tasks.jsonl", [task])
+    assert read_tasks(tmp_path / "tasks.jsonl") == {task.instance_id: task}
+    assert task.repo_dir == "/wtforms"
+
+
+def test_excluded_repositories_read_the_cv2_manifest(tmp_path: Path) -> None:
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"metadata": [{"repo": "a/a"}, {"repo": "b/b"}]}))
+    assert excluded_repositories(manifest) == {"a/a", "b/b"}
