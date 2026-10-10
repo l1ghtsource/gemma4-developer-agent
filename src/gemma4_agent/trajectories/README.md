@@ -40,6 +40,14 @@ actual outcomes and costs in the experiment. Its `--require-complete` mode requi
 every planned outcome and the completed export audit; pending cases retain their
 denominator. Report code is separate from the frozen inference producer.
 
+Audit version2 binds every SFT action, intention and observation to the compact
+plan and fresh execution ledger. It recomputes both native verdicts from their
+JUnit files, checks patch/evidence hashes, reconciles provider summaries against
+request/response journals, and recomputes stored budgets and loss labels. When
+this audit is added to an already running collection, pin its separate analysis
+source before use; keep the frozen inference source unchanged. The final export
+must pass the stricter audit after the controller's original automatic audit.
+
 ## Isolation and acceptance
 
 The teacher receives the original issue and clean base only. The compressor sees

@@ -62,6 +62,8 @@ def link_source(path: Path, root: Path) -> Path:
     """Frozen config copies keep links relative to the original repository input."""
     parts = path.relative_to(root).parts
     if parts[0] == "experiments":
+        if len(parts) > 5 and parts[2] == "registrations" and parts[4] == "source":
+            return root.joinpath(*parts[5:])
         for index, part in enumerate(parts):
             if part == "config" or part.endswith("_inputs"):
                 relative = parts[index + 1 :]

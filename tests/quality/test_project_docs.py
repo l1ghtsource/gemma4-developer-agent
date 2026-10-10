@@ -141,6 +141,14 @@ def test_nested_source_snapshot_links_keep_repository_layout(tmp_path: Path) -> 
     assert docs.link_source(frozen, tmp_path) == original
 
 
+def test_registered_analysis_source_keeps_original_link_targets(tmp_path: Path) -> None:
+    original = tmp_path / "src/pkg/README.md"
+    frozen = tmp_path / "experiments/run/registrations/audit-v2/source/src/pkg/README.md"
+    assert docs.link_source(frozen, tmp_path) == original
+    registration = tmp_path / "experiments/run/registrations/audit-v2/README.md"
+    assert docs.link_source(registration, tmp_path) == registration
+
+
 def test_experiment_template_links_work_before_and_after_copy(tmp_path: Path) -> None:
     reference = tmp_path / "skills/playbook/contract.md"
     reference.parent.mkdir(parents=True)
