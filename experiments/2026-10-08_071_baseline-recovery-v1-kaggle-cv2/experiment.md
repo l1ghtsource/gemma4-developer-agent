@@ -1144,3 +1144,99 @@ DVC reservation failure, rather than repeating269's bundled output/thinking cut.
 Neither variant changes official compactor settings or adds a serving clamp.
 Both need contemporaneous controls, all registered outcomes, prior-solve retention,
 complete usage and the existing reserve rule before unchanged full317 advancement.
+
+## Literal and context headroom295298
+
+Experiments295–298 completed all160 registered observations on the same40 adaptive
+failure/retention IDs. Baseline295 repeats293, shell296 repeats294, literal297
+prepends generic delimiter/count/parse/call-site guidance to294, and298 changes only
+baseline root output8192 to6144 while retaining thinking4096. All four use the same
+official SDK,32k context,360-second allocation and complete-cost protocol. Research
+ran04:00:39–04:21:48UTC with12 workers per permitted GPU4–7, about454 task observations
+per hour across four H200 GPUs including task work and excluding preceding startup.
+This is research throughput, not sequential L4 throughput.
+
+| Run | PASS/all40 | Gains/losses versus295 | Mean fitted stage1 s | Complete usage | Fitted120 +2h reserve s | Decision |
+|---|---:|---:|---:|---|---:|---|
+|295 baseline |12/40 |— |237.9 |no |35821.1, incomplete |reference; cost unqualified |
+|296 shell |10/40 |4/6 |277.1 |no |40528.6, incomplete |no stable gain; reject promotion |
+|297 literal |13/40 |6/5 |265.0 |no |39069.6, incomplete |unstable gain; repeat unchanged |
+|298 output6144 |11/40 |4/5 |257.6 |yes |38184.1 |quality regresses; diagnostic reference only |
+
+Paired repository-cluster95% rate intervals for296/297/298 against295 are
+[-0.2162,0.0976],[-0.1463,0.1842] and[-0.1944,0.1395]. Against296 shell,
+297 has7 gains/4 losses, net+3, interval[-0.0789,0.2308]. None isolates a stable
+quality gain. Across the three unchanged baseline/shell comparisons290/292,
+293/294 and295/296, baseline has32/120 and shell33/120 rollout solves on the same40
+tasks, not120 unique tasks. Neither shell nor this aggregate justifies full317.
+
+295/296/297 reject DVC requests with8192 output and a prompt of at least24577.
+Their rejected/unreturned requests leave usage incomplete.295 also has an unreturned
+timeout request in Jsonargparse717 and Schemathesis3933. Keep these outcomes in every
+40-task denominator; their reported cost sums are unqualified lower bounds.298
+progresses through DVC edits with6144 and complete usage, but retains a timeout and
+6 failed/77 passed tests. Removing a request rejection does not solve DVC.298's
+120-task projection plus7200-second reserve fits this cohort, without qualifying
+real L4 deployment. Full overshooting responses and official compaction are counted.
+
+All160 traces were audited and all41 changed comparison pairs reviewed through
+full patches, evaluator outputs and actions for59 distinct sides across18 IDs.
+Technical evidence is retained under .runtime/diagnostics/alpha-search/20261010/
+literal-headroom-{final-analysis,final-audit,changed-case-review,mechanism-review}.json.
+Complete node artifacts remain authoritative. Independent model RNG and adaptively
+chosen tasks prevent these mechanisms from isolating prompt/tool-route causality.
+
+| Changed task | Observed successful mechanism and failure retained |
+|---|---|
+|Cyclopts609 |296/297 bound help/version lookup and removal before --;81 tests pass.295 times out exploring the same path without a source repair. |
+|Dulwich1568 |297 connects parity/newline helpers to both branches;298 strips LF/optional CR before parity. Both83 pass2 skip.295 mishandles CRLF;296 adds a disconnected helper with the same ordering defect. |
+|Param1073 |295/297 normalize omitted what=None and warn on non-None values;29 pass.296 times out without a repair. Passing tests do not establish explicit-None versus omitted-argument behavior. |
+|Marshmallow2925 |296 includes the required attribute names in exception messages;224 pass.295 has two message-contract failures and297 produces no repair before timeout. |
+|Pyinaturalist643 |296/297/298 buffer response.content in BytesIO;41 pass.295 confuses presence of seek with actual seek support;UnsupportedOperation remains. |
+|Kedro4540 |295/297 update caller and helper together using get_ipython().set_next_input;52 pass1 skip.296/298 change only caller behavior;one failure remains. |
+|PyPSA1653 |295 preserves grouping keys and aligned columns;26 pass.296/298 reset index levels and misalign grouping;one/twenty failures.297 explores pandas without a repair. |
+|Skpro574 |295 fixes shared float-zero defaults and scalar extraction;3 pass.296/298 leave np.int64 default zeros;one failure.297 explores broadcasts until timeout. |
+|Loguru1451 |295 guards formatting;297 inserts a parsed, connected helper across six branches;24 pass.296 writes broken indentation and times out.295/297 syntax events are recovered. |
+|Pyomo3541 |295 guards evaluations and squared line-search arithmetic;7 pass5 skip.296/297/298 miss one site or squared arithmetic;one failure each. |
+|Xarray10185 |295 directly indexes labels with fallback and296 checks coordinate/dimension membership;517 pass.297/298 use DataArray membership and miss coordinates;one failure. |
+|Dulwich1699 |298 prioritizes explicit system path before NOSYSTEM;103 pass2 skip.295 nests the override under NOSYSTEM absence;one failure. |
+|Canvas716 |297 validates declared types/attributes while retaining required AttributeError;62 pass.295 hides it under TypeError;296 permissively accepts wrong types. |
+|SQLmetadata625 |297 overrides unsupported() at the existing preserving generator;10 pass.295/296 suppress the parser or warnings but miss generator behavior. |
+|Graphistry1107 |295/296 export a concrete binder and invoke its lowering hook;7 pass.297 makes it abstract and its default hook optional;all seven fail. This task tests the requested skeleton, not general graph reasoning. |
+|Jsonargparse839 |298 removes an overly strict class-spec key filter;54 pass1 skip12 subtests.295 exhausts40 exploration calls without a repair. |
+|Spack51723 |297 extracts the leading numeric version and preserves a fallback;15 pass.295 breaks short version strings;296 accidentally includes windows.2 suffix digits. |
+|SQLfluff7622 |296 registers default/config metadata;33 config tests pass, without proving complete SQLite fix behavior.297 changes RF06 but omits metadata/default wiring;7 failures.295 explores until timeout. |
+
+297's guidance is not enforced. Dulwich and Loguru parse before writing but omit
+replacement-count checks. SQLfluff checks counts and syntax per replacement, writes
+the first change before validating the second, and still omits related config wiring.
+Toqito first writes escaped triple-double docstrings, then recovers with a raw
+triple-single delimiter. SQLacodegen297 produces no observed source edit. The
+prompt cannot be reported as an atomic editing implementation or complete syntax fix.
+
+No-source-edit timeout counts295/296/297/298 are8/7/7/5. Syntax signals are3/6/3/2;
+they include recovered errors and the pre-existing Pyserde generated-code defect,
+so they are not counts of invalid final patches. Shared successes across all four
+retain Cyclopts633 negative-flag deduplication, Tabulate string wrapping, ARMI
+declared scalar/list settings and exported real/complex Toqito generation. Other
+prior solves are unstable. Guard syntax and import checks cannot validate default,
+exception, precedence, alignment or caller/config contracts.
+
+The next comparison repeats295 baseline and297 literal unchanged, retains298 only
+as a diagnostic6144 reference, and changes only root output8192 to6144 in297.
+The new package preserves thinking4096, prompt, tools, official compactor and all
+time/tool/turn caps. Its solver digest is
+79e77d31d49da81a4b19538efd6cec08f45997c0ddebf535e7b0b79f4ae44d5c.
+CPU compilation passes for all four; fresh actual execution gates must pass before
+research registration. Review all160 outcomes against contemporaneous controls,
+including both literal and6144 component controls for the combined descendant.
+No full317 promotion follows without stable repeated retention and complete cost.
+
+Experiments299–302 passed fresh actual execution, HTTP sampling/context and scored
+fixture gates, and began the160-observation comparison at04:37:08UTC. They are
+299 unchanged baseline,300 unchanged literal,301 unchanged6144 diagnostic reference
+and302 literal6144. Startup was78.5 H200 seconds; twelve workers per GPU4–7 share
+the four model servers. All40 task IDs and order match295–298. No interim candidate
+is selected. Compare302 to both300 and301 as explicit component controls, and
+review against299 as the overall reference. The earlier control packages and all
+frozen inputs remain unchanged.

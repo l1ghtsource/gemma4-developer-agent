@@ -1,0 +1,125 @@
+{
+  "method": "baseline",
+  "parent_exp": "2026-10-10_297_baseline-literal-edits360-regression",
+  "variant": "literal-headroom6144",
+  "campaign": "generation-room360-v1",
+  "hypothesis": "A smaller root output allowance, with optional thinking reduction, leaves more prompt room and may reduce overshooting-call cost without changing the repair workflow",
+  "single_change": "Normalize session caps to the common 360-second profile, then reduce root output and optionally thinking allowance; keep tools, verification, workflow and other sampling unchanged",
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 6144,
+    "thinking_config": {
+      "thinking_budget": 4096,
+      "include_thoughts": true
+    }
+  },
+  "stage_sampling": {},
+  "candidate_sha256": "79e77d31d49da81a4b19538efd6cec08f45997c0ddebf535e7b0b79f4ae44d5c",
+  "compatibility_requirements": {},
+  "external_reference": {
+    "source": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+    "source_files": {
+      "agents/w4/w4-nvg/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+      "agents/w4/w4-nvg/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+      "agents/w4/w4-nvg/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "agents/w4/w4-nvg/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+    },
+    "result": "57/159 at 480s/28tools, not a matched 240s score",
+    "manifest": "2026-10-09T20:29:24.011005+00:00",
+    "transfer_limitation": "Original graph tool declarations retained. Our pinned external evaluator has no populated graphs/embeddings, as in the inherited Andrey stubbed external dataset. This is a normalized-budget package replay on official SDK 0.2.11, not original v29 runtime parity. The generic FastAPI docs_src example is source policy text, not a worked task/solution; denied prompts and worked demonstrations are excluded."
+  },
+  "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+  "borrowed_at_utc": "2026-10-09T20:29:24.011005+00:00",
+  "source_parent": null,
+  "files_sha256": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+    "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+  },
+  "solver_files_sha256": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "986689bff250c4112a94d7c47403f71ee9b7eeaf5234b09c62ca64fef2d8ffc5",
+    "prompts/system.md": "0c655189cbe97421ae31856d9a6598fd7e1e684c8bc749a82a44b01c11725219"
+  },
+  "adapter_policy": "No adapters; all model calls use Gemma.",
+  "reproduction_scope": "Original readable package except declared common budget normalization; source hashes and runtime differences retained.",
+  "parent_candidate_sha256": "c8037588abb503b7a91d707c812045f83410539f3e4e928bf5f475ec0f6efecb",
+  "compatibility_limitations": [
+    "Official SDK 0.2.11 replaces original v29 0.2.10; controls use the same epoch.",
+    "Original graph tool declarations retained; research graph/embedding assets are unpopulated; no native Andrey runtime parity claim.",
+    "Research H200 batching/virtual L4 fit does not establish real L4 timing compliance."
+  ],
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Same40 adaptive failure/retention tasks, retaining all prior outcomes. Literal297 gives13 versus12 baseline,6 gains5 losses; against shell296 it gives7 gains4 losses. All intervals include zero and DVC usage is incomplete. Headroom298 gives11 versus12 with complete usage and fixes the request rejection but not DVC. Repeat the unchanged literal and baseline, retain an unchanged6144 diagnostic reference, then isolate6144 in the literal descendant.",
+      "source_cohort": "2026-10-10_295_baseline-control360-regression",
+      "source_experiments": [
+        295,
+        296,
+        297,
+        298
+      ],
+      "evidence": [
+        "literal-headroom-final-analysis.json",
+        "literal-headroom-final-audit.json",
+        "literal-headroom-changed-case-review.json",
+        "literal-headroom-mechanism-review.json"
+      ],
+      "observed_failures": [
+        "DVC output reservation rejection with8192 in all3 policies",
+        "all-replacement/parse prompt guidance is inconsistently followed",
+        "semantic and no-source-edit failures remain; all count against40"
+      ]
+    },
+    "n": 40,
+    "specification_sha256": "074a7f1ad402f9e2d94f954579feea3f16308c50152601f3c9d9654efc379f82"
+  },
+  "search_budget": {
+    "candidates": 4,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Require all160 observations; contemporaneous baseline, exact literal repeat, unchanged6144 diagnostic reference and literal6144 single-parameter descendant on the same40 IDs. Primary compare literal and headroom to baseline and literal6144 to exact literal; also compare literal6144 to6144 reference for guidance retention. Keep every loss/error/timeout and full cost. No source-specific examples, new tool/turn/time allocations or compactor cap. Reject regressions; require stable repeated paired improvement with complete usage,120-task projection plus2h reserve before unchanged full317. This adaptive cohort and H200 timing cannot qualify actual L4 deployment.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "bc6cc86fb8aeecd66ba82d5d145153711e21401b8b64609d7d893d194b0535cb",
+  "submission_files": {
+    "agent.yaml": "69a05e8571fb92619b0cfe0ade80be8ee4f5a4e541e28802197e19aaafc0ef4f",
+    "configs/sampling.yaml": "051271f837ebfc765f98d953b695f62b7be6648ceac11b799b782714f7b8440b",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "7df2ba0f5e9ea32251f4298e0b43148c1e400afe135a648d7b511e4bb3a5f122"
+  },
+  "source_references": [
+    {
+      "experiment": "2026-10-10_297_baseline-literal-edits360-regression",
+      "method": "baseline",
+      "variant": "literal-edits360",
+      "candidate_sha256": "bc6cc86fb8aeecd66ba82d5d145153711e21401b8b64609d7d893d194b0535cb",
+      "run_sha256": "8bae6b92730610b8a9e2df46286abfbfd9b2baa856eb1a6938e500f4b1b9993a"
+    }
+  ],
+  "package_origin_exp": "2026-10-10_268_baseline-control360-regression",
+  "generation_parent_sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "thinking_budget": 4096,
+      "include_thoughts": true
+    }
+  }
+}

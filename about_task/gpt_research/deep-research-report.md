@@ -258,9 +258,20 @@ No unchanged full317 advancement is justified. The next registered comparison
 retains both controls and tests generic literal/count guidance separately from
 baseline output6144 with thinking4096 retained. Require fresh actual gates and
 complete matched retention/cost evidence; neither changes the official compactor.
-Experiments295–298 passed fresh actual gates and started the160-observation
-comparison with12 workers per GPU4–7. Review297 against both shell296 and baseline295,
-and298 against baseline295. Preserve the repeated controls and every failure.
+Experiments295–298 completed all160 observations. Literal guidance gives13/40
+versus12/40 baseline and10/40 shell, with retained losses and paired intervals
+including zero. The [literal/headroom review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#literal-and-context-headroom295298)
+owns all41 changed comparison pairs,59 distinct sides and the incomplete-cost
+qualification. Shell has no stable repeated gain. Output6144 eliminates the observed
+DVC reservation rejection but still fails that task and regresses to11/40 overall;
+its cohort timing has complete usage and fits the reserve. No candidate is promoted.
+Repeat the exact literal and baseline, retain unchanged6144 as a diagnostic
+reference and test only6144 output in the literal descendant. Thinking4096,
+official compactor, tools and all other caps remain unchanged. Fresh actual
+execution gates precede registration of the next160 observations on the same40 IDs.
+Experiments299–302 passed those gates and started the registered comparison with
+12 workers per GPU4–7. Compare302 to300 literal and301 reservation controls,
+as well as contemporaneous299 baseline; repeat unstable gains unchanged.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.
