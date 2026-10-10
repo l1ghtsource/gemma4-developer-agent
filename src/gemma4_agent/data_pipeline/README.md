@@ -274,9 +274,10 @@ stops new work with the queue intact. Source snapshots and patches remain unchan
 `status.json` distinguishes completed attempts, native acceptance, functional
 quarantine and unresolved environments. `complete_attempts` does not imply
 `complete_execution` while environment blockers remain. `outcomes.json` retains
-one row per candidate and references its actual execution evidence. Native acceptance
-still requires the existing issue alignment/leakage review and benchmark overlap
-checks before approved solver/training export. Teacher rollout gates are unchanged.
+one row per candidate and references its actual execution evidence. Native dataset
+export uses automated execution and provenance checks without mandatory manual
+approval. Known negative quality decisions remain exclusions. Benchmark overlap,
+official harness compatibility and teacher rollout gates are unchanged.
 Concurrent checkpoint writers use independent temporary files before atomic rename.
 Status reports active and failed worker loops; an unexpected worker exception stops
 new claims and preserves its diagnostic instead of silently reducing concurrency.
@@ -286,6 +287,8 @@ assembles an immutable release with separate solver snapshots and evaluator patc
 per-task frozen environment configurations, attribution, verification evidence and
 SHA256 bindings. `--review-root` reuses matching quality decisions from earlier
 curation runs. Every queue candidate appears in evaluator `all-outcomes.json`.
-Final export refuses unfinished work, unresolved environments or missing quality
-decisions. `--allow-partial` explicitly produces an intermediate release with
-`is_final=false` while those conditions remain. It never promotes unreviewed tasks.
+Final export refuses unfinished work or unresolved environments. `--allow-partial`
+produces a ready verified subset with `is_final=false` while the full queue remains
+unfinished. Manual approval is not required. Each selected task must have stable
+test transitions, unchanged source assets, its frozen environment and matching
+historical issue provenance; existing negative decisions are preserved.

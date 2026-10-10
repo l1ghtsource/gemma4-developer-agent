@@ -32,8 +32,13 @@ def test_final_export_refuses_unresolved_candidates(
     assert not destination.exists()
 
 
-def test_release_requires_bound_review_and_keeps_labels_outside_solver(
-    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch, stages: list[StageResult]
+@pytest.mark.parametrize("decision", [None, "accepted", "quarantine"])
+def test_release_needs_no_manual_review_and_preserves_known_exclusions(
+    tmp_path: Path,
+    candidate: Candidate,
+    monkeypatch: pytest.MonkeyPatch,
+    stages: list[StageResult],
+    decision: str | None,
 ) -> None:
     run = tmp_path / "run"
     run.mkdir()
@@ -75,16 +80,21 @@ def test_release_requires_bound_review_and_keeps_labels_outside_solver(
     monkeypatch.setattr(corpus_export, "check_assets", lambda *_: None)
     monkeypatch.setattr(corpus_export, "historical_problem", lambda *_: candidate.problem_statement)
     destination = tmp_path / "release"
-    with pytest.raises(ValueError, match="quality decisions"):
-        corpus_export.export_corpus(run, destination, review_roots=[])
-    record_review(
-        root,
-        candidate.task_id,
-        "accepted",
-        "Original issue matches the tested behavior and does not disclose the patch.",
-    )
+    if decision is not None:
+        record_review(
+            root,
+            candidate.task_id,
+            "accepted" if decision == "accepted" else "quarantine",
+            "Original issue matches the tested behavior and does not disclose the patch.",
+        )
     manifest = corpus_export.export_corpus(run, destination, review_roots=[])
     assert manifest["is_final"]
+    assert not manifest["manual_review_required"]
+    if decision == "quarantine":
+        assert manifest["accepted_count"] == 0
+        assert manifest["known_quality_excluded"] == [candidate.task_id]
+        assert (destination / "solver/tasks.jsonl").read_text() == ""
+        return
     assert manifest["accepted_count"] == manifest["total_candidates"] == 1
     solver = (destination / "solver/tasks.jsonl").read_text()
     assert "private" not in solver

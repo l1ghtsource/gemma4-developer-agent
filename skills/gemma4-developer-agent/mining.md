@@ -101,6 +101,13 @@ graph/index_builder_version, retrieval_asset_hashes
 IDs/provenance in version control; large archives, tests, rollouts and secrets in
 ignored/versioned storage with content hashes. No API tokens in logs or artifacts.
 
+Native corpus export uses automated execution, environment and original-issue
+provenance checks. Manual quality approval is not required; retain already identified
+negative alignment/leakage decisions as exclusions. Export completed native subsets
+while the full candidate queue continues, and distinguish subset readiness from
+full-corpus completion. Native acceptance does not establish official harness
+compatibility, benchmark isolation or permission to start teacher rollouts.
+
 ## Teacher bake-off and collection
 
 GLM-5.3 is a verified available candidate; Qwen3.8-27B and Qwen3-Coder family serve

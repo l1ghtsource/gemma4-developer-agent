@@ -54,7 +54,6 @@ def export_corpus(
         raise ValueError("Dataset destination already exists; releases are immutable")
     selected = []
     outcomes = []
-    pending_review = []
     for row in rows:
         outcome = dict(row)
         if row["state"] != "native_accepted":
@@ -76,11 +75,9 @@ def export_corpus(
         if reasons or f2p != record.required_f2p or p2p != record.required_p2p:
             raise ValueError("Native acceptance has incomplete or changed test evidence")
         review = bound_review(source, review_roots, candidate, verification)
-        outcome["quality_review"] = review["decision"] if review else "pending"
+        outcome["quality_review"] = review["decision"] if review else "not_required"
         outcomes.append(outcome)
-        if review is None:
-            pending_review.append(candidate.task_id)
-        elif review["decision"] == "accepted":
+        if review is None or review["decision"] == "accepted":
             config_path = source.parent.parent / "config.json"
             config = PipelineConfig.model_validate_json(config_path.read_text())
             if record.config_sha256 != sha256(config_path.read_bytes()):
@@ -94,10 +91,6 @@ def export_corpus(
                 raise ValueError("Original issue provenance changed")
             check_assets(candidate, source)
             selected.append((source, candidate, record, review, config_path))
-    if pending_review and not allow_partial:
-        raise ValueError(
-            f"Final dataset requires quality decisions for {len(pending_review)} native tasks"
-        )
     staging = destination.with_name(destination.name + ".partial")
     if staging.exists():
         raise ValueError("Incomplete export already exists; inspect it before retrying")
@@ -129,7 +122,23 @@ def export_corpus(
         shutil.copyfile(config_path, evidence / "config.json")
         for name in ["candidate.json", "verification.json", "issue_sources.json"]:
             shutil.copyfile(source / name, evidence / name)
-        write_json(evidence / "quality-review.json", review)
+        if review is not None:
+            write_json(evidence / "quality-review.json", review)
+        write_json(
+            evidence / "export-checks.json",
+            {
+                "policy": "execution_and_provenance_v1",
+                "manual_review_required": False,
+                "verification_sha256": sha256((source / "verification.json").read_bytes()),
+                "candidate_sha256": sha256(candidate.model_dump_json()),
+                "checks": [
+                    "stable_test_transitions",
+                    "frozen_environment",
+                    "historical_issue_provenance",
+                    "source_asset_hashes",
+                ],
+            },
+        )
         archive = source.parent.parent / "image-archive.json"
         if archive.exists():
             shutil.copyfile(archive, evidence / "image-archive.json")
@@ -156,11 +165,15 @@ def export_corpus(
                 ).hexdigest()
     manifest = {
         "schema": "organizer_task_fields_v1",
-        "is_final": report["complete_execution"] and not pending_review,
+        "is_final": report["complete_execution"],
+        "ready_subset": True,
         "total_candidates": len(rows),
         "accepted_count": len(selected),
         "states": report["states"],
-        "quality_review_pending": pending_review,
+        "manual_review_required": False,
+        "known_quality_excluded": [
+            row["task_id"] for row in outcomes if row.get("quality_review") == "quarantine"
+        ],
         "tasks": provenance,
         "files": files,
         "training_eligible": False,

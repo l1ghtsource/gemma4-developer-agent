@@ -200,7 +200,7 @@ class VerificationQueue:
             == 0,
             "unresolved_environments": unresolved,
             "training_eligible": False,
-            "quality_review_required": True,
+            "quality_review_required": False,
         }
 
 
