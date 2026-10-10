@@ -2,7 +2,7 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from gemma4_agent.traces.trajectory import COMPACTION_KIND, read_jsonl
+from gemma4_agent.traces.trajectory import agent_exchanges
 
 EXPORT_FIELDS = (
     "task_id",
@@ -25,18 +25,13 @@ EXPORT_FIELDS = (
 
 def final_conversation(audit: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """The last agent request's messages plus the final reply, and its tool schemas."""
-    requests = read_jsonl(audit / "http_requests.jsonl")
-    responses = {
-        item["request_number"]: item for item in read_jsonl(audit / "http_responses.jsonl")
-    }
-    number = max(
-        index
-        for index, record in enumerate(requests, start=1)
-        if record.get("request_kind") != COMPACTION_KIND and index in responses
+    pairs, _ = agent_exchanges(audit)
+    if not pairs:
+        raise ValueError(f"No answered agent request in {audit}")
+    request, response = pairs[-1]
+    return [*request["messages"], response["choices"][0]["message"]], list(
+        request.get("tools") or []
     )
-    request = requests[number - 1]["request"]
-    reply = responses[number]["choices"][0]["message"]
-    return [*request["messages"], reply], list(request.get("tools") or [])
 
 
 def package_digest(directory: Path) -> str:

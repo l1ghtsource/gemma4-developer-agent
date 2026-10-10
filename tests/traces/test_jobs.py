@@ -1,9 +1,14 @@
+import http.server
+import threading
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
 
+from gemma4_agent.traces.cost import trace_cost
 from gemma4_agent.traces.jobs import Job, read_status, run_job, server_healthy, write_status
 from gemma4_agent.traces.pool import pending, run_pool
+from gemma4_agent.traces.tasks import write_tasks
 from tests.traces.conftest import build_task
 
 
@@ -25,6 +30,30 @@ def test_pending_skips_finished_jobs_and_optionally_retries_errors(tmp_path: Pat
 
 def test_run_pool_runs_every_job_in_child_processes() -> None:
     assert sorted(run_pool([3, 1, 2], str, max_workers=2)) == ["1", "2", "3"]
+
+
+def test_run_pool_handles_worker_crashes_with_isolation() -> None:
+    import os
+
+    from tests.traces.pool_workers import child_pid, crash, crash_on_two
+
+    results = run_pool([1, 2, 3], crash_on_two, max_workers=2)
+    successes = [r for r in results if isinstance(r, int)]
+    failures = [r for r in results if isinstance(r, dict)]
+    assert sorted(successes) == [10, 30]
+    assert len(failures) == 1
+    assert failures[0]["job"] == "2"
+    assert failures[0]["status"] == "infrastructure_error"
+
+    job = Job("gate", "t1", "all", 0, Path("/tmp"), Path("/tmp"))
+    result = run_pool([job], crash, max_workers=1)
+    assert len(result) == 1
+    assert result[0]["status"] == "gate_error"
+    assert "worker_failed:" in result[0]["error"]
+
+    pids = run_pool([1, 2], child_pid, max_workers=2)
+    assert all(pid != os.getpid() for pid in pids)
+    assert len(set(pids)) == 2
 
 
 def test_run_job_records_an_unhealthy_server_as_a_retryable_error(
@@ -51,6 +80,115 @@ def test_run_job_records_an_unhealthy_server_as_a_retryable_error(
     assert status is not None
     assert status["status"] == "rollout_error"
     assert pending([job], retry_errors=True) == [job]
+
+
+def test_server_healthy_ignores_proxy_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:9")
+    monkeypatch.setenv("http_proxy", "http://127.0.0.1:9")
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        code = 200
+
+        def do_GET(self) -> None:
+            status = self.code if self.path == "/health" else 500
+            self.send_response(status)
+            self.end_headers()
+
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = server.server_port
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    try:
+        assert server_healthy(port) is True
+        Handler.code = 500
+        assert server_healthy(port) is False
+    finally:
+        server.shutdown()
+
+
+def test_run_job_detects_unhealthy_server_after_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gemma4_agent.traces import jobs as jobs_module
+    from gemma4_agent.traces.tasks import write_tasks
+
+    task = build_task()
+    write_tasks(tmp_path / "tasks.jsonl", [task])
+    job = Job("rollout", task.instance_id, "bounded", 8600, tmp_path, tmp_path)
+
+    call_count = [0]
+
+    def server_health(port: int) -> bool:
+        call_count[0] += 1
+        return call_count[0] <= 1
+
+    monkeypatch.setattr(jobs_module, "server_healthy", server_health)
+    monkeypatch.setattr(jobs_module, "_rollout", lambda j, t: {"status": "rollout_done"})
+
+    result = run_job(job)
+    assert result["status"] == "rollout_error"
+    assert result["error"] == "server_unhealthy_after_run"
+
+
+def test_ladder_returns_error_when_rollouts_incomplete(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gemma4_agent.traces import jobs as jobs_module
+
+    monkeypatch.setattr(jobs_module, "server_healthy", lambda port: True)
+
+    task = build_task()
+    write_tasks(tmp_path / "tasks.jsonl", [task])
+
+    # No rollout directory
+    job = Job("ladder", task.instance_id, "all", 8600, tmp_path, tmp_path)
+    result = run_job(job)
+    assert result["status"] == "ladder_error"
+    assert result["error"] == "rollouts_incomplete"
+
+    # Incomplete rollout (unfinished sample)
+    rollouts = tmp_path / "jobs" / "rollout" / task.instance_id
+    rollouts.mkdir(parents=True)
+    write_status(rollouts / "bounded", {"status": "rollout_done", "resolved": True})
+    write_status(rollouts / "u1", {"status": "rollout_error"})
+    result = run_job(job)
+    assert result["status"] == "ladder_error"
+    assert result["error"] == "rollouts_incomplete"
+
+
+def test_ladder_accepts_native_solution(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from gemma4_agent.traces import jobs as jobs_module
+
+    monkeypatch.setattr(jobs_module, "server_healthy", lambda port: True)
+
+    task = build_task()
+    write_tasks(tmp_path / "tasks.jsonl", [task])
+
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    rollouts = tmp_path / "jobs" / "rollout" / task.instance_id
+    write_status(
+        rollouts / "bounded",
+        {
+            "status": "rollout_done",
+            "resolved": True,
+            "cost": cost,
+            "phase1": {"clock_complete": True, "http_errors": []},
+        },
+    )
+    write_status(rollouts / "u1.attempt1", {"status": "rollout_error"})
+    monkeypatch.setattr(jobs_module, "native_reasons", lambda task, run, audit: [])
+
+    job = Job("ladder", task.instance_id, "all", 8600, tmp_path, tmp_path)
+    result = run_job(job)
+    assert result["status"] == "accepted"
+    assert result["level"] == "native"
+    assert result["sample"] == "bounded"
+    assert result["cost_before"] == cost
+    assert result["cost_after"] == cost
 
 
 def test_server_healthy_is_false_when_nothing_listens() -> None:

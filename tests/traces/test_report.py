@@ -52,6 +52,7 @@ def test_scale_decision(
 def test_render_markdown_has_every_section() -> None:
     text = render_markdown(
         {
+            "selection": {"input": 3, "eligible": 2, "selected": 2, "excluded_repository": 1},
             "funnel": {"accepted": 1},
             "headroom": {
                 "tasks": 1,
@@ -59,18 +60,47 @@ def test_render_markdown_has_every_section() -> None:
                 "unbounded_pass_at_1": 1.0,
                 "unbounded_pass_at_k": 1.0,
             },
-            "costs": {"bounded": distribution([1.0])},
+            "costs": {
+                "l4_seconds": {"bounded": distribution([1.0])},
+                "tool_calls": {"bounded": distribution([1.0])},
+                "output_tokens": {"bounded": distribution([1.0])},
+            },
             "levels": {"L1": 1},
+            "examples": [
+                {
+                    "task_id": "r__r-0",
+                    "level": "L1",
+                    "before": {
+                        "l4_seconds": 400.0,
+                        "tool_calls": 30,
+                        "turns": 31,
+                        "output_tokens": 9000,
+                        "tools": ["read_file", "run_command", "edit_file"],
+                    },
+                    "after": {
+                        "l4_seconds": 250.0,
+                        "tool_calls": 12,
+                        "turns": 13,
+                        "output_tokens": 5000,
+                        "tools": ["read_file", "edit_file"],
+                    },
+                }
+            ],
             "accepted": 1,
             "solvable": 1,
             "scale": True,
         }
     )
     for heading in (
-        "## Funnel",
+        "## Selection funnel",
+        "## Execution funnel",
         "## Headroom",
         "## Cost",
         "## Compression levels",
+        "## Examples",
         "## Scale decision",
+        "### r__r-0 (L1)",
     ):
         assert heading in text
+    assert "Before: read_file → run_command → edit_file" in text
+    assert "| bounded_solve_rate | 0.000 |" in text or "0.000" in text

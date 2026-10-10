@@ -49,25 +49,59 @@ def _table(rows: dict[str, Any]) -> list[str]:
     return [
         "| Key | Value |",
         "|---|---:|",
-        *(f"| {key} | {value} |" for key, value in rows.items()),
+        *(
+            f"| {key} | {value:.3f} |" if isinstance(value, float) else f"| {key} | {value} |"
+            for key, value in rows.items()
+        ),
     ]
 
 
 def render_markdown(report: dict[str, Any]) -> str:
-    lines = ["# Compact traces pilot report", "", "## Funnel", "", *_table(report["funnel"])]
+    lines = ["# Compact traces pilot report", ""]
+    lines += ["## Selection funnel", "", *_table(report["selection"])]
+    lines += ["", "## Execution funnel", "", *_table(report["funnel"])]
     lines += ["", "## Headroom", "", *_table(report["headroom"])]
     lines += [
         "",
         "## Cost",
         "",
-        "| Set | Count | Median L4 s | p90 L4 s |",
-        "|---|---:|---:|---:|",
+        "| Metric | Set | Count | Median | p90 |",
+        "|---|---|---:|---:|---:|",
     ]
-    lines += [
-        f"| {name} | {row['count']} | {row['median']:.1f} | {row['p90']:.1f} |"
-        for name, row in report["costs"].items()
-    ]
+    for metric, sets in report["costs"].items():
+        for set_name, row in sets.items():
+            lines.append(
+                f"| {metric} | {set_name} | {row['count']} | {row['median']:.1f} | "
+                f"{row['p90']:.1f} |"
+            )
     lines += ["", "## Compression levels", "", *_table(report["levels"])]
+    if report["examples"]:
+        lines += ["", "## Examples"]
+        for example in report["examples"]:
+            lines += [
+                "",
+                f"### {example['task_id']} ({example['level']})",
+                "",
+                "| | L4 s | Tool calls | Turns | Output tokens |",
+                "|---|---:|---:|---:|---:|",
+                f"| before | {example['before']['l4_seconds']:.1f} | "
+                f"{example['before']['tool_calls']} | {example['before']['turns']} | "
+                f"{example['before']['output_tokens']} |",
+                f"| after | {example['after']['l4_seconds']:.1f} | "
+                f"{example['after']['tool_calls']} | {example['after']['turns']} | "
+                f"{example['after']['output_tokens']} |",
+            ]
+            before_tools = example["before"]["tools"][:40]
+            after_tools = example["after"]["tools"][:40]
+            before_str = " → ".join(before_tools)
+            if len(example["before"]["tools"]) > 40:
+                before_str += " → …"
+            after_str = " → ".join(after_tools)
+            if len(example["after"]["tools"]) > 40:
+                after_str += " → …"
+            lines += [f"Before: {before_str}", f"After: {after_str}"]
+    else:
+        lines += ["", "## Examples", "", "No accepted trajectories."]
     lines += [
         "",
         "## Scale decision",

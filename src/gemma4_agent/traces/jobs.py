@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -33,7 +34,9 @@ class Job:
 
 def write_status(directory: Path, record: dict[str, Any]) -> dict[str, Any]:
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / "status.json").write_text(json.dumps(record, indent=2))
+    temporary = directory / "status.json.tmp"
+    temporary.write_text(json.dumps(record, indent=2))
+    os.replace(temporary, directory / "status.json")
     return record
 
 
@@ -44,7 +47,7 @@ def read_status(directory: Path) -> dict[str, Any] | None:
 
 def server_healthy(port: int) -> bool:
     try:
-        response = httpx.get(f"http://127.0.0.1:{port}/health", timeout=10.0)
+        response = httpx.get(f"http://127.0.0.1:{port}/health", timeout=10.0, trust_env=False)
     except httpx.HTTPError:
         return False
     return response.status_code == 200
@@ -89,11 +92,16 @@ def _rollout(job: Job, task: TaskRecord) -> dict[str, Any]:
 
 def _ladder(job: Job, task: TaskRecord) -> dict[str, Any]:
     rollouts = job.campaign / "jobs" / "rollout" / task.instance_id
+    if not rollouts.is_dir():
+        return {"status": "ladder_error", "error": "rollouts_incomplete"}
     runs: dict[str, dict[str, Any]] = {}
     for directory in sorted(rollouts.iterdir()):
+        if "." in directory.name:
+            continue
         status = read_status(directory)
-        if "." not in directory.name and status and status["status"] == "rollout_done":
-            runs[directory.name] = status
+        if not status or status["status"] != "rollout_done":
+            return {"status": "ladder_error", "error": "rollouts_incomplete"}
+        runs[directory.name] = status
     if "bounded" in runs and not native_reasons(
         task, runs["bounded"], rollouts / "bounded" / "audit"
     ):
@@ -129,6 +137,11 @@ def run_job(job: Job) -> dict[str, Any]:
             record = {"status": f"{job.kind}_error", "error": "server_unhealthy"}
         else:
             record = stages[job.kind](job, task)
+            if job.kind in SERVER_KINDS and not server_healthy(job.port):
+                record = {
+                    "status": f"{job.kind}_error",
+                    "error": "server_unhealthy_after_run",
+                }
     except Exception as error:
         record = {"status": f"{job.kind}_error", "error": repr(error)}
     return write_status(job.directory, {"job": [job.kind, job.task_id, job.sample], **record})

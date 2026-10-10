@@ -1,3 +1,4 @@
+import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -28,6 +29,37 @@ def test_final_conversation_is_the_last_agent_request_plus_reply(
     assert messages == [
         {"role": "user", "content": "task"},
         {"role": "assistant", "content": "Done."},
+    ]
+    assert schemas == tools
+
+
+def test_final_conversation_skips_null_choices(tmp_path: Path) -> None:
+    tools = [{"type": "function", "function": {"name": "read_file"}}]
+    good = {"messages": [{"role": "user", "content": "task"}], "tools": tools}
+
+    audit_dir = tmp_path / "audit"
+    audit_dir.mkdir()
+
+    requests = [
+        {"request": good, "request_kind": "agent"},
+        {"request": {"messages": []}, "request_kind": "agent"},
+    ]
+    responses = [
+        {"request_number": 1, "choices": [{"message": {"role": "assistant", "content": "a"}}]},
+        {"request_number": 2, "choices": None},
+    ]
+
+    (audit_dir / "http_requests.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in requests) + "\n"
+    )
+    (audit_dir / "http_responses.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in responses) + "\n"
+    )
+
+    messages, schemas = final_conversation(audit_dir)
+    assert messages == [
+        {"role": "user", "content": "task"},
+        {"role": "assistant", "content": "a"},
     ]
     assert schemas == tools
 

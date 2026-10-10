@@ -251,8 +251,8 @@ on wtforms-614 on the server checks gate, rollout, compression, replay and expor
 
 The report contains the selection and execution funnel, the headroom between the
 bounded solve rate and unbounded pass@1/pass@4, cost distributions before and after
-compression (median and p90 of L4 seconds, tool calls and thinking tokens), the
-contribution of each ladder level and three before/after examples.
+compression (median and p90 of L4 seconds, tool calls and output tokens, which are
+mostly thinking), the contribution of each ladder level and three before/after examples.
 
 Scale to more SWE-rebench tasks and Kirill's mined tasks when both hold:
 
