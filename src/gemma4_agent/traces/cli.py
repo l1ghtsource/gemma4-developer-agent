@@ -1,13 +1,14 @@
 import argparse
 import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
 
 from gemma4_agent.traces.cost import TraceCost
 from gemma4_agent.traces.export import export_row, final_conversation, package_digest
-from gemma4_agent.traces.harness import MODEL_ALIAS
+from gemma4_agent.traces.harness import BOUNDED, MODEL_ALIAS, write_submission
 from gemma4_agent.traces.jobs import (
     ROLLOUT_SAMPLES,
     Job,
@@ -41,6 +42,7 @@ DEFAULT_CUDA_COMPAT = "~/cuda-compat-129/root/usr/local/cuda-12.9/compat"
 SOURCE_DATASET = "nebius/SWE-rebench-V2"
 COST_METRICS = ("l4_seconds", "tool_calls", "output_tokens")
 COST_SETS = ("bounded", "unbounded_solved", "accepted_before", "accepted_after")
+BOUNDED_PACKAGE = "package-bounded"
 EXAMPLE_COUNT = 3
 
 
@@ -184,10 +186,21 @@ def command_ladder(args: argparse.Namespace) -> None:
     _dispatch(args, "ladder", [(task_id, "all") for task_id in _passed_gate(args.campaign)])
 
 
+def _bounded_package(campaign: Path, submission: Path) -> Path:
+    """The agent package with the bounded profile that replays use, written once per campaign."""
+    package = campaign / BOUNDED_PACKAGE
+    if not package.is_dir():
+        temporary = package.with_name(package.name + ".tmp")
+        shutil.rmtree(temporary, ignore_errors=True)
+        write_submission(submission, temporary, BOUNDED)
+        os.replace(temporary, package)
+    return package
+
+
 def command_export(args: argparse.Namespace) -> None:
     source = json.loads((args.campaign / "source.json").read_text())
     images = json.loads((args.campaign / "images.json").read_text())
-    package = package_digest(args.submission)
+    package = package_digest(_bounded_package(args.campaign, args.submission))
     rows = []
     for task_id in read_tasks(args.campaign / "tasks.jsonl"):
         status = _status(args.campaign, "ladder", task_id)

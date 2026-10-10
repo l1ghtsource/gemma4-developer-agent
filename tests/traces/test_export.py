@@ -64,6 +64,65 @@ def test_final_conversation_skips_null_choices(tmp_path: Path) -> None:
     assert schemas == tools
 
 
+def test_final_conversation_keeps_one_uniform_assistant_shape(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
+    read = {
+        "id": "chatcmpl-tool-1",
+        "type": "function",
+        "function": {"name": "read_file", "arguments": '{"filepath": "a.py"}'},
+    }
+    served_turn = {
+        "role": "assistant",
+        "content": None,
+        "reasoning": "Read the module first.",
+        "reasoning_content": "Read the module first.",
+        "tool_calls": [read],
+        "refusal": None,
+        "annotations": None,
+        "audio": None,
+        "function_call": None,
+    }
+    result = {
+        "role": "tool",
+        "tool_call_id": "chatcmpl-tool-1",
+        "name": "read_file",
+        "content": "x",
+    }
+    history = [
+        {"role": "system", "content": "sys"},
+        {"role": "user", "content": "task"},
+        served_turn,
+        result,
+        {"role": "assistant", "content": "", "reasoning": "Nothing to add.", "tool_calls": []},
+    ]
+    final_reply = {
+        "role": "assistant",
+        "content": "Done.",
+        "reasoning": "The fix is in.",
+        "refusal": None,
+        "annotations": None,
+        "audio": None,
+        "function_call": None,
+        "tool_calls": None,
+        "thinking_blocks": None,
+    }
+    audit(tmp_path, [{"request": {"messages": history}, "message": final_reply}])
+    messages, _ = final_conversation(tmp_path)
+    assert messages == [
+        {"role": "system", "content": "sys"},
+        {"role": "user", "content": "task"},
+        {
+            "role": "assistant",
+            "tool_calls": [read],
+            "reasoning_content": "Read the module first.",
+        },
+        result,
+        {"role": "assistant", "reasoning_content": "Nothing to add."},
+        {"role": "assistant", "content": "Done.", "reasoning_content": "The fix is in."},
+    ]
+
+
 def test_export_row_enforces_the_schema() -> None:
     fields = {name: name for name in EXPORT_FIELDS}
     assert list(export_row(**fields)) == list(EXPORT_FIELDS)

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from gemma4_agent.traces.cli import build_parser, build_report, main
 from gemma4_agent.traces.cost import trace_cost
@@ -399,8 +400,9 @@ def test_export_writes_only_accepted_trajectories(
     write_status(jobs / "ladder" / "r__r-0" / "all", accepted)
     write_status(jobs / "ladder" / "r__r-1" / "all", {"status": "not_fit"})
     submission = tmp_path / "submission"
-    submission.mkdir()
+    (submission / "configs").mkdir(parents=True)
     (submission / "agent.yaml").write_text("name: agent\n")
+    (submission / "configs" / "sampling.yaml").write_text("temperature: 0.6\ntop_p: 0.95\n")
     main(["export", "--campaign", str(campaign), "--submission", str(submission)])
     lines = (campaign / "dataset.jsonl").read_text().splitlines()
     assert len(lines) == 1
@@ -410,9 +412,22 @@ def test_export_writes_only_accepted_trajectories(
     assert exported["compression_level"] == "L2"
     assert exported["sample_id"] == "u1"
     assert exported["dataset_revision"] == "abc"
-    assert exported["package_sha256"] == package_digest(submission)
+    package = campaign / "package-bounded"
+    assert exported["package_sha256"] == package_digest(package)
+    assert exported["package_sha256"] != package_digest(submission)
+    assert yaml.safe_load((package / "eval_config.yaml").read_text())["evaluation"] == {
+        "max_time_minutes": 6.0,
+        "max_tool_calls": 40,
+        "max_turns": 60,
+        "timeout_seconds": 60,
+    }
+    assert yaml.safe_load((package / "configs" / "sampling.yaml").read_text())["temperature"] == 0.2
     assert exported["messages"][-1] == {"role": "assistant", "content": "Done."}
     assert exported["tools"] == tools
+    (submission / "agent.yaml").write_text("name: changed\n")
+    main(["export", "--campaign", str(campaign), "--submission", str(submission)])
+    again = json.loads((campaign / "dataset.jsonl").read_text().splitlines()[0])
+    assert again["package_sha256"] == exported["package_sha256"]
 
 
 def test_main_resolves_the_campaign_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
