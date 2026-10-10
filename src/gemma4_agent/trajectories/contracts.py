@@ -22,10 +22,10 @@ class StudentLimits(StrictRecord):
 
 
 class CollectionConfig(StrictRecord):
-    version: Literal["teacher_factory_v1", "teacher_factory_v2", "teacher_factory_v3"] = (
-        "teacher_factory_v2"
-    )
-    mode: Literal["blind", "reference_guided"] = "blind"
+    version: Literal[
+        "teacher_factory_v1", "teacher_factory_v2", "teacher_factory_v3", "teacher_factory_v4"
+    ] = "teacher_factory_v2"
+    mode: Literal["blind", "reference_guided", "reference_rollout"] = "blind"
     planner_output_tokens: int = Field(default=32768, ge=1024)
     planner_reasoning_effort: Literal["low", "high", "max"] = "low"
     seed: str = "glm-w4-training-100-v1"
@@ -60,6 +60,10 @@ class CompactAction(StrictRecord):
 class CompactPlan(StrictRecord):
     steps: list[CompactAction] = Field(min_length=1, max_length=60)
     final: str = Field(default="", max_length=2000)
+
+
+class ObservedActions(StrictRecord):
+    steps: list[CompactAction] = Field(min_length=1, max_length=400)
 
 
 def digest(path: Path) -> str:

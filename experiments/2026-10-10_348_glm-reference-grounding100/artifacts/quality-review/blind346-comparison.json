@@ -1,0 +1,544 @@
+{
+  "scope": "Historical stopped346 with 10/100 outcomes, unequal budgets and a changed protocol; not a causal estimate of patch access",
+  "completed": 10,
+  "compressed_accepted": 3,
+  "per_item": [
+    {
+      "instance_id": "Python-roborock__python-roborock-968",
+      "compressed_accepted": false,
+      "wall_s": 2401.586205795,
+      "teachers": [
+        {
+          "attempt": "teacher-0",
+          "submitted": true,
+          "error": null,
+          "tools": 105,
+          "tool_types": {
+            "run_command": 92,
+            "read_file": 4,
+            "edit_file": 8,
+            "submit_patch": 1
+          },
+          "search_commands": 9,
+          "pytest_commands": 6,
+          "assertion_commands": 0,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 30733
+        },
+        {
+          "attempt": "teacher-1",
+          "submitted": true,
+          "error": null,
+          "tools": 104,
+          "tool_types": {
+            "run_command": 94,
+            "read_file": 2,
+            "edit_file": 7,
+            "submit_patch": 1
+          },
+          "search_commands": 39,
+          "pytest_commands": 7,
+          "assertion_commands": 2,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 30284
+        },
+        {
+          "attempt": "teacher-2",
+          "submitted": true,
+          "error": null,
+          "tools": 97,
+          "tool_types": {
+            "run_command": 87,
+            "read_file": 4,
+            "edit_file": 4,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 39,
+          "pytest_commands": 4,
+          "assertion_commands": 1,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 30332
+        }
+      ]
+    },
+    {
+      "instance_id": "aerleon__aerleon-377",
+      "compressed_accepted": true,
+      "wall_s": 540.2482612339663,
+      "teachers": [
+        {
+          "attempt": "teacher-0",
+          "submitted": true,
+          "error": null,
+          "tools": 36,
+          "tool_types": {
+            "run_command": 24,
+            "read_file": 9,
+            "edit_file": 2,
+            "submit_patch": 1
+          },
+          "search_commands": 6,
+          "pytest_commands": 4,
+          "assertion_commands": 1,
+          "native_verified": true,
+          "provider_usage_complete": true,
+          "output_tokens": 11397
+        }
+      ]
+    },
+    {
+      "instance_id": "bwhmather__ssort-108",
+      "compressed_accepted": true,
+      "wall_s": 326.4357755840174,
+      "teachers": [
+        {
+          "attempt": "teacher-0",
+          "submitted": true,
+          "error": null,
+          "tools": 36,
+          "tool_types": {
+            "run_command": 29,
+            "read_file": 5,
+            "edit_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 12,
+          "pytest_commands": 7,
+          "assertion_commands": 1,
+          "native_verified": true,
+          "provider_usage_complete": true,
+          "output_tokens": 4834
+        }
+      ]
+    },
+    {
+      "instance_id": "django-commons__django-cookie-consent-122",
+      "compressed_accepted": false,
+      "wall_s": 3238.0308952940395,
+      "teachers": [
+        {
+          "attempt": "teacher-0",
+          "submitted": true,
+          "error": null,
+          "tools": 85,
+          "tool_types": {
+            "run_command": 64,
+            "read_file": 8,
+            "edit_file": 10,
+            "write_file": 2,
+            "submit_patch": 1
+          },
+          "search_commands": 16,
+          "pytest_commands": 20,
+          "assertion_commands": 2,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 74224
+        },
+        {
+          "attempt": "teacher-1",
+          "submitted": true,
+          "error": null,
+          "tools": 32,
+          "tool_types": {
+            "run_command": 21,
+            "read_file": 4,
+            "edit_file": 5,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 8,
+          "pytest_commands": 3,
+          "assertion_commands": 1,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 20140
+        },
+        {
+          "attempt": "teacher-2",
+          "submitted": true,
+          "error": null,
+          "tools": 74,
+          "tool_types": {
+            "run_command": 56,
+            "read_file": 5,
+            "edit_file": 9,
+            "write_file": 3,
+            "submit_patch": 1
+          },
+          "search_commands": 19,
+          "pytest_commands": 8,
+          "assertion_commands": 3,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 39907
+        }
+      ]
+    },
+    {
+      "instance_id": "googlecolab__google-colab-cli-65",
+      "compressed_accepted": false,
+      "wall_s": 3796.177589945961,
+      "teachers": [
+        {
+          "attempt": "teacher-0",
+          "submitted": true,
+          "error": null,
+          "tools": 117,
+          "tool_types": {
+            "run_command": 55,
+            "read_file": 32,
+            "write_file": 3,
+            "edit_file": 26,
+            "submit_patch": 1
+          },
+          "search_commands": 19,
+          "pytest_commands": 10,
+          "assertion_commands": 3,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 45866
+        },
+        {
+          "attempt": "teacher-1",
+          "submitted": true,
+          "error": null,
+          "tools": 115,
+          "tool_types": {
+            "run_command": 75,
+            "read_file": 14,
+            "write_file": 3,
+            "edit_file": 22,
+            "submit_patch": 1
+          },
+          "search_commands": 20,
+          "pytest_commands": 11,
+          "assertion_commands": 0,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 57771
+        },
+        {
+          "attempt": "teacher-2",
+          "submitted": true,
+          "error": null,
+          "tools": 92,
+          "tool_types": {
+            "run_command": 55,
+            "read_file": 17,
+            "write_file": 2,
+            "edit_file": 17,
+            "submit_patch": 1
+          },
+          "search_commands": 17,
+          "pytest_commands": 5,
+          "assertion_commands": 5,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 50153
+        }
+      ]
+    },
+    {
+      "instance_id": "guardrails-ai__guardrails-1403",
+      "compressed_accepted": false,
+      "wall_s": 2568.025042120018,
+      "teachers": [
+        {
+          "attempt": "teacher-0",
+          "submitted": true,
+          "error": null,
+          "tools": 61,
+          "tool_types": {
+            "run_command": 54,
+            "write_file": 1,
+            "read_file": 2,
+            "edit_file": 3,
+            "submit_patch": 1
+          },
+          "search_commands": 27,
+          "pytest_commands": 7,
+          "assertion_commands": 1,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 26127
+        },
+        {
+          "attempt": "teacher-1",
+          "submitted": true,
+          "error": null,
+          "tools": 79,
+          "tool_types": {
+            "run_command": 72,
+            "read_file": 3,
+            "edit_file": 2,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 29,
+          "pytest_commands": 11,
+          "assertion_commands": 1,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 25996
+        },
+        {
+          "attempt": "teacher-2",
+          "submitted": true,
+          "error": null,
+          "tools": 76,
+          "tool_types": {
+            "run_command": 69,
+            "write_file": 1,
+            "read_file": 2,
+            "edit_file": 3,
+            "submit_patch": 1
+          },
+          "search_commands": 32,
+          "pytest_commands": 7,
+          "assertion_commands": 0,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 38778
+        }
+      ]
+    },
+    {
+      "instance_id": "hunyadi__md2conf-287",
+      "compressed_accepted": false,
+      "wall_s": 1935.0669263260206,
+      "teachers": [
+        {
+          "attempt": "teacher-0",
+          "submitted": true,
+          "error": null,
+          "tools": 54,
+          "tool_types": {
+            "run_command": 38,
+            "read_file": 7,
+            "edit_file": 7,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 21,
+          "pytest_commands": 8,
+          "assertion_commands": 0,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 32733
+        },
+        {
+          "attempt": "teacher-1",
+          "submitted": true,
+          "error": null,
+          "tools": 61,
+          "tool_types": {
+            "run_command": 48,
+            "read_file": 5,
+            "edit_file": 6,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 22,
+          "pytest_commands": 0,
+          "assertion_commands": 2,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 21013
+        },
+        {
+          "attempt": "teacher-2",
+          "submitted": true,
+          "error": null,
+          "tools": 58,
+          "tool_types": {
+            "run_command": 47,
+            "read_file": 6,
+            "edit_file": 3,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 20,
+          "pytest_commands": 5,
+          "assertion_commands": 1,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 26334
+        }
+      ]
+    },
+    {
+      "instance_id": "sgl-project__genai-bench-163",
+      "compressed_accepted": true,
+      "wall_s": 1159.658240928955,
+      "teachers": [
+        {
+          "attempt": "teacher-0",
+          "submitted": true,
+          "error": null,
+          "tools": 31,
+          "tool_types": {
+            "read_file": 4,
+            "run_command": 19,
+            "edit_file": 6,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 8,
+          "pytest_commands": 9,
+          "assertion_commands": 2,
+          "native_verified": null,
+          "provider_usage_complete": true,
+          "output_tokens": 9272
+        },
+        {
+          "attempt": "teacher-1",
+          "submitted": true,
+          "error": null,
+          "tools": 27,
+          "tool_types": {
+            "read_file": 5,
+            "run_command": 14,
+            "edit_file": 6,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 6,
+          "pytest_commands": 5,
+          "assertion_commands": 1,
+          "native_verified": true,
+          "provider_usage_complete": true,
+          "output_tokens": 8935
+        }
+      ]
+    },
+    {
+      "instance_id": "tirth8205__code-review-graph-754",
+      "compressed_accepted": false,
+      "wall_s": 3929.0600268110284,
+      "teachers": [
+        {
+          "attempt": "teacher-0",
+          "submitted": true,
+          "error": null,
+          "tools": 134,
+          "tool_types": {
+            "run_command": 89,
+            "read_file": 33,
+            "edit_file": 10,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 43,
+          "pytest_commands": 3,
+          "assertion_commands": 0,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 56264
+        },
+        {
+          "attempt": "teacher-1",
+          "submitted": true,
+          "error": null,
+          "tools": 140,
+          "tool_types": {
+            "run_command": 129,
+            "read_file": 4,
+            "edit_file": 5,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 45,
+          "pytest_commands": 9,
+          "assertion_commands": 0,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 52076
+        },
+        {
+          "attempt": "teacher-2",
+          "submitted": false,
+          "error": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - This model's maximum context length is 131072 tokens. However, you requested 8192 output tokens and your prompt contains at least 122881 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_tokens, value=122881)",
+          "tools": 303,
+          "tool_types": {
+            "run_command": 283,
+            "read_file": 20
+          },
+          "search_commands": 55,
+          "pytest_commands": 0,
+          "assertion_commands": 0,
+          "native_verified": null,
+          "provider_usage_complete": false,
+          "output_tokens": 45619
+        }
+      ]
+    },
+    {
+      "instance_id": "websocket-client__websocket-client-1063",
+      "compressed_accepted": false,
+      "wall_s": 1741.3974477390293,
+      "teachers": [
+        {
+          "attempt": "teacher-0",
+          "submitted": true,
+          "error": null,
+          "tools": 57,
+          "tool_types": {
+            "run_command": 31,
+            "read_file": 14,
+            "edit_file": 11,
+            "submit_patch": 1
+          },
+          "search_commands": 14,
+          "pytest_commands": 2,
+          "assertion_commands": 0,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 21962
+        },
+        {
+          "attempt": "teacher-1",
+          "submitted": true,
+          "error": null,
+          "tools": 56,
+          "tool_types": {
+            "run_command": 25,
+            "read_file": 16,
+            "edit_file": 13,
+            "write_file": 1,
+            "submit_patch": 1
+          },
+          "search_commands": 13,
+          "pytest_commands": 2,
+          "assertion_commands": 1,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 29182
+        },
+        {
+          "attempt": "teacher-2",
+          "submitted": true,
+          "error": null,
+          "tools": 51,
+          "tool_types": {
+            "run_command": 27,
+            "read_file": 11,
+            "write_file": 1,
+            "edit_file": 11,
+            "submit_patch": 1
+          },
+          "search_commands": 11,
+          "pytest_commands": 2,
+          "assertion_commands": 1,
+          "native_verified": false,
+          "provider_usage_complete": true,
+          "output_tokens": 19929
+        }
+      ]
+    }
+  ]
+}

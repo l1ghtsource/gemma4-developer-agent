@@ -36,6 +36,22 @@ BENCHMARK_OWNERS = {
 }
 
 
+def validate_policy(config: CollectionConfig, policy: Path) -> None:
+    if config.mode != "reference_rollout":
+        return
+    for path in (
+        "judging/alignment.md",
+        "teaching/reference_rollout.md",
+        "compression/evidence.md",
+        "compression/review.md",
+        "compression/causal.md",
+    ):
+        if not (policy / path).is_file():
+            raise ValueError("Three-stage collection requires a frozen policy: " + path)
+    if config.version != "teacher_factory_v4" or not config.teacher_tokenizer:
+        raise ValueError("Three-stage collection requires version4 and exact teacher tokenizer")
+
+
 def select_tasks(
     rows: list[dict[str, Any]], families: dict[str, str], excluded: set[str], count: int, seed: str
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
@@ -76,6 +92,7 @@ def prepare_cohort(
     exclusion_manifests: list[Path],
     policy: Path,
 ) -> dict[str, Any]:
+    validate_policy(config, policy)
     release = release.resolve()
     if output.exists():
         raise ValueError("Collection inputs are immutable; resume the existing campaign")
@@ -181,6 +198,7 @@ def revise_cohort(
     from gemma4_agent.trajectories.pipeline import validate_inputs
 
     parent, output = parent.resolve(), output.resolve()
+    validate_policy(config, policy)
     previous, manifest = validate_inputs(parent)
     if output.exists():
         raise ValueError("A revised collection must use a new immutable output directory")

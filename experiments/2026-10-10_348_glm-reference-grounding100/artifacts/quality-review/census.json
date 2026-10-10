@@ -1,0 +1,393 @@
+{
+  "schema": "teacher_trace_quality_census_v1",
+  "dataset_sha256": "dc456b0b2e2515cb0864ffd4703b31b1f3c6032e814aefa5d52f871bc9076679",
+  "cohort_sha256": "92f1aa7674b0871f6e98d3160f40e710c393ded4a2e8125c270a7727cbe484ef",
+  "planned": 100,
+  "accepted": 96,
+  "rejected": [
+    {
+      "instance_id": "yanyongyu__githubkit-247",
+      "accepted": false,
+      "mode": "reference_guided",
+      "attempts": [
+        {
+          "teacher_attempt": 0,
+          "solver_error": null,
+          "verified": true,
+          "compressions": [
+            {
+              "attempt": 0,
+              "error": "ValueError: Replay tool action failed: {\"status\": \"error\", \"error_type\": \"FileEditError\", \"error_message\": \"Target string occurs 3 times in githubkit/core.py. Please provide more surrounding context.\"}"
+            },
+            {
+              "attempt": 1,
+              "error": "ValueError: Guided plan must include each required literal action exactly once"
+            },
+            {
+              "attempt": 2,
+              "error": "ValueError: Replay tool action failed: {\"status\": \"error\", \"error_type\": \"FileEditError\", \"error_message\": \"Target string occurs 3 times in githubkit/core.py. Please provide more surrounding context.\"}"
+            },
+            {
+              "attempt": 3,
+              "error": "ValueError: Replay tool action failed: {\"status\": \"error\", \"error_type\": \"FileEditError\", \"error_message\": \"Target string occurs 3 times in githubkit/core.py. Please provide more surrounding context.\"}"
+            }
+          ]
+        }
+      ],
+      "wall_s": 141.69990554300603
+    },
+    {
+      "instance_id": "igrek51__wat-21",
+      "accepted": false,
+      "mode": "reference_guided",
+      "attempts": [
+        {
+          "teacher_attempt": 0,
+          "solver_error": null,
+          "verified": true,
+          "compressions": [
+            {
+              "attempt": 0,
+              "budget": {
+                "passed": false,
+                "errors": [
+                  "generated_tokens: 9365 > 8192"
+                ],
+                "sequence_tokens": 23192,
+                "max_context_tokens": 23192,
+                "generated_tokens": 9365,
+                "tool_calls": 11,
+                "turns": 12,
+                "tool_wall_s": 1.2050765110179782,
+                "virtual_l4_s": 294.68516151101795,
+                "per_request": [
+                  {
+                    "prompt_tokens": 2416,
+                    "completion_tokens": 54,
+                    "virtual_l4_s": 3.36052
+                  },
+                  {
+                    "prompt_tokens": 3138,
+                    "completion_tokens": 56,
+                    "virtual_l4_s": 2.28917
+                  },
+                  {
+                    "prompt_tokens": 4402,
+                    "completion_tokens": 52,
+                    "virtual_l4_s": 2.6170699999999996
+                  },
+                  {
+                    "prompt_tokens": 4888,
+                    "completion_tokens": 54,
+                    "virtual_l4_s": 2.16478
+                  },
+                  {
+                    "prompt_tokens": 8451,
+                    "completion_tokens": 212,
+                    "virtual_l4_s": 9.050075
+                  },
+                  {
+                    "prompt_tokens": 8917,
+                    "completion_tokens": 239,
+                    "virtual_l4_s": 7.719074999999999
+                  },
+                  {
+                    "prompt_tokens": 9384,
+                    "completion_tokens": 1246,
+                    "virtual_l4_s": 36.84775
+                  },
+                  {
+                    "prompt_tokens": 11707,
+                    "completion_tokens": 256,
+                    "virtual_l4_s": 9.645154999999999
+                  },
+                  {
+                    "prompt_tokens": 12213,
+                    "completion_tokens": 229,
+                    "virtual_l4_s": 7.638955
+                  },
+                  {
+                    "prompt_tokens": 12628,
+                    "completion_tokens": 6927,
+                    "virtual_l4_s": 201.17118999999997
+                  },
+                  {
+                    "prompt_tokens": 23114,
+                    "completion_tokens": 19,
+                    "virtual_l4_s": 9.05571
+                  },
+                  {
+                    "prompt_tokens": 23171,
+                    "completion_tokens": 21,
+                    "virtual_l4_s": 1.9206349999999999
+                  }
+                ],
+                "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+                "real_l4_qualified": false
+              },
+              "error": "ValueError: Student budget exceeded: generated_tokens: 9365 > 8192"
+            },
+            {
+              "attempt": 1,
+              "budget": {
+                "passed": false,
+                "errors": [
+                  "generated_tokens: 9377 > 8192"
+                ],
+                "sequence_tokens": 23204,
+                "max_context_tokens": 23204,
+                "generated_tokens": 9377,
+                "tool_calls": 11,
+                "turns": 12,
+                "tool_wall_s": 1.672039681870956,
+                "virtual_l4_s": 295.5123446818709,
+                "per_request": [
+                  {
+                    "prompt_tokens": 2416,
+                    "completion_tokens": 56,
+                    "virtual_l4_s": 3.4183199999999996
+                  },
+                  {
+                    "prompt_tokens": 3140,
+                    "completion_tokens": 59,
+                    "virtual_l4_s": 2.3773599999999995
+                  },
+                  {
+                    "prompt_tokens": 4407,
+                    "completion_tokens": 52,
+                    "virtual_l4_s": 2.619415
+                  },
+                  {
+                    "prompt_tokens": 4893,
+                    "completion_tokens": 58,
+                    "virtual_l4_s": 2.2806550000000003
+                  },
+                  {
+                    "prompt_tokens": 8460,
+                    "completion_tokens": 212,
+                    "virtual_l4_s": 9.053329999999999
+                  },
+                  {
+                    "prompt_tokens": 8926,
+                    "completion_tokens": 243,
+                    "virtual_l4_s": 7.835169999999999
+                  },
+                  {
+                    "prompt_tokens": 9397,
+                    "completion_tokens": 1247,
+                    "virtual_l4_s": 36.880125
+                  },
+                  {
+                    "prompt_tokens": 11721,
+                    "completion_tokens": 256,
+                    "virtual_l4_s": 9.646615
+                  },
+                  {
+                    "prompt_tokens": 12227,
+                    "completion_tokens": 227,
+                    "virtual_l4_s": 7.581925
+                  },
+                  {
+                    "prompt_tokens": 12640,
+                    "completion_tokens": 6927,
+                    "virtual_l4_s": 201.17046999999997
+                  },
+                  {
+                    "prompt_tokens": 23126,
+                    "completion_tokens": 18,
+                    "virtual_l4_s": 9.02747
+                  },
+                  {
+                    "prompt_tokens": 23182,
+                    "completion_tokens": 22,
+                    "virtual_l4_s": 1.94945
+                  }
+                ],
+                "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+                "real_l4_qualified": false
+              },
+              "error": "ValueError: Student budget exceeded: generated_tokens: 9377 > 8192"
+            },
+            {
+              "attempt": 2,
+              "budget": {
+                "passed": false,
+                "errors": [
+                  "generated_tokens: 9355 > 8192"
+                ],
+                "sequence_tokens": 23182,
+                "max_context_tokens": 23182,
+                "generated_tokens": 9355,
+                "tool_calls": 11,
+                "turns": 12,
+                "tool_wall_s": 1.4307374601485208,
+                "virtual_l4_s": 294.6120074601485,
+                "per_request": [
+                  {
+                    "prompt_tokens": 2416,
+                    "completion_tokens": 53,
+                    "virtual_l4_s": 3.33162
+                  },
+                  {
+                    "prompt_tokens": 3137,
+                    "completion_tokens": 57,
+                    "virtual_l4_s": 2.317325
+                  },
+                  {
+                    "prompt_tokens": 4402,
+                    "completion_tokens": 52,
+                    "virtual_l4_s": 2.6177599999999996
+                  },
+                  {
+                    "prompt_tokens": 4888,
+                    "completion_tokens": 52,
+                    "virtual_l4_s": 2.10698
+                  },
+                  {
+                    "prompt_tokens": 8449,
+                    "completion_tokens": 210,
+                    "virtual_l4_s": 8.990785
+                  },
+                  {
+                    "prompt_tokens": 8913,
+                    "completion_tokens": 237,
+                    "virtual_l4_s": 7.659674999999999
+                  },
+                  {
+                    "prompt_tokens": 9378,
+                    "completion_tokens": 1246,
+                    "virtual_l4_s": 36.84604
+                  },
+                  {
+                    "prompt_tokens": 11701,
+                    "completion_tokens": 255,
+                    "virtual_l4_s": 9.615924999999999
+                  },
+                  {
+                    "prompt_tokens": 12206,
+                    "completion_tokens": 228,
+                    "virtual_l4_s": 7.60898
+                  },
+                  {
+                    "prompt_tokens": 12620,
+                    "completion_tokens": 6926,
+                    "virtual_l4_s": 201.14115999999999
+                  },
+                  {
+                    "prompt_tokens": 23105,
+                    "completion_tokens": 18,
+                    "virtual_l4_s": 9.025625
+                  },
+                  {
+                    "prompt_tokens": 23161,
+                    "completion_tokens": 21,
+                    "virtual_l4_s": 1.919395
+                  }
+                ],
+                "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+                "real_l4_qualified": false
+              },
+              "error": "ValueError: Student budget exceeded: generated_tokens: 9355 > 8192"
+            },
+            {
+              "attempt": 3,
+              "error": "ValueError: Guided plan must include each required literal action exactly once"
+            }
+          ]
+        }
+      ],
+      "wall_s": 39.57269694295246
+    },
+    {
+      "instance_id": "SeraphimSerapis__tool-eval-bench-73",
+      "accepted": false,
+      "mode": "reference_guided",
+      "attempts": [
+        {
+          "teacher_attempt": 0,
+          "solver_error": null,
+          "verified": true,
+          "compressions": [
+            {
+              "attempt": 0,
+              "error": "ValueError: Compression exceeds the tool budget before replay"
+            },
+            {
+              "attempt": 1,
+              "error": "ValueError: Guided plan must include each required literal action exactly once"
+            },
+            {
+              "attempt": 2,
+              "error": "ValueError: Compression exceeds the tool budget before replay"
+            },
+            {
+              "attempt": 3,
+              "error": "ValueError: Guided plan must include each required literal action exactly once"
+            }
+          ]
+        }
+      ],
+      "wall_s": 81.49223967001308
+    },
+    {
+      "instance_id": "MyreMylar__pygame_gui-566",
+      "accepted": false,
+      "mode": "reference_guided",
+      "attempts": [
+        {
+          "teacher_attempt": 0,
+          "solver_error": null,
+          "verified": true,
+          "compressions": [
+            {
+              "attempt": 0,
+              "error": "ValueError: Compression exceeds the tool budget before replay"
+            },
+            {
+              "attempt": 1,
+              "error": "ValueError: Guided plan must include each required literal action exactly once"
+            },
+            {
+              "attempt": 2,
+              "error": "ValueError: Compression exceeds the tool budget before replay"
+            },
+            {
+              "attempt": 3,
+              "error": "ValueError: Compression exceeds the tool budget before replay"
+            }
+          ]
+        }
+      ],
+      "wall_s": 99.51078394404612
+    }
+  ],
+  "unique_repos": 96,
+  "licenses": {
+    "BSD-2-Clause": 3,
+    "MIT": 62,
+    "Apache-2.0": 22,
+    "BSD-3-Clause": 9
+  },
+  "tool_totals": {
+    "read_file": 239,
+    "write_file": 1,
+    "edit_file": 319,
+    "run_command": 91,
+    "submit_patch": 96
+  },
+  "behavior_checks": 0,
+  "search_traces": 0,
+  "truncated_read_traces": 0,
+  "error_result_traces": 0,
+  "issue_edited_after_fix": [],
+  "issue_created_after_fix": [],
+  "encoding_errors": {},
+  "observation_mask_errors": {},
+  "withheld_path_actions": [],
+  "wording_signals": [],
+  "exact_patch_duplicates": [],
+  "similar_issues": [],
+  "target_tokens_total": 118992,
+  "target_fraction_median": 0.15825014405895765,
+  "scope": "Read-only census and review signals; not an automatic semantic or training approval"
+}

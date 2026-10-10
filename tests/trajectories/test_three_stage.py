@@ -1,0 +1,385 @@
+import json
+from copy import deepcopy
+from typing import Any
+
+import pytest
+
+from gemma4_agent.trajectories.alignment import (
+    AlignmentDecision,
+    check_differential,
+    check_observation,
+    is_public_check_command,
+    public_check_command,
+    validate_alignment,
+)
+from gemma4_agent.trajectories.contracts import CompactAction, CompactPlan, StudentLimits
+from gemma4_agent.trajectories.evidence_compression import (
+    PrefixVerdict,
+    TraceVerdict,
+    check_causal_replay,
+    compile_evidence_selection,
+    evidence_request,
+    localization_succeeded,
+    parse_evidence_plan,
+    prefix_review_request,
+    require_prefix_acceptance,
+    require_semantic_acceptance,
+    semantic_review_request,
+)
+
+PATCH = "diff --git a/core.py b/core.py\n--- a/core.py\n+++ b/core.py\n@@ -1 +1 @@\n-old\n+new\n"
+
+
+@pytest.fixture
+def alignment() -> AlignmentDecision:
+    return AlignmentDecision(
+        decision="accept",
+        reason="Issue explicitly requests new behavior",
+        requirements=[
+            {
+                "identifier": "fix",
+                "quote": "return new",
+                "meaning": "Correct public return value",
+                "patch_paths": ["core.py"],
+            }
+        ],
+        unrelated_changes=[],
+        check_script='import json\nprint(json.dumps({"fix": True}))',
+    )
+
+
+@pytest.fixture
+def ledger(alignment: AlignmentDecision) -> list[dict[str, Any]]:
+    rows = [
+        (
+            "run_command",
+            {"command": "git grep -n old"},
+            {"status": "ok", "stdout": "core.py:1:old"},
+        ),
+        (
+            "read_file",
+            {"filepath": "core.py"},
+            {
+                "status": "ok",
+                "content": "old",
+                "start_line": 1,
+                "end_line": 1,
+                "total_lines": 1,
+                "is_truncated": False,
+            },
+        ),
+        (
+            "run_command",
+            {"command": public_check_command(alignment.check_script)},
+            {"status": "ok", "stdout": '{"fix":false}', "exit_code": 0},
+        ),
+        (
+            "edit_file",
+            {"filepath": "core.py", "old_string": "old", "new_string": "new"},
+            {"status": "ok"},
+        ),
+        (
+            "run_command",
+            {"command": public_check_command(alignment.check_script)},
+            {"status": "ok", "stdout": '{"fix":true}', "exit_code": 0},
+        ),
+        ("submit_patch", {}, {"status": "ok"}),
+    ]
+    return [{"tool": name, "arguments": args, "result": result} for name, args, result in rows]
+
+
+def proposal(ledger: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "steps": [
+            {
+                "tool_name": r["tool"],
+                "arguments": r["arguments"],
+                "analysis": "Inspect observed source before the next action",
+            }
+            for r in ledger
+        ],
+        "final": "Implemented the requested behavior.",
+        "source_steps": [[i] for i in range(len(ledger))],
+        "omissions": [],
+        "requirement_coverage": [
+            {
+                "identifier": "fix",
+                "step_indices": [1, 2, 3, 4],
+                "explanation": "Visible source and unchanged public check establish the fix",
+            }
+        ],
+    }
+
+
+def test_alignment_rejects_patch_invented_requirement(alignment: AlignmentDecision) -> None:
+    with pytest.raises(ValueError, match="grounded"):
+        validate_alignment(alignment, "a different issue", PATCH)
+
+
+@pytest.mark.parametrize(
+    "script", ['open("/tmp/production.diff")', "import subprocess", "import pathlib", 'eval("1")']
+)
+def test_alignment_check_cannot_introspect_answer(
+    alignment: AlignmentDecision, script: str
+) -> None:
+    alignment.check_script = script
+    with pytest.raises(ValueError, match=r"introspection|private|behavior APIs"):
+        validate_alignment(alignment, "return new", PATCH)
+
+
+def test_alignment_proves_real_transition_not_setup_failure(alignment: AlignmentDecision) -> None:
+    versions = {
+        v: {"exit_code": 0, "timed_out": False, "stdout": json.dumps({"fix": v == "patched"})}
+        for v in ["base", "patched"]
+    }
+    check_differential(versions, alignment.requirements)
+    versions["base"]["exit_code"] = 1
+    with pytest.raises(ValueError, match="setup failure"):
+        check_differential(versions, alignment.requirements)
+
+
+def test_public_check_allows_only_exact_script_and_actual_workspace(
+    alignment: AlignmentDecision,
+) -> None:
+    canonical = public_check_command(alignment.check_script)
+    assert is_public_check_command(canonical, alignment.check_script)
+    assert is_public_check_command(
+        canonical.removeprefix("cd /workspace && "), alignment.check_script
+    )
+    for command in [canonical + " || true", canonical.replace("/workspace", "/tmp"), "true"]:
+        assert not is_public_check_command(command, alignment.check_script)
+
+
+@pytest.mark.parametrize("stdout", ["PASS", '{"fix":1}', '{"fix":true,"extra":true}'])
+def test_print_and_integer_success_do_not_qualify(stdout: str) -> None:
+    with pytest.raises(ValueError, match=r"Expecting|Boolean"):
+        check_observation(stdout, {"fix"})
+
+
+def test_compression_retains_search_cause_and_differential(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    plan, _ = parse_evidence_plan(
+        json.dumps(proposal(ledger)),
+        ledger,
+        {r["tool"] for r in ledger},
+        StudentLimits(),
+        alignment,
+    )
+    check_causal_replay(plan, ledger, PATCH, alignment)
+
+
+@pytest.mark.parametrize("removed", [0, 2, 4])
+def test_compression_cannot_drop_essential_steps(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision, removed: int
+) -> None:
+    data = proposal(ledger)
+    data["source_steps"][removed] = []
+    with pytest.raises(ValueError, match="lineage"):
+        parse_evidence_plan(
+            json.dumps(data), ledger, {r["tool"] for r in ledger}, StudentLimits(), alignment
+        )
+
+
+def test_protected_lineage_cannot_be_assigned_to_fake_check(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    data = proposal(ledger)
+    data["steps"][2]["arguments"] = {"command": "true"}
+    with pytest.raises(ValueError, match="unchanged"):
+        parse_evidence_plan(
+            json.dumps(data), ledger, {r["tool"] for r in ledger}, StudentLimits(), alignment
+        )
+
+
+def test_replay_rejects_readless_known_patch(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    ledger.pop(1)
+    plan = CompactPlan(
+        steps=[CompactAction(tool_name=r["tool"], arguments=r["arguments"]) for r in ledger]
+    )
+    with pytest.raises(ValueError, match="Read the complete"):
+        check_causal_replay(plan, ledger, PATCH, alignment)
+
+
+def test_replay_rejects_invented_success(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    ledger[4]["result"]["stdout"] = '{"fix":false}'
+    plan = CompactPlan(
+        steps=[CompactAction(tool_name=r["tool"], arguments=r["arguments"]) for r in ledger]
+    )
+    with pytest.raises(ValueError, match="FAIL-to-PASS"):
+        check_causal_replay(plan, ledger, PATCH, alignment)
+
+
+def test_replay_preserves_real_intermediate_failure(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    intermediate = deepcopy(ledger[2])
+    ledger.insert(4, intermediate)
+    plan = CompactPlan(
+        steps=[CompactAction(tool_name=r["tool"], arguments=r["arguments"]) for r in ledger]
+    )
+    check_causal_replay(plan, ledger, PATCH, alignment)
+    data = proposal(ledger)
+    data["source_steps"][4] = []
+    with pytest.raises(ValueError, match="lineage"):
+        parse_evidence_plan(
+            json.dumps(data), ledger, {r["tool"] for r in ledger}, StudentLimits(), alignment
+        )
+
+
+def test_check_before_last_edit_cannot_certify_final_patch(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    ledger.insert(5, deepcopy(ledger[3]))
+    plan = CompactPlan(
+        steps=[CompactAction(tool_name=r["tool"], arguments=r["arguments"]) for r in ledger]
+    )
+    with pytest.raises(ValueError, match="after all source changes"):
+        check_causal_replay(plan, ledger, PATCH, alignment)
+
+
+def test_private_reasoning_never_enters_compressor(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    request = evidence_request(
+        "return new",
+        {
+            "executed_tools": ledger,
+            "final_production_patch": PATCH,
+            "reasoning_by_call": [{"reasoning": "SECRET"}],
+        },
+        [],
+        StudentLimits(),
+        alignment,
+        "policy",
+        "",
+    )
+    assert "SECRET" not in json.dumps(request)
+    indexed = json.loads(request[1]["content"])["successful_rollout"]["executed_tools"]
+    assert indexed == [{"source_index": index, **row} for index, row in enumerate(ledger)]
+
+
+@pytest.mark.parametrize(
+    ("command", "stderr", "expected"),
+    [
+        ("cd /workspace && git grep -n old", "", True),
+        ("ls && grep -n old core.py | head", "", True),
+        ('echo "grep old"', "", False),
+        ("python -c \"print('grep old')\"", "", False),
+        ("git grep -n old | head", "fatal: failed to create thread", False),
+    ],
+)
+def test_localization_requires_actual_successful_search(
+    ledger: list[dict[str, Any]], command: str, stderr: str, expected: bool
+) -> None:
+    row = deepcopy(ledger[0])
+    row["arguments"]["command"] = command
+    row["result"]["stderr"] = stderr
+    assert localization_succeeded(row) is expected
+
+
+def test_semantic_acceptance_needs_all_gates() -> None:
+    verdict = TraceVerdict(
+        decision="accept",
+        evidence_grounded=True,
+        preserves_requirements=True,
+        no_privileged_hindsight=True,
+        checks_meaningful=True,
+        problems=[],
+    )
+    require_semantic_acceptance(verdict)
+    broken = deepcopy(verdict)
+    broken.evidence_grounded = False
+    with pytest.raises(ValueError, match="rejected"):
+        require_semantic_acceptance(broken)
+
+
+def test_semantic_review_observes_every_original_action(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    from gemma4_agent.trajectories.evidence_compression import EvidencePlan
+
+    plan = EvidencePlan.model_validate(proposal(ledger))
+    messages = [{"role": "user", "content": "return new"}]
+    request = semantic_review_request(
+        "return new", alignment, ledger, messages, plan, "review policy"
+    )
+    payload = json.loads(request[1]["content"])
+    assert payload["original_executed_ledger"] == ledger
+    assert payload["executed_student_messages"] == messages
+    assert payload["preservation_map"] == plan.model_dump()
+
+
+def test_prefix_reviewer_cannot_see_pending_or_future_results(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    plan, _ = parse_evidence_plan(
+        json.dumps(proposal(ledger)),
+        ledger,
+        {r["tool"] for r in ledger},
+        StudentLimits(),
+        alignment,
+    )
+    ledger[4]["result"]["stdout"] = "FUTURE_SECRET"
+    request = prefix_review_request("return new", ledger, plan, 4, "prefix policy")
+    payload = json.loads(request[1]["content"])
+    assert payload["prior_executed_actions_and_observations"] == ledger[:4]
+    assert payload["pending_action"] == plan.steps[4].model_dump()
+    assert "FUTURE_SECRET" not in json.dumps(request)
+
+
+def test_prefix_future_claim_rejection_is_binding() -> None:
+    verdict = PrefixVerdict(
+        decision="accept",
+        uses_only_available_evidence=True,
+        no_future_observation_claims=False,
+        problems=[],
+    )
+    with pytest.raises(ValueError, match="Causal-prefix"):
+        require_prefix_acceptance(verdict)
+
+
+def test_selection_compiler_preserves_actual_actions_and_lineage(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    data: dict[str, Any] = {
+        "retained_actions": [
+            {"source_index": index, "analysis": "Inspect the next relevant behavior"}
+            for index in range(len(ledger))
+        ],
+        "omissions": [],
+        "requirement_coverage": proposal(ledger)["requirement_coverage"],
+        "final": "Implemented the behavior.",
+    }
+    plan, mapping = compile_evidence_selection(
+        json.dumps(data), ledger, {r["tool"] for r in ledger}, StudentLimits(), alignment
+    )
+    assert mapping.source_steps == [[index] for index in range(len(ledger))]
+    assert [(s.tool_name, s.arguments) for s in plan.steps] == [
+        (row["tool"], row["arguments"]) for row in ledger
+    ]
+    invalid = json.loads(json.dumps(data))
+    invalid["retained_actions"][0]["arguments"] = {"command": "invented"}
+    with pytest.raises(ValueError, match="Extra inputs"):
+        compile_evidence_selection(
+            json.dumps(invalid), ledger, {r["tool"] for r in ledger}, StudentLimits(), alignment
+        )
+
+
+@pytest.mark.parametrize("indices", [[0, 2, 1, 3, 4, 5], [0, 1, 2, 3, 4, 4], [0, 1, 2, 3, 4, 90]])
+def test_selection_cannot_reorder_duplicate_or_invent_actions(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision, indices: list[int]
+) -> None:
+    data = {
+        "retained_actions": [{"source_index": i, "analysis": "Inspect next"} for i in indices],
+        "omissions": [],
+        "requirement_coverage": proposal(ledger)["requirement_coverage"],
+    }
+    with pytest.raises(ValueError, match="unique, in range and in causal order"):
+        compile_evidence_selection(
+            json.dumps(data), ledger, {r["tool"] for r in ledger}, StudentLimits(), alignment
+        )

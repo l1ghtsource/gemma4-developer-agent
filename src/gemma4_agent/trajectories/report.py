@@ -47,6 +47,8 @@ def collection_report(root: Path, *, require_complete: bool = False) -> dict[str
                 "attempts": result["attempts"] if result else [],
                 "error": result.get("error") if result else None,
                 "wall_s": result.get("wall_s") if result else None,
+                "judging": result.get("judging") if result else None,
+                "skip_reason": result.get("skip_reason") if result else None,
             }
         )
     completed = [row for row in rows if row["observed"]]
@@ -113,6 +115,24 @@ def collection_report(root: Path, *, require_complete: bool = False) -> dict[str
                 for row in completed
             ),
             scope="Reference-guided privileged distillation, not blind teacher pass@1; all100 fixed IDs retained. No Gemma or real L4 quality claim.",
+        )
+    elif config.mode == "reference_rollout":
+        report.update(
+            mode=config.mode,
+            alignment_accepted=sum(
+                bool(row["judging"] and row["judging"]["accepted"]) for row in completed
+            ),
+            alignment_skipped=sum(
+                bool(row["judging"] and not row["judging"]["accepted"]) for row in completed
+            ),
+            teacher_causal_qualified_tasks=sum(
+                any(attempt.get("causal_qualified") for attempt in row["attempts"])
+                for row in completed
+            ),
+            teacher_causal_qualified_attempts=sum(
+                bool(attempt.get("causal_qualified")) for attempt in attempts
+            ),
+            scope="Privileged actual teacher rollouts after issue/patch judgment, dependency-closed compression and causal replay; not blind teacher pass@1. All100 IDs, costs and skips retained. No Gemma training/deployment quality claim.",
         )
     return report
 

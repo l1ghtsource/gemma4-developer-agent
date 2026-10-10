@@ -1,0 +1,368 @@
+import json
+import re
+import shlex
+from typing import Any, Literal
+
+from pydantic import Field
+from unidiff import PatchSet
+
+from gemma4_agent.trajectories.alignment import (
+    AlignmentDecision,
+    check_observation,
+    is_public_check_command,
+    public_check_command,
+)
+from gemma4_agent.trajectories.compression import parse_plan
+from gemma4_agent.trajectories.contracts import (
+    CompactAction,
+    CompactPlan,
+    ObservedActions,
+    StrictRecord,
+    StudentLimits,
+)
+from gemma4_agent.trajectories.guided import PRIVILEGED_TEXT, check_guided_grounding
+
+PRIVILEGED_RATIONALE = re.compile(
+    r"mirroring the production change|as (?:given|provided)|reference implementation|gold", re.I
+)
+
+
+class OmittedAction(StrictRecord):
+    source_index: int = Field(ge=0)
+    category: Literal["duplicate", "unrelated_detour", "superseded_edit", "failed_detour"]
+    reason: str = Field(min_length=12)
+
+
+class RequirementCoverage(StrictRecord):
+    identifier: str
+    step_indices: list[int] = Field(min_length=1)
+    explanation: str = Field(min_length=12)
+
+
+class EvidencePlan(StrictRecord):
+    steps: list[CompactAction] = Field(min_length=1)
+    final: str = Field(default="", max_length=2000)
+    source_steps: list[list[int]]
+    omissions: list[OmittedAction]
+    requirement_coverage: list[RequirementCoverage]
+
+
+class RetainedAction(StrictRecord):
+    source_index: int = Field(ge=0)
+    analysis: str = Field(max_length=2000)
+
+
+class EvidenceSelection(StrictRecord):
+    retained_actions: list[RetainedAction] = Field(min_length=1)
+    omissions: list[OmittedAction]
+    requirement_coverage: list[RequirementCoverage]
+    final: str = Field(default="", max_length=2000)
+
+
+class TraceVerdict(StrictRecord):
+    decision: Literal["accept", "reject"]
+    evidence_grounded: bool
+    preserves_requirements: bool
+    no_privileged_hindsight: bool
+    checks_meaningful: bool
+    problems: list[str]
+
+
+class PrefixVerdict(StrictRecord):
+    decision: Literal["accept", "reject"]
+    uses_only_available_evidence: bool
+    no_future_observation_claims: bool
+    problems: list[str]
+
+
+def prefix_review_request(
+    issue: str,
+    ledger: list[dict[str, Any]],
+    plan: CompactPlan,
+    index: int,
+    policy: str,
+) -> list[dict[str, str]]:
+    """Review a pre-action rationale without revealing its result or any future action."""
+    payload = {
+        "original_issue": issue,
+        "prior_executed_actions_and_observations": ledger[:index],
+        "pending_action": plan.steps[index].model_dump(),
+        "output_schema": PrefixVerdict.model_json_schema(),
+        "timing": "The pending action has NOT been executed. Its observation is unavailable.",
+    }
+    return [
+        {"role": "system", "content": policy},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
+
+
+def require_prefix_acceptance(verdict: PrefixVerdict) -> None:
+    if (
+        verdict.decision != "accept"
+        or not verdict.uses_only_available_evidence
+        or not verdict.no_future_observation_claims
+        or verdict.problems
+    ):
+        raise ValueError("Causal-prefix review rejected rationale: " + "; ".join(verdict.problems))
+
+
+def localization_succeeded(row: dict[str, Any]) -> bool:
+    """Recognize an executed search command, excluding quoted names and failed searches."""
+    if row["tool"] != "run_command":
+        return False
+    result = row["result"]
+    if (
+        result.get("status") != "ok"
+        or result.get("exit_code", 0) != 0
+        or result.get("stderr", "").strip()
+        or not result.get("stdout", "").strip()
+    ):
+        return False
+    try:
+        lexer = shlex.shlex(
+            row["arguments"].get("command", ""), posix=True, punctuation_chars=";&|"
+        )
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:
+        return False
+    beginning = True
+    for index, token in enumerate(tokens):
+        if token and set(token) <= set(";&|"):
+            beginning = True
+        elif beginning:
+            if token in {"grep", "rg", "find"} or (
+                token == "git" and tokens[index + 1 : index + 2] == ["grep"]
+            ):
+                return True
+            beginning = False
+    return False
+
+
+def evidence_request(
+    issue: str,
+    rollout: dict[str, Any],
+    tools: list[dict[str, Any]],
+    limits: StudentLimits,
+    alignment: AlignmentDecision,
+    policy: str,
+    error: str,
+) -> list[dict[str, str]]:
+    # Private teacher reasoning can mention the answer. It is not a student rationale source.
+    payload = {
+        "original_issue": issue,
+        "requirements": [r.model_dump() for r in alignment.requirements],
+        "public_check_command": public_check_command(alignment.check_script),
+        "successful_rollout": {
+            "executed_tools": [
+                {"source_index": index, **row}
+                for index, row in enumerate(rollout["executed_tools"])
+            ],
+            "final_production_patch": rollout["final_production_patch"],
+        },
+        "allowed_tools": tools,
+        "student_limits": limits.model_dump(),
+        "previous_public_executor_or_budget_error": error,
+        "output_schema": EvidenceSelection.model_json_schema(),
+        "full_evidence_required": True,
+    }
+    return [
+        {"role": "system", "content": policy},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
+
+
+def compile_evidence_selection(
+    text: str,
+    ledger: list[dict[str, Any]],
+    tools: set[str],
+    limits: StudentLimits,
+    alignment: AlignmentDecision,
+) -> tuple[CompactPlan, EvidencePlan]:
+    """Select real teacher actions; the model cannot rewrite tool arguments or lineage."""
+    selection = EvidenceSelection.model_validate_json(text)
+    indices = [row.source_index for row in selection.retained_actions]
+    if indices != sorted(set(indices)) or any(index >= len(ledger) for index in indices):
+        raise ValueError("Selected original actions must be unique, in range and in causal order")
+    proposal = EvidencePlan(
+        steps=[
+            CompactAction(
+                tool_name=ledger[row.source_index]["tool"],
+                arguments=ledger[row.source_index]["arguments"],
+                analysis=row.analysis,
+            )
+            for row in selection.retained_actions
+        ],
+        source_steps=[[index] for index in indices],
+        omissions=selection.omissions,
+        requirement_coverage=selection.requirement_coverage,
+        final=selection.final,
+    )
+    return parse_evidence_plan(proposal.model_dump_json(), ledger, tools, limits, alignment)
+
+
+def parse_evidence_plan(
+    text: str,
+    ledger: list[dict[str, Any]],
+    tools: set[str],
+    limits: StudentLimits,
+    alignment: AlignmentDecision,
+) -> tuple[CompactPlan, EvidencePlan]:
+    proposal = EvidencePlan.model_validate_json(text)
+    plan = parse_plan(
+        json.dumps({"steps": [s.model_dump() for s in proposal.steps], "final": proposal.final}),
+        tools,
+        limits,
+    )
+    if len(proposal.source_steps) != len(plan.steps) or any(
+        not indices for indices in proposal.source_steps
+    ):
+        raise ValueError("Every compact action needs original executed-action lineage")
+    retained = [index for indices in proposal.source_steps for index in indices]
+    omitted = [row.source_index for row in proposal.omissions]
+    if (
+        len(set(retained)) != len(retained)
+        or len(set(omitted)) != len(omitted)
+        or set(retained) & set(omitted)
+        or set(retained + omitted) != set(range(len(ledger)))
+    ):
+        raise ValueError(
+            "Every original action must be retained exactly once or explicitly classified as omitted"
+        )
+    protected = {
+        index
+        for index, row in enumerate(ledger)
+        if row["tool"] == "run_command"
+        and is_public_check_command(row["arguments"].get("command", ""), alignment.check_script)
+    }
+    first_search = next(
+        (i for i, r in enumerate(ledger) if localization_succeeded(r)),
+        None,
+    )
+    if (
+        first_search is None
+        or len(protected) < 2
+        or not (protected | {first_search}) <= set(retained)
+    ):
+        raise ValueError(
+            "Compression removed localization or a required before/after behavior check"
+        )
+    for step, indices in zip(plan.steps, proposal.source_steps, strict=True):
+        if any(ledger[index]["tool"] != step.tool_name for index in indices):
+            raise ValueError("Compact action lineage refers to a different tool mechanism")
+        if any(index in protected or index == first_search for index in indices) and (
+            len(indices) != 1 or step.arguments != ledger[indices[0]]["arguments"]
+        ):
+            raise ValueError("Keep essential localization and public behavior commands unchanged")
+    expected = {r.identifier for r in alignment.requirements}
+    if {r.identifier for r in proposal.requirement_coverage} != expected or len(
+        proposal.requirement_coverage
+    ) != len(expected):
+        raise ValueError("Compression omitted an original issue requirement")
+    for row in proposal.requirement_coverage:
+        if any(not 0 <= index < len(plan.steps) for index in row.step_indices):
+            raise ValueError("Requirement coverage refers to a nonexistent step")
+    if (
+        any(
+            PRIVILEGED_TEXT.search(s.analysis) or PRIVILEGED_RATIONALE.search(s.analysis)
+            for s in plan.steps
+        )
+        or PRIVILEGED_TEXT.search(plan.final)
+        or PRIVILEGED_RATIONALE.search(plan.final)
+    ):
+        raise ValueError("Compressed student explanation mentions private answer knowledge")
+    return plan, proposal
+
+
+def check_causal_replay(
+    plan: CompactPlan | ObservedActions,
+    ledger: list[dict[str, Any]],
+    patch: str,
+    alignment: AlignmentDecision,
+) -> None:
+    """Require actual localization, visible exact edits and one unchanged differential check."""
+    if len(plan.steps) != len(ledger):
+        raise ValueError("Replay is missing actions")
+    changed = {f.path for f in PatchSet(patch)}
+    sources = []
+    localized = False
+    editing = []
+    check_indices = []
+    checks = []
+    for i, (step, execution) in enumerate(zip(plan.steps, ledger, strict=True)):
+        if step.tool_name != execution["tool"] or step.arguments != execution["arguments"]:
+            raise ValueError("Causal plan differs from executed actions")
+        if step.tool_name == "run_command":
+            command = step.arguments.get("command", "")
+            if localization_succeeded(execution):
+                localized = True
+            if is_public_check_command(command, alignment.check_script):
+                result = execution["result"]
+                if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
+                    raise ValueError("Public check must execute successfully in both states")
+                checks.append(
+                    check_observation(
+                        result["stdout"], {r.identifier for r in alignment.requirements}
+                    )
+                )
+                check_indices.append(i)
+        elif step.tool_name in {"edit_file", "write_file"}:
+            if not localized:
+                raise ValueError("An edit was not preceded by actual repository localization")
+            editing.append(i)
+        if (
+            step.tool_name in {"read_file", "edit_file", "write_file"}
+            and step.arguments.get("filepath") in changed
+        ):
+            sources.append((step, execution))
+    if (
+        not editing
+        or len(checks) < 2
+        or not check_indices[0] < min(editing)
+        or not check_indices[-1] > max(editing)
+    ):
+        raise ValueError("Keep the same behavior check before and after all source changes")
+    if all(checks[0].values()) or not all(checks[-1].values()):
+        raise ValueError("Replay did not demonstrate original issue FAIL-to-PASS")
+    # Reuse literal visibility validation without forbidding supporting caller/source reads.
+    check_guided_grounding(
+        ObservedActions(steps=[s for s, _ in sources]), [r for _, r in sources], patch
+    )
+
+
+def semantic_review_request(
+    issue: str,
+    alignment: AlignmentDecision,
+    original_ledger: list[dict[str, Any]],
+    messages: list[dict[str, Any]],
+    proposal: EvidencePlan,
+    policy: str,
+) -> list[dict[str, str]]:
+    payload = {
+        "original_issue": issue,
+        "requirements": [r.model_dump() for r in alignment.requirements],
+        "original_executed_ledger": original_ledger,
+        "executed_student_messages": messages,
+        "preservation_map": proposal.model_dump(),
+        "output_schema": TraceVerdict.model_json_schema(),
+    }
+    return [
+        {"role": "system", "content": policy},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
+
+
+def require_semantic_acceptance(verdict: TraceVerdict) -> None:
+    if (
+        verdict.decision != "accept"
+        or verdict.problems
+        or not all(
+            (
+                verdict.evidence_grounded,
+                verdict.preserves_requirements,
+                verdict.no_privileged_hindsight,
+                verdict.checks_meaningful,
+            )
+        )
+    ):
+        raise ValueError("Semantic SFT review rejected replay: " + "; ".join(verdict.problems))

@@ -1,0 +1,17 @@
+{
+  "schema": "read_only_trajectory_quality_review_v1",
+  "run_sha256": "7b2956f32b098e9eb62a244baba1a86a364aaab88420b36dbfdb120ca3824e91",
+  "dataset_sha256": "dc456b0b2e2515cb0864ffd4703b31b1f3c6032e814aefa5d52f871bc9076679",
+  "inputs": "All 100 original task outcomes and every accepted final trace; earlier blind346 observations are historical comparisons, not matched randomized quality estimates",
+  "changes_to_worker_or_dataset": false,
+  "criteria": "Check real observations, token-loss isolation, duplicate/provenance signals; inspect every issue, intention, production patch and observation for alignment and instructional value. Human semantic findings remain separate from native acceptance. No training or automatic export rejection.",
+  "source_hashes": {
+    "src/gemma4_agent/trajectories/quality.py": "77cd745f1e1342a0928be021d948feb0b05012d8a7c3f39145c1425d7946a7ea",
+    "src/gemma4_agent/trajectories/contracts.py": "eda6422c8e46784e9ac917fb3ab7e91d7d32f4beed35334670dc061e54bacd85",
+    "scripts/__init__.py": "390c367fbae0b18b195eb8c5f0f4d9347059edcf48d6eed5252a130435e2513a",
+    "scripts/trajectories/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scripts/trajectories/review.py": "870e0512d9eae6f02d07f4b69b5441f2e61ee27767e801e17bde74bd8a86fcf3"
+  },
+  "runtime": "Pinned experiment348 official SDK and runtime dependencies; CPU only; no model serving or new inference",
+  "raw_output": ".runtime/diagnostics/teacher-factory/20261011/quality-v1"
+}

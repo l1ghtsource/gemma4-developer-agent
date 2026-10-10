@@ -1,0 +1,156 @@
+import json
+from pathlib import Path
+from typing import Any
+
+from gemma4_agent.trajectories.alignment import (
+    AlignmentConfirmation,
+    AlignmentDecision,
+    check_differential,
+    validate_alignment,
+)
+from gemma4_agent.trajectories.contracts import (
+    CollectionConfig,
+    CompactAction,
+    ObservedActions,
+    digest,
+)
+from gemma4_agent.trajectories.evidence_compression import (
+    PrefixVerdict,
+    TraceVerdict,
+    check_causal_replay,
+    compile_evidence_selection,
+    prefix_review_request,
+    require_prefix_acceptance,
+    require_semantic_acceptance,
+    semantic_review_request,
+)
+
+
+def audit_rollout_record(
+    root: Path,
+    task: dict[str, Any],
+    record: dict[str, Any],
+    long_dir: Path,
+    short_dir: Path,
+    config: CollectionConfig,
+) -> None:
+    """Recheck the three-stage contract separately from the inference producer."""
+    from gemma4_agent.trajectories.audit import check_provider_lineage
+
+    judging = long_dir.parent / "judging"
+    for path, key in (
+        (judging / "result.json", "judging_sha256"),
+        (long_dir / "private-teaching.txt", "private_teaching_sha256"),
+        (short_dir / "evidence-plan.json", "evidence_plan_sha256"),
+        (short_dir / "semantic-review/result.json", "semantic_review_sha256"),
+        (short_dir / "prefix-review/result.json", "prefix_review_sha256"),
+    ):
+        if digest(path) != record[key]:
+            raise ValueError("Three-stage quality provenance changed")
+    judgment = json.loads((judging / "result.json").read_text())
+    alignment = AlignmentDecision.model_validate(judgment["decision"])
+    selected = judging / f"attempt-{judgment['selected_attempt']}"
+    patch = (judging / "production.diff").read_text()
+    inputs = json.loads((judging / "inputs.json").read_text())
+    evaluator = next(
+        row
+        for row in map(json.loads, (root / "evaluator/tasks.jsonl").read_text().splitlines())
+        if row["instance_id"] == task["instance_id"]
+    )
+    if (
+        not judgment["accepted"]
+        or inputs["original_issue"] != task["problem_statement"]
+        or inputs["production_patch"] != patch
+        or evaluator["patch"] != patch
+        or digest(judging / "production.diff") != judgment["production_patch_sha256"]
+    ):
+        raise ValueError("Issue/patch judgment input or acceptance changed")
+    validate_alignment(alignment, task["problem_statement"], patch)
+    if (selected / "public_check.py").read_text() != alignment.check_script:
+        raise ValueError("Executed public check differs from declared issue assertions")
+    confirmation = AlignmentConfirmation.model_validate(judgment["confirmation"])
+    if confirmation.decision != "accept" or confirmation.problems:
+        raise ValueError("Judge confirmation did not approve original acceptance criteria")
+    if judgment["versions"] != json.loads((selected / "probes.json").read_text()):
+        raise ValueError("Public behavior evidence changed")
+    check_differential(judgment["versions"], alignment.requirements)
+    for stage in (selected / "proposal", selected / "confirmation", short_dir / "semantic-review"):
+        check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
+    if (
+        AlignmentDecision.model_validate_json((selected / "proposal/answer.txt").read_text())
+        != alignment
+        or AlignmentConfirmation.model_validate_json(
+            (selected / "confirmation/answer.txt").read_text()
+        )
+        != confirmation
+    ):
+        raise ValueError("Judgment differs from original provider answers")
+    solve = json.loads((long_dir / "solve.json").read_text())
+    ledger = solve["rollout"]["executed_tools"]
+    if ledger != [json.loads(line) for line in (long_dir / "tools.jsonl").read_text().splitlines()]:
+        raise ValueError("Teacher ledger differs from saved original")
+    check_causal_replay(
+        ObservedActions(
+            steps=[CompactAction(tool_name=r["tool"], arguments=r["arguments"]) for r in ledger]
+        ),
+        ledger,
+        (long_dir / "patch.diff").read_text(),
+        alignment,
+    )
+    plan, proposal = compile_evidence_selection(
+        (short_dir / "plan.txt").read_text(),
+        ledger,
+        {t["function"]["name"] for t in solve["tools"]},
+        config.student,
+        alignment,
+    )
+    if proposal.model_dump() != json.loads(
+        (short_dir / "evidence-plan.json").read_text()
+    ) or plan.model_dump() != json.loads((short_dir / "plan.json").read_text()):
+        raise ValueError("Compression preservation map changed")
+    replay = [json.loads(line) for line in (short_dir / "tools.jsonl").read_text().splitlines()]
+    check_causal_replay(plan, replay, (short_dir / "patch.diff").read_text(), alignment)
+    expected_review = semantic_review_request(
+        task["problem_statement"],
+        alignment,
+        ledger,
+        record["messages"],
+        proposal,
+        (root / "policy/compression/review.md").read_text(),
+    )
+    if expected_review != json.loads(
+        (short_dir / "semantic-review/effective_request.json").read_text()
+    ):
+        raise ValueError("Semantic review omitted or changed original/replayed evidence")
+    verdict = TraceVerdict.model_validate_json(
+        (short_dir / "semantic-review/result.json").read_text()
+    )
+    if (
+        verdict.model_dump()
+        != TraceVerdict.model_validate_json(
+            (short_dir / "semantic-review/answer.txt").read_text()
+        ).model_dump()
+    ):
+        raise ValueError("Semantic verdict differs from provider answer")
+    require_semantic_acceptance(verdict)
+    prefixes = json.loads((short_dir / "prefix-review/result.json").read_text())
+    if len(prefixes) != len(plan.steps):
+        raise ValueError("Missing pre-action causal verdicts")
+    for index, row in enumerate(prefixes):
+        stage = short_dir / f"prefix-review/step-{index}"
+        check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
+        expected = prefix_review_request(
+            task["problem_statement"],
+            replay,
+            plan,
+            index,
+            (root / "policy/compression/causal.md").read_text(),
+        )
+        if expected != json.loads((stage / "effective_request.json").read_text()):
+            raise ValueError("Pre-action reviewer saw altered evidence or future observations")
+        prefix = PrefixVerdict.model_validate_json((stage / "answer.txt").read_text())
+        if prefix.model_dump() != row:
+            raise ValueError("Pre-action verdict differs from original answer")
+        require_prefix_acceptance(prefix)
+    if any("<private_reference>" in json.dumps(m) for m in record["messages"]):
+        raise ValueError("Private teacher attachment entered student messages")

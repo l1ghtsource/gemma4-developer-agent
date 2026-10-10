@@ -2,13 +2,76 @@
 
 This component freezes a diverse mined development cohort and exports verified
 Gemma SFT demonstrations. It supports blind teacher solving followed by compact
-replay, and separately registered reference-guided offline teaching. Both execute
+replay, legacy reference-guided reconstruction, and a separately frozen three-stage
+reference-aware agent rollout. Both execute
 student actions in a new base-only workspace and independently verify the patch.
 
 The original `w4-nvg` files and the derived teacher/student policies are separate
 pinned artifacts. Teacher substitutions include GLM-5.3-Flash, 128K context, larger
 budgets and permission for targeted behavioral checks. They are not an unchanged
 Gemma baseline. No training or Kaggle submission occurs here.
+
+## Current three-stage collection
+
+The user requested `mode=reference_rollout`, `version=teacher_factory_v4` after the
+semantic review of the96-record reconstruction export. The old reference catalog
+remains reproducible, but it is not the current producer for full solver training.
+The new mode has three stages:
+
+1. **Alignment judgment.** GLM receives original issue, production diff and actual
+   full base content of changed files. It enumerates quoted issue requirements and flags unrelated or
+   missing behavior. A proposed public-API check runs unchanged in separate clean
+   base/fix environments, without the evaluator test patch. It must demonstrate at
+   least one unmet base requirement and all requirements passing with the fix.
+   Setup failures do not qualify. Up to three proposals may repair a public check
+   using only its actual public errors. A separate confirmation rechecks the
+   unchanged assertions and observations before acceptance; hidden test feedback
+   is never supplied. Cosmetic changes alone do not establish misalignment.
+   Unclear, incomplete, unavailable or mismatched tasks are skipped and retain the
+   original100-task denominator. This model judgment cannot guarantee correctness.
+2. **Actual privileged teacher rollout.** The production patch is a private hint in
+   teacher instructions. The teacher uses ordinary tools for repository search,
+   source reading, diagnosis, implementation and the unchanged before/after public
+   check. There is no literal action catalog or shell patch application. Supporting
+   caller/default/export/fallback context and genuine recovery remain observable.
+   The final patch need not match reference bytes; it must satisfy both public
+   requirements and two independent native verifications. Private reasoning is
+   retained for audit/cost but is not supplied as student rationale to compression.
+3. **Evidence-preserving compression.** GLM receives the entire real tool ledger,
+   issue requirements and verified final patch. GLM selects original action indices
+   in causal order and writes pre-action intentions; a deterministic compiler copies
+   exact actual tool arguments. It cannot invent commands, pair the wrong argument
+   with a lineage index, merge edits or manufacture observations. Every original
+   action is retained or classified as an omitted duplicate/detour/superseded action.
+   This is selection from a genuine agent execution, not the legacy gold-hunk
+   catalog. If unmodified necessary actions cannot fit, preserve the original and
+   reject instead of constructing a misleading shortened solve.
+   Search and all validated public check commands remain unchanged, including
+   genuine intermediate failures and their necessary correction. Coverage maps account
+   for every requirement. Fresh base replay obtains all observations again, checks
+   visible exact edits and the original behavior transition, then undergoes semantic
+   review against the complete original ledger, two native verifications and Gemma
+   encoding/budget audit. The independent auditor binds that complete review input
+   to the actual original and replayed records. Native verification and causal
+   teacher qualification are counted separately. Every pre-action intention also
+   receives a separate review with only the original issue and preceding replay
+   observations. The pending result and all future actions are withheld from that
+   review; a plausible future success is still unsupported. The independent audit
+   recomputes each prefix and its provider verdict. If complete
+   evidence exceeds teacher context or essential steps cannot fit student limits,
+   preserve the original and reject compression; do not silently discard records.
+
+Maintained stage prompts are [alignment](prompts/alignment.md),
+[teacher rollout](prompts/reference_rollout.md),
+[evidence compression](prompts/evidence_compression.md) and
+[executed-trace review](prompts/trace_review.md) and
+[pre-action causal review](prompts/causal_prefix.md). Copy them into the frozen policy as
+`judging/alignment.md`, `teaching/reference_rollout.md`, `compression/evidence.md`
+`compression/review.md` and `compression/causal.md`; all five are required by cohort preparation. Source,
+policy and config revisions require new immutable inputs. Actual GLM/native gates
+must exercise accepted and rejected cases before a full research collection starts.
+A semantic model verdict and deterministic replay establish collection gates,
+not improved Gemma solve quality or permission to start training.
 
 ## Inputs and execution
 
@@ -93,10 +156,10 @@ has an8192 output cap, and shares the audited provider client. The immutable iss
 is also present in the effective teacher instruction. Provider requests are
 journaled before execution; unanswered calls remain unknown cost.
 
-Compression includes the final independently verified teacher patch and actual
-ledger without duplicate prompt history. If the full ledger exceeds GLM input
-capacity, tokenizer-guided selection retains whole unmodified records, prioritizes
-final-patch source paths and records all omitted indices. The full original remains
+Legacy blind compression includes the independently verified final patch and actual
+ledger without duplicate prompt history. Its oversized-input fitting selects whole
+unmodified records and records omitted indices. This is not used by the new
+reference_rollout mode, which rejects oversized complete stage evidence. The full original remains
 available. Failed compression or changed behavior still rejects export.
 
 The pilot permits up to three teacher attempts and four compression attempts per

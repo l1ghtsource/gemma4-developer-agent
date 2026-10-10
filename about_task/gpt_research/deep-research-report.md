@@ -149,6 +149,19 @@ the previous A+B prerequisite for this teacher pilot; it does not start training
 or establish deployment quality. Native task acceptance still requires overlap
 isolation and solver/verifier compatibility before trajectories become training data.
 
+On2026-10-11 the user requested a semantic review of all collected traces and then
+replaced reconstruction with three-stage collection: issue/patch alignment judgment,
+actual reference-aware teacher tool execution, and evidence-preserving compressed
+replay. The96 old records remain frozen; native replay acceptance does not establish
+full-agent SFT suitability. The review is recorded beside experiment348. The current
+gate is actual positive/negative GLM/native execution of the new mode, including
+meaningful search, visible source diagnosis and unchanged public base/current checks,
+followed by a separately frozen identical100-task collection and independent audit.
+Compression must preserve necessary causal evidence; context overflow rejects instead
+of silently discarding it. Implementation and prompt ownership are in the
+[trajectory component](../../src/gemma4_agent/trajectories/README.md#current-three-stage-collection).
+No training starts from this change.
+
 The user changed the active evaluation campaign to exact external317 (cv_v2) and
 requires deployable Kaggle packages for every new comparison. All previous native
 runs and queues were stopped with their evidence retained. Completed native mini-SWE

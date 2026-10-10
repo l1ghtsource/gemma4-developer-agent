@@ -18,6 +18,7 @@ from gemma4_agent.trajectories.compression import parse_plan
 from gemma4_agent.trajectories.contracts import (
     CollectionConfig,
     CompactPlan,
+    ObservedActions,
     digest,
     write_json,
 )
@@ -91,7 +92,9 @@ def validate_guided_plan(plan: CompactPlan, patch: str) -> None:
         raise ValueError("Student final message mentions privileged teacher material")
 
 
-def check_guided_grounding(plan: CompactPlan, ledger: list[dict[str, Any]], patch: str) -> None:
+def check_guided_grounding(
+    plan: CompactPlan | ObservedActions, ledger: list[dict[str, Any]], patch: str
+) -> None:
     """Edits must use source actually visible in preceding replay observations."""
     if len(plan.steps) != len(ledger):
         raise ValueError("Missing real guided execution records")

@@ -108,6 +108,8 @@ async def solve(
     task: dict[str, Any],
     policy: Path,
     directory: Path,
+    *,
+    private_teaching: str | None = None,
 ) -> dict[str, Any]:
     sampling = yaml.safe_load((policy / "configs/sampling.yaml").read_text())
     if sampling["max_output_tokens"] != config.teacher_output_tokens:
@@ -158,6 +160,11 @@ async def solve(
             tool_registry=functions,
             model_registry=models,
         )
+        if private_teaching is not None:
+            if not isinstance(agent.instruction, str):
+                raise ValueError("Privileged rollout requires an explicit string root instruction")
+            agent.instruction += "\n\n" + private_teaching
+            (directory / "private-teaching.txt").write_text(private_teaching)
         session_service = InMemorySessionService()
         session = await session_service.create_session(
             app_name="teacher_factory",

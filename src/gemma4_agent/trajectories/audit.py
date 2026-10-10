@@ -273,6 +273,10 @@ def audit_export(root: Path, *, require_complete: bool = False) -> dict[str, Any
                 if not solve["provider"]["usage_complete"]:
                     raise ValueError("Incomplete teacher provider usage")
                 check_provider_lineage(long_dir, solve["provider"])
+                if config.mode == "reference_rollout":
+                    from gemma4_agent.trajectories.rollout_audit import audit_rollout_record
+
+                    audit_rollout_record(root, task, record, long_dir, short_dir, config)
             check_provider_lineage(short_dir, compressor)
             for artifact, key in [
                 (short_dir / "patch.diff", "patch_sha256"),

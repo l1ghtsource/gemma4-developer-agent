@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 
 from gemma4_agent.trajectories.compression import fit_request
+from gemma4_agent.trajectories.contracts import write_json
 
 
 class ProviderCapture:
@@ -124,3 +125,49 @@ async def compress(
 async def bounded_call(function: Any, *args: Any, seconds: int, **kwargs: Any) -> Any:
     async with asyncio.timeout(seconds):
         return await function(*args, **kwargs)
+
+
+async def structured_call(
+    config: Any, directory: Path, messages: list[dict[str, str]]
+) -> tuple[str, dict[str, Any]]:
+    """Cost every judge/compiler call and reject oversized inputs without discarding evidence."""
+    directory.mkdir(parents=True, exist_ok=True)
+    from transformers import AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(config.teacher_tokenizer, local_files_only=True)
+    if tokenizer is None:
+        raise ValueError("Teacher tokenizer could not be loaded")
+    encoded = tokenizer.apply_chat_template(
+        messages,
+        tokenize=True,
+        add_generation_prompt=True,
+        reasoning_effort=config.planner_reasoning_effort,
+    )
+    if isinstance(encoded, Mapping):
+        encoded = encoded["input_ids"]
+    if len(encoded) + config.planner_output_tokens + 1024 > config.teacher_context_tokens:
+        raise ValueError("Complete stage evidence exceeds teacher context; no records were dropped")
+    (directory / "effective_request.json").write_text(json.dumps(messages, ensure_ascii=False))
+    capture = ProviderCapture(directory)
+    async with capture.client() as client:
+        response = await client.post(
+            config.endpoint + "/chat/completions",
+            json={
+                "model": config.model,
+                "messages": messages,
+                "temperature": 0.1,
+                "max_tokens": config.planner_output_tokens,
+                "stream": False,
+                "chat_template_kwargs": {"reasoning_effort": config.planner_reasoning_effort},
+                "response_format": {"type": "json_object"},
+            },
+        )
+        response.raise_for_status()
+        payload = response.json()
+    summary = capture.summary()
+    write_json(directory / "usage.json", summary)
+    text = payload["choices"][0]["message"].get("content")
+    if not summary["usage_complete"] or not isinstance(text, str) or not text.strip():
+        raise ValueError("Stage has no completed costed answer")
+    (directory / "answer.txt").write_text(text)
+    return text, summary

@@ -64,6 +64,53 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
     started = time.monotonic()
     try:
         image = await asyncio.to_thread(sandbox.image, evidence)
+        alignment = None
+        private_teaching = None
+        if config.mode == "reference_rollout":
+            from gemma4_agent.trajectories.alignment import (
+                AlignmentDecision,
+                judge_task,
+                public_check_command,
+            )
+
+            judging = output / "judging"
+            judgment = (
+                json.loads((judging / "result.json").read_text())
+                if (judging / "result.json").exists()
+                else await judge_task(
+                    config,
+                    sandbox,
+                    image,
+                    snapshot,
+                    evidence,
+                    task,
+                    evaluator["patch"],
+                    judging,
+                    root / "policy/judging/alignment.md",
+                )
+            )
+            result["judging"] = {
+                "accepted": judgment["accepted"],
+                "result_sha256": digest(judging / "result.json"),
+                "reason": judgment.get("reason")
+                or judgment.get("confirmation", {}).get("reason")
+                or judgment.get("decision", {}).get("reason"),
+                "selected_attempt": judgment["selected_attempt"],
+            }
+            if not judgment["accepted"]:
+                result["skip_reason"] = result["judging"]["reason"] or (
+                    "Issue/reference alignment or public reproducer gate failed"
+                )
+                return result
+            alignment = AlignmentDecision.model_validate(judgment["decision"])
+            private_teaching = (
+                (root / "policy/teaching/reference_rollout.md").read_text()
+                + "\n<private_reference>\n"
+                + evaluator["patch"]
+                + "\n</private_reference>\n"
+                + "Validated issue-only check; run this exact command before editing and after your final edit. Its JSON Boolean results are observations, not expected success:\n"
+                + public_check_command(alignment.check_script)
+            )
         for teacher_attempt in range(config.teacher_attempts):
             long_dir = output / f"teacher-{teacher_attempt}"
             long_dir.mkdir(exist_ok=True)
@@ -77,7 +124,13 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                 try:
                     sandbox.prepare(container, profile.get("prepare_commands", []))
                     long = await solve(
-                        config, sandbox, container, task, root / "policy/teacher", long_dir
+                        config,
+                        sandbox,
+                        container,
+                        task,
+                        root / "policy/teacher",
+                        long_dir,
+                        private_teaching=private_teaching,
                     )
                 finally:
                     await asyncio.to_thread(sandbox.stop, container)
@@ -111,6 +164,21 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                     or not long["provider"]["usage_complete"]
                 ):
                     continue
+                if alignment is not None:
+                    from gemma4_agent.trajectories.contracts import CompactAction, ObservedActions
+                    from gemma4_agent.trajectories.evidence_compression import check_causal_replay
+
+                    ledger = long["rollout"]["executed_tools"]
+                    executed_plan = ObservedActions(
+                        steps=[
+                            CompactAction(tool_name=r["tool"], arguments=r["arguments"])
+                            for r in ledger
+                        ]
+                    )
+                    check_causal_replay(
+                        executed_plan, ledger, (long_dir / "patch.diff").read_text(), alignment
+                    )
+                    attempt["causal_qualified"] = True
             except Exception as exc:
                 attempt["verification_error"] = type(exc).__name__ + ": " + str(exc)
                 continue
@@ -129,6 +197,18 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         compression_attempt,
                         previous_error,
                     )
+                    if alignment is not None:
+                        from gemma4_agent.trajectories.evidence_compression import evidence_request
+
+                        request = evidence_request(
+                            task["problem_statement"],
+                            long["rollout"],
+                            long["tools"],
+                            config.student,
+                            alignment,
+                            (root / "policy/compression/evidence.md").read_text(),
+                            previous_error,
+                        )
                     (short_dir / "compression_request.json").write_text(
                         json.dumps(request, ensure_ascii=False)
                     )
@@ -136,12 +216,34 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         text = (short_dir / "plan.txt").read_text()
                         usage = json.loads((short_dir / "usage.json").read_text())
                     else:
-                        text, usage = await compress(config, short_dir, request)
+                        if alignment is not None:
+                            from gemma4_agent.trajectories.provider import structured_call
+
+                            text, usage = await structured_call(config, short_dir, request)
+                        else:
+                            text, usage = await compress(config, short_dir, request)
                         (short_dir / "plan.txt").write_text(text)
                         write_json(short_dir / "usage.json", usage)
-                    plan = parse_plan(
-                        text, {tool["function"]["name"] for tool in long["tools"]}, config.student
-                    )
+                    proposal = None
+                    if alignment is not None:
+                        from gemma4_agent.trajectories.evidence_compression import (
+                            compile_evidence_selection,
+                        )
+
+                        plan, proposal = compile_evidence_selection(
+                            text,
+                            long["rollout"]["executed_tools"],
+                            {t["function"]["name"] for t in long["tools"]},
+                            config.student,
+                            alignment,
+                        )
+                        write_json(short_dir / "evidence-plan.json", proposal.model_dump())
+                    else:
+                        plan = parse_plan(
+                            text,
+                            {tool["function"]["name"] for tool in long["tools"]},
+                            config.student,
+                        )
                     write_json(short_dir / "plan.json", plan.model_dump())
                     container = await asyncio.to_thread(
                         sandbox.start, image, snapshot, task["base_commit"], str(short_dir)
@@ -183,17 +285,83 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                     if not budget["passed"]:
                         previous_error = "Budget exceeded: " + "; ".join(budget["errors"])
                         continue
-                    verified = await asyncio.to_thread(
-                        verify,
-                        sandbox,
-                        image,
-                        snapshot,
-                        task,
-                        evaluator,
-                        evidence,
-                        short_dir / "patch.diff",
-                        short_dir / "verification",
-                    )
+                    if alignment is not None:
+                        from gemma4_agent.trajectories.evidence_compression import (
+                            TraceVerdict,
+                            check_causal_replay,
+                            require_semantic_acceptance,
+                            semantic_review_request,
+                        )
+                        from gemma4_agent.trajectories.provider import structured_call
+
+                        replay_ledger = [
+                            json.loads(line)
+                            for line in (short_dir / "tools.jsonl").read_text().splitlines()
+                        ]
+                        check_causal_replay(
+                            plan, replay_ledger, (short_dir / "patch.diff").read_text(), alignment
+                        )
+                        if proposal is None:
+                            raise ValueError("Missing compression preservation map")
+                        text_review, _ = await structured_call(
+                            config,
+                            short_dir / "semantic-review",
+                            semantic_review_request(
+                                task["problem_statement"],
+                                alignment,
+                                long["rollout"]["executed_tools"],
+                                gemma_messages(messages),
+                                proposal,
+                                (root / "policy/compression/review.md").read_text(),
+                            ),
+                        )
+                        verdict = TraceVerdict.model_validate_json(text_review)
+                        write_json(short_dir / "semantic-review/result.json", verdict.model_dump())
+                        require_semantic_acceptance(verdict)
+                        from gemma4_agent.trajectories.evidence_compression import (
+                            PrefixVerdict,
+                            prefix_review_request,
+                            require_prefix_acceptance,
+                        )
+
+                        prefix_verdicts = []
+                        for index in range(len(plan.steps)):
+                            text_prefix, _ = await structured_call(
+                                config,
+                                short_dir / f"prefix-review/step-{index}",
+                                prefix_review_request(
+                                    task["problem_statement"],
+                                    replay_ledger,
+                                    plan,
+                                    index,
+                                    (root / "policy/compression/causal.md").read_text(),
+                                ),
+                            )
+                            prefix = PrefixVerdict.model_validate_json(text_prefix)
+                            prefix_verdicts.append(prefix.model_dump())
+                            write_json(short_dir / "prefix-review/result.json", prefix_verdicts)
+                            require_prefix_acceptance(prefix)
+                    try:
+                        verified = await asyncio.to_thread(
+                            verify,
+                            sandbox,
+                            image,
+                            snapshot,
+                            task,
+                            evaluator,
+                            evidence,
+                            short_dir / "patch.diff",
+                            short_dir / "verification",
+                        )
+                    except Exception as exc:
+                        if alignment is None:
+                            raise
+                        # Withheld names/expected values and infrastructure diagnostics never enter retries.
+                        compression_result["private_verification_error"] = (
+                            type(exc).__name__ + ": " + str(exc)
+                        )
+                        previous_error = ""
+                        continue
                     compression_result["verified"] = verified["passed"]
                     if not verified["passed"]:
                         # No hidden test names, outputs or expected values reach the compressor.
@@ -220,6 +388,18 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         "compressor_usage_sha256": digest(short_dir / "usage.json"),
                         "encoding": training_encoding(tokenizer, messages, long["tools"]),
                     }
+                    if alignment is not None:
+                        record.update(
+                            mode="reference_rollout",
+                            privileged_teacher=True,
+                            judging_sha256=digest(output / "judging/result.json"),
+                            private_teaching_sha256=digest(long_dir / "private-teaching.txt"),
+                            evidence_plan_sha256=digest(short_dir / "evidence-plan.json"),
+                            semantic_review_sha256=digest(
+                                short_dir / "semantic-review/result.json"
+                            ),
+                            prefix_review_sha256=digest(short_dir / "prefix-review/result.json"),
+                        )
                     write_json(short_dir / "sft.json", record)
                     result.update(accepted=True, sft=str(short_dir / "sft.json"))
                     break
@@ -233,8 +413,8 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
         result["error"] = type(exc).__name__ + ": " + str(exc)
     finally:
         sandbox.close()
-    result["wall_s"] = time.monotonic() - started
-    write_json(checkpoint, result)
+        result["wall_s"] = time.monotonic() - started
+        write_json(checkpoint, result)
     return result
 
 

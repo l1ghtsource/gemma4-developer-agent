@@ -1,0 +1,37 @@
+{
+  "cohort_sha256": "92f1aa7674b0871f6e98d3160f40e710c393ded4a2e8125c270a7727cbe484ef",
+  "dataset_sha256": "dc456b0b2e2515cb0864ffd4703b31b1f3c6032e814aefa5d52f871bc9076679",
+  "docker_host": "unix:///data/projects/ryzhichkin/gemma4-miner/private-docker/docker.sock",
+  "probes": [
+    {
+      "instance_id": "python-validators__validators-411",
+      "script": "python-validators__validators-411.py",
+      "script_sha256": "cfef42a0ae80c4c400bcaaf9e8a7c71e5d5c3ad7a68eb9cb1958dd59151cfa95",
+      "patch_sha256": "93dd73e0ce9d067183575cdf6bb94ac5279749cf4c5d1c4319a5aad401697d9b"
+    },
+    {
+      "instance_id": "dbt-checkpoint__dbt-checkpoint-354",
+      "script": "dbt-checkpoint__dbt-checkpoint-354.py",
+      "script_sha256": "cfe15e4997934b37770c2cc25f1c49c074ce2f12eecb266baa42b3157ea7ca7a",
+      "patch_sha256": "12fffa1dc16016a124a523f8ebe9bc9c1fe30f5fd0d50f0b682c84d277df269f"
+    },
+    {
+      "instance_id": "timvink__mkdocs-git-revision-date-localized-plugin-165",
+      "script": "timvink__mkdocs-git-revision-date-localized-plugin-165.py",
+      "script_sha256": "00b39f54d137ce2fc92bfb244e1dfb0ff320a9ec716469f96e8d015d37772408",
+      "patch_sha256": "6f44cea809b2eb36c3f2c006d20ce7050b3c392c5eb76724d1b773ed6aba3a78"
+    },
+    {
+      "instance_id": "stephenhillier__starlette_exporter-89",
+      "script": "stephenhillier__starlette_exporter-89.py",
+      "script_sha256": "83201e7ccae52b30600d17dc3acf189596e6ea909982f8765361e0390671afbe",
+      "patch_sha256": "787a8f5d1af394a46b30a4b613f7fa2b1114a691d475b6cf6a0ca103c6cf8e39"
+    },
+    {
+      "instance_id": "camelot-dev__camelot-789",
+      "script": "camelot-dev__camelot-789.py",
+      "script_sha256": "2e40f74a44a2219e44faffdd6ea720a9ce358617a38e03aed67579d7955deb09",
+      "patch_sha256": "46db72560ac4d388be1d4413185f8e9adcda8c1a428413b6ae20b3a23cf46ecd"
+    }
+  ]
+}

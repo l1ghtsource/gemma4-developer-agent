@@ -23,3 +23,15 @@ Keep the96 audited records. The remaining failures are one ambiguous exact-edit 
 Median/max sequence tokens5744/18839, generated tokens890.5/5100, tool calls6/26, turns7/27 and estimated L4 seconds32.45/179.79. All96 satisfy the configured hard targets. Mean estimated L4 time44.35s; actual Gemma/L4 qualification remains false.114 model calls have complete usage:782473 input and36690 output, including7789 reasoning tokens. Wall time to final audited report was641.87s. The prior approximately630.67s347 figure is time to its final independent audit/report, not solely inference. See artifacts/final-sft-report.json and factory-cost-scope.json.
 
 Final node export: data/trajectories/glm-w4-reference-100-v2/sft-audited.jsonl, SHA256 dc456b0b2e2515cb0864ffd4703b31b1f3c6032e814aefa5d52f871bc9076679. Its rows carry privileged-reference provenance, licenses, exact execution/verifier lineage and Gemma loss masks. No training or deployment solve score is claimed.
+
+## Semantic training-data review
+
+The subsequent read-only quality review found that native acceptance alone is not
+sufficient for full solver SFT. All96 messages/labels passed an independent observation
+mask check, but none contains repository search or a behavioral check. Nine records
+are held for specific semantic/alignment concerns; the other87 are at most auxiliary
+edit-imitation candidates, not approved complete solver demonstrations. See the
+[complete review](artifacts/quality-review/report.md), [per-record assessment](artifacts/quality-review/human-review.jsonl),
+[census](artifacts/quality-review/census.json), [public probes](artifacts/quality-review/public-probes.json)
+and [historical blind comparison](artifacts/quality-review/blind346-comparison.json).
+The original96-record export, native outcomes and denominators remain unchanged.
