@@ -105,7 +105,16 @@ def prepare_wheelhouse(
                 "x86_64-manylinux_2_28",
                 "--index-url",
                 "https://pypi.org/simple",
-                *(["--index", "https://download.pytorch.org/whl/cpu"] if cpu else []),
+                *(
+                    [
+                        "--index",
+                        "https://download.pytorch.org/whl/cpu",
+                        "--index-strategy",
+                        "unsafe-first-match",
+                    ]
+                    if cpu
+                    else []
+                ),
                 str(request),
             ],
             capture_output=True,
@@ -131,7 +140,16 @@ def prepare_wheelhouse(
                     "3.12",
                     "--index-url",
                     "https://pypi.org/simple",
-                    *(["--index", "https://download.pytorch.org/whl/cpu"] if cpu else []),
+                    *(
+                        [
+                            "--index",
+                            "https://download.pytorch.org/whl/cpu",
+                            "--index-strategy",
+                            "unsafe-first-match",
+                        ]
+                        if cpu
+                        else []
+                    ),
                     "--output-file",
                     "/job/isolated.lock",
                     "/job/requirements.in",
