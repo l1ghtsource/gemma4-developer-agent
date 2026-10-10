@@ -1,0 +1,102 @@
+{
+  "method": "alpha-agent",
+  "variant": "boundary-behavior360",
+  "parent_exp": "2026-10-10_280_alpha-agent-boundaries360-regression",
+  "campaign": "boundary-behavior360-v1",
+  "source_references": [
+    {
+      "experiment": "2026-10-10_280_alpha-agent-boundaries360-regression",
+      "method": "alpha-agent",
+      "variant": "boundaries360",
+      "candidate_sha256": "b07c2a74edc82f9f79138fada55917e2cc2b118963cefb6101c5d5d2044bfb19",
+      "run_sha256": "5d0746191156eaea7c064ddf7e2abf60e49549ce06804f21493834ebca669692"
+    }
+  ],
+  "hypothesis": "One bounded behavioral check can catch contract/default/neighbor regressions that survive import-only verification without adding a separate stage",
+  "single_change": "Replace only the import verification paragraph with one adaptive 20-second public behavior or existing-test route and at most one evidenced correction; retain boundary review, tools, stages, sampling and six-minute caps",
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "stage_sampling": {},
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "budget_profile": "six-minute",
+  "compatibility_requirements": {
+    "stock_workspace_only": true
+  },
+  "candidate_sha256": "78705bc0b01a9eee3a4ae19ea773ed95e085f37b93c1b56ac8420a51652813b5",
+  "submission_files": {
+    "agent.yaml": "e93e0a3d4202a9ab658952b7e9a27d20f4a65d2c71655054582cea8030cb1141",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "ad2ae53a41ed35e4f967113ac913de2bf1aa36915f0d20b8f60c6c0edc8415b9"
+  },
+  "compatibility_limitations": [
+    "New Kaggle ADK policy synthesis; not a native public-agent reproduction",
+    "A prompt-only 240-second finish target is not an enforced deadline or measured global runtime guarantee",
+    "Adaptive development search needs contemporaneous controls, retained-case review and full external317 confirmation",
+    "Real four-L4 runtime, memory and global reserve remain unverified"
+  ],
+  "external_policy_references": {
+    "method": "andrey-w4-nvg",
+    "sources": {
+      "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+      "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+      "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+    },
+    "prepared_reference_sha256": "47632ea825712b76ef5e9f79e3cc2544654ab3bc7316e5b813dbe87334117400",
+    "transfer": "Generic minimal-action/import-check and affected-sites hypotheses from the readable external-only review; no task examples copied",
+    "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Same forty adaptive failure/retention tasks; repeat280 lost None handling, warning class and coordinate retrieval after import-only checks. The only repeated gain was CRLF/parity repair. Test the boundary-policy and behavioral-verification interaction without issue-specific solver examples.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "source_experiments": [
+        268,
+        270,
+        271,
+        278,
+        279,
+        280
+      ],
+      "evidence": [
+        "boundary-repeat-final-analysis.json",
+        "boundary-repeat-final-audit.json",
+        "boundary-repeat-changed-case-review.json"
+      ],
+      "observed_failures": [
+        "wrong public behavior despite successful import",
+        "lost neighbor/default branch",
+        "scratch reproduction and exploration without source repair"
+      ]
+    },
+    "n": 40,
+    "specification_sha256": "4476cf55771c88972b2bd473bff54e9c388019048d1e93b103225068576c78e3"
+  },
+  "search_budget": {
+    "candidates": 3,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Require complete forty-task outcomes for unchanged boundary control, its one-route behavioral-verification descendant and common baseline. Review every matched gain/loss, including earlier CRLF success retention, and actual verification actions. Retain complete overshooting usage and setup. Reject quality regressions; reduced error counts alone do not establish a gain. Only repeated stable, usage-complete unchanged packages may advance to exact external317 and reserve plus actual L4 gates. Adaptive unseeded development, not blind selection.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "387fb58ba2ac0525667ab2d6efc7dab2bea4b0cd5aa43d6c9044d6cef0a4ea6c",
+  "package_origin_exp": "2026-10-10_271_alpha-agent-boundaries360-regression"
+}

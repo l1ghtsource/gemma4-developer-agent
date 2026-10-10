@@ -12,4 +12,6 @@ Substitutions and original source pins: config/candidate_source.json. Immutable 
 
 Task/tool/turn budgets: {'max_time_minutes': 6.0, 'max_tool_calls': 40, 'max_turns': 60, 'timeout_seconds': 60}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.
 
-Status: planned.
+Status: done.
+
+Complete outcomes, paired gains/losses, manual review and decision are recorded in [the boundary repeat review](../2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#boundary-repeat-278280). This remains diagnostic development evidence.

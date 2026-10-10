@@ -5,8 +5,10 @@ import pytest
 import yaml
 
 from gemma4_agent.harnesses.alpha_candidates import (
+    ADAPTIVE,
     CONDITIONAL_FINISH,
     FILTERED_FINISH,
+    IMPORT,
     ORIGINAL_FINISH,
     PAYLOAD_BLOCK,
     VARIANTS,
@@ -15,6 +17,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     build_finish_fork,
     build_generation_fork,
     build_payload_fork,
+    build_verification_fork,
     completed_source,
     reallocate_candidate,
 )
@@ -294,6 +297,52 @@ def test_finish_fork_rejects_incompatible_or_repeated_changes(
 def test_finish_fork_rejects_another_family(ancestor: Path) -> None:
     with pytest.raises(ValueError, match="completed alpha policy"):
         build_finish_fork(ancestor, ancestor.parent / "invalid-finish", "invalid")
+
+
+def test_verification_fork_preserves_non_verification_bytes(alpha_ancestor: Path) -> None:
+    before = tree_hashes(alpha_ancestor)
+    original = alpha_ancestor / "config/submission"
+    candidate = build_verification_fork(
+        alpha_ancestor, alpha_ancestor.parent / "behavior", "boundary-behavior360"
+    )
+    assert tree_hashes(alpha_ancestor) == before
+    old_files, new_files = tree_hashes(original), tree_hashes(candidate)
+    assert old_files.keys() == new_files.keys()
+    assert [p for p in old_files if old_files[p] != new_files[p]] == ["prompts/system.md"]
+    assert (candidate / "prompts/system.md").read_text().replace(ADAPTIVE, IMPORT, 1) == (
+        original / "prompts/system.md"
+    ).read_text()
+    metadata = json.loads((candidate.parent / "candidate_source.json").read_text())
+    assert metadata["candidate_sha256"] == tree_digest(candidate)
+    assert metadata["source_references"][0]["experiment"] == alpha_ancestor.name
+
+
+@pytest.mark.parametrize("defect", ["stage", "budget", "verification", "subagent"])
+def test_verification_fork_rejects_incompatible_sources(alpha_ancestor: Path, defect: str) -> None:
+    source = alpha_ancestor / "config"
+    if defect == "stage":
+        path = source / "candidate_source.json"
+        path.write_text(json.dumps(json.loads(path.read_text()) | {"stage_sampling": {"x": {}}}))
+    elif defect == "budget":
+        (source / "submission/eval_config.yaml").write_text("evaluation: {}\n")
+    elif defect == "subagent":
+        path = source / "submission/agent.yaml"
+        path.write_text(path.read_text() + "sub_agents: []\n")
+    else:
+        path = source / "submission/prompts/system.md"
+        path.write_text(path.read_text().replace(IMPORT, ADAPTIVE))
+    path = alpha_ancestor / "run.json"
+    plan = json.loads(path.read_text())
+    path.write_text(json.dumps(plan | {"candidate_sha256": tree_digest(source / "submission")}))
+    output = alpha_ancestor.parent / "invalid-behavior"
+    with pytest.raises(ValueError, match=r"budget profile|root import-only policy"):
+        build_verification_fork(alpha_ancestor, output, "invalid")
+    assert not output.exists()
+
+
+def test_verification_fork_rejects_another_family(ancestor: Path) -> None:
+    with pytest.raises(ValueError, match="completed alpha policy"):
+        build_verification_fork(ancestor, ancestor.parent / "invalid-behavior", "invalid")
 
 
 @pytest.fixture

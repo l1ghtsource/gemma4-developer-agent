@@ -729,3 +729,131 @@ documented reserve and real L4 deployment remain open gates. Diagnostic evidence
 is in .runtime/diagnostics/alpha-search/20261010/single-payload-repeat-final-analysis.json,
 single-payload-repeat-final-audit.json, single-payload-repeat-changed-case-review.json
 and filtered-submit-loop-review.json; full immutable execution evidence stays on node.
+
+## Boundary repeat 278–280
+
+All120 observations completed on the unchanged forty-task adaptive development
+cohort. Each package matches its completed268/270/271 ancestor. Fresh actual
+execution, HTTP sampling/context and scorer-fixture gates preceded registration.
+All120 traces were audited; all22 changed pairs across the own-alpha and common-
+baseline comparisons received manual implementation, evaluator and action review.
+The33 distinct run/task sides include unsuccessful and successful mechanisms.
+
+| Run / policy | PASS | Gain / loss versus alpha control | Mean recorded phase1 seconds | Usage complete | Decision |
+|---|---:|---:|---:|---|---|
+| 278 unchanged baseline | 9/40 | — | 249.3 | No | Reference |
+| 279 unchanged alpha | 11/40 | — | 270.6 | Yes | Reference |
+| 280 unchanged boundaries | 12/40 | 4/3 | 262.0 | Yes | Inconclusive |
+
+The boundary gain shrinks from +3 to +1. Across both repeats it resolves26/80
+observations versus22/80 for alpha, on the same40 tasks rather than80 independent
+tasks. Only the Dulwich1568 gain repeats: parity checking handles both LF and CRLF,
+while the control's newline ordering consumes LF before CRLF and leaves a trailing
+escape. New gains propagate a plotting option to both label sites, clear an isolated-
+tile bit during recursive rollback, and avoid assigning a grouping column over
+an existing index level. Mahjong's control reaches timeout with scratch code only;
+PyPSA's rename-based control retains tuple-valued names and fails the behavior test.
+
+The three losses survive import checks: Tabulate still calls NoneType during text
+wrapping; Param selects PendingDeprecationWarning instead of the required FutureWarning
+subclass; Xarray tests membership in the data container rather than indexed coordinates.
+The earlier Param gain reverses here. Earlier Graphistry, Kedro and jsonargparse717
+gains are absent; both sides fail those cases. The general boundary instructions
+do not establish that required branches were inspected or executed.
+
+Against the contemporaneous baseline, alpha gains4 and loses2; boundaries gain6
+and lose3. Alpha's gains deduplicate or prioritize negative flags, preserve the
+warning class, retrieve coordinate units and handle both expression evaluation and
+squared-residual overflow. Baseline loses the latter after adding exception handling
+only around value(), then spending actions cleaning scaffold files. Both alpha
+packages lose jsonargparse839 after scratch reproduction and exploration without a
+source fix; baseline relaxes subclass-spec recognition and passes54 tests. Both
+also leave CanvasAPI's permissive getattr path accepting invalid objects; baseline
+uses the declared type guard and passes62 tests. These are retained-case losses.
+
+The conditional repository-cluster intervals include zero: boundary versus alpha
+[-0.1026,0.1579], alpha versus baseline[-0.0698,0.1795], boundary versus baseline
+[-0.0571,0.2286]. The baseline itself moves from14 to9 solves with identical inputs.
+Across these two comparisons, alpha has22/80 versus baseline23/80; boundaries26/80
+versus23/80. Independent unseeded rollout variation and adaptive cohort selection
+prevent a stable superiority claim. No candidate advances to full317 from these counts.
+
+Baseline278 has a DVC context-growth error: an8192-token requested output with at
+least24577 prompt tokens exceeds32768. The failed response lacks token usage; keep
+its agent_error in the denominator and leave aggregate timing unqualified. Both
+alpha packages have complete usage, including full overshooting responses, and
+fit the cohort two-hour reserve projection. This does not qualify full317 or actual
+four-L4 deployment. No serving-side output clamp or SDK alteration is introduced.
+
+Observational schema-error counts are14/25/29 for baseline/alpha/boundaries; actions
+after submission are3/32/17. Passing repairs also contain transient schema or syntax
+errors. These signals motivate diagnosis but are not causal gains. The repeated
+CRLF success and new contract losses justify a separate import-to-behavior check
+fork from280, retaining every non-verification package byte. Earlier alpha-adaptive
+results do not establish this interaction; a fresh matched comparison is required.
+
+Experiments281–283 passed fresh actual gates and now compare a filtered-response
+finish contract against unchanged alpha and baseline. Do not merge that hypothesis
+into the boundary fork before its completed comparison. The next prepared study
+compares unchanged280, its one-route behavioral-check descendant and baseline268;
+it requires fresh compatibility gates and complete paired failure/retention review.
+Diagnostic evidence is in .runtime/diagnostics/alpha-search/20261010/
+boundary-repeat-final-analysis.json, boundary-repeat-final-audit.json and
+boundary-repeat-changed-case-review.json. Full immutable research evidence stays on node.
+
+## Filtered finish comparison 281–283
+
+All120 outcomes completed on the same forty adaptive development tasks, after fresh
+actual gates. All120 traces were audited; all20 changed pairs versus own alpha and
+common baseline received manual review, covering30 distinct run/task sides.
+
+| Run / policy | PASS | Gain / loss versus alpha | Mean phase1 seconds | Usage complete | Decision |
+|---|---:|---:|---:|---|---|
+| 281 baseline control | 11/40 | — | 232.1 | Yes | Reference |
+| 282 alpha control | 10/40 | — | 277.7 | Yes | Reference |
+| 283 filtered-finish alpha | 11/40 | 5/4 | 292.1 | Yes | Inconclusive |
+
+The candidate gains ordered negative-flag deduplication, lexical text wrapping,
+connected notebook caller/helper changes, declared-object validation and a new
+independent-vector function with its public export. The control reaches an empty
+submission after40 tools on Cyclopts, loses None/bool wrapping, omits the notebook
+helper, preserves permissive getattr, or repeatedly writes without required filepath.
+These solve differences arise before submission; they do not prove a termination
+mechanism caused the improved repairs.
+
+Four retained-case losses remain. The candidate clears a rollback bit but also removes
+a required shanten adjustment; it writes literal backslash-n/backslash-r-n byte strings
+instead of LF/CRLF; it spends jsonargparse839 on scratch reproduction without a source
+fix; it guards value() overflow but omits squared-residual overflow. The control handles
+each required behavior and passes. Against baseline, filtered finish gains the notebook
+and object contracts but loses the warning subclass and nested dataclass recognition:
+2 gains/2 losses, equal11 solves. Alpha alone gains3 and loses4 against baseline.
+
+The candidate-versus-alpha conditional repository-cluster interval is[-0.1190,0.1750];
+against baseline[-0.0976,0.1026]. Independent unseeded draws, adaptive tasks and four
+retained-case losses prevent promotion from this net+1. This is neither a complete
+external317 score nor evidence that the new contract increases solving quality.
+
+Successful nonempty patch captures are followed by23 actions in the alpha control
+and4 in filtered finish; baseline has0. Control reasoning again confuses protected
+file filtering with full working-tree counts on Flexget and Pyinaturalist, and includes
+verification or scratch cleanup after submission on other cases. The candidate still
+checks a scratch-file count once on Skpro and cleans scratch files on SQLmetadata.
+Its response contract does not enforce termination. Seven empty submissions occur
+in the control, none in the candidate, so the candidate's zero-patch recovery branch
+was not exercised by this cohort. Do not infer that branch is fixed.
+
+All usage is complete, including overshooting calls. DVC281 ends without submit_patch
+and remains agent_error, not removed or reinterpreted as an infrastructure failure.
+All three satisfy the cohort fitted two-hour reserve. Despite fewer terminal actions,
+the candidate's mean is14.4 seconds higher than alpha and60.0 seconds higher than
+baseline, with more timeouts. It does not demonstrate an aggregate speed advantage.
+Full317, deployment parser parity and actual four-L4 runtime remain unqualified.
+
+The boundary behavioral-check study is independent of this finish change and retains
+all non-verification bytes from280. Repeat the unchanged filtered-finish package with
+contemporaneous unchanged alpha/baseline controls before retaining its small, unstable
+gain; do not merge the two hypotheses yet. Technical evidence is in
+.runtime/diagnostics/alpha-search/20261010/filtered-finish-final-analysis.json,
+filtered-finish-final-audit.json, filtered-finish-changed-case-review.json and
+filtered-finish-terminal-review.json. Full frozen evidence stays on node.

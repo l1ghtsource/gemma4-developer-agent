@@ -82,6 +82,14 @@ caps remain unchanged. Use `python -m scripts.harnesses.alpha finish-fork
 --source-run ... --variant filtered-finish360 --output ...`. The hypothesis needs
 fresh execution gates, paired failure/retention evidence and complete cost.
 
+`build_verification_fork` replaces only an import-only verification paragraph in
+a completed alpha package with one adaptive 20-second public behavior or existing-
+test check. One evidenced correction and rerun is allowed; fixture construction
+is excluded. Boundary review, tool declarations, sampling and session caps retain
+their original bytes. Use `python -m scripts.harnesses.alpha verification-fork
+--source-run ... --variant boundary-behavior360 --output ...`. Compare against the
+unchanged source and common baseline; repeated retained-case losses prevent promotion.
+
 `kaggle_improvement.py` builds matched-budget controls and declared descendants of
 completed packaged methods. Efficient and guarded policies compress the repair
 loop; retained policies preserve the original workflow and sampling. Independent

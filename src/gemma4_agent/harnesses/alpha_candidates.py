@@ -385,3 +385,45 @@ def build_finish_fork(source_run: Path, output: Path, variant: str) -> Path:
     )
     write_json(output / "candidate_source.json", metadata, exclusive=True)
     return submission
+
+
+def build_verification_fork(source_run: Path, output: Path, variant: str) -> Path:
+    """Replace import-only checking with one behavioral route in a completed alpha loop."""
+    ancestry = completed_source(source_run)
+    if ancestry["method"] != "alpha-agent":
+        raise ValueError("Verification fork requires a completed alpha policy")
+    source = source_run / "config"
+    original = source / "submission"
+    metadata = json.loads((source / "candidate_source.json").read_text())
+    budgets = yaml.safe_load((original / "eval_config.yaml").read_text())["evaluation"]
+    if budgets != EVALUATION_BUDGETS["six-minute"]:
+        raise ValueError("Verification fork requires the matched six-minute budget profile")
+    node = yaml.compose((original / "agent.yaml").read_text())
+    fields = (
+        {key.value: value.value for key, value in node.value}
+        if isinstance(node, yaml.MappingNode)
+        else {}
+    )
+    text = (original / "prompts/system.md").read_text()
+    if (
+        metadata.get("stage_sampling")
+        or "sub_agents" in fields
+        or text.count(IMPORT) != 1
+        or ADAPTIVE in text
+    ):
+        raise ValueError("Verification fork requires one root import-only policy")
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    (submission / "prompts/system.md").write_text(text.replace(IMPORT, ADAPTIVE, 1))
+    metadata.update(
+        variant=variant,
+        parent_exp=source_run.name,
+        campaign="boundary-behavior360-v1",
+        source_references=[ancestry],
+        hypothesis="One bounded behavioral check can catch contract/default/neighbor regressions that survive import-only verification without adding a separate stage",
+        single_change="Replace only the import verification paragraph with one adaptive 20-second public behavior or existing-test route and at most one evidenced correction; retain boundary review, tools, stages, sampling and six-minute caps",
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission

@@ -226,13 +226,20 @@ Experiments 272–277 completed all240 outcomes. The single-payload SWE branch a
 unchanged OpenHands repeat regress and are rejected; Qwen's small repeat gain
 retains losses and remains inconclusive. The [completed comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#single-payload-and-repeat-comparison-272277)
 owns all24 changed pairs, missing usage and the expensive official compaction tail.
-No new candidate is promoted. Experiments278–280 passed fresh actual gates and
-repeat unchanged alpha270, boundary271 and baseline268. Assess the alpha pair and
-common baseline with complete usage and every retained-case loss.
-One sequenced follow-up isolates a generic filtered-submission response contract
-in alpha270, with unchanged alpha and baseline controls. CPU compilation passes;
-actual gates must precede registration. Its hypothesis follows measured count-
-discrepancy loops after successful filtered patches, not an assumed timing gain.
+No new candidate is promoted. Experiments278–280 completed all120 outcomes.
+Boundary's repeat net+1 retains three successful-control losses; only its CRLF
+gain repeats. The [repeat review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#boundary-repeat-278280)
+owns every changed pair and incomplete baseline context-error usage.
+Experiments281–283 passed fresh actual gates and completed120 outcomes for a
+generic filtered-submission response contract and unchanged alpha/baseline controls.
+The [finish review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#filtered-finish-comparison-281283)
+owns all20 changed pairs and the reduction in terminal actions without a mean-time
+gain. No candidate is promoted. Repeat the small unstable gain unchanged.
+Experiments284–286 passed fresh actual gates and change only boundary280's import
+verification to one bounded behavioral route, with unchanged boundary and baseline
+controls. The observed None/warning/coordinate losses surviving import justify
+this interaction test, not a claimed improvement. One sequenced follow-up repeats
+exact281–283 packages after that study; fresh gates must precede registration.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.
