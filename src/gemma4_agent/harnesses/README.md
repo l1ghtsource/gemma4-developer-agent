@@ -204,6 +204,11 @@ and task caps. Use `python -m scripts.harnesses.alpha thought-history-fork
 visibility from reasoning mode; all generated tokens still count. Official
 compaction remains uncapped. Require actual Gemma compatibility, matched retention
 and complete cost before claiming that shorter history improves quality or runtime.
+The declared gate requires generated reasoning before a later agent request,
+retained tool results, no reasoning fields in assistant history or SDK thinking
+events, and identical total completion usage in HTTP, clock and observation.
+Disabling reasoning, skipping subsequent history or dropping thinking cost cannot
+satisfy this gate. Public behavior and full issue delivery remain separate checks.
 
 `kaggle_improvement.py` builds matched-budget controls and declared descendants of
 completed packaged methods. Efficient and guarded policies compress the repair

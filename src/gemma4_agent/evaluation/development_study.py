@@ -108,6 +108,10 @@ def validate_probe_context(probe: Path, fixture_id: str) -> None:
     checks = {}
     metadata = json.loads((probe / "config/candidate_source.json").read_text())
     requirements = metadata.get("compatibility_requirements", {})
+    if "thought_history_omitted" in requirements:
+        from gemma4_agent.evaluation.thought_history_probe import validate_thought_history
+
+        validate_thought_history(case, requirements["thought_history_omitted"]["thinking_budget"])
     if "contract_features" in requirements:
         from gemma4_agent.evaluation.contract_probe import validate_contract_features
 

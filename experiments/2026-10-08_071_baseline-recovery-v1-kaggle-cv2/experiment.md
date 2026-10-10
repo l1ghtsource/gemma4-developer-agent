@@ -1976,3 +1976,10 @@ is established for the new descendant. Official compaction still has no output
 cap; shorter history may reduce its occurrence but cannot guarantee bounded cost.
 After the complete339–344 review and cleanup, consider this independent mechanism
 with contemporaneous controls and actual issue/behavior/usage compatibility.
+The prepared v2 declaration adds that mandatory gate without changing the solver
+hash. It requires generated reasoning before a later request, preserved tool
+results, omitted assistant reasoning and SDK thought events, and full completion
+usage matching HTTP, clock and observation. CPU tests reject disabled reasoning,
+exposed thoughts, a final-call-only reasoning fixture, lost tool results and
+missing or reduced cost. The active339–344 controller and evaluator stay unchanged.
+This prepares future compatibility; it does not establish a real Gemma gate or gain.

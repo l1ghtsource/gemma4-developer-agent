@@ -438,6 +438,11 @@ def build_thought_history_fork(source_run: Path, output: Path, variant: str) -> 
         campaign="thought-history360-v1",
         source_references=[ancestry],
         thought_history_parent_sampling=parent_sampling,
+        compatibility_requirements=metadata.get("compatibility_requirements", {})
+        | {
+            "single_stage_issue": True,
+            "thought_history_omitted": {"thinking_budget": thinking["thinking_budget"]},
+        },
         sampling=sampling,
         hypothesis="Omitting prior thoughts from official ADK history while retaining internal reasoning may reduce repeated deliberation, context growth and compaction overhead; retention and complete cost require matched execution",
         single_change="Set only root thinking_config.include_thoughts=false through permitted YAML; preserve positive thinking budget, output allowance, prompts, tools, sampling and shared caps. The pinned compiler retains enabled reasoning while stripping thought parts/history",

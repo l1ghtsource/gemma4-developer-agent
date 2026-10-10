@@ -278,6 +278,10 @@ def test_thought_history_fork_keeps_reasoning_capacity_and_all_other_inputs(
     assert metadata["sampling"] == sampling
     assert metadata["thought_history_parent_sampling"] == parent_sampling
     assert metadata["candidate_sha256"] == tree_digest(descendant)
+    assert metadata["compatibility_requirements"]["thought_history_omitted"] == {
+        "thinking_budget": parent_sampling["thinking_config"]["thinking_budget"]
+    }
+    assert metadata["compatibility_requirements"]["single_stage_issue"] is True
 
 
 @pytest.mark.parametrize("defect", ["stage", "metadata", "disabled", "hidden", "class"])

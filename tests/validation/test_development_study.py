@@ -113,6 +113,27 @@ def compatible_probe(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def test_resolved_probe_still_requires_declared_thought_history_execution(
+    compatible_probe: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gemma4_agent.evaluation import thought_history_probe
+
+    (compatible_probe / "config/candidate_source.json").write_text(
+        json.dumps(
+            {"compatibility_requirements": {"thought_history_omitted": {"thinking_budget": 4096}}}
+        )
+    )
+
+    def reject(case: Path, budget: int) -> None:
+        assert case == compatible_probe / "artifacts/fixture"
+        assert budget == 4096
+        raise ValueError("Thought history mechanism not yet verified")
+
+    monkeypatch.setattr(thought_history_probe, "validate_thought_history", reject)
+    with pytest.raises(ValueError, match="Thought history mechanism not yet verified"):
+        validate_probe(compatible_probe, "fixture")
+
+
 @pytest.mark.parametrize("defect", [None, "duplicate_issue", "missing_hints", "duplicate_hints"])
 def test_single_payload_gate_requires_full_unique_user_delivery(
     compatible_probe: Path, defect: str | None
