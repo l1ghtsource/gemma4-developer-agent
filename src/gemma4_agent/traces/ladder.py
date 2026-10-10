@@ -163,10 +163,11 @@ def climb(
                 record(level_error(failed, error))
             break
         yielded += 1
-        if level not in levels:
-            continue
+        # Skipped levels still count as seen: an identical later level adds nothing new.
         duplicate = previous is not None and variant.steps == previous.steps
         previous = variant
+        if level not in levels:
+            continue
         if budget := action_budget_reasons(variant):
             if not duplicate:
                 record(unreplayed(level, budget))

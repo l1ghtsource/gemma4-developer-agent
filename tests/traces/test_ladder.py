@@ -311,8 +311,39 @@ def test_climb_replays_only_the_requested_levels(
         lambda _: "",
         levels=("L1", "L2"),
     )
+    # L1 equals the skipped L0, so replaying it would only re-judge the native run.
+    assert replayed == ["L2"]
+    assert [a["level"] for a in outcome["attempts"]] == ["L2"]
+
+
+def test_climb_replays_a_requested_level_that_differs_from_the_skipped_one(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_reading_audit(tmp_path / "rollout" / "bounded" / "audit", audit)
+    native = Trajectory("t", "s", (Step("native", "", (), ()), Step("dead end", "", (), ())), "")
+    pruned = Trajectory("t", "s", (Step("native", "", (), ()),), "Done.")
+    shortened = Trajectory("t", "s", (Step("short", "", (), ()),), "Done.")
+    replayed: list[str] = []
+    monkeypatch.setattr(
+        ladder,
+        "ladder_variants",
+        lambda *_: iter([("L0", native), ("L1", pruned), ("L2", shortened)]),
+    )
+    monkeypatch.setattr(ladder, "run_isolated", rejecting(replayed))
+    climb(
+        make_task(),
+        tmp_path / "rollout",
+        "bounded",
+        tmp_path / "work",
+        tmp_path,
+        0,
+        lambda _: "",
+        levels=("L1", "L2"),
+    )
     assert replayed == ["L1", "L2"]
-    assert [a["level"] for a in outcome["attempts"]] == ["L1", "L2"]
 
 
 def test_climb_replays_every_level_through_run_isolated(
