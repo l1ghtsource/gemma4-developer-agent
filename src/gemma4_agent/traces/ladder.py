@@ -4,18 +4,14 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from gemma4_agent.traces.compress import (
-    RewriteRequest,
-    mentions_hidden_tests,
-    prune,
-    reads_before_edits,
-    shorten_reasoning,
-)
-from gemma4_agent.traces.cost import TraceCost, budget_violations, trace_cost
+from gemma4_agent.traces.compress import RewriteRequest, prune, shorten_reasoning
+from gemma4_agent.traces.cost import TraceCost, trace_cost
 from gemma4_agent.traces.replay import Acceptance, acceptance, replay
 from gemma4_agent.traces.tasks import TaskRecord
 from gemma4_agent.traces.trajectory import Trajectory, agent_exchanges, load_trajectory
 from gemma4_agent.traces.verify import verify_patch
+
+LEVEL_NAMES = ("L0", "L1", "L2")
 
 
 def ladder_variants(
@@ -30,17 +26,16 @@ def ladder_variants(
 def native_reasons(task: TaskRecord, run: dict[str, Any], audit: Path) -> list[str]:
     """Reasons the bounded run cannot be used without replay."""
     trajectory = load_trajectory(audit, task.instance_id, "bounded")
-    reasons = [] if run["resolved"] else ["verify_failed"]
-    reasons.extend("budget_" + name for name in budget_violations(TraceCost(**run["cost"])))
-    if not run["phase1"]["clock_complete"]:
-        reasons.append("usage_incomplete")
-    if run["phase1"]["http_errors"]:
-        reasons.append("http_sampling_error")
-    if not reads_before_edits(trajectory):
-        reasons.append("edit_without_read")
-    if mentions_hidden_tests(trajectory, task.test_patch):
-        reasons.append("hidden_test_mention")
-    return reasons
+    verdict = acceptance(
+        replay_complete=True,
+        resolved=run["resolved"],
+        cost=TraceCost(**run["cost"]),
+        trajectory=trajectory,
+        test_patch=task.test_patch,
+        usage_complete=run["phase1"]["clock_complete"],
+        http_errors=tuple(run["phase1"]["http_errors"]),
+    )
+    return list(verdict.reasons)
 
 
 def best_unbounded(runs: dict[str, dict[str, Any]]) -> str | None:
@@ -106,6 +101,7 @@ def climb(
     attempts: list[dict[str, Any]] = []
     previous: Trajectory | None = None
     levels = ladder_variants(source, task.problem_statement, rewrite)
+    yielded = 0
     while True:
         try:
             level, variant = next(levels)
@@ -113,8 +109,10 @@ def climb(
             break
         except Exception as error:
             # A generator that raised is exhausted, so no later level can follow.
-            attempts.append(level_error("L?", error))
+            failed = LEVEL_NAMES[yielded] if yielded < len(LEVEL_NAMES) else "L?"
+            attempts.append(level_error(failed, error))
             break
+        yielded += 1
         if previous is not None and variant.steps == previous.steps:
             continue
         previous = variant
