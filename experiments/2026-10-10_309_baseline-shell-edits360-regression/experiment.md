@@ -12,6 +12,8 @@ Substitutions and original source pins: config/candidate_source.json. Immutable 
 
 Task/tool/turn budgets: {'max_time_minutes': 6.0, 'max_tool_calls': 40, 'max_turns': 60, 'timeout_seconds': 60}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.
 
-Status: running; research started2026-10-10T05:44:41.963275Z after actual compatibility gates.
+Status: completed;all40 planned outcomes retained.
 
-The [joint comparison](../2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#temperature-repeat-and-shell-interaction307310) owns primary pairs, declared cross-policy interaction and retention/cost decision rules. Full results are pending.
+Result: 12/40 PASS (30.0%) on the adaptive failure/retention cohort. Decision: inconclusive;12/40;4 gains4 losses versus baseline;no stable shell gain.
+
+The [joint review](../2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#temperature-repeat-and-shell-interaction307310) owns every changed pair,retained successes and full-cost qualifications. This is not a complete external317 score or real L4 certification.

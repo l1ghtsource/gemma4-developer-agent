@@ -7,6 +7,7 @@ import yaml
 from gemma4_agent.harnesses.alpha_candidates import (
     ADAPTIVE,
     BASELINE_EDIT,
+    BASELINE_IMPORT_CHECK,
     BASELINE_SHELL_EDIT,
     CONDITIONAL_FINISH,
     FILTERED_FINISH,
@@ -18,6 +19,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     TOOL_ARGUMENTS,
     VARIANTS,
     build_alpha,
+    build_baseline_verification_fork,
     build_boundary_fork,
     build_finish_fork,
     build_generation_fork,
@@ -538,6 +540,98 @@ def argument_ancestor(ancestor: Path) -> Path:
     )
     (run / "metrics.json").write_text(json.dumps({"status": "done", "incomplete": False}))
     return run
+
+
+@pytest.fixture
+def baseline_import_ancestor(argument_ancestor: Path) -> Path:
+    source = argument_ancestor / "config/submission"
+    (source / "prompts/system.md").write_text(
+        "Unchanged localization and repair policy: apply the solution, run one import check, and submit.\n\n"
+        + BASELINE_IMPORT_CHECK
+        + "\n### 4. Immediate Patch Submission\n"
+        "- Run `git status --short; <import check>` as one command. Once the import check passes (or cannot run) and a source file you edited is listed:\n"
+        "  1. Call `submit_patch` immediately.\n"
+        "- After your edit: one import check, a correction if needed, then `submit_patch`. Do not start new exploration after your 20th tool call.\n"
+        "- **NEVER run pytest or unittest**, not even on a single test file: after the edit, the import check from section 3 is the only check.\n"
+        "- NEVER modify tests or unrelated source.\n"
+    )
+    for path in [argument_ancestor / "run.json", source.parent / "candidate_source.json"]:
+        metadata = json.loads(path.read_text())
+        metadata["candidate_sha256"] = tree_digest(source)
+        path.write_text(json.dumps(metadata))
+    return argument_ancestor
+
+
+@pytest.mark.parametrize("temperature", [0.0, 0.2])
+def test_baseline_behavior_preserves_controls_and_all_non_prompt_bytes(
+    baseline_import_ancestor: Path, temperature: float
+) -> None:
+    original = baseline_import_ancestor / "config/submission"
+    path = original / "configs/sampling.yaml"
+    sampling = yaml.safe_load(path.read_text()) | {"temperature": temperature}
+    path.write_text(yaml.safe_dump(sampling))
+    plan_path = baseline_import_ancestor / "run.json"
+    plan = json.loads(plan_path.read_text()) | {"candidate_sha256": tree_digest(original)}
+    plan_path.write_text(json.dumps(plan))
+    before = tree_hashes(baseline_import_ancestor)
+    candidate = build_baseline_verification_fork(
+        baseline_import_ancestor, baseline_import_ancestor.parent / "behavior", "behavior360"
+    )
+    assert tree_hashes(baseline_import_ancestor) == before
+    changed = {
+        name
+        for name, digest in tree_hashes(candidate).items()
+        if digest != tree_hashes(original)[name]
+    }
+    assert changed == {"prompts/system.md"}
+    prompt = (candidate / "prompts/system.md").read_text()
+    assert "Unchanged localization and repair policy:" in prompt
+    assert "NEVER modify tests or unrelated source." in prompt
+    assert "(No Tests)" not in prompt
+    assert "NEVER run pytest" not in prompt
+    assert "<import check>" not in prompt
+    assert "one import check" not in prompt
+    assert "timeout 20s" in prompt
+    assert "actual exit code" in prompt
+    assert "rerun the same check" in prompt
+    assert "Do not install dependencies" in prompt
+    metadata = json.loads((candidate.parent / "candidate_source.json").read_text())
+    assert metadata["parent_exp"] == baseline_import_ancestor.name
+    assert metadata["candidate_sha256"] == tree_digest(candidate)
+    assert metadata["submission_files"] == tree_hashes(candidate)
+    assert metadata["source_references"][0]["candidate_sha256"] == tree_digest(original)
+
+
+@pytest.mark.parametrize("defect", ["missing", "duplicate", "include", "stage", "budget", "family"])
+def test_baseline_behavior_rejects_ambiguous_or_unmatched_policy_before_copy(
+    baseline_import_ancestor: Path, defect: str
+) -> None:
+    source = baseline_import_ancestor / "config/submission"
+    if defect in {"missing", "duplicate"}:
+        path = source / "prompts/system.md"
+        text = path.read_text()
+        path.write_text(
+            text.replace(BASELINE_IMPORT_CHECK, "", 1)
+            if defect == "missing"
+            else text + BASELINE_IMPORT_CHECK
+        )
+    elif defect == "include":
+        path = source / "agent.yaml"
+        path.write_text(path.read_text().replace("prompts/system.md", "prompts/other.md"))
+    elif defect == "stage":
+        path = source.parent / "candidate_source.json"
+        path.write_text(json.dumps(json.loads(path.read_text()) | {"stage_sampling": {"a": {}}}))
+    elif defect == "budget":
+        (source / "eval_config.yaml").write_text("evaluation: {max_time_minutes: 4}\n")
+    plan_path = baseline_import_ancestor / "run.json"
+    plan = json.loads(plan_path.read_text()) | {"candidate_sha256": tree_digest(source)}
+    if defect == "family":
+        plan["method"] = "alpha-agent"
+    plan_path.write_text(json.dumps(plan))
+    output = baseline_import_ancestor.parent / "invalid-behavior"
+    with pytest.raises(ValueError, match="root six-minute baseline import policy"):
+        build_baseline_verification_fork(baseline_import_ancestor, output, "invalid")
+    assert not output.exists()
 
 
 @pytest.mark.parametrize("shell_edits", [False, True])

@@ -295,7 +295,20 @@ only its root temperature to0. The shell policy retains bounded read_file and
 structural lookup tools; source edits use run_command. Primary comparisons are
 308 versus307 and310 versus309, with310 versus308 declared as a policy/tools
 interaction. Require complete outcomes and retained-case/cost review before
-selection; no full317 advancement is justified yet.
+selection. All160 outcomes completed:12/12/12/10 PASS per40. Greedy baseline's
+net0 repeat does not establish a quality gain;shell greedy regresses and lacks
+DVC usage. The [completed review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#temperature-repeat-and-shell-interaction307310)
+owns all46 changed pairs,47 sides,46 successful patches and complete cost.
+No full317 advancement is justified. Next isolate a bounded behavioral verification
+route in baseline at both root temperatures with unchanged controls. Preserve
+localization,tools,sampling and caps;do not assume the earlier rejected alpha
+behavioral fork transfers. Experiments311–314 passed fresh actual HTTP/context/execution gates and started
+160 observations on the same40 IDs with48 workers on GPUs4–7. The
+[registered comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-behavioral-verification311314)
+owns312 versus311 and314 versus313. Wait for complete outcomes;inspect actual
+verification compliance,all matched gains/losses,retained solves and full cost.
+Repeat unstable gains unchanged;only stable complete-cost retained-case improvement
+can advance to unchanged full317.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.

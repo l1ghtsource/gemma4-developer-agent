@@ -1460,5 +1460,102 @@ and the120-task projection plus two-hour fitted reserve before promotion.
 Research started2026-10-10T05:44:41.963275Z with48 workers on GPUs4–7. The same
 360-second/40-tool/60-turn/60-command-cap profile applies to all four arms. No
 compactor or runtime sampling clamp was introduced. Greedy batched generation is
-not a reproducibility guarantee. Results are pending; the selected cohort does
-not establish an external317 score or actual L4 deployment timing.
+not a reproducibility guarantee. All160 outcomes completed2026-10-10T06:04:05.452437UTC,
+19 minutes23 seconds after research started,about495 observations/hour on four H200.
+Every frozen execution input was verified before analysis.
+
+|Run|PASS/40|Mean fitted task seconds|Complete usage|120 tasks plus2h reserve,seconds|
+|---|---|---|---|---|
+|307 baseline0.2|12|268.897|Yes|39545.272|
+|308 baseline0|12|253.113|Yes|37651.191|
+|309 shell0.2|12|292.058|Yes|42324.572|
+|310 shell0|10|270.276|No|39710.671;unqualified|
+
+308 gains four and loses four against307:net0/40,repository-cluster95% interval
+[-0.1351,0.1316].310 gains three and loses five against309:net-2/40,interval
+[-0.2000,0.1026].310 versus308 gains two and loses four:net-2/40,interval
+[-0.1667,0.0667].309 also gains four and loses four against307. None is promoted.
+Across two unchanged baseline-temperature replicates,baseline solves23/80 and
+greedy25/80 on40 unique IDs. This is repeated-task development evidence,not80
+independent tasks or paired model RNG. The PASS advantage did not repeat;the
+fitted mean is about15-16 seconds lower for greedy in each wave.
+
+All160 traces were automatically audited. All46 changed comparison pairs were
+manually reviewed:38 unique pairs,47 distinct sides and12 IDs. All46 successful
+patches were reviewed,including24 sides on six common-success tasks. Common
+unresolved evaluator summaries were inspected;this does not claim manual review
+of every full trace.
+
+|Case|Observed mechanism|
+|---|---|
+
+|BrianPugh__cyclopts-609|307 inserts invalid escaped Python and does not recover;308/309 connect delimiter-aware help/version lookup at all required sites,81 tests pass.310 explores parser/help without an edit.|
+|aeye-lab__pymovements-1408|307/310 change filtering and both scatter legend labels,11 tests pass.308/309 leave the old saccades label in the measure=False branch,1 fails10 pass.|
+|astanin__python-tabulate-362|307 recovers after13 mandatory-edit errors;307/309 preserve direct string cells,11 pass3 skip.308 spends36 actions on scattered reads and an optional-None probe without editing.310 adds a None bypass that changes formatting,1 fails10 pass3 skip.|
+|graphistry__pygraphistry-1107_interface|307/308/309 connect concrete frontend binding to the query compiler,7 pass.310 connects a method whose body is ellipsis and returns None,2 fail5 pass;compilation does not verify behavior.|
+|holoviz__param-1073|308/309/310 emit the deprecation warning before handling invalid values,29 pass.307 raises ValueError before the warning,1 fails28 pass.309/310 use None defaults;these tests do not prove explicit-None equivalence.|
+|jelmer__dulwich-1568|308/309 preserve both LF/CRLF prefix lengths and escape parity in both parsers,83 pass2 skip.307 counts LF before CRLF incorrectly,1 fails82 pass2 skip.310 times out reading without a patch.309 recovers two heredoc faults and its overshooting timeout-fallback patch still passes.|
+|jelmer__dulwich-1699|309 evaluates the explicit SYSTEM override before the NOSYSTEM fallback,103 pass2 skip.307/310 nest it under NOSYSTEM and lose the independent override,1 fails102 pass2 skip.|
+|omni-us__jsonargparse-839|310 removes the excessive-key gate,54 pass1 skip12 subtests.308 converts Namespace in the wrong branch and retains that gate,1 fails53 pass.307/309 explore without editing.310 adds unnecessary post-submission scaffold cleanup calls.|
+|pydata__xarray-10185|307 reads labels through DataArray indexing with narrow exceptions,517 pass8 skip1 xfail1 xpass.309 tests membership on the DataArray,1 fails516 pass.308/310 do not edit;310 repeats10 wrong-path/quoting calls and reaches the tool boundary.|
+|pyomo__pyomo-3541|308/310 guard the affected solver comparisons and arithmetic,7 pass5 skip.310 observes an overflow in a public reproducer and corrects it.307 misses fkp1 arithmetic;309 catches visitor errors but leaves solver comparison overflow,1 fails6 pass5 skip.307 catches and prints the expected reproducer error with exit0.|
+|sktime__skpro-574|307 checks the public scalar return and corrects fallback constants,3 pass.308 coerces through np.float64,3 pass.309/310 unwrap only non-default results and leave integer zero,1 fails2 pass.|
+|ucfopen__canvasapi-716|307 validates allowed object types before getattr and preserves strings,62 pass.308/310 perform getattr before validation and accept invalid objects,1 fails61 pass.309 times out reading without an edit.|
+
+Common successes retain connected Loguru formatting errors,Kedro combined cell
+insertion,seekable Pyinaturalist image bytes,ARMI scalar/list handling and exported
+Toqito matrix generation. Equal test results do not prove implementations equivalent:
+308's Cyclopts633 patch removes negative-flag types rather than deduplicating choices;
+309's ARMI patch uses the current value type rather than the declared setting type.
+None of these observations supplies task-specific instructions to the solver.
+
+No-edit timeout counts307/308/309/310 are9/6/10/8.310's DVC context reservation
+rejects a request exceeding32768 with output8192;missing usage prevents timing
+qualification. All failures,no patches,timeouts and context errors remain in40.
+The fitted reserve passes307/308/309,with309 only875 seconds below its threshold;
+310 is unqualified. Full official-compactor output and overshooting calls remain
+counted. H200 fitting does not establish real L4 execution or calibration.
+
+Reject shell-greedy advancement and do not select the unstable shell policy.
+Greedy baseline is an inconclusive speed/quality candidate. The next narrow
+hypothesis changes only baseline verification:one20-second public behavior or
+existing-test check,at most one evidenced correction and rerun. Keep both exact
+temperature controls. Earlier286 changed alpha boundary verification and regressed;
+this new comparison isolates the route in the faster baseline rather than assuming
+that result transfers. Require fresh actual gates,all outcomes,retention and full
+cost before repeating or advancing any unchanged package.
+
+### Baseline behavioral verification311314
+
+After complete307–310 outcome review,311–314 registered the same40 adaptive
+failure/retention tasks,160 observations and unchanged cv_v2 backend/SDK epoch.
+311 repeats307 baseline0.2;312 changes only its import verification instructions.
+313 repeats308 baseline0;314 applies the identical verification change at0.
+Primary comparisons are312 versus311 and314 versus313. Controls retain their
+exact package hashes;tools,localization/repair,root8192 output,thinking4096,
+top_p0.95,official compactor and360s/40tool/60turn/60command caps are unchanged.
+
+The descendant chooses one nearest existing test or direct public assertion of
+the literal required result and a neighboring/default case,with timeout20s and
+its true exit code. One evidenced source correction and same-check rerun is
+allowed. Untouched fixture/dependency failure ends that route with one compile
+fallback;no installs,mocks,test/config edits or additional test routes. Repeated
+import-only/no-test instructions were removed coherently. This is prompt guidance,
+not an enforced route or guaranteed correction. Previous286 behavioral alpha
+regressed;this new baseline comparison is separately registered.
+
+All four packages compiled and passed a fresh actual scoring fixture with complete
+usage. Effective HTTP prompts,all eight stock tool declarations,temperature0.2/0,
+output/thinking caps and32768 context were verified against the frozen packages
+and archive bytes. Research started2026-10-10T06:27:25.329969UTC with48 workers,
+12 per GPU on GPUs4–7,after81.722946 seconds of serving startup. No other owned
+controller or predecessor server remained active when this controller launched.
+
+Require every planned outcome,matched repair/evaluator/check-route review and
+retention of prior successes. Measure chosen check route,exit-code handling,
+evidenced correction,setup loops and full verification overhead rather than
+assuming prompt compliance. Preserve context errors,no patches,timeouts and
+missing usage. Repeat an unstable gain unchanged;reject regressions. A stable
+complete-cost gain and120-task projection with two-hour reserve are required
+before unchanged full317. This selected cohort is development evidence;H200
+fitting does not certify real L4 deployment. Results are pending.

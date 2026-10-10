@@ -4,6 +4,7 @@ from pathlib import Path
 from gemma4_agent.harnesses.alpha_candidates import (
     VARIANTS,
     build_alpha,
+    build_baseline_verification_fork,
     build_boundary_fork,
     build_finish_fork,
     build_generation_fork,
@@ -57,6 +58,10 @@ def main() -> None:
     verification.add_argument("--source-run", type=Path, required=True)
     verification.add_argument("--variant", required=True)
     verification.add_argument("--output", type=Path, required=True)
+    baseline_verification = commands.add_parser("baseline-verification-fork")
+    baseline_verification.add_argument("--source-run", type=Path, required=True)
+    baseline_verification.add_argument("--variant", required=True)
+    baseline_verification.add_argument("--output", type=Path, required=True)
     arguments = commands.add_parser("tool-argument-fork")
     arguments.add_argument("--source-run", type=Path, required=True)
     arguments.add_argument("--variant", required=True)
@@ -95,6 +100,8 @@ def main() -> None:
         print(build_finish_fork(args.source_run, args.output, args.variant))
     elif args.command == "verification-fork":
         print(build_verification_fork(args.source_run, args.output, args.variant))
+    elif args.command == "baseline-verification-fork":
+        print(build_baseline_verification_fork(args.source_run, args.output, args.variant))
     elif args.command == "tool-argument-fork":
         print(
             build_tool_argument_fork(

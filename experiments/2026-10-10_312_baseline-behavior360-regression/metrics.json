@@ -1,0 +1,12 @@
+{
+  "schema_version": "experiment_v2",
+  "status": "running",
+  "incomplete": true,
+  "derived": null,
+  "progress": {
+    "completed": 0,
+    "planned": 40
+  },
+  "decision": "pending",
+  "started_at_utc": "2026-10-10T06:27:25.330429+00:00"
+}

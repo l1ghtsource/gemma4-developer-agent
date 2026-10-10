@@ -90,6 +90,15 @@ their original bytes. Use `python -m scripts.harnesses.alpha verification-fork
 --source-run ... --variant boundary-behavior360 --output ...`. Compare against the
 unchanged source and common baseline; repeated retained-case losses prevent promotion.
 
+`build_baseline_verification_fork` tests the same bounded-check hypothesis in the
+completed baseline's fast repair loop. It replaces the import-only section and
+all repeated import/no-test instructions coherently; the one existing test or
+public assertion has a 20-second cap and permits one evidenced correction.
+Tools, localization, sampling, compaction and session caps preserve their bytes.
+Use `python -m scripts.harnesses.alpha baseline-verification-fork --source-run ...
+--variant ... --output ...`. Compare at each temperature with its unchanged
+control; this is separate from the rejected alpha boundary-verification branch.
+
 `build_tool_argument_fork` tests malformed edit-payload recovery in a completed
 six-minute baseline while retaining its repair, verification and sampling policy.
 The default prepends generic separate-field guidance and a quoted Python route

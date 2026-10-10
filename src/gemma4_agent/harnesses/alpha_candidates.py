@@ -148,6 +148,23 @@ Keep this check in the edit/diff action, without another planning or test stage.
 """
 BASELINE_EDIT = "- Apply the minimal necessary fix or feature directly to the source files using `edit_file` or `write_file`."
 BASELINE_SHELL_EDIT = "- Apply the minimal necessary fix or feature directly to the source files using `run_command` with a short quoted Python heredoc."
+BASELINE_IMPORT_CHECK = """### 3. One Quick Import Check (No Tests)
+- After the edit, run ONE quick check that the changed code still imports or compiles: `python3 -c 'import <module>'` (e.g. `python3 -c 'import pkg.sub.module'`) or `python3 -m py_compile <file>`.
+- This check is your verification: it replaces instruction 3 in the task's Instructions list (targeted tests or inline assertions). Do NOT run pytest or unittest and do not write reproduction scripts or assertions: the hidden tests check the behaviour.
+- If the check fails because of your edit, correct the edit and run the check once more. If the import fails in code you did not change, run `python3 -m py_compile <file>` on your changed file instead.
+"""
+BASELINE_BEHAVIOR_CHECK = """### 3. One Bounded Behavior Check
+- After the first coherent source edit, choose ONE cheap check of the literal required behavior: the nearest existing relevant test node/file, or a direct public call with an assertion of the required result and one neighboring/default case. Use the existing environment; do not build elaborate fixtures. Scratch code belongs in /tmp, outside the implementation patch.
+- Bound the check with `timeout 20s`. Preserve its actual exit code, including when printing a short output tail. Successful import alone does not demonstrate correct behavior.
+- If the check demonstrates a source regression, correct the implementation once and rerun the same check. If an untouched dependency/fixture prevents the check or it times out, stop that setup path, compile the changed Python file once and submit the coherent repair. Do not install dependencies, modify tests/configuration, build mocks or start another check route.
+"""
+BASELINE_VERIFICATION_REPLACEMENTS = {
+    "apply the solution, run one import check, and submit.": "apply the solution, run one bounded behavior check, and submit.",
+    BASELINE_IMPORT_CHECK: BASELINE_BEHAVIOR_CHECK,
+    "- Run `git status --short; <import check>` as one command. Once the import check passes (or cannot run) and a source file you edited is listed:": "- After the check above, run `git status --short` once. If a source file you edited is listed:",
+    "- After your edit: one import check, a correction if needed, then `submit_patch`. Do not start new exploration after your 20th tool call.": "- After your edit: one bounded behavior check, one evidenced correction if needed, then `submit_patch`. Do not start new exploration after your 20th tool call.",
+    "- **NEVER run pytest or unittest**, not even on a single test file: after the edit, the import check from section 3 is the only check.": "- Do not run broad test suites or repeated fixture/setup attempts. Section 3 is the only verification route; an existing targeted test is read-only.",
+}
 
 
 def completed_source(run: Path) -> dict[str, Any]:
@@ -509,6 +526,53 @@ def build_verification_fork(source_run: Path, output: Path, variant: str) -> Pat
         source_references=[ancestry],
         hypothesis="One bounded behavioral check can catch contract/default/neighbor regressions that survive import-only verification without adding a separate stage",
         single_change="Replace only the import verification paragraph with one adaptive 20-second public behavior or existing-test route and at most one evidenced correction; retain boundary review, tools, stages, sampling and six-minute caps",
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission
+
+
+def build_baseline_verification_fork(source_run: Path, output: Path, variant: str) -> Path:
+    """Test bounded behavioral verification while preserving a completed baseline loop."""
+    ancestry = completed_source(source_run)
+    source = source_run / "config"
+    original = source / "submission"
+    metadata = json.loads((source / "candidate_source.json").read_text())
+    budgets = yaml.safe_load((original / "eval_config.yaml").read_text())["evaluation"]
+    node = yaml.compose((original / "agent.yaml").read_text())
+    fields = (
+        {key.value: value for key, value in node.value}
+        if isinstance(node, yaml.MappingNode)
+        else {}
+    )
+    text = (original / "prompts/system.md").read_text()
+    instruction = fields.get("instruction")
+    if (
+        ancestry["method"] != "baseline"
+        or metadata.get("stage_sampling")
+        or "sub_agents" in fields
+        or "skills" in fields
+        or not isinstance(instruction, yaml.ScalarNode)
+        or instruction.tag != "!include"
+        or instruction.value != "prompts/system.md"
+        or budgets != EVALUATION_BUDGETS["six-minute"]
+        or any(text.count(marker) != 1 for marker in BASELINE_VERIFICATION_REPLACEMENTS)
+        or BASELINE_BEHAVIOR_CHECK in text
+    ):
+        raise ValueError("Behavior fork requires a root six-minute baseline import policy")
+    for marker, replacement in BASELINE_VERIFICATION_REPLACEMENTS.items():
+        text = text.replace(marker, replacement, 1)
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    (submission / "prompts/system.md").write_text(text)
+    metadata.update(
+        variant=variant,
+        parent_exp=source_run.name,
+        campaign="baseline-behavior360-v1",
+        source_references=[ancestry],
+        hypothesis="A bounded public behavior or existing-test check may detect incorrect repairs that pass import while retaining the baseline's fast localization and edit loop",
+        single_change="Replace only the baseline import-only verification route and its repeated instructions with one 20-second behavior check and at most one evidenced correction; retain every tool, localization/repair instruction, root sampling, official compactor and six-minute cap",
         candidate_sha256=tree_digest(submission),
         submission_files=tree_hashes(submission),
     )
