@@ -1,0 +1,222 @@
+import json
+import re
+from dataclasses import replace
+from pathlib import PurePosixPath
+
+from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
+
+EDIT_TOOLS = frozenset({"edit_file", "write_file"})
+INSPECTION_TOOLS = frozenset(
+    {"read_file", "get_code_neighbors", "search_similar_code", "get_code_subgraph"}
+)
+READ_COMMAND = re.compile(
+    r"(?:^|&&|;)\s*(?:cat|head|tail|nl|sed\s+-n\s+\S+)\s+(?:-\S+\s+)*([\w./-]+)"
+)
+SEARCH_COMMAND = re.compile(
+    r"^\s*(?:cd\s+\S+\s*&&\s*)?(?:grep|rg|git\s+grep|git\s+log|find|ls|cat|head|tail|nl|wc|tree|sed\s+-n)\b"
+)
+CHECK_COMMAND = re.compile(r"\bpytest\b|\bpython3?\s+(?:-m\s+pytest|-c|\S+\.py)")
+PATH_TOKEN = re.compile(r"[\w.-]+(?:/[\w.-]+)*\.(?:py|pyi|cfg|toml|txt|md|rst|json|yaml|yml|ini)\b")
+IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{3,}\b")
+STOPWORDS = frozenset(
+    {
+        "self",
+        "return",
+        "import",
+        "from",
+        "None",
+        "True",
+        "False",
+        "class",
+        "pass",
+        "raise",
+        "with",
+        "assert",
+        "print",
+        "else",
+        "elif",
+        "while",
+        "lambda",
+        "yield",
+        "async",
+        "await",
+        "test",
+        "tests",
+        "value",
+        "name",
+        "data",
+        "args",
+        "kwargs",
+        "type",
+        "this",
+        "that",
+        "file",
+        "line",
+        "error",
+        "workspace",
+    }
+)
+FAILED_PREFIXES = ("error", "invalid", "unknown tool", "failed")
+NEW_FILE = re.compile(r"^--- /dev/null\n\+\+\+ b/(\S+)", re.MULTILINE)
+ADDED_TEST = re.compile(r"^\+\s*(?:async\s+)?def\s+(test_\w+)", re.MULTILINE)
+REMOVED_TEST = re.compile(r"^-\s*(?:async\s+)?def\s+(test_\w+)", re.MULTILINE)
+
+
+def normalize_path(path: str) -> str:
+    path = path.strip()
+    for prefix in ("/workspace/", "workspace/", "./"):
+        if path.startswith(prefix):
+            path = path[len(prefix) :]
+    return path
+
+
+def _command(call: ToolCall) -> str:
+    return str(call.arguments.get("command", ""))
+
+
+def edited_path(call: ToolCall) -> str | None:
+    target = call.arguments.get("filepath")
+    return normalize_path(target) if call.name in EDIT_TOOLS and isinstance(target, str) else None
+
+
+def read_path(call: ToolCall) -> str | None:
+    target = call.arguments.get("filepath")
+    if call.name == "read_file" and isinstance(target, str):
+        return normalize_path(target)
+    if call.name == "run_command" and (match := READ_COMMAND.search(_command(call))):
+        return normalize_path(match.group(1))
+    return None
+
+
+def is_inspection(call: ToolCall) -> bool:
+    if call.name in INSPECTION_TOOLS:
+        return True
+    return call.name == "run_command" and bool(SEARCH_COMMAND.match(_command(call)))
+
+
+def is_check(call: ToolCall) -> bool:
+    return call.name == "run_command" and bool(CHECK_COMMAND.search(_command(call)))
+
+
+def is_failed(call: ToolCall, observation: str) -> bool:
+    """Calls that changed nothing because the tool rejected them."""
+    text = observation.strip()
+    try:
+        parsed = json.loads(text)
+    except ValueError:
+        parsed = None
+    if isinstance(parsed, str):
+        text = parsed.strip()
+    if isinstance(parsed, dict):
+        if str(parsed.get("status", "")).lower() in {"error", "failed"}:
+            return True
+        if parsed.get("error") and call.name != "run_command":
+            return True
+        text = str(parsed.get("output") or parsed.get("result") or text)
+    lowered = text.lower()
+    if call.name == "run_command":
+        return lowered.startswith(("unknown tool", "invalid"))
+    if call.name == "edit_file" and ("not found" in lowered or "no match" in lowered):
+        return True
+    return lowered.startswith(FAILED_PREFIXES)
+
+
+def _tokens(text: str) -> set[str]:
+    tokens = {word for word in IDENTIFIER.findall(text) if word not in STOPWORDS}
+    for path in PATH_TOKEN.findall(text):
+        tokens |= {path, normalize_path(path), PurePosixPath(path).name}
+    return tokens
+
+
+def _signature(call: ToolCall) -> str:
+    return call.name + json.dumps(call.arguments, sort_keys=True)
+
+
+def _until_submit(steps: list[Step]) -> list[Step]:
+    for index, step in enumerate(steps):
+        if any(call.name == "submit_patch" for call in step.tool_calls):
+            return steps[: index + 1]
+    return steps
+
+
+def _without_repeats(steps: list[Step]) -> list[Step]:
+    kept: list[Step] = []
+    seen: set[tuple[str, str]] = set()
+    for step in steps:
+        if not all(is_inspection(call) for call in step.tool_calls):
+            seen.clear()
+            kept.append(step)
+            continue
+        keys = {(_signature(c), o) for c, o in zip(step.tool_calls, step.observations, strict=True)}
+        if keys <= seen:
+            continue
+        seen |= keys
+        kept.append(step)
+    return kept
+
+
+def _last_check_only(steps: list[Step]) -> list[Step]:
+    last_edit = max(
+        (i for i, s in enumerate(steps) if any(c.name in EDIT_TOOLS for c in s.tool_calls)),
+        default=-1,
+    )
+    checks = [
+        i for i, s in enumerate(steps) if i > last_edit and all(is_check(c) for c in s.tool_calls)
+    ]
+    dropped = set(checks[:-1])
+    return [step for index, step in enumerate(steps) if index not in dropped]
+
+
+def _without_dead_ends(steps: list[Step]) -> list[Step]:
+    kept: list[Step] = []
+    later_tokens: set[str] = set()
+    later_edits: set[str] = set()
+    for step in reversed(steps):
+        if all(is_inspection(call) for call in step.tool_calls):
+            protected = any(read_path(call) in later_edits for call in step.tool_calls)
+            found = set().union(*(_tokens(o) for o in step.observations))
+            if not protected and not found & later_tokens:
+                continue
+        kept.append(step)
+        for call in step.tool_calls:
+            later_tokens |= _tokens(json.dumps(call.arguments, sort_keys=True))
+            if path := edited_path(call):
+                later_edits.add(path)
+    return list(reversed(kept))
+
+
+def prune(trajectory: Trajectory) -> Trajectory:
+    """Ladder level L1: deterministic removal of actions that do not lead to the patch."""
+    steps = _until_submit(list(trajectory.steps))
+    steps = [s for s in steps if s.tool_calls]
+    steps = [s for s in steps if not all(c.name == "get_status" for c in s.tool_calls)]
+    steps = [
+        s
+        for s in steps
+        if not all(is_failed(c, o) for c, o in zip(s.tool_calls, s.observations, strict=True))
+    ]
+    steps = _without_dead_ends(_last_check_only(_without_repeats(steps)))
+    return replace(trajectory, steps=tuple(steps), usages=(), compacted=False)
+
+
+def reads_before_edits(trajectory: Trajectory) -> bool:
+    """Every edit_file target was read earlier; write_file may create new files."""
+    read: set[str] = set()
+    for step in trajectory.steps:
+        for call in step.tool_calls:
+            if path := read_path(call):
+                read.add(path)
+            if call.name == "edit_file" and edited_path(call) not in read:
+                return False
+    return True
+
+
+def hidden_test_markers(test_patch: str) -> set[str]:
+    names = set(ADDED_TEST.findall(test_patch)) - set(REMOVED_TEST.findall(test_patch))
+    return names | {PurePosixPath(path).name for path in NEW_FILE.findall(test_patch)}
+
+
+def mentions_hidden_tests(trajectory: Trajectory, test_patch: str) -> bool:
+    markers = hidden_test_markers(test_patch)
+    text = " ".join(f"{s.reasoning} {s.content}" for s in trajectory.steps) + trajectory.final_text
+    return any(marker in text for marker in markers)
