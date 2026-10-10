@@ -1,0 +1,5 @@
+agent_class: SequentialAgent
+name: alpha_expert
+sub_agents:
+- config_path: sub_agents/source_expert.yaml
+- config_path: sub_agents/finalize.yaml

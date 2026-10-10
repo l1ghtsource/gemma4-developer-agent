@@ -1,0 +1,17 @@
+{
+  "schema_version": "experiment_v2",
+  "status": "stopped",
+  "incomplete": true,
+  "derived": null,
+  "progress": {
+    "completed": 6,
+    "planned": 317,
+    "observed_passes": 0,
+    "partial": true
+  },
+  "decision": "inconclusive",
+  "started_at_utc": "2026-10-10T09:09:29.913179+00:00",
+  "pid": 614323,
+  "stopped_at_utc": "2026-10-10T09:23:02.706100+00:00",
+  "stop_reason": "First source stage duplicates exact issue in SDK user and system prompt; discovered in actual HTTP registration audit. Preserve frozen inputs and all started outcomes; restart corrected full317 systems with fresh controls. No quality ranking or promotion."
+}

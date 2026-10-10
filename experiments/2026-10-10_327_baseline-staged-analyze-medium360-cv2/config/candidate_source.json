@@ -1,0 +1,132 @@
+{
+  "method": "baseline",
+  "parent_exp": "2026-10-10_319_baseline-control360-regression",
+  "variant": "staged-analyze-medium360",
+  "campaign": "staged-alpha-systems360-v2",
+  "hypothesis": "Mechanically realize independent source review or deep source work after optional AgentTools were ignored in the task-free technical fixture",
+  "single_change": "Bundled staged system; preserves global budgets and official compactor. No isolated component attribution or optional-delegation equivalence",
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "stage_sampling": {
+    "source_expert": {
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "max_output_tokens": 4096,
+      "thinking_config": {
+        "include_thoughts": true,
+        "thinking_budget": 2048
+      }
+    }
+  },
+  "candidate_sha256": "2d537ea714882f757a09a070dbbf8b2ec74251e09005e6ef07a4e0c1515b1edd",
+  "compatibility_requirements": {
+    "staged_source_work": "expert",
+    "mode": "analyze"
+  },
+  "external_reference": {
+    "source": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+    "source_files": {
+      "agents/w4/w4-nvg/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+      "agents/w4/w4-nvg/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+      "agents/w4/w4-nvg/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "agents/w4/w4-nvg/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+    },
+    "result": "57/159 at 480s/28tools, not a matched 240s score",
+    "manifest": "2026-10-09T20:29:24.011005+00:00",
+    "transfer_limitation": "Original graph tool declarations retained. Our pinned external evaluator has no populated graphs/embeddings, as in the inherited Andrey stubbed external dataset. This is a normalized-budget package replay on official SDK 0.2.11, not original v29 runtime parity. The generic FastAPI docs_src example is source policy text, not a worked task/solution; denied prompts and worked demonstrations are excluded."
+  },
+  "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+  "borrowed_at_utc": "2026-10-09T20:29:24.011005+00:00",
+  "source_parent": null,
+  "files_sha256": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+    "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+  },
+  "solver_files_sha256": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "986689bff250c4112a94d7c47403f71ee9b7eeaf5234b09c62ca64fef2d8ffc5",
+    "prompts/system.md": "0c655189cbe97421ae31856d9a6598fd7e1e684c8bc749a82a44b01c11725219"
+  },
+  "adapter_policy": "No adapters; all model calls use Gemma.",
+  "reproduction_scope": "Original readable package except declared common budget normalization; source hashes and runtime differences retained.",
+  "parent_candidate_sha256": "c8037588abb503b7a91d707c812045f83410539f3e4e928bf5f475ec0f6efecb",
+  "compatibility_limitations": [
+    "Stage sequence, fresh contexts, declared schemas and state delivery are enforced by ADK; action bounds and conditional-review decisions are guidance",
+    "Analysis has a shell tool for navigation; avoiding mutation is guidance, unlike the reviewer's enforced read-only schemas",
+    "All stages consume one shared budget; H200 timing is not L4 qualification"
+  ],
+  "run_type": "evaluation",
+  "development_cohort": {
+    "purpose": "full_comparison",
+    "selection": {
+      "description": "Exact full external317 in immutable source order, after user rejection of40-task quality assessment. All tasks remain external_dev; earlier adaptive evidence motivates system designs but supplies no independent holdout. Controls retain exact319 and322 packages. No task-specific examples or labels enter solver packages.",
+      "source_cohort": "2026-10-10_319_baseline-control360-regression",
+      "source_experiments": [
+        319,
+        320,
+        321,
+        322
+      ],
+      "evidence": [
+        "baseline-check-route-final-analysis.json",
+        "baseline-check-route-final-audit.json",
+        "baseline-check-route-changed-case-review.json",
+        "baseline-check-route-review-sides.json"
+      ],
+      "technical_parent": "20261010T085122: all8 tiny fixtures resolved with complete usage, but optional AgentTools were never invoked; actual role gates rejected campaign before any research registration. Frozen v1 packages/spec preserved."
+    },
+    "n": 317,
+    "specification_sha256": "0bd33e702b79e5f1aa74ad856ed25d403feffe1ff486f26022954f9107e33edb"
+  },
+  "search_budget": {
+    "candidates": 8,
+    "observations_per_candidate": 317,
+    "replicates": 1
+  },
+  "selection_rule": "Complete all2536 observations. Compare six new systems to contemporary exact319 baseline and exact322 inline-only diagnostic. Review matched gains/losses,successful mechanisms,failed contract repairs,no-edit/timeout/tool/setup outcomes,actual stage/report/review compliance and cost. Review systems sequence8192/4096 implementation,2048/512 read-only review and4096/1024 correction/submission; adaptive systems bundle a concise root,six stock tools,4096/1024 root generation and one mechanically sequenced source expert,analyze or repair at4096/2048 or8192/4096. All share360s/40tools/60turns/60scommand,32768context and official compactor. Include all nested and overshooting model usage and real startup/setup/tool cost. Incomplete usage or120-task cost plus7200sreserve above43200 prevents deployment selection. Do not label H200 timing real L4 qualification;repeat uncertain gains unchanged. Full317 is adaptive external_dev,not blind validation. Target127/317 is an objective,not a promised result. Select one deployable system,not an oracle or ensemble.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "47632ea825712b76ef5e9f79e3cc2544654ab3bc7316e5b813dbe87334117400",
+  "submission_files": {
+    "agent.yaml": "493073d220b91ebb26abfe271fa952d7881bb289af2bc748bd6368134e903c8e",
+    "configs/finalize.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "configs/source_expert.yaml": "8ffd66a1224a0d373765a9c1e283f2e420be1c7db0c296b482d02e2448c469dd",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/finalize.md": "3a4a6a1755970fd8cc2429e064ef4db119aa133e255b59361994e2a87b8397ce",
+    "prompts/source_expert.md": "fb4d84c8a8820313f2c4fdb0e4ff5db8216fb2faf94fc1b22eb4479c569be257",
+    "sub_agents/finalize.yaml": "8fa857ea7708d82d3d7a011bf253a4f70549ad0a26c2ff194c71533da81ed396",
+    "sub_agents/source_expert.yaml": "5330ea5c3efb662b607a42b358fb276ae3f21984a27400086c0e09a9d0070197"
+  },
+  "source_references": [
+    {
+      "experiment": "2026-10-10_319_baseline-control360-regression",
+      "method": "baseline",
+      "variant": "control360",
+      "candidate_sha256": "3439313ba8e6ed4f9e188afd11552834545031af995f46cfa56120b553eed9aa",
+      "run_sha256": "8f23484ebc214888cd33fc6195edb4008e66f4e18d1e60aa54af7e035a9b9a89"
+    }
+  ],
+  "package_origin_exp": "2026-10-10_268_baseline-control360-regression",
+  "expert_mode": "analyze",
+  "expert_profile": "medium",
+  "architecture": "explicit SequentialAgent source-work stages with fresh contexts and output_key handoff"
+}

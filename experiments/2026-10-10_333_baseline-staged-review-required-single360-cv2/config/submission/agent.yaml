@@ -1,0 +1,6 @@
+agent_class: SequentialAgent
+name: alpha_review
+sub_agents:
+- config_path: sub_agents/implement.yaml
+- config_path: sub_agents/review_patch.yaml
+- config_path: sub_agents/finalize.yaml

@@ -354,6 +354,16 @@ incomplete outcomes and frozen inputs. Corrected packages require one complete
 issue per first stage request: SDK user delivery initially, instruction state in
 later fresh stages. Restart all eight full317 arms with contemporaneous controls
 after this additional compatibility gate; do not rank the stopped series.
+Experiments331–338 passed fresh execution, source-role, shared usage, full issue
+uniqueness and report-delivery gates. The eight full317 comparisons are running;
+all2536 outcomes are required. Compare333–338 to contemporaneous331 and diagnostic332,
+including all losses, retained repairs and complete cost. The target127/317 is an
+objective, not an achieved result. After complete review, prioritize structural
+descendants addressing measured remaining failures: source slices connecting
+changed APIs to callers/exports/default consumers, cheaper navigation followed
+by deeper repair reasoning, bounded executable checks, and reversible alternative
+repairs when concrete evidence contradicts the first patch. Do not add all mechanisms
+at once or assume that another prompt paragraph realizes a new architecture.
 A full317 development system comparison is authorized despite inconclusive small
 screening;this is evaluation,not promotion or an independent blind result.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs

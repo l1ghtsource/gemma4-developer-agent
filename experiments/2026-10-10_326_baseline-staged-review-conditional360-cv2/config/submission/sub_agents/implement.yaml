@@ -1,0 +1,12 @@
+name: implement
+model: gemma-4-31b-it-qat-w4a16-ct
+include_contents: none
+tools:
+- run_command
+- read_file
+- edit_file
+- write_file
+- get_status
+output_key: source_report
+instruction: !include ../prompts/implement.md
+generate_content_config: !include ../configs/implement.yaml

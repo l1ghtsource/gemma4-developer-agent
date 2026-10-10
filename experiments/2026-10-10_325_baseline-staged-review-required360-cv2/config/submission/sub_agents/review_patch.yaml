@@ -1,0 +1,9 @@
+name: review_patch
+model: gemma-4-31b-it-qat-w4a16-ct
+include_contents: none
+tools:
+- get_status
+- read_file
+output_key: patch_review_report
+instruction: !include ../prompts/review_patch.md
+generate_content_config: !include ../configs/review_patch.yaml
