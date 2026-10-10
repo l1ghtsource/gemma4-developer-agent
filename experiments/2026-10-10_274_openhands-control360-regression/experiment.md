@@ -13,3 +13,9 @@ Substitutions and original source pins: config/candidate_source.json. Immutable 
 Task/tool/turn budgets: {'max_time_minutes': 6.0, 'max_tool_calls': 40, 'max_turns': 60, 'timeout_seconds': 60}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.
 
 Status: running.
+
+## Completed matched review
+
+All planned observations completed. The generated metrics retain every failure and timeout. Decision: baseline. Complete contemporaneous matched control; missing usage prevents timing qualification.
+
+The [complete campaign review](../2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#single-payload-and-repeat-comparison-272277) owns paired outcomes, mechanisms and runtime qualifications. Raw execution and diagnostic evidence remain on stage-h200-node2.

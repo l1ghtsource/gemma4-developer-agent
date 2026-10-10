@@ -1,0 +1,99 @@
+{
+  "method": "alpha-agent",
+  "variant": "boundaries360",
+  "parent_exp": "2026-10-10_271_alpha-agent-boundaries360-regression",
+  "campaign": "alpha-boundaries360-v1",
+  "source_references": [
+    {
+      "experiment": "2026-10-09_244_alpha-agent-contract-regression",
+      "method": "alpha-agent",
+      "variant": "contract",
+      "candidate_sha256": "387fb58ba2ac0525667ab2d6efc7dab2bea4b0cd5aa43d6c9044d6cef0a4ea6c",
+      "run_sha256": "82df868e489f7d897dcdd5a71165281c68b4956117893367c98b17c65315e713"
+    }
+  ],
+  "hypothesis": "A short option-interaction and canonical-type/default-branch check reduces repeated incomplete repairs while retaining successful source fixes",
+  "single_change": "Exact registered solver follow-up on a newly declared cohort; no package changes",
+  "sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 4096,
+    "thinking_config": {
+      "include_thoughts": true,
+      "thinking_budget": 1024
+    }
+  },
+  "stage_sampling": {},
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "budget_profile": "six-minute",
+  "compatibility_requirements": {
+    "stock_workspace_only": true
+  },
+  "candidate_sha256": "b07c2a74edc82f9f79138fada55917e2cc2b118963cefb6101c5d5d2044bfb19",
+  "submission_files": {
+    "agent.yaml": "e93e0a3d4202a9ab658952b7e9a27d20f4a65d2c71655054582cea8030cb1141",
+    "configs/sampling.yaml": "715285953657f5a3da07e830b9f3f06305af0cb4384804887cdb97d64dd846dc",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "d612aa3627d23b4aaeded29ed7d2d2a4bc2e2f21ad29cba2087e78095fcfe293"
+  },
+  "compatibility_limitations": [
+    "New Kaggle ADK policy synthesis; not a native public-agent reproduction",
+    "A prompt-only 240-second finish target is not an enforced deadline or measured global runtime guarantee",
+    "Adaptive development search needs contemporaneous controls, retained-case review and full external317 confirmation",
+    "Real four-L4 runtime, memory and global reserve remain unverified"
+  ],
+  "external_policy_references": {
+    "method": "andrey-w4-nvg",
+    "sources": {
+      "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+      "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+      "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+    },
+    "prepared_reference_sha256": "47632ea825712b76ef5e9f79e3cc2544654ab3bc7316e5b813dbe87334117400",
+    "transfer": "Generic minimal-action/import-check and affected-sites hypotheses from the readable external-only review; no task examples copied",
+    "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg"
+  },
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Exact forty-task adaptive failure/retention cohort. Repeat unchanged alpha control270 and boundaries271 with unchanged contemporary baseline reference268. Boundary gains six but loses three in the completed matched study; repeat checks instability and retained behavior before any full-set advancement.",
+      "source_cohort": "2026-10-09_194_mini-swe-agent-control240-regression",
+      "evidence": [
+        "boundary-generation-final-analysis.json",
+        "boundary-generation-final-audit.json",
+        "boundary-generation-changed-case-review.json"
+      ],
+      "observed_failures": [
+        "omitted scalar fallback return types",
+        "new option registry/default without its consuming implementation",
+        "broadened object acceptance bypasses type rejection"
+      ],
+      "source_experiments": [
+        268,
+        270,
+        271
+      ]
+    },
+    "n": 40,
+    "specification_sha256": "17b4db5792917a2f7951a335d7aebd58f9a34fb0d490f16a31a6880ac4c1fc8d"
+  },
+  "search_budget": {
+    "candidates": 3,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Require all forty outcomes for all three unchanged packages. Compare boundary to its own alpha control and separately benchmark both against the contemporary baseline reference. Inspect every gain/loss, usage and runtime; retain all failures. Repeated counts do not prove a causal prompt effect or blind generalization. Reject regressions and retained-case omissions. Only a stable candidate with complete usage may advance unchanged to the full exact external317 and documented reserve plus real L4 deployment gates.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "387fb58ba2ac0525667ab2d6efc7dab2bea4b0cd5aa43d6c9044d6cef0a4ea6c",
+  "package_origin_exp": "2026-10-10_271_alpha-agent-boundaries360-regression"
+}

@@ -222,19 +222,21 @@ six and loses three tasks, while smaller Andrey generation allowances regress;
 neither is promoted. The [boundary/generation review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#boundary-and-generation-comparison-268271)
 owns every changed pair and the measured uncapped-compaction tail risk. Cohort
 proxy costs fit the reserve, but full317 and real L4 runtime remain open gates.
-Experiments 272–277 passed fresh execution/sampling/context/fixture gates and now
-isolate removal of the SWE instruction's repeated payload and repeat unchanged
-OpenHands and Qwen pairs. Full SDK user delivery is checked; no truncation is added.
-The next sequenced three-package study repeats unchanged alpha control270,
-boundary271 and baseline268. CPU compilation passes; fresh execution gates still
-precede registration. Assess both the alpha pair and the common baseline, including
-every retained-case loss and complete compaction cost. These remain development
-hypotheses, not accepted improvements. Keep a single active research controller
-and one sequenced follow-up; never mutate frozen inputs or clamp serving outputs.
-Technical packages and both specifications are under
-.runtime/diagnostics/alpha-search/20261010. Repeated thread continuation keeps the
-iterative analysis and follow-up work active; completed runs and their outcomes,
-not the queued candidate list, determine the next branches.
+Experiments 272–277 completed all240 outcomes. The single-payload SWE branch and
+unchanged OpenHands repeat regress and are rejected; Qwen's small repeat gain
+retains losses and remains inconclusive. The [completed comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#single-payload-and-repeat-comparison-272277)
+owns all24 changed pairs, missing usage and the expensive official compaction tail.
+No new candidate is promoted. Experiments278–280 passed fresh actual gates and
+repeat unchanged alpha270, boundary271 and baseline268. Assess the alpha pair and
+common baseline with complete usage and every retained-case loss.
+One sequenced follow-up isolates a generic filtered-submission response contract
+in alpha270, with unchanged alpha and baseline controls. CPU compilation passes;
+actual gates must precede registration. Its hypothesis follows measured count-
+discrepancy loops after successful filtered patches, not an assumed timing gain.
+Keep one active controller and one sequenced follow-up; preserve frozen inputs
+and full overshooting usage, without serving clamps. Technical packages and
+specifications remain under .runtime/diagnostics/alpha-search/20261010.
+Completed outcomes determine subsequent branches and unchanged full317 advancement.
 Preserve the full development denominator and resolve missing usage accounting
 before candidate promotion. Preserve package hashes and declared substitutions;
 ADK ports are not native reproductions, and the H200 token fit does not certify

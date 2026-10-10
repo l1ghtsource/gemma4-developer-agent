@@ -561,8 +561,9 @@ task-specific example or serving output clamp is added. The isolated test uses
 SWE control 258, which has the strongest count in this screening, while accepting
 neither its incomplete usage nor its 13/40 count as a deployment result.
 
-Experiments 272–277 passed fresh execution/sampling/context/fixture gates and now
-run the isolated single-payload SWE comparison and unchanged OpenHands/Qwen repeats.
+Experiments 272–277 passed fresh execution/sampling/context/fixture gates and
+ran the isolated single-payload SWE comparison and unchanged OpenHands/Qwen repeats.
+All240 outcomes are now complete; their matched review appears below.
 The actual SWE compatibility request retains the complete issue once in user content
 and zero times in system content. The fixture has no hints; nonempty-hint retention
 is covered by gate unit tests, SDK source and the actual long-input DVC research
@@ -650,3 +651,81 @@ passes all three; fresh execution gates are still required before registration.
 Reject repeated losses and regressions; only stable, usage-complete evidence can
 advance an unchanged package to full external317. The 12-hour objective, documented
 reserve and actual L4 deployment check remain open gates.
+
+## Single-payload and repeat comparison 272–277
+
+All240 observations completed on the same forty adaptive development tasks,
+with unchanged data, SDK, six-minute caps and contemporaneous controls. The
+240-trace audit and manual implementation/evaluator/final-action review cover
+all24 changed pairs. No task or failure is excluded and no candidate is promoted.
+
+| Run / policy | PASS | Gain / loss versus own control | Mean recorded phase1 seconds | Usage complete | Decision |
+|---|---:|---:|---:|---|---|
+| 272 SWE control | 14/40 | — | 309.7 | No | Reference |
+| 273 SWE single payload | 8/40 | 2/8 | 316.5 | No | Reject regression |
+| 274 OpenHands control | 13/40 | — | 302.2 | No | Reference |
+| 275 OpenHands complete-test repeat | 10/40 | 2/5 | 320.3 | Yes | Reject regression |
+| 276 Qwen control | 11/40 | — | 306.8 | No | Reference |
+| 277 Qwen complete-import repeat | 12/40 | 4/3 | 281.4 | Yes | Inconclusive |
+
+The SWE difference interval is [-0.2927, 0.0000], OpenHands [-0.2105, 0.0500]
+and Qwen [-0.1000, 0.1579]. They are conditional repository-cluster intervals
+on an adaptive cohort with independent unseeded model draws. Lower overhead or
+removed initial overflow cannot compensate for lost successful repairs. These
+counts are not complete external317 scores or blind generalization evidence.
+
+SWE's two gains propagate event_name to both plotting labels and retrieve coordinate
+units. Its eight losses retain an unimported debug symbol, substitute CypherBinder
+for the expected concrete FrontendBinder, leave only a continuation reproducer,
+change a notebook caller without its helper, introduce unmatched dialect plumbing,
+fail edits after repeated schema errors, omit option default registration, or
+leave a declared-type list fix unapplied. Six net losses reject this package even
+though full single-user delivery removes the DVC initial overflow. No role-priority
+causal explanation is established; a hints-only duplication fork is not selected.
+
+OpenHands gains independent environment-override precedence and coordinate units,
+but loses bool wrapping, warning suppression, squared-residual overflow, scalar
+float defaults and invalid-object rejection. One loss has only scratch files;
+one has no patch; the remaining patches omit required behavior. The unchanged
+branch's earlier +1 count becomes -3 here: across two repeats, 22/80 observations
+versus 24/80 for controls on the same40 tasks. Only the coordinate gain and
+warning-suppression loss repeat; the branch is rejected rather than promoted.
+
+Qwen gains plot labels, lexical bool-string wrapping, coordinate lookup and scalar
+float defaults. It loses a deduplicated negative flag to an empty submission,
+a caller/helper notebook repair, and invalid-object rejection. Earlier +2 becomes
++1 here: 24/80 observations versus 21/80 on the same40 tasks. Only the scalar-default
+gain and notebook loss repeat. Import-only verification can pass while those source
+contracts remain wrong. The small, unstable advantage stays inconclusive.
+
+Unknown usage remains for DVC and Schemathesis3933 in272/274, Schemathesis3933 in273,
+and DVC in276. These are timing-unqualified rows, not removed failures. The complete
+275 mean fails the fitted two-hour reserve; 277 satisfies the cohort proxy reserve,
+but neither qualifies full317 or real four-L4 deployment. Qwen276's Skpro compaction
+returns all27686 output tokens, ending at32768 total tokens. Its phase1 reaches
+1114 recorded seconds; the complete overshooting cost is retained. The research
+session allocation does not cap an in-flight official summarization response.
+
+The separate filtered-submission diagnosis inspects all160 completed268–271 traces.
+Alpha270 has53 actions after nonempty successful submission, including37 repeated
+submits; alpha271 has41 actions, including9 repeated submits. Their model costs after
+first successful capture total150 and279 fitted seconds, respectively. These sums
+include legitimate corrections and final responses; they are not removable cost
+estimates. Actual reasoning in the longest loops misreads files_changed after the
+SDK strips protected tests/configuration, as confirmed by execution.py on the pin.
+
+A generic filtered-finish fork adds that response contract and distinct nonempty/
+empty submission branches to unchanged alpha270. Tools, sampling, verification and
+caps remain unchanged. CPU compilation and788 repository tests pass; quality and
+actual execution remain unmeasured. A three-package matched study with alpha270 and
+baseline268 is sequenced after278–280. Fresh execution/sampling/context/fixture gates
+precede registration. Require preserved solves and complete cost; a shorter terminal
+loop alone does not establish a stronger harness.
+
+Experiments278–280 already passed fresh actual gates and repeat unchanged baseline268,
+alpha270 and boundary271. Report boundary versus its alpha control and separately
+versus the common baseline. Complete317 confirmation, retained-case stability,
+documented reserve and real L4 deployment remain open gates. Diagnostic evidence
+is in .runtime/diagnostics/alpha-search/20261010/single-payload-repeat-final-analysis.json,
+single-payload-repeat-final-audit.json, single-payload-repeat-changed-case-review.json
+and filtered-submit-loop-review.json; full immutable execution evidence stays on node.
