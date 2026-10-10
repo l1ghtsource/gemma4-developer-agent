@@ -65,9 +65,9 @@ def select_campaign(tmp_path: Path, count: int = 2) -> Path:
 
 def test_select_writes_tasks_and_funnel(tmp_path: Path) -> None:
     rows = tmp_path / "rows.jsonl"
-    rows.write_text("".join(json.dumps(row(f"r__r-{i}", f"r{i}/r")) + "\n" for i in range(3)))
+    rows.write_text("".join(json.dumps(row(f"r__r-{i}", f"r{i}/r{i}")) + "\n" for i in range(3)))
     manifest = tmp_path / "manifest.json"
-    manifest.write_text(json.dumps({"metadata": [{"repo": "r0/r"}]}))
+    manifest.write_text(json.dumps({"metadata": [{"repo": "r0/r0"}]}))
     campaign = tmp_path / "campaign"
     main(
         [

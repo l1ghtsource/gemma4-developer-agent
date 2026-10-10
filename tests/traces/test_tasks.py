@@ -180,3 +180,21 @@ def test_case_insensitive_excluded_repos_set() -> None:
     row = make_row(repo="MyOrg/MyRepo")
     excluded = {"myorg/myrepo"}
     assert rejection_reason(row, excluded) == "excluded_repository"
+
+
+@pytest.mark.parametrize(
+    ("repo", "excluded"),
+    [
+        ("altair-viz/altair", {"vega/altair"}),
+        ("RaRe-Technologies/smart_open", {"piskvorky/smart_open"}),
+        ("timothycrosley/isort", {"PyCQA/isort"}),
+        ("someone/Requests", set()),
+        ("fork/httpx", set()),
+    ],
+)
+def test_held_out_repositories_are_excluded_under_any_owner(repo: str, excluded: set[str]) -> None:
+    assert rejection_reason(make_row(repo=repo), excluded) == "excluded_repository"
+
+
+def test_repositories_with_other_names_stay_eligible() -> None:
+    assert rejection_reason(make_row(repo="vega/altair-tiles"), {"vega/altair"}) is None

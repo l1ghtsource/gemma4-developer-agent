@@ -85,6 +85,11 @@ def unguessable_names(task: TaskRecord) -> set[str]:
     return {name for name in required if name not in task.problem_statement}
 
 
+def repository_name(repo: str) -> str:
+    """Lowercase name without the owner: held-out repositories also exist under older owners."""
+    return repo.lower().rsplit("/", 1)[-1]
+
+
 def rejection_reason(row: dict[str, Any], excluded_repos: set[str]) -> str | None:
     config = row.get("install_config") or {}
     meta = (row.get("meta") or {}).get("llm_metadata") or {}
@@ -92,10 +97,8 @@ def rejection_reason(row: dict[str, Any], excluded_repos: set[str]) -> str | Non
         return "not_python_pytest"
     if row.get("license") not in PERMISSIVE_LICENSES:
         return "license"
-    repo_lower = row["repo"].lower()
-    excluded_lower = {r.lower() for r in excluded_repos}
-    public_lower = {r.lower() for r in PUBLIC_REPOS}
-    if repo_lower in excluded_lower or repo_lower in public_lower:
+    held_out = {repository_name(repo) for repo in excluded_repos | PUBLIC_REPOS}
+    if repository_name(row["repo"]) in held_out:
         return "excluded_repository"
     if (
         any((meta.get("detected_issues") or {}).values())
