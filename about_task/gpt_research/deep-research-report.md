@@ -242,10 +242,18 @@ Experiments287–289 completed another120 unchanged filtered-finish observations
 Its second net+1 versus alpha still ties baseline, retains losses and supplies no
 overall speed gain. The [repeat review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#filtered-finish-repeat-287289)
 owns all20 changed pairs and the unsuccessful empty-patch correction branch.
-No candidate is promoted. Experiments290–292 passed fresh actual gates and test
-generic separate tool-field/recovery guidance and a separate shell-edit arm against
-the unchanged fast baseline. Preserve its repair/import policy, bounded reads,
-sampling and six-minute caps; do not infer quality from reduced schema errors alone.
+No candidate is promoted. Experiments290–292 completed all120 outcomes. Separate
+argument guidance regresses and fails the fitted reserve; reject it. Shell editing
+has a positive matched count with retained losses and an interval including zero.
+The [tool argument review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#tool-argument-comparison-290292)
+owns all13 changed pairs,24 distinct sides, syntax/schema mechanisms and complete
+compaction overshoot. Repeat the exact shell package against the unchanged baseline
+on the same40 failure/retention tasks. Preserve repair/import policy, bounded reads,
+sampling and six-minute caps; no gain is inferred from schema validity alone.
+Experiments293–294 passed fresh actual execution/sampling/context/fixture gates
+and are running the unchanged shell/baseline repeat. No new candidate is promoted.
+Use these paired observations to decide the next unchanged exact317 comparison
+or a justified generic literal/call-site descendant; keep prior losses and costs.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.

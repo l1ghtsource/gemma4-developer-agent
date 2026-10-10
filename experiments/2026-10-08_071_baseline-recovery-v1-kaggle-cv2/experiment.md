@@ -985,3 +985,90 @@ Evidence is in .runtime/diagnostics/alpha-search/20261010/
 filtered-finish-repeat-final-analysis.json, filtered-finish-repeat-final-audit.json,
 filtered-finish-repeat-changed-case-review.json and filtered-finish-repeat-terminal-review.json.
 Full frozen execution evidence remains on node.
+
+
+## Tool argument comparison (290–292)
+
+All120 registered observations completed on the same forty adaptive cv_v2 tasks.
+The official SDK, model,32768 context,360-second sessions,40 counted tools,
+60 turns and60-second command cap match the preceding campaign. Both descendants
+retain baseline284's repair/import policy, bounded reads and sampling.291 adds
+separate-field and one-malformed-edit recovery guidance;292 also removes only
+edit_file/write_file, replacing their editing route with quoted Python commands.
+Reading and other tools remain. These are deployable Kaggle packages, not native
+upstream reproductions. Earlier159 changed the entire workflow and removed reads;
+its regression stays rejected.
+
+| Run | PASS/all40 | Paired gains/losses against290 | Mean fitted stage1 s | Complete usage | Fitted120 +2h reserve s | Decision |
+|---|---:|---:|---:|---|---:|---|
+|290 unchanged baseline |10/40 |— |257.4 |yes |38168.8 |reference |
+|291 argument guidance |9/40 |2/3 |307.1 |yes |44134.4 |reject |
+|292 shell edits |14/40 |6/2 |276.5 |yes |40458.2 |inconclusive; exact repeat |
+
+291's projected total exceeds43200 seconds.292 fits the cohort reserve but has
+no measured production L4 qualification or full317 score. Its clustered95%
+paired-rate interval is[-0.0256,0.2432];291's is[-0.1463,0.0789]. The independent
+unseeded rollouts are paired by task identity, not model RNG. Selected tasks and
+repeated candidate search prevent a blind/generalization claim. Preserve all
+failures, timeouts and the baseline's one agent_error in their40-task denominators.
+The campaign retained setup/tools and full overshooting model cost; its last task
+completed at03:28:58UTC after research started03:09:41UTC.
+
+All120 traces were audited and all13 changed pairs were manually reviewed, covering
+24 distinct sides. Complete raw patches, tool arguments and results remain on the
+node; the audit and annotated comparisons are in
+.runtime/diagnostics/alpha-search/20261010/tool-arguments-{final-analysis,final-audit,changed-case-review}.json.
+
+291 gains Cyclopts633 by removing None/NoneType from negative-flag types, while the
+control spends its budget on invented App.cmd/App.help reproducer APIs. It gains
+PyPSA1653 by joining only non-index grouping columns while preserving requested
+levels; control's droplevel produces an empty name group. The candidate initially
+makes a wrong Cyclopts API call too, so these observed mechanisms do not isolate
+schema guidance as the cause of better inference.
+
+291 loses Param1073 after40 discovery tools and an empty submitted patch; refused
+late edits cannot restore control's omission sentinel and FutureWarning behavior.
+It loses Skpro574 by probing the concrete pdf/shape while missing the pmf default;
+only a scratch file survives its timeout, versus control's shared scalar coercion.
+It loses ARMI2102 by testing already-normalized files rather than original key.value
+and returning lists for scalar settings. Eight identical malformed old_string
+calls precede its shell fallback, despite the one-error instruction. All these
+losses and original evaluation outputs remain in the primary count.
+
+292 gains the same Cyclopts633 and PyPSA1653 with minimal syntax-checked shell
+replacements. It also gains Mahjong62 by clearing the restored isolated-tile bit,
+CFN4368 by respecting configured context.functions, Xarray10185 by reading coordinate
+metadata through data.coords and Canvas716 by checking declared object_types before
+attribute access. Their controls respectively make no source repair, exempt every
+Fn:: property, miss coordinate membership, and accept unrelated attribute-bearing
+objects. Some successful candidates first use an invented API/import or wrong file;
+success is the resulting functional repair, not absence of intermediate errors.
+
+292 loses Dulwich1568 after adding a valid parity helper while both caller replacements
+silently fail to match. The unused helper imports successfully but two functional
+tests fail; control connects LF/CRLF/parity handling in both parser branches. It
+loses Pyomo3541 by catching OverflowError only in a generic visitor, leaving squared
+arithmetic in the caller unguarded. Control follows the concrete traceback, fixes
+both expression evaluation and squared residuals, and obtains a successful custom
+reproducer and required tests. These are call-site/semantic repair defects.
+
+Across all tasks, heuristic tool-schema error counts are17/23/0 for290/291/292.
+The missing edit-tool surfaces mechanically eliminate that error class in292;
+syntax error counts instead rise3/2/7. Total verification-category counts are95/95/66,
+with commands also classified as edits when they write source or scratch files.
+These categories are descriptive and cannot prove an isolated causal workflow gain.
+They also count scratch commands, recovered failures and Pyserde's existing
+generated-code bug; seven syntax events do not mean seven invalid final patches.
+OpenHands-ACI and SQLacodegen commands collide with nested triple quotes; Flexget
+rejects malformed regex/line replacements, while Toqito recovers its quoting failure
+and passes. These mechanisms need a separate minimal literal/replacement contract
+if the unchanged shell policy survives its repeat.
+A syntax check still accepts disconnected, wrong-type or wrong-level repairs.
+291 has substantially more post-submission actions and compaction output. Its
+Flexget4441 final compaction emits27375 tokens and the task costs1079 fitted seconds;
+that complete overshoot is retained. No unsupported serving clamp is introduced.
+
+Reject291. Retain292 only for an unchanged contemporaneous repeat of the same forty
+failure/retention tasks. The repeated study uses exactly290/292 package hashes;
+no task-specific instructions or patched solutions enter either solver. A stable
+complete-cost repeat is required before advancing the unchanged package to exact317.
