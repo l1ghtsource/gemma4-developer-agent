@@ -1072,3 +1072,75 @@ Reject291. Retain292 only for an unchanged contemporaneous repeat of the same fo
 failure/retention tasks. The repeated study uses exactly290/292 package hashes;
 no task-specific instructions or patched solutions enter either solver. A stable
 complete-cost repeat is required before advancing the unchanged package to exact317.
+
+
+## Shell edit repeat293–294
+
+The unchanged290/292 packages completed all80 registered observations on the same
+40 adaptive failure/retention tasks. This is a second unseeded rollout per arm,
+not80 distinct tasks. No outcome is excluded or converted to an infrastructure
+failure. The SDK,32k context,360-second allocation and complete-cost protocol stay
+unchanged. Research ran03:39:55–03:51:12UTC with12 workers on each permitted GPU.
+
+| Run | PASS/all40 | Gains/losses against293 | Mean fitted stage1 s | Complete usage | Fitted120 +2h reserve s | Decision |
+|---|---:|---:|---:|---|---:|---|
+|293 baseline |10/40 |— |262.5 |no |38777.7, incomplete |reference; cost unqualified |
+|294 shell edits |9/40 |2/3 |285.6 |yes |41554.8 |gain not reproduced; no promotion |
+
+294's paired repository-cluster95% rate interval is[-0.1628,0.1026]. Its time
+estimate fits the cohort reserve, while293's rejected DVC context request lacks
+complete usage and cannot qualify cost. Preserve that agent_error in the40-task
+score. Combined with290/292, baseline has20/80 and shell23/80 rollout solves on
+these same40 tasks. The small aggregate count does not establish a stable gain:
+the second contemporaneous comparison regresses and both intervals include zero.
+No full317 or real L4 qualification is established.
+
+All80 traces were audited; all five changed pairs and their ten sides were manually
+reviewed. Technical evidence remains in
+.runtime/diagnostics/alpha-search/20261010/shell-edits-repeat-{final-analysis,final-audit,changed-case-review,mechanism-review}.json.
+Complete patches, outputs and actions remain on the node. Model RNG is independent;
+these observed mechanisms do not isolate tool-route causality.
+
+294 repeats the Xarray coordinate-membership repair:517 pass,8 skip,1 xfail and
+1 xpass. Control follows axis-update functions until timeout without a source edit.
+It gains Skpro by changing both default zeros to0.0 as well as extracting a numpy
+scalar; all three tests pass. Control changes only scalar extraction, leaving the
+pmf default as np.int64 and losing one test. Candidate's369.2 fitted seconds include
+its complete overshoot.
+
+294 loses Cyclopts609 through further help-panel exploration after locating the
+correct pre-delimiter branch; no source patch is produced before434.4 fitted
+seconds. Control bounds help/version lookup/removal in both token lists and passes
+81 tests. It loses Dulwich1568 through parser/import/helper-design exploration
+before any source edit; control connects the parity/newline helper to both branches
+and passes83 tests with2 skips. This differs from292's silently disconnected helper.
+Dulwich1699 loses explicit override precedence: candidate nests system override
+under NOSYSTEM absence, while control checks the explicit path first. Candidate
+has1 fail/102 pass/2 skip versus control103 pass/2 skip. All three losses stay counted.
+
+Seven shared solves retain negative-flag deduplication, connected dynamic/static
+Loguru formatting, an exported Graphistry binder and lowering hook, URL content in
+Pyinaturalist BytesIO, requested PyPSA grouping levels, ARMI declared scalar/list
+settings, and exported real/complex full-rank Toqito generation. The graph task's
+seven passing tests cover its requested skeleton hook, not general graph reasoning.
+Shell editing alone does not preserve these outcomes across arbitrary future tasks.
+
+The shell has15 timeouts versus11 for the baseline. Eleven shell timeouts have no
+observed source edit, versus six control timeouts. Schema errors fall from22 to0,
+but this does not imply useful repair progress. Three shell syntax signals include
+SQLacodegen replacement-delimiter collision, a recovered Toqito docstring collision,
+and Pyserde's pre-existing generated-code bug. They are not three invalid final
+patches. Literal/count guidance can address only the first two classes and292's
+partial replacement defect; it cannot cure all exploration or semantic failures.
+Other retained failures miss warning/default contracts, guard priority, callers,
+generated output or neighboring behavior. Import and ast.parse alone cannot verify
+them. Both methods retain full setup/tool/overshooting model cost; shell's largest
+stage1 tail is483.6 seconds on Jsonargparse717.
+
+Keep the unchanged shell only as a diagnostic control, without advancing it to
+full317. The next comparison tests generic literal/count guidance and, separately,
+baseline max_output_tokens6144 with thinking4096 retained. The latter targets293's
+DVC reservation failure, rather than repeating269's bundled output/thinking cut.
+Neither variant changes official compactor settings or adds a serving clamp.
+Both need contemporaneous controls, all registered outcomes, prior-solve retention,
+complete usage and the existing reserve rule before unchanged full317 advancement.

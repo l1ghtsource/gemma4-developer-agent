@@ -27,8 +27,12 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
-| [2026-10-10_294_baseline-shell-edits360-regression](2026-10-10_294_baseline-shell-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | pending |
-| [2026-10-10_293_baseline-control360-regression](2026-10-10_293_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | pending |
+| [2026-10-10_298_baseline-headroom6144-regression](2026-10-10_298_baseline-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | output6144; thinking4096 |
+| [2026-10-10_297_baseline-literal-edits360-regression](2026-10-10_297_baseline-literal-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | literal/count guidance |
+| [2026-10-10_296_baseline-shell-edits360-regression](2026-10-10_296_baseline-shell-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | unchanged shell control |
+| [2026-10-10_295_baseline-control360-regression](2026-10-10_295_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | baseline control |
+| [2026-10-10_294_baseline-shell-edits360-regression](2026-10-10_294_baseline-shell-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 9/40; gain not reproduced |
+| [2026-10-10_293_baseline-control360-regression](2026-10-10_293_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 10/40; reference; incomplete usage |
 | [2026-10-10_292_baseline-shell-edits360-regression](2026-10-10_292_baseline-shell-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40 | done; 14/40 PASS | inconclusive |
 | [2026-10-10_291_baseline-tool-arguments360-regression](2026-10-10_291_baseline-tool-arguments360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40 | done; 9/40 PASS | reject |
 | [2026-10-10_290_baseline-control360-regression](2026-10-10_290_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40/40 | done; 10/40 PASS | reference |

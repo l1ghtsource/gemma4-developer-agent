@@ -250,10 +250,17 @@ owns all13 changed pairs,24 distinct sides, syntax/schema mechanisms and complet
 compaction overshoot. Repeat the exact shell package against the unchanged baseline
 on the same40 failure/retention tasks. Preserve repair/import policy, bounded reads,
 sampling and six-minute caps; no gain is inferred from schema validity alone.
-Experiments293–294 passed fresh actual execution/sampling/context/fixture gates
-and are running the unchanged shell/baseline repeat. No new candidate is promoted.
-Use these paired observations to decide the next unchanged exact317 comparison
-or a justified generic literal/call-site descendant; keep prior losses and costs.
+Experiments293–294 completed all80 repeat observations. The shell gain does not
+reproduce; retain all five changed pairs, exploratory timeouts and incomplete
+baseline DVC usage. The [repeat review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#shell-edit-repeat293294)
+owns the combined repeated-task denominator and successful/failing mechanisms.
+No unchanged full317 advancement is justified. The next registered comparison
+retains both controls and tests generic literal/count guidance separately from
+baseline output6144 with thinking4096 retained. Require fresh actual gates and
+complete matched retention/cost evidence; neither changes the official compactor.
+Experiments295–298 passed fresh actual gates and started the160-observation
+comparison with12 workers per GPU4–7. Review297 against both shell296 and baseline295,
+and298 against baseline295. Preserve the repeated controls and every failure.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.
