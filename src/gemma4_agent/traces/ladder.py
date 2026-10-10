@@ -6,6 +6,7 @@ from typing import Any
 
 from gemma4_agent.traces.compress import RewriteRequest, prune, shorten_reasoning
 from gemma4_agent.traces.cost import TraceCost, trace_cost
+from gemma4_agent.traces.isolation import run_isolated
 from gemma4_agent.traces.replay import Acceptance, acceptance, replay
 from gemma4_agent.traces.tasks import TaskRecord
 from gemma4_agent.traces.trajectory import Trajectory, agent_exchanges, load_trajectory
@@ -117,7 +118,10 @@ def climb(
             continue
         previous = variant
         try:
-            verdict, cost, attempt = replay_level(task, level, variant, workdir, submission, port)
+            # One process per level: the harness patches the model client and clock process-wide.
+            verdict, cost, attempt = run_isolated(
+                replay_level, task, level, variant, workdir, submission, port
+            )
         except Exception as error:
             attempts.append(level_error(level, error))
             continue

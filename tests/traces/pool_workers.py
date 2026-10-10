@@ -14,3 +14,16 @@ def crash(job: Any) -> None:
 
 def child_pid(value: int) -> int:
     return os.getpid()
+
+
+COUNTER = 0
+
+
+def bump_counter() -> int:
+    global COUNTER
+    COUNTER += 1
+    return COUNTER
+
+
+def raise_value_error(message: str) -> None:
+    raise ValueError(message)

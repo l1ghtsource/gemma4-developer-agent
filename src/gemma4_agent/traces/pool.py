@@ -1,8 +1,8 @@
-import multiprocessing
 from collections.abc import Callable
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
+from gemma4_agent.traces.isolation import run_isolated
 from gemma4_agent.traces.jobs import Job, read_status, write_status
 
 
@@ -13,12 +13,6 @@ def pending(jobs: list[Job], *, retry_errors: bool = False) -> list[Job]:
         if status is None or (retry_errors and str(status.get("status", "")).endswith("_error")):
             selected.append(job)
     return selected
-
-
-def _run_isolated(worker: Callable[[Any], Any], job: Any) -> Any:
-    context = multiprocessing.get_context("spawn")
-    with ProcessPoolExecutor(max_workers=1, mp_context=context) as process:
-        return process.submit(worker, job).result()
 
 
 def _failure(job: Any, error: BaseException) -> dict[str, Any]:
@@ -36,7 +30,7 @@ def run_pool(jobs: list[Any], worker: Callable[[Any], Any], *, max_workers: int)
     """Run each job in its own spawned process so patches and crashes never leak between jobs."""
     results: list[Any] = []
     with ThreadPoolExecutor(max_workers=max_workers) as threads:
-        futures = {threads.submit(_run_isolated, worker, job): job for job in jobs}
+        futures = {threads.submit(run_isolated, worker, job): job for job in jobs}
         for future in as_completed(futures):
             try:
                 results.append(future.result())
