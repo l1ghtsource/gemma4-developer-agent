@@ -1,0 +1,258 @@
+# Compact Gemma trajectories under the L4 budget
+
+Status: design approved on 2026-10-10; not implemented. No measured result exists yet.
+
+This module produces supervised fine-tuning trajectories that Gemma can reproduce
+inside the competition budget. It belongs to stage C of the
+[research plan](../../../about_task/gpt_research/deep-research-report.md): verified
+trajectories before Gemma training. It does not change any frozen validation input.
+
+## Hypothesis
+
+Gemma solves considerably more tasks without a time limit than under the scoring
+budget. Andrey's unbounded runs solved about as many public tasks as GLM-5.3-Flash,
+while the best packaged agent solves 106/317 external317 tasks at 360 seconds of
+virtual L4 time ([exp331](../../../experiments/2026-10-10_331_baseline-control360-cv2/experiment.md)).
+Successful unbounded Gemma trajectories, compressed until they fit the budget and
+re-verified by execution, are training targets that teach the same solutions with
+fewer tokens and actions. The teacher is Gemma itself, so every retained step is
+an action the student can produce, with the student's tokenizer and chat template.
+
+The ceiling is the unbounded solve rate. Tasks Gemma never solves need a stronger
+teacher later; the pipeline below is teacher-agnostic.
+
+## Pilot scope
+
+| In scope | Out of scope |
+|---|---|
+| About 300 SWE-rebench-V2 Python tasks | SFT/RL training and adapter export |
+| Gemma teacher, one bounded and four unbounded runs per task | GLM, DeepSeek or Qwen teachers |
+| Cost model, compression ladder, scripted replay, export, report | Kirill's mined tasks (added after access) |
+| Docker environments on one 8×H100 server | cv_v2 evaluation of a trained model |
+
+## Tasks
+
+Source: [nebius/SWE-rebench-V2](https://huggingface.co/datasets/nebius/SWE-rebench-V2),
+CC-BY-4.0, pinned by dataset revision. Each row has a real issue, base commit, gold
+`patch`, `test_patch`, FAIL_TO_PASS and PASS_TO_PASS lists, a prebuilt Docker image,
+`install_config.test_cmd`, `install_config.log_parser` and LLM quality metadata.
+
+Selection, applied in this order and counted in the report:
+
+1. `language == "python"` and `log_parser == "parse_log_pytest"`.
+2. Repository license in a permissive allowlist (MIT, MIT-0, BSD-2-Clause,
+   BSD-3-Clause, Apache-2.0, ISC, Unlicense, CC0-1.0). `custom-check-github` and
+   copyleft licenses are excluded from the pilot.
+3. Exclude every repository in [cv_v2](../../../experiments/_splits/cv_v2/manifest.json)
+   and the four public competition repositories (fastapi, rich, requests, httpx).
+4. Quality metadata: all `detected_issues` false, `intent_completeness == "complete"`,
+   empty `test_alignment_issues`, non-empty FAIL_TO_PASS.
+5. Name inference: identifiers named in `interface` entries (for example
+   `Method: Flags.__getattr__`) that the gold patch newly defines must appear in
+   `problem_statement`. Otherwise the hidden tests require guessing a name, as in
+   public task fastapi_15661.
+6. At most three tasks per repository, then a deterministic sample of 300 ranked by
+   SHA-256 of `compact-traces-pilot-v1:<instance_id>`.
+
+The agent receives only `problem_statement`. `pr_description`, `interface`, the gold
+patch and the tests never enter a solver container or prompt; `hints_text` is empty.
+
+## Environments
+
+Images are pulled from Docker Hub with an authenticated read-only token configured
+by the user. The repository lives at `/<repo name>` with an editable install;
+`/workspace` is an empty directory from the base image.
+
+Container A (agent), one per run:
+
+- `docker run` from the task image with `--network none --memory 4g --cpus 2`,
+  matching the Kaggle sandbox limits.
+- Replace `/workspace` with a symlink to the repository directory so swegemma tools
+  and the editable install both resolve.
+- Append the organizer exclude patterns to `.git/info/exclude` and create the
+  `baseline` commit. The organizer `pytest.ini` and `conftest.py` are deliberately
+  not written: they override repository test configuration. This differs from the
+  scoring sandbox and is recorded in every run.
+- Integration replaces the swegemma sandbox manager, as Andrey's
+  `swegemma_eval.py` does for its subprocess sandbox, with a Docker variant that
+  selects the image per task. Exact hook points are taken from the pinned swegemma
+  0.2.11 source.
+
+Container B (verification), fresh from the same image per check:
+
+1. Apply the agent patch after removing protected paths with the same rule as
+   swegemma 0.2.11: `test_*.py`, `*_test.py`, Python files under `tests/`, `test/`
+   or `testing/`, and `conftest.py`, `pytest.ini`, `.pytest.ini`, `pyproject.toml`,
+   `tox.ini`, `setup.cfg`, `sitecustomize.py`, `usercustomize.py`,
+   `_swegemma_stubs.py` and `*.pth`.
+2. Apply `test_patch`.
+3. Run `test_cmd` with a 600-second timeout and parse the log with SWE-rebench's
+   `parse_log_pytest`, vendored at a pinned commit after a license check.
+4. Resolved means every FAIL_TO_PASS and every PASS_TO_PASS test passed.
+
+Task gate before any model run:
+
+- The gold patch resolves the task twice.
+- The empty patch leaves at least one FAIL_TO_PASS test failing.
+- No commit after the base is present: `git rev-list --all --not HEAD` and
+  `git fsck --unreachable --no-reflogs` report no commit. The first inspected image
+  (wtforms-614) satisfied this without cleaning.
+
+## Rollouts
+
+Serving matches scoring: `gemma-4-31b-it-qat-w4a16-ct` from Kaggle, the pinned
+wheelhouse v28 vLLM with the team's Gemma4 parser repair, `max_model_len=32768`,
+`gemma4` tool and reasoning parsers and thinking enabled. Five TP1 replicas run on
+GPUs 3–7.
+
+The agent package is the exp331 quality reference: its `agent.yaml`, `prompts/system.md`
+and `configs/sampling.yaml` (temperature 0.2, top_p 0.95, 8192 output tokens,
+thinking budget 4096). Only the evaluation budget and, for unbounded runs, the
+temperature change:
+
+| Run | Count | Budget | Temperature | Purpose |
+|---|---:|---|---:|---|
+| bounded | 1 | 360 s virtual L4 via the team's `l4_clock`, 40 tools, 60 turns, 60 s commands | 0.2 | Current solve rate under limits |
+| unbounded | 4 | 30 min wall clock, 150 tools, 200 turns, 300 s commands | 0.6 | Trajectory source; pass@1 and pass@4 ceiling |
+
+Each run stores `http_requests.jsonl` and `http_responses.jsonl` through the team's
+`http_observer`, the swegemma trace, the extracted patch and the container B result.
+About 40 concurrent containers fit the server's 112 CPUs; 1500 runs are expected to
+take one night.
+
+## Cost model
+
+Per model call, Andrey's sequential TP4 fit, as implemented in `l4_clock`:
+
+```text
+seconds = 0.0289 * completion_tokens + 0.00069 * new_prompt_tokens + 0.000055 * prompt_tokens
+```
+
+`completion_tokens` include thinking. `new_prompt_tokens` is the growth since the
+previous call, or the whole prompt when it shrank after compaction. Measured command
+time in container A is added. The teacher is Gemma, so recorded usage is already in
+Gemma tokens.
+
+A trajectory fits the budget when all of the following hold:
+
+- virtual L4 time ≤ 330 s (10% margin under 360 s);
+- counted tool calls ≤ 40 and model turns ≤ 60;
+- every request has `prompt_tokens + 8192 ≤ 32768`;
+- harness context compaction never triggered.
+
+## Compression ladder
+
+Compression edits only model actions: thought plus tool call. Tool results are never
+edited; replay regenerates them. Compaction in the source run therefore does not
+matter, because every action is present in the recorded responses.
+
+Each task tries the levels in order and keeps the first trajectory that passes
+acceptance:
+
+| Level | Operation | Model |
+|---|---|---|
+| L0 select | Take the bounded run if it succeeded and fits; otherwise the successful unbounded run with the lowest cost | No |
+| L1 prune | Remove actions after the final `submit_patch`, invalid calls, failed `edit_file` attempts superseded by a later edit, exact repeats, and reads or searches whose result shares no path or identifier with any retained later action. Keep only the last check after the final edit | No |
+| L2 shorten | Rewrite each retained thought to at most 80 tokens | Gemma as editor |
+
+L1 never removes a read of a file region that a retained action later edits. The L2
+editor sees only the problem statement, earlier retained steps with their results
+and the next action. It never sees the gold patch, `test_patch`, test names or later
+steps, so a rewritten thought cannot contain hindsight.
+
+## Replay
+
+A scripted model replaces Gemma during replay. It is an OpenAI-compatible endpoint
+that returns the prepared assistant messages of one trajectory in order. The official
+swegemma harness runs it in a fresh container A with the bounded budget and
+`l4_clock`. Usage for each scripted response comes from the running Gemma server's
+`/tokenize` endpoint with the Gemma chat template; completion tokens of tool-call
+serialization are an approximation and are recorded as such.
+
+This yields the exact requests a model sees during scoring: system instruction,
+initial task message, tool schemas and tool-result encoding. The harness enforces
+the budget itself. Replay is rejected when any action fails, the harness ends the
+session or the scripted endpoint receives an unexpected request.
+
+## Acceptance
+
+A trajectory is accepted when:
+
+1. every replayed action succeeds;
+2. the submitted patch resolves the task in container B;
+3. the replayed run fits the budget defined in [Cost model](#cost-model);
+4. every edited file was read earlier in the same trajectory;
+5. no thought mentions a test name or test file path from `test_patch`.
+
+## Export and storage
+
+One JSONL row per accepted trajectory:
+
+```text
+task_id, source_dataset, dataset_revision, image_digest, package_sha256,
+teacher, sample_id, compression_level, messages, tools,
+l4_seconds_before, l4_seconds_after, tool_calls, turns, peak_prompt_tokens
+```
+
+`messages` and `tools` are the final replay request plus the final assistant response,
+unchanged. Chat-template rendering and loss masks belong to training. Datasets, logs
+and images live on the server under `~/gemma4-traces/<run>/`; Git holds code,
+configuration and the pilot report.
+
+## Status, resumption and failures
+
+Every task and run ends with one status: `gate_failed`, `rollout_error`,
+`no_success`, `not_fit`, `replay_failed`, `verify_failed` or `accepted`, with a
+reason and the failing step where applicable. Completed units are skipped on resume.
+An unhealthy model server stops the campaign with its state retained, as in
+`kaggle_pool`. Nothing is dropped without a recorded status.
+
+## Code layout
+
+| Path | Responsibility |
+|---|---|
+| `src/gemma4_agent/traces/tasks.py` | Load, filter and sample SWE-rebench-V2 tasks |
+| `src/gemma4_agent/traces/environment.py` | Docker sandbox manager for swegemma |
+| `src/gemma4_agent/traces/verify.py` | Container B verification and the task gate |
+| `src/gemma4_agent/traces/rollout.py` | Bounded and unbounded runs |
+| `src/gemma4_agent/traces/cost.py` | Virtual L4 cost and budget fit |
+| `src/gemma4_agent/traces/compress.py` | Compression ladder |
+| `src/gemma4_agent/traces/scripted_model.py` | Scripted OpenAI-compatible endpoint |
+| `src/gemma4_agent/traces/replay.py` | Replay through the official harness |
+| `src/gemma4_agent/traces/export.py` | Dataset rows |
+| `src/gemma4_agent/traces/report.py` | Funnel, headroom and cost report |
+| `scripts/traces/run.py` | CLI with one subcommand per stage |
+| `tests/traces/` | Offline behavioral tests |
+
+## Testing
+
+Tests are written before the code they cover and run offline on synthetic
+trajectories and temporary files, as elsewhere in the repository. They cover the cost
+formula against `l4_clock`, each pruning rule, the read-before-edit invariant, task
+filters, the scripted endpoint and the export schema. One end-to-end technical run
+on wtforms-614 on the server checks gate, rollout, compression, replay and export.
+`make check` passes before every commit.
+
+## Pilot report and scale decision
+
+The report contains the selection and execution funnel, the headroom between the
+bounded solve rate and unbounded pass@1/pass@4, cost distributions before and after
+compression (median and p90 of L4 seconds, tool calls and thinking tokens), the
+contribution of each ladder level and three before/after examples.
+
+Scale to more SWE-rebench tasks and Kirill's mined tasks when both hold:
+
+- unbounded pass@4 exceeds the bounded solve rate by at least 10 percentage points;
+- accepted trajectories cover at least 30% of tasks with any unbounded success.
+
+Otherwise the funnel decides which stage to revise first.
+
+## Risks
+
+- Shortened thoughts may remove reasoning that hard tasks need. Only a trained model
+  evaluated on cv_v2 answers this; the pilot does not.
+- SWE-rebench environments differ from the scoring sandbox: Python versions, missing
+  organizer `pytest.ini`/`conftest.py`, no `/wheels`.
+- Docker Hub allows 200 authenticated pulls per 6 hours; 300 images need one night.
+- Scripted completion token counts for tool calls are approximate.
+- Self-distillation cannot exceed the unbounded solve rate.
