@@ -1,0 +1,9 @@
+{
+  "role": "Read-only derivation of experiment outcomes and costs; not imported by frozen inference workers",
+  "source_hashes": {
+    "src/gemma4_agent/trajectories/report.py": "825428d59a3a960d8f9e602510801e07fa71f7818c3bab240228174b6dbcd123",
+    "scripts/trajectories/report.py": "a74680431ecc6941120e0b6408b8e8638af4e1b0ab5c73253a37bd8af010bda9"
+  },
+  "recorded_at_utc": "2026-10-10T18:58:22Z",
+  "solver_source_mutated": false
+}

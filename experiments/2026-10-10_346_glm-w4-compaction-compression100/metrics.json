@@ -4,8 +4,146 @@
   "status": "running",
   "incomplete": true,
   "planned": 100,
-  "completed": 0,
-  "accepted": 0,
+  "completed": 1,
+  "accepted": 1,
   "decision": "pending",
-  "started_at_utc": "2026-10-10T18:45:50Z"
+  "started_at_utc": "2026-10-10T18:45:50Z",
+  "derived": {
+    "schema": "verified_teacher_collection_report_v1",
+    "complete": false,
+    "planned": 100,
+    "completed": 1,
+    "pending": 99,
+    "teacher_attempts_completed": 1,
+    "teacher_success_first_attempt": 1,
+    "teacher_success_any_attempt": 1,
+    "teacher_any_attempt_yield_all_planned": 0.01,
+    "compression_attempts_completed": 1,
+    "compression_budget_rejections": 0,
+    "compression_errors": 0,
+    "verified_replay_attempts": 1,
+    "accepted_by_producer": 1,
+    "accepted_by_audit": 1,
+    "sft_yield_all_planned": 0.01,
+    "sft_retention_of_teacher_solved_tasks": 1.0,
+    "n_families": 100,
+    "license_counts": {
+      "BSD-2-Clause": 3,
+      "MIT": 66,
+      "Apache-2.0": 22,
+      "BSD-3-Clause": 9
+    },
+    "provider_cost": {
+      "observed_calls": 457,
+      "calls_with_usage": 457,
+      "prompt_tokens_known": 11268694,
+      "completion_tokens_known": 241515,
+      "reasoning_tokens_known": 191185,
+      "sum_call_wall_s": 5675.064468306722,
+      "interrupted_calls_possible": [],
+      "unfinished_requests": [
+        {
+          "stage": "artifacts/bwhmather__ssort-108/teacher-0/compressed-0",
+          "requests": 1,
+          "responses": 0,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/teacher-0",
+          "requests": 18,
+          "responses": 17,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/django-commons__django-cookie-consent-122/teacher-0",
+          "requests": 12,
+          "responses": 11,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/googlecolab__google-colab-cli-65/teacher-0",
+          "requests": 50,
+          "responses": 49,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/tirth8205__code-review-graph-754/teacher-0",
+          "requests": 94,
+          "responses": 93,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/websocket-client__websocket-client-1063/teacher-1",
+          "requests": 13,
+          "responses": 12,
+          "additional_usage": null
+        }
+      ],
+      "complete_cost": false,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "audit": {
+      "schema": "teacher_sft_audit_v1",
+      "planned": 100,
+      "completed": 1,
+      "accepted": 1,
+      "additional_audit_rejections": [],
+      "complete": false,
+      "provider_cost": {
+        "observed_calls": 413,
+        "calls_with_usage": 413,
+        "prompt_tokens_known": 10476253,
+        "completion_tokens_known": 217936,
+        "reasoning_tokens_known": 172951,
+        "sum_call_wall_s": 5125.354966137616,
+        "interrupted_calls_possible": [],
+        "unfinished_requests": [
+          {
+            "stage": "artifacts/bwhmather__ssort-108/teacher-0/compressed-0",
+            "requests": 1,
+            "responses": 0,
+            "additional_usage": null
+          },
+          {
+            "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/teacher-0",
+            "requests": 17,
+            "responses": 16,
+            "additional_usage": null
+          },
+          {
+            "stage": "artifacts/django-commons__django-cookie-consent-122/teacher-0",
+            "requests": 12,
+            "responses": 11,
+            "additional_usage": null
+          },
+          {
+            "stage": "artifacts/googlecolab__google-colab-cli-65/teacher-0",
+            "requests": 38,
+            "responses": 37,
+            "additional_usage": null
+          },
+          {
+            "stage": "artifacts/tirth8205__code-review-graph-754/teacher-0",
+            "requests": 90,
+            "responses": 89,
+            "additional_usage": null
+          },
+          {
+            "stage": "artifacts/websocket-client__websocket-client-1063/teacher-1",
+            "requests": 10,
+            "responses": 9,
+            "additional_usage": null
+          }
+        ],
+        "complete_cost": false,
+        "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+      },
+      "estimated_student_mean_l4_s": 56.10368755214192,
+      "estimated_student_120_task_s_with_reserve": 13932.44250625703,
+      "estimated_runtime_reserve_passed": true,
+      "real_l4_qualified": false,
+      "sft_sha256": "b26b03ded896a9be17c66605c375f6aefefac4ae7103ffc529cb8afe5ad35004"
+    },
+    "scope": "Fixed mined development cohort; retries are not pass@1. Unfinished tasks retain the planned denominator. Accepted replay does not measure Gemma solve quality or certify L4."
+  }
 }

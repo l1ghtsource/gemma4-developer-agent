@@ -35,6 +35,10 @@ implementation. `audit --output PATH --require-complete` independently checks
 artifact hashes, repeated verdicts, real observations, budgets and loss labels,
 then writes `sft-audited.jsonl` and cost/reserve diagnostics. Use the registered
 source snapshot for research runs and pin additional audit code before execution.
+`python -m scripts.trajectories.report --output PATH --experiment PATH` records
+actual outcomes and costs in the experiment. Its `--require-complete` mode requires
+every planned outcome and the completed export audit; pending cases retain their
+denominator. Report code is separate from the frozen inference producer.
 
 ## Isolation and acceptance
 

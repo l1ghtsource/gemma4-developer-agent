@@ -18,6 +18,7 @@ from gemma4_agent.trajectories.contracts import (
     write_json,
 )
 from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.report import collection_report
 from gemma4_agent.trajectories.sandbox import execute_plan
 from gemma4_agent.trajectories.verifier import accepted_tests, production_patch
 
@@ -288,8 +289,10 @@ def frozen_cohort(tmp_path: Path) -> tuple[Path, CollectionConfig, Path]:
                     "snapshot_sha256": digest(snapshot),
                     "evidence": str(evidence),
                     "evidence_hashes": {f.name: digest(f) for f in evidence.iterdir()},
+                    "license": "MIT",
                 }
             },
+            "n_families": 1,
         },
     )
     return parent, config, policy
@@ -320,6 +323,20 @@ def test_revision_cannot_reselect_tasks(
         revise_cohort(
             parent, tmp_path / "child", config.model_copy(update={"seed": "new seed"}), policy
         )
+
+
+def test_report_keeps_pending_denominator_and_requires_audit(
+    frozen_cohort: tuple[Path, CollectionConfig, Path],
+) -> None:
+    parent, _, _ = frozen_cohort
+    report = collection_report(parent)
+    assert report["planned"] == 1
+    assert report["pending"] == 1
+    assert report["teacher_any_attempt_yield_all_planned"] == 0
+    assert report["accepted_by_audit"] is None
+    assert report["per_item"][0]["outcome"] == "pending"
+    with pytest.raises(ValueError, match="all planned"):
+        collection_report(parent, require_complete=True)
 
 
 @pytest.fixture
