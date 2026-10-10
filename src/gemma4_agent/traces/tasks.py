@@ -16,10 +16,10 @@ INTERFACE_NAME = re.compile(
     r"^\s*(?:Method|Function|Class|Attribute|Property|Constant)\s*:\s*([\w.]+)", re.MULTILINE
 )
 ADDED_DEFINITION = re.compile(
-    r"^\+\s*(?:async\s+)?(?:def|class)\s+(\w+)|^\+(\w+)\s*[:=]", re.MULTILINE
+    r"^\+[ \t]*(?:async[ \t]+)?(?:def|class)[ \t]+(\w+)|^\+(\w+)[ \t]*[:=]", re.MULTILINE
 )
 REMOVED_DEFINITION = re.compile(
-    r"^-\s*(?:async\s+)?(?:def|class)\s+(\w+)|^-(\w+)\s*[:=]", re.MULTILINE
+    r"^-[ \t]*(?:async[ \t]+)?(?:def|class)[ \t]+(\w+)|^-(\w+)[ \t]*[:=]", re.MULTILINE
 )
 
 
@@ -92,7 +92,10 @@ def rejection_reason(row: dict[str, Any], excluded_repos: set[str]) -> str | Non
         return "not_python_pytest"
     if row.get("license") not in PERMISSIVE_LICENSES:
         return "license"
-    if row["repo"] in excluded_repos or row["repo"] in PUBLIC_REPOS:
+    repo_lower = row["repo"].lower()
+    excluded_lower = {r.lower() for r in excluded_repos}
+    public_lower = {r.lower() for r in PUBLIC_REPOS}
+    if repo_lower in excluded_lower or repo_lower in public_lower:
         return "excluded_repository"
     if (
         any((meta.get("detected_issues") or {}).values())

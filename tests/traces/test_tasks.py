@@ -8,6 +8,7 @@ import pytest
 from gemma4_agent.traces.tasks import (
     TaskRecord,
     excluded_repositories,
+    new_definitions,
     node_ids,
     organizer_row,
     read_tasks,
@@ -158,3 +159,24 @@ def test_excluded_repositories_read_the_cv2_manifest(tmp_path: Path) -> None:
     manifest = tmp_path / "manifest.json"
     manifest.write_text(json.dumps({"metadata": [{"repo": "a/a"}, {"repo": "b/b"}]}))
     assert excluded_repositories(manifest) == {"a/a", "b/b"}
+
+
+def test_new_definitions_ignores_blank_lines() -> None:
+    patch = "+def new_helper():\n+    return 1\n+\n def existing():\n     pass\n"
+    assert new_definitions(patch) == {"new_helper"}
+
+
+def test_new_definitions_with_removed_blank_line_and_new_def() -> None:
+    patch = "-\n+def brand_new():\n+    pass\n"
+    assert new_definitions(patch) == {"brand_new"}
+
+
+def test_repository_exclusion_is_case_insensitive() -> None:
+    row = make_row(repo="TEXTUALIZE/Rich")
+    assert rejection_reason(row, set()) == "excluded_repository"
+
+
+def test_case_insensitive_excluded_repos_set() -> None:
+    row = make_row(repo="MyOrg/MyRepo")
+    excluded = {"myorg/myrepo"}
+    assert rejection_reason(row, excluded) == "excluded_repository"
