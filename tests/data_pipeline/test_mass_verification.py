@@ -327,3 +327,31 @@ def test_early_rejection_preserves_both_repeats_for_valid_tasks(
     )
     assert len(calls) == (6 if functional_failure else 2)
     assert record.status == ("accepted" if functional_failure else "quarantine")
+
+
+@pytest.mark.parametrize(
+    ("message", "attempts", "expected"),
+    [
+        (
+            "dependency_resolution_failed: No solution found: platform incompatible",
+            1,
+            "environment_blocked",
+        ),
+        (
+            "isolated_dependency_resolution_failed: requirements unsatisfiable",
+            1,
+            "environment_blocked",
+        ),
+        ("dependency_resolution_failed: Failed to fetch: timed out", 9, "pending"),
+        ("SSL: EOF occurred in violation of protocol", 9, "pending"),
+        ("Connection reset by peer", 9, "pending"),
+        ("dependency_resolution_failed: temporary metadata failure", 1, "pending"),
+        ("dependency_resolution_failed: temporary metadata failure", 3, "environment_blocked"),
+    ],
+)
+def test_environment_retry_preserves_network_failures_and_stops_impossible_pins(
+    message: str, attempts: int, expected: str
+) -> None:
+    from gemma4_agent.data_pipeline.mass_verification import environment_failure_state
+
+    assert environment_failure_state(RuntimeError(message), attempts, 3) == expected

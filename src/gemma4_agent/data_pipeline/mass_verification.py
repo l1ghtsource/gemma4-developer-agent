@@ -87,6 +87,33 @@ MODULE_PACKAGES = {
 TERMINAL = {"native_accepted", "functional_quarantine", "environment_blocked", "internal_error"}
 
 
+def environment_failure_state(error: Exception, attempts: int, limit: int) -> str:
+    message = str(error).lower()
+    transient = any(
+        marker in message
+        for marker in [
+            "failed to fetch",
+            "failed to download",
+            "connection refused",
+            "network is unreachable",
+            "remote end closed",
+            "timed out",
+            "502 bad gateway",
+            "connection reset",
+            "eof occurred",
+            "broken pipe",
+        ]
+    )
+    if transient:
+        return "pending"
+    impossible_resolution = "dependency_resolution_failed:" in message and (
+        "no solution found" in message or "unsatisfiable" in message
+    )
+    if impossible_resolution or attempts >= limit:
+        return "environment_blocked"
+    return "pending"
+
+
 class PackageNetwork:
     def __init__(self, proxy: str) -> None:
         self.proxy = proxy
@@ -529,22 +556,8 @@ def run_mass(
                         code_hash=code_hash,
                     )
                 except (RuntimeError, subprocess.TimeoutExpired, OSError) as error:
-                    transient = any(
-                        message in str(error).lower()
-                        for message in [
-                            "failed to fetch",
-                            "failed to download",
-                            "connection refused",
-                            "network is unreachable",
-                            "remote end closed",
-                            "timed out",
-                            "502 bad gateway",
-                        ]
-                    )
-                    state = (
-                        "pending"
-                        if transient or job["attempts"] < attempt_limits[job["task_id"]]
-                        else "environment_blocked"
+                    state = environment_failure_state(
+                        error, job["attempts"], attempt_limits[job["task_id"]]
                     )
                     path = None
                     detail = str(error)

@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -65,7 +66,19 @@ def locked_packages(text: str) -> list[tuple[str, str]]:
     return result
 
 
+_PACKAGE_SLOTS = threading.BoundedSemaphore(8)
+
+
 def prepare_wheelhouse(
+    requirements: list[str], cache: Path, proxy: str, *, source_builder_image: str | None = None
+) -> tuple[Path, list[str]]:
+    with _PACKAGE_SLOTS:
+        return _prepare_wheelhouse(
+            requirements, cache, proxy, source_builder_image=source_builder_image
+        )
+
+
+def _prepare_wheelhouse(
     requirements: list[str], cache: Path, proxy: str, *, source_builder_image: str | None = None
 ) -> tuple[Path, list[str]]:
     cpu = any(Requirement(r).name.lower() in PYTORCH_PACKAGES for r in requirements)
@@ -83,6 +96,19 @@ def prepare_wheelhouse(
             return root, record["install"]
         request = root / "requirements.in"
         request.write_text("\n".join(requirements) + "\n")
+        if cpu:
+            request = root / "pyproject.toml"
+            request.write_text(
+                '[project]\nname = "miner-environment"\nversion = "0.0.0"\n'
+                'requires-python = ">=3.12"\ndependencies = '
+                + json.dumps(requirements)
+                + "\n[tool.uv.sources]\n"
+                + "".join(
+                    f'{name} = {{ index = "pytorch-cpu" }}\n' for name in sorted(PYTORCH_PACKAGES)
+                )
+                + '\n[[tool.uv.index]]\nname = "pytorch-cpu"\n'
+                'url = "https://download.pytorch.org/whl/cpu"\nexplicit = true\n'
+            )
         environment = {
             **os.environ,
             "HTTPS_PROXY": proxy,
@@ -105,16 +131,6 @@ def prepare_wheelhouse(
                 "x86_64-manylinux_2_28",
                 "--index-url",
                 "https://pypi.org/simple",
-                *(
-                    [
-                        "--index",
-                        "https://download.pytorch.org/whl/cpu",
-                        "--index-strategy",
-                        "unsafe-first-match",
-                    ]
-                    if cpu
-                    else []
-                ),
                 str(request),
             ],
             capture_output=True,
@@ -140,19 +156,9 @@ def prepare_wheelhouse(
                     "3.12",
                     "--index-url",
                     "https://pypi.org/simple",
-                    *(
-                        [
-                            "--index",
-                            "https://download.pytorch.org/whl/cpu",
-                            "--index-strategy",
-                            "unsafe-first-match",
-                        ]
-                        if cpu
-                        else []
-                    ),
                     "--output-file",
                     "/job/isolated.lock",
-                    "/job/requirements.in",
+                    "/job/" + request.name,
                 ],
             )
             (root / "isolated-resolve.log").write_text(result.stdout + result.stderr)

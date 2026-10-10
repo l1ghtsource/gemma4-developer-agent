@@ -305,3 +305,11 @@ on the same filesystem. Failed exports preserve the previous publication and ret
 Queue progress continues in the verification run's status file; publication progress
 changes only when accepted membership or quality exclusions change. Run this CLI
 as a supervised server service alongside the verifier.
+
+Wheelhouse preparation limits concurrent dependency resolution and downloads to
+eight jobs per verifier process. Offline test workers retain their separate worker
+limit. CPU PyTorch resolution pins only torch, torchvision and torchaudio to an explicit
+CPU index; other dependencies use PyPI directly, following the
+[uv index contract](https://docs.astral.sh/uv/concepts/indexes/#pinning-a-package-to-an-index).
+Downloaded wheels remain hash checked. Deterministic resolver conflicts are retained
+as environment blockers immediately; network failures remain eligible for retry.
