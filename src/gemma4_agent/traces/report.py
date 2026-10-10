@@ -99,7 +99,7 @@ def render_markdown(report: dict[str, Any]) -> str:
             after_str = " → ".join(after_tools)
             if len(example["after"]["tools"]) > 40:
                 after_str += " → …"
-            lines += [f"Before: {before_str}", f"After: {after_str}"]
+            lines += ["", f"Before: {before_str}", "", f"After: {after_str}"]
     else:
         lines += ["", "## Examples", "", "No accepted trajectories."]
     lines += [

@@ -103,4 +103,71 @@ def test_render_markdown_has_every_section() -> None:
     ):
         assert heading in text
     assert "Before: read_file → run_command → edit_file" in text
-    assert "| bounded_solve_rate | 0.000 |" in text or "0.000" in text
+    assert "| bounded_solve_rate | 0.000 |" in text
+    assert "| unbounded_pass_at_1 | 1.000 |" in text
+
+
+def test_render_markdown_cuts_long_tool_lists_and_handles_no_examples() -> None:
+    long_tools = [f"t{i}" for i in range(45)]
+    text = render_markdown(
+        {
+            "selection": {"input": 1},
+            "funnel": {"accepted": 1},
+            "headroom": {
+                "tasks": 1,
+                "bounded_solve_rate": 0.5,
+                "unbounded_pass_at_1": 0.5,
+                "unbounded_pass_at_k": 1.0,
+            },
+            "costs": {"l4_seconds": {"bounded": distribution([1.0])}},
+            "levels": {"L1": 1},
+            "examples": [
+                {
+                    "task_id": "t1",
+                    "level": "L1",
+                    "before": {
+                        "l4_seconds": 100.0,
+                        "tool_calls": 10,
+                        "turns": 10,
+                        "output_tokens": 1000,
+                        "tools": long_tools,
+                    },
+                    "after": {
+                        "l4_seconds": 50.0,
+                        "tool_calls": 5,
+                        "turns": 5,
+                        "output_tokens": 500,
+                        "tools": long_tools[:5],
+                    },
+                }
+            ],
+            "accepted": 1,
+            "solvable": 1,
+            "scale": True,
+        }
+    )
+    assert (
+        "Before: t0 → t1 → t2 → t3 → t4 → t5 → t6 → t7 → t8 → t9 → t10 → t11 → t12 → t13 → t14 → t15 → t16 → t17 → t18 → t19 → t20 → t21 → t22 → t23 → t24 → t25 → t26 → t27 → t28 → t29 → t30 → t31 → t32 → t33 → t34 → t35 → t36 → t37 → t38 → t39 → …"
+        in text
+    )
+    assert "t40" not in text
+
+    text_no_examples = render_markdown(
+        {
+            "selection": {"input": 1},
+            "funnel": {"accepted": 0},
+            "headroom": {
+                "tasks": 0,
+                "bounded_solve_rate": 0.0,
+                "unbounded_pass_at_1": 0.0,
+                "unbounded_pass_at_k": 0.0,
+            },
+            "costs": {"l4_seconds": {"bounded": distribution([])}},
+            "levels": {},
+            "examples": [],
+            "accepted": 0,
+            "solvable": 0,
+            "scale": False,
+        }
+    )
+    assert "No accepted trajectories." in text_no_examples
