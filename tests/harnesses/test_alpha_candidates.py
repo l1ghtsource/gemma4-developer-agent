@@ -11,6 +11,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     CONDITIONAL_FINISH,
     FILTERED_FINISH,
     IMPORT,
+    LITERAL_EDITS,
     ORIGINAL_FINISH,
     PAYLOAD_BLOCK,
     SHELL_EDITS,
@@ -20,6 +21,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     build_boundary_fork,
     build_finish_fork,
     build_generation_fork,
+    build_literal_edit_fork,
     build_payload_fork,
     build_tool_argument_fork,
     build_verification_fork,
@@ -510,4 +512,74 @@ def test_tool_argument_fork_rejects_incompatible_sources(
     destination = argument_ancestor.parent / "invalid-arguments"
     with pytest.raises(ValueError, match="root six-minute baseline"):
         build_tool_argument_fork(argument_ancestor, destination, "invalid")
+    assert not destination.exists()
+
+
+@pytest.fixture
+def shell_ancestor(argument_ancestor: Path) -> Path:
+    submission = build_tool_argument_fork(
+        argument_ancestor, argument_ancestor.parent / "shell/config", "shell", shell_edits=True
+    )
+    run = submission.parent.parent
+    metadata = json.loads((submission.parent / "candidate_source.json").read_text())
+    (run / "run.json").write_text(
+        json.dumps(
+            {
+                "eval_protocol": "external_dev",
+                "method": "baseline",
+                "variant": "shell",
+                "candidate_sha256": metadata["candidate_sha256"],
+            }
+        )
+    )
+    (run / "metrics.json").write_text(json.dumps({"status": "done", "incomplete": False}))
+    return run
+
+
+def test_literal_fork_changes_only_guidance_and_preserves_completed_source(
+    shell_ancestor: Path,
+) -> None:
+    before = tree_hashes(shell_ancestor)
+    original = shell_ancestor / "config/submission"
+    result = build_literal_edit_fork(
+        shell_ancestor, shell_ancestor.parent / "literals", "literal-edits360"
+    )
+    assert tree_hashes(shell_ancestor) == before
+    changed = tree_hashes(result)
+    assert {p for p, digest in tree_hashes(original).items() if changed[p] != digest} == {
+        "prompts/system.md"
+    }
+    assert (result / "prompts/system.md").read_text() == (
+        LITERAL_EDITS + "\n" + (original / "prompts/system.md").read_text()
+    )
+    metadata = json.loads((result.parent / "candidate_source.json").read_text())
+    assert metadata["source_references"][0]["experiment"] == shell_ancestor.name
+    assert metadata["candidate_sha256"] == tree_digest(result)
+
+
+@pytest.mark.parametrize("defect", ["edit_tool", "missing_read", "guide", "stage", "budget"])
+def test_literal_fork_rejects_incompatible_sources(shell_ancestor: Path, defect: str) -> None:
+    source = shell_ancestor / "config/submission"
+    if defect in {"edit_tool", "missing_read", "stage"}:
+        path = source / "agent.yaml"
+        text = path.read_text()
+        text = (
+            text + "sub_agents: [repair]\n"
+            if defect == "stage"
+            else text.replace("  - read_file\n", "")
+            if defect == "missing_read"
+            else text + "  - edit_file\n"
+        )
+        path.write_text(text)
+    elif defect == "guide":
+        path = source / "prompts/system.md"
+        path.write_text(path.read_text().replace(SHELL_EDITS, ""))
+    else:
+        (source / "eval_config.yaml").write_text("evaluation: {}\n")
+    plan = json.loads((shell_ancestor / "run.json").read_text())
+    plan["candidate_sha256"] = tree_digest(source)
+    (shell_ancestor / "run.json").write_text(json.dumps(plan))
+    destination = shell_ancestor.parent / "invalid-literals"
+    with pytest.raises(ValueError, match="unchanged six-minute shell baseline"):
+        build_literal_edit_fork(shell_ancestor, destination, "invalid")
     assert not destination.exists()

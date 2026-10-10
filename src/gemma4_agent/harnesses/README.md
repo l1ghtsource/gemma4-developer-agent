@@ -101,6 +101,13 @@ scripts.harnesses.alpha tool-argument-fork --source-run ... --variant ...
 --output ... [--shell-edits]`. The two variants require fresh actual gates and
 matched retained-case/cost review; fewer schema errors alone do not establish a gain.
 
+`build_literal_edit_fork` prepends delimiter selection, every-replacement-count
+and pre-write parse/call-site guidance to a completed shell-edit baseline. Its
+other prompt bytes, tools, sampling and budgets remain unchanged. Use `python -m
+scripts.harnesses.alpha literal-edit-fork --source-run ... --variant ... --output
+...`. These are instructions, not enforced editing guards; actual traces must show
+whether they prevent partial or malformed repairs without losing prior solves.
+
 `kaggle_improvement.py` builds matched-budget controls and declared descendants of
 completed packaged methods. Efficient and guarded policies compress the repair
 loop; retained policies preserve the original workflow and sampling. Independent

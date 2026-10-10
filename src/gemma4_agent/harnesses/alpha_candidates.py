@@ -131,6 +131,20 @@ SHELL_EDITS = """Use run_command for source edits and new files; edit_file and w
 not available. Keep read_file for bounded source observations. A short exact
 replacement is sufficient; preserve unrelated source and the existing scaffold.
 """
+LITERAL_EDITS = """Source-edit literal safety: choose Python string delimiters that do not occur
+inside the observed source block. A triple-double-quoted docstring cannot go
+inside a triple-double-quoted replacement string. Prefer raw triple-single-quoted
+strings for those blocks only when they contain no triple-single-quote sequence;
+otherwise use escaped ordinary string literals. Preserve code backslashes and
+real line breaks, including original indentation.
+For EVERY replacement, assert that its exact old block occurs once in the current
+candidate before replacing it. A zero-match replacement is a failed edit, not
+success. Prepare all changed files in memory and ast.parse each complete candidate
+before writing any of them. Abort that command on a failed count or parse, keeping
+the previous source intact. In the resulting diff, confirm that a newly added
+helper is called from the required existing branch; a definition alone is unused.
+Keep this check in the edit/diff action, without another planning or test stage.
+"""
 BASELINE_EDIT = "- Apply the minimal necessary fix or feature directly to the source files using `edit_file` or `write_file`."
 BASELINE_SHELL_EDIT = "- Apply the minimal necessary fix or feature directly to the source files using `run_command` with a short quoted Python heredoc."
 
@@ -295,8 +309,8 @@ def build_generation_fork(
         source_references=[ancestry],
         generation_parent_sampling=parent_sampling,
         sampling=sampling,
-        hypothesis="Smaller root output and thinking allowances leave more prompt room and reduce overshooting-call cost without changing the repair workflow",
-        single_change="Normalize session caps to the common 360-second profile, then reduce root output and thinking allowances; keep tools, verification, workflow and other sampling unchanged",
+        hypothesis="A smaller root output allowance, with optional thinking reduction, leaves more prompt room and may reduce overshooting-call cost without changing the repair workflow",
+        single_change="Normalize session caps to the common 360-second profile, then reduce root output and optionally thinking allowance; keep tools, verification, workflow and other sampling unchanged",
         candidate_sha256=tree_digest(submission),
         submission_files=tree_hashes(submission),
     )
@@ -514,6 +528,57 @@ def build_tool_argument_fork(
             if shell_edits
             else "Prepend generic exact tool-field and one-error shell-recovery guidance; retain every tool, repair/verification instruction, sampling and cap"
         ),
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission
+
+
+def build_literal_edit_fork(source_run: Path, output: Path, variant: str) -> Path:
+    """Test literal/count guidance without changing the completed shell edit package."""
+    ancestry = completed_source(source_run)
+    source = source_run / "config"
+    original = source / "submission"
+    metadata = json.loads((source / "candidate_source.json").read_text())
+    budgets = yaml.safe_load((original / "eval_config.yaml").read_text())["evaluation"]
+    node = yaml.compose((original / "agent.yaml").read_text())
+    fields = (
+        {key.value: value for key, value in node.value}
+        if isinstance(node, yaml.MappingNode)
+        else {}
+    )
+    tools_node = fields.get("tools")
+    tools = (
+        [item.value for item in tools_node.value]
+        if isinstance(tools_node, yaml.SequenceNode)
+        else []
+    )
+    text = (original / "prompts/system.md").read_text()
+    if (
+        ancestry["method"] != "baseline"
+        or metadata.get("stage_sampling")
+        or "sub_agents" in fields
+        or "skills" in fields
+        or not {"read_file", "run_command", "submit_patch"}.issubset(tools)
+        or {"edit_file", "write_file"}.intersection(tools)
+        or budgets != EVALUATION_BUDGETS["six-minute"]
+        or not text.startswith(TOOL_ARGUMENTS + SHELL_EDITS + "\n")
+        or text.count(BASELINE_SHELL_EDIT) != 1
+        or BASELINE_EDIT in text
+        or LITERAL_EDITS in text
+    ):
+        raise ValueError("Literal edit fork requires an unchanged six-minute shell baseline")
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    (submission / "prompts/system.md").write_text(LITERAL_EDITS + "\n" + text)
+    metadata.update(
+        variant=variant,
+        parent_exp=source_run.name,
+        campaign="literal-edits360-v1",
+        source_references=[ancestry],
+        hypothesis="Generic delimiter selection and all-replacement checks may prevent observed shell syntax failures and silently disconnected repairs",
+        single_change="Prepend literal delimiter, every-replacement-count and pre-write parse/call-site guidance; retain every shell/read tool, repair/import policy, sampling and six-minute cap",
         candidate_sha256=tree_digest(submission),
         submission_files=tree_hashes(submission),
     )
