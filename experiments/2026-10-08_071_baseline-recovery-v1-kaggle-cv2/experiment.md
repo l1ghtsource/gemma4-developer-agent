@@ -1356,3 +1356,109 @@ usage and full compaction/overshooting cost. Reject regressions and repeat
 unstable gains unchanged. Advance only stable complete-cost improvements to
 unchanged full317 after the120-task projection plus2h reserve gate. H200 timing
 cannot establish actual L4 deployment compliance.
+
+### Completed temperature results
+
+All160 observations completed2026-10-10T05:32:06.609628UTC,19 minutes47 seconds
+after research started, about485 observations/hour across four H200. This is
+research throughput on repeated40-task cohorts, not four-L4 competition speed.
+Frozen execution inputs, SDK versions and sandbox uv were verified before
+analysis. All context errors, no patches, failed tests and timeouts remain in the
+registered40-task denominator.
+
+|Run|PASS/40|Mean fitted task seconds|Complete usage|120 tasks plus2h reserve, seconds|
+|---|---|---|---|---|
+|303 baseline0.2|11|261.065|No|38609.500;unqualified|
+|304 baseline0|13|245.164|Yes|36701.425|
+|305 literal/headroom0.2|8|272.967|Yes|40037.763|
+|306 literal/headroom0|10|275.310|No|40318.930;unqualified|
+
+The primary304–303 pair gains Kedro4540, SQLMetadata625, Jsonargparse839 and
+Spack51723, losing Tabulate362 and Xarray10185:net+2/40 with a repository-cluster
+95% interval[-0.0732,0.1707]. The306–305 pair gains six and loses four:net+2/40,
+interval[-0.1026,0.2051]. Relative to303,305 gains four/loses seven and306 gains
+five/loses six. Intervals are conditional on adaptive development tasks and do
+not account for the complete candidate search. Model draws are not paired RNG.
+No candidate is promoted to complete317 from this single comparison.
+
+304 has complete recorded usage and passes this cohort's fitted reserve rule;
+303 and306 have unknown DVC context-rejection usage.304's largest compaction
+generates12108 tokens on Jsonargparse717, costing354.125235 fitted model seconds
+and414.358158 task seconds. The full request and overshoot remain counted.
+306's SQLfluff7622 timeout-fallback patch is PASS at372.690027 fitted seconds;
+that PASS is retained. Actual L4 deployment remains unqualified for every arm.
+
+All160 traces were audited. All44 changed comparison pairs were reviewed through
+patches, evaluator output and relevant actions:38 unique pairs,57 distinct sides
+and19 IDs;the six baseline-temperature pairs also appear in the descriptive
+baseline comparison.304's13 successful implementations were separately reviewed.
+
+|Case|Observed successful and failed mechanism|
+|---|---|
+|BrianPugh__cyclopts-609|303 bounds help handling before the delimiter and passes81 tests.305/306 explore parser source without an implementation edit until timeout.304 retained81 passes with a connected delimiter-aware helper for help/version detection and removal.|
+|BrianPugh__cyclopts-633|303 removes None/NoneType from negative-flag types and passes92 tests; those tests do not prove equivalence to union deduplication.305 explores through40 calls with no edit.306 deduplicates union negatives with dict.fromkeys and passes92.304 retains the solve by incremental unique negatives.|
+|astanin__python-tabulate-362|303 directly stringifies wrapped cells and passes11 tests3 skips.304 changes only the type docstring; the behavioral edit omits mandatory old_string43 times, with42 repeats and turns-budget termination. Final patch still raises bool.splitlines;1 fail10 pass3 skip. Greedy decoding does not prevent malformed-call loops.|
+|aws-cloudformation__cfn-python-lint-4368|303 explores function helpers without a source edit.305 adds broad is_function skips to keyword validators but misses find_additional_properties;2 fail7 pass.306 filters configured intrinsic keys at that utility and passes9 tests.|
+|graphistry__pygraphistry-1107_interface|303/305 export a concrete binder and unconditionally call it from compilation;7 pass.306 adds ctx=None to many helpers and gates binding on ctx being supplied, so default public calls never reach the hook;4 fail3 pass. A larger patch and a skeleton class do not establish integration.304 retains the concrete connected skeleton.|
+|holoviz__param-1073|303 uses an omission sentinel but emits ParamDeprecationWarning;305 uses None default with the same wrong warning category.Each1 fail28 pass.306 uses a sentinel and ParamFutureWarning plus explicit validation;29 pass.|
+|jelmer__dulwich-1568|303 connects odd-backslash parity to both parser branches;83 pass2 skip.305 defines a continuation helper without using it;2 fail81 pass2 skip.306 connects a prefix helper but checks LF before CRLF and breaks escaped Windows newline;1 fail82 pass2 skip.304 retains a CRLF-first parity helper connected at both sites.|
+|kedro-org__kedro-4540|303/305 consolidate caller cells but retain is_jupyter=False and the old helper;the caller-contract test fails,1 fail51 pass1 skip.304/306 remove the obsolete argument and helper branch together and call set_next_input;52 pass1 skip.|
+|macbre__sql-metadata-625_interface|303 adds scratch reproducers in the repository but does not repair nested_resolver;timeout retains1 failure9 passes.304 scopes sqlglot logger suppression around generator execution with finally restoration;10 pass. The generated patch passes these tests but global logger mutation is not a proof of thread safety.|
+|niconoe__pyinaturalist-643|303/306 test whether raw has a seek attribute, which exists but raises UnsupportedOperation;1 fail40 pass.305 attempts actual seeking and buffers response.content on failure;41 pass. Presence is not functional capability.|
+|omni-us__jsonargparse-839|303 adds a few whitelisted metadata keys but still rejects nested Namespace payload;1 fail53 pass1 skip12 subtests.304 removes the excess-key gate;305 retains it only for dicts;both54 pass1 skip12 subtests.306 explores type adaptation and probes is_subclass_spec until timeout without a repair.|
+|pydata__xarray-10185|303 labels through self.data[var] with KeyError/TypeError fallback;517 pass8 skip1 xfail1 xpass.304 performs38 localization/read actions before two failed edits and empty submissions at the40-tool boundary;no source repair and1 fail516 pass.305 membership in DataArray misses coordinate labels;same1 failure.306 explores plotting callers without a repair. Shell routing may help failed edits but cannot be presumed to fix exploration or semantics.|
+|pyomo__pyomo-3541|303 guards only body evaluation and times out;1 fail6 pass5 skip.305 guards the linear shortcut, line-search evaluation and squared comparison;7 pass5 skip despite attempted scaffold deletion, restored by official filtering.306 guards some evaluations but misses squared arithmetic, retaining overflow and timeout;1 fail6 pass5 skip.|
+|pypsa__pypsa-1653|303 resets index levels and misaligns grouping columns;20 fail6 pass8 warnings.305 preserves requested existing levels and filters assignment collisions;306 excludes existing index columns from assign while retaining group keys;both26 pass48 warnings.|
+|sktime__skpro-574|303 changes scalar extraction and fallback zero to0.0, passing3 tests.305/306 use x[()] without repairing integer fallback zero;1 fail2 pass,305 also times out.304 retained3 passes by direct np.float64 scalar coercion.|
+|spack__spack-51723|303 keeps all digit components of a Windows version suffix and produces2.34.1.2 instead of2.34.1;1 fail14 pass.304 extracts the dotted numeric version with regex and passes15 tests.|
+|sqlfluff__sqlfluff-7622|303 adds an option and consuming rule logic without its config registry entry;7 fail26 pass and timeout.305 explores without a repair.306 adds the registry validation entry;33 pass. Its timeout-fallback PASS at372.690 fitted seconds remains a PASS with full cost;the tests do not establish every quoted-style requirement beyond their coverage.|
+|terrapower__armi-2102|303/306 preserve scalar/list behavior from the declared setting underlyingType;28 pass.305 checks the temporary files container type instead and breaks list/scalar handling;4 fail24 pass.304 retains the declared-type repair.|
+|ucfopen__canvasapi-716|303 implements string passthrough and allowed-object attribute conversion with correct error construction;62 pass.305 writes a large attempted replacement but times out without an applied edit.306 explores callers without editing.304 retains the same public string/object behavior;62 pass.|
+
+No-source-edit timeout counts303/304/305/306 are9/7/9/9. Syntax signals2/4/3/5
+include recovered transient faults and pre-existing failures;they are not counts
+of invalid final patches. All four retain connected Loguru error reporting and
+exported Toqito real/complex full-rank generation.304 retains nine baseline
+solves. Common unresolved cases still expose missing defaults, public message
+contracts, option interactions, generated-code conventions and exploration.
+Failures with uncertain environment health are retained rather than censored.
+
+Reject305's unstable combined branch from advancement.306 is inconclusive within
+its weaker policy but has incomplete cost and no overall baseline advantage;
+do not repeat it as a selected candidate. Repeat304 unchanged against303. The
+observed43 malformed edit calls in304 motivate testing shell-edit temperature0
+against its unchanged0.2 policy and greedy baseline. Shell0.2 itself previously
+failed to reproduce a gain. Change only its root temperature, with no task-specific
+examples, enforceable tool claims or compactor modifications. Require fresh
+actual gates and all matched retention/cost evidence before selection.
+
+The actual official-compactor HTTP records303/304/305/306 contain45/43/42/41
+calls. All retain thinking4096 and omit temperature, top_p and both output-cap
+fields. Roottemperature0 does not set greedy sampling or an output cap on the
+official-compactor HTTP requests; serving defaults remain applicable. This common behavior is preserved, with full measured cost.
+
+### Temperature repeat and shell interaction307310
+
+After the complete303–306 review, experiments307–310 registered the same40
+adaptive failure/retention tasks and160 planned observations.307/308 repeat the
+exact303/304 packages;309 repeats the exact296 shell-edit policy at0.2;310 changes
+only its root temperature to0. Every package compiled through the pinned official
+SDK, passed an actual scoring fixture with complete usage and delivered the
+effective prompt and expected tools in HTTP requests. Root sampling was verified
+at0.2/0, output8192, thinking4096 and top_p0.95. Frozen packages and ordered IDs
+match the preregistered specification and submission archives.
+
+The shell policy retains run_command, read_file, get_status, submit_patch,
+get_code_neighbors and search_similar_code; it removes edit_file/write_file and
+uses short quoted heredocs for edits. This is an edit transport/prompt policy,
+not a complete removal of structured tools. Primary comparisons are308 versus307
+and310 versus309.310 versus308 is an explicitly declared policy/tools interaction;
+it cannot isolate a temperature effect. Retain all failures and successful cases
+and require complete usage, setup/startup cost, full official compactor overshoots
+and the120-task projection plus two-hour fitted reserve before promotion.
+
+Research started2026-10-10T05:44:41.963275Z with48 workers on GPUs4–7. The same
+360-second/40-tool/60-turn/60-command-cap profile applies to all four arms. No
+compactor or runtime sampling clamp was introduced. Greedy batched generation is
+not a reproducibility guarantee. Results are pending; the selected cohort does
+not establish an external317 score or actual L4 deployment timing.

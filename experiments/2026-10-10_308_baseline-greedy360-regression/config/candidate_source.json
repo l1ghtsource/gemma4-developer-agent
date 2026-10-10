@@ -1,0 +1,126 @@
+{
+  "method": "baseline",
+  "parent_exp": "2026-10-10_304_baseline-greedy360-regression",
+  "variant": "greedy360",
+  "campaign": "temperature360-v1",
+  "hypothesis": "Lower root sampling temperature may reduce observed unstable semantic and edit trajectories without changing the repair policy or allocation",
+  "single_change": "Exact registered solver follow-up on a newly declared cohort; no package changes",
+  "budget_profile": "six-minute",
+  "evaluation_budgets": {
+    "max_time_minutes": 6.0,
+    "max_tool_calls": 40,
+    "max_turns": 60,
+    "timeout_seconds": 60
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 0.95,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "thinking_budget": 4096,
+      "include_thoughts": true
+    }
+  },
+  "stage_sampling": {},
+  "candidate_sha256": "6b0c6aa9ed7efa5c68e5a4bf0c86b17531a8d03162fe68ec208035439cf56dde",
+  "compatibility_requirements": {},
+  "external_reference": {
+    "source": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+    "source_files": {
+      "agents/w4/w4-nvg/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+      "agents/w4/w4-nvg/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+      "agents/w4/w4-nvg/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "agents/w4/w4-nvg/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+    },
+    "result": "57/159 at 480s/28tools, not a matched 240s score",
+    "manifest": "2026-10-09T20:29:24.011005+00:00",
+    "transfer_limitation": "Original graph tool declarations retained. Our pinned external evaluator has no populated graphs/embeddings, as in the inherited Andrey stubbed external dataset. This is a normalized-budget package replay on official SDK 0.2.11, not original v29 runtime parity. The generic FastAPI docs_src example is source policy text, not a worked task/solution; denied prompts and worked demonstrations are excluded."
+  },
+  "source_directory": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+  "borrowed_at_utc": "2026-10-09T20:29:24.011005+00:00",
+  "source_parent": null,
+  "files_sha256": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+    "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+  },
+  "solver_files_sha256": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "eval_config.yaml": "986689bff250c4112a94d7c47403f71ee9b7eeaf5234b09c62ca64fef2d8ffc5",
+    "prompts/system.md": "0c655189cbe97421ae31856d9a6598fd7e1e684c8bc749a82a44b01c11725219"
+  },
+  "adapter_policy": "No adapters; all model calls use Gemma.",
+  "reproduction_scope": "Original readable package except declared common budget normalization; source hashes and runtime differences retained.",
+  "parent_candidate_sha256": "c8037588abb503b7a91d707c812045f83410539f3e4e928bf5f475ec0f6efecb",
+  "compatibility_limitations": [
+    "Official SDK 0.2.11 replaces original v29 0.2.10; controls use the same epoch.",
+    "Original graph tool declarations retained; research graph/embedding assets are unpopulated; no native Andrey runtime parity claim.",
+    "Research H200 batching/virtual L4 fit does not establish real L4 timing compliance."
+  ],
+  "run_type": "prompt_search",
+  "development_cohort": {
+    "purpose": "targeted_regression",
+    "selection": {
+      "description": "Same40 adaptive failure/retention IDs after complete303-306 review. All44 changed comparison pairs reviewed,38 unique pairs57 sides19 IDs. Bare greedy13/40 versus11/40 gains4 loses2;repeat unchanged. Shell edits previously failed to repeat at0.2;test only its roottemperature0 for interaction with the measured malformed-edit loop, retaining its exact0.2 policy control.",
+      "source_cohort": "2026-10-10_303_baseline-control360-regression",
+      "source_experiments": [
+        296,
+        303,
+        304,
+        305,
+        306
+      ],
+      "evidence": [
+        "temperature-final-analysis.json",
+        "temperature-final-audit.json",
+        "temperature-changed-case-review.json",
+        "temperature-mechanism-review.json"
+      ],
+      "observed_failures": [
+        "304 repeated43 mandatory-argument errors,with42 repeated edit payloads",
+        "late failed edits/empty submissions after prolonged localization",
+        "temperature0 does not remove semantic,exploration or context failures"
+      ]
+    },
+    "n": 40,
+    "specification_sha256": "1ac47e83570d3795778ae747df622cfb4fc444e06305ac824887e674e36ad623"
+  },
+  "search_budget": {
+    "candidates": 4,
+    "observations_per_candidate": 40,
+    "replicates": 1
+  },
+  "selection_rule": "Require all160 outcomes. Primary pairs:unchanged baseline greedy versus contemporaneous baseline0.2,and shell greedy versus exact shell0.2. Also compare shell greedy to baseline greedy as a declared policy/tools interaction,without attributing that cross-policy difference totemperaturealone. Only shellroottemperature changes;all other shellsettings retained. Baregreedy is repeated unchanged after4 gains2 losses. Verify actual HTTP sampling/context/fixture gates. Review every gain/loss,retained solves and failures;preserve contexterrors,no patches,timeouts,unknownusage and full official compactor/overshooting cost. Reject regressions and repeat unstable gains. Require stable complete-cost improvement,120-task projection plus2h reserve before unchanged full317. Adaptive cohort/H200 fit do not certify L4.",
+  "common_runtime_change": {
+    "skill_clock": "virtual_l4_task_origin_v1",
+    "evaluation_sdk": "Official wheelhouse snapshot 2026-10-09: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0. Frozen import overlay for controls and descendants, installed SDK unchanged. No isolated solver-gain comparison across SDK epochs. Official protected-file patch filtering/restoration and tool-error callback semantics apply unchanged to every control and descendant."
+  },
+  "budget_parent_sha256": "47632ea825712b76ef5e9f79e3cc2544654ab3bc7316e5b813dbe87334117400",
+  "submission_files": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "configs/sampling.yaml": "ad0efa7e8a10afa00cd037d3e808eac4bfea3b8eb5d185a4a88081d6b4d69ba9",
+    "eval_config.yaml": "f1df792457e663da2ab3538cfedbfb7631c93314a3eb5eca521e7c879cf6aeea",
+    "prompts/system.md": "3f1e7fed9c1b1bf2a901180c88d3c29e870ecf708b56bd15b42bfe711d9c8559"
+  },
+  "source_references": [
+    {
+      "experiment": "2026-10-10_299_baseline-control360-regression",
+      "method": "baseline",
+      "variant": "control360",
+      "candidate_sha256": "3439313ba8e6ed4f9e188afd11552834545031af995f46cfa56120b553eed9aa",
+      "run_sha256": "df62189113b6c059169f5b052824e1cffce5ddb54982c5138a1e8180e926bd25"
+    }
+  ],
+  "package_origin_exp": "2026-10-10_268_baseline-control360-regression",
+  "temperature_parent_sampling": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_output_tokens": 8192,
+    "thinking_config": {
+      "thinking_budget": 4096,
+      "include_thoughts": true
+    }
+  }
+}

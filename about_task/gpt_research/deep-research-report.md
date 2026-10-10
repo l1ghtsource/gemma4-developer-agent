@@ -280,8 +280,22 @@ sampling/context/fixture gates and started their160-observation comparison with
 48 workers on GPUs4–7. The comparison changes only root sampling
 temperature0.2 to0 within unchanged baseline299 and combined302 policies, with
 both exact0.2 controls. Greedy decoding is not a deterministic-batching guarantee.
-Require all160 outcomes,
-retained-case review and complete official compactor cost before any promotion.
+All160 outcomes completed:11/13/8/10 PASS per40 tasks.304 gains four/loses two
+against303 and has complete usage, but its interval includes zero.306 gains six/
+loses four against305 while remaining below baseline with incomplete DVC usage.
+The [completed temperature review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#completed-temperature-results)
+owns all44 changed pairs,57 sides,13 greedy successes and retained full cost.
+Repeat304 unchanged against303. Test roottemperature0 in the earlier shell-edit
+policy against its exact0.2 control and greedy baseline;43 malformed edit calls
+justify this interaction check. No candidate advances to full317.
+Experiments307–310 passed fresh actual HTTP/context/execution gates and started
+the registered160-observation comparison on the same40 IDs.307/308 repeat the
+exact303/304 packages;309 retains296 shell-edit policy at0.2, and310 changes
+only its root temperature to0. The shell policy retains bounded read_file and
+structural lookup tools; source edits use run_command. Primary comparisons are
+308 versus307 and310 versus309, with310 versus308 declared as a policy/tools
+interaction. Require complete outcomes and retained-case/cost review before
+selection; no full317 advancement is justified yet.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.

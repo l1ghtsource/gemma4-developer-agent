@@ -12,8 +12,8 @@ Substitutions and original source pins: config/candidate_source.json. Immutable 
 
 Task/tool/turn budgets: {'max_time_minutes': 6.0, 'max_tool_calls': 40, 'max_turns': 60, 'timeout_seconds': 60}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.
 
-Status: running; all40 planned outcomes retained in the fixed development denominator.
+Status: completed; all40 planned outcomes retained.
 
-Comparison: root temperature0.2 versus0 with unchanged policy, tools, top_p, output/thinking allowances and360/40/60/60 task caps. Primary paired comparisons are304 versus303 and306 versus305;305 is a diagnostic reference with no established gain. Greedy decoding does not guarantee deterministic batched outputs.
+Result: 8/40 PASS (20.0%) on the adaptive failure/retention cohort. Decision: reject; 8/40;combined gain not stable.
 
-Official CPU compilation and actual HTTP sampling, effective prompt/tool context and end-to-end fixture gates passed. Exact directory/archive hashes and identical40 IDs were verified. Complete official compactor and overshooting-call usage remain required. The [temperature comparison registration](../2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#temperature-comparison303306) owns the decision rule.
+The [joint temperature review](../2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#temperature-comparison303306) owns all44 changed comparison pairs,57 distinct sides, successful retention and complete-cost qualifications. This is not a complete external317 score or actual L4 deployment certification.

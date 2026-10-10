@@ -343,7 +343,11 @@ Historical IDs and hashes are unchanged.
 The append-only final access log retains public metadata exposure and earlier
 user-authorized all129 environment audits. Those records are not research experiments.
 Local-final blindness remains qualified; independent external_blind confirmation is required.
-| [2026-10-10_303_baseline-control360-regression](2026-10-10_303_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | running | pending; matched temperature comparison |
-| [2026-10-10_304_baseline-greedy360-regression](2026-10-10_304_baseline-greedy360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | running | pending; matched temperature comparison |
-| [2026-10-10_305_baseline-literal-headroom6144-regression](2026-10-10_305_baseline-literal-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | running | pending; matched temperature comparison |
-| [2026-10-10_306_baseline-literal-greedy6144-regression](2026-10-10_306_baseline-literal-greedy6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | running | pending; matched temperature comparison |
+| [2026-10-10_303_baseline-control360-regression](2026-10-10_303_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 11/40; reference; incomplete DVC usage |
+| [2026-10-10_304_baseline-greedy360-regression](2026-10-10_304_baseline-greedy360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 13/40;4 gains2 losses;repeat unchanged |
+| [2026-10-10_305_baseline-literal-headroom6144-regression](2026-10-10_305_baseline-literal-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 8/40;combined gain not stable |
+| [2026-10-10_306_baseline-literal-greedy6144-regression](2026-10-10_306_baseline-literal-greedy6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 10/40;within-policy net+2;below baseline;incomplete usage |
+| [2026-10-10_307_baseline-control360-regression](2026-10-10_307_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | pending; actual gates passed |
+| [2026-10-10_308_baseline-greedy360-regression](2026-10-10_308_baseline-greedy360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | pending; actual gates passed |
+| [2026-10-10_309_baseline-shell-edits360-regression](2026-10-10_309_baseline-shell-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | pending; actual gates passed |
+| [2026-10-10_310_baseline-shell-greedy360-regression](2026-10-10_310_baseline-shell-greedy360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | pending; actual gates passed |
