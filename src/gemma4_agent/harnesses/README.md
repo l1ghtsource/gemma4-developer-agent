@@ -467,6 +467,9 @@ Each fresh-context stage independently receives the full issue, and output_key
 reports reach the following stages. Only the final stage can submit. Analyze uses
 shell navigation, so avoiding mutation is guidance; review has enforced read-only
 schemas. All roles share the original global budget.
+The first stage uses the SDK's complete user issue without another system copy;
+later stages receive one full instruction-state copy. Actual compatibility gates
+reject missing or duplicated issue delivery before research registration.
 
 The earlier `scripts.harnesses.patch_review` freezes a completed import baseline with one
 read-only Gemma AgentTool reviewer, either required or conditional on a contract

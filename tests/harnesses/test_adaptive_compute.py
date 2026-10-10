@@ -175,11 +175,17 @@ def test_staged_system_enforces_phase_order_and_separates_final_submission(
         assert fields["include_contents"].value == "none"
         tools = [tool.value for tool in fields["tools"].value]
         assert ("submit_patch" in tools) == (name == "finalize")
-        assert (package / f"prompts/{name}.md").read_text().count("{problem_description}") == 1
+        assert (package / f"prompts/{name}.md").read_text().count("{problem_description}") == (
+            0 if name == names[0] else 1
+        )
         if name != "finalize":
             assert "output_key" in fields
     assert "patch_size" in (package / "prompts/finalize.md").read_text()
     assert not (package / "prompts/system.md").exists()
     metadata = json.loads((output / "candidate_source.json").read_text())
     assert metadata["candidate_sha256"] == tree_digest(package)
-    assert metadata["compatibility_requirements"] == {"staged_source_work": family, "mode": mode}
+    assert metadata["compatibility_requirements"] == {
+        "staged_source_work": family,
+        "mode": mode,
+        "single_stage_issue": True,
+    }

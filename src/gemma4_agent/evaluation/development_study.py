@@ -132,6 +132,20 @@ def validate_probe_context(probe: Path, fixture_id: str) -> None:
         checks[stage] = issue in text
         if not checks[stage]:
             errors.append("Issue missing from first model request of " + stage)
+        if requirements.get("single_stage_issue"):
+            counts = {
+                role: " ".join(
+                    " ".join(
+                        str(m.get("content", ""))
+                        for m in row["request"]["messages"]
+                        if m["role"] == role
+                    ).split()
+                ).count(issue)
+                for role in ("system", "user")
+            }
+            payload_checks[stage] = {"issue": counts}
+            if sum(counts.values()) != 1:
+                errors.append("Expected exactly one complete issue copy in stage: " + stage)
         if single_payload:
             messages = row["request"]["messages"]
             by_role = {

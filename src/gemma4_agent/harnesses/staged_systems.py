@@ -201,13 +201,25 @@ def build_staged_system(
     for path in (submission / "configs").glob("*.yaml"):
         if path.stem not in names:
             path.unlink()
+    first_prompt = submission / f"prompts/{names[0]}.md"
+    text = first_prompt.read_text()
+    issue = "Issue:\n{problem_description}\n\n"
+    if text.count(issue) != 1:
+        raise ValueError("First stage must declare exactly one removable issue block")
+    first_prompt.write_text(
+        text.replace(issue, "The full issue is supplied in the SDK user message.\n\n")
+    )
     metadata.update(
-        campaign="staged-alpha-systems360-v2",
+        campaign="staged-alpha-systems360-v3",
         architecture="explicit SequentialAgent source-work stages with fresh contexts and output_key handoff",
         hypothesis="Mechanically realize independent source review or deep source work after optional AgentTools were ignored in the task-free technical fixture",
-        single_change="Bundled staged system; preserves global budgets and official compactor. No isolated component attribution or optional-delegation equivalence",
+        single_change="Bundled staged system with one complete issue per stage: initial SDK user message, later fresh-context system instructions. Preserves global budgets and official compactor. No isolated component attribution or optional-delegation equivalence",
         stage_sampling=roles,
-        compatibility_requirements={"staged_source_work": family, "mode": mode},
+        compatibility_requirements={
+            "staged_source_work": family,
+            "mode": mode,
+            "single_stage_issue": True,
+        },
         compatibility_limitations=[
             "Stage sequence, fresh contexts, declared schemas and state delivery are enforced by ADK; action bounds and conditional-review decisions are guidance",
             "Analysis has a shell tool for navigation; avoiding mutation is guidance, unlike the reviewer's enforced read-only schemas",

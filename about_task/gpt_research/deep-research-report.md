@@ -348,6 +348,12 @@ not isolated prompt or sampling ablations. Delegation and review costs share the
 360-second budget; per-stage action bounds and review skip conditions are guidance.
 Require actual nested source/tool/usage/result delivery gates, then complete
 matched quality, retention and total cost. No candidate is a combined oracle.
+The initial explicit-stage series323–330 was stopped after actual HTTP inspection
+found the first issue duplicated in system and SDK user messages. Preserve its
+incomplete outcomes and frozen inputs. Corrected packages require one complete
+issue per first stage request: SDK user delivery initially, instruction state in
+later fresh stages. Restart all eight full317 arms with contemporaneous controls
+after this additional compatibility gate; do not rank the stopped series.
 A full317 development system comparison is authorized despite inconclusive small
 screening;this is evaluation,not promotion or an independent blind result.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs

@@ -144,6 +144,33 @@ def test_single_payload_gate_requires_full_unique_user_delivery(
             validate_probe(compatible_probe, "fixture")
 
 
+@pytest.mark.parametrize("delivery", ["user", "system", "duplicate", "missing"])
+def test_staged_issue_gate_rejects_duplication_without_dropping_the_issue(
+    compatible_probe: Path, delivery: str
+) -> None:
+    (compatible_probe / "config/candidate_source.json").write_text(
+        json.dumps({"compatibility_requirements": {"single_stage_issue": True}})
+    )
+    path = compatible_probe / "artifacts/fixture/http_requests.jsonl"
+    row = json.loads(path.read_text())
+    messages = row["request"]["messages"]
+    issue = messages[1]["content"]
+    if delivery in {"system", "duplicate"}:
+        messages[0]["content"] += "\n" + issue
+    if delivery in {"system", "missing"}:
+        messages[1]["content"] = "Continue the next stage."
+    path.write_text(json.dumps(row) + "\n")
+    if delivery in {"duplicate", "missing"}:
+        with pytest.raises(ValueError, match=r"one complete issue copy|Issue missing"):
+            validate_probe(compatible_probe, "fixture")
+    else:
+        validate_probe(compatible_probe, "fixture")
+        proof = json.loads(
+            (compatible_probe / "artifacts/fixture/context_integrity.json").read_text()
+        )
+        assert sum(proof["single_user_payload_by_stage"]["repair"]["issue"].values()) == 1
+
+
 @pytest.mark.parametrize("defect", [None, "missing_edit", "extra_skill"])
 def test_stock_tools_probe_checks_effective_schemas(
     compatible_probe: Path, defect: str | None
