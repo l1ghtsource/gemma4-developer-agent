@@ -93,6 +93,21 @@ the required branches and connected call sites are present in the source diff.
 Keep this review short and in the current action loop; add no planning stage.
 """
 PAYLOAD_BLOCK = "\nIssue:\n{problem_description}\n\nHints:\n{hints?}"
+FILTERED_FINISH = """Submission contract: submit_patch captures the implementation diff after the
+official filter removes protected tests and configuration. Its files_changed
+count describes that filtered patch, not every entry in git status or git diff.
+Scaffold and protected changes can therefore make the two counts differ; this
+does not indicate a failed submission. Never edit tests or configuration to make
+the counts agree. A response with status=ok and patch_size greater than zero
+means the source patch was captured. Immediately return the text Submitted,
+without another tool call, cleanup, git add or commit. If patch_size is zero,
+no implementation patch was captured: inspect and correct the source once if
+budget remains; an identical resubmission cannot change the captured patch.
+"""
+ORIGINAL_FINISH = """source diff once. Call submit_patch once; after status=ok return Submitted and
+end immediately. Do not clean scaffold files or call any further tools."""
+CONDITIONAL_FINISH = """source diff once. Call submit_patch once for that diff and follow the submission
+contract above. Do not clean scaffold files."""
 
 
 def completed_source(run: Path) -> dict[str, Any]:
@@ -324,6 +339,47 @@ def build_payload_fork(source_run: Path, output: Path, variant: str) -> Path:
         hypothesis="Removing the repeated full issue and hints from the system instruction preserves their SDK user copy while reducing initial and growing context pressure",
         single_change="Remove only the issue/hints template block from the root instruction; retain complete SDK user input, tools, skills, workflow, sampling and six-minute caps",
         compatibility_requirements=requirements,
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission
+
+
+def build_finish_fork(source_run: Path, output: Path, variant: str) -> Path:
+    """Clarify the official filtered-patch response without changing repair behavior."""
+    ancestry = completed_source(source_run)
+    if ancestry["method"] != "alpha-agent":
+        raise ValueError("Finish fork requires a completed alpha policy")
+    source = source_run / "config"
+    original = source / "submission"
+    metadata = json.loads((source / "candidate_source.json").read_text())
+    budgets = yaml.safe_load((original / "eval_config.yaml").read_text())["evaluation"]
+    if budgets != EVALUATION_BUDGETS["six-minute"]:
+        raise ValueError("Finish fork requires the matched six-minute budget profile")
+    marker = "Check get_status once after the first source repair, or earlier if budget is"
+    text = (original / "prompts/system.md").read_text()
+    if (
+        metadata.get("stage_sampling")
+        or text.count(marker) != 1
+        or text.count(ORIGINAL_FINISH) != 1
+        or FILTERED_FINISH in text
+    ):
+        raise ValueError("Finish fork requires one unchanged alpha termination section")
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    (submission / "prompts/system.md").write_text(
+        text.replace(marker, FILTERED_FINISH + "\n" + marker, 1).replace(
+            ORIGINAL_FINISH, CONDITIONAL_FINISH, 1
+        )
+    )
+    metadata.update(
+        variant=variant,
+        parent_exp=source_run.name,
+        campaign="filtered-finish360-v1",
+        source_references=[ancestry],
+        hypothesis="Explaining the official filtered-patch counts avoids post-submission discrepancy loops without removing valid source repairs",
+        single_change="Add the filtered submit_patch response contract and explicit nonempty/empty-patch termination branches; retain tools, verification, stages, sampling and six-minute caps",
         candidate_sha256=tree_digest(submission),
         submission_files=tree_hashes(submission),
     )

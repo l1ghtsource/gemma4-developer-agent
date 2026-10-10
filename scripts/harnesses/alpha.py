@@ -5,6 +5,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     VARIANTS,
     build_alpha,
     build_boundary_fork,
+    build_finish_fork,
     build_generation_fork,
     build_payload_fork,
     reallocate_candidate,
@@ -39,6 +40,10 @@ def main() -> None:
     payload.add_argument("--source-run", type=Path, required=True)
     payload.add_argument("--variant", required=True)
     payload.add_argument("--output", type=Path, required=True)
+    finish = commands.add_parser("finish-fork")
+    finish.add_argument("--source-run", type=Path, required=True)
+    finish.add_argument("--variant", required=True)
+    finish.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "build":
         print(build_alpha(args.variant, args.output, args.reference))
@@ -56,8 +61,10 @@ def main() -> None:
         )
     elif args.command == "boundary-fork":
         print(build_boundary_fork(args.source_run, args.output, args.variant))
-    else:
+    elif args.command == "payload-fork":
         print(build_payload_fork(args.source_run, args.output, args.variant))
+    else:
+        print(build_finish_fork(args.source_run, args.output, args.variant))
 
 
 if __name__ == "__main__":

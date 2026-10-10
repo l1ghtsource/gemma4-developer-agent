@@ -73,6 +73,15 @@ or task-specific examples. Use `python -m scripts.harnesses.alpha boundary-fork
 --source-run ... --variant boundaries360 --output ...` and compare against the
 unchanged source under the same allocation and development cohort.
 
+`build_finish_fork` clarifies the official filtered submit_patch response in a
+completed alpha package. Protected test/configuration entries can explain a
+smaller files_changed count than the working-tree diff. A nonempty successful
+submission terminates with text; a zero-size patch permits one source correction
+instead of identical resubmission. Tools, sampling, verification and six-minute
+caps remain unchanged. Use `python -m scripts.harnesses.alpha finish-fork
+--source-run ... --variant filtered-finish360 --output ...`. The hypothesis needs
+fresh execution gates, paired failure/retention evidence and complete cost.
+
 `kaggle_improvement.py` builds matched-budget controls and declared descendants of
 completed packaged methods. Efficient and guarded policies compress the repair
 loop; retained policies preserve the original workflow and sampling. Independent
