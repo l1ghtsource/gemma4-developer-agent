@@ -1,0 +1,380 @@
+import argparse
+import json
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from gemma4_agent.traces.cost import TraceCost
+from gemma4_agent.traces.export import export_row, final_conversation, package_digest
+from gemma4_agent.traces.harness import MODEL_ALIAS
+from gemma4_agent.traces.jobs import Job, read_status, run_job, server_healthy
+from gemma4_agent.traces.pool import pending, run_pool
+from gemma4_agent.traces.report import (
+    distribution,
+    funnel,
+    headroom,
+    render_markdown,
+    scale_decision,
+)
+from gemma4_agent.traces.tasks import (
+    excluded_repositories,
+    load_rows,
+    read_tasks,
+    select_tasks,
+    write_tasks,
+)
+from gemma4_agent.traces.trajectory import load_trajectory
+from scripts import ROOT
+
+DEFAULT_SUBMISSION = ROOT / "experiments/2026-10-10_331_baseline-control360-cv2/config/submission"
+DEFAULT_MANIFEST = ROOT / "experiments/_splits/cv_v2/manifest.json"
+DEFAULT_CUDA_COMPAT = "~/cuda-compat-129/root/usr/local/cuda-12.9/compat"
+SOURCE_DATASET = "nebius/SWE-rebench-V2"
+COST_METRICS = ("l4_seconds", "tool_calls", "output_tokens")
+COST_SETS = ("bounded", "unbounded_solved", "accepted_before", "accepted_after")
+EXAMPLE_COUNT = 3
+
+
+def _ports(text: str) -> list[int]:
+    return [int(port) for port in text.split(",") if port]
+
+
+def _status(campaign: Path, kind: str, task_id: str, sample: str = "all") -> dict[str, Any] | None:
+    return read_status(campaign / "jobs" / kind / task_id / sample)
+
+
+def _passed_gate(campaign: Path) -> list[str]:
+    return [
+        task_id
+        for task_id in read_tasks(campaign / "tasks.jsonl")
+        if (_status(campaign, "gate", task_id) or {}).get("status") == "gate_passed"
+    ]
+
+
+def _dispatch(args: argparse.Namespace, kind: str, targets: list[tuple[str, str]]) -> None:
+    ports = _ports(args.ports)
+    if kind in ("rollout", "ladder"):
+        for port in ports:
+            if not server_healthy(port):
+                raise SystemExit(f"Model server on port {port} is unhealthy; campaign stopped")
+    jobs = [
+        Job(kind, task_id, sample, ports[index % len(ports)], args.campaign, args.submission)
+        for index, (task_id, sample) in enumerate(targets)
+    ]
+    todo = pending(jobs, retry_errors=args.retry_errors)
+    print(f"{kind}: {len(todo)} of {len(jobs)} jobs pending", flush=True)
+    results = run_pool(todo, run_job, max_workers=args.workers)
+    print(json.dumps(funnel([str(result.get("status")) for result in results])), flush=True)
+
+
+def command_select(args: argparse.Namespace) -> None:
+    rows = load_rows(args.rows)
+    tasks, counts = select_tasks(
+        rows,
+        excluded_repositories(args.cv2_manifest),
+        size=args.size,
+        only=frozenset(args.instance_id),
+    )
+    args.campaign.mkdir(parents=True, exist_ok=True)
+    write_tasks(args.campaign / "tasks.jsonl", tasks)
+    (args.campaign / "selection_funnel.json").write_text(json.dumps(counts, indent=2))
+    source = {"dataset": SOURCE_DATASET, "revision": args.revision, "rows": str(args.rows)}
+    (args.campaign / "source.json").write_text(json.dumps(source, indent=2))
+    print(json.dumps(counts), flush=True)
+
+
+def _local_digest(image: str) -> str | None:
+    inspected = subprocess.run(
+        ["docker", "image", "inspect", "--format", "{{index .RepoDigests 0}}", image],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    digest = inspected.stdout.strip()
+    return digest if inspected.returncode == 0 and digest else None
+
+
+def command_pull(args: argparse.Namespace) -> None:
+    path = args.campaign / "images.json"
+    images: dict[str, str] = json.loads(path.read_text()) if path.is_file() else {}
+    for task in read_tasks(args.campaign / "tasks.jsonl").values():
+        if task.instance_id in images:
+            continue
+        digest = _local_digest(task.image_name)
+        if digest is None:
+            pulled = subprocess.run(
+                ["docker", "pull", "-q", task.image_name],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if pulled.returncode == 0:
+                digest = _local_digest(task.image_name) or "pull_failed: no digest"
+            elif "toomanyrequests" in pulled.stderr:
+                print("Docker Hub pull limit reached; rerun later to continue", flush=True)
+                break
+            else:
+                digest = "pull_failed: " + pulled.stderr.strip()[-200:]
+        images[task.instance_id] = digest
+        path.write_text(json.dumps(images, indent=2))
+    path.write_text(json.dumps(images, indent=2))
+    print(
+        f"{sum(not v.startswith('pull_failed') for v in images.values())} images available",
+        flush=True,
+    )
+
+
+def command_serve(args: argparse.Namespace) -> None:
+    from gemma4_agent.traces.serving import serve_forever
+
+    serve_forever(
+        ROOT,
+        args.campaign / "serving",
+        [int(gpu) for gpu in args.gpus.split(",")],
+        args.base_port,
+        Path(args.cuda_compat).expanduser() if args.cuda_compat else None,
+    )
+
+
+def command_gate(args: argparse.Namespace) -> None:
+    images = json.loads((args.campaign / "images.json").read_text())
+    targets = [
+        (task_id, "all")
+        for task_id in read_tasks(args.campaign / "tasks.jsonl")
+        if not str(images.get(task_id, "pull_failed")).startswith("pull_failed")
+    ]
+    _dispatch(args, "gate", targets)
+
+
+def command_rollout(args: argparse.Namespace) -> None:
+    samples = ["bounded", *(f"u{index}" for index in range(1, args.unbounded_samples + 1))]
+    _dispatch(
+        args,
+        "rollout",
+        [(task_id, sample) for task_id in _passed_gate(args.campaign) for sample in samples],
+    )
+
+
+def command_ladder(args: argparse.Namespace) -> None:
+    _dispatch(args, "ladder", [(task_id, "all") for task_id in _passed_gate(args.campaign)])
+
+
+def command_export(args: argparse.Namespace) -> None:
+    source = json.loads((args.campaign / "source.json").read_text())
+    images = json.loads((args.campaign / "images.json").read_text())
+    package = package_digest(args.submission)
+    rows = []
+    for task_id in read_tasks(args.campaign / "tasks.jsonl"):
+        status = _status(args.campaign, "ladder", task_id)
+        if not status or status.get("status") != "accepted":
+            continue
+        messages, tools = final_conversation(Path(status["audit"]))
+        before, after = TraceCost(**status["cost_before"]), TraceCost(**status["cost_after"])
+        rows.append(
+            export_row(
+                task_id=task_id,
+                source_dataset=SOURCE_DATASET,
+                dataset_revision=source["revision"],
+                image_digest=images[task_id],
+                package_sha256=package,
+                teacher=MODEL_ALIAS,
+                sample_id=status["sample"],
+                compression_level=status["level"],
+                messages=messages,
+                tools=tools,
+                l4_seconds_before=before.l4_seconds,
+                l4_seconds_after=after.l4_seconds,
+                tool_calls=after.tool_calls,
+                turns=after.turns,
+                peak_prompt_tokens=after.peak_prompt_tokens,
+            )
+        )
+    (args.campaign / "dataset.jsonl").write_text("".join(json.dumps(item) + "\n" for item in rows))
+    print(f"exported {len(rows)} trajectories", flush=True)
+
+
+def _tool_names(audit: Path | None, task_id: str, label: str) -> list[str]:
+    if audit is None:
+        return []
+    try:
+        return list(load_trajectory(audit, task_id, label).tool_names)
+    except (FileNotFoundError, KeyError, ValueError):
+        return []
+
+
+def _cost_summary(cost: TraceCost, tools: list[str]) -> dict[str, Any]:
+    return {
+        "l4_seconds": cost.l4_seconds,
+        "tool_calls": cost.tool_calls,
+        "turns": cost.turns,
+        "output_tokens": cost.output_tokens,
+        "tools": tools,
+    }
+
+
+def _examples(campaign: Path, accepted: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    compressed = {
+        task_id: (status, TraceCost(**status["cost_before"]), TraceCost(**status["cost_after"]))
+        for task_id, status in accepted.items()
+        if status["level"] != "native"
+    }
+    largest = sorted(
+        compressed,
+        key=lambda item: (compressed[item][2].l4_seconds - compressed[item][1].l4_seconds, item),
+    )[:EXAMPLE_COUNT]
+    examples = []
+    for task_id in largest:
+        status, before, after = compressed[task_id]
+        sample = status.get("sample")
+        source = campaign / "jobs" / "rollout" / task_id / sample / "audit" if sample else None
+        target = Path(status["audit"]) if status.get("audit") else None
+        examples.append(
+            {
+                "task_id": task_id,
+                "level": status["level"],
+                "before": _cost_summary(before, _tool_names(source, task_id, "before")),
+                "after": _cost_summary(after, _tool_names(target, task_id, "after")),
+            }
+        )
+    return examples
+
+
+def build_report(campaign: Path) -> dict[str, Any]:
+    final: list[str] = []
+    bounded: dict[str, bool] = {}
+    unbounded: dict[str, list[bool]] = {}
+    costs: dict[str, list[TraceCost]] = {name: [] for name in COST_SETS}
+    levels: dict[str, int] = {}
+    accepted_ladders: dict[str, dict[str, Any]] = {}
+    for task_id in read_tasks(campaign / "tasks.jsonl"):
+        gate = _status(campaign, "gate", task_id) or {"status": "pending"}
+        rollout_root = campaign / "jobs" / "rollout" / task_id
+        for directory in sorted(rollout_root.iterdir()) if rollout_root.is_dir() else []:
+            run = read_status(directory)
+            if "." in directory.name or not run or run.get("status") != "rollout_done":
+                continue
+            cost = TraceCost(**run["cost"])
+            if directory.name == "bounded":
+                bounded[task_id] = bool(run["resolved"])
+                costs["bounded"].append(cost)
+            else:
+                unbounded.setdefault(task_id, []).append(bool(run["resolved"]))
+                if run["resolved"]:
+                    costs["unbounded_solved"].append(cost)
+        ladder = _status(campaign, "ladder", task_id)
+        if gate["status"] != "gate_passed":
+            final.append(gate["status"])
+        elif ladder is None:
+            final.append("pending")
+        else:
+            final.append(ladder["status"])
+            if ladder["status"] == "accepted":
+                accepted_ladders[task_id] = ladder
+                levels[ladder["level"]] = levels.get(ladder["level"], 0) + 1
+                costs["accepted_before"].append(TraceCost(**ladder["cost_before"]))
+                costs["accepted_after"].append(TraceCost(**ladder["cost_after"]))
+    head = headroom(bounded, unbounded)
+    solvable = sum(
+        bounded.get(i, False) or any(unbounded.get(i, [])) for i in set(bounded) | set(unbounded)
+    )
+    accepted = sum(levels.values())
+    funnel_path = campaign / "selection_funnel.json"
+    return {
+        "selection": json.loads(funnel_path.read_text()) if funnel_path.is_file() else {},
+        "funnel": funnel(final),
+        "headroom": head,
+        "costs": {
+            metric: {
+                name: distribution([float(getattr(cost, metric)) for cost in costs[name]])
+                for name in COST_SETS
+            }
+            for metric in COST_METRICS
+        },
+        "levels": dict(sorted(levels.items())),
+        "examples": _examples(campaign, accepted_ladders),
+        "accepted": accepted,
+        "solvable": solvable,
+        "scale": scale_decision(head, accepted, solvable),
+    }
+
+
+def command_report(args: argparse.Namespace) -> None:
+    report = build_report(args.campaign)
+    (args.campaign / "metrics.json").write_text(json.dumps(report, indent=2))
+    (args.campaign / "report.md").write_text(render_markdown(report))
+    print(json.dumps(report["funnel"]), flush=True)
+
+
+def command_inspect(args: argparse.Namespace) -> None:
+    trajectory = load_trajectory(args.run, "inspect", "inspect")
+    print(
+        f"reasoning_key={trajectory.reasoning_key} compacted={trajectory.compacted} usages={len(trajectory.usages)}"
+    )
+    for index, step in enumerate(trajectory.steps):
+        for call, result in zip(step.tool_calls, step.observations, strict=True):
+            arguments = json.dumps(call.arguments)[:120]
+            print(
+                f"{index:02d} {call.name} {arguments} -> {result[:120]!r} (thought {len(step.reasoning)} chars)"
+            )
+    print(f"final: {trajectory.final_text[:200]!r}")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Compact Gemma trajectories under the L4 budget")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    def stage(name: str, handler: Any, help_text: str) -> argparse.ArgumentParser:
+        sub = commands.add_parser(name, help=help_text)
+        sub.add_argument(
+            "--campaign", type=Path, required=name != "inspect", help="Campaign directory"
+        )
+        sub.set_defaults(handler=handler)
+        return sub
+
+    select = stage("select", command_select, "Filter and sample SWE-rebench-V2 tasks")
+    select.add_argument("--rows", type=Path, required=True, help="Parquet file or JSONL rows")
+    select.add_argument("--revision", required=True, help="Dataset revision of the rows")
+    select.add_argument(
+        "--cv2-manifest", type=Path, default=DEFAULT_MANIFEST, help="cv_v2 manifest"
+    )
+    select.add_argument("--size", type=int, default=300, help="Number of tasks to sample")
+    select.add_argument("--instance-id", action="append", default=[], help="Restrict to these IDs")
+    stage("pull", command_pull, "Pull task images and record digests")
+    serve = stage("serve", command_serve, "Serve Gemma replicas until interrupted")
+    serve.add_argument("--gpus", default="6,7", help="Comma-separated physical GPU indices")
+    serve.add_argument("--base-port", type=int, default=8600, help="Port of the first replica")
+    serve.add_argument(
+        "--cuda-compat",
+        default=DEFAULT_CUDA_COMPAT,
+        help="CUDA forward-compat library directory; empty string disables",
+    )
+    for name, handler in (
+        ("gate", command_gate),
+        ("rollout", command_rollout),
+        ("ladder", command_ladder),
+        ("export", command_export),
+    ):
+        sub = stage(name, handler, f"Run the {name} stage")
+        sub.add_argument(
+            "--submission", type=Path, default=DEFAULT_SUBMISSION, help="Agent package"
+        )
+        sub.add_argument("--ports", default="8600,8601", help="Comma-separated replica ports")
+        sub.add_argument("--workers", type=int, default=8, help="Parallel jobs")
+        sub.add_argument(
+            "--retry-errors", action="store_true", help="Rerun jobs that ended with *_error"
+        )
+        if name == "rollout":
+            sub.add_argument(
+                "--unbounded-samples", type=int, default=4, help="Unbounded runs per task"
+            )
+    stage("report", command_report, "Write metrics.json and report.md")
+    inspect = stage("inspect", command_inspect, "Print a parsed trajectory")
+    inspect.add_argument("--run", type=Path, required=True, help="Audit directory of one run")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = build_parser().parse_args(argv)
+    if getattr(args, "campaign", None) is not None:
+        args.campaign = args.campaign.resolve()
+    args.handler(args)
