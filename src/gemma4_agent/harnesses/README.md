@@ -108,6 +108,15 @@ scripts.harnesses.alpha literal-edit-fork --source-run ... --variant ... --outpu
 ...`. These are instructions, not enforced editing guards; actual traces must show
 whether they prevent partial or malformed repairs without losing prior solves.
 
+`build_temperature_fork` lowers only root sampling temperature in a completed
+single-LlmAgent package. Prompt, tools, task caps, top_p and output/thinking
+allowances retain their source values; multi-stage or mismatched sampling inputs
+are rejected before creating a descendant. Use `python -m scripts.harnesses.alpha
+temperature-fork --source-run ... --variant ... --temperature 0 --output ...`.
+Temperature0 requests greedy decoding, without claiming deterministic batched
+outputs or lower cost. Require actual HTTP sampling gates and matched retention,
+complete usage and runtime review, including the unchanged official compactor.
+
 `kaggle_improvement.py` builds matched-budget controls and declared descendants of
 completed packaged methods. Efficient and guarded policies compress the repair
 loop; retained policies preserve the original workflow and sampling. Independent

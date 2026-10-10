@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import shutil
 from pathlib import Path
 from typing import Any
@@ -315,6 +316,53 @@ def build_generation_fork(
         submission_files=tree_hashes(submission),
     )
     write_json(output / "candidate_source.json", metadata)
+    return submission
+
+
+def build_temperature_fork(
+    source_run: Path, output: Path, variant: str, *, temperature: float
+) -> Path:
+    """Change only root sampling temperature in an immutable completed single-agent package."""
+    ancestry = completed_source(source_run)
+    source = source_run / "config"
+    original = source / "submission"
+    metadata = json.loads((source / "candidate_source.json").read_text())
+    sampling = yaml.safe_load((original / "configs/sampling.yaml").read_text())
+    node = yaml.compose((original / "agent.yaml").read_text())
+    fields = (
+        {key.value: value for key, value in node.value}
+        if isinstance(node, yaml.MappingNode)
+        else {}
+    )
+    if (
+        metadata.get("stage_sampling")
+        or sampling != metadata.get("sampling")
+        or "sub_agents" in fields
+        or fields.get("agent_class", yaml.ScalarNode("", "LlmAgent")).value != "LlmAgent"
+        or fields.get("generate_content_config", yaml.ScalarNode("", "")).value
+        != "configs/sampling.yaml"
+    ):
+        raise ValueError("Temperature fork requires one recorded root LlmAgent sampling config")
+    if not math.isfinite(temperature) or not 0 <= temperature < sampling["temperature"]:
+        raise ValueError("Temperature fork must strictly lower a finite nonnegative temperature")
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    parent_sampling = json.loads(json.dumps(sampling))
+    sampling["temperature"] = temperature
+    (submission / "configs/sampling.yaml").write_text(yaml.safe_dump(sampling, sort_keys=False))
+    metadata.update(
+        variant=variant,
+        parent_exp=source_run.name,
+        campaign="temperature360-v1",
+        source_references=[ancestry],
+        temperature_parent_sampling=parent_sampling,
+        sampling=sampling,
+        hypothesis="Lower root sampling temperature may reduce observed unstable semantic and edit trajectories without changing the repair policy or allocation",
+        single_change="Lower only root sampling temperature; retain all prompts, tools, top_p, output/thinking allowances, workflow and task caps",
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
     return submission
 
 

@@ -27,10 +27,10 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
-| [2026-10-10_302_baseline-literal-headroom6144-regression](2026-10-10_302_baseline-literal-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | literal-headroom6144; contemporaneous controls |
-| [2026-10-10_301_baseline-headroom6144-regression](2026-10-10_301_baseline-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | headroom6144; contemporaneous controls |
-| [2026-10-10_300_baseline-literal-edits360-regression](2026-10-10_300_baseline-literal-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | literal-edits360; contemporaneous controls |
-| [2026-10-10_299_baseline-control360-regression](2026-10-10_299_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 planned | running | control360; contemporaneous controls |
+| [2026-10-10_302_baseline-literal-headroom6144-regression](2026-10-10_302_baseline-literal-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 11/40; unstable; narrow fitted reserve |
+| [2026-10-10_301_baseline-headroom6144-regression](2026-10-10_301_baseline-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 8/40; second headroom regression |
+| [2026-10-10_300_baseline-literal-edits360-regression](2026-10-10_300_baseline-literal-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 10/40; literal gain not reproduced |
+| [2026-10-10_299_baseline-control360-regression](2026-10-10_299_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 10/40; reference; incomplete usage |
 | [2026-10-10_298_baseline-headroom6144-regression](2026-10-10_298_baseline-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 11/40; complete cost; diagnostic reference only |
 | [2026-10-10_297_baseline-literal-edits360-regression](2026-10-10_297_baseline-literal-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 13/40; unstable; repeat unchanged |
 | [2026-10-10_296_baseline-shell-edits360-regression](2026-10-10_296_baseline-shell-edits360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | done | 10/40; shell gain not stable |
@@ -343,3 +343,7 @@ Historical IDs and hashes are unchanged.
 The append-only final access log retains public metadata exposure and earlier
 user-authorized all129 environment audits. Those records are not research experiments.
 Local-final blindness remains qualified; independent external_blind confirmation is required.
+| [2026-10-10_303_baseline-control360-regression](2026-10-10_303_baseline-control360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | running | pending; matched temperature comparison |
+| [2026-10-10_304_baseline-greedy360-regression](2026-10-10_304_baseline-greedy360-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | running | pending; matched temperature comparison |
+| [2026-10-10_305_baseline-literal-headroom6144-regression](2026-10-10_305_baseline-literal-headroom6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | running | pending; matched temperature comparison |
+| [2026-10-10_306_baseline-literal-greedy6144-regression](2026-10-10_306_baseline-literal-greedy6144-regression/experiment.md) | cv_v2 targeted_regression, 360s | 40 | running | pending; matched temperature comparison |

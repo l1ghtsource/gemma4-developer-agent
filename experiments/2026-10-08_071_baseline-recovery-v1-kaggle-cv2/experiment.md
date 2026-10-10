@@ -1240,3 +1240,119 @@ the four model servers. All40 task IDs and order match295–298. No interim cand
 is selected. Compare302 to both300 and301 as explicit component controls, and
 review against299 as the overall reference. The earlier control packages and all
 frozen inputs remain unchanged.
+
+## Literal and headroom repeat299302
+
+Experiments299–302 completed all160 observations on the unchanged40 adaptive
+failure/retention IDs.299 repeats295 baseline,300 repeats297 literal guidance,
+301 repeats298 output6144 and302 changes only root output8192 to6144 in297.
+Thinking4096, official compactor,32k context and360/40/60/60 caps remain unchanged.
+Research ran04:37:08–04:59:29UTC with twelve workers per GPU4–7 and78.5 seconds
+preceding server startup. About430 observations/hour on four H200 GPUs is measured
+research throughput, not sequential L4 throughput.
+
+| Run | PASS/all40 | Gains/losses versus299 | Mean fitted stage1 s | Complete usage | Fitted120 +2h reserve s | Decision |
+|---|---:|---:|---:|---|---:|---|
+|299 baseline |10/40 |— |242.1 |no |36331.1, incomplete |reference; cost unqualified |
+|300 literal repeat |10/40 |4/4 |287.5 |yes |41774.7 |gain not reproduced; no promotion |
+|301 output6144 repeat |8/40 |2/4 |264.2 |yes |38980.7 |second quality regression; reject promotion |
+|302 literal6144 |11/40 |5/4 |297.1 |yes |42931.1 |unstable; diagnostic control only |
+
+Rate intervals for300/301/302 against299 are[-0.1579,0.1500],[-0.1842,0.0682]
+and[-0.1316,0.1591].302 versus300 has4 gains/3 losses, interval[-0.1143,0.1628].
+302 versus301 has3 gains/no losses, interval[0.0000,0.1667], but301 itself
+regresses against the baseline. These are conditional adaptive repository-cluster
+intervals, not search-adjusted independent validation. No branch is promoted.
+Across295/297 and299/300 on the same40 tasks, baseline has22/80 and literal23/80
+rollout solves; the second paired improvement does not reproduce. Across295/298
+and299/301, output6144 has19/80 versus baseline22/80. These are repeated-task
+observations, not80 unique tasks or a complete external317 score.
+
+299 retains the DVC8192 reservation rejection and incomplete usage.300 avoids
+that request rejection but still produces no DVC repair;300/301/302 have complete
+usage. Keep all outcomes in the40-task denominators.302 includes one25982-output-token
+official compaction on Pyserde and one24204-token compaction on Dulwich, with fitted
+phase1 costs954.8 and937.2 seconds. Dulwich's functional PASS remains counted,
+including the full overshoot and fallback patch; it is not relabeled as timeout.
+The output6144 root allowance does not cap the official summarizer.302's fitted
+120-task cost plus two-hour reserve is only268.9 seconds below43200. This cohort
+fit cannot qualify an actual Kaggle/L4 runtime, particularly after exp045's overrun.
+
+All160 traces were audited and all33 changed comparison pairs manually reviewed
+through full patches, evaluator results and relevant actions for45 distinct sides
+across12 IDs. Evidence is in .runtime/diagnostics/alpha-search/20261010/
+literal-headroom-repeat-{final-analysis,final-audit,changed-case-review,mechanism-review}.json.
+Independent model draws do not isolate prompt or output-reservation causality.
+
+| Changed task | Observed successful and failing mechanisms |
+|---|---|
+|Cyclopts609 |299/302 bound help/version handling before --;81 pass.300 reaches the responsible function at the end of an exploratory timeout, without a source edit. |
+|Cyclopts633 |299 deduplicates union negatives and302 keeps unique negatives incrementally;92 pass.300 exhausts40 tools before a guessed help.py edit, submits an empty patch and retains2 failures. |
+|Tabulate362 |302 stringifies every wrapped cell;11 pass3 skip.299/300 skip None wrapping and produce blank text;301 calls NoneType before string conversion. Each retains one failure. |
+|Graphistry1107 |299 retains escaped docstrings and fails collection.301 exports a Protocol plus separate concrete binder, violating construction/hooks.300/302 export a concrete binder and connect lowering;7 pass. |
+|Param1073 |299/300 use ParamFutureWarning with None normalization;29 pass.301 emits the wrong ParamDeprecationWarning despite an omission sentinel;one failure.302 explores a large docstring until timeout. Explicit-None behavior remains unproven by the passing tests. |
+|Dulwich1568 |299 makes CRLF recognition unreachable;one failure.300/301/302 connect parity/newline helpers to both branches;83 pass2 skip.302's complete cost includes its large compaction. |
+|Kedro4540 |300/302 remove the obsolete caller argument and helper signature and use set_next_input;52 pass1 skip.299 fixes the helper body but still passes is_jupyter=False, violating the exact caller contract;301 also retains the obsolete caller argument. |
+|Jsonargparse839 |301/302 remove the excessive class-spec key restriction;54 pass1 skip12 subtests.299 produces no repair;300 changes the failure exception class and retains the underlying validation error. |
+|Xarray10185 |299 checks coordinate membership and preserves string fallback;517 pass.300 unconditionally indexes strings and causes10 failures.301 produces no repair;302 loses units and retains one failure. |
+|Pyomo3541 |300 guards body/line-search evaluations and squared arithmetic;7 pass5 skip.299/302 protect only one evaluation region and miss line-search overflow. |
+|PyPSA1653 |299 preserves index alignment while excluding collisions from assign;26 pass.300/301 reset the index and misalign grouping, causing20 failures.302 produces no source repair. |
+|Skpro574 |299/300 coerce scalar output to np.float64;3 pass.301 explores without a repair.302 uses x[()] and retains the np.int64 default zero. |
+
+All four retain connected Loguru formatting, buffered Pyinaturalist response
+content, ARMI declared scalar/list setting types and exported Toqito generation.
+Other successful mechanisms fluctuate. No-source-edit timeout counts299/300/301/302
+are5/5/8/7. Syntax case signals2/6/4/5 include recovered errors and the pre-existing
+Pyserde defect; they are not invalid final-patch counts. Generic atomic-edit
+instructions remain inconsistently followed. Semantic contract and exploration
+failures persist even with valid syntax and imports.
+
+The next registered hypothesis changes only root temperature0.2 to0 within
+unchanged299 baseline and302 combined packages. Both policies receive exact0.2
+contemporaneous controls. This tests whether lower sampling entropy can reduce
+the observed drift between correct and incorrect semantic branches and long
+exploration; the effect is unmeasured. Prompts, tools, top_p, output/thinking
+allowances and all caps retain their bytes or source values. The official
+compactor configuration stays intact and every resulting request remains counted.
+Temperature0 requests greedy decoding without guaranteeing deterministic batched
+outputs. Require actual sampling/context/fixture gates and all160 outcomes before
+interpreting quality, successful-case retention or complete fitted reserve.
+
+## Temperature comparison303306
+
+After reviewing all33 changed comparison pairs in299–302, no descendant has a
+stable improvement. Their policies alternate correct and incorrect semantic
+contracts across independent draws, with retained exploratory timeouts. The next
+registered hypothesis changes only root temperature0.2 to0 in two policies; it
+contains no task-specific examples or repair logic.
+
+| Run | Policy | Temperature | Root output allowance | Primary comparison |
+|---|---|---|---|---|
+|303|Exact299 baseline|0.2|8192|Control for304|
+|304|Baseline greedy|0|8192|304 versus303|
+|305|Exact302 literal/headroom|0.2|6144|Diagnostic control for306|
+|306|Literal/headroom greedy|0|6144|306 versus305|
+
+All use the same40 adaptive external_dev failure/retention IDs. Thinking4096,
+top_p0.95, prompt/tools,32768 context and360/40/60/60 session/tool/turn/command
+allocations retain their source settings. Lower root temperature does not change
+the official compactor's sampling or uncapped output. Greedy decoding is not a
+promise of deterministic batched responses.
+
+All four passed CPU compilation and fresh actual end-to-end fixture, HTTP
+sampling and context gates before registration. Requests show temperature0.2 or0,
+max_completion_tokens8192 or6144, thinking4096 and the expected root prompt.
+Fixture observations are PASS with complete usage and no sampling errors. Exact
+submission hashes, archive bytes and identical ordered40 IDs were verified.
+Technical evidence is in .runtime/diagnostics/alpha-search/20261010 and the frozen
+registrations; fixture success is not a research solve count.
+
+Research started2026-10-10T05:12:19.610751UTC with one controller and12 workers per
+GPU4–7. The shared pool startup took81.717649817 seconds. All160 outcomes are
+pending; no winner or partial-cohort validation score is claimed. Compare both
+primary pairs, every gained/lost task and retained successes, plus descriptive
+baseline comparisons. Count all context errors, no patches, timeouts, missing
+usage and full compaction/overshooting cost. Reject regressions and repeat
+unstable gains unchanged. Advance only stable complete-cost improvements to
+unchanged full317 after the120-task projection plus2h reserve gate. H200 timing
+cannot establish actual L4 deployment compliance.

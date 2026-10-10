@@ -269,9 +269,19 @@ Repeat the exact literal and baseline, retain unchanged6144 as a diagnostic
 reference and test only6144 output in the literal descendant. Thinking4096,
 official compactor, tools and all other caps remain unchanged. Fresh actual
 execution gates precede registration of the next160 observations on the same40 IDs.
-Experiments299–302 passed those gates and started the registered comparison with
-12 workers per GPU4–7. Compare302 to300 literal and301 reservation controls,
-as well as contemporaneous299 baseline; repeat unstable gains unchanged.
+Experiments299–302 completed160 outcomes:10/10/8/11 PASS per40 tasks. Literal
+guidance does not reproduce a gain;6144 alone regresses again. Combined302 gains
+three tasks without losses against301 but retains four losses against299 and
+three against300. The [repeat review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#literal-and-headroom-repeat299302)
+owns all33 changed comparison pairs,45 distinct sides and complete compaction
+overshoots.302 narrowly fits the cohort reserve and cannot qualify deployment.
+No candidate advances to full317. Experiments303–306 passed fresh actual HTTP
+sampling/context/fixture gates and started their160-observation comparison with
+48 workers on GPUs4–7. The comparison changes only root sampling
+temperature0.2 to0 within unchanged baseline299 and combined302 policies, with
+both exact0.2 controls. Greedy decoding is not a deterministic-batching guarantee.
+Require all160 outcomes,
+retained-case review and complete official compactor cost before any promotion.
 Keep one active controller and one sequenced follow-up; preserve frozen inputs
 and full overshooting usage, without serving clamps. Technical packages and
 specifications remain under .runtime/diagnostics/alpha-search/20261010.

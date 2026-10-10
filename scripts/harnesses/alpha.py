@@ -9,6 +9,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     build_generation_fork,
     build_literal_edit_fork,
     build_payload_fork,
+    build_temperature_fork,
     build_tool_argument_fork,
     build_verification_fork,
     reallocate_candidate,
@@ -35,6 +36,11 @@ def main() -> None:
     generation.add_argument("--max-output-tokens", type=int, required=True)
     generation.add_argument("--thinking-budget", type=int, required=True)
     generation.add_argument("--output", type=Path, required=True)
+    temperature = commands.add_parser("temperature-fork")
+    temperature.add_argument("--source-run", type=Path, required=True)
+    temperature.add_argument("--variant", required=True)
+    temperature.add_argument("--temperature", type=float, required=True)
+    temperature.add_argument("--output", type=Path, required=True)
     boundary = commands.add_parser("boundary-fork")
     boundary.add_argument("--source-run", type=Path, required=True)
     boundary.add_argument("--variant", required=True)
@@ -73,6 +79,12 @@ def main() -> None:
                 args.variant,
                 max_output_tokens=args.max_output_tokens,
                 thinking_budget=args.thinking_budget,
+            )
+        )
+    elif args.command == "temperature-fork":
+        print(
+            build_temperature_fork(
+                args.source_run, args.output, args.variant, temperature=args.temperature
             )
         )
     elif args.command == "boundary-fork":

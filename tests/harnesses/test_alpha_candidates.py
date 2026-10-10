@@ -23,6 +23,7 @@ from gemma4_agent.harnesses.alpha_candidates import (
     build_generation_fork,
     build_literal_edit_fork,
     build_payload_fork,
+    build_temperature_fork,
     build_tool_argument_fork,
     build_verification_fork,
     completed_source,
@@ -198,6 +199,92 @@ def test_generation_fork_rejects_multiple_stage_sampling(ancestor: Path) -> None
             max_output_tokens=4096,
             thinking_budget=1024,
         )
+
+
+@pytest.fixture
+def temperature_ancestor(argument_ancestor: Path) -> Path:
+    source = argument_ancestor / "config/submission"
+    agent_path = source / "agent.yaml"
+    agent_path.write_text(
+        agent_path.read_text() + "generate_content_config: !include configs/sampling.yaml\n"
+    )
+    for path in [argument_ancestor / "run.json", source.parent / "candidate_source.json"]:
+        data = json.loads(path.read_text())
+        path.write_text(json.dumps(data | {"candidate_sha256": tree_digest(source)}))
+    return argument_ancestor
+
+
+@pytest.mark.parametrize("temperature", [0.0, 0.1])
+@pytest.mark.parametrize("explicit_class", [False, True])
+def test_temperature_fork_changes_only_root_temperature(
+    temperature_ancestor: Path, temperature: float, explicit_class: bool
+) -> None:
+    original = temperature_ancestor / "config/submission"
+    if explicit_class:
+        agent_path = original / "agent.yaml"
+        agent_path.write_text("agent_class: LlmAgent\n" + agent_path.read_text())
+        plan_path = temperature_ancestor / "run.json"
+        plan = json.loads(plan_path.read_text())
+        plan_path.write_text(json.dumps(plan | {"candidate_sha256": tree_digest(original)}))
+    before = tree_hashes(temperature_ancestor)
+    descendant = build_temperature_fork(
+        temperature_ancestor,
+        temperature_ancestor.parent / "temperature",
+        "greedy360",
+        temperature=temperature,
+    )
+    assert tree_hashes(temperature_ancestor) == before
+    old_files = tree_hashes(original)
+    new_files = tree_hashes(descendant)
+    assert old_files.keys() == new_files.keys()
+    assert [p for p in old_files if old_files[p] != new_files[p]] == ["configs/sampling.yaml"]
+    sampling = yaml.safe_load((descendant / "configs/sampling.yaml").read_text())
+    parent_sampling = yaml.safe_load((original / "configs/sampling.yaml").read_text())
+    assert sampling == parent_sampling | {"temperature": temperature}
+    metadata = json.loads((descendant.parent / "candidate_source.json").read_text())
+    assert metadata["sampling"] == sampling
+    assert metadata["temperature_parent_sampling"] == parent_sampling
+    assert metadata["candidate_sha256"] == tree_digest(descendant)
+
+
+@pytest.mark.parametrize("temperature", [-0.1, 0.2, 0.3, float("nan"), float("inf")])
+def test_temperature_fork_rejects_invalid_or_unchanged_temperature(
+    temperature_ancestor: Path, temperature: float
+) -> None:
+    destination = temperature_ancestor.parent / "invalid"
+    with pytest.raises(ValueError, match="strictly lower"):
+        build_temperature_fork(
+            temperature_ancestor, destination, "invalid", temperature=temperature
+        )
+    assert not destination.exists()
+
+
+@pytest.mark.parametrize("defect", ["metadata", "stage", "class", "sampling_path"])
+def test_temperature_fork_rejects_ambiguous_sampling_before_copying(
+    temperature_ancestor: Path, defect: str
+) -> None:
+    source = temperature_ancestor / "config"
+    metadata_path = source / "candidate_source.json"
+    metadata = json.loads(metadata_path.read_text())
+    agent_path = source / "submission/agent.yaml"
+    if defect == "metadata":
+        metadata["sampling"]["temperature"] = 0.3
+    elif defect == "stage":
+        metadata["stage_sampling"] = {"repair": metadata["sampling"]}
+    elif defect == "class":
+        agent_path.write_text("agent_class: SequentialAgent\n" + agent_path.read_text())
+    else:
+        agent_path.write_text(agent_path.read_text().replace("configs/sampling.yaml", "other.yaml"))
+    metadata_path.write_text(json.dumps(metadata))
+    plan_path = temperature_ancestor / "run.json"
+    plan = json.loads(plan_path.read_text())
+    plan_path.write_text(
+        json.dumps(plan | {"candidate_sha256": tree_digest(source / "submission")})
+    )
+    destination = temperature_ancestor.parent / "invalid"
+    with pytest.raises(ValueError, match="one recorded root"):
+        build_temperature_fork(temperature_ancestor, destination, "invalid", temperature=0.0)
+    assert not destination.exists()
 
 
 def test_boundary_fork_preserves_non_prompt_bytes_and_source(ancestor: Path) -> None:
