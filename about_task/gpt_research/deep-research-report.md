@@ -386,8 +386,13 @@ registration. Generated assertions and lexical relations remain diagnostics.
 The first six technical fixtures solved the public-default example but bypassed all
 four declared script-bearing mechanisms; v3 was rejected before any research
 registration. Preserve its traces. Revise only early skill-loading guidance in
-new packages and repeat the same actual feature gates; do not accept a solved
-fixture without executed mechanisms or mutate prior inputs.
+new packages and repeat actual feature gates; do not accept a solved fixture
+without executed mechanisms or mutate prior inputs. Early loading enabled the
+combined and edit routes; separate context/probe still bypassed their routes on
+the generic fixture. Keep these rejected technical observations. The next fixture
+explicitly requests available script dispatch without changing solver bytes or
+external task issues. This tests capability; quality runs must separately audit
+actual adoption, retention and total overhead.
 Completed outcomes determine subsequent branches and unchanged full317 advancement.
 Preserve the full development denominator and resolve missing usage accounting
 before candidate promotion. Preserve package hashes and declared substitutions;

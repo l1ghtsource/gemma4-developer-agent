@@ -353,12 +353,13 @@ def launch_study(root: Path, specification: Path, *, base_port: int = 8440) -> N
     candidates = []
     probes = []
     profile = spec.get("compatibility_fixture_profile", "value")
-    if profile not in {"value", "public_default", "public_callers"}:
+    if profile not in {"value", "public_default", "public_callers", "public_contracts"}:
         raise ValueError("Unknown technical fixture profile")
     fixture, fixture_id = create_fixture(
         diagnostic / "technical-fixture",
         public_default=profile == "public_default",
         public_callers=profile == "public_callers",
+        public_contracts=profile == "public_contracts",
     )
     for item in spec["candidates"]:
         name = item["method"] + "-" + item["variant"]

@@ -10,14 +10,19 @@ import pytest
 from gemma4_agent.evaluation.compatibility_fixture import create_fixture
 
 
-@pytest.mark.parametrize("profile", ["value", "public_default", "public_callers"])
+@pytest.mark.parametrize(
+    "profile", ["value", "public_default", "public_callers", "public_contracts"]
+)
 def test_technical_fixture_has_clean_base_and_a_real_fail_to_pass(
     tmp_path: Path, profile: str
 ) -> None:
-    public_default = profile == "public_default"
+    public_default = profile in {"public_default", "public_contracts"}
     public_callers = profile == "public_callers"
     data, iid = create_fixture(
-        tmp_path / "fixture", public_default=public_default, public_callers=public_callers
+        tmp_path / "fixture",
+        public_default=profile == "public_default",
+        public_callers=public_callers,
+        public_contracts=profile == "public_contracts",
     )
     row = json.loads((data / "tasks.jsonl").read_text())
     workspace = tmp_path / "replay"
@@ -67,7 +72,15 @@ def test_technical_fixture_has_clean_base_and_a_real_fail_to_pass(
     assert verify().returncode == 0
 
 
-def test_profiles_cannot_be_silently_combined(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "profiles",
+    [
+        {"public_default": True, "public_callers": True},
+        {"public_default": True, "public_contracts": True},
+        {"public_callers": True, "public_contracts": True},
+    ],
+)
+def test_profiles_cannot_be_silently_combined(tmp_path: Path, profiles: dict[str, bool]) -> None:
     with pytest.raises(ValueError, match="mutually exclusive"):
-        create_fixture(tmp_path / "fixture", public_default=True, public_callers=True)
+        create_fixture(tmp_path / "fixture", **profiles)
     assert not (tmp_path / "fixture").exists()

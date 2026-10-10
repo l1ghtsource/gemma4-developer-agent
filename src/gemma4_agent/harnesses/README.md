@@ -23,7 +23,11 @@ transition. Filesystem/native/dynamic loading remains outside the substitution;
 generated checks are diagnostic evidence, not the official verifier. Each version
 has a ten-second cap; preparation, both executions and failed attempts consume the
 shared task clock. Actual source/edit/assertion-transition compatibility gates run
-before quality registration. Fixed159 search and full317 confirmation follow cv_v2.
+before quality registration. The public_contracts technical fixture explicitly
+requests each available script, while retaining default and explicit-input behavior.
+It proves dispatch capability; it does not prove natural adoption on real issues.
+Preserve bypassed generic fixtures and audit skill usage in quality runs separately.
+Fixed159 search and full317 confirmation follow cv_v2.
 
 The `callers` mode packages `assets/caller_audit.py` as a separate read-only
 component, at unchanged stock tools, import verification, sampling and caps. It

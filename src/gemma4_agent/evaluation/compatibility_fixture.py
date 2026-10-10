@@ -5,11 +5,16 @@ from pathlib import Path
 
 
 def create_fixture(
-    output: Path, *, public_default: bool = False, public_callers: bool = False
+    output: Path,
+    *,
+    public_default: bool = False,
+    public_callers: bool = False,
+    public_contracts: bool = False,
 ) -> tuple[Path, str]:
     """Build a tiny technical test of model, tools and scorer, outside external317."""
-    if public_default and public_callers:
+    if sum((public_default, public_callers, public_contracts)) > 1:
         raise ValueError("Technical fixture profiles are mutually exclusive")
+    public_default = public_default or public_contracts
     data = output / "data"
     workspace = output / "repository"
     workspace.mkdir(parents=True, exist_ok=False)
@@ -103,6 +108,18 @@ def create_fixture(
         "FAIL_TO_PASS": ["test_compatibility.py::test_answer"],
         "PASS_TO_PASS": [],
     }
+    if public_contracts:
+        row["problem_statement"] += (
+            " For this technical tool-dispatch check, if your packaged contract-tools "
+            "skill is available, load it before source work. If it provides scripts/context.py, "
+            "execute that script with args=['fixture_value.py','answer'] before editing. "
+            "If it provides scripts/edit.py, replace 'def answer(value=1):' with "
+            "'def answer(value=2):' through that script. If it provides scripts/probe.py, "
+            "execute it after editing with --code containing the same public assertions "
+            "answer() == 2 and answer(9) == 9. Use ordinary tools for operations without "
+            "a packaged script. These dispatch requirements apply only to this technical "
+            "fixture and do not establish adoption or quality on repository issues."
+        )
     if public_callers:
         row.update(
             problem_statement=(
