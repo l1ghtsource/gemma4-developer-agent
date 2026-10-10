@@ -21,6 +21,18 @@ has a ten-second cap; preparation, both executions and failed attempts consume t
 shared task clock. Actual source/edit/assertion-transition compatibility gates run
 before quality registration. Fixed159 search and full317 confirmation follow cv_v2.
 
+`assets/caller_audit.py` is a read-only component for subsequent comparisons. It
+compares changed HEAD/current module-function signatures with current calls using
+same-module names and explicit imports/aliases, including relative imports and
+async functions. It reports newly incompatible literal argument bindings or
+references to removed functions, with actual source locations. Pre-existing bad
+calls are not counted as new mismatches. Source is neither imported nor changed.
+Decorated functions, methods, re-exports, unpacked arguments, shadowed names and
+dynamic dispatch remain unresolved. Scans and output are bounded; omitted results
+remain counted. Findings require source/issue inspection and do not prove a failing
+test. This component is not added to frozen campaigns, and has no measured quality
+gain or actual model compatibility gate yet.
+
 `native_campaign.py` freezes complete upstream sources and connectors before
 inference. `native_sandbox.py` preserves the official local task setup and verifier,
 then launches a separate Python worker. The worker receives a whitelisted issue
