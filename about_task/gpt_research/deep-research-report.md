@@ -162,6 +162,15 @@ of silently discarding it. Implementation and prompt ownership are in the
 [trajectory component](../../src/gemma4_agent/trajectories/README.md#current-three-stage-collection).
 No training starts from this change.
 
+[Experiment349](../../experiments/2026-10-11_349_glm-reference-rollout-quality100/experiment.md)
+now collects the identical100 tasks with separately frozen three-stage execution.
+Actual positive/negative GLM/native fixtures, causal-prefix/final-summary checks and
+an original-error recovery replay passed before registration; fixture counts and
+cost remain separate. The current completion gate is all100 outcomes, complete
+independent observation/usage/native/token audit and manual semantic review of every
+accepted record. Automatic/native acceptance is not final training approval.
+Keep rejected originals/compressions and alignment skips in the fixed denominator.
+
 The user changed the active evaluation campaign to exact external317 (cv_v2) and
 requires deployable Kaggle packages for every new comparison. All previous native
 runs and queues were stopped with their evidence retained. Completed native mini-SWE

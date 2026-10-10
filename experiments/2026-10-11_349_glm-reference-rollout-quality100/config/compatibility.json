@@ -1,0 +1,40 @@
+{
+  "scope": "Technical capability only, excluded from research yield/cost",
+  "source_gate": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261011/three-stage-v15",
+  "accepted_positive_ids": [
+    "termcolor__termcolor-128",
+    "jsonpath-ng__jsonpath-ng-241"
+  ],
+  "skipped_negative_ids": [
+    "timvink__mkdocs-git-revision-date-localized-plugin-165",
+    "camelot-dev__camelot-789"
+  ],
+  "prefix_cases": 8,
+  "audit": {
+    "schema": "teacher_sft_audit_v2",
+    "mode": "reference_rollout",
+    "planned": 100,
+    "completed": 4,
+    "accepted": 2,
+    "additional_audit_rejections": [],
+    "complete": false,
+    "provider_cost": {
+      "observed_calls": 110,
+      "calls_with_usage": 110,
+      "prompt_tokens_known": 590292,
+      "completion_tokens_known": 23472,
+      "reasoning_tokens_known": 8755,
+      "sum_call_wall_s": 310.16266106948024,
+      "interrupted_calls_possible": [],
+      "unfinished_requests": [],
+      "complete_cost": true,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "estimated_student_mean_l4_s": 51.28196405360168,
+    "estimated_student_120_task_s_with_reserve": 13353.835686432201,
+    "estimated_runtime_reserve_passed": true,
+    "real_l4_qualified": false,
+    "sft_sha256": "ae575e36c29ec261bb569157b05cf743076214f1af4da3708582a79aa2576eb5"
+  },
+  "manual_review": "Read both actual accepted plans and observations before launch; record final assessment in artifacts/compatibility-review.json."
+}

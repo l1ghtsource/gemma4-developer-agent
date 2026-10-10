@@ -1,0 +1,298 @@
+import asyncio
+import functools
+import json
+import time
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import yaml
+
+from gemma4_agent.trajectories.contracts import CollectionConfig, append_json, write_json
+from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.sandbox import NativeSandbox
+
+TOOLS = (
+    "run_command",
+    "read_file",
+    "edit_file",
+    "write_file",
+    "get_status",
+    "submit_patch",
+    "get_code_neighbors",
+    "search_similar_code",
+)
+
+
+def context(
+    config: CollectionConfig,
+    sandbox: NativeSandbox,
+    container: str,
+    task: dict[str, Any],
+    directory: Path,
+    *,
+    teacher: bool,
+) -> Any:
+    from swegemma.budget import EvaluationBudget, HarnessLimits  # ty: ignore[unresolved-import]
+    from swegemma.context import SwegemmaContext  # ty: ignore[unresolved-import]
+
+    seconds = config.teacher_seconds if teacher else config.student.virtual_l4_seconds
+    ctx = SwegemmaContext(
+        docker_manager=sandbox,
+        container_id=container,
+        task=SimpleNamespace(**task),
+        problem_statement=task["problem_statement"],
+        repo=task["repo"],
+        graph_dir=str(directory / "no-graphs"),
+        embeddings_dir=str(directory / "no-embeddings"),
+        budget=EvaluationBudget(
+            time_minutes=seconds / 60,
+            tool_calls=config.teacher_tool_calls if teacher else config.student.tool_calls,
+            turns=config.teacher_turns if teacher else config.student.turns,
+        ),
+        harness=HarnessLimits(
+            command_timeout_seconds=config.teacher_command_seconds
+            if teacher
+            else config.student.command_seconds,
+        ),
+    )
+    ctx.start_agent_session()
+    return ctx
+
+
+def instrument_tools(ctx: Any, directory: Path) -> dict[str, Any]:
+    functions = ctx.create_tools()
+    wrapped = {}
+    for name in TOOLS:
+        function = functions[name]
+
+        def bind(function: Any, name: str) -> Any:
+            @functools.wraps(function)
+            def invoke(*args: Any, **kwargs: Any) -> Any:
+                started = time.monotonic()
+                result = function(*args, **kwargs)
+                append_json(
+                    directory / "tools.jsonl",
+                    {
+                        "tool": name,
+                        "arguments": kwargs,
+                        "positional": args,
+                        "result": result,
+                        "wall_s": time.monotonic() - started,
+                        "origin": "executed_in_fresh_native_container",
+                    },
+                )
+                return result
+
+            return invoke
+
+        wrapped[name] = bind(function, name)
+    return wrapped
+
+
+def initial_prompt(task: dict[str, Any], ctx: Any) -> str:
+    from swegemma.harness.agent_runner import build_agent_prompt  # ty: ignore[unresolved-import]
+
+    return build_agent_prompt(
+        SimpleNamespace(**task),
+        SimpleNamespace(budget=ctx.budget, harness=ctx.harness),
+        enable_sandbox_testing=True,
+        declared_tools=TOOLS,
+    )
+
+
+async def solve(
+    config: CollectionConfig,
+    sandbox: NativeSandbox,
+    container: str,
+    task: dict[str, Any],
+    policy: Path,
+    directory: Path,
+    *,
+    private_teaching: str | None = None,
+) -> dict[str, Any]:
+    sampling = yaml.safe_load((policy / "configs/sampling.yaml").read_text())
+    if sampling["max_output_tokens"] != config.teacher_output_tokens:
+        raise ValueError("Teacher sampling does not match the registered output budget")
+    from adk_submission import ModelRegistry, compile_submission  # ty: ignore[unresolved-import]
+    from google.adk.agents.run_config import RunConfig  # ty: ignore[unresolved-import]
+    from google.adk.apps import App  # ty: ignore[unresolved-import]
+    from google.adk.apps._configs import EventsCompactionConfig  # ty: ignore[unresolved-import]
+    from google.adk.apps.llm_event_summarizer import (  # ty: ignore[unresolved-import]
+        LlmEventSummarizer,
+    )
+    from google.adk.models.lite_llm import LiteLlm  # ty: ignore[unresolved-import]
+    from google.adk.runners import Runner  # ty: ignore[unresolved-import]
+    from google.adk.sessions import InMemorySessionService  # ty: ignore[unresolved-import]
+    from google.genai import types  # ty: ignore[unresolved-import]
+    from openai import AsyncOpenAI
+
+    class SharedClient(AsyncOpenAI):
+        def __deepcopy__(self, memo: dict[int, Any]) -> "SharedClient":
+            memo[id(self)] = self
+            return self
+
+    capture = ProviderCapture(directory)
+    ctx = context(config, sandbox, container, task, directory, teacher=True)
+    functions = instrument_tools(ctx, directory)
+    async with capture.client() as http_client:
+        client = SharedClient(
+            api_key="EMPTY",
+            base_url=config.endpoint,
+            http_client=http_client,
+            timeout=1900,
+            max_retries=0,
+        )
+        models = ModelRegistry()
+        models.register(
+            config.model,
+            LiteLlm(
+                model="openai/" + config.model,
+                api_base=config.endpoint,
+                api_key="EMPTY",
+                client=client,
+                timeout=1900,
+                num_retries=0,
+            ),
+        )
+        agent = compile_submission(
+            submission_dir=policy,
+            tool_registry=functions,
+            model_registry=models,
+        )
+        if private_teaching is not None:
+            if not isinstance(agent.instruction, str):
+                raise ValueError("Privileged rollout requires an explicit string root instruction")
+            agent.instruction += "\n\n" + private_teaching
+            (directory / "private-teaching.txt").write_text(private_teaching)
+        session_service = InMemorySessionService()
+        session = await session_service.create_session(
+            app_name="teacher_factory",
+            user_id="teacher",
+            state={
+                "problem_description": task["problem_statement"],
+                "hints": task.get("hints_text", ""),
+            },
+        )
+        if config.teacher_compaction:
+
+            class SummaryModel(LiteLlm):
+                async def generate_content_async(
+                    self, llm_request: Any, stream: bool = False
+                ) -> Any:
+                    llm_request.config = types.GenerateContentConfig(
+                        max_output_tokens=config.compaction_output_tokens,
+                        temperature=0.1,
+                    )
+                    async for response in super().generate_content_async(
+                        llm_request, stream=stream
+                    ):
+                        yield response
+
+            class ObservedSummarizer(LlmEventSummarizer):
+                def _format_events_for_prompt(self, events: list[Any]) -> str:
+                    return json.dumps(
+                        [
+                            {
+                                "author": event.author,
+                                "content": event.content.model_dump(mode="json"),
+                            }
+                            for event in events
+                            if event.content
+                        ],
+                        ensure_ascii=False,
+                    )
+
+            summarizer = ObservedSummarizer(
+                llm=SummaryModel(
+                    model="openai/" + config.model,
+                    api_base=config.endpoint,
+                    api_key="EMPTY",
+                    client=client,
+                    timeout=1900,
+                    num_retries=0,
+                ),
+                prompt_template="Summarize this coding session for continuation. Preserve exact original requirements, source paths, verified facts, actual edits, tool failures and unresolved work. Distinguish observed results from hypotheses. Never invent a successful check. Do not rewrite observations as if they were executed again. Keep names, strings, types, callers and defaults exact. Keep concise.\n{conversation_history}",
+            )
+            app = App(
+                name="teacher_factory",
+                root_agent=agent,
+                events_compaction_config=EventsCompactionConfig(
+                    compaction_interval=5,
+                    overlap_size=2,
+                    token_threshold=config.compaction_threshold,
+                    event_retention_size=config.compaction_retention,
+                    summarizer=summarizer,
+                ),
+            )
+            runner = Runner(app=app, session_service=session_service)
+        else:
+            runner = Runner(
+                agent=agent, app_name="teacher_factory", session_service=session_service
+            )
+        error = None
+        try:
+            async with asyncio.timeout(config.teacher_seconds):
+                async for event in runner.run_async(
+                    user_id="teacher",
+                    session_id=session.id,
+                    new_message=types.Content(
+                        role="user", parts=[types.Part(text=initial_prompt(task, ctx))]
+                    ),
+                    run_config=RunConfig(max_llm_calls=config.teacher_turns),
+                ):
+                    append_json(directory / "events.jsonl", event.model_dump(mode="json"))
+                    ctx.handle_adk_event(event, agent_name=agent.name)
+                    if ctx.patch_submitted:
+                        break
+        except Exception as exc:
+            error = type(exc).__name__ + ": " + str(exc)
+        finally:
+            ctx.stop_agent_session()
+            saved_session = await session_service.get_session(
+                app_name="teacher_factory", user_id="teacher", session_id=session.id
+            )
+            if saved_session is not None:
+                write_json(
+                    directory / "session-final.json",
+                    [event.model_dump(mode="json") for event in saved_session.events],
+                )
+    patch = ctx.submitted_patch
+    if not patch:
+        result = sandbox.exec(container, "git add -N . && git diff --binary _swegemma_baseline")
+        patch = result.stdout if not result.exit_code else ""
+    (directory / "patch.diff").write_text(patch or "")
+    result = {"submitted": ctx.patch_submitted, "error": error, "provider": capture.summary()}
+    if capture.calls:
+        last = capture.calls[-1]
+        response = last["response"]
+        result["tools"] = last["request"].get("tools", [])
+        result["rollout"] = {
+            "final_production_patch": patch,
+            "messages": last["request"].get("messages", []),
+            "last_response": response.get("choices", [{}])[0].get("message")
+            if isinstance(response, dict)
+            else None,
+            "executed_tools": [
+                json.loads(line) for line in (directory / "tools.jsonl").read_text().splitlines()
+            ]
+            if (directory / "tools.jsonl").exists()
+            else [],
+            "reasoning_by_call": [
+                {
+                    "index": call["index"],
+                    "reasoning": call["response"]
+                    .get("choices", [{}])[0]
+                    .get("message", {})
+                    .get("reasoning")
+                    or call["response"]
+                    .get("choices", [{}])[0]
+                    .get("message", {})
+                    .get("reasoning_content"),
+                }
+                for call in capture.calls
+                if isinstance(call["response"], dict)
+            ],
+        }
+    write_json(directory / "solve.json", result)
+    return result
