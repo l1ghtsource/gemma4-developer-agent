@@ -4,6 +4,7 @@ from typing import Any
 import pytest
 
 from gemma4_agent.traces.compress import (
+    RewriteRequest,
     hidden_test_markers,
     is_failed,
     is_inspection,
@@ -11,6 +12,8 @@ from gemma4_agent.traces.compress import (
     prune,
     read_path,
     reads_before_edits,
+    rewrite_messages,
+    shorten_reasoning,
 )
 from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
 
@@ -257,3 +260,33 @@ def test_argument_values_only_in_dead_end_detection() -> None:
         "run_command",
         "submit_patch",
     ]
+
+
+def test_shorten_reasoning_uses_only_earlier_context() -> None:
+    source = trajectory(
+        step((tool("read_file", filepath=CORE), "11 return False"), reasoning="long " * 50),
+        step((tool("submit_patch"), "{}"), reasoning=""),
+    )
+    seen: list[RewriteRequest] = []
+
+    def rewrite(request: RewriteRequest) -> str:
+        seen.append(request)
+        return " short "
+
+    shortened = shorten_reasoning(source, "Flags should return None.", rewrite)
+    assert [s.reasoning for s in shortened.steps] == ["short", ""]
+    assert len(seen) == 1
+    assert seen[0].history == ""
+    assert '"read_file"' in seen[0].next_action
+    assert seen[0].problem_statement == "Flags should return None."
+
+
+def test_rewrite_messages_carry_issue_history_and_action() -> None:
+    request = RewriteRequest(
+        "Issue text", "ACTION read_file", "original", '[{"name": "edit_file"}]'
+    )
+    messages = rewrite_messages(request)
+    assert messages[0]["role"] == "system"
+    assert "Issue text" in messages[1]["content"]
+    assert "original" in messages[1]["content"]
+    assert "edit_file" in messages[1]["content"]

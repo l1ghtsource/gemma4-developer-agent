@@ -1,9 +1,13 @@
 import json
 import re
 import shlex
-from dataclasses import replace
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 
+import httpx
+
+from gemma4_agent.traces.harness import MODEL_ALIAS
 from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
 
 EDIT_TOOLS = frozenset({"edit_file", "write_file"})
@@ -248,3 +252,81 @@ def mentions_hidden_tests(trajectory: Trajectory, test_patch: str) -> bool:
     markers = hidden_test_markers(test_patch)
     text = " ".join(f"{s.reasoning} {s.content}" for s in trajectory.steps) + trajectory.final_text
     return any(marker in text for marker in markers)
+
+
+MAX_RESULT_CHARS = 1500
+REWRITE_INSTRUCTION = (
+    "You shorten the private reasoning of a coding agent. Using only the issue, the actions "
+    "and results so far and the original reasoning, write at most three sentences (under 80 "
+    "tokens) that justify the next action. Do not mention anything the agent has not seen yet. "
+    "Output only the sentences."
+)
+
+
+@dataclass(frozen=True)
+class RewriteRequest:
+    problem_statement: str
+    history: str
+    reasoning: str
+    next_action: str
+
+
+def rewrite_requests(trajectory: Trajectory, problem_statement: str) -> list[RewriteRequest]:
+    requests: list[RewriteRequest] = []
+    history: list[str] = []
+    for step in trajectory.steps:
+        action = json.dumps([{"name": c.name, "arguments": c.arguments} for c in step.tool_calls])
+        requests.append(
+            RewriteRequest(problem_statement, "\n".join(history), step.reasoning, action)
+        )
+        for call, result in zip(step.tool_calls, step.observations, strict=True):
+            arguments = json.dumps(call.arguments)[:500]
+            history.append(f"ACTION {call.name} {arguments}\nRESULT {result[:MAX_RESULT_CHARS]}")
+    return requests
+
+
+def shorten_reasoning(
+    trajectory: Trajectory, problem_statement: str, rewrite: Callable[[RewriteRequest], str]
+) -> Trajectory:
+    """Ladder level L2: replace each thought with a short rationale for the same action."""
+    steps = tuple(
+        replace(step, reasoning=rewrite(request).strip()) if step.reasoning else step
+        for step, request in zip(
+            trajectory.steps, rewrite_requests(trajectory, problem_statement), strict=True
+        )
+    )
+    return replace(trajectory, steps=steps)
+
+
+def rewrite_messages(request: RewriteRequest) -> list[dict[str, str]]:
+    history = request.history[-12000:] or "(nothing yet)"
+    return [
+        {"role": "system", "content": REWRITE_INSTRUCTION},
+        {
+            "role": "user",
+            "content": (
+                f"Issue:\n{request.problem_statement}\n\nSo far:\n{history}\n\n"
+                f"Original reasoning:\n{request.reasoning}\n\nNext action:\n{request.next_action}"
+            ),
+        },
+    ]
+
+
+def gemma_rewriter(port: int, *, max_tokens: int = 120) -> Callable[[RewriteRequest], str]:
+    def rewrite(request: RewriteRequest) -> str:
+        response = httpx.post(
+            f"http://127.0.0.1:{port}/v1/chat/completions",
+            json={
+                "model": MODEL_ALIAS,
+                "messages": rewrite_messages(request),
+                "max_tokens": max_tokens,
+                "temperature": 0.0,
+                "chat_template_kwargs": {"enable_thinking": False},
+            },
+            timeout=300,
+            trust_env=False,
+        )
+        response.raise_for_status()
+        return response.json()["choices"][0]["message"]["content"] or ""
+
+    return rewrite
