@@ -402,7 +402,11 @@ async def one(_: dict[str, Any]) -> int:
 
 
 def call(identifier: str) -> dict[str, Any]:
-    return {"id": identifier, "type": "function", "function": {"name": "read_file", "arguments": "{}"}}
+    return {
+        "id": identifier,
+        "type": "function",
+        "function": {"name": "read_file", "arguments": "{}"},
+    }
 
 
 def served(identifier: str) -> dict[str, Any]:
@@ -411,7 +415,9 @@ def served(identifier: str) -> dict[str, Any]:
 
 def post(model: ScriptedModel, messages: list[dict[str, Any]]) -> httpx.Response:
     request = httpx.Request(
-        "POST", "http://127.0.0.1:8600/v1/chat/completions", json={"model": "m", "messages": messages}
+        "POST",
+        "http://127.0.0.1:8600/v1/chat/completions",
+        json={"model": "m", "messages": messages},
     )
     return asyncio.run(model.handle(request))
 
@@ -428,7 +434,9 @@ def summarizer(body: dict[str, Any]):
 
 
 SUMMARY_BODY = {
-    "choices": [{"index": 0, "message": {"role": "assistant", "content": "S"}, "finish_reason": "stop"}],
+    "choices": [
+        {"index": 0, "message": {"role": "assistant", "content": "S"}, "finish_reason": "stop"}
+    ],
     "usage": {"prompt_tokens": 50, "completion_tokens": 5, "total_tokens": 55},
 }
 
@@ -497,8 +505,12 @@ def test_two_compactions_keep_the_replay_synchronized() -> None:
 
 
 def test_text_only_messages_match_by_content() -> None:
-    assert same_message({"role": "assistant", "content": "x"}, {"role": "assistant", "content": "x"})
-    assert not same_message({"role": "assistant", "content": "x"}, {"role": "assistant", "content": "y"})
+    assert same_message(
+        {"role": "assistant", "content": "x"}, {"role": "assistant", "content": "x"}
+    )
+    assert not same_message(
+        {"role": "assistant", "content": "x"}, {"role": "assistant", "content": "y"}
+    )
 
 
 def test_the_real_compacted_run_replays_in_sync() -> None:
@@ -706,14 +718,22 @@ def test_replay_level_judges_the_summaries_written_during_replay(
 ) -> None:
     call = {"id": "c1", "type": "function", "function": {"name": "submit_patch", "arguments": "{}"}}
     variant = Trajectory(
-        "t", "s", (Step("", "", (ToolCall("c1", "submit_patch", {}),), ('{"status": "ok"}',)),), "Done."
+        "t",
+        "s",
+        (Step("", "", (ToolCall("c1", "submit_patch", {}),), ('{"status": "ok"}',)),),
+        "Done.",
     )
 
-    async def fake_replay(task: TaskRecord, trajectory: Trajectory, submission: Path, output: Path, port: int):
+    async def fake_replay(
+        task: TaskRecord, trajectory: Trajectory, submission: Path, output: Path, port: int
+    ):
         audit(
             output,
             [
-                {"request": {"messages": []}, "message": {"role": "assistant", "tool_calls": [call]}},
+                {
+                    "request": {"messages": []},
+                    "message": {"role": "assistant", "tool_calls": [call]},
+                },
                 {
                     "request": {"messages": [{"role": "user", "content": "summarize"}]},
                     "kind": "official_compaction",
@@ -721,13 +741,17 @@ def test_replay_level_judges_the_summaries_written_during_replay(
                 },
                 {
                     "request": {
-                        "messages": [{"role": "tool", "tool_call_id": "c1", "content": '{"status": "ok"}'}]
+                        "messages": [
+                            {"role": "tool", "tool_call_id": "c1", "content": '{"status": "ok"}'}
+                        ]
                     },
                     "message": {"role": "assistant", "content": "Done."},
                 },
             ],
         )
-        result = Phase1Result("diff", None, 0, 3, 10.0, 9.0, True, ((100, 10), (50, 5), (120, 3)), ())
+        result = Phase1Result(
+            "diff", None, 0, 3, 10.0, 9.0, True, ((100, 10), (50, 5), (120, 3)), ()
+        )
         return result, SimpleNamespace(complete=True, errors=[])
 
     monkeypatch.setattr(ladder, "replay", fake_replay)
@@ -824,16 +848,27 @@ def test_a_run_without_compaction_gives_one_agent_row(
     tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
 ) -> None:
     tools = [{"type": "function", "function": {"name": "read_file"}}]
-    last = {"messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "task"}], "tools": tools}
+    last = {
+        "messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "task"}],
+        "tools": tools,
+    }
     audit(
         tmp_path,
         [
             {"request": {"messages": []}, "message": {"role": "assistant", "content": "a"}},
-            {"request": last, "message": {"role": "assistant", "content": "Done.", "refusal": None}},
+            {
+                "request": last,
+                "message": {"role": "assistant", "content": "Done.", "refusal": None},
+            },
         ],
     )
     [row] = conversation_rows(tmp_path)
-    assert (row["row_kind"], row["segment"], row["loss_from"], row["tools"]) == ("agent", 0, 2, tools)
+    assert (row["row_kind"], row["segment"], row["loss_from"], row["tools"]) == (
+        "agent",
+        0,
+        2,
+        tools,
+    )
     assert row["messages"][-1] == {"role": "assistant", "content": "Done."}
 
 
@@ -885,7 +920,10 @@ def test_a_final_segment_with_only_the_final_reply_starts_loss_at_it(
                 "kind": "official_compaction",
                 "message": {"role": "assistant", "content": "S"},
             },
-            {"request": {"messages": [user, retained]}, "message": {"role": "assistant", "content": "Done."}},
+            {
+                "request": {"messages": [user, retained]},
+                "message": {"role": "assistant", "content": "Done."},
+            },
         ],
     )
     final = conversation_rows(tmp_path)[-1]
@@ -942,7 +980,9 @@ def _agent_row(segment: int, first: dict[str, Any], last: Exchange) -> dict[str,
     messages = [*last.request["messages"], last.response["choices"][0]["message"]]
     retained = sum(item.get("role") == "assistant" for item in first["messages"])
     generated = [index for index, item in enumerate(messages) if item.get("role") == "assistant"]
-    return _row("agent", segment, generated[retained], messages, list(last.request.get("tools") or []))
+    return _row(
+        "agent", segment, generated[retained], messages, list(last.request.get("tools") or [])
+    )
 
 
 def conversation_rows(audit: Path) -> list[dict[str, Any]]:
@@ -1037,7 +1077,9 @@ git -c user.name=msm1rnov -c user.email=nepovtorimaria@gmail.com commit -m "Expo
 
 ```python
 def test_report_counts_compaction_and_rows_by_kind(tmp_path: Path) -> None:
-    campaign = selected_campaign(tmp_path, 1)  # helper: run `select` on one row, as in the existing tests
+    campaign = selected_campaign(
+        tmp_path, 1
+    )  # helper: run `select` on one row, as in the existing tests
     cost = asdict(trace_cost([(1000, 100), (900, 300), (1100, 50)], 1, 5.0, summaries=1))
     jobs = campaign / "jobs"
     write_status(jobs / "gate" / "r__r-0" / "all", {"status": "gate_passed"})
@@ -1067,7 +1109,9 @@ def test_ladder_redo_reruns_finished_jobs_for_the_chosen_tasks(
     dispatched: list[list[str]] = []
     monkeypatch.setattr(cli, "server_healthy", lambda port: True)
     monkeypatch.setattr(
-        cli, "run_pool", lambda jobs, worker, max_workers: dispatched.append([j.task_id for j in jobs]) or []
+        cli,
+        "run_pool",
+        lambda jobs, worker, max_workers: dispatched.append([j.task_id for j in jobs]) or [],
     )
     main(["ladder", "--campaign", str(campaign)])
     main(["ladder", "--campaign", str(campaign), "--redo", "--instance-id", "r__r-1"])
