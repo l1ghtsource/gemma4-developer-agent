@@ -1,0 +1,39 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "termcolor__termcolor-128",
+  "teacher_attempt": 0,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "approve_pending_complete_audit",
+  "semantic_review_passed": true,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all12 original and replay actions/arguments/observations, production diff and final summary. No actions were omitted. Final approval still requires the complete independent native/token/mask/usage audit for all100 outcomes.",
+  "source_record_sha256": "9b0efa8864009871624c9a83cb233a61aab0b9fe82ede76218653aacb579eee9",
+  "source_tools_sha256": "ee31f5439dffb6effdec138f6d596bc706c728fe177bce1055272829362baecf",
+  "source_evidence_plan_sha256": "7cb8a858c51ac55f29ab48f4ff1747e9d0af1e2b81d633d8d3f8ba5e368dec41",
+  "source_patch_sha256": "f446d556972d5940422051fb663a97c20386af352e8f211798dd1d53697257d5",
+  "findings": [],
+  "retained_strengths": [
+    "The issue explicitly requests italic attribute support through ANSI code3.",
+    "The identical public colored() check reports false before the edit and true afterward, including the escape sequence and reset suffix.",
+    "Repository search precedes reads of the attribute mapping, its colored() consumer/docstring and the demo caller.",
+    "Three exact edits add the mapping, documented attribute and corresponding demo. Their old strings are visible before editing.",
+    "All84 existing tests pass in the retained tests/ run. The demo prints its new line and the retained diff contains only the described changes.",
+    "No future-result claim or omitted-evidence dependency was identified."
+  ],
+  "scope_notes": [
+    "The demo observation is a plain printed line; it does not independently establish italic appearance in a terminal. The public check establishes the escape sequence.",
+    "The docstring also lists strike, already present in the observed mapping; this is documentation alignment rather than a new strike implementation.",
+    "The trace includes both a test-suite run and a demo check despite one-check policy guidance; this is preserved rather than silently rewritten.",
+    "The displayed pytest summary establishes84 passes in tests/, not execution under every supported Python/terminal configuration."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 7533,
+    "generated_tokens": 1254,
+    "tool_calls": 12,
+    "turns": 13,
+    "virtual_l4_seconds": 47.617759028992815,
+    "real_l4_qualified": false
+  },
+  "preservation": "Conditional semantic approval is separate from the automatic export and leaves all original and replay records unchanged."
+}

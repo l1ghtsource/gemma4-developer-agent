@@ -23,6 +23,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     TraceVerdict,
     behavioral_test_failed,
     check_causal_replay,
+    command_traceback_observed,
     compile_evidence_selection,
     essential_source_indices,
     evidence_request,
@@ -128,6 +129,44 @@ def selection_coverage(ledger: list[dict[str, Any]]) -> list[dict[str, Any]]:
         }
         for row in proposal(ledger)["requirement_coverage"]
     ]
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_pipeline_hidden_python_error_preserves_recovery(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision, stream: str
+) -> None:
+    ledger.insert(
+        1,
+        {
+            "tool": "run_command",
+            "arguments": {
+                "command": "python -c 'import package; print(package.__version__)' | head"
+            },
+            "result": {
+                "status": "ok",
+                "exit_code": 0,
+                stream: "Traceback (most recent call last):\n"
+                '  File "<string>", line 1, in <module>\n'
+                "AttributeError: module 'package' has no attribute '__version__'\n",
+            },
+        },
+    )
+    assert command_traceback_observed(ledger[1])
+    assert essential_source_indices(ledger, alignment) == set(range(len(ledger)))
+
+
+@pytest.mark.parametrize(
+    ("tool", "output"),
+    [
+        ("read_file", "Traceback (most recent call last):\nAttributeError: example\n"),
+        ("run_command", 'core.py:10:print("Traceback (most recent call last):")\n'),
+        ("run_command", "3 passed in0.2s\n"),
+    ],
+)
+def test_source_text_and_green_summary_are_not_command_tracebacks(tool: str, output: str) -> None:
+    assert not command_traceback_observed(
+        {"tool": tool, "arguments": {}, "result": {"status": "ok", "stdout": output}}
+    )
 
 
 def test_alignment_rejects_patch_invented_requirement(alignment: AlignmentDecision) -> None:

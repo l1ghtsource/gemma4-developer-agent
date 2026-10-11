@@ -1,0 +1,43 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "jsonpath-ng__jsonpath-ng-241",
+  "teacher_attempt": 0,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "semantic_review_passed": false,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all nine retained actions/arguments/fresh observations, production diff, seven omission explanations and final summary. This is the fresh350 record, not the earlier technical fixture.",
+  "source_record_sha256": "95906bcd8419acfc6fa5e484909ebcdd46e7c657c6b4b3b040be9c0be7650327",
+  "source_tools_sha256": "9bd5b99799c06148ece7c77bcb44b903470b311988c5bb81860420618de4d097",
+  "source_evidence_plan_sha256": "97e4b08189f8cdd935c2a236346bf87a94d15eb8fb41dba928d23f1f9c1d3517",
+  "source_patch_sha256": "94869cc41db368cf54513f6778105ec08c8a0419f76222f5868b4a0b9281e1e9",
+  "findings": [
+    {
+      "code": "unobserved_specific_source_claim",
+      "assistant_message_index": 6,
+      "replay_action_index": 2,
+      "text": "The pre-read intention names Expression.find coercion and the exact int-coercion block that will need editing. At this prefix, the issue contains queries/results and the search reveals only the Expression class location; no implementation or int() block has been observed. A truncation hypothesis would be plausible, but this definite implementation claim supplies future source knowledge."
+    }
+  ],
+  "retained_strengths": [
+    "The same issue example check preserves R1 true and changes R2 false to true.",
+    "The full filter module and one-line guard edit are retained, including the existing comparison operators and string conversion path.",
+    "Actual observations show79 ext tests, neighboring behavior assertions and445 tests/ passes; the fresh final summary matches these real counts.",
+    "No old technical-fixture full-suite overclaim was copied into this record."
+  ],
+  "scope_notes": [
+    "Parser and test reads are omitted with explicit original indices. The retained module contains the edited block; the principal hold is the unsupported pre-read statement.",
+    "Neighbor checks run only after the edit, so their success alone does not establish before/after equivalence for every non-issue case.",
+    "The automatic prefix reviewer accepted the unobserved source claim. Its verdict does not supersede manual inspection."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 6147,
+    "generated_tokens": 1499,
+    "tool_calls": 9,
+    "turns": 10,
+    "virtual_l4_seconds": 60.87111533501814,
+    "real_l4_qualified": false
+  },
+  "preservation": "The automatic acceptance and all artifacts remain unchanged. This record is withheld from the human-approved SFT subset."
+}

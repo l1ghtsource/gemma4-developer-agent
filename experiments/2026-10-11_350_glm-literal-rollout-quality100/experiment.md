@@ -50,16 +50,18 @@ training-data approval. Results pending. Stopped349 remains partial:23 completed
 
 ## Interim manual review
 
-The first12 automatic acceptances have separate byte-bound reviews in
-`artifacts/manual-quality-review/`. Three pass semantic inspection pending the
-complete independent audit: Docling, Django CAS and tqec. Nine are held. Their
+The first19 automatic acceptances have separate byte-bound reviews in
+`artifacts/manual-quality-review/`. Six pass semantic inspection pending the
+complete independent audit: Docling, Django CAS, tqec, termcolor, cachetools and
+nirimod. Thirteen are held. Their
 patches and native outcomes remain preserved; a hold does not relabel a passing
 patch as failing. This is an interim review, not the final yield of the100-task cohort.
 
 Repeated failures include precise future test-error claims despite automatic
 prefix-review acceptance, an issue-unspecified exact logging-message expectation,
 discarded documentation/caller/integration evidence and a frozen workspace-policy
-conflict. Read each decision for exact action positions, observed strengths and
+conflict. Later reviews also identify an incorrect argument-mapping explanation
+and masked Python tracebacks discarded as successful shell detours. Read each decision for exact action positions, observed strengths and
 scope caveats. Native acceptance and model-review acceptance are insufficient for
 training approval.
 

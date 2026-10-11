@@ -1,0 +1,45 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "kiwiz__gkeepapi-153",
+  "teacher_attempt": 0,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "semantic_review_passed": false,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all22 retained actions/arguments/fresh observations, production diff, three omissions including the actual Python-compatibility observation, and final summary.",
+  "source_record_sha256": "1e829ef46c2e1664e018fa270c8547c8fb3ec4552209ba643291fdf5d1065dfe",
+  "source_tools_sha256": "468bd1f2fa9768bd28a4e24f62af87a121cedbf552e2d40f874a177b486b25f1",
+  "source_evidence_plan_sha256": "82e1ee00d2f27d1ad7029abb5d450bf30f7fcaae4b18616e222d380a06ccfb37",
+  "source_patch_sha256": "c697bcba8461f700e5fa5ed093130569bd53594f9eb87a75b02957a6b59d39ce",
+  "findings": [
+    {
+      "code": "unobserved_specific_source_claim",
+      "assistant_message_index": 38,
+      "replay_action_index": 18,
+      "text": "Before the annotation search result, its rationale already names annotationsGroup as the correct raw node key. The issue and retained prior observations reveal neither that key nor the corresponding node load implementation. The next search actually supplies this information. This definite pre-observation answer is unsupported at its prefix."
+    }
+  ],
+  "retained_strengths": [
+    "The unchanged public probe uses the exact missing-title/description raw issue payload and preserves present title/description/url fields.",
+    "Search precedes visible WebLink parsing, property definitions and the NodeAnnotations.from_json dispatcher. Exact edits are grounded in these observations.",
+    "All original post-edit tool errors and their subsequent actual recovery remain in the selected sequence, including missing note keys, a mistaken directory assumption, absent file command and wrong annotation container.",
+    "The successful final fixture-based List.load uses the correct annotation container, observes the migrated WebLink and confirms a round-trip equality; all41 tests pass.",
+    "The omitted Python-style check actually shows requires-python>=3.10 and existing str|None usage; no incompatible Python support claim was inferred."
+  ],
+  "scope_notes": [
+    "The successful integrated check is List.load on a copied existing sync fixture with the issue annotation injected, not the external linked application's full Keep.resume workflow.",
+    "The initial broader script fails before its appended pytest command. Only the later observed test summary establishes41 passes.",
+    "Several wrong fixture/API guesses are preserved as genuine recoveries, not claimed as successful checks.",
+    "The correct key is visible immediately afterward, but that does not ground the earlier rationale. A fresh prefix-only annotation must be generated and audited separately rather than editing this frozen acceptance."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 13379,
+    "generated_tokens": 4244,
+    "tool_calls": 22,
+    "turns": 23,
+    "virtual_l4_seconds": 147.01820942794558,
+    "real_l4_qualified": false
+  },
+  "preservation": "The automatic acceptance and complete genuine recovery ledger remain unchanged; this unsupported-prefix record is withheld from the manual SFT subset."
+}

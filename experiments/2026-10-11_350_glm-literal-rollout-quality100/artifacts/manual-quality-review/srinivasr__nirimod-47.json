@@ -1,0 +1,40 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "srinivasr__nirimod-47",
+  "teacher_attempt": 0,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "approve_pending_complete_audit",
+  "semantic_review_passed": true,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all16 original/replay actions/arguments/observations, production diff and final summary. No actions were omitted. Final approval still requires the complete independent native/token/mask/usage audit for all100 outcomes.",
+  "source_record_sha256": "a9c9cfeebc5e2875c76ad268084ca5a92c894943b8983e11302f1e52838a8db4",
+  "source_tools_sha256": "c237ba3cfe5c3c400f1bb02f144970555d74244029f2ca30dc48c74cd52665be",
+  "source_evidence_plan_sha256": "18ed045976f26d15758ecec88a172aec92aa74ab62fa8c31129a6f72dd93ce59",
+  "source_patch_sha256": "ff15e87888b038fc5f744bf43b6f8594bac0c3d0e97c55708ed53fe648739ba4",
+  "findings": [],
+  "retained_strengths": [
+    "The original issue already names the parser/writer mechanism and proposes an explicit has_block flag; this public repair direction is not hidden hindsight.",
+    "The same before/after probe changes comment preservation false to true and retains the real-child bracing invariant.",
+    "Search precedes reads of the dataclass, brace parser branch, inline/block writer and top-level/fallback paths. An actual parse-state probe confirms captured comments with no children.",
+    "Three exact edits implement the flag, its producer and writer consumer. All old strings are visible before editing.",
+    "A genuine extra-check failure from an invented blank-line expectation is retained and corrected without changing production code or the required public assertions.",
+    "The real whole-repository pytest run reports90 passes and4 skips; the separate idempotency/config checks complete successfully. No future-result claim or discarded evidence was identified."
+  ],
+  "scope_notes": [
+    "The original issue was AI-drafted and explicitly checked by its author. Its detailed proposed mechanism makes this a guided repair demonstration, not unaided defect discovery.",
+    "The initial extra script demands an unsupported blank line and fails early. Its later corrected assertions apply the issue's actual formatting example and preserve the independent before/after behavioral check.",
+    "The broad config loop checks for braces in suffixes and is weaker than a per-node exact-output assertion; the primary public assertion and separate exact repro remain stronger evidence.",
+    "The final describes the full suite passing in the ordinary successful-run sense;4 tests were skipped, and no claim that they executed is approved.",
+    "Additional inline/programmatic assertions are after-only observations rather than complete baseline-equivalence proof."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 10683,
+    "generated_tokens": 3015,
+    "tool_calls": 16,
+    "turns": 17,
+    "virtual_l4_seconds": 103.52091131206609,
+    "real_l4_qualified": false
+  },
+  "preservation": "Conditional semantic approval is separate from automatic export; the authentic erroneous expectation and recovery remain unchanged."
+}

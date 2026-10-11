@@ -254,10 +254,23 @@ def essential_source_indices(
         last_test = max(i for i, failed in test_results if failed is not None)
         # Preserve actual investigation/rechecks, not only the eventual green summary.
         essential.update(range(failed_tests[0], last_test + 1))
-    original_errors = [i for i, row in enumerate(ledger) if row["result"].get("status") == "error"]
+    original_errors = [
+        i
+        for i, row in enumerate(ledger)
+        if row["result"].get("status") == "error" or command_traceback_observed(row)
+    ]
     if original_errors:
         essential.update(range(original_errors[0], len(ledger)))
     return essential
+
+
+def command_traceback_observed(row: dict[str, Any]) -> bool:
+    """Retain Python error evidence even when a shell pipeline returns zero."""
+    if row["tool"] != "run_command":
+        return False
+    result = row["result"]
+    output = result.get("stdout", "") + "\n" + result.get("stderr", "")
+    return bool(re.search(r"^\s*Traceback \(most recent call last\):\s*$", output, re.M))
 
 
 def successful_read_key(row: dict[str, Any]) -> tuple[Any, ...] | None:

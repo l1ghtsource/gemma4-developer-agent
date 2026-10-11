@@ -1,0 +1,55 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "opensearch-project__opensearch-py-932",
+  "teacher_attempt": 2,
+  "compression_attempt": 1,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "semantic_review_passed": false,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all12 retained actions/arguments/fresh observations, production diff, three omissions and final summary.",
+  "source_record_sha256": "4178f65763338c1824674a0a5edf4bf4acccc5269bf0124e92fa605f2943b96b",
+  "source_tools_sha256": "96f5905b8f5e32360b28c51cc8c8042621e74f952f016e0fabf7fd574b78d377",
+  "source_evidence_plan_sha256": "39c6d7abbb233fad275b86f8e86f27db7f54e7ecfac66db6ea1dd8584682a6f8",
+  "source_patch_sha256": "b8be65d1250c6ea39849cec92491275995a0299564d4d88bf38e747b5c0c3fab",
+  "findings": [
+    {
+      "code": "future_baseline_result",
+      "assistant_message_index": 2,
+      "replay_action_index": 0,
+      "text": "Before the very first tool call, its rationale states that the result false establishes the unmet baseline. That observation has not occurred in the student sequence."
+    },
+    {
+      "code": "incorrect_final_argument_mapping",
+      "assistant_message_index": 26,
+      "text": "The final says query_string was passed where the async signer expected headers. The retained original call is (method, url, query_string, body), while the retained signature is (method, url, body=None, headers=None): query_string occupies body and the real byte body occupies headers. The edit is correct but the explanation of the mapping is wrong."
+    },
+    {
+      "code": "anticipated_and_overstated_test_skip",
+      "assistant_message_index": 20,
+      "replay_action_index": 9,
+      "text": "The rationale states that live-server tests are skipped before the broader run. The actual later tail shows unittest.case.SkipTest raised while obtaining a test client, without a pytest collected/skipped summary. The final's server-dependent-tests-skip wording overstates the observed broader-suite result."
+    }
+  ],
+  "retained_strengths": [
+    "Both the callable-auth caller and actual async signer signature are read before the exact keyword-argument edit.",
+    "The unchanged public callback check changes false to true and preserves the byte body and existing content-type header.",
+    "A separate real AWSV4SignerAsyncAuth/AsyncOpenSearch call with dummy credentials proceeds to an observed ConnectionError rather than AttributeError.",
+    "The retained scoped signer/connection test run actually reports55 passed; the later broader-suite limitation remains visible.",
+    "The nonzero grep command and subsequent edit remain in the genuine recovery ledger."
+  ],
+  "scope_notes": [
+    "The initial public check uses a custom public auth callback, not the exact boto3 example. The later signer-specific check provides additional but after-only evidence.",
+    "The signer-specific probe catches arbitrary exceptions and only asserts they are not AttributeError; its printed successful-signing wording is stronger than this assertion alone. The actual observed exception is ConnectionError.",
+    "This accepted record is teacher2/compression1 and cannot be counted as first-attempt yield."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 8788,
+    "generated_tokens": 2133,
+    "tool_calls": 12,
+    "turns": 13,
+    "virtual_l4_seconds": 87.6068985970395,
+    "real_l4_qualified": false
+  },
+  "preservation": "Correct native patch outcomes and all automatic artifacts remain unchanged. The semantic hazards exclude this record from the manually approved subset."
+}

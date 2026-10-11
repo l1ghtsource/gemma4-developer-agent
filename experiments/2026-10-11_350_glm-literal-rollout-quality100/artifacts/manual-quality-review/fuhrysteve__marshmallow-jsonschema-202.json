@@ -1,0 +1,61 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "fuhrysteve__marshmallow-jsonschema-202",
+  "teacher_attempt": 1,
+  "compression_attempt": 1,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "semantic_review_passed": false,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all18 retained actions/arguments/fresh observations, production diff, seven omitted-action explanations, actual omitted masked-error rows and final summary.",
+  "source_record_sha256": "02eb3e53b2ecf75dad32ea4f38961bf72e3528192dfa693f1c4d68be9cc52840",
+  "source_tools_sha256": "8a2f1e379fd687b87eaa7e45f4f202fb62bc611cbe59e1ffb54a8b1032e471c2",
+  "source_evidence_plan_sha256": "6d482b897ea02d9059d5344b68206704797a79435aef26df6cde106ab1b990a8",
+  "source_patch_sha256": "c17a16c457a85cb08a670b2b4dc8a822785137661591b433b70d443e7e4b767c",
+  "findings": [
+    {
+      "code": "student_workspace_policy_conflict",
+      "assistant_message_index": 10,
+      "replay_action_index": 4,
+      "text": "After read_file rejects a site-packages path for escaping the workspace, the trace explicitly switches to shell sed/grep to read that same installed library outside the repository. This conflicts with the frozen student's workspace policy. Tool execution success is not policy qualification."
+    },
+    {
+      "code": "future_error_claim",
+      "assistant_message_index": 28,
+      "replay_action_index": 13,
+      "text": "The pre-action intention anticipates an unrelated pre-existing class-dump error before this error is observed at all. The preceding failure is a different data_key assertion. Only the later retained stash/base probe establishes that the actual class-dump AttributeError predates the edit."
+    },
+    {
+      "code": "omitted_masked_error_recovery",
+      "original_action_indices": [3, 4, 7],
+      "text": "Three actual Python tracebacks are omitted as detours. Each command pipes Python output into head, so the ledger reports status ok/exit0 despite AttributeError or ModuleNotFoundError. Original error evidence disappears; the maintained descendant now protects observed command tracebacks without changing this frozen record."
+    },
+    {
+      "code": "overstated_final_equivalence",
+      "assistant_message_index": 38,
+      "text": "The final states that non-partial instances, class dumps and nested schemas are unchanged. The class-dump error is compared on base/current and the public check includes a non-partial invariant, but nested-schema assertions run only after editing. That check alone does not establish unchanged nested behavior."
+    }
+  ],
+  "retained_strengths": [
+    "Search precedes a source read containing get_required and its fields.Method consumer; the exact production edit is visible and grounded.",
+    "The identical public probe changes the partial requirement from false to true and includes a non-partial check.",
+    "The retained extended-check failure is followed by a real public marshmallow.load probe that corrects the mistaken data_key expectation.",
+    "A separate actual stash/base run verifies the class-dump AttributeError on the baseline and restores the patch.",
+    "The final suite observation accurately contains121 passed and1 skipped."
+  ],
+  "scope_notes": [
+    "The public probe uses .get('required', []) whereas the issue directly indexes ['required']. The final explains omission of the key; this satisfies the semantic absence of required fields but does not execute the original issue assertion literally. This discrepancy is preserved, not silently called an exact reproducer.",
+    "The successful extended-check script calls its modified .get example verbatim, which is inaccurate wording inside actual tool arguments.",
+    "Two original native-positive teacher attempts are recorded; the accepted compact record comes from teacher1/compression1 and is not first-attempt yield.",
+    "The automatic prefix/semantic verdicts did not identify all these hazards; they do not replace manual review."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 13882,
+    "generated_tokens": 4692,
+    "tool_calls": 18,
+    "turns": 19,
+    "virtual_l4_seconds": 157.50001495600452,
+    "real_l4_qualified": false
+  },
+  "preservation": "Automatic acceptance, omitted original tracebacks, actual recoveries and all replay artifacts remain unchanged. No approval for the manual SFT subset."
+}

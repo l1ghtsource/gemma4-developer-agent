@@ -1,0 +1,40 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "tkem__cachetools-408",
+  "teacher_attempt": 1,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "approve_pending_complete_audit",
+  "semantic_review_passed": true,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all12 retained actions/arguments/fresh observations, production diff, the single omitted original helper read and final summary. Final approval still requires the complete independent native/token/mask/usage audit for all100 outcomes.",
+  "source_record_sha256": "781f2b5ae288eb45d5ae2cb83fbcc008b023e48af4e076bf9ab5f34012a6e10b",
+  "source_tools_sha256": "6567c33f3c6d96ed9bedf865b7be0c0cb85855171c60c82c84ac693ec28b5640",
+  "source_evidence_plan_sha256": "7d60cecad8c0f9a7b079745d2fad40e54ca564b8807afda0ba9c0c7ee6cd3d61",
+  "source_patch_sha256": "73aa11f13241d39702ed6e4ec3af12158993f81f1b2f438fb583c52c19360156",
+  "findings": [],
+  "retained_strengths": [
+    "The original issue describes the exact size-accounting defect, relevant subclasses and updated-key eviction edge case; these are public guidance rather than unexplained privileged hints.",
+    "The identical public probe changes LRU/FIFO growth checks from false to true while retaining the LFU and fresh-insert checks.",
+    "Search precedes the visible base Cache implementation read and subsequent popitem/subclass location search. The exact size-delta edit is grounded in that read.",
+    "All291 existing tests pass in the retained suite run.",
+    "The original oversized-value error is retained. The next intention correctly diagnoses the actual ValueError and the corrected executable probe exercises self-eviction, capacity growth, Cache/RR/LFU behavior, shrinking, default sizing and error paths.",
+    "The final summary is limited to the checks that actually execute and contains no identified future-result claim."
+  ],
+  "scope_notes": [
+    "The omitted _DefaultSize helper read is explicit. The getsizeof defect, accounting block and self-eviction solution are fully visible elsewhere; default-size behavior is checked executably after editing rather than explained from an unseen helper implementation.",
+    "The initial edge script incorrectly assigns12 to a maxsize10 cache and fails before its later assertions. The final edge claims rely on the separate corrected script that actually completes.",
+    "Non-issue edge assertions are after-only checks, not evidence that every neighboring behavior is unchanged from base.",
+    "This success is from teacher attempt1, not first-attempt success. Multiple checks and an intentional real recovery exceed one-check guidance but remain within measured student caps.",
+    "The issue is explicitly AI-authored and already contains the repair direction; the trace is not evidence of discovering that diagnosis unaided."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 10905,
+    "generated_tokens": 4461,
+    "tool_calls": 12,
+    "turns": 13,
+    "virtual_l4_seconds": 148.00267626200264,
+    "real_l4_qualified": false
+  },
+  "preservation": "Conditional semantic approval is separate from automatic acceptance. The failed original check, successful recovery and omitted helper observation remain preserved."
+}
