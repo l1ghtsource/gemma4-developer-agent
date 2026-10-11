@@ -208,6 +208,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             alignment,
                             (root / "policy/compression/evidence.md").read_text(),
                             previous_error,
+                            preserve_reads=config.version == "teacher_factory_v5",
                         )
                     (short_dir / "compression_request.json").write_text(
                         json.dumps(request, ensure_ascii=False)
@@ -236,6 +237,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             {t["function"]["name"] for t in long["tools"]},
                             config.student,
                             alignment,
+                            preserve_reads=config.version == "teacher_factory_v5",
                         )
                         write_json(short_dir / "evidence-plan.json", proposal.model_dump())
                     else:
@@ -275,13 +277,43 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         )
                         if not ctx.patch_submitted or not ctx.submitted_patch:
                             raise ValueError("Replay did not submit a nonempty production patch")
-                        if plan.final:
+                        if plan.final and config.rationale_mode == "selection":
                             messages.append({"role": "assistant", "content": plan.final})
                         write_json(short_dir / "messages.json", messages)
                         write_json(short_dir / "observations.json", observations)
                         (short_dir / "patch.diff").write_text(ctx.submitted_patch)
                     finally:
                         await asyncio.to_thread(sandbox.stop, container)
+                    if config.rationale_mode == "prefix_only":
+                        from gemma4_agent.trajectories.prefix_generation import (
+                            annotated_messages,
+                            generate_rationales,
+                        )
+
+                        if proposal is None:
+                            raise ValueError("Prefix annotation requires original action lineage")
+                        write_json(short_dir / "selected-plan.json", plan.model_dump())
+                        write_json(short_dir / "selected-evidence-plan.json", proposal.model_dump())
+                        write_json(short_dir / "selected-messages.json", messages)
+                        fresh_ledger = [
+                            json.loads(line)
+                            for line in (short_dir / "tools.jsonl").read_text().splitlines()
+                        ]
+                        plan = await generate_rationales(
+                            config,
+                            short_dir / "rationale-generation",
+                            task["problem_statement"],
+                            fresh_ledger,
+                            plan,
+                            (root / "policy/compression/rationale.md").read_text(),
+                        )
+                        proposal = proposal.model_copy(
+                            update={"steps": plan.steps, "final": plan.final}
+                        )
+                        messages = annotated_messages(messages, plan)
+                        write_json(short_dir / "plan.json", plan.model_dump())
+                        write_json(short_dir / "evidence-plan.json", proposal.model_dump())
+                        write_json(short_dir / "messages.json", messages)
                     from transformers import AutoTokenizer
 
                     tokenizer = AutoTokenizer.from_pretrained(
@@ -412,6 +444,10 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             ),
                             prefix_review_sha256=digest(short_dir / "prefix-review/result.json"),
                         )
+                        if config.rationale_mode == "prefix_only":
+                            record["rationale_generation_sha256"] = digest(
+                                short_dir / "rationale-generation/result.json"
+                            )
                     write_json(short_dir / "sft.json", record)
                     result.update(accepted=True, sft=str(short_dir / "sft.json"))
                     break

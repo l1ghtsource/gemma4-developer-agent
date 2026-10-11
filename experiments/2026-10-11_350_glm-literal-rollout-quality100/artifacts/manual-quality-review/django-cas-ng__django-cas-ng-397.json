@@ -1,0 +1,40 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "django-cas-ng__django-cas-ng-397",
+  "teacher_attempt": 0,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "approve_pending_complete_audit",
+  "semantic_review_passed": true,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all 12 selected actions/arguments/fresh observations, production diff, omitted initial listing/log action, assertion scope and final summary. Final approval requires the completed independent native/token/mask/usage audit for all100 outcomes.",
+  "source_record_sha256": "78941a376677742129b0062184e2608067a94dad1c72fe971ddff3cc83887bc1",
+  "source_tools_sha256": "351d4d42c1a4b1bd3ddf9eb0797b158c5ac5a4a1f27e8b218f707caefb67f62b",
+  "source_evidence_plan_sha256": "439c4dcc455ff0edfd42c7dd1a2df39835785ea7b8b9295885a7fc4366a4d9f5",
+  "source_patch_sha256": "1033120ef9da002edd370056721fbf9fa7fa5c7a90d1c696ac96cd151cef3a23",
+  "findings": [],
+  "retained_strengths": [
+    "The issue explains the case-normalization/attribute-renaming interaction and proposes the relevant username special case, so the diagnosis is grounded in public task information.",
+    "Search locates the rename path before production reads. Two source reads show normalization, attribute renaming, lookup and eventual user update.",
+    "The identical issue-derived probe changes from false to true. A real debug action shows the uncleaned username overwriting the initial cleaned value before the edit.",
+    "The single scoped production edit prevents overwriting username while continuing to apply other attributes.",
+    "A fresh three-login assertion actually demonstrates one database user, a cleaned username and the retained email attribute; these are assertions rather than prints alone.",
+    "All 61 collected repository tests actually pass in the displayed final test action, so the final test-count claim is supported.",
+    "No future-result claim or invented observation was identified. All causal actions remain; only the initial unrelated listing/log action was removed."
+  ],
+  "scope_notes": [
+    "The phrase 'issue reproduction script' refers to the judge-generated issue-derived public check supplied in the task contract; the original issue supplies a code-change example, not that exact Django setup script.",
+    "The initial public check uses one authentication and primarily detects username normalization. The later retained three-login check directly covers duplicates.",
+    "The email assertion is after-only; it proves current application of that attribute, not a paired base/current comparison of every attribute behavior.",
+    "The trace includes both targeted and full-suite checks despite the one-check student guidance. Their observed combined runtime is small; this policy tension is recorded instead of silently changing actions or the frozen policy."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 10499,
+    "generated_tokens": 3363,
+    "tool_calls": 12,
+    "turns": 13,
+    "virtual_l4_seconds": 114.62941183500696,
+    "real_l4_qualified": false
+  },
+  "preservation": "Approval is conditional and separate from the automatic export; no original action, observation, policy or outcome changed."
+}

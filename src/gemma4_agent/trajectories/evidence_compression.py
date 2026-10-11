@@ -157,6 +157,8 @@ def evidence_request(
     alignment: AlignmentDecision,
     policy: str,
     error: str,
+    *,
+    preserve_reads: bool = False,
 ) -> list[dict[str, str]]:
     # Private teacher reasoning can mention the answer. It is not a student rationale source.
     payload = {
@@ -176,7 +178,9 @@ def evidence_request(
         "output_schema": EvidenceSelection.model_json_schema(),
         "full_evidence_required": True,
         "essential_source_indices": sorted(
-            essential_source_indices(rollout["executed_tools"], alignment)
+            essential_source_indices(
+                rollout["executed_tools"], alignment, preserve_reads=preserve_reads
+            )
         ),
         "essential_action_rule": "Retain EVERY listed original index unchanged, even if its file is not edited. Investigation and checks are part of the demonstration, not dispensable decoration.",
         "source_edit_dependencies": [
@@ -194,6 +198,14 @@ def evidence_request(
             if row["tool"] in {"edit_file", "write_file"}
         ],
     }
+    if preserve_reads:
+        payload["read_retention_rule"] = (
+            "Retain every first distinct successful file observation, including caller, "
+            "test, documentation and settings context displayed by read_file or shell readers. "
+            "Only later byte-identical reads of "
+            "the same path and displayed range may be omitted as duplicates. A passing "
+            "after-only check does not replace observed source or documentation context."
+        )
     return [
         {"role": "system", "content": policy},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
@@ -201,7 +213,7 @@ def evidence_request(
 
 
 def essential_source_indices(
-    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision, *, preserve_reads: bool = False
 ) -> set[int]:
     checks = [
         index
@@ -213,6 +225,13 @@ def essential_source_indices(
     if len(checks) < 2 or first_search is None:
         raise ValueError("Original needs a successful search and original before/final checks")
     essential = {checks[0], checks[-1], first_search}
+    if preserve_reads:
+        seen = set()
+        for index, row in enumerate(ledger):
+            key = successful_read_key(row)
+            if key is not None and key not in seen:
+                essential.add(index)
+                seen.add(key)
     for index in checks[1:-1]:
         result = ledger[index]["result"]
         try:
@@ -239,6 +258,49 @@ def essential_source_indices(
     if original_errors:
         essential.update(range(original_errors[0], len(ledger)))
     return essential
+
+
+def successful_read_key(row: dict[str, Any]) -> tuple[Any, ...] | None:
+    """Conservatively retain actual file excerpts, including common shell read routes."""
+    result = row["result"]
+    if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
+        return None
+    if row["tool"] == "read_file":
+        return (
+            row["tool"],
+            row["arguments"]["filepath"],
+            result.get("start_line"),
+            result.get("end_line"),
+            result.get("content"),
+        )
+    if row["tool"] != "run_command" or not result.get("stdout", "").strip():
+        return None
+    command = row["arguments"]["command"]
+    try:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|<>")
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:
+        return None
+    segments: list[list[str]] = [[]]
+    for token in tokens:
+        if token and set(token) <= set(";&|<>"):
+            segments.append([])
+        else:
+            segments[-1].append(token)
+    for segment in segments:
+        if not segment or not (
+            segment[0] in {"cat", "sed", "awk", "head", "tail", "grep", "rg"}
+            or segment[:2] in [["git", "grep"], ["git", "show"]]
+        ):
+            continue
+        for token in segment[1:]:
+            candidate = token.removeprefix("/workspace/")
+            if candidate.startswith(("-", "/", "../")):
+                continue
+            if re.search(r"(?:\.(?:py|md|rst|toml|yaml|yml|ini|cfg|json)|README)$", candidate):
+                return row["tool"], command, result["stdout"], result.get("stderr", "")
+    return None
 
 
 def expected_replay_errors(ledger: list[dict[str, Any]], proposal: EvidencePlan) -> dict[int, str]:
@@ -298,6 +360,8 @@ def compile_evidence_selection(
     tools: set[str],
     limits: StudentLimits,
     alignment: AlignmentDecision,
+    *,
+    preserve_reads: bool = False,
 ) -> tuple[CompactPlan, EvidencePlan]:
     """Select real teacher actions; the model cannot rewrite tool arguments or lineage."""
     selection = EvidenceSelection.model_validate_json(text)
@@ -332,7 +396,9 @@ def compile_evidence_selection(
         ],
         final=selection.final,
     )
-    return parse_evidence_plan(proposal.model_dump_json(), ledger, tools, limits, alignment)
+    return parse_evidence_plan(
+        proposal.model_dump_json(), ledger, tools, limits, alignment, preserve_reads=preserve_reads
+    )
 
 
 def parse_evidence_plan(
@@ -341,6 +407,8 @@ def parse_evidence_plan(
     tools: set[str],
     limits: StudentLimits,
     alignment: AlignmentDecision,
+    *,
+    preserve_reads: bool = False,
 ) -> tuple[CompactPlan, EvidencePlan]:
     proposal = EvidencePlan.model_validate_json(text)
     plan = parse_plan(
@@ -363,7 +431,7 @@ def parse_evidence_plan(
         raise ValueError(
             "Every original action must be retained exactly once or explicitly classified as omitted"
         )
-    protected = essential_source_indices(ledger, alignment)
+    protected = essential_source_indices(ledger, alignment, preserve_reads=preserve_reads)
     if not protected <= set(retained):
         raise ValueError(
             "Compression removed essential original source indices: "

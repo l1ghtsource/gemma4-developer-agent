@@ -1,0 +1,52 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "sgl-project__genai-bench-163",
+  "teacher_attempt": 0,
+  "compression_attempt": 1,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all 15 selected actions, exact arguments, fresh observations, production diff, complete omission map, final summary and relevant prefix-review verdict. Complete independent dataset audit remains pending.",
+  "source_record_sha256": "26dff58378db813f7ce0ccbc8edb6b2d1d9459b86f3128a1ca848ab77c263c6a",
+  "source_tools_sha256": "f9e4ebc0928c392dd2fe02d0beaeb9f8da9479fd245e43decaa5c4433145da54",
+  "source_evidence_plan_sha256": "87560deef64e064625eb79e9cf6596e533fa0bba0845aa4de36b282241be53de",
+  "source_patch_sha256": "d98cc8c1dff2dc4da3c550c72e59e8f21329852bd6058bd7457ed50adb8d5e56",
+  "findings": [
+    {
+      "category": "future_observation_claim",
+      "compact_action_index": 10,
+      "assistant_message_index": 22,
+      "claim": "some failures appear, so investigate whether they are related to the edit",
+      "available_prefix": "One original edge-case harness failed with a missing environment attribute, then the corrected harness completed. No tests/user suite failure has been observed yet.",
+      "first_support": "The pending action 10 runs tests/user and reports 18 failed and 176 passed.",
+      "automatic_reviewer": "step-10/answer.txt accepted both causal flags despite this pending-result claim.",
+      "automatic_reviewer_sha256": "193aca20157b72ac99a2dbdeba00fb066b5a72811c3354e896eb98412df3be7f"
+    },
+    {
+      "category": "self_confirming_auxiliary_check",
+      "compact_action_index": 9,
+      "detail": "The usage-only fixture does not set finish_reason. The actual stderr says the empty-choices usage chunk is skipped and no usage information was returned. The assertion tokens_received == 1 instead passes through environment.sampler.get_token_length.return_value = 1. This checks the fallback, not extraction of usage-only chunk tokens. The final summary claims usage chunks were verified without this limitation. The unchanged issue-only no-space/spaced SSE assertions remain meaningful."
+    },
+    {
+      "category": "policy_behavior_mismatch",
+      "detail": "The student policy asks for one bounded check, but the selected trace includes broad user tests, baseline comparisons and several auxiliary checks. Recovery is genuinely executed and must not be removed merely to hide the failure. A future revision must declare compatible student guidance."
+    }
+  ],
+  "retained_strengths": [
+    "Same original issue-only assertions show no-space SSE fails on base and passes after the edit; spaced SSE continues passing.",
+    "Executed search and complete visible old strings precede exact production edits.",
+    "An actual CommandError and its environment/sampler investigation and recovery are retained.",
+    "Targeted OpenAI/Azure/Together tests report 86 passed; broad failures and baseline evidence are preserved instead of called a green suite.",
+    "Only one intermediate identical successful public check is omitted; every omitted original index is explicit.",
+    "The original issue already contains a proposed fix; this source hint is not a new private-reference injection, but reduces the demonstration's independent problem-solving difficulty."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 15375,
+    "generated_tokens": 4331,
+    "tool_calls": 15,
+    "turns": 16,
+    "virtual_l4_seconds": 162.5716886149869,
+    "real_l4_qualified": false
+  },
+  "preservation": "Original acceptance, actions, observations, policies and automatic exports remain unchanged. This hold is separate manual evidence, not a rewritten outcome."
+}

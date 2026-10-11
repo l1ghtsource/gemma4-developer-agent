@@ -1,0 +1,50 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "wyfo__apischema-597",
+  "teacher_attempt": 0,
+  "compression_attempt": 1,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all18 selected actions/arguments/fresh observations, patch, all omission explanations and actual omitted git-search errors, error recovery and final claims.",
+  "source_record_sha256": "94905ae286eb971e6d719ce29828a8895352192e8ea33fb2c08c8770527b150e",
+  "source_tools_sha256": "0af21198b18bdec2db72622e61f0766684e3bfba6edbf182767dc27c65ef4c0f",
+  "source_evidence_plan_sha256": "64dadca366a6e5a369cf0d202c67731104dfe939e8517071ce5c67f022fd10aa",
+  "source_patch_sha256": "b4d51e46366de520108fed58cf1fca5dd1d84a63e9663f56957cfaec0f6f5064",
+  "findings": [
+    {
+      "kind": "future_result_claim",
+      "assistant_message": 26,
+      "retained_action": 12,
+      "quote": "an import error in test_refs.py may stop collection",
+      "detail": "No preceding selected observation mentions test_refs.py or an import failure. The pending action's result first reveals that exact collection error. Tentative wording does not make this precise future observation available in the prefix."
+    },
+    {
+      "kind": "premature_baseline_equivalence_claim",
+      "assistant_message": 28,
+      "quote": "the module with the pre-existing import error",
+      "detail": "The clean-base reproduction occurs only at retained action15, after this rationale. At this point the error has been observed only on the patched tree."
+    }
+  ],
+  "retained_strengths": [
+    "The identical issue-derived invalid/valid regex probe shows the requested transition while retaining valid deserialization.",
+    "Search, actual re.error hierarchy and source of ValueErrorCatcher/ConversionMethod support the diagnosis before editing.",
+    "The exact old production block is visible and the new deserializer wraps re.error rather than broadly changing all converter exceptions.",
+    "A real TypeError from calling err.errors() is preserved and recovered using the actual attribute, followed by observed payload/constraint/round-trip outputs.",
+    "The real clean-base collection recheck is retained, and the final discloses the test_refs.py collection limitation."
+  ],
+  "scope_notes": [
+    "The min_len and round-trip checks print observed values; they are not assertion-based paired base/current invariance checks.",
+    "Original failed git grep commands emit fatal revision errors while shell pipelines return zero; compression drops these technical detours. They must not be described as successfully executed searches.",
+    "The passing integration result includes one xfailed test. No full repository green claim is warranted without the explicitly reported collection caveat."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 10086,
+    "generated_tokens": 2565,
+    "tool_calls": 18,
+    "turns": 19,
+    "virtual_l4_seconds": 94.35152982780802,
+    "real_l4_qualified": false
+  },
+  "preservation": "All actual observations and automatic acceptance stay intact. The native-valid repair is held for causal annotation errors, not relabeled as a failing patch."
+}

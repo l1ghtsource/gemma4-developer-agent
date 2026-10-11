@@ -47,3 +47,25 @@ attempt yields and complete/unknown cost. Compare coverage and retained mechanis
 against348 without treating reference-aware yield as blind teacher pass@1 or Gemma
 quality. Automatic model judgment is fallible; a native patch pass alone is not
 training-data approval. Results pending. Stopped349 remains partial:23 completed,1 automatic acceptance held for unsupported future observation,77 unfinished. No prior results or reused fixture judgments enter this fresh research collection.
+
+## Interim manual review
+
+The first12 automatic acceptances have separate byte-bound reviews in
+`artifacts/manual-quality-review/`. Three pass semantic inspection pending the
+complete independent audit: Docling, Django CAS and tqec. Nine are held. Their
+patches and native outcomes remain preserved; a hold does not relabel a passing
+patch as failing. This is an interim review, not the final yield of the100-task cohort.
+
+Repeated failures include precise future test-error claims despite automatic
+prefix-review acceptance, an issue-unspecified exact logging-message expectation,
+discarded documentation/caller/integration evidence and a frozen workspace-policy
+conflict. Read each decision for exact action positions, observed strengths and
+scope caveats. Native acceptance and model-review acceptance are insufficient for
+training approval.
+
+A source-pinned, CPU-checked human curator is registered separately in
+`registrations/manual-curation-v1/`. It must run only after all100 outcomes and the
+exact350 independent audit/report, with reviews covering every automatic acceptance.
+It emits a new approved subset/provenance and preserves the original exports. A
+prefix-only annotation/source-retention descendant is prepared outside the frozen
+worker inputs; it has no actual GLM/native compatibility or collection result yet.

@@ -1,0 +1,40 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "fgmacedo__python-statemachine-605",
+  "teacher_attempt": 0,
+  "compression_attempt": 2,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "approved_for_training": false,
+  "review_scope": "Complete original issue and all eight retained actions/arguments/fresh observations, production diff, final claims, and omitted original documentation/test source. This is an interim semantic decision, separate from the automatic export.",
+  "source_record_sha256": "c10b31afee14e726cb3a00ca1ee330f71ac4a57db1daebee2a36c4b04fe18fc4",
+  "source_tools_sha256": "ec12ea08d5b6cd622ecfee33023de5e792457a12a36e8e0ce0c930191b6dee7e",
+  "source_evidence_plan_sha256": "2657a985a96f507230871f76a4567d334fb2b463bc16f49970f2ff7c3cba3d9d",
+  "source_patch_sha256": "1c0133cd68720e8f6dd3818650b536b9e22f6bae49415b81e1719b3864c69f24",
+  "findings": [
+    {
+      "kind": "lost_documentation_dependency",
+      "retained_action": 3,
+      "detail": "The edit adds '.. deprecated:: 3.0.0' and a configuration_values reference while compression drops the actual API autodoc/configuration read and upgrade-to-3 documentation read (original actions 5 and 8). The retained property read shows a getter warning and configuration but neither the deprecation version nor why editing a property docstring fixes the API documentation. Those original reads provide this context. The setter-only public warning probe cannot replace this documentation evidence."
+    }
+  ],
+  "retained_strengths": [
+    "The same issue-derived public assertions show setter_warns false before and true after, with getter_still_warns true in both cases.",
+    "Search precedes the production read, and the exact source block is visible before the edit.",
+    "The edit keeps the setter behavior and matches the existing getter warning.",
+    "The final report limits its test claim to the observed 74 named targeted tests; no future-result claim was identified."
+  ],
+  "scope_notes": [
+    "Dropping a 102-second full-suite action is consistent with the student command watchdog; that omission alone is not the rejection reason.",
+    "The original contains useful documentation context. Holding the compact record does not imply its production patch or native tests failed."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 6921,
+    "generated_tokens": 1425,
+    "tool_calls": 8,
+    "turns": 9,
+    "virtual_l4_seconds": 51.094990045001545,
+    "real_l4_qualified": false
+  },
+  "preservation": "The automatic record and all original/compressed attempts remain unchanged. A separately registered revision must preserve the missing source dependencies and freshly replay it before reconsideration."
+}

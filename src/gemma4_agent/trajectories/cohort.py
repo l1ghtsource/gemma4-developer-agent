@@ -37,6 +37,10 @@ BENCHMARK_OWNERS = {
 
 
 def validate_policy(config: CollectionConfig, policy: Path) -> None:
+    if config.rationale_mode == "prefix_only" and (
+        config.mode != "reference_rollout" or config.version != "teacher_factory_v5"
+    ):
+        raise ValueError("Prefix-only annotation requires version5 reference rollout")
     if config.mode != "reference_rollout":
         return
     for path in (
@@ -48,8 +52,16 @@ def validate_policy(config: CollectionConfig, policy: Path) -> None:
     ):
         if not (policy / path).is_file():
             raise ValueError("Three-stage collection requires a frozen policy: " + path)
-    if config.version != "teacher_factory_v4" or not config.teacher_tokenizer:
-        raise ValueError("Three-stage collection requires version4 and exact teacher tokenizer")
+    if (
+        config.version not in {"teacher_factory_v4", "teacher_factory_v5"}
+        or not config.teacher_tokenizer
+    ):
+        raise ValueError("Three-stage collection requires version4/5 and exact teacher tokenizer")
+    if config.version == "teacher_factory_v5":
+        if config.rationale_mode != "prefix_only":
+            raise ValueError("Version5 requires prefix-only annotation")
+        if not (policy / "compression/rationale.md").is_file():
+            raise ValueError("Prefix-only annotation requires a frozen rationale policy")
 
 
 def select_tasks(

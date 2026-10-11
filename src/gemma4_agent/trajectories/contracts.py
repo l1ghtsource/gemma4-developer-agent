@@ -23,9 +23,14 @@ class StudentLimits(StrictRecord):
 
 class CollectionConfig(StrictRecord):
     version: Literal[
-        "teacher_factory_v1", "teacher_factory_v2", "teacher_factory_v3", "teacher_factory_v4"
+        "teacher_factory_v1",
+        "teacher_factory_v2",
+        "teacher_factory_v3",
+        "teacher_factory_v4",
+        "teacher_factory_v5",
     ] = "teacher_factory_v2"
     mode: Literal["blind", "reference_guided", "reference_rollout"] = "blind"
+    rationale_mode: Literal["selection", "prefix_only"] = "selection"
     planner_output_tokens: int = Field(default=32768, ge=1024)
     planner_reasoning_effort: Literal["low", "high", "max"] = "low"
     seed: str = "glm-w4-training-100-v1"

@@ -1,0 +1,48 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "bwhmather__ssort-108",
+  "teacher_attempt": 0,
+  "compression_attempt": 1,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "approved_for_training": false,
+  "review_scope": "Original issue, all 13 selected actions, exact arguments, fresh observations, production diff, omission map, final summary, provider summary and the relevant prefix-review verdict. Complete independent dataset audit remains pending.",
+  "source_record_sha256": "7f9e10777ce97c7991c87614c94e902175e3e5805a632057cb46fb8a327d261b",
+  "source_tools_sha256": "6e3ba83b5b336bcf7d564bbd1f8f46ef491f7fc42320bad8c0a63ed2a9e4df8c",
+  "source_evidence_plan_sha256": "5acede33edca80a67be8f9f61359b7b90d465d1087f86a1f29f0536ca2679dd1",
+  "source_patch_sha256": "3c451564cc0c812bd28f66c19a9597884c635065614df281252d14cceb4b6a40",
+  "findings": [
+    {
+      "category": "future_observation_claim",
+      "compact_action_index": 10,
+      "assistant_message_index": 22,
+      "claim": "check whether the remaining test_ast.py failures relate to the change",
+      "available_prefix": "The unchanged public check passes, two targeted modules report 29 passed, edge checks pass, and test_tests.py fails collection because yaml is missing. No observed test_ast.py failure appears before action 10.",
+      "first_support": "The pending action 10 reports four failures and names ParamSpec and TypeVarTuple failures in tests/test_ast.py.",
+      "automatic_reviewer": "step-10/answer.txt accepted uses_only_available_evidence and no_future_observation_claims; manual inspection contradicts that verdict.",
+      "automatic_reviewer_sha256": "d322e809efcf12a5bf17f6cd278ed5a0127f817d9ae93854e0ac0b80ff470c7b"
+    },
+    {
+      "category": "policy_behavior_mismatch",
+      "detail": "The exported student policy asks for one bounded check and prohibits broad discovery, while retained actions include targeted tests, a full-suite collection attempt, the rest of the suite and baseline comparisons. These are genuine original recovery actions, not fabricated observations; the mismatch still needs a declared policy correction in a future immutable revision. Current actions and policy remain unchanged."
+    }
+  ],
+  "retained_strengths": [
+    "Real failing base check and identical successful post-edit check.",
+    "Executed repository search before production source reading and a visible exact replacement.",
+    "Caller search and existing tests precede the minimal single-file edit.",
+    "Actual collection failure and baseline investigation remain visible; pytest failures hidden by pipeline exit zero are not relabelled as passes.",
+    "All 13 original actions are retained, with no omissions or invented tool arguments.",
+    "Final summary distinguishes targeted passing tests from pre-existing suite failures."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 7687,
+    "generated_tokens": 1877,
+    "tool_calls": 13,
+    "turns": 14,
+    "virtual_l4_seconds": 72.61022548492845,
+    "real_l4_qualified": false
+  },
+  "next_revision_hypothesis": "Select actions with the complete ledger, but generate each intention in a separate prefix-only request after fresh execution observations are available. Generate the final summary only from the completed fresh ledger. Do not expose omitted, future or privileged observations to either writer. This hypothesis has not passed actual GLM compatibility or quality gates.",
+  "preservation": "No original outcome, plan, observation, policy, automatic export or reviewer verdict was rewritten."
+}

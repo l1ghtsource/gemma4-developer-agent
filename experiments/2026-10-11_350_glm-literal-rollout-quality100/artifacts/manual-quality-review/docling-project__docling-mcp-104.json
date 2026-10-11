@@ -1,0 +1,39 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "docling-project__docling-mcp-104",
+  "teacher_attempt": 0,
+  "compression_attempt": 1,
+  "automatic_acceptance": true,
+  "manual_decision": "approve_pending_complete_audit",
+  "semantic_review_passed": true,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all 10 selected actions, exact arguments and fresh observations, production diff, two omitted actions, coverage and final summary. Final training approval additionally requires the completed independent native/token/mask/usage audit of all100 outcomes.",
+  "source_record_sha256": "903c53f02c0d3110fcd9c2ce176463830714e8e5ab052444cc677ccafa79ea0c",
+  "source_tools_sha256": "c0fd0d0789e0047e86f1bb872b56d97724b0f028389072df570cb94688ca60ce",
+  "source_evidence_plan_sha256": "499c97d9d86c71eaa810285265619d00fe0cfc1a5e0ec6ba8fa3134012ed8eb3",
+  "source_patch_sha256": "e48029599d84d492acf86ac4ffbc2e050bde6681f0d2d01df751d443ed8cc41e",
+  "findings": [],
+  "retained_strengths": [
+    "The issue expressly permits either changing the default or improving the error message; this trace implements the latter alternative.",
+    "Identical before/after assertions check the requested local-mode hint and preserve ValueError without a service URL. They do not require an unspecified exact new message.",
+    "Actual search precedes production reads; settings, the remote converter and the calling factory are visible before the edit.",
+    "The environment-variable rename is supported by observed settings source, rather than inferred from the private patch.",
+    "Exact old source is visible, the single-file edit is scoped, and 13 existing remote/factory tests actually pass.",
+    "The only omissions are a redundant test-file listing and documentation reads; source settings, caller/default/fallback context and the real public behavior transition remain.",
+    "No future-result claim, invented tool response, verifier-based assertion or broad suite-pass claim was identified."
+  ],
+  "scope_notes": [
+    "This is an error-message repair, not proof that local document conversion now works or that the default changed.",
+    "Remote/factory tests are a named subset; they do not certify the whole repository suite.",
+    "The short final phrase 'with no regressions' is supported within the shown ValueError invariant and passing named test subset, not all untested behavior."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 9781,
+    "generated_tokens": 1476,
+    "tool_calls": 10,
+    "turns": 11,
+    "virtual_l4_seconds": 62.580106405137826,
+    "real_l4_qualified": false
+  },
+  "preservation": "Approval is conditional, separate from the automatic export; no original action, observation, policy or outcome changed."
+}

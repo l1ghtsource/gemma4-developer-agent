@@ -104,12 +104,32 @@ def audit_rollout_record(
         {t["function"]["name"] for t in solve["tools"]},
         config.student,
         alignment,
+        preserve_reads=config.version == "teacher_factory_v5",
     )
+    replay = [json.loads(line) for line in (short_dir / "tools.jsonl").read_text().splitlines()]
+    if config.rationale_mode == "prefix_only":
+        from gemma4_agent.trajectories.prefix_generation import audit_rationales
+
+        if (
+            plan.model_dump() != json.loads((short_dir / "selected-plan.json").read_text())
+            or proposal.model_dump()
+            != json.loads((short_dir / "selected-evidence-plan.json").read_text())
+            or digest(short_dir / "rationale-generation/result.json")
+            != record["rationale_generation_sha256"]
+        ):
+            raise ValueError("Prefix annotation selector or provider provenance changed")
+        plan = audit_rationales(
+            short_dir / "rationale-generation",
+            task["problem_statement"],
+            replay,
+            plan,
+            (root / "policy/compression/rationale.md").read_text(),
+        )
+        proposal = proposal.model_copy(update={"steps": plan.steps, "final": plan.final})
     if proposal.model_dump() != json.loads(
         (short_dir / "evidence-plan.json").read_text()
     ) or plan.model_dump() != json.loads((short_dir / "plan.json").read_text()):
         raise ValueError("Compression preservation map changed")
-    replay = [json.loads(line) for line in (short_dir / "tools.jsonl").read_text().splitlines()]
     from gemma4_agent.trajectories.sandbox import check_replay_tool_error
 
     expected_errors = expected_replay_errors(ledger, proposal)

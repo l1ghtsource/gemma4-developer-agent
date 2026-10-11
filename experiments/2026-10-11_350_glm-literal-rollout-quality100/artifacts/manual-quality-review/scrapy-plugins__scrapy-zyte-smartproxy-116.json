@@ -1,0 +1,41 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "scrapy-plugins__scrapy-zyte-smartproxy-116",
+  "teacher_attempt": 0,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all18 selected actions/arguments/fresh observations, full four-part production source reads, patch and final claims; omitted actual HttpProxyMiddleware integration source was also inspected.",
+  "source_record_sha256": "c009064301d71c5104e5941ac4f2f0abfe03f5d18e09b7f56881cc38cde23a66",
+  "source_tools_sha256": "6d21c296ed28c49b997e7ecfa485a85749378ae1093e7afdf4ec63eec5ad0ea2",
+  "source_evidence_plan_sha256": "08dc3dc6f19924e504aff3a4e40501836aa83c89f26475fc438cafd43dca7faf",
+  "source_patch_sha256": "def92553c74320410ee1fd19d82e99d5d90aa061201bf8c9b57eb0664342b150",
+  "findings": [
+    {
+      "kind": "lost_integration_dependency",
+      "detail": "Original action11 reads the actual HttpProxyMiddleware integration test showing credentials moved from meta URL to the Proxy-Authorization header and subsequent requests keeping that header. Compression removes it as superseded by an after-only live check. This loses the concrete source evidence for the copied-meta cause and why the new guard must leave an already authenticated authless-URL request untouched. The issue itself reports407 responses but does not describe this mechanism. The late integration check proves the patched scenario, not pre-edit understanding of that dependency."
+    }
+  ],
+  "retained_strengths": [
+    "Search precedes complete production reads, including URL construction, request authentication, response retries, defaults and fallback behavior.",
+    "The same issue-derived authless/default probe shows restore false then true while the default branch remains true.",
+    "The teacher actually probes _parse_proxy return values before using them; no invented tool response was identified.",
+    "The real after-edit integration check asserts both copied-meta authentication repair and preservation of a header-carrying request.",
+    "The displayed full tests/ run has44 passes and2 warnings, supporting the final test-count claim. No future-test outcome claim was identified."
+  ],
+  "scope_notes": [
+    "The issue lacks a standalone spider reproduction. The judge-generated authless-proxy fixture tests a plausible production-code mechanism rather than proving the reporter's private spider had exactly that cause.",
+    "The Python2 import fallback is not exercised in this Python3.12 replay.",
+    "This is a compression/context hold, not a claim that the actual patch or44-test run failed."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 16870,
+    "generated_tokens": 3156,
+    "tool_calls": 18,
+    "turns": 19,
+    "virtual_l4_seconds": 118.86240338091419,
+    "real_l4_qualified": false
+  },
+  "preservation": "All original integration evidence remains. A separate revision can retain that context and fresh observations; the current compressed record is not silently repaired."
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "ollama__ollama-python-444",
+  "teacher_attempt": 0,
+  "compression_attempt": 2,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "approved_for_training": false,
+  "review_scope": "Complete issue, all 14 selected actions, exact edits, actual results, no-omission map and final summary. Complete independent dataset audit is pending.",
+  "source_record_sha256": "46072bb1284048d6d6a822b563ab43a2f1084700d33d45b4f379bcbc811a2979",
+  "source_tools_sha256": "1c0a2dd48c190efe3b646a6c7f41b9031ebd0c610175aa0318cafc91d6ad556b",
+  "source_evidence_plan_sha256": "0d575110ad5eb25c5484725ee52ff5b15f0220aaffff1586a62774fa949f4c73",
+  "source_patch_sha256": "d6251e15af2f74f983c449ab1153723b738c32cb34e84cc30677dca1bb0a6c5e",
+  "findings": [
+    {
+      "category": "student_policy_conflict",
+      "compact_action_index": 4,
+      "detail": "The selected command inspects contextlib source through inspect.getsource. This is actual standard-library inspection, not evaluator leakage or an observed competition prohibition. It nevertheless contradicts the frozen student's instruction to keep source searches in /workspace and not inspect system packages. An unchanged-policy training export should not silently teach this exception. Preserve the valid behavior evidence, and resolve the policy/selection explicitly in a new revision."
+    }
+  ],
+  "retained_strengths": [
+    "Identical base/fix checks demonstrate missing versus working explicit sync and async close methods.",
+    "Actual sync/async source is fully visible before edits; no future-result claim was identified in the reviewed intentions.",
+    "Context-manager and idempotency assertions execute successfully, and the actual test run reports 85 passed.",
+    "No tool observation or original action is omitted or invented."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 8663,
+    "generated_tokens": 2297,
+    "tool_calls": 14,
+    "turns": 15,
+    "virtual_l4_seconds": 81.59710814818325,
+    "real_l4_qualified": false
+  },
+  "preservation": "Automatic/native acceptance and all original artifacts remain unchanged; this hold is about consistent training instructions."
+}

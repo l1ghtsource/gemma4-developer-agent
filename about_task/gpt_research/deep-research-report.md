@@ -187,6 +187,15 @@ cases separately, including manual scope caveats; they establish capability rath
 than training-data approval. The active gate is full100 outcomes, exact registered
 source audit, complete/unknown costs and manual review of every accepted record.
 
+A separately prepared revision addresses manual-review failures without changing350:
+protect observed supporting source/context and write each action intention from only
+its preceding fresh replay evidence. Implementation and actual compatibility gates
+are owned by the [trajectory component](../../src/gemma4_agent/trajectories/README.md#prepared-prefix-only-annotation-revision).
+CPU checks alone do not qualify it for collection. Finish and review350 first, then
+freeze a separate actual GLM/native/replay capability check before any descendant
+registration. Emit a separately auditable human-approved subset; automatic exports
+remain preserved even when manual inspection holds them.
+
 The user changed the active evaluation campaign to exact external317 (cv_v2) and
 requires deployable Kaggle packages for every new comparison. All previous native
 runs and queues were stopped with their evidence retained. Completed native mini-SWE

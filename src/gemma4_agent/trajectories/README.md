@@ -92,6 +92,35 @@ must exercise accepted and rejected cases before a full research collection star
 A semantic model verdict and deterministic replay establish collection gates,
 not improved Gemma solve quality or permission to start training.
 
+### Prepared prefix-only annotation revision
+
+Version5 with `rationale_mode=prefix_only` separates action selection from annotation.
+Its conservative selector also protects the first distinct successful file
+observation for every displayed path/range/content, including caller, documentation,
+test and settings context. This includes `read_file` and common shell source-display
+commands such as `sed`, `cat` and `git grep`; pipeline-only test summaries are not
+file excerpts. A later byte-identical duplicate may be removed. A
+post-edit success does not substitute for supporting source understanding. This
+revision may reject long originals that cannot retain those reads within limits.
+The unchanged selected tool arguments execute on fresh base first. A separate writer
+then receives only the original issue, preceding fresh observations and the pending
+action's name/arguments for each intention. It cannot see the selector's prose,
+pending observation, future actions, reference patch or private teacher reasoning.
+The final-summary writer receives only the complete fresh ledger. This is causal
+post-execution annotation, not a claim that the original teacher wrote those words
+online. [The writer policy](prompts/prefix_rationale.md) is frozen as
+`compression/rationale.md` for this revision.
+
+Original selector plans/messages remain separate artifacts. Only explanatory text
+changes; action order, arguments and all observations remain intact. Every writer
+request and answer is costed, and the independent auditor reconstructs the exact
+allowed prefix and annotations from provider journals. Existing semantic, prefix,
+native and Gemma budget/mask checks still apply. Restricted inputs reduce hindsight
+exposure but do not guarantee factual prose; final manual review remains mandatory.
+This prepared implementation has CPU behavioral checks only. It requires separately
+frozen actual GLM/native compatibility gates and a new immutable research registration
+before use; the running version4 campaign is unchanged.
+
 ## Inputs and execution
 
 Use an accepted native release containing sanitized solver tasks, base-only
@@ -221,3 +250,22 @@ Keep bulk data on the node and synchronize only code and compact research eviden
 Unknown benchmark or teacher pretraining overlap remains explicit. The isolation
 claim is limited to declared evaluation owners and conservative public benchmark
 exclusions. No unseen-repository quality claim follows from this pilot.
+
+## Human-approved export
+
+After the exact registered independent audit completes, manually inspect every
+automatic acceptance. Store one `manual_causal_trace_review_v1` JSON decision per
+ID in the experiment's `artifacts/manual-quality-review/`: include complete review
+scope, findings, attempts and SHA256 of the inspected `sft.json`, `tools.jsonl`,
+`evidence-plan.json` and `patch.diff`. A held example requires a reason. Semantic
+approval remains `approve_pending_complete_audit`; it does not alter producer data.
+
+Run `python -m scripts.trajectories.curate --root ROOT --reviews REVIEWS --output OUT
+--experiment EXPERIMENT` from the repository root or a separately registered analysis
+snapshot. The reusable curator refuses incomplete outcomes/audits, missing or changed
+manual evidence, foreign identities and empty approved exports. It creates a separate
+`sft-manual-approved.jsonl` and `provenance.json` only for records passing both checks.
+The provenance retains all human decisions, honest planned denominators, audit/run
+hashes and total provider cost including unknown usage. Automatic records, audited
+exports and held originals remain unchanged. This prepares data; it does not train
+or certify student solving quality.

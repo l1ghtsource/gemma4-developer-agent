@@ -1,0 +1,39 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "tqec__tqec-1069",
+  "teacher_attempt": 0,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "approve_pending_complete_audit",
+  "semantic_review_passed": true,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all seven retained actions/arguments/fresh observations, production diff, five omissions and final summary. Final approval still requires the complete independent native/token/mask/usage audit for all100 outcomes.",
+  "source_record_sha256": "173345d92f4aed9aec5258a0071e652e82b04761d1c42740d364d5da69f7c9cf",
+  "source_tools_sha256": "bb226612d8bb2d9ce3ebe157bb849b7964a7f0176ba92dae6c7165bcceb333e7",
+  "source_evidence_plan_sha256": "7743fb0b96430d6b4c2bd833e4c5f4a19875c7394a28c8d4babf9d8c2fef6176",
+  "source_patch_sha256": "e296f7b10ca706afb0959ce0662ee5df3dc1b3729f77ea7e0467f1b41dde0551",
+  "findings": [],
+  "retained_strengths": [
+    "The original issue explicitly states the empty-circuit return value and the expected dependent helper behavior.",
+    "The exact same probe exercises empty and coordinate-free circuits, the dependent shift helper and correct non-empty bounds before and after the edit.",
+    "Search precedes the complete production module read, which visibly includes the shift_to_only_positive consumer and both documented contracts.",
+    "The single-file early return preserves the existing reduction path for non-empty coordinates.",
+    "The final summary reports only the actual public checks and scoped diff; it does not claim tests omitted from the compact sequence passed.",
+    "No future-result claim, invented response or private expected value outside the public issue/source was identified."
+  ],
+  "scope_notes": [
+    "The compressor drops a real22-test regression run. The final makes no claim about that run; the identical public probe still includes a non-empty invariant and the direct dependent helper.",
+    "Omission8 says the subsequent test run is retained, while omission9 actually removes that run. This is an inaccurate omission explanation, preserved as metadata; source indices and actual compact actions make the removal explicit.",
+    "The compiler-level consumer is read after the edit; the direct helper consumer needed to justify this edit is already visible beforehand in shift.py.",
+    "No full repository regression or real L4/Gemma solving claim follows from this small repair."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 6638,
+    "generated_tokens": 1777,
+    "tool_calls": 7,
+    "turns": 8,
+    "virtual_l4_seconds": 60.726060367939695,
+    "real_l4_qualified": false
+  },
+  "preservation": "Conditional semantic approval is separate from the automatic export; all original test evidence, inaccurate omission metadata and current actions remain unchanged."
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "inertiajs__inertia-django-89",
+  "teacher_attempt": 0,
+  "compression_attempt": 1,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all 11 selected actions, exact arguments, fresh observations, production diff, no-omission map, final summary and alignment requirement/check definitions. Complete independent dataset audit remains pending.",
+  "source_record_sha256": "49a038f933b47bab538aae517f725c6412c10000201f288b6b7c127b37893530",
+  "source_tools_sha256": "a94f5ca88d7f2eac8a406f4b8fdeb8055018421f6b3929e8a81fb74c8db9baf9",
+  "source_evidence_plan_sha256": "ec0126c1add11a63ef0cb32b9ddd07456ea25617bec96dc565ea378d8e5cecfe",
+  "source_patch_sha256": "81bed52daf99f1e0df1a579b5ad5f366cd4a7799a5a5b6f1927ee69a1c6b099d",
+  "findings": [
+    {
+      "category": "public_assertion_overconstrains_issue",
+      "detail": "The issue requests logger.exception and gives an example message 'Error while calling ssr render endpoint.'. The declared requirement likewise asks for an error-level record with exc_info. The private judge's public check additionally requires 'SSR render request failed' in record.getMessage(), a different string found in the production patch and absent from the issue. That extra predicate would reject an otherwise correct logger.exception using the issue's own example message. It is copied into the first student command before source inspection. Native passing and correct before/after logging do not justify teaching this unnecessary private-target expectation."
+    }
+  ],
+  "retained_strengths": [
+    "Real base logging failure and preserved fallback become a successful identical post-edit check.",
+    "Actual search precedes source inspection; full old strings are visible before all three exact edits.",
+    "Source inspection includes the request flow, exception handler and unchanged fallback.",
+    "The 52-test run is visibly green and the final diff is scoped to one production file.",
+    "All 11 original actions remain, and no future-result claim was identified in the reviewed intentions."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 6279,
+    "generated_tokens": 1857,
+    "tool_calls": 11,
+    "turns": 12,
+    "virtual_l4_seconds": 64.1062904910921,
+    "real_l4_qualified": false
+  },
+  "next_revision_hypothesis": "Public assertions should check original functional obligations and existing invariants, without requiring unspecified new strings or implementation choices copied from the private production patch. Preserve the old assertion and outcome; correct the judge/check only in a separately frozen revision with fresh execution.",
+  "preservation": "No automatic outcome, original action, observation, policy, reference patch or export was changed."
+}

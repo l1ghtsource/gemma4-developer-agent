@@ -1,0 +1,35 @@
+{
+  "schema": "teacher_manual_curation_analysis_registration_v1",
+  "analysis_only": true,
+  "worker_run_sha256": "b02bb52fab06aeaf783ff9dc804e3ad34543c8ac3ef07a1c4d64832f9398fc01",
+  "cohort_manifest_sha256": "cf7fe7df1536da80e5533d87b63cd2aca56bf4ff2a2dae3fa583cb16e3395a47",
+  "cohort_root": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-reference-rollout-100-v2",
+  "source_hashes": {
+    "scripts/__init__.py": "390c367fbae0b18b195eb8c5f0f4d9347059edcf48d6eed5252a130435e2513a",
+    "scripts/trajectories/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scripts/trajectories/curate.py": "af246c56741dd765d5a34cc17e4bd0b41ad8d3a1da2a84752450a8a70c8ef4f4",
+    "src/gemma4_agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/trajectories/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/gemma4_agent/trajectories/contracts.py": "eebf97aedf14aec33d39f9e82f25b09e1606c046a052af16566eb3c9e2e060b7",
+    "src/gemma4_agent/trajectories/curation.py": "ce53efbeac41ca4ec89f7700d8fe62fb456e005a61de3ef0767a0287f1d05f4f",
+    "tests/trajectories/test_curation.py": "ac37fc700a3130a9e02af3473e758811d3cee9d47ddd4f776f5df3a4f04e5236",
+    "pyproject.toml": "f438ffb3c3e2f8ff56545d3c638f59c8cf2373599f160610c20e73c5aa82b938",
+    "uv.lock": "2f80fd8f9f7bd9ab0c9b9f4c413577996c00c7dca47718fcc542fc82da53cf13"
+  },
+  "python": "unresolved .venv-eval/bin/python; teacher-deps and official SDK pinned by experiment350",
+  "check_evidence": {
+    "repository_tests_passed": 1202,
+    "check_log_sha256": "75cc70b3db624bbd34a3c62db6271fbe5d77ed80ad0e8f8f520b35f8c97cfac8",
+    "curation_cpu_cases_passed": 9,
+    "quality_fixture_outputs_reused": false
+  },
+  "preconditions": [
+    "All100 original outcomes complete and controller has cleaned up",
+    "Independent require-complete audit and report executed from exact350 config/source/config/official-sdk",
+    "Every automatic acceptance has an exact-byte-bound manual decision"
+  ],
+  "writes": "Only a fresh manual-curation output directory; does not modify collection inputs/automatic exports/manual source decisions",
+  "expected_output": "sft-manual-approved.jsonl plus provenance.json",
+  "inference_or_training_launched": false,
+  "scope": "Human curation of native-audited real traces. Synthetic CPU tests establish fail-closed binding behavior only."
+}

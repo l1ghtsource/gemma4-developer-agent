@@ -1,0 +1,47 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "The-PR-Agent__pr-agent-3950",
+  "teacher_attempt": 0,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all16 retained actions/arguments/fresh observations, production diff, omitted actual repo-settings filter and test source, final summary and error recovery. This interim review does not change the automatic outcome.",
+  "source_record_sha256": "f780a380fd7258bdc4da77c9a0a4ca74cc1ef260823f71b20541b25ef873d053",
+  "source_tools_sha256": "27999ec4ca3dd4553174cb73f576e26b669e4c8542d1b2763b2944b69036d508",
+  "source_evidence_plan_sha256": "c37d24c533f8702941009c31eedb4ece79bd381a811436efa0b9ed69aa480967",
+  "source_patch_sha256": "daf85c3b4932f3c5a617a5814239ccea0923c861ed1c967d3ac288ac6e9ff11d",
+  "findings": [
+    {
+      "kind": "lost_caller_dependency",
+      "detail": "The compressor drops original action9, the actual repo-settings filter/consumer read, calling it background replaceable by after-only checks. That source shows how is_repo_host_only_key controls the real configuration merge. The compact trace retains the CLI consumer but loses this second required public entry-point context."
+    },
+    {
+      "kind": "unsupported_baseline_equivalence_claim",
+      "assistant_message": 34,
+      "quote": "pre-existing missing optional provider modules",
+      "detail": "The displayed full-suite action has82 collection errors and a later grep shows missing modules. No unchanged-base test run establishes that all82 errors were pre-existing. The final should report the observed collection limitation without asserting a baseline comparison."
+    }
+  ],
+  "retained_strengths": [
+    "The original issue names all six settings and the table to change. The same public predicate changes from false to true after a single production edit.",
+    "Search precedes the production read; the exact table and CLI consumer are visible before the edit.",
+    "A real AttributeError caused by the teacher's invented get_git_provider API is retained, followed by actual test-helper reading and correction to get_git_provider_with_context.",
+    "The corrected script executes the real repo-settings consumer with a fake external provider and reports all six host values preserved, all six CLI arguments rejected and the safe repo URL applied.",
+    "The final correctly reports201 passing applicable tests rather than a passing full repository suite. No pre-action future-result claim was identified."
+  ],
+  "scope_notes": [
+    "The end-to-end neighboring-key checks are after-only and print computed predicates. They demonstrate current behavior rather than paired unchanged behavior.",
+    "The issue suggests adding test cases, but the submitted production-only patch does not add them. Its existing and ad hoc checks are retained; the omission must not be described as implemented coverage.",
+    "Some provider-mode specifics in added comments came from original reads omitted by compression; the original source still exists for a future separately registered revision."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 15284,
+    "generated_tokens": 3896,
+    "tool_calls": 16,
+    "turns": 17,
+    "virtual_l4_seconds": 177.50199614201887,
+    "real_l4_qualified": false
+  },
+  "preservation": "All originals, rejected retries and the automatic export are unchanged. Reconsideration requires preserved caller evidence and a newly generated prefix-grounded final summary, freshly replayed and audited."
+}

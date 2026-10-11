@@ -1,0 +1,46 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "pnuckowski__aioresponses-232",
+  "teacher_attempt": 1,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "approved_for_training": false,
+  "review_scope": "Complete issue, all 15 selected actions and fresh results, exact production edits, four omissions, coverage and final summary. Full independent dataset audit is pending.",
+  "source_record_sha256": "65f1f6989f160a36a2ed4bdcd2620d150487498bbe69b20b286914c819e0f587",
+  "source_tools_sha256": "301757df80f99fa2b2e00083fb50c870f8d308f3417810964753f0e9e758a407",
+  "source_evidence_plan_sha256": "61c3ad285771f18fcb8850bf0dea5f9a88d24f4d77e5c2ff1c86b5ce02dc6452",
+  "source_patch_sha256": "e3b3ee0862249004071f74f3a1f28cb46781e1fd8ec61614ee2e2651a8f5f905",
+  "findings": [
+    {
+      "category": "future_observation_claim",
+      "compact_action_index": 6,
+      "assistant_message_index": 14,
+      "claim": "the summary shows many failures that need to be compared against the pre-change baseline",
+      "detail": "The pending action is the first retained pytest run. Its 49 failed / 25 passed summary is not available before this rationale. The preceding unchanged public check passes."
+    },
+    {
+      "category": "supporting_context_omission",
+      "detail": "The caller read of core.py is omitted because an after-edit matching-symmetry check supposedly replaces it. That check demonstrates a selected outcome but does not substitute for source-level understanding of the actual caller paths. The original supporting source remains preserved."
+    },
+    {
+      "category": "weak_auxiliary_assertion_and_summary",
+      "detail": "Repeated query parameters are printed rather than asserted. The final summary uses original action indices that are not the compact positions and describes the edge-case checks collectively, obscuring this limitation. The actual issue assertions, identical before/after failure-list comparison, and genuine assertion-failure recovery remain valuable."
+    }
+  ],
+  "retained_strengths": [
+    "Original issue inputs and decoded query expectation directly support the no-double-encoding check.",
+    "Search, visible old strings and minimal source edits are real.",
+    "Actual failed auxiliary assertion and subsequent investigation/recovery are preserved.",
+    "Sorted failing test lists are compared on base and patched code rather than relying only on equal failure counts."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 8154,
+    "generated_tokens": 2496,
+    "tool_calls": 15,
+    "turns": 16,
+    "virtual_l4_seconds": 101.03636628198645,
+    "real_l4_qualified": false
+  },
+  "preservation": "No original or automatic outcome, omission, observation or summary was changed."
+}

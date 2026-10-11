@@ -229,6 +229,63 @@ def test_compression_retains_search_cause_and_differential(
     check_causal_replay(plan, ledger, PATCH, alignment)
 
 
+@pytest.mark.parametrize("duplicate", [False, True])
+@pytest.mark.parametrize("shell_read", [False, True])
+def test_conservative_selection_retains_supporting_reads_not_only_changed_source(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision, duplicate: bool, shell_read: bool
+) -> None:
+    if shell_read:
+        ledger[1] = {
+            "tool": "run_command",
+            "arguments": {"command": "cd /workspace && sed -n '1,50p' core.py"},
+            "result": {"status": "ok", "exit_code": 0, "stdout": "Original production source."},
+        }
+    read = deepcopy(ledger[1])
+    if not duplicate:
+        if shell_read:
+            read["arguments"]["command"] = "cd /workspace && cat docs/api.md | head -60"
+            read["result"]["stdout"] = "The API page renders source docstrings."
+        else:
+            read["arguments"]["filepath"] = "docs/api.md"
+            read["result"]["content"] = "The API page renders source docstrings."
+    original = [*ledger[:2], read, *ledger[2:]]
+    selection = {
+        "retained_actions": [
+            {"source_index": i, "analysis": "Inspect or update the observed source."}
+            for i in range(len(original))
+            if i != 2
+        ],
+        "omissions": [
+            {
+                "source_index": 2,
+                "category": "duplicate" if duplicate else "unrelated_detour",
+                "reason": "Later checks supposedly replace the observed documentation context.",
+            }
+        ],
+        "requirement_coverage": [
+            {
+                "identifier": "fix",
+                "source_indices": [1, 3, 4, 5],
+                "explanation": "Source and unchanged checks support the fix.",
+            }
+        ],
+        "final": "Implemented the requested behavior.",
+    }
+    args = (
+        json.dumps(selection),
+        original,
+        {r["tool"] for r in original},
+        StudentLimits(),
+        alignment,
+    )
+    compile_evidence_selection(*args)
+    if duplicate:
+        compile_evidence_selection(*args, preserve_reads=True)
+    else:
+        with pytest.raises(ValueError, match="essential original source indices"):
+            compile_evidence_selection(*args, preserve_reads=True)
+
+
 @pytest.mark.parametrize("removed", [0, 2, 4])
 def test_compression_cannot_drop_essential_steps(
     ledger: list[dict[str, Any]], alignment: AlignmentDecision, removed: int
