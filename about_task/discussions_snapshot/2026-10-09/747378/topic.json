@@ -1,0 +1,14 @@
+{
+  "id": 747378,
+  "title": "Free Zero-PII Financial Dataset & Starter Notebook for Agentic LLM Fine-Tuning 🚀",
+  "url": "/competitions/gemma-4-developer-agent/discussion/747378",
+  "postDate": "2026-10-08T17:10:35.933Z",
+  "lastCommentDate": null,
+  "authorName": "M&S Data Labs",
+  "authorUrl": "https://www.kaggle.com/sabbah99",
+  "votes": -7,
+  "commentCount": 0,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hello Kaggle community,</p>\n<p>While experimenting with agentic workflows and multi-step reasoning for automated tasks, I noticed that finding robust, privacy-compliant financial datasets is a major bottleneck for developers. </p>\n<p>To support teams building autonomous agents and running SFT pipelines, we published a structured zero-PII evaluation dataset built on a 13-element enterprise framework. It includes complete action traces and validation schemas.</p>\n<p>You can explore the schema and run the evaluation notebook directly <a href=\"https://www.kaggle.com/code/sabbah99/financial-agentic-ai-sft-starter-free-data\" target=\"_blank\">here</a>:</p>\n<p>Best of luck to everyone in this challenge. I'd love to hear your thoughts or feedback on how you handle agent validation!  </p>"
+}

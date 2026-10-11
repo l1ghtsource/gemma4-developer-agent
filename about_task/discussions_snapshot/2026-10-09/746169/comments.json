@@ -1,0 +1,59 @@
+[
+  {
+    "id": 3533579,
+    "authorName": "RISHAV KUMAR",
+    "authorUrl": "",
+    "postDate": "2026-10-06T12:07:26.543Z",
+    "content": "<p>same issue is this an issue from the oraganizers ?</p>",
+    "votes": 1,
+    "replies": [
+      {
+        "id": 3533582,
+        "authorName": "Sukhendu Sain",
+        "authorUrl": "",
+        "postDate": "2026-10-06T12:10:30.150Z",
+        "content": "<p>no, this is our own agent taking more than the set limit of 120 hours for the 120 tasks</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  },
+  {
+    "id": 3533525,
+    "authorName": "ayoub diri",
+    "authorUrl": "",
+    "postDate": "2026-10-06T10:00:29.883Z",
+    "content": "<p>120 tasks </p>",
+    "votes": 1,
+    "replies": [
+      {
+        "id": 3533584,
+        "authorName": "Sukhendu Sain",
+        "authorUrl": "",
+        "postDate": "2026-10-06T12:11:22.830Z",
+        "content": "<p>that's weird…. i all this time thought, it ran on only 50% (60 of them)…. that's why I was giving 12mins/task to my agent…</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  },
+  {
+    "id": 3533514,
+    "authorName": "kingofeverything",
+    "authorUrl": "",
+    "postDate": "2026-10-06T09:29:01.130Z",
+    "content": "<p>i think maybe around 120 tasks</p>",
+    "votes": 1,
+    "replies": [
+      {
+        "id": 3533585,
+        "authorName": "Sukhendu Sain",
+        "authorUrl": "",
+        "postDate": "2026-10-06T12:12:19.613Z",
+        "content": "<p>yes, i think its 120 tasks, which seems weird… i thought it did on only 60 tasks (50%)</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  }
+]

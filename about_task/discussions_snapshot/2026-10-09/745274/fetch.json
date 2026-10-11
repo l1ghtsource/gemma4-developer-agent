@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:22:58.209103+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "8d00742da267fb9523a28fe4debfaf16800e0bcdac2efafe95511edddf6333ab",
+  "comments_sha256": "7d7d6e3beb38fe06e5ca8c569b92108b6abd2707d3ee83f1fb3596cd0adb0f32",
+  "error": null,
+  "listed_metadata": {
+    "id": 745274,
+    "title": "Discussion : Are you guys seeing gains with distillation? What's your setup?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745274",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-02T21:16:35.681Z",
+    "lastCommentPostDate": "2026-10-05T05:10:23.603Z",
+    "isSticky": false
+  }
+}

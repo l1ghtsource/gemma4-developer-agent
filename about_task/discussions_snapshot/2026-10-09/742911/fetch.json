@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:33:26.188657+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 6,
+  "body_present": true,
+  "topic_sha256": "8ac7e6cc2c003c5fec479d88ad1dcfe035f55624d2672abe637107b5bac07854",
+  "comments_sha256": "c79c5c578f777ad08855c6d49add1e42e4d26ad072db6b0fb8740b2076e86345",
+  "error": null,
+  "listed_metadata": {
+    "id": 742911,
+    "title": "Two data issues: half the graph/embedding files download empty, and the graphs contain no async functions",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/742911",
+    "authorName": null,
+    "commentCount": 6,
+    "votes": 8,
+    "postDate": "2026-09-24T03:08:51.350Z",
+    "lastCommentPostDate": "2026-10-07T15:28:37.306Z",
+    "isSticky": false
+  }
+}

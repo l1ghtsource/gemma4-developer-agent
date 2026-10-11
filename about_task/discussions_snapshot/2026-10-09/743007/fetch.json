@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:08:39.595639+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 9,
+  "body_present": true,
+  "topic_sha256": "c317c9c374d7f56fef97fcd0a7c8866eed30b64beed7ec38424db46fd3c228cf",
+  "comments_sha256": "283f2b0a501e731c3ff0e10c94a23fe33cea1e03dfb201f8409bc9e26d037956",
+  "error": null,
+  "listed_metadata": {
+    "id": 743007,
+    "title": "Welcome to the Gemma 4 Developer Agent Competition",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743007",
+    "authorName": null,
+    "commentCount": 9,
+    "votes": 11,
+    "postDate": "2026-09-24T15:59:36.202Z",
+    "lastCommentPostDate": "2026-10-06T14:58:18.043Z",
+    "isSticky": true
+  }
+}

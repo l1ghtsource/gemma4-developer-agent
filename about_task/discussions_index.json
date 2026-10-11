@@ -1,11 +1,22 @@
 [
   {
+    "id": 745998,
+    "title": "Note on Code Graphs for Async Functions",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745998",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 4,
+    "postDate": "2026-10-05T17:37:49.016Z",
+    "lastCommentPostDate": "2026-10-05T17:37:49.016Z",
+    "isSticky": true
+  },
+  {
     "id": 743007,
     "title": "Welcome to the Gemma 4 Developer Agent Competition",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743007",
     "authorName": null,
     "commentCount": 9,
-    "votes": 12,
+    "votes": 11,
     "postDate": "2026-09-24T15:59:36.202Z",
     "lastCommentPostDate": "2026-10-06T14:58:18.043Z",
     "isSticky": true
@@ -22,12 +33,232 @@
     "isSticky": true
   },
   {
+    "id": 747696,
+    "title": "Time, Budget, and Thinking: Gemma 4 Coding-Agent Experiments",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747696",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-09T11:03:18.444Z",
+    "lastCommentPostDate": "2026-10-09T11:03:18.443Z",
+    "isSticky": false
+  },
+  {
+    "id": 747641,
+    "title": " Submission 56947406 stuck in PENDING for 20+ hours and previous submissions throw kaggle error.",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747641",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 5,
+    "postDate": "2026-10-09T07:14:57.739Z",
+    "lastCommentPostDate": "2026-10-09T08:33:00.530Z",
+    "isSticky": false
+  },
+  {
+    "id": 747635,
+    "title": "Submission PENDING for over 27 hours",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747635",
+    "authorName": null,
+    "commentCount": 2,
+    "votes": 2,
+    "postDate": "2026-10-09T06:53:55.642Z",
+    "lastCommentPostDate": "2026-10-09T07:12:10.863Z",
+    "isSticky": false
+  },
+  {
+    "id": 747519,
+    "title": "Update on \"Kaggle Error\" Submissions & Queue Delays",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747519",
+    "authorName": null,
+    "commentCount": 10,
+    "votes": 13,
+    "postDate": "2026-10-08T22:09:44.425Z",
+    "lastCommentPostDate": "2026-10-09T07:41:35.856Z",
+    "isSticky": false
+  },
+  {
+    "id": 747378,
+    "title": "Free Zero-PII Financial Dataset & Starter Notebook for Agentic LLM Fine-Tuning 🚀",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747378",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": -7,
+    "postDate": "2026-10-08T17:10:35.933Z",
+    "lastCommentPostDate": "2026-10-08T17:10:35.933Z",
+    "isSticky": false
+  },
+  {
+    "id": 747369,
+    "title": "HELP: Infra ERROR Kaggle",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747369",
+    "authorName": null,
+    "commentCount": 6,
+    "votes": 2,
+    "postDate": "2026-10-08T16:57:51.002Z",
+    "lastCommentPostDate": "2026-10-08T23:38:25.463Z",
+    "isSticky": false
+  },
+  {
+    "id": 747248,
+    "title": " fastapi tasks can't pass even with the gold patch",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747248",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 4,
+    "postDate": "2026-10-08T12:29:23.347Z",
+    "lastCommentPostDate": "2026-10-08T17:42:07.910Z",
+    "isSticky": false
+  },
+  {
+    "id": 747186,
+    "title": "Request: let submissions set the compaction summary prompt (ADK already supports it)",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747186",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 2,
+    "postDate": "2026-10-08T09:14:12.135Z",
+    "lastCommentPostDate": "2026-10-08T09:14:12.136Z",
+    "isSticky": false
+  },
+  {
+    "id": 747168,
+    "title": "Stronger models barely beat Gemma 4 31B in this harness — teacher comparison on 124 public tasks",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747168",
+    "authorName": null,
+    "commentCount": 3,
+    "votes": 12,
+    "postDate": "2026-10-08T08:34:09.033Z",
+    "lastCommentPostDate": "2026-10-09T08:07:35.433Z",
+    "isSticky": false
+  },
+  {
+    "id": 747118,
+    "title": "local agent",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747118",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-08T06:27:01.491Z",
+    "lastCommentPostDate": "2026-10-08T06:27:01.490Z",
+    "isSticky": false
+  },
+  {
+    "id": 747101,
+    "title": "Kaggle Error — submission ID 56913370",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747101",
+    "authorName": null,
+    "commentCount": 5,
+    "votes": 0,
+    "postDate": "2026-10-08T05:37:54.413Z",
+    "lastCommentPostDate": "2026-10-09T02:01:19.936Z",
+    "isSticky": false
+  },
+  {
+    "id": 747066,
+    "title": "Failed submissions",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747066",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-08T04:16:04.022Z",
+    "lastCommentPostDate": "2026-10-08T06:53:31.156Z",
+    "isSticky": false
+  },
+  {
+    "id": 746944,
+    "title": "How are URL-pointer-only tasks (e.g. rich_3471) meant to be solved in the air-gapped sandbox?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746944",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 4,
+    "postDate": "2026-10-07T23:07:31.339Z",
+    "lastCommentPostDate": "2026-10-08T10:23:03.733Z",
+    "isSticky": false
+  },
+  {
+    "id": 746658,
+    "title": "ERROR OR STILL SCORING ?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746658",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 3,
+    "postDate": "2026-10-07T17:00:54.870Z",
+    "lastCommentPostDate": "2026-10-07T20:16:55.100Z",
+    "isSticky": false
+  },
+  {
+    "id": 746541,
+    "title": "Max 1 Submission/day is too low",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746541",
+    "authorName": null,
+    "commentCount": 10,
+    "votes": 10,
+    "postDate": "2026-10-07T14:39:19.830Z",
+    "lastCommentPostDate": "2026-10-08T14:44:48.950Z",
+    "isSticky": false
+  },
+  {
+    "id": 746523,
+    "title": "How are you guys dealing with infinite agentic loops?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746523",
+    "authorName": null,
+    "commentCount": 3,
+    "votes": 0,
+    "postDate": "2026-10-07T13:09:13.762Z",
+    "lastCommentPostDate": "2026-10-07T14:31:45.930Z",
+    "isSticky": false
+  },
+  {
+    "id": 746503,
+    "title": "lora adapter oom in vllm warmup with scorer settings?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746503",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-10-07T11:01:13.029Z",
+    "lastCommentPostDate": "2026-10-07T11:01:13.030Z",
+    "isSticky": false
+  },
+  {
+    "id": 746502,
+    "title": "How far did you get with prompts and config alone, before fine-tuning?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746502",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-07T10:43:50.217Z",
+    "lastCommentPostDate": "2026-10-07T21:51:52.550Z",
+    "isSticky": false
+  },
+  {
+    "id": 746480,
+    "title": "submission is running for 15h. is this due to evaluation ?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746480",
+    "authorName": null,
+    "commentCount": 37,
+    "votes": 21,
+    "postDate": "2026-10-07T08:06:07.867Z",
+    "lastCommentPostDate": "2026-10-09T06:39:49.376Z",
+    "isSticky": false
+  },
+  {
+    "id": 746469,
+    "title": "What timeout per task does not give the notebook timeout issue? 8 min, 6min or 5 min",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746469",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-07T07:27:55.942Z",
+    "lastCommentPostDate": "2026-10-07T14:34:19.493Z",
+    "isSticky": false
+  },
+  {
     "id": 746336,
     "title": "Possible server hang in vLLM 0.19.1’s Gemma 4 tool parser",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746336",
     "authorName": null,
     "commentCount": 0,
-    "votes": 0,
+    "votes": 1,
     "postDate": "2026-10-06T20:39:34.194Z",
     "lastCommentPostDate": "2026-10-06T20:39:34.193Z",
     "isSticky": false
@@ -59,10 +290,10 @@
     "title": "Gemma 4 agent experiments: sampling, thinking, time limits, and tool ablations",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746250",
     "authorName": null,
-    "commentCount": 4,
-    "votes": 4,
+    "commentCount": 8,
+    "votes": 18,
     "postDate": "2026-10-06T16:00:14.547Z",
-    "lastCommentPostDate": "2026-10-06T20:39:27.776Z",
+    "lastCommentPostDate": "2026-10-08T14:36:00.323Z",
     "isSticky": false
   },
   {
@@ -100,7 +331,7 @@
   },
   {
     "id": 746212,
-    "title": "Clarification on wheelhouse v28 dependency conflicts: Starlette and xgrammar/Transformers",
+    "title": "Clarification on wheelhouse v28 dependency conflicts",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746212",
     "authorName": null,
     "commentCount": 0,
@@ -136,21 +367,10 @@
     "title": "60 tasks or 120 tasks",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746008",
     "authorName": null,
-    "commentCount": 10,
-    "votes": 1,
+    "commentCount": 11,
+    "votes": 2,
     "postDate": "2026-10-05T18:05:58.273Z",
-    "lastCommentPostDate": "2026-10-06T04:58:54.810Z",
-    "isSticky": false
-  },
-  {
-    "id": 745998,
-    "title": "Note on Code Graphs for Async Functions",
-    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745998",
-    "authorName": null,
-    "commentCount": 0,
-    "votes": 0,
-    "postDate": "2026-10-05T17:37:49.016Z",
-    "lastCommentPostDate": "2026-10-05T17:37:49.016Z",
+    "lastCommentPostDate": "2026-10-07T14:45:03.133Z",
     "isSticky": false
   },
   {
@@ -202,10 +422,10 @@
     "title": "Submissions stuck in queue for a long time",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745942",
     "authorName": null,
-    "commentCount": 0,
-    "votes": 2,
+    "commentCount": 1,
+    "votes": 3,
     "postDate": "2026-10-05T11:30:59.040Z",
-    "lastCommentPostDate": "2026-10-05T11:30:59.040Z",
+    "lastCommentPostDate": "2026-10-08T07:15:42.430Z",
     "isSticky": false
   },
   {
@@ -224,10 +444,10 @@
     "title": "Local evaluation failure report: Gemma 4 baseline",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745882",
     "authorName": null,
-    "commentCount": 0,
-    "votes": 0,
+    "commentCount": 2,
+    "votes": 1,
     "postDate": "2026-10-05T04:17:21.662Z",
-    "lastCommentPostDate": "2026-10-05T04:17:21.663Z",
+    "lastCommentPostDate": "2026-10-09T08:26:49.363Z",
     "isSticky": false
   },
   {
@@ -268,10 +488,10 @@
     "title": "Aggregated questions from what has generally been asked on the forum : HOSTS ANSWER PLEASE",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745805",
     "authorName": null,
-    "commentCount": 1,
+    "commentCount": 2,
     "votes": 1,
     "postDate": "2026-10-04T14:19:41.162Z",
-    "lastCommentPostDate": "2026-10-05T16:02:03.723Z",
+    "lastCommentPostDate": "2026-10-07T15:57:04.960Z",
     "isSticky": false
   },
   {
@@ -323,10 +543,10 @@
     "title": "Missing FastAPI test dependencies in the evaluation sandbox",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745775",
     "authorName": null,
-    "commentCount": 3,
+    "commentCount": 4,
     "votes": 4,
     "postDate": "2026-10-04T10:32:37.239Z",
-    "lastCommentPostDate": "2026-10-06T05:54:41.666Z",
+    "lastCommentPostDate": "2026-10-07T03:40:55.036Z",
     "isSticky": false
   },
   {
@@ -345,10 +565,10 @@
     "title": "Six immediate \"Kaggle Error\" submissions in Gemma 4 Developer Agent",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745766",
     "authorName": null,
-    "commentCount": 0,
-    "votes": 0,
+    "commentCount": 3,
+    "votes": 1,
     "postDate": "2026-10-04T08:58:32.506Z",
-    "lastCommentPostDate": "2026-10-04T08:58:32.506Z",
+    "lastCommentPostDate": "2026-10-08T07:48:24.950Z",
     "isSticky": false
   },
   {
@@ -455,10 +675,10 @@
     "title": "Has anyone confirmed a LoRA adapter actually taking effect in a scored run?",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745364",
     "authorName": null,
-    "commentCount": 0,
+    "commentCount": 1,
     "votes": 0,
     "postDate": "2026-10-03T04:09:51.189Z",
-    "lastCommentPostDate": "2026-10-03T04:09:51.190Z",
+    "lastCommentPostDate": "2026-10-08T03:21:11.306Z",
     "isSticky": false
   },
   {
@@ -554,10 +774,10 @@
     "title": "gemma4-swe-kit: open-source local evaluation tools that behave like the scorer's vLLM",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745143",
     "authorName": null,
-    "commentCount": 0,
+    "commentCount": 1,
     "votes": 1,
     "postDate": "2026-10-02T13:56:44.297Z",
-    "lastCommentPostDate": "2026-10-02T13:56:44.296Z",
+    "lastCommentPostDate": "2026-10-08T16:51:15.593Z",
     "isSticky": false
   },
   {
@@ -565,10 +785,10 @@
     "title": "vLLM's Gemma 4 tool-argument parser can loop forever on some malformed array arguments",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745138",
     "authorName": null,
-    "commentCount": 0,
+    "commentCount": 2,
     "votes": 0,
     "postDate": "2026-10-02T13:30:50.604Z",
-    "lastCommentPostDate": "2026-10-02T13:30:50.603Z",
+    "lastCommentPostDate": "2026-10-08T18:43:39.320Z",
     "isSticky": false
   },
   {
@@ -719,10 +939,10 @@
     "title": "Submission errors after the Sep 30 wheelhouse update",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744807",
     "authorName": null,
-    "commentCount": 21,
+    "commentCount": 22,
     "votes": 20,
     "postDate": "2026-10-01T02:01:14.842Z",
-    "lastCommentPostDate": "2026-10-03T01:43:27.736Z",
+    "lastCommentPostDate": "2026-10-08T16:31:52.360Z",
     "isSticky": false
   },
   {
@@ -840,10 +1060,10 @@
     "title": "FastApi tasks fail even with the gold patch, typing_inspection seems to be missing",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744370",
     "authorName": null,
-    "commentCount": 3,
-    "votes": 2,
+    "commentCount": 4,
+    "votes": 3,
     "postDate": "2026-09-29T15:39:00.921Z",
-    "lastCommentPostDate": "2026-09-29T20:56:51.750Z",
+    "lastCommentPostDate": "2026-10-06T22:17:37.503Z",
     "isSticky": false
   },
   {
@@ -896,7 +1116,7 @@
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744272",
     "authorName": null,
     "commentCount": 6,
-    "votes": 7,
+    "votes": 8,
     "postDate": "2026-09-29T07:18:38.207Z",
     "lastCommentPostDate": "2026-10-02T13:32:23.253Z",
     "isSticky": false
@@ -1039,7 +1259,7 @@
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743973",
     "authorName": null,
     "commentCount": 3,
-    "votes": 6,
+    "votes": 7,
     "postDate": "2026-09-28T04:02:52.478Z",
     "lastCommentPostDate": "2026-09-29T02:58:27.980Z",
     "isSticky": false
@@ -1159,10 +1379,10 @@
     "title": "Rerunning Failed Submissions",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743683",
     "authorName": null,
-    "commentCount": 19,
-    "votes": 14,
+    "commentCount": 84,
+    "votes": 20,
     "postDate": "2026-09-26T12:01:49.976Z",
-    "lastCommentPostDate": "2026-10-06T05:16:18.670Z",
+    "lastCommentPostDate": "2026-10-09T09:27:17.680Z",
     "isSticky": false
   },
   {
@@ -1236,10 +1456,10 @@
     "title": "LoRA adapters are silently wiped in the patched vLLM 0.19.1 (Gemma4 decoder layers registered twice)",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743508",
     "authorName": null,
-    "commentCount": 5,
+    "commentCount": 6,
     "votes": 4,
     "postDate": "2026-09-26T06:03:03.949Z",
-    "lastCommentPostDate": "2026-09-30T14:34:58.416Z",
+    "lastCommentPostDate": "2026-10-08T18:10:35.080Z",
     "isSticky": false
   },
   {
@@ -1248,7 +1468,7 @@
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743506",
     "authorName": null,
     "commentCount": 0,
-    "votes": 9,
+    "votes": 11,
     "postDate": "2026-09-26T06:00:05.963Z",
     "lastCommentPostDate": "2026-09-26T06:00:05.963Z",
     "isSticky": false
@@ -1434,10 +1654,10 @@
     "title": "Scoring-run questions: task concurrency, eval_config keys, and the 12 h limit ",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743063",
     "authorName": null,
-    "commentCount": 8,
+    "commentCount": 9,
     "votes": 7,
     "postDate": "2026-09-24T19:22:17.197Z",
-    "lastCommentPostDate": "2026-10-05T17:02:11.176Z",
+    "lastCommentPostDate": "2026-10-07T15:49:00.376Z",
     "isSticky": false
   },
   {
@@ -1456,10 +1676,10 @@
     "title": "Two data issues: half the graph/embedding files download empty, and the graphs contain no async functions",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/742911",
     "authorName": null,
-    "commentCount": 4,
+    "commentCount": 6,
     "votes": 8,
     "postDate": "2026-09-24T03:08:51.350Z",
-    "lastCommentPostDate": "2026-09-26T11:37:01.650Z",
+    "lastCommentPostDate": "2026-10-07T15:28:37.306Z",
     "isSticky": false
   },
   {
@@ -1478,10 +1698,10 @@
     "title": "Clarification on distillation from external LLMs",
     "topicUrl": "/competitions/gemma-4-developer-agent/discussion/742807",
     "authorName": null,
-    "commentCount": 10,
-    "votes": 45,
+    "commentCount": 11,
+    "votes": 46,
     "postDate": "2026-09-23T15:38:32.632Z",
-    "lastCommentPostDate": "2026-09-29T15:10:11.166Z",
+    "lastCommentPostDate": "2026-10-07T03:19:13.406Z",
     "isSticky": false
   }
 ]

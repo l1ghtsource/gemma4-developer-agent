@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:24:45.402493+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 3,
+  "body_present": true,
+  "topic_sha256": "b5f847d3d6f8b184a78bff59470e2ad963647e98376fd529b3b7464a0edc4fd9",
+  "comments_sha256": "cec0b2ca72a92d5674c9ff651763d656b8706ac9e9ef2eb03b613f1d4b244248",
+  "error": null,
+  "listed_metadata": {
+    "id": 744133,
+    "title": "We can submit skills correct ?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744133",
+    "authorName": null,
+    "commentCount": 3,
+    "votes": 0,
+    "postDate": "2026-09-28T18:58:01.396Z",
+    "lastCommentPostDate": "2026-09-30T07:53:16.996Z",
+    "isSticky": false
+  }
+}

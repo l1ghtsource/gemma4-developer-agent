@@ -1,0 +1,92 @@
+[
+  {
+    "id": 3535743,
+    "authorName": "Aker",
+    "authorUrl": "",
+    "postDate": "2026-10-09T06:18:33.950Z",
+    "content": "<p>Hello, is this because Kaggle doesn't have sufficient computing resources?\nMaybe ask Google for more GPUs.</p>",
+    "votes": 1,
+    "replies": []
+  },
+  {
+    "id": 3535713,
+    "authorName": "Bharat",
+    "authorUrl": "",
+    "postDate": "2026-10-09T04:46:34.147Z",
+    "content": "<p>My submission is running from more than a day now ~27hrs</p>\n<p><img src=\"https://www.googleapis.com/download/storage/v1/b/kaggle-forum-message-attachments/o/inbox%2F2411334%2Fa518e1a223fe5cbb4ef7f14fe4eda9ad%2FScreenshot%20from%202026-10-09%2010-12-28.png?generation=1791521045837838&amp;alt=media\" alt=\"submission\"></p>\n<p>Now I want to create another submission for today but can't due to the new limit</p>\n<p><img src=\"https://www.googleapis.com/download/storage/v1/b/kaggle-forum-message-attachments/o/inbox%2F2411334%2F8d0d6e377ec2d07e6c73ceefba7c16f6%2FScreenshot%20from%202026-10-09%2010-12-34.png?generation=1791521016328994&amp;alt=media\" alt=\"limit error\"></p>\n<p>So, if a submission is in queue for long time, we can loose one day's submission right?\nIf it is in the queue for 2 days we will loose 2 submissions?\nMay I know what is the new queue time limit?\nWe also can't even stop the existing submission to submit a new one.</p>",
+    "votes": 1,
+    "replies": []
+  },
+  {
+    "id": 3535616,
+    "authorName": "Yurnero",
+    "authorUrl": "",
+    "postDate": "2026-10-09T00:03:34.570Z",
+    "content": "<blockquote>\n  <p>Queue Wait Times: to even some of the load on the pool, we are implementing a pending submission limit (separate from the 1/day limit). If your team's previous submission is still scoring, you will need to wait until it finishes to submit again.</p>\n</blockquote>\n<p>Do we have a guarantee that our submissions will score within 48 hours (ideally we want them to score <strong>at most</strong> within 24 hours)? Otherwise, we will just lose 1 submission. </p>",
+    "votes": 7,
+    "replies": []
+  },
+  {
+    "id": 3535620,
+    "authorName": "Wilmer E. Henao",
+    "authorUrl": "",
+    "postDate": "2026-10-09T00:26:49.087Z",
+    "content": "<p>I have a submission that already timed out and shows up as failed…</p>\n<p>but it's still running.</p>",
+    "votes": 2,
+    "replies": []
+  },
+  {
+    "id": 3535777,
+    "authorName": "Haywood Ublome",
+    "authorUrl": "",
+    "postDate": "2026-10-09T07:41:35.857Z",
+    "content": "<p>Hi <a href=\"/herbison\" target=\"_blank\">@herbison</a> — following up on Gholamali's question above, since it affects how we test locally.\nDid the scorer move to swegemma 0.2.10 / adk_submission 0.2.13, and if so, when? The wheelhouse we pulled gives us\nswegemma 0.2.7 / adk_submission 0.2.12 (the Sep 30 build), so we are validating against those.\nThree things it would help to know:\nWhich versions is the scorer running right now, and were they changed between Oct 6 and Oct 8? That window is\nwhen the \"A system error\" reports start.\nIs there anything in 0.2.10 / 0.2.13 that changes how a submission is compiled or run — tool registration,\neval_config fields, compaction defaults, the patch collection step? We would rather find out from the changelog\nthan from a failed submission.\nWhere do we get the current wheels, so local validation matches the scorer? If the published wheelhouse is\nstill on 0.2.7 / 0.2.12, could it be refreshed?\nAlso, on the new pending-submission limit: with queue waits of 20-27 h being reported, a submission that sits in the\nqueue past 00:00 UTC costs us that day's submission as well as the slot it is occupying. Could you confirm whether a\nsubmission that is still PENDING when the daily limit resets blocks the next day's attempt, and whether there is any\nway to cancel a queued submission?\nThanks for the update and the reruns — our 56894166 came back and scored.</p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3535694,
+    "authorName": "果汁",
+    "authorUrl": "",
+    "postDate": "2026-10-09T04:00:07.197Z",
+    "content": "<p>Hi Kaggle team, my second submission of Getting Started - Gemma 4 Developer Agent, Version 1 has shown “Notebook Running” since about one day ago. My first submission of the same version succeeded with a public score of 0.01. I cannot submit my new Gemma 4 SuperAgent, Version 1 because the page says “Your team already has 1 pending submissions.” Could you check whether the pending run is still active and unblock it if it is stuck? My Kaggle username is guoxuezhen. I can provide screenshots or the submission ID if needed.</p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3535665,
+    "authorName": "Ulises Rayon",
+    "authorUrl": "",
+    "postDate": "2026-10-09T02:33:57.353Z",
+    "content": "<p>Thanks for the transparency and the clarity.\nI think we all understand the gpus situation. </p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3535582,
+    "authorName": "Gholamali Aminian",
+    "authorUrl": "",
+    "postDate": "2026-10-08T22:21:18.533Z",
+    "content": "<p>Hi <a href=\"/herbison\" target=\"_blank\">@herbison</a> , did you update packages (swegemma 0.2.10, adk_submission 0.2.13) today?</p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3535581,
+    "authorName": "CTO",
+    "authorUrl": "",
+    "postDate": "2026-10-08T22:20:10.927Z",
+    "content": "<p>Thanks for the update! </p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3535591,
+    "authorName": "",
+    "authorUrl": "",
+    "postDate": "2026-10-08T22:48:06.903Z",
+    "content": "",
+    "votes": 0,
+    "replies": []
+  }
+]

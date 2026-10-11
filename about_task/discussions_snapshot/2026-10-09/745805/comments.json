@@ -1,0 +1,20 @@
+[
+  {
+    "id": 3534268,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-10-07T15:57:04.960Z",
+    "content": "<ol>\n<li>I'm reconsidering this request. The trouble is that we run both the public and the private tasks in the same 12 hour evaluation, and it's not clear to me yet how to assign 0 to unanswered tasks in a way that's fair and consistent.</li>\n<li>I will likely make this configurable in a future update.</li>\n<li>I will double check this and fix if necessary. Patch verification generally shouldn't timeout.</li>\n<li>I didn't observe any significant command overhead compared to a plain container.</li>\n<li>Both public and private tasks are evaluated during the same 12 hour run.</li>\n<li>Yes.</li>\n<li>Probably not. Information like this makes it too easy to extract information about the test set through probing.</li>\n<li>I'm working on support for other models. We will retain the restriction to one model type per submission however (no main 31b agent and 12b subagent, for instance). Memory management on the L4x4s is too complex trying to support multiple models per run.</li>\n<li>The test-file reset fix will be live soon.</li>\n<li>A fix for bad tool calls will also be live soon.</li>\n</ol>",
+    "votes": 3,
+    "replies": []
+  },
+  {
+    "id": 3533157,
+    "authorName": "mugurb",
+    "authorUrl": "",
+    "postDate": "2026-10-05T16:02:03.723Z",
+    "content": "<p>//-- answers to 1 (is the 12-hour overrun now scored as 0 for unfinished tasks?), 2 (which compaction settings does the scorer use?) and 3 (does our <code>timeout_seconds</code> apply to the hidden verification run?) decide how every team sets its limits. --//</p>\n<p>Two more status questions, if you can confirm them in the same reply:</p>\n<ul>\n<li>Is the fix for the test-file reset (#744825, edits to existing test files making <code>test_patch</code> fail to apply) live on the scorer?</li>\n<li>Is the fix for an undeclared or misnamed tool call ending the task (#745028) live on the scorer?</li>\n</ul>\n<p>Thanks for the work on this,\nMugur B.</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

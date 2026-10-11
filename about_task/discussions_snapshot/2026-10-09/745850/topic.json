@@ -1,0 +1,14 @@
+{
+  "id": 745850,
+  "title": "inline_snapshot wheel missing for notebook environment but required by tasks",
+  "url": "/competitions/gemma-4-developer-agent/discussion/745850",
+  "postDate": "2026-10-04T21:27:50.285Z",
+  "lastCommentDate": null,
+  "authorName": "Dron Adhikari",
+  "authorUrl": "https://www.kaggle.com/dronadhikari",
+  "votes": 0,
+  "commentCount": 1,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>In the starter notebook, tests that import inline_snapshot fail at collection with ModuleNotFoundError (e.g. fastapi tasks where tests/ use from inline_snapshot import snapshot). The wheels/ folder has no inline-snapshot wheel. Is this expected in the scoring environment too, or does the scorer env have it installed?</p>"
+}

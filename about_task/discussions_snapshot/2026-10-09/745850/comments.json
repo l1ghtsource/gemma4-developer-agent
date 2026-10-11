@@ -1,0 +1,11 @@
+[
+  {
+    "id": 3533156,
+    "authorName": "babycare",
+    "authorUrl": "",
+    "postDate": "2026-10-05T15:57:53.670Z",
+    "content": "<p>Same as me.</p>\n<p>I found dependency issues in my local baseline environment. Tests could not import <code>inline-snapshot</code>, <code>dirty-equals</code>, or <code>attrs</code>, and some reported multipart validation errors or recursive <code>httpbin</code> fixture dependencies.</p>\n<p>I built a separate sandbox image with the required packages and test plugins, keeping the original official image unchanged. Those errors disappeared in the completed results.</p>\n<p>I also checked package versions after harness setup, because setup can overwrite packages installed in the image. This revealed a remaining issue: <code>httpcore</code> requires <code>h11</code>, but <code>h11</code> is missing. I confirmed that it breaks <code>httpcore</code> imports and default <code>httpx.Client</code> initialization; I haven’t fixed that yet.</p>\n<p>Some apparent “dependency errors” were actually incomplete model patches. I tested five cases with the same environment: the model patches failed, while the reference source fixes passed without adding packages.</p>\n<p>These findings are from my local setup. I haven’t confirmed whether the official Kaggle environment has the same issues.</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:23:15.749226+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "7f546d9e92f38d110b402d9593455587c9b99bcae94997e289e53a350e9de4ca",
+  "comments_sha256": "f2fe727cdb11bd9770e20ee2cd32be6f450d6cbbf482b99b00848b150fa264ff",
+  "error": null,
+  "listed_metadata": {
+    "id": 745143,
+    "title": "gemma4-swe-kit: open-source local evaluation tools that behave like the scorer's vLLM",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745143",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 1,
+    "postDate": "2026-10-02T13:56:44.297Z",
+    "lastCommentPostDate": "2026-10-08T16:51:15.593Z",
+    "isSticky": false
+  }
+}

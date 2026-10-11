@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:08:49.463608+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 2,
+  "body_present": true,
+  "topic_sha256": "f92dcd2de374d7868f268ddf0a40b5d9ea34ec60662ee9f0bb524063154c01e9",
+  "comments_sha256": "fa32d8ff2242e5e0c6494c160ddc6435f5c7672b1928f4d95f124ffc9f08f73f",
+  "error": null,
+  "listed_metadata": {
+    "id": 747635,
+    "title": "Submission PENDING for over 27 hours",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747635",
+    "authorName": null,
+    "commentCount": 2,
+    "votes": 2,
+    "postDate": "2026-10-09T06:53:55.642Z",
+    "lastCommentPostDate": "2026-10-09T07:12:10.863Z",
+    "isSticky": false
+  }
+}

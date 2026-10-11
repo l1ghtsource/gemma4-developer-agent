@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:08:54.390527+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "2108bd6f54b71ff584ead14b23e58e7abd532d0e7e594e333bfc2dd27f298ef1",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 747378,
+    "title": "Free Zero-PII Financial Dataset & Starter Notebook for Agentic LLM Fine-Tuning 🚀",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747378",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": -7,
+    "postDate": "2026-10-08T17:10:35.933Z",
+    "lastCommentPostDate": "2026-10-08T17:10:35.933Z",
+    "isSticky": false
+  }
+}

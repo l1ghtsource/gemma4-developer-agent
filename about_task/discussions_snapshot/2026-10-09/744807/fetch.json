@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:23:53.045918+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 22,
+  "body_present": true,
+  "topic_sha256": "202fcecf0610279b69e6f78a1d0e486d0f0a99b0ed7e9c5a68894093f0fed371",
+  "comments_sha256": "9fd9354fcc806bcfd4cdf725df27914d1f2965df6ce0b73db9659ab1f0733b33",
+  "error": null,
+  "listed_metadata": {
+    "id": 744807,
+    "title": "Submission errors after the Sep 30 wheelhouse update",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744807",
+    "authorName": null,
+    "commentCount": 22,
+    "votes": 20,
+    "postDate": "2026-10-01T02:01:14.842Z",
+    "lastCommentPostDate": "2026-10-08T16:31:52.360Z",
+    "isSticky": false
+  }
+}

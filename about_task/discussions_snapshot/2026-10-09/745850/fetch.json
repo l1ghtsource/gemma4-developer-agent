@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:20:42.938157+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "50fb7fd046f809e55afb5461bbe824b4d962e625f4a998fefac4fd40697d45da",
+  "comments_sha256": "63414de24ef78975ad1f8c6d269e45c5fcf7455501a586ba88c2da98a66679a5",
+  "error": null,
+  "listed_metadata": {
+    "id": 745850,
+    "title": "inline_snapshot wheel missing for notebook environment but required by tasks",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745850",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-04T21:27:50.285Z",
+    "lastCommentPostDate": "2026-10-05T15:57:53.670Z",
+    "isSticky": false
+  }
+}

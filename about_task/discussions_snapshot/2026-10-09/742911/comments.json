@@ -1,0 +1,59 @@
+[
+  {
+    "id": 3527654,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-24T10:39:42.147Z",
+    "content": "<p>Hi <a href=\"/jasonwold\" target=\"_blank\">@jasonwold</a>,</p>\n<p>Thanks for the report. We will investigate and get back to you.</p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3528710,
+        "authorName": "wsc-MISX",
+        "authorUrl": "",
+        "postDate": "2026-09-26T10:48:30.373Z",
+        "content": "<p>Has this issue been fixed now? Do we need to re-download the dataset? Thanks!</p>",
+        "votes": 0,
+        "replies": [
+          {
+            "id": 3528743,
+            "authorName": "Ryan Holbrook",
+            "authorUrl": "",
+            "postDate": "2026-09-26T11:37:01.650Z",
+            "content": "<p>The embeddings are no longer empty; that has been fixed. The missing <code>async</code> functions are still missing. I don't have an ETA on that yet.</p>",
+            "votes": 0,
+            "replies": []
+          },
+          {
+            "id": 3534224,
+            "authorName": "Jason Wold",
+            "authorUrl": "",
+            "postDate": "2026-10-07T15:28:24.053Z",
+            "content": "<p>Thanks <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a> for the quick fix on the embeddings, and for confirming the async status.</p>\n<p>Two things still open, in case they're useful to others:</p>\n<ol>\n<li>Were the 129 empty graph files fixed along with the embeddings, or only the embeddings? Anyone running swegemma locally needs both, since the code intelligence tools are only enabled when the graph and embedding files exceed 100 bytes.</li>\n<li>Does the hidden test data mounted during scoring carry the same empty files? If it did before the fix, some scored runs may have had the graph tools withheld.</li>\n</ol>\n<p>For anyone weighing the async gap: in 16 of the 121 training tasks whose reference fix lands in function or class bodies, at least one changed function is async and absent from the graph (15 fastapi, 1 httpx). Agents leaning on the graph tools for those tasks will need a text-search fallback.</p>",
+            "votes": 0,
+            "replies": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3527552,
+    "authorName": "Oleksii Zhukov",
+    "authorUrl": "",
+    "postDate": "2026-09-24T04:40:47.283Z",
+    "content": "<p>Thanks <a href=\"/jasonwold\" target=\"_blank\">@jasonwold</a> , I think I have answers to 2 of your questions. I am still verifying some things with my submission that I've pushed recently. In the meantime:</p>\n<blockquote>\n  <p>Does the scoring environment use real hard links, so the empty-file issue only affects the public download?</p>\n</blockquote>\n<p>It's not only the download. My notebook run showed Kaggle's own mounted copy has the same 129 + 129 empty files.</p>\n<p>For local runs I replaced each empty file with a hard link to its group's readable copy rather than a copy, which restores the documented layout without extra disk. Whether the scoring environment with the hidden test set is affected is still a question for the hosts.</p>\n<blockquote>\n  <p>Are the embedding archives keyed to the same node set, so search_similar_code also can't surface async code?</p>\n</blockquote>\n<p>Yes. For all 127 commits, the embedding archive's keys are exactly the graph's node IDs, no more and no less. So <code>search_similar_code</code> cannot surface async code either.</p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3534225,
+        "authorName": "Jason Wold",
+        "authorUrl": "",
+        "postDate": "2026-10-07T15:28:37.307Z",
+        "content": "<p>Thanks <a href=\"/zhukovoleksiy\" target=\"_blank\">@zhukovoleksiy</a>, that's a careful pair of checks. Confirming the empty files exist in Kaggle's own mounted copy settles that it wasn't a download artifact, and the embedding-key result means all three graph tools share the async gap, not just the two graph traversal tools. The hard-link repair is a nicer fix than copying, too.</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  }
+]

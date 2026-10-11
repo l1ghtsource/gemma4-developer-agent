@@ -1,0 +1,14 @@
+{
+  "id": 747519,
+  "title": "Update on \"Kaggle Error\" Submissions & Queue Delays",
+  "url": "/competitions/gemma-4-developer-agent/discussion/747519",
+  "postDate": "2026-10-08T22:09:44.425Z",
+  "lastCommentDate": null,
+  "authorName": "Dustin",
+  "authorUrl": "https://www.kaggle.com/herbison",
+  "votes": 13,
+  "commentCount": 10,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hi everyone,</p>\n<p>I wanted to give an update on the long submission wait times and \"Kaggle Error\" failures many of you have been seeing over the past couple of days.</p>\n<h2>What Happened</h2>\n<p>Due to very high submission volume using L4s, submission jobs have been facing long queue times before actually getting a machine to run. Submissions that waited &gt;15h to start were being marked as “Kaggle Error” even if they eventually did run.</p>\n<h2>What We Fixed</h2>\n<ol>\n<li><strong>Extended Queue Timeout:</strong> We've drastically extended the queue allowance so submissions will no longer be timed out while waiting to run.  </li>\n<li><strong>Scoring Submissions that had Queue Timeouts:</strong> We are actively reprocessing all affected submissions from the past few days. If your notebook ran to completion and produced a valid submission file, it is being scored and published to the leaderboard automatically. You should already see scores showing up on the leaderboard now.  </li>\n<li><strong>Queue Wait Times:</strong> to even some of the load on the pool, we are implementing a pending submission limit (separate from the 1/day limit). If your team's previous submission is still scoring, you will need to wait until it finishes to submit again.</li>\n</ol>\n<h2>What This Means for You</h2>\n<ul>\n<li><strong>No action needed:</strong> You do not need to resubmit or contact support to recover an affected run; our batch recovery is processing them directly.  </li>\n<li><strong>Monitor this post for updates</strong></li>\n</ul>\n<p>Thanks for your patience while we sort this out, and sorry for the frustration it caused over the last few days.</p>"
+}

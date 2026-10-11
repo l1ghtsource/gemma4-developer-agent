@@ -1,0 +1,20 @@
+[
+  {
+    "id": 3535470,
+    "authorName": "Yang Kuang Ou",
+    "authorUrl": "",
+    "postDate": "2026-10-08T18:43:39.320Z",
+    "content": "<p>Adding source-identified nested-array examples to D A M’s existing report. Thanks for reporting the non-advancing-index problem. <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>: could the hosts check the additional case below against the pinned scoring runtime?</p>\n<p>The competition wheelhouse contains <code>vllm-0.19.1-cp38-abi3-manylinux_2_31_x86_64.whl</code>. Its <code>vllm/tool_parsers/gemma4_tool_parser.py</code> member has SHA-256:</p>\n<p><code>682b2152b76c031df9c58c3ffbb5b243945be5d8957ebdce00faef1b9de6b889</code></p>\n<p>The following two synthetic argument strings reach a problematic branch of <code>_parse_gemma4_args</code>:</p>\n<pre><code>args:[[&lt;|\"|&gt;a]&lt;|\"|&gt;,&lt;|\"|&gt;b&lt;|\"|&gt;]]\nargs:[[&lt;|\"|&gt;replace&lt;|\"|&gt;,&lt;|\"|&gt;--path&lt;|\"|&gt;,&lt;|\"|&gt;rich/highlighter.py&lt;|\"|&gt;,&lt;|\"|&gt;--old&lt;|\"|&gt;,&lt;|\"|&gt;~]*)&lt;|\"|&gt;,&lt;|\"|&gt;--new&lt;|\"|&gt;,&lt;|\"|&gt;~@]*)&lt;|\"|&gt;]]\n</code></pre>\n<p>These are argument strings for the parser, not model requests or reference solutions. In isolated CPU children, parsing each exceeded a two-second wall limit. Use a separate child process with a timeout when reproducing; no model or GPU is needed for this pure-function path.</p>\n<p>At lines 256–266 of this exact member, the nested-array depth scanner counts square brackets inside the <code>&lt;|\"|&gt;</code> string delimiter instead of skipping string contents. A <code>]</code> inside the string can therefore close the nested slice early. The later bare-value branch (lines 271–276) can encounter a closing bracket without advancing its index. The corresponding nested-object scanner already skips delimited strings (lines 240–244). Source reference: <a href=\"https://github.com/vllm-project/vllm/blob/v0.19.1/vllm/tool_parsers/gemma4_tool_parser.py\" target=\"_blank\">vLLM v0.19.1 Gemma parser</a>.</p>\n<p>Could the hosts check whether the pinned scoring runtime contains this same implementation, and whether a parser correction or guard is appropriate? The harness README documents <code>tool_call_parser='gemma4'</code>, so this seems relevant to the scoring environment.</p>\n<p>Scope: this report is a source-bound, synthetic parser reproduction. It does not identify the completion responsible for any historical service outage, prove a real-service failure, or assume all scoring tasks share one server process. No private competition outcomes, traces, Agent patches or scores are included.</p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3535323,
+    "authorName": "D A M",
+    "authorUrl": "",
+    "postDate": "2026-10-08T15:59:22.577Z",
+    "content": "<p>Correction to the count above: with the string generator seeded (seed 7, 60,000 strings), <code>_parse_gemma4_args</code> never returns on 74 strings, not 85. The two parsers agree on the other 59,926. The minimal examples and the cause are unchanged. The corrected numbers are also in the kit README: <a href=\"https://github.com/damsolanke/gemma4-swe-kit\" target=\"_blank\">https://github.com/damsolanke/gemma4-swe-kit</a></p>",
+    "votes": 0,
+    "replies": []
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "id": 3534849,
+    "authorName": "Manojhmshetty",
+    "authorUrl": "",
+    "postDate": "2026-10-08T03:21:11.307Z",
+    "content": "<p>update: submitted v5 + a zero lora adapter (rank 16, one q_proj module, peft format) to check if the scorer can load adapters at all. it failed with \"Kaggle Error\", same bundle without the adapter scores 0.13. <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a> is lora loading on the scorer known to hit the vllm sampler warmup oom (256 dummy requests) on 4xL4? happy to share the submission id</p>",
+    "votes": 1,
+    "replies": []
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:10:48.420436+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "d2cf3b9da35591fa460bac3bcac8acadc2a6535cd5ea3feda971cba34f54bb65",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 747186,
+    "title": "Request: let submissions set the compaction summary prompt (ADK already supports it)",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747186",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 2,
+    "postDate": "2026-10-08T09:14:12.135Z",
+    "lastCommentPostDate": "2026-10-08T09:14:12.136Z",
+    "isSticky": false
+  }
+}

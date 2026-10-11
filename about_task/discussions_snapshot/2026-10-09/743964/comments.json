@@ -1,0 +1,30 @@
+[
+  {
+    "id": 3529469,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-28T10:32:57.800Z",
+    "content": "<ul>\n<li>12h overrun: Not yet. Budget per task using <code>eval_config.yaml</code>.</li>\n<li>Parallel: I we don't support parallel calls.</li>\n<li>LoRA: I applied a fix for LoRA loading yesterday. You can see the limits on rank and size in the getting started notebook and also in the <code>HARNESS_README.md</code>. There's also a total submission limit of 3GB.</li>\n<li>Training data: Training on gemma-4-31b itself is fine. We'll try to have an answer for outputs from other models soon.</li>\n</ul>",
+    "votes": 1,
+    "replies": [
+      {
+        "id": 3529772,
+        "authorName": "Tarun Singhal",
+        "authorUrl": "",
+        "postDate": "2026-09-28T23:39:55.577Z",
+        "content": "<p>Hi <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a> , thanks for the earlier answers. Two follow-up questions about the agent schema:</p>\n<p>Callbacks: SandboxedLlmAgentConfig accepts before_model_callbacks, after_model_callbacks, before_tool_callbacks and after_tool_callbacks (resolved by name from CallbackRegistry), but the registry seems to be empty in adk-submission 0.2.11. Are any callbacks registered in the scoring environment, or planned? For example, a pre-approved callback that stops an agent after N identical consecutive tool calls, or one that restarts the agent with a fresh context. In our traces, the most common failure of gemma-4-31b is repeating the same tool call many times until the time budget runs out.\nForcing tool calls: a model reply without a function call ends an LlmAgent. Is there a supported way to require a tool call on every turn (like tool_config / function-calling mode ANY in ADK), or is that intentionally not exposed?</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  },
+  {
+    "id": 3529821,
+    "authorName": "Aker",
+    "authorUrl": "",
+    "postDate": "2026-09-29T02:46:46.763Z",
+    "content": "<p>I'm very curious whether the Notebook Timeout is caused by exceeding the upper limit of the inference budget. In other words, could this potentially be resolved by reducing the inference budget for each individual task?</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

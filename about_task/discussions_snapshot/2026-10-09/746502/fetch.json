@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:16:37.740649+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "818212426c9394f27b903fbcfc6464c4a2a2d7297b82ca35325f15d31013b6a2",
+  "comments_sha256": "6ccb406a56c4d3562ff041818fe593c1143b1d696bc39406b55c6b9afb03d730",
+  "error": null,
+  "listed_metadata": {
+    "id": 746502,
+    "title": "How far did you get with prompts and config alone, before fine-tuning?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746502",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-07T10:43:50.217Z",
+    "lastCommentPostDate": "2026-10-07T21:51:52.550Z",
+    "isSticky": false
+  }
+}

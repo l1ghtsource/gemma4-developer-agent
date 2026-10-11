@@ -1,0 +1,14 @@
+{
+  "id": 743063,
+  "title": "Scoring-run questions: task concurrency, eval_config keys, and the 12 h limit ",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743063",
+  "postDate": "2026-09-24T19:22:17.197Z",
+  "lastCommentDate": null,
+  "authorName": "htn",
+  "authorUrl": "https://www.kaggle.com/iztanmaymohan",
+  "votes": 7,
+  "commentCount": 9,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hi hosts, thanks for releasing the wheelhouse! Three questions about the scoring run that affect how we budget time per task:</p>\n<ol>\n<li><p>Are hidden tasks evaluated sequentially or with some concurrency? If concurrent, how many tasks can run at once, and is that configurable?</p></li>\n<li><p>Which fields of <code>eval_config.yaml</code> does the scorer actually read? In particular, are <code>timeout_seconds</code>, <code>max_tool_calls</code>, <code>max_time_minutes</code>, and <code>max_turns</code> all supported, and what defaults apply when the file or individual fields are omitted?</p></li>\n<li><p>If a submission reaches the 12-hour global limit, how are unfinished tasks handled? Are they scored as failures, or does the submission itself terminate/error?</p></li>\n</ol>"
+}

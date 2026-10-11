@@ -1,0 +1,20 @@
+[
+  {
+    "id": 3529108,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-27T11:05:56.893Z",
+    "content": "<ol>\n<li>I would take the set of packages in the wheelhouse dataset as the authoritative set of packages for this competition.</li>\n<li>We do not support for ADK 2.x features for this competition (maybe for future competitions). The scoring environment has a fixed set of packages installed which cannot be modified.</li>\n<li>The <code>HARNESS_README.md</code> has some of this information. Almost any kind of ADK 1.x configuration is allowed, as described in the <a href=\"https://adk.dev/api-reference/agentconfig/\" target=\"_blank\">Agent Config spec</a>. We block anything that allows arbitrary code execution.</li>\n</ol>",
+    "votes": 2,
+    "replies": []
+  },
+  {
+    "id": 3529038,
+    "authorName": "",
+    "authorUrl": "",
+    "postDate": "2026-09-27T07:45:09.517Z",
+    "content": "",
+    "votes": 0,
+    "replies": []
+  }
+]

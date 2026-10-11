@@ -1,0 +1,11 @@
+[
+  {
+    "id": 3534662,
+    "authorName": "shanecandoit",
+    "authorUrl": "",
+    "postDate": "2026-10-07T21:51:52.550Z",
+    "content": "<p>I found some good details here: <a href=\"https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/746250\" target=\"_blank\">https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/746250</a>\nI found also that you have to tell it how to use some tools. Saying \"dont X\" will often make X more likely to happen, quotes and newlines for example.</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "id": 744040,
+  "title": "Embeddings for search_similar_code appear near-collapsed",
+  "url": "/competitions/gemma-4-developer-agent/discussion/744040",
+  "postDate": "2026-09-28T11:39:35.773Z",
+  "lastCommentDate": null,
+  "authorName": "Tarun Singhal",
+  "authorUrl": "https://www.kaggle.com/singhaltarun",
+  "votes": 2,
+  "commentCount": 1,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hi <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a> , One data issue: in the current embeddings, random node pairs have mean cosine similarity 0.78 (fastapi) to 0.90 (rich), and 8–19% of random pairs are ≥ 0.99. Querying the exact name of a task's gold function returns unrelated test functions, all at similarity 1.0. Across 129 training tasks, the gold file appears in the top 10 for 35 tasks, versus 67 for a plain grep on the issue's identifiers.</p>\n<ol>\n<li>Is this expected (e.g., a model that embeds mostly boilerplate), or could the embedding step be regenerated?</li>\n<li>Does the hidden test set use the same embeddings pipeline?</li>\n<li><strong>search_similar_code</strong> only accepts an existing node name. Is a text query encoder planned, or is node-name lookup the intended use?</li>\n</ol>"
+}

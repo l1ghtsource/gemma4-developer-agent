@@ -1,0 +1,14 @@
+{
+  "id": 743531,
+  "title": "Local Models (E4B/E2B) possible? Separate LB likely?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743531",
+  "postDate": "2026-09-26T06:45:03.051Z",
+  "lastCommentDate": null,
+  "authorName": "Just A Chonk",
+  "authorUrl": "https://www.kaggle.com/chonkymfer",
+  "votes": 5,
+  "commentCount": 5,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hello, since the 31B model is too chonky to likely run on most local machines out there, and since there does seem to be a big interest in the smaller more efficient models…</p>\n<p>It might be possible to have 2 LBs, although idk how prize money split will work lmao</p>"
+}

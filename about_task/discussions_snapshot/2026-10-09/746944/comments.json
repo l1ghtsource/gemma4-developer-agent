@@ -1,0 +1,11 @@
+[
+  {
+    "id": 3535102,
+    "authorName": "Whisper Last",
+    "authorUrl": "",
+    "postDate": "2026-10-08T10:23:03.733Z",
+    "content": "<p><a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a> could you take a look at this one? We see the same in the public set: about 20 of the 129 statements (almost all rich) are a short title plus a GitHub link, hints_text is empty for every task, and the sandbox has no network, so the issue body is never available to the agent. Is that intended, and is the hidden set built the same way? If the issue/PR body was dropped by accident, adding it (or filling hints_text) would make these tasks solvable.</p>",
+    "votes": 2,
+    "replies": []
+  }
+]

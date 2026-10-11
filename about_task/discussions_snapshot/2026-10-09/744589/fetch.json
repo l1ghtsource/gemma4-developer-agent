@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:24:13.084633+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "be64912b7b37c189dfd8f0277febfcef0f8178277570d56e89359385fa590a9a",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 744589,
+    "title": "is the harness compatible with TPU build ?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744589",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-09-30T12:25:27.615Z",
+    "lastCommentPostDate": "2026-09-30T12:25:27.616Z",
+    "isSticky": false
+  }
+}

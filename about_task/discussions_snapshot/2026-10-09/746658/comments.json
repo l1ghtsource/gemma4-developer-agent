@@ -1,0 +1,39 @@
+[
+  {
+    "id": 3534576,
+    "authorName": "yashraj2308",
+    "authorUrl": "",
+    "postDate": "2026-10-07T20:16:55.100Z",
+    "content": "<p>still scrolling 15 hrs</p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3534550,
+    "authorName": "Jaghadish Rajagopalan",
+    "authorUrl": "",
+    "postDate": "2026-10-07T19:45:34.623Z",
+    "content": "<p>i submitted one today and its running for more than 14 hours!</p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3534476,
+    "authorName": "Amanie El-Hajj",
+    "authorUrl": "",
+    "postDate": "2026-10-07T18:29:39.843Z",
+    "content": "<p>I had the same issue, and other competitions too, there seem to be a general Kaggle bug, and with being only able to submit once, it's very penalizing. </p>\n<p>In other competitions, I am ok wasting 1/5 submission, but here it means no submit for 24h</p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3534491,
+        "authorName": "Nir Aberman",
+        "authorUrl": "",
+        "postDate": "2026-10-07T18:53:51.970Z",
+        "content": "<p>same here</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  }
+]

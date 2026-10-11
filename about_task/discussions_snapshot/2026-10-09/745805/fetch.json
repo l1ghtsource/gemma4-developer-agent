@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:21:26.991708+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 2,
+  "body_present": true,
+  "topic_sha256": "6798f041c7ccde8c387f13f59642a85c6db8e149fd00439792f7f45db50008ec",
+  "comments_sha256": "796bd641399e19296a5b85ce03662ea3e4bf49f7fc46208b1b25f848490afec1",
+  "error": null,
+  "listed_metadata": {
+    "id": 745805,
+    "title": "Aggregated questions from what has generally been asked on the forum : HOSTS ANSWER PLEASE",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745805",
+    "authorName": null,
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-10-04T14:19:41.162Z",
+    "lastCommentPostDate": "2026-10-07T15:57:04.960Z",
+    "isSticky": false
+  }
+}

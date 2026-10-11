@@ -1,0 +1,14 @@
+{
+  "id": 743600,
+  "title": "Getting gpu l4*4 queued and system errror",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743600",
+  "postDate": "2026-09-26T09:13:18.132Z",
+  "lastCommentDate": null,
+  "authorName": "parthenos",
+  "authorUrl": "https://www.kaggle.com/nihilisticneuralnet",
+  "votes": 11,
+  "commentCount": 4,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p><img src=\"https://www.googleapis.com/download/storage/v1/b/kaggle-forum-message-attachments/o/inbox%2F15559822%2F728686c1b4eed76e32d0b7bdd5cbf8ef%2FScreenshot%202026-09-26%20144147.png?generation=1790413923245395&amp;alt=media\" alt=\"\"></p>\n<p>As soon as i hit submit, submission fails with system error+ gpu l4 are being queued for a long time. </p>\n<p>is it just me or other people are also experiencing simialr issue??</p>"
+}

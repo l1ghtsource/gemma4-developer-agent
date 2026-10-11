@@ -1,0 +1,14 @@
+{
+  "id": 743007,
+  "title": "Welcome to the Gemma 4 Developer Agent Competition",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743007",
+  "postDate": "2026-09-24T15:59:36.202Z",
+  "lastCommentDate": null,
+  "authorName": "Elan Markowitz",
+  "authorUrl": "https://www.kaggle.com/elanlearns",
+  "votes": 11,
+  "commentCount": 9,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hello Kagglers,</p>\n<p>Today’s most capable software engineering agents rely on massive, closed-source models running in the cloud, leaving advanced autonomous development tools out of reach for many developers.</p>\n<p>With Gemma 4, we want to change that.</p>\n<p>Our challenge to you is to push the boundaries of open-source models and post-train Gemma 4 into an autonomous coding agent capable of navigating real-world repositories and reliably resolving software engineering tasks on consumer-grade hardware. To help you get started, we’ve provided a <a href=\"https://www.kaggle.com/competitions/gemma-4-developer-agent/data?select=sample_submission\" target=\"_blank\">starter submission</a>, <a href=\"https://www.kaggle.com/competitions/gemma-4-developer-agent/data?select=tasks.jsonl\" target=\"_blank\">development tasks</a>, and a corresponding dataset of structured <a href=\"https://www.kaggle.com/competitions/gemma-4-developer-agent/data?select=graphs\" target=\"_blank\">code graphs</a> with <a href=\"https://www.kaggle.com/competitions/gemma-4-developer-agent/data?select=embeddings\" target=\"_blank\">pre-computed embeddings</a> for repository-level retrieval.</p>\n<p>Whether you explore parameter-efficient fine-tuning, novel reinforcement learning approaches, or graph-based code reasoning, we want to see how far you can take local, open models. </p>\n<p>We can't wait to see the agents you build and the solutions you invent!</p>\n<p>Google Research and The Gemma Team</p>"
+}

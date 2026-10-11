@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:08:46.998161+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "4674c84a0fcf22e58a923fa3c7e3bc506880f9024a11172bae63adfa1553ad89",
+  "comments_sha256": "1a21629e6ba72a74722d4fe37a5a10c5eb0100ec3bd88fca111312d47d51f313",
+  "error": null,
+  "listed_metadata": {
+    "id": 747641,
+    "title": " Submission 56947406 stuck in PENDING for 20+ hours and previous submissions throw kaggle error.",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747641",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 5,
+    "postDate": "2026-10-09T07:14:57.739Z",
+    "lastCommentPostDate": "2026-10-09T08:33:00.530Z",
+    "isSticky": false
+  }
+}

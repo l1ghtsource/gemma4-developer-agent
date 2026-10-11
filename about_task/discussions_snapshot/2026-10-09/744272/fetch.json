@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:24:33.055659+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 6,
+  "body_present": true,
+  "topic_sha256": "03c8499df3b551ba2d2b7378677000937dffbfbfc244f3fad832562b3a4cab2c",
+  "comments_sha256": "bfa7fc25a219f6d1b773742e1bc3695eb6c7da99fdcd98808087b20597fb465b",
+  "error": null,
+  "listed_metadata": {
+    "id": 744272,
+    "title": "Tool results reach the model double-JSON-encoded: a line of code with quotes turns into a wall of backslashes",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744272",
+    "authorName": null,
+    "commentCount": 6,
+    "votes": 8,
+    "postDate": "2026-09-29T07:18:38.207Z",
+    "lastCommentPostDate": "2026-10-02T13:32:23.253Z",
+    "isSticky": false
+  }
+}

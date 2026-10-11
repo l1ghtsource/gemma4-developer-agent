@@ -1,0 +1,30 @@
+[
+  {
+    "id": 3534956,
+    "authorName": "parseltung",
+    "authorUrl": "",
+    "postDate": "2026-10-08T05:58:50.920Z",
+    "content": "<p>I have same issue, were you able to resolve this. Thanks.</p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3534970,
+        "authorName": "Vishnu N S",
+        "authorUrl": "",
+        "postDate": "2026-10-08T06:28:17.827Z",
+        "content": "<p>Not fully. Two later submissions succeeded, but another has since ended with the same \"Kaggle Error\", so I don't have a confirmed fix or cause. The archive and CPU compilation checks passed, but those don't establish that hidden evaluation succeeds. I'll update this thread if I get a reliable diagnosis.</p>",
+        "votes": 0,
+        "replies": []
+      },
+      {
+        "id": 3535012,
+        "authorName": "Nonjabulo Ntombelo",
+        "authorUrl": "",
+        "postDate": "2026-10-08T07:48:24.950Z",
+        "content": "<p>I also have that issue, if you find a solution please share it here. Thanks in advance.</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  }
+]

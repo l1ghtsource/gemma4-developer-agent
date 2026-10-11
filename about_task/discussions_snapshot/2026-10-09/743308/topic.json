@@ -1,0 +1,14 @@
+{
+  "id": 743308,
+  "title": "VRAM to run Gemma locally",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743308",
+  "postDate": "2026-09-25T16:08:26.145Z",
+  "lastCommentDate": null,
+  "authorName": "Slawek Biel",
+  "authorUrl": "https://www.kaggle.com/slawekbiel",
+  "votes": 1,
+  "commentCount": 2,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hello!</p>\n<p>What's the minimal amount of memory needed to run inference on a single GPU? Has anyone managed to run it successfully with full context length on 24GB?</p>"
+}

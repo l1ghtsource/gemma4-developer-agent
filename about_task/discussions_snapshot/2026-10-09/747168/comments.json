@@ -1,0 +1,29 @@
+[
+  {
+    "id": 3535086,
+    "authorName": "Ayush Thakur",
+    "authorUrl": "",
+    "postDate": "2026-10-08T09:45:28.610Z",
+    "content": "<p>Thanks for sharing this. I had some results which I was thinking to compile and write up a discussion post but this is solid. </p>\n<p>All I wanna add is that this is true. The model capability is restrained by the harness and compute capacity. I ran a similar setup with gpt4.1, gpt5, etc. They all kinda came around the same ballpark.</p>",
+    "votes": 1,
+    "replies": []
+  },
+  {
+    "id": 3535073,
+    "authorName": "Whisper Last",
+    "authorUrl": "",
+    "postDate": "2026-10-08T09:24:45.423Z",
+    "content": "<p>Blur queries, less than 32k context and limited time make the competition difficult than actually in use, maybe that's why teachers seem like this</p>",
+    "votes": 1,
+    "replies": []
+  },
+  {
+    "id": 3535788,
+    "authorName": "Varun Gandhi",
+    "authorUrl": "",
+    "postDate": "2026-10-09T08:07:35.433Z",
+    "content": "<p>How did you go about fixing local test environments for the 124?</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

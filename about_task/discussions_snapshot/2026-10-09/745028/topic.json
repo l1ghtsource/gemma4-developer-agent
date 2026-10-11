@@ -1,0 +1,14 @@
+{
+  "id": 745028,
+  "title": " undeclared tool ends the task and discards the patch",
+  "url": "/competitions/gemma-4-developer-agent/discussion/745028",
+  "postDate": "2026-10-01T20:37:47.668Z",
+  "lastCommentDate": null,
+  "authorName": "Oleksii Zhukov",
+  "authorUrl": "https://www.kaggle.com/zhukovoleksiy",
+  "votes": 3,
+  "commentCount": 4,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hi <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a> </p>\n<p>Currently when the model calls a tool that the submission does not declare, ADK's <code>_get_tool</code> raises <code>ValueError(\"Tool '...' not found ...\")</code> (<code>google/adk/flows/llm_flows/functions.py</code>, google-adk 1.36.1). So the error propagates, the session ends through the <code>except Exception</code> path and the task scores 0 even if the agent had already made a correct edit.</p>\n<p>The task message advertises tools regardless of what the submission declares: it always lists the <code>read_file</code> limits, and on tasks with graph data it recommends <code>search_similar_code</code>, <code>get_code_neighbors</code> and <code>get_code_subgraph</code> \"for fast, targeted navigation\". A submission that leaves those out, for example to save context, will still face the same issue since harness advertises tools to model and tested negative prompts won't stop it completely.</p>\n<p>Also hallucinated tool name hits the same error, and quantized models invent tool names more often: one study I found measured AWQ 4-bit Gemma 4 31B inventing tool names about 2.5 times as often as full precision <a href=\"https://arxiv.org/abs/2607.27275\" target=\"_blank\">arXiv 2607.27275</a>. </p>\n<p>One possible fix I propose is to return the error to the model as a tool result, which ADK supports through an <code>on_tool_error_callback</code> in the harness's plugin list, so the agent can correct itself. </p>\n<p>Also possible to build the task message's tool sections from the tools the submission actually declares in agent.yaml.</p>\n<p>Would you consider either for the scorer? </p>"
+}

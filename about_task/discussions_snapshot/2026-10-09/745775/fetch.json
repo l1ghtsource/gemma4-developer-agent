@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:22:23.053415+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 4,
+  "body_present": true,
+  "topic_sha256": "a1a88e8d2465b935504f241abf6eafea7db2af8083802bb3293a7480c82c97bd",
+  "comments_sha256": "caf4da508cb41bd25b46abf725fc03c686cd8b93a6e7c93361c53e4787035def",
+  "error": null,
+  "listed_metadata": {
+    "id": 745775,
+    "title": "Missing FastAPI test dependencies in the evaluation sandbox",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745775",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 4,
+    "postDate": "2026-10-04T10:32:37.239Z",
+    "lastCommentPostDate": "2026-10-07T03:40:55.036Z",
+    "isSticky": false
+  }
+}

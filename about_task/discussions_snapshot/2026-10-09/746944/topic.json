@@ -1,0 +1,14 @@
+{
+  "id": 746944,
+  "title": "How are URL-pointer-only tasks (e.g. rich_3471) meant to be solved in the air-gapped sandbox?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/746944",
+  "postDate": "2026-10-07T23:07:31.339Z",
+  "lastCommentDate": null,
+  "authorName": "XiweiZhou",
+  "authorUrl": "https://www.kaggle.com/xiweizhou",
+  "votes": 4,
+  "commentCount": 1,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>I'm analyzing harness and hit a consistent failure class that looks like a misunderstanding of the input contract on my side. Could you confirm the intended information flow for tasks whose problem_statement is just a title + a GitHub link?</p>\n<p>Evidence from the published tasks (129 in tasks.jsonl):</p>\n<ul>\n<li>No task has hints: 129/129 tasks have an empty hints_text field.</li>\n<li>18/129 task statements carry no spec beyond a short title and one or more URLs — e.g. rich_3471 is 86 chars total: \"Fixed exception in append_tokens\\n\\nFixes https://github.com/Textualize/rich/issues/3014\". Another example rich_4077 is 66 chars: \"proxy isatty\" plus the link.</li>\n<li>This concentrates in one repo: 17 of those 18 are rich, 1 is fastapi.</li>\n<li>55/129 statements are under 300 chars overall.</li>\n</ul>\n<p>Per HARNESS_README §4.1 the agent sandbox is network_mode=\"none\", and §5.2 shows the initial prompt = problem_statement + hints (empty) + budget/env/instructions + workspace layout.</p>\n<p>So, is the expectation that the model reconstructs the issue spec purely from the code snapshot + its own knowledge of the repo when the statement is a bare URL pointer, or is there a mechanism (e.g., an issue-body field, an offline issue cache, or hints) that these 18 tasks are supposed to get but currently don't? </p>\n<p>Is this the intentional benchmark design?</p>"
+}

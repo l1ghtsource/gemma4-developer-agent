@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:24:42.936211+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "bbea3e3d62959f300077d5ad7891746746975176b10cdd69ae0912bb864e62af",
+  "comments_sha256": "c9ff503d533d8ef9d299f4c79e3b5436f6c53f318b30822571686f1d45b55981",
+  "error": null,
+  "listed_metadata": {
+    "id": 744153,
+    "title": "Get an error trying to submit a zip",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744153",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 3,
+    "postDate": "2026-09-28T20:05:58.908Z",
+    "lastCommentPostDate": "2026-10-01T00:53:01.223Z",
+    "isSticky": false
+  }
+}

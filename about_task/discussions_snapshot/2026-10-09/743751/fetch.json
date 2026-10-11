@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:25:23.000170+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "bad86f8a246984f3a7bf1a1090f1ec3f7d02a3dc6a23603e376c976c59904637",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 743751,
+    "title": "Needs clarifications on Agent Architecture + Graph/Embeddings",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/743751",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 1,
+    "postDate": "2026-09-26T19:32:18.001Z",
+    "lastCommentPostDate": "2026-09-26T19:32:18.003Z",
+    "isSticky": false
+  }
+}

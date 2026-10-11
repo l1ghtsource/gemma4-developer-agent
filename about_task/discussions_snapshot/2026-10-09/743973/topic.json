@@ -1,0 +1,14 @@
+{
+  "id": 743973,
+  "title": "Gold patches fail offline for most FastAPI and requests tasks (missing test dependencies in the grading environment?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743973",
+  "postDate": "2026-09-28T04:02:52.478Z",
+  "lastCommentDate": null,
+  "authorName": "wrath333*",
+  "authorUrl": "https://www.kaggle.com/shashanka319",
+  "votes": 7,
+  "commentCount": 3,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Evidence notebook for a forum report to the organisers. Everything here is produced by the organisers' own code from the official wheelhouse (swegemma 0.2.7, adk_submission 0.2.11) with the competition's wheels/ directory and the swebench-sandbox image, network off. No model is involved: each task is graded with its reference (gold) patch and with no patch.</p>\n<p>Kindly adress the questions in the notebook</p>"
+}

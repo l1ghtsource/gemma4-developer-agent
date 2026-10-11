@@ -1,0 +1,14 @@
+{
+  "id": 746541,
+  "title": "Max 1 Submission/day is too low",
+  "url": "/competitions/gemma-4-developer-agent/discussion/746541",
+  "postDate": "2026-10-07T14:39:19.830Z",
+  "lastCommentDate": null,
+  "authorName": "Sukhendu Sain",
+  "authorUrl": "https://www.kaggle.com/ssain18",
+  "votes": 10,
+  "commentCount": 10,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p><img src=\"https://www.googleapis.com/download/storage/v1/b/kaggle-forum-message-attachments/o/inbox%2F2384691%2F0b3c668eb124ef04b1d472a88c49b78c%2FScreenshot%202026-10-07%20200637.png?generation=1791383828340086&amp;alt=media\" alt=\"\">\nFor constant experimentation, 1 submission per day is a productivity breaker….\nBefore I thought the evaluation happened for only 60 tasks (so I did 12 or 10 mins/task), and thus 2 days wasted…\nI reduced to 8 mins/task and still couldn't happen, and now the 7mins/task could had worked, but it may error out as it is running for almost 15 hours, and for others it lead to error</p>"
+}

@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:08:37.066222+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "e7ea8872be156cc34fabfb7e0cc86d53a76fc80939329620b0e83d4b4b54511f",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 745998,
+    "title": "Note on Code Graphs for Async Functions",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745998",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 4,
+    "postDate": "2026-10-05T17:37:49.016Z",
+    "lastCommentPostDate": "2026-10-05T17:37:49.016Z",
+    "isSticky": true
+  }
+}

@@ -1,0 +1,211 @@
+import hashlib
+import json
+import shutil
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from gemma4_agent.harnesses.candidates import BASIC_TOOLS, agent
+from gemma4_agent.harnesses.kaggle_candidates import EVALUATION_BUDGETS
+from scripts.runtime.research_state import tree_digest, tree_hashes, write_json
+
+VARIANTS = ("import", "contract", "test", "adaptive", "fast", "deep")
+POLICY = """Resolve the repository issue in the user message by changing its implementation.
+Work from observed source and the literal required behavior. Keep notes short and
+take one useful executable action per response. You have at most 360 seconds,
+40 counted tools and 60 model turns; a command has a 60-second hard cap. These
+are shared session budgets. Aim to complete ordinary repairs within 240 seconds;
+use the remaining time only for an evidenced correction, not repeated exploration.
+
+Locate the explicit issue identifiers with a bounded literal search. Inspect the
+responsible function and the relevant caller, sibling or existing test together.
+Do not read whole large files. Apply a coherent fix as soon as its cause is known,
+usually within 6-10 useful actions. More searches require a concrete missing fact.
+{contract}
+Preserve exact public names, signatures, return types, defaults and error messages.
+Follow a new option through its declaration, default and consuming code. Connect
+a new helper to every required call site; defining it alone does not fix behavior.
+Preserve neighboring input behavior and caller expectations. Use the existing
+implementation's conventions instead of guessing an API from memory.
+
+Call only the supplied functions. read_file uses filepath containing ONLY a
+repository path, with start_line and end_line as separate integer arguments;
+read at most 60 lines. edit_file uses three separate strings: filepath,
+old_string, new_string. Copy a short exact old block from a fresh observation.
+Use actual newlines and original indentation, without extra quote characters.
+After a malformed call or unmatched edit, correct it once. If it fails again,
+switch to run_command with a short quoted Python heredoc, assert a unique old
+block, replace it, and ast.parse the candidate before writing. Never repeat
+an identical failing payload or rewrite an entire file for a small change.
+
+run_command starts a fresh subshell at repository root. Keep paths relative.
+write_file accepts repository paths; scratch belongs in /tmp and must be created
+through run_command. Leave tests, dependencies and configuration unchanged.
+The pre-existing conftest.py and pytest.ini are harness scaffold: preserve them.
+{verification}
+A test timeout or an untouched dependency/fixture failure does not invalidate an
+evidenced source fix. Stop that setup path; do not install dependencies or build
+elaborate mocks. Change or revert the repair only after a concrete behavior result
+demonstrates a source regression. If two observations contradict your hypothesis,
+revise that hypothesis instead of repeating the same action.
+
+Check get_status once after the first source repair, or earlier if budget is
+unclear. With less than 60 seconds remaining, preserve the best coherent diff,
+perform only a cheap syntax/import check if possible, and submit. Inspect the
+source diff once. Call submit_patch once; after status=ok return Submitted and
+end immediately. Do not clean scaffold files or call any further tools.
+"""
+CONTRACT = """Before the first edit, state one short CONTRACT/SITES note: the required
+observable result and affected implementation, caller/export/default sites.
+Include the next tool action in that same response; do not add a planning stage.
+"""
+IMPORT = """Verification: run one timeout 20s import of the changed public module/symbol.
+Do not run tests, reproducers or inline assertions. If an untouched dependency
+blocks import, use one py_compile command for changed Python files, then finish.
+"""
+TEST = """Verification: use one existing relevant test node/file with timeout 20s.
+If it exposes an actual source regression, correct it once and rerun that check.
+Capture the command exit code before printing a short log tail, and exit with
+that same code. A successful tail command does not mean that the test passed.
+Do not create a new reproducer or repair fixture/collection setup.
+"""
+ADAPTIVE = """Verification: choose one cheap check that covers the changed behavior.
+For a straightforward local branch, use an available direct public call with an
+assertion of the literal required output and one neighboring/default case.
+For a caller/signature/default change, prefer the nearest existing relevant test.
+Execute generated code when that is the changed behavior. Do not build a complex
+fixture. Bound the single check with timeout 20s. Capture its exit code before
+printing a short log tail and exit with that code. If it exposes an actual source
+regression, correct it once and rerun the same check. If behavior cannot be checked
+with the available environment, import the changed module once and finish.
+"""
+
+
+def completed_source(run: Path) -> dict[str, Any]:
+    """Require immutable completed development evidence before using a research ancestor."""
+    plan = json.loads((run / "run.json").read_text())
+    metrics = json.loads((run / "metrics.json").read_text())
+    if metrics["status"] != "done" or metrics["incomplete"]:
+        raise ValueError("Alpha ancestry requires a complete run")
+    if plan["eval_protocol"] != "external_dev":
+        raise ValueError("Alpha ancestry requires permitted external development feedback")
+    if tree_digest(run / "config/submission") != plan["candidate_sha256"]:
+        raise ValueError("Research ancestor package changed")
+    return {
+        "experiment": run.name,
+        "method": plan["method"],
+        "variant": plan["variant"],
+        "candidate_sha256": plan["candidate_sha256"],
+        "run_sha256": hashlib.sha256((run / "run.json").read_bytes()).hexdigest(),
+    }
+
+
+def build_alpha(variant: str, output: Path, references: list[Path]) -> Path:
+    """Freeze generic trace-derived policies; task IDs, labels and examples stay outside."""
+    if variant not in VARIANTS:
+        raise ValueError("Unknown alpha variant")
+    if not references:
+        raise ValueError("Alpha requires declared completed development ancestry")
+    ancestry = [completed_source(run) for run in references]
+    submission = output / "submission"
+    (submission / "prompts").mkdir(parents=True, exist_ok=False)
+    (submission / "configs").mkdir()
+    sampling = {
+        "temperature": 0.2,
+        "top_p": 0.95,
+        "max_output_tokens": 3072 if variant == "fast" else 4096,
+        "thinking_config": {
+            "include_thoughts": True,
+            "thinking_budget": 512 if variant == "fast" else 2048 if variant == "deep" else 1024,
+        },
+    }
+    verification = (
+        TEST
+        if variant == "test"
+        else ADAPTIVE
+        if variant in {"adaptive", "fast", "deep"}
+        else IMPORT
+    )
+    (submission / "prompts/system.md").write_text(
+        POLICY.format(contract="" if variant == "import" else CONTRACT, verification=verification)
+    )
+    (submission / "agent.yaml").write_text(
+        agent("alpha_" + variant, "prompts/system.md", BASIC_TOOLS)
+    )
+    (submission / "configs/sampling.yaml").write_text(yaml.safe_dump(sampling, sort_keys=False))
+    budgets = EVALUATION_BUDGETS["six-minute"]
+    (submission / "eval_config.yaml").write_text(
+        yaml.safe_dump({"evaluation": budgets}, sort_keys=False)
+    )
+    write_json(
+        output / "candidate_source.json",
+        {
+            "method": "alpha-agent",
+            "variant": variant,
+            "parent_exp": references[0].name,
+            "campaign": "alpha-360-v1",
+            "source_references": ancestry,
+            "hypothesis": "A compact complete-repair loop combining observed useful behavior can retain successful fixes and reduce time spent on schema/setup/termination errors",
+            "single_change": "Bundled generic complete-repair policy, six stock tools, one verification route, single terminal submission and explicit generation settings; alpha family variants ablate visible contract, verification and thinking allowance",
+            "sampling": sampling,
+            "stage_sampling": {},
+            "evaluation_budgets": budgets,
+            "budget_profile": "six-minute",
+            "compatibility_requirements": {"stock_workspace_only": True},
+            "candidate_sha256": tree_digest(submission),
+            "submission_files": tree_hashes(submission),
+            "compatibility_limitations": [
+                "New Kaggle ADK policy synthesis; not a native public-agent reproduction",
+                "A prompt-only 240-second finish target is not an enforced deadline or measured global runtime guarantee",
+                "Adaptive development search needs contemporaneous controls, retained-case review and full external317 confirmation",
+                "Real four-L4 runtime, memory and global reserve remain unverified",
+            ],
+        },
+        exclusive=True,
+    )
+    return submission
+
+
+def reallocate_candidate(source: Path, output: Path, variant: str, *, parent_exp: str) -> Path:
+    """Change only declared task allocation and matching prompt wording in a frozen package."""
+    metadata = json.loads((source / "candidate_source.json").read_text())
+    original = source / "submission"
+    digest = tree_digest(original)
+    if digest != metadata["candidate_sha256"]:
+        raise ValueError("Budget reference package changed")
+    submission = output / "submission"
+    shutil.copytree(original, submission)
+    budgets = EVALUATION_BUDGETS["six-minute"]
+    (submission / "eval_config.yaml").write_text(
+        yaml.safe_dump({"evaluation": budgets}, sort_keys=False)
+    )
+    replacements = {
+        "270 virtual L4 seconds, 45 counted tools and 80 model turns": "360 virtual L4 seconds, 40 counted tools and 60 model turns",
+        "240 virtual L4 seconds, 40 counted tools and 60 model turns": "360 virtual L4 seconds, 40 counted tools and 60 model turns",
+        "command cap remains 300 seconds": "command cap is 60 seconds",
+        "about 4.5 minutes and 45 tool calls": "about 6 minutes and 40 tool calls",
+        "about 4 minutes and 40 tool calls": "about 6 minutes and 40 tool calls",
+        "shared session\nbudget is 240 seconds": "shared session\nbudget is 360 seconds",
+        "Session budget: 240 seconds": "Session budget: 360 seconds",
+        "## Budget: 40 tool calls, 4 minutes": "## Budget: 40 tool calls, 6 minutes",
+        "at most 40 tool calls and 4 minutes": "at most 40 tool calls and 6 minutes",
+    }
+    for path in (submission / "prompts").glob("*.md"):
+        text = path.read_text()
+        for before, after in replacements.items():
+            text = text.replace(before, after)
+        path.write_text(text)
+    metadata.update(
+        parent_exp=parent_exp,
+        variant=variant,
+        campaign="alpha-360-v1",
+        evaluation_budgets=budgets,
+        budget_profile="six-minute",
+        single_change="360-second session allocation and matching declared budget wording; tools, workflow and sampling retained",
+        budget_parent_sha256=digest,
+        candidate_sha256=tree_digest(submission),
+        submission_files=tree_hashes(submission),
+    )
+    write_json(output / "candidate_source.json", metadata, exclusive=True)
+    return submission

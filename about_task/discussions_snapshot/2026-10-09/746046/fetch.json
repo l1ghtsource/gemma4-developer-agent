@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:17:49.432958+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "f14a0d06802136c303099709dfad583fd9e149aae9177bdf1a1de46a5ce2d68a",
+  "comments_sha256": "8ae183401749af7426aa50413ec6064bc375a2ee7658e6e49fc8fd95a6307a5f",
+  "error": null,
+  "listed_metadata": {
+    "id": 746046,
+    "title": "Allowed training data for LoRA adapters: trajectories from other open models?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746046",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-05T20:30:08.001Z",
+    "lastCommentPostDate": "2026-10-05T21:59:21.813Z",
+    "isSticky": false
+  }
+}

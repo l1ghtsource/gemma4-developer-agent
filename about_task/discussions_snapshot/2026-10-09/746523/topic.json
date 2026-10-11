@@ -1,0 +1,14 @@
+{
+  "id": 746523,
+  "title": "How are you guys dealing with infinite agentic loops?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/746523",
+  "postDate": "2026-10-07T13:09:13.762Z",
+  "lastCommentDate": null,
+  "authorName": "Pranjal",
+  "authorUrl": "https://www.kaggle.com/kitn19",
+  "votes": 0,
+  "commentCount": 3,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Is there a way here that we can overcome agents calling same tool again and again over 10 times? In some cases, over 30 times and getting the same result and yet not changing their tool call without fine-tuning?</p>"
+}

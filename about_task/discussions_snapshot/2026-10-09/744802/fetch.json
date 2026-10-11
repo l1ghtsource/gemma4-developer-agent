@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:23:57.986614+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "c767eaecec1b97156640cb6a4baec35415c35036f8fd42d788ae94c0b0f18924",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 744802,
+    "title": "Submission 56739788: Notebook Threw Exception after successful official-harness smoke",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744802",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 3,
+    "postDate": "2026-10-01T01:35:56.834Z",
+    "lastCommentPostDate": "2026-10-01T01:35:56.833Z",
+    "isSticky": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:14:11.263581+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 4,
+  "body_present": true,
+  "topic_sha256": "2afb6e9e58b3adf22e89e6fa8c0c2b8bf4289454eea6153e284cb0b1c3f587be",
+  "comments_sha256": "babc407461b1a57e1144a74f6a7e9c8b686881d4709ac09b4b143d0b5bafbb93",
+  "error": null,
+  "listed_metadata": {
+    "id": 746658,
+    "title": "ERROR OR STILL SCORING ?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746658",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 3,
+    "postDate": "2026-10-07T17:00:54.870Z",
+    "lastCommentPostDate": "2026-10-07T20:16:55.100Z",
+    "isSticky": false
+  }
+}

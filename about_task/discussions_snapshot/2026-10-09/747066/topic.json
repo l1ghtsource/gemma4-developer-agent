@@ -1,0 +1,14 @@
+{
+  "id": 747066,
+  "title": "Failed submissions",
+  "url": "/competitions/gemma-4-developer-agent/discussion/747066",
+  "postDate": "2026-10-08T04:16:04.022Z",
+  "lastCommentDate": null,
+  "authorName": "THEODOROS ISLAMIDIS",
+  "authorUrl": "https://www.kaggle.com/tislamidis",
+  "votes": 0,
+  "commentCount": 1,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>Hi everyone, my last 2 submissions failed so i wanna know what is the max_minutes for each task. Kaggle validates against 65 tasks if i am correct and my max minutes is 7. That would take approx. 7:30 hours and the limit is 12h. Is there a bug or my math is wrong?</p>"
+}

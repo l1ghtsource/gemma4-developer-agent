@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:24:08.076983+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 4,
+  "body_present": true,
+  "topic_sha256": "09329e36d8a92fe528cf2a25926f49488a9881db976ce277eeeab2d8c6e37ced",
+  "comments_sha256": "81e478a765a358145ba09ef2cfadc6e90897c6f3b039a684a158b536538f4e98",
+  "error": null,
+  "listed_metadata": {
+    "id": 744678,
+    "title": "\"'>' not supported between instances of 'int' and 'str'\". Is this same for everyone?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744678",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 2,
+    "postDate": "2026-09-30T18:50:40.605Z",
+    "lastCommentPostDate": "2026-10-01T17:02:45.830Z",
+    "isSticky": false
+  }
+}

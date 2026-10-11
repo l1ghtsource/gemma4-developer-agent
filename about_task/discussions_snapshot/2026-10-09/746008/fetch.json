@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:17:51.913713+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 11,
+  "body_present": true,
+  "topic_sha256": "bb1ed970dd7cf4a6b04f6f2ba185dce166cd01a5704152f765ffe3c1ae61558a",
+  "comments_sha256": "333e11d5bc3276664e2fbe4328cb83de6128769a6b52290db6a526e2bef38c49",
+  "error": null,
+  "listed_metadata": {
+    "id": 746008,
+    "title": "60 tasks or 120 tasks",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746008",
+    "authorName": null,
+    "commentCount": 11,
+    "votes": 2,
+    "postDate": "2026-10-05T18:05:58.273Z",
+    "lastCommentPostDate": "2026-10-07T14:45:03.133Z",
+    "isSticky": false
+  }
+}

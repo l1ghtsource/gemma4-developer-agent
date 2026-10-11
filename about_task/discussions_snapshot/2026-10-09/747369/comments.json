@@ -1,0 +1,60 @@
+[
+  {
+    "id": 3535599,
+    "authorName": "Abdelghani Charouiti",
+    "authorUrl": "",
+    "postDate": "2026-10-08T23:28:46.453Z",
+    "content": "<p>Hi it seems that this is a problem that everyone has. I could see for my part that projects note error received a note 48 hours after . The best of things and not to touch the notebook and wait for the note in green.</p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3535600,
+        "authorName": "Ulises Rayon",
+        "authorUrl": "",
+        "postDate": "2026-10-08T23:38:01.643Z",
+        "content": "<p>I really though that was me, but I could deploy in Colab without trouble. Thanks! </p>",
+        "votes": 0,
+        "replies": [
+          {
+            "id": 3535602,
+            "authorName": "Ulises Rayon",
+            "authorUrl": "",
+            "postDate": "2026-10-08T23:38:25.463Z",
+            "content": "<p>Let's hope is fixed soon. </p>",
+            "votes": 0,
+            "replies": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3535426,
+    "authorName": "CTO",
+    "authorUrl": "",
+    "postDate": "2026-10-08T17:47:32.710Z",
+    "content": "<p>Many of us experiencing the same, <a href=\"https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/746480\" target=\"_blank\">https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/746480</a> - no word from organizers yet. </p>",
+    "votes": 0,
+    "replies": [
+      {
+        "id": 3535483,
+        "authorName": "Ulises Rayon",
+        "authorUrl": "",
+        "postDate": "2026-10-08T19:03:45.250Z",
+        "content": "<p>Where you able to submit before the errors? Is it something new? </p>",
+        "votes": 0,
+        "replies": [
+          {
+            "id": 3535485,
+            "authorName": "CTO",
+            "authorUrl": "",
+            "postDate": "2026-10-08T19:07:02.177Z",
+            "content": "<p>Yes, I think its an issue on kaggles side. I had many scored submissions before.</p>",
+            "votes": 1,
+            "replies": []
+          }
+        ]
+      }
+    ]
+  }
+]

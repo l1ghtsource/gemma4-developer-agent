@@ -1,0 +1,132 @@
+[
+  {
+    "id": 3528095,
+    "authorName": "Ryan Holbrook",
+    "authorUrl": "",
+    "postDate": "2026-09-25T10:55:01.093Z",
+    "content": "<p>Hi <a href=\"/dominicjamil\" target=\"_blank\">@dominicjamil</a>,</p>\n<p>I have a fix incoming. Will try to post a demo notebook later today.</p>",
+    "votes": 3,
+    "replies": [
+      {
+        "id": 3528283,
+        "authorName": "SmitBailwal",
+        "authorUrl": "",
+        "postDate": "2026-09-25T18:56:08.387Z",
+        "content": "<p>Confirming this is still happening as of just now (2026-09-26). I submitted the sample_submission/ bundle completely unmodified (byte-for-byte copy, adapters/main_lora and adapters/tool_lora included, no edits at all) and it also failed with the generic Kaggle Error, same as <a href=\"/dominicjamil\" target=\"_blank\">@dominicjamil</a> reported ~8 hours ago. I also tried several of our own bundles beforehand (no adapters, various tool/sub-agent configurations, with and without eval_config.yaml) and every single one failed identically before this test, so it does not look specific to adapters or to any particular bundle structure on our end. Wanted to flag that the fix does not appear to be live yet, in case that's useful. Happy to share exact repro steps if it helps.</p>",
+        "votes": 0,
+        "replies": [
+          {
+            "id": 3528298,
+            "authorName": "Ryan Holbrook",
+            "authorUrl": "",
+            "postDate": "2026-09-25T19:31:19.847Z",
+            "content": "<p>I'll check again. There might have been a data bundle that didn't catch the update. It's working in the Getting Started notebook, at least.</p>",
+            "votes": 0,
+            "replies": []
+          },
+          {
+            "id": 3528735,
+            "authorName": "Varun Ambadi",
+            "authorUrl": "",
+            "postDate": "2026-09-26T11:29:34.573Z",
+            "content": "<p>Are you referring to this notebook? <a href=\"https://www.kaggle.com/code/ryanholbrook/getting-started-gemma-4-developer-agent/notebook\" target=\"_blank\">https://www.kaggle.com/code/ryanholbrook/getting-started-gemma-4-developer-agent/notebook</a> because I downloaded and submitted the submission.zip file to the leaderboard 2hrs ago and it crashed with this error just now: <img src=\"https://www.googleapis.com/download/storage/v1/b/kaggle-forum-message-attachments/o/inbox%2F31268718%2Fb53344e9ed5ab42942b31fbe8ff68922%2FScreenshot%202026-09-26%20165754.png?generation=1790422130716964&amp;alt=media\" alt=\"\"> </p>",
+            "votes": 0,
+            "replies": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3528716,
+    "authorName": "Saltice",
+    "authorUrl": "",
+    "postDate": "2026-09-26T11:06:01.167Z",
+    "content": "<p>Adding another one to the list: submission 56573423 (submitted today at 07:47 UTC, plain YAML bundle, no adapters) also failed with \"Your notebook has requested more CPU, GPU or TPU resources than are available.\" Ran for around 2 hours.</p>\n<p><a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a> could our team's daily slot also be restored once the platform fix is deployed? Thanks!</p>",
+    "votes": 1,
+    "replies": [
+      {
+        "id": 3528740,
+        "authorName": "Ryan Holbrook",
+        "authorUrl": "",
+        "postDate": "2026-09-26T11:36:00.160Z",
+        "content": "<p>Thanks for the report. I think I've resolved this one, but please let me know.</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  },
+  {
+    "id": 3528695,
+    "authorName": "Carson Rodrigues",
+    "authorUrl": "",
+    "postDate": "2026-09-26T10:22:33.590Z",
+    "content": "<p>Same resource error here: submission 56563379 (2026-09-26 00:01 UTC, plain YAML bundle, no adapters) completed with no score, error_description \"Your notebook has requested more CPU, GPU or TPU resources than are available.\" Our previous submission from the same pipeline scored 0.10. <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>, could the slot be restored for submissions that failed with this platform-side error?</p>\n<p>One note for anyone testing adapters locally: the PyPI vllm 0.19.1 wheel still fails at startup with \"Gemma4ForConditionalGeneration does not support LoRA yet\" (we reproduced this on 2x H100 with the competition checkpoint and the sample main_lora). Only the patched vllm 0.19.1 in metric/gemma-4-developer-agent-wheelhouse adds SupportsLoRA, so local LoRA tests must install that exact wheel. With the patched wheel, see the separate report in 743508 that adapters load but are reset to zero.</p>",
+    "votes": 1,
+    "replies": []
+  },
+  {
+    "id": 3528648,
+    "authorName": "Alperen ÖZ",
+    "authorUrl": "",
+    "postDate": "2026-09-26T09:23:09.443Z",
+    "content": "<p>Same here. Submission 56563939 (2026-09-26 00:08 UTC, plain YAML bundle, no adapters) completed with no score; error_description: \"Your notebook has requested more CPU, GPU or TPU resources than are available.\" My previous bundle from the same pipeline (differing only in the thinking settings in sampling.yaml and timeout_seconds in eval_config.yaml) scored 0.13 the day before, so this looks platform-side. The failed run still used the daily submission slot. <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>, could slots be restored for submissions that failed with this resource error? Thanks!</p>",
+    "votes": 1,
+    "replies": []
+  },
+  {
+    "id": 3528507,
+    "authorName": "Whisper Last",
+    "authorUrl": "",
+    "postDate": "2026-09-26T06:00:58.590Z",
+    "content": "<p>Same failure here, but a different error text. Submission 56565084 (2026-09-26 00:53 UTC; a plain YAML bundle, no adapters) completed with no score and the message \"Your notebook has requested more CPU, GPU or TPU resources than are available.\" It still used the daily allowance: resubmitting the identical zip is rejected with \"Your team has used its daily Submission allowance (1) today\". The same bundle structure (only the prompt text and max_turns differ) scored normally the day before, and my Kaggle GPU quota is untouched. <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>, could the slot be restored when a submission fails on this platform-side resource error?</p>\n<p>Separately, once the server starts with the patched vLLM, LoRA adapters are silently wiped (no effect on outputs). I opened a separate topic with the cause and a repro: <a href=\"https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/743508\" target=\"_blank\">https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/743508</a></p>",
+    "votes": 2,
+    "replies": [
+      {
+        "id": 3528530,
+        "authorName": "omallo",
+        "authorUrl": "",
+        "postDate": "2026-09-26T06:38:28.927Z",
+        "content": "<p>I got the same error \"Your notebook has requested more CPU, GPU or TPU resources than are available.\" this morning. If possible, I would also be happy to get my slot back in case that's an error on Kaggle side.</p>",
+        "votes": 3,
+        "replies": []
+      },
+      {
+        "id": 3528709,
+        "authorName": "Tom D.",
+        "authorUrl": "",
+        "postDate": "2026-09-26T10:46:01.283Z",
+        "content": "<p>I got the same error today; the notebook stopped after 4 hours… I assume it's happening to everyone, right?</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  },
+  {
+    "id": 3533284,
+    "authorName": "Durlabh_Jha",
+    "authorUrl": "",
+    "postDate": "2026-10-05T20:15:13.103Z",
+    "content": "<p>i am getting competition submission failed error again and again.why?</p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3528751,
+    "authorName": "mahmoud al-ghraibeh",
+    "authorUrl": "",
+    "postDate": "2026-09-26T11:52:05.560Z",
+    "content": "<p>Same resource error here. Submission 56566212 (2026-09-26 01:49 UTC): a plain YAML bundle, no adapters and no LoRA, one model (gemma-4-31b-it-qat-w4a16-ct). It completed with no score, and the error_description was \"Your notebook has requested more CPU, GPU or TPU resources than are available.\" Earlier bundles from the same pipeline, with the same structure, were scored normally. The bundle passes validate_directory and compile_submission locally. It still used the daily submission slot.</p>\n<p>Thanks for looking into it, <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>. I'll resubmit the same bundle when the next slot opens and report back here. Could the slot be restored for submissions that failed with this error before the fix?</p>",
+    "votes": 0,
+    "replies": []
+  },
+  {
+    "id": 3528737,
+    "authorName": "AjitDaGeniusGuy",
+    "authorUrl": "",
+    "postDate": "2026-09-26T11:34:10.520Z",
+    "content": "<p>Same here: submission 56571006 (2026-09-26 06:11 UTC, a plain YAML bundle with no adapters, ~3 KB zip) completed with no score and the message \"Your notebook has requested more CPU, GPU or TPU resources than are available.\" (UI: \"Notebook Exceeded Allowed Compute\"). <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>, if slots are being restored for this platform-side error, we'd be grateful for ours too. Thanks!</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

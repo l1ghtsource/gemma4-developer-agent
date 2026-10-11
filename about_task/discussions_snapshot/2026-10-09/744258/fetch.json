@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:24:37.974591+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "c25667434a511ec00abe0ee77c4275065dc6e94e47af454651f91290fae7f375",
+  "comments_sha256": "fb0ee8cabce18bffbd3a439fed953d47d642d1b3734019bc150d95c312f5a018",
+  "error": null,
+  "listed_metadata": {
+    "id": 744258,
+    "title": "Does one scoring run cover both hidden partitions (~240 tasks) in the 12-hour window?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744258",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-09-29T05:46:51.416Z",
+    "lastCommentPostDate": "2026-09-29T14:04:39.260Z",
+    "isSticky": false
+  }
+}

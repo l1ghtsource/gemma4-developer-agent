@@ -1,0 +1,20 @@
+[
+  {
+    "id": 3532890,
+    "authorName": "Wilmer E. Henao",
+    "authorUrl": "",
+    "postDate": "2026-10-05T02:02:35.083Z",
+    "content": "<p>You're reading it right: exit code 2 is pytest stopping at collection on the missing module.</p>\n<p>It is not only this task. I checked all 129 public tasks for the same pattern: the tests import a module or name that (a) exists nowhere in the repo at the base commit, (b) is introduced by the reference patch, and (c) is never mentioned in the problem statement.</p>\n<p>6 of 129 tasks match:</p>\n<ul>\n<li>fastapi_15661: module scripts.prepare_release and six names in it</li>\n<li>fastapi_15030: module fastapi.sse (EventSourceResponse, ServerSentEvent)</li>\n<li>rich_3930: module rich._unicode_data, plus private names such as _parse_version</li>\n<li>fastapi_14609: PydanticV1NotSupportedError</li>\n<li>fastapi_15785: RouteContext</li>\n<li>fastapi_15745: three private names (e.g. _IncludedRouter)</li>\n</ul>\n<p>If I also count identifiers the tests use without importing them (new methods, constants), it is 16 of 129. That count is looser.</p>\n<p>In my runs Gemma solved none of the hidden import tasks I can verify locally (0 of 4), against 41 of the other 109. So for local validation I now leave these out: they only add zeros. In a scored run the practical answer is to not spend the time budget on them.</p>\n<p>Some names are guessable from convention (fastapi.sse), others are not (a private helper name). The check is static, so treat the list as a lower bound.</p>",
+    "votes": 3,
+    "replies": []
+  },
+  {
+    "id": 3533244,
+    "authorName": "Emilio Dávola",
+    "authorUrl": "",
+    "postDate": "2026-10-05T19:08:09.833Z",
+    "content": "<p>Agreeing, with two concrete cases. Initial exploration, not exhaustive.</p>\n<ul>\n<li><p>fastapi_15661: the hidden test requires exact names/signatures that appear nowhere in the problem statement, hints, snapshot git history, or existing scripts. The agent finds the right file but with a different API. Not winnable without seeing the test.</p></li>\n<li><p>fastapi_14301: fails before the agent can matter. Phase 2 collection raises <code>TypeError: Router.__init__() got an unexpected keyword argument 'on_startup'</code> at fastapi/routing.py — a base-snapshot vs installed-starlette incompatibility, not an agent failure.</p></li>\n</ul>\n<p>Several public tasks are also known-broken offline (missing test deps; VERIFY_X509_STRICT on py3.13 breaking https tests). Suggest filtering a \"winnable\" subset before comparing any change, otherwise the measured rate is dominated by noise.</p>\n<p>Caveat: initial exploration, not an exhaustive audit of all 129 tasks.</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

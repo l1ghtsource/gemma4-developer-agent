@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:24:10.612663+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "579a1a30f2f2c1c8990ec4a2081c89d646db451a922d72bf963d2f2c0aadf05f",
+  "comments_sha256": "45e515349eef3143fbb8b5e03c9096f45488c4e8d95ba62fa4e622706b920dcb",
+  "error": null,
+  "listed_metadata": {
+    "id": 744611,
+    "title": "How are you running local evaluations?",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/744611",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 2,
+    "postDate": "2026-09-30T14:27:08.057Z",
+    "lastCommentPostDate": "2026-10-01T01:13:17.733Z",
+    "isSticky": false
+  }
+}

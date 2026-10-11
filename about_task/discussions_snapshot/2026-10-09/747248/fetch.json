@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:09:46.854527+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 4,
+  "body_present": true,
+  "topic_sha256": "f63d5ce4cd93e19affcd2426b19dce03448aebbd75f630b1211eec7363320327",
+  "comments_sha256": "820d7672e41493c73882824b3918f0d0c6ce5f080d03e2e88376b46c8f9b5177",
+  "error": null,
+  "listed_metadata": {
+    "id": 747248,
+    "title": " fastapi tasks can't pass even with the gold patch",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/747248",
+    "authorName": null,
+    "commentCount": 4,
+    "votes": 4,
+    "postDate": "2026-10-08T12:29:23.347Z",
+    "lastCommentPostDate": "2026-10-08T17:42:07.910Z",
+    "isSticky": false
+  }
+}

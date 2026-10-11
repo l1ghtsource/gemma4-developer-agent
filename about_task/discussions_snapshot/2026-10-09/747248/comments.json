@@ -1,0 +1,39 @@
+[
+  {
+    "id": 3535315,
+    "authorName": "Haoyu Wang",
+    "authorUrl": "",
+    "postDate": "2026-10-08T15:54:55.130Z",
+    "content": "<p>Thank you for sharing this. I also have the same issue.\n<a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a>, could you help with the questions? Many thanks…</p>",
+    "votes": 1,
+    "replies": []
+  },
+  {
+    "id": 3535279,
+    "authorName": "Ahmad Hassan",
+    "authorUrl": "",
+    "postDate": "2026-10-08T15:19:13.840Z",
+    "content": "<p>I think this notebook can help you: </p>\n<p><a href=\"https://www.kaggle.com/code/busyaprime/119-of-129-sound-the-gemma-4-grader-rebuilt\" target=\"_blank\">https://www.kaggle.com/code/busyaprime/119-of-129-sound-the-gemma-4-grader-rebuilt</a></p>",
+    "votes": 1,
+    "replies": [
+      {
+        "id": 3535419,
+        "authorName": "Nur",
+        "authorUrl": "",
+        "postDate": "2026-10-08T17:39:33.137Z",
+        "content": "<p>thank you! i also created a similar env but its still a problem if they use unknown environment for scoring. It's important to create a local gym before getting into the juicy stuff.</p>",
+        "votes": 0,
+        "replies": []
+      }
+    ]
+  },
+  {
+    "id": 3535421,
+    "authorName": "Nur",
+    "authorUrl": "",
+    "postDate": "2026-10-08T17:42:07.910Z",
+    "content": "<p>We need the exact wheel where all of the tests pass with a gold patch, or else we will moving kinda blind. \nThank you regardless <a href=\"/ryanholbrook\" target=\"_blank\">@ryanholbrook</a> I love this competition!</p>",
+    "votes": 0,
+    "replies": []
+  }
+]

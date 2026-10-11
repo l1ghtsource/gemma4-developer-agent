@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:17:44.497045+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 0,
+  "body_present": true,
+  "topic_sha256": "3ba1b41043480269848676c012a9420c9945ef9a6acedf824aa768f43a2dbf9f",
+  "comments_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "error": null,
+  "listed_metadata": {
+    "id": 746212,
+    "title": "Clarification on wheelhouse v28 dependency conflicts",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746212",
+    "authorName": null,
+    "commentCount": 0,
+    "votes": 0,
+    "postDate": "2026-10-06T13:06:28.193Z",
+    "lastCommentPostDate": "2026-10-06T13:06:28.193Z",
+    "isSticky": false
+  }
+}

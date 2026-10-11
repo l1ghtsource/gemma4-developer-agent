@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:17:42.035687+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "c2cd0d3aa2fa7f2eaddfa0c8cb80dbf58e62e5f4f607bf70d1381746db97774a",
+  "comments_sha256": "a5ab947f18db98ff9f2175329701d1d4af1aec557e7b4e8b00c4e36594a7b310",
+  "error": null,
+  "listed_metadata": {
+    "id": 746219,
+    "title": "Max sampling/eval configs folks have been able to use",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746219",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-06T13:42:29.778Z",
+    "lastCommentPostDate": "2026-10-06T14:43:45.200Z",
+    "isSticky": false
+  }
+}

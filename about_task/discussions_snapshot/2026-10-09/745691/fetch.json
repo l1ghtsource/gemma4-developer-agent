@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:22:40.438709+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "999edd29e2bbb275a898a72b121eb624e7a37f82c37e4ed547bca89eff73be10",
+  "comments_sha256": "dc319631c40b9d90440704e3843c06b6999fa2e4764309f4f905c9fe635985f1",
+  "error": null,
+  "listed_metadata": {
+    "id": 745691,
+    "title": "[Multi-Agent SWE Architecture] Separating Bug Investigation from Surgical Patching with Gemma 4",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745691",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-03T18:27:35.069Z",
+    "lastCommentPostDate": "2026-10-04T09:27:31.270Z",
+    "isSticky": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:18:18.424612+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 1,
+  "body_present": true,
+  "topic_sha256": "3c04ba00b90cc8c7f37ba1e96dfe5337e022639af54cd029d113400ab0534544",
+  "comments_sha256": "bfb01b4b3921d72a17006ed8e923fde3dc0bfb685eecb723664ccd7712105d0c",
+  "error": null,
+  "listed_metadata": {
+    "id": 745961,
+    "title": "Clarification request: external LLMs as training-data teachers",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745961",
+    "authorName": null,
+    "commentCount": 1,
+    "votes": 0,
+    "postDate": "2026-10-05T14:19:04.518Z",
+    "lastCommentPostDate": "2026-10-05T15:33:58.986Z",
+    "isSticky": false
+  }
+}

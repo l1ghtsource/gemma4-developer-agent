@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:14:45.148824+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 10,
+  "body_present": true,
+  "topic_sha256": "936af3a534995f6e5a92e7334ce594b6aa8c69f520dacd9fc514246c164afed3",
+  "comments_sha256": "368d4df5cd561e2c4193d11869ae1034f5fa5c0555db421f1525424e0335d215",
+  "error": null,
+  "listed_metadata": {
+    "id": 746541,
+    "title": "Max 1 Submission/day is too low",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/746541",
+    "authorName": null,
+    "commentCount": 10,
+    "votes": 10,
+    "postDate": "2026-10-07T14:39:19.830Z",
+    "lastCommentPostDate": "2026-10-08T14:44:48.950Z",
+    "isSticky": false
+  }
+}

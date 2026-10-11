@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:20:01.651517+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 2,
+  "body_present": true,
+  "topic_sha256": "cafb397097d9d6bf3fb10ecb6388e3154f911e25da4e6265df095504c9f7f9ae",
+  "comments_sha256": "51b8484a65da6823d9015a9bae86eca5eb0a62899cfbd7fc3ecbd05f714c9d6d",
+  "error": null,
+  "listed_metadata": {
+    "id": 745882,
+    "title": "Local evaluation failure report: Gemma 4 baseline",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745882",
+    "authorName": null,
+    "commentCount": 2,
+    "votes": 1,
+    "postDate": "2026-10-05T04:17:21.662Z",
+    "lastCommentPostDate": "2026-10-09T08:26:49.363Z",
+    "isSticky": false
+  }
+}

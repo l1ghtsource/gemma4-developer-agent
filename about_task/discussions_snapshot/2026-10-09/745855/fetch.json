@@ -1,0 +1,21 @@
+{
+  "fetched_at_utc": "2026-10-09T11:20:18.127090+00:00",
+  "comment_pages": 1,
+  "pagination_exhausted": true,
+  "unique_comment_count": 2,
+  "body_present": true,
+  "topic_sha256": "64ce56e180a79e043868e4db44d4dc72c3ac20a69f84839001b1d8ed747501f6",
+  "comments_sha256": "ac5968fc73a369f7407ba1a08046f4bf62ea88e8574fcce49a033ab41a9118fc",
+  "error": null,
+  "listed_metadata": {
+    "id": 745855,
+    "title": "The first task in the list (fastapi_15661) seems unsolvable from the prompt alone: hidden tests import names that appear nowhere in the task",
+    "topicUrl": "/competitions/gemma-4-developer-agent/discussion/745855",
+    "authorName": null,
+    "commentCount": 2,
+    "votes": 8,
+    "postDate": "2026-10-04T22:19:52.084Z",
+    "lastCommentPostDate": "2026-10-05T19:08:09.833Z",
+    "isSticky": false
+  }
+}

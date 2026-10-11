@@ -1,0 +1,14 @@
+{
+  "id": 743186,
+  "title": "Suggestions on infra for post training, SFT, and RL?",
+  "url": "/competitions/gemma-4-developer-agent/discussion/743186",
+  "postDate": "2026-09-25T06:08:35.794Z",
+  "lastCommentDate": null,
+  "authorName": "TheFusionCube",
+  "authorUrl": "https://www.kaggle.com/thefusioncube",
+  "votes": 4,
+  "commentCount": 2,
+  "forumName": "Google - The Gemma 4 Developer Agent Competition",
+  "forumId": 11630393,
+  "content": "<p>How exactly are we supposed to post train? Do we have to do it on our own GPUs (of which I have 64 gb of VRAM, which can't load the full gemma-4-31B-it-qat-q4_0-unquantized model for post-training, which is ~63 gigs of VRAM just to sit on disk), or can we use Kaggle notebooks for it. Furthermore, if we aren't supposed to use Kaggle notebooks for training, can we use QLoRA feasibly without severe degradation, and if we are, are 4x L4's considered sufficient for post training purposes or could more/higher quality compute be provided later on? </p>"
+}
