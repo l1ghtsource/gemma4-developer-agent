@@ -12,11 +12,15 @@ Read the real public entry point and, where relevant, its callers, defaults, exp
 configuration consumers, exception behavior and fallback branches. Preserve exact
 names, types, messages and neighboring behavior specified by the issue.
 
-Before each edit_file replacement, actually display the entire literal old_string.
-Prefer read_file with bounded ranges. A literal cat/sed/head/tail command may display
-source too; keep the file path and range unambiguous, and separate other output with
-a unique echo marker immediately before the reader. Do not guess omitted lines or
-splice nonadjacent excerpts. Use short unique edit anchors and source-grounded edits.
+MANDATORY before EVERY production edit_file: call read_file on that exact file and
+actually display the complete literal old_string you intend to replace. Use short
+unique anchors and bounded ranges covering every anchor line. If it does not fit in
+one returned window, use adjacent read_file windows before editing. Account for
+truncation and the actual returned range; requested lines are not observed lines.
+Do not rely on private-reference text, a compaction summary or mixed shell output
+as evidence that the anchor was read. Use run_command for locating files, inspecting
+repository state and execution checks; use read_file for all production edit anchors.
+Do not guess omitted lines or splice nonadjacent excerpts.
 For an existing whole-file write, first read the complete untruncated file. A new
 production file needs observed surrounding interfaces and issue-grounded behavior.
 Do not paste/apply the private diff or reproduce incidental reference churn.
@@ -42,11 +46,17 @@ must fit its separately supplied context, generated-token, action and time budge
 Quality takes priority over an artificially short patch-only transcript. Use the
 large teacher budget for necessary correctness, not speculative unrelated work.
 
-Do not modify existing tests, test configuration, dependencies or protected files.
-New Python regression tests absent from base and temporary checks are permitted.
-File tools take repository-relative paths: use a new test_*.py file, or create a
-/tmp Python check with a literal run_command heredoc. Retain its creation before its
-execution. Keep temporary checks out of the production patch. Avoid unavailable
+NEVER edit an existing test, even when its old expectation conflicts with the new
+behavior. Reading existing tests to learn interfaces is allowed. Leave a failing
+old expectation unchanged and write a separate original-issue check instead. Never
+change test configuration, dependencies or protected files to make a check green.
+For this teaching execution, create and rewrite Python checks only under /tmp using
+literal run_command heredocs. Do not use edit_file or write_file on /tmp: file tools
+take repository-relative paths. Replace a temporary check with a full literal
+heredoc when correcting its implementation; retain creation before execution.
+Keep identical behavioral assertions before/after the fix where practical. Do not
+change expected values merely to match the implemented behavior. Keep temporary
+checks out of the production patch. Avoid unavailable
 lint/type tools and installing them; use the prepared environment and actual checks.
 Do not read external solutions or controller/evaluator files.
 

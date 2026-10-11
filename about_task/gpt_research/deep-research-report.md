@@ -118,8 +118,8 @@ are diagnostic feedback, not per-record export decisions. The implementation own
 Actual eligibility positive/negative probes and three fresh real task replays
 passed before [experiment351](../../experiments/2026-10-11_351_glm-automatic-action-sft100/experiment.md),
 a registered fresh fixed100 comparison with automatic selection and no reused
-diagnostic outcomes. The current gate is complete collection, independent audit
-and automatic dataset/provenance/cost reporting. Historical350
+diagnostic outcomes. Experiment351 completed all100 outcomes with36 automatic and
+independently audited action traces. Historical350
 and its manual subset remain immutable; new results must distinguish eligibility,
 generation, compression, execution, native and operational failures. Do not conflate
 failed public-check construction with proven bad tasks. No training is authorized.
@@ -127,16 +127,21 @@ The preceding indexed40-tool dispatchers were stopped before inference after the
 user requested higher limits and stronger three-stage prompts. Their frozen inputs
 remain preserved. The unexecuted source-grounded60-tool dispatcher was also stopped
 before inference when the user requested proof of fixes for all three stages.
-A separately frozen waiting dispatcher now gates a bundled revision with schema-constrained actual stage responses and immutable
+A separately frozen dispatcher now gates a bundled revision with schema-constrained actual stage responses and immutable
 path/line/index bounds and an impossible-compression preflight, alongside the rewritten
 three-stage prompts, canonical paths, actual shell-source visibility and issue-directed
 navigation. The public student action policy also removes contradictory one-check,
 forced unread-edit and new-check prohibitions; the teacher base already permits real
-behavior verification. Pin the complete effective policies in the new registration. It keeps32K context,8K generated and360 estimatedL4 seconds. Actual captured
-positive/negative source checks and actual backend grammar compilation passed; a separate captured Lemon attempt remains
-rejected for genuinely unseen source. Fresh schema/eligibility and complete three-task
-replay/native/independent-audit gates must pass before a fresh identical100 campaign.
-No diagnostic outcomes may be reused. Preserve351 outcomes and current controller;
+behavior verification. Pin the complete effective policies in the new registration.
+It keeps32K context,8K generated and360 estimatedL4 seconds. Actual captured
+positive/negative source checks and backend grammar compilation passed. The preceding
+three-task gate accepted two tasks; mixed shell output could not unambiguously bind
+source to edit anchors in the third task. That evidence remains rejected. The new
+generation guidance requires direct read_file anchors before production edits,
+keeps existing tests untouched and creates temporary checks with literal heredocs.
+Fresh eligibility and complete three-task replay/native/independent-audit gates must
+pass before a fresh identical100 campaign. No diagnostic outcomes may be reused.
+Preserve351 outcomes and the current registered controller;
 never duplicate controllers or alter frozen inputs. No full-cohort gain is measured yet.
 The completion statements below describe the prior factory, not the current gate.
 
