@@ -1,10 +1,10 @@
 import fcntl
-import hashlib
 import json
 import os
 import shutil
 import subprocess
 import threading
+import time
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -51,6 +51,47 @@ def choose_wheel(files: list[dict[str, Any]]) -> dict[str, Any]:
     return min(choices, key=lambda item: (item[0], item[1]))[2]
 
 
+def download_package(
+    opener: urllib.request.OpenerDirector,
+    url: str,
+    partial: Path,
+    digest: str,
+    *,
+    maximum_bytes: int = 2 * 1024**3,
+    maximum_seconds: float = 300,
+) -> None:
+    started = time.monotonic()
+    offset = partial.stat().st_size if partial.exists() else 0
+    if offset and sha256(partial.read_bytes()) == digest:
+        return
+    request = urllib.request.Request(url, headers={"Range": f"bytes={offset}-"} if offset else {})
+    with opener.open(request, timeout=30) as response:
+        resume = response.status == 206 and offset > 0
+        if resume and not str(response.headers.get("Content-Range", "")).startswith(
+            f"bytes {offset}-"
+        ):
+            raise RuntimeError("Failed to download package: invalid resume range")
+        if not resume:
+            offset = 0
+        expected = response.headers.get("Content-Length")
+        received = 0
+        with partial.open("ab" if resume else "wb") as out:
+            while chunk := response.read1(1024 * 1024):
+                received += len(chunk)
+                if offset + received > maximum_bytes:
+                    raise ValueError("Environment wheel download exceeds 2 GiB")
+                out.write(chunk)
+                if time.monotonic() - started > maximum_seconds:
+                    raise RuntimeError(
+                        "Failed to download package within time budget; partial retained"
+                    )
+        if expected is not None and received != int(expected):
+            raise RuntimeError("Failed to download complete package; partial retained")
+    if sha256(partial.read_bytes()) != digest:
+        partial.unlink()
+        raise RuntimeError("Failed to download verified package: Package CDN hash mismatch")
+
+
 def locked_packages(text: str) -> list[tuple[str, str]]:
     result = []
     for line in text.splitlines():
@@ -67,12 +108,18 @@ def locked_packages(text: str) -> list[tuple[str, str]]:
 
 
 _PACKAGE_SLOTS = threading.BoundedSemaphore(8)
+_PREPARATION_LOCK = threading.Lock()
+_PREPARATION_LOCKS: dict[str, threading.Lock] = {}
 
 
 def prepare_wheelhouse(
     requirements: list[str], cache: Path, proxy: str, *, source_builder_image: str | None = None
 ) -> tuple[Path, list[str]]:
-    with _PACKAGE_SLOTS:
+    key = sha256(json.dumps([str(cache.resolve()), requirements]))
+    with _PREPARATION_LOCK:
+        preparation = _PREPARATION_LOCKS.setdefault(key, threading.Lock())
+    # Followers of an in-flight environment wait before reserving network slots.
+    with preparation, _PACKAGE_SLOTS:
         return _prepare_wheelhouse(
             requirements, cache, proxy, source_builder_image=source_builder_image
         )
@@ -174,7 +221,6 @@ def _prepare_wheelhouse(
         packages = locked_packages(result.stdout)
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({"https": proxy}))
         files = {}
-        total = 0
         environment_bytes = 0
         for name, version in packages:
             metadata_cache = cache / "metadata" / (name + "-" + version + ".json")
@@ -237,22 +283,7 @@ def _prepare_wheelhouse(
                 fcntl.flock(wheel_lease, fcntl.LOCK_EX)
                 if not package_cache.exists():
                     partial = package_cache.with_suffix(".partial")
-                    h = hashlib.sha256()
-                    with (
-                        opener.open(url.split("#", 1)[0], timeout=120) as response,
-                        partial.open("wb") as out,
-                    ):
-                        while chunk := response.read(1024 * 1024):
-                            total += len(chunk)
-                            if total > 2 * 1024**3:
-                                raise ValueError("Environment wheel download exceeds 2 GiB")
-                            h.update(chunk)
-                            out.write(chunk)
-                    if h.hexdigest() != digest:
-                        partial.unlink()
-                        raise RuntimeError(
-                            "Failed to download verified package: Package CDN hash mismatch"
-                        )
+                    download_package(opener, url.split("#", 1)[0], partial, digest)
                     partial.replace(package_cache)
                 if sha256(package_cache.read_bytes()) != digest:
                     raise ValueError("Cached wheel hash mismatch")

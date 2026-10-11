@@ -397,3 +397,20 @@ def test_setup_bom_and_poetry_compatible_release() -> None:
 
     assert setup_requirements('\ufeffsetup(install_requires=["httpx"])') == ["httpx"]
     assert poetry_requirement("pkg", "~=1.2") == "pkg~=1.2"
+
+
+def test_invalid_nested_metadata_fixture_does_not_block_root_package(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    snapshot(
+        archive,
+        {
+            "pyproject.toml": '[project]\nname="core"\ndependencies=["packaging"]',
+            "tests/fixtures/bad/pyproject.toml": '[project]\ndependencies=["unfinished"',
+        },
+    )
+    plan = infer_environment(archive, candidate)
+    assert plan.install_paths == ["."]
+    assert "packaging" in plan.requirements
+    assert "invalid_pyproject_fixture:tests/fixtures/bad/pyproject.toml" in plan.warnings

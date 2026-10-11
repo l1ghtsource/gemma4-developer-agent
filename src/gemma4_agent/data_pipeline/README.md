@@ -329,9 +329,17 @@ Verification overrides repository `addopts` so the declared base/test paths are
 the executed test scope; other pytest configuration, fixtures and assertions remain
 active. Repository-wide positional suites and coverage gates cannot silently widen
 the predeclared task verification command.
-Incomplete wheelhouses discard their staging links before resolving again;
+Workers sharing an environment wait on its preparation lock before reserving
+one of the eight package slots, leaving slots available to independent
+environments. Incomplete wheelhouses discard their staging links before resolving again;
 completed wheelhouses and accepted environments remain immutable. Download hash
 mismatches preserve the task for retry and never permit unverified bytes.
+Package downloads retain partial files after network/time-budget failures and
+resume with HTTP Range where supported. Servers ignoring Range restart the
+file; the full SHA256 must match before the package enters the cache. A single
+download attempt checks a five-minute budget between reads, with a30-second
+read timeout, so stalled transfers release
+workers and can resume on a later attempt.
 
 The Mac package tunnel can be maintained with
 `uv run --locked python -m scripts.data_pipeline.package_tunnel --host stage-h200-node2 --local-port 18094 --remote-port 29199`.

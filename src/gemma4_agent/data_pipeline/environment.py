@@ -179,17 +179,26 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
                 source = archive.extractfile(member)
                 if source:
                     texts[name] = source.read().decode("utf-8", errors="replace")
+    parsed_projects = {}
+    invalid_projects = []
+    for name, text in texts.items():
+        if PurePosixPath(name).name != "pyproject.toml":
+            continue
+        try:
+            parsed_projects[name] = tomllib.loads(text)
+        except tomllib.TOMLDecodeError:
+            # Malformed pyprojects can be deliberate test fixtures in other packages.
+            invalid_projects.append(name)
     package_roots = {
         PurePosixPath(name).parent
         for name in texts
         if PurePosixPath(name).name == "setup.py"
         or (
-            PurePosixPath(name).name == "pyproject.toml"
-            and any(key in tomllib.loads(texts[name]) for key in {"project", "build-system"})
-        )
-        or (
-            PurePosixPath(name).name == "pyproject.toml"
-            and "poetry" in tomllib.loads(texts[name]).get("tool", {})
+            name in parsed_projects
+            and (
+                any(key in parsed_projects[name] for key in {"project", "build-system"})
+                or "poetry" in parsed_projects[name].get("tool", {})
+            )
         )
     }
     selected_roots: set[PurePosixPath] = set()
@@ -214,7 +223,7 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
             )
         }
     requirements: list[str] = []
-    warnings = []
+    warnings = [f"invalid_pyproject_fixture:{name}" for name in invalid_projects]
     for root in sorted(selected_roots or {PurePosixPath(".")}, key=str):
         metadata_texts = {
             filename: texts[str(root / filename)]

@@ -1,6 +1,8 @@
 import subprocess
 import tomllib
 from pathlib import Path
+from typing import ClassVar, cast
+from urllib.request import OpenerDirector
 
 import pytest
 
@@ -84,3 +86,96 @@ def test_retry_clears_only_incomplete_staging_wheels(
         root = next(tmp_path.glob("*/requirements.in")).parent
         assert not list(root.glob("*.whl"))
         (root / "stale.whl").write_bytes(b"old interrupted resolution")
+
+
+@pytest.mark.parametrize("honor_range", [False, True])
+def test_package_download_resumes_or_restarts_and_checks_full_hash(
+    tmp_path: Path, honor_range: bool
+) -> None:
+    import io
+
+    from gemma4_agent.data_pipeline.models import sha256
+
+    payload = b"verified complete wheel"
+    partial = tmp_path / "wheel.partial"
+    partial.write_bytes(payload[:8])
+
+    class Response(io.BytesIO):
+        status = 206 if honor_range else 200
+        headers: ClassVar[dict[str, str]] = {
+            "Content-Length": str(len(payload) - 8 if honor_range else len(payload)),
+            "Content-Range": f"bytes 8-{len(payload) - 1}/{len(payload)}",
+        }
+
+    class Opener:
+        def open(self, request, timeout):
+            assert request.get_header("Range") == "bytes=8-"
+            return Response(payload[8:] if honor_range else payload)
+
+    wheelhouse.download_package(
+        cast(OpenerDirector, Opener()),
+        "https://files.pythonhosted.org/wheel",
+        partial,
+        sha256(payload),
+    )
+    assert partial.read_bytes() == payload
+
+
+def test_truncated_package_is_retained_for_resume(tmp_path: Path) -> None:
+    import io
+
+    from gemma4_agent.data_pipeline.models import sha256
+
+    class Response(io.BytesIO):
+        status = 200
+        headers: ClassVar[dict[str, str]] = {"Content-Length": "100"}
+
+    class Opener:
+        def open(self, request, timeout):
+            return Response(b"prefix")
+
+    partial = tmp_path / "wheel.partial"
+    with pytest.raises(RuntimeError, match="partial retained"):
+        wheelhouse.download_package(
+            cast(OpenerDirector, Opener()),
+            "https://files.pythonhosted.org/wheel",
+            partial,
+            sha256(b"full wheel"),
+        )
+    assert partial.read_bytes() == b"prefix"
+
+
+def test_duplicate_environments_do_not_starve_independent_downloads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    entered = threading.Event()
+    release = threading.Event()
+    independent = threading.Event()
+    monkeypatch.setattr(wheelhouse, "_PACKAGE_SLOTS", threading.BoundedSemaphore(2))
+
+    def prepare(
+        requirements: list[str], *_args: object, **_kwargs: object
+    ) -> tuple[Path, list[str]]:
+        if requirements == ["same"]:
+            entered.set()
+            assert release.wait(5)
+        else:
+            independent.set()
+        return tmp_path, requirements
+
+    monkeypatch.setattr(wheelhouse, "_prepare_wheelhouse", prepare)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        first = pool.submit(wheelhouse.prepare_wheelhouse, ["same"], tmp_path, "proxy")
+        assert entered.wait(5)
+        second = pool.submit(wheelhouse.prepare_wheelhouse, ["same"], tmp_path, "proxy")
+        third = pool.submit(wheelhouse.prepare_wheelhouse, ["independent"], tmp_path, "proxy")
+        try:
+            assert independent.wait(2)
+        finally:
+            release.set()
+        assert first.result() == (tmp_path, ["same"])
+        assert second.result() == (tmp_path, ["same"])
+        assert third.result() == (tmp_path, ["independent"])
