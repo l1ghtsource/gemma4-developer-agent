@@ -371,6 +371,26 @@ def essential_source_indices(
     return essential
 
 
+def compression_lower_bound(
+    ledger: list[dict[str, Any]],
+    alignment: AlignmentDecision,
+    *,
+    preserve_reads: bool,
+    require_localization: bool,
+) -> list[int]:
+    """Prove an impossible action fit before spending model calls; never drop required evidence."""
+    required = essential_source_indices(
+        ledger,
+        alignment,
+        preserve_reads=preserve_reads,
+        require_localization=require_localization,
+    )
+    if not ledger or ledger[-1]["tool"] != "submit_patch":
+        raise ValueError("Original successful execution must end with submit_patch")
+    required.add(len(ledger) - 1)
+    return sorted(required)
+
+
 def command_failure_observed(row: dict[str, Any]) -> bool:
     """Retain observed command errors, including masked Python/Git diagnostics."""
     if row["tool"] != "run_command":

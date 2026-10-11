@@ -52,6 +52,16 @@ def audit_rollout_record(
     judgment = json.loads((judging / "result.json").read_text())
     alignment = AlignmentDecision.model_validate(judgment["decision"])
     selected = judging / f"attempt-{judgment['selected_attempt']}"
+    if config.structured_output == "json_schema":
+        from gemma4_agent.trajectories.structured import check_structured_request
+
+        stages = [selected / "proposal", short_dir, short_dir / "semantic-review"]
+        if (selected / "confirmation").exists():
+            stages.append(selected / "confirmation")
+        if config.version == "teacher_factory_v6":
+            stages.append(short_dir / "semantic-review-second")
+        for stage in stages:
+            check_structured_request(stage, config)
     patch = (judging / "production.diff").read_text()
     inputs = json.loads((judging / "inputs.json").read_text())
     evaluator = next(

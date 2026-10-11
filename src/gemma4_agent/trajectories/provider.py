@@ -10,6 +10,7 @@ import httpx
 
 from gemma4_agent.trajectories.compression import fit_request
 from gemma4_agent.trajectories.contracts import write_json
+from gemma4_agent.trajectories.structured import stage_response_format
 
 
 class ProviderCapture:
@@ -159,7 +160,7 @@ async def structured_call(
                 "max_tokens": config.planner_output_tokens,
                 "stream": False,
                 "chat_template_kwargs": {"reasoning_effort": config.planner_reasoning_effort},
-                "response_format": {"type": "json_object"},
+                "response_format": stage_response_format(config, messages),
             },
         )
         response.raise_for_status()

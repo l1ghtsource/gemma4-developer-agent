@@ -125,15 +125,17 @@ generation, compression, execution, native and operational failures. Do not conf
 failed public-check construction with proven bad tasks. No training is authorized.
 The preceding indexed40-tool dispatchers were stopped before inference after the
 user requested higher limits and stronger three-stage prompts. Their frozen inputs
-remain preserved. A separately frozen source-grounded60-tool dispatcher is waiting for351 completion:
-source-indexed verbatim eligibility evidence, canonical workspace paths, actual literal
-shell-source visibility, issue-directed navigation and rewritten generation/compression
-prompts. It keeps32K context,8K generated and360 estimatedL4 seconds. Actual captured positive/negative checks passed for canonical paths, shell source
-readers and issue-directed navigation. A separate captured Lemon attempt remains
-rejected for genuinely unseen source. Fresh model eligibility plus complete three-task
+remain preserved. The unexecuted source-grounded60-tool dispatcher was also stopped
+before inference when the user requested proof of fixes for all three stages.
+A separately frozen waiting dispatcher now gates a bundled revision with schema-constrained actual stage responses and immutable
+path/line/index bounds and an impossible-compression preflight, alongside the rewritten
+three-stage prompts, canonical paths, actual shell-source visibility and issue-directed
+navigation. It keeps32K context,8K generated and360 estimatedL4 seconds. Actual captured
+positive/negative source checks and actual backend grammar compilation passed; a separate captured Lemon attempt remains
+rejected for genuinely unseen source. Fresh schema/eligibility and complete three-task
 replay/native/independent-audit gates must pass before a fresh identical100 campaign.
-No diagnostic outcomes may be reused. Do not duplicate the351 controller or change
-its registered inputs. This bundled revision has no measured full-cohort gain yet.
+No diagnostic outcomes may be reused. Preserve351 outcomes and current controller;
+never duplicate controllers or alter frozen inputs. No full-cohort gain is measured yet.
 The completion statements below describe the prior factory, not the current gate.
 
 On2026-10-10 the user stopped harness search and authorized implementation of a

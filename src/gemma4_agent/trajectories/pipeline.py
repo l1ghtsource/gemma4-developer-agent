@@ -226,6 +226,50 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
             except Exception as exc:
                 attempt["verification_error"] = type(exc).__name__ + ": " + str(exc)
                 continue
+            if config.compression_preflight and alignment is not None:
+                from gemma4_agent.trajectories.evidence_compression import compression_lower_bound
+
+                try:
+                    required = compression_lower_bound(
+                        long["rollout"]["executed_tools"],
+                        alignment,
+                        preserve_reads=config.version
+                        in {"teacher_factory_v5", "teacher_factory_v6"},
+                        require_localization=config.navigation_policy == "search_first",
+                    )
+                except ValueError as exc:
+                    public_feedback = str(exc)
+                    attempt["compression_preflight"] = {
+                        "passed": False,
+                        "error": public_feedback,
+                        "compressor_calls": 0,
+                    }
+                    write_json(
+                        long_dir / "compression-preflight.json", attempt["compression_preflight"]
+                    )
+                    continue
+                ceiling = min(config.student.tool_calls, config.student.turns, 60)
+                if len(required) > ceiling:
+                    public_feedback = (
+                        f"Your successful original needs at least {len(required)} unchanged "
+                        f"source/check/recovery/submit actions; the compact student ceiling is {ceiling}. "
+                        "In this fresh attempt use focused source windows, avoid duplicate reads "
+                        "and unnecessary environment/check detours, and preserve actual source "
+                        "before every edit and a successful behavior check after the final edit. "
+                        "Do not hide failures or remove necessary evidence."
+                    )
+                    attempt["compression_preflight"] = {
+                        "passed": False,
+                        "required_source_indices": required,
+                        "minimum_actions": len(required),
+                        "maximum_actions": ceiling,
+                        "error": public_feedback,
+                        "compressor_calls": 0,
+                    }
+                    write_json(
+                        long_dir / "compression-preflight.json", attempt["compression_preflight"]
+                    )
+                    continue
             previous_error = ""
             for compression_attempt in range(config.compression_attempts):
                 short_dir = long_dir / f"compressed-{compression_attempt}"

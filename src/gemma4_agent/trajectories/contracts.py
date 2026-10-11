@@ -34,6 +34,8 @@ class CollectionConfig(StrictRecord):
     rationale_mode: Literal["selection", "prefix_only", "actions_only"] = "selection"
     eligibility_citations: Literal["quotes", "line_ranges"] = "quotes"
     navigation_policy: Literal["search_first", "source_grounded"] = "search_first"
+    structured_output: Literal["json_object", "json_schema"] = "json_object"
+    compression_preflight: bool = False
     planner_output_tokens: int = Field(default=32768, ge=1024)
     planner_reasoning_effort: Literal["low", "high", "max"] = "low"
     seed: str = "glm-w4-training-100-v1"

@@ -82,6 +82,22 @@ prompts are a bundled candidate requiring fresh actual gates and fixed-cohort ev
 Raising the student action ceiling to60 keeps32K context/sequence,8K generated and
 360 estimatedL4 seconds; none of those budgets follows from action count alone.
 
+`structured_output=json_schema` constrains actual stage responses to their declared
+JSON schemas through the serving API. Eligibility paths and citation ranges derive
+from the actual immutable diff/issue; compression indices derive from the real ledger,
+with an action ceiling and empty reconstructed prose. The independent audit recomputes
+the exact wire schema and effective messages. It still checks span order, literal
+extraction, increasing indices, complete omissions, requirement coverage and semantics;
+valid JSON alone is not acceptance. `json_object` preserves historical configurations.
+`compression_preflight=true` proves a lower bound from mandatory original observations,
+checks/recovery and final submit before calling the compressor. If it exceeds the
+student ceiling, retain the successful original, record the budget failure with zero
+compressor calls, and request a fresh more efficient teacher execution using only
+public source/check/budget feedback. No essential action is silently removed. Missing
+actual final submission is also a recorded preflight failure, not a fabricated action.
+These mechanisms require actual schema/backend and complete fresh replay/native/audit
+gates before a separately frozen full-cohort comparison.
+
 ## Historical human-approved export
 
 After the exact registered independent audit completes, manually inspect every
