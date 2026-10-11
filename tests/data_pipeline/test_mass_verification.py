@@ -414,3 +414,18 @@ def test_invalid_nested_metadata_fixture_does_not_block_root_package(
     assert plan.install_paths == ["."]
     assert "packaging" in plan.requirements
     assert "invalid_pyproject_fixture:tests/fixtures/bad/pyproject.toml" in plan.warnings
+
+
+def test_typecheck_requirements_are_not_runtime_inputs(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    snapshot(
+        archive,
+        {
+            "requirements/requirements-test.txt": "pytest==8.3.3",
+            "requirements/requirements-mypy.txt": "pytest -c requirements-test.txt",
+        },
+    )
+    plan = infer_environment(archive, candidate)
+    assert "pytest==8.3.3" in plan.requirements

@@ -289,7 +289,19 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
         if "requirements" not in name.lower():
             continue
         lowered = name.lower()
-        if any(word in lowered for word in ["docs", "doc.", "lint", "benchmark", "typing"]):
+        if any(
+            word in lowered
+            for word in [
+                "docs",
+                "doc.",
+                "lint",
+                "benchmark",
+                "typing",
+                "mypy",
+                "pyright",
+                "requirements-check",
+            ]
+        ):
             continue
         for line in requirement_lines(text):
             if line.startswith(("-r ", "--requirement ", "-c ")):
