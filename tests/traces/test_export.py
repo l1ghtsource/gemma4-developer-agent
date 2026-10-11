@@ -5,35 +5,117 @@ from typing import Any
 
 import pytest
 
-from gemma4_agent.traces.export import EXPORT_FIELDS, export_row, final_conversation, package_digest
+from gemma4_agent.traces.export import EXPORT_FIELDS, conversation_rows, export_row, package_digest
+
+COMPACTED = Path(__file__).parent / "data" / "compacted_audit"
+ALLOWED_ASSISTANT_KEYS = {"role", "content", "tool_calls", "reasoning_content"}
 
 
-def test_final_conversation_is_the_last_agent_request_plus_reply(
+def test_a_compacted_run_splits_into_segments_and_a_summary() -> None:
+    rows = conversation_rows(COMPACTED)
+    assert [(r["row_kind"], r["segment"], r["loss_from"], len(r["messages"])) for r in rows] == [
+        ("agent", 0, 2, 23),
+        ("summary", 0, 1, 2),
+        ("agent", 1, 8, 11),
+    ]
+    assert rows[1]["tools"] == []
+    assert rows[0]["tools"]
+    assert rows[2]["tools"]
+    assert rows[1]["messages"][1]["content"].startswith("The conversation focuses")
+    for row in rows:
+        assert row["messages"][row["loss_from"]]["role"] == "assistant"
+        for message in row["messages"]:
+            if message["role"] == "assistant":
+                assert set(message) <= ALLOWED_ASSISTANT_KEYS
+
+
+def test_a_run_without_compaction_gives_one_agent_row(
     tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
 ) -> None:
     tools = [{"type": "function", "function": {"name": "read_file"}}]
-    last = {"messages": [{"role": "user", "content": "task"}], "tools": tools}
+    last = {
+        "messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "task"}],
+        "tools": tools,
+    }
     audit(
         tmp_path,
         [
             {"request": {"messages": []}, "message": {"role": "assistant", "content": "a"}},
-            {"request": last, "message": {"role": "assistant", "content": "Done."}},
             {
-                "request": {"messages": []},
-                "kind": "official_compaction",
-                "message": {"role": "assistant", "content": "s"},
+                "request": last,
+                "message": {"role": "assistant", "content": "Done.", "refusal": None},
             },
         ],
     )
-    messages, schemas = final_conversation(tmp_path)
-    assert messages == [
-        {"role": "user", "content": "task"},
-        {"role": "assistant", "content": "Done."},
+    [row] = conversation_rows(tmp_path)
+    assert (row["row_kind"], row["segment"], row["loss_from"], row["tools"]) == (
+        "agent",
+        0,
+        2,
+        tools,
+    )
+    assert row["messages"][-1] == {"role": "assistant", "content": "Done."}
+
+
+def test_two_compactions_alternate_segments_and_summaries(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
+    def agent(history: list[dict[str, Any]], text: str) -> dict[str, Any]:
+        return {"request": {"messages": history}, "message": {"role": "assistant", "content": text}}
+
+    def summary(text: str) -> dict[str, Any]:
+        return {
+            "request": {"messages": [{"role": "user", "content": "summarize"}]},
+            "kind": "official_compaction",
+            "message": {"role": "assistant", "content": text},
+        }
+
+    user = {"role": "user", "content": "task"}
+    audit(
+        tmp_path,
+        [
+            agent([user], "a"),
+            summary("S1"),
+            agent([user, {"role": "assistant", "content": "a"}], "b"),
+            summary("S2"),
+            agent([user, {"role": "assistant", "content": "b"}], "c"),
+        ],
+    )
+    rows = conversation_rows(tmp_path)
+    assert [(r["row_kind"], r["segment"], r["loss_from"]) for r in rows] == [
+        ("agent", 0, 1),
+        ("summary", 0, 1),
+        ("agent", 1, 2),
+        ("summary", 1, 1),
+        ("agent", 2, 2),
     ]
-    assert schemas == tools
 
 
-def test_final_conversation_skips_null_choices(tmp_path: Path) -> None:
+def test_a_final_segment_with_only_the_final_reply_starts_loss_at_it(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
+    user = {"role": "user", "content": "task"}
+    retained = {"role": "assistant", "content": "a"}
+    audit(
+        tmp_path,
+        [
+            {"request": {"messages": [user]}, "message": retained},
+            {
+                "request": {"messages": [{"role": "user", "content": "summarize"}]},
+                "kind": "official_compaction",
+                "message": {"role": "assistant", "content": "S"},
+            },
+            {
+                "request": {"messages": [user, retained]},
+                "message": {"role": "assistant", "content": "Done."},
+            },
+        ],
+    )
+    final = conversation_rows(tmp_path)[-1]
+    assert final["loss_from"] == len(final["messages"]) - 1
+
+
+def test_unanswered_requests_are_skipped(tmp_path: Path) -> None:
     tools = [{"type": "function", "function": {"name": "read_file"}}]
     good = {"messages": [{"role": "user", "content": "task"}], "tools": tools}
 
@@ -56,15 +138,15 @@ def test_final_conversation_skips_null_choices(tmp_path: Path) -> None:
         "\n".join(json.dumps(r) for r in responses) + "\n"
     )
 
-    messages, schemas = final_conversation(audit_dir)
-    assert messages == [
+    [row] = conversation_rows(audit_dir)
+    assert row["messages"] == [
         {"role": "user", "content": "task"},
         {"role": "assistant", "content": "a"},
     ]
-    assert schemas == tools
+    assert row["tools"] == tools
 
 
-def test_final_conversation_keeps_one_uniform_assistant_shape(
+def test_assistant_turns_keep_one_uniform_shape(
     tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
 ) -> None:
     read = {
@@ -108,8 +190,8 @@ def test_final_conversation_keeps_one_uniform_assistant_shape(
         "thinking_blocks": None,
     }
     audit(tmp_path, [{"request": {"messages": history}, "message": final_reply}])
-    messages, _ = final_conversation(tmp_path)
-    assert messages == [
+    [row] = conversation_rows(tmp_path)
+    assert row["messages"] == [
         {"role": "system", "content": "sys"},
         {"role": "user", "content": "task"},
         {

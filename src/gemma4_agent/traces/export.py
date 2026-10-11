@@ -2,7 +2,7 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from gemma4_agent.traces.trajectory import agent_exchanges
+from gemma4_agent.traces.trajectory import AGENT_KIND, Exchange, exchanges
 
 EXPORT_FIELDS = (
     "task_id",
@@ -13,12 +13,16 @@ EXPORT_FIELDS = (
     "teacher",
     "sample_id",
     "compression_level",
+    "row_kind",
+    "segment",
+    "loss_from",
     "messages",
     "tools",
     "l4_seconds_before",
     "l4_seconds_after",
     "tool_calls",
     "turns",
+    "summaries",
     "peak_prompt_tokens",
 )
 
@@ -37,14 +41,50 @@ def uniform_message(message: dict[str, Any]) -> dict[str, Any]:
     return uniform
 
 
-def final_conversation(audit: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """The last agent request's messages plus the final reply, and its tool schemas."""
-    pairs, _ = agent_exchanges(audit)
-    if not pairs:
+def _row(
+    kind: str, segment: int, loss_from: int, messages: list[dict[str, Any]], tools: list[Any]
+) -> dict[str, Any]:
+    return {
+        "row_kind": kind,
+        "segment": segment,
+        "loss_from": loss_from,
+        "messages": [uniform_message(message) for message in messages],
+        "tools": tools,
+    }
+
+
+def _agent_row(segment: int, first: dict[str, Any], last: Exchange) -> dict[str, Any]:
+    """The segment's last request plus its reply; loss starts at the first message it generated."""
+    messages = [*last.request["messages"], last.response["choices"][0]["message"]]
+    retained = sum(item.get("role") == "assistant" for item in first["messages"])
+    generated = [index for index, item in enumerate(messages) if item.get("role") == "assistant"]
+    return _row(
+        "agent", segment, generated[retained], messages, list(last.request.get("tools") or [])
+    )
+
+
+def conversation_rows(audit: Path) -> list[dict[str, Any]]:
+    """One row per context segment and per summarization request of an accepted run."""
+    rows: list[dict[str, Any]] = []
+    segment = 0
+    first: dict[str, Any] | None = None
+    last: Exchange | None = None
+    for item in exchanges(audit):
+        if item.kind == AGENT_KIND:
+            first = first if first is not None else item.request
+            last = item
+            continue
+        if first is not None and last is not None:
+            rows.append(_agent_row(segment, first, last))
+        messages = [*item.request["messages"], item.response["choices"][0]["message"]]
+        rows.append(_row("summary", segment, len(item.request["messages"]), messages, []))
+        segment += 1
+        first = last = None
+    if first is not None and last is not None:
+        rows.append(_agent_row(segment, first, last))
+    if not any(row["row_kind"] == "agent" for row in rows):
         raise ValueError(f"No answered agent request in {audit}")
-    request, response = pairs[-1]
-    messages = [*request["messages"], response["choices"][0]["message"]]
-    return [uniform_message(message) for message in messages], list(request.get("tools") or [])
+    return rows
 
 
 def package_digest(directory: Path) -> str:

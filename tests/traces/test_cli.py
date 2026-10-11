@@ -424,6 +424,8 @@ def test_export_writes_only_accepted_trajectories(
     assert yaml.safe_load((package / "configs" / "sampling.yaml").read_text())["temperature"] == 0.2
     assert exported["messages"][-1] == {"role": "assistant", "content": "Done."}
     assert exported["tools"] == tools
+    assert (exported["row_kind"], exported["segment"], exported["loss_from"]) == ("agent", 0, 1)
+    assert exported["summaries"] == 0
     main(["export", "--campaign", str(campaign), "--submission", str(submission)])
     again = json.loads((campaign / "dataset.jsonl").read_text().splitlines()[0])
     assert again["package_sha256"] == exported["package_sha256"]

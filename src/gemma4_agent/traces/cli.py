@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from gemma4_agent.traces.cost import TraceCost
-from gemma4_agent.traces.export import export_row, final_conversation, package_digest
+from gemma4_agent.traces.export import conversation_rows, export_row, package_digest
 from gemma4_agent.traces.harness import BOUNDED, MODEL_ALIAS, write_submission
 from gemma4_agent.traces.jobs import (
     ROLLOUT_SAMPLES,
@@ -210,33 +210,39 @@ def command_export(args: argparse.Namespace) -> None:
     images = json.loads((args.campaign / "images.json").read_text())
     package = _bounded_package_digest(args.campaign, args.submission)
     rows = []
+    trajectories = 0
     for task_id in read_tasks(args.campaign / "tasks.jsonl"):
         status = _status(args.campaign, "ladder", task_id)
         if not status or status.get("status") != "accepted":
             continue
-        messages, tools = final_conversation(Path(status["audit"]))
+        trajectories += 1
         before, after = TraceCost(**status["cost_before"]), TraceCost(**status["cost_after"])
-        rows.append(
-            export_row(
-                task_id=task_id,
-                source_dataset=SOURCE_DATASET,
-                dataset_revision=source["revision"],
-                image_digest=images[task_id],
-                package_sha256=package,
-                teacher=MODEL_ALIAS,
-                sample_id=status["sample"],
-                compression_level=status["level"],
-                messages=messages,
-                tools=tools,
-                l4_seconds_before=before.l4_seconds,
-                l4_seconds_after=after.l4_seconds,
-                tool_calls=after.tool_calls,
-                turns=after.turns,
-                peak_prompt_tokens=after.peak_prompt_tokens,
+        for part in conversation_rows(Path(status["audit"])):
+            rows.append(
+                export_row(
+                    task_id=task_id,
+                    source_dataset=SOURCE_DATASET,
+                    dataset_revision=source["revision"],
+                    image_digest=images[task_id],
+                    package_sha256=package,
+                    teacher=MODEL_ALIAS,
+                    sample_id=status["sample"],
+                    compression_level=status["level"],
+                    row_kind=part["row_kind"],
+                    segment=part["segment"],
+                    loss_from=part["loss_from"],
+                    messages=part["messages"],
+                    tools=part["tools"],
+                    l4_seconds_before=before.l4_seconds,
+                    l4_seconds_after=after.l4_seconds,
+                    tool_calls=after.tool_calls,
+                    turns=after.turns,
+                    summaries=after.summaries,
+                    peak_prompt_tokens=after.peak_prompt_tokens,
+                )
             )
-        )
     (args.campaign / "dataset.jsonl").write_text("".join(json.dumps(item) + "\n" for item in rows))
-    print(f"exported {len(rows)} trajectories", flush=True)
+    print(f"exported {len(rows)} rows from {trajectories} trajectories", flush=True)
 
 
 def _tool_names(audit: Path | None, task_id: str, label: str) -> list[str]:
