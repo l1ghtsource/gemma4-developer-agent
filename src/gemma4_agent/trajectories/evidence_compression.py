@@ -23,6 +23,7 @@ from gemma4_agent.trajectories.contracts import (
     StudentLimits,
 )
 from gemma4_agent.trajectories.guided import PRIVILEGED_TEXT, check_guided_grounding
+from gemma4_agent.trajectories.paths import workspace_path
 
 PRIVILEGED_RATIONALE = re.compile(
     r"mirroring the production change|as (?:given|provided)|reference implementation|gold", re.I
@@ -197,7 +198,8 @@ def evidence_request(
                     prior
                     for prior, read in enumerate(rollout["executed_tools"][:index])
                     if read["tool"] == "read_file"
-                    and read["arguments"].get("filepath") == row["arguments"].get("filepath")
+                    and workspace_path(read["arguments"].get("filepath"))
+                    == workspace_path(row["arguments"].get("filepath"))
                 ],
             }
             for index, row in enumerate(rollout["executed_tools"])
@@ -371,7 +373,7 @@ def successful_read_key(row: dict[str, Any]) -> tuple[Any, ...] | None:
     if row["tool"] == "read_file":
         return (
             row["tool"],
-            row["arguments"]["filepath"],
+            workspace_path(row["arguments"]["filepath"]),
             result.get("start_line"),
             result.get("end_line"),
             result.get("content"),
@@ -651,7 +653,7 @@ def check_causal_replay(
     if len(plan.steps) != len(ledger):
         raise ValueError("Replay is missing actions")
     changed = {f.path for f in PatchSet(patch)}
-    probe_paths = allowed_probes or set()
+    probe_paths = {workspace_path(path) for path in allowed_probes or set()}
     sources = []
     localized = False
     editing = []
@@ -662,7 +664,7 @@ def check_causal_replay(
             raise ValueError("Causal plan differs from executed actions")
         if (
             step.tool_name == "read_file"
-            and step.arguments.get("filepath") in changed
+            and workspace_path(step.arguments.get("filepath")) in changed
             and not localized
         ):
             raise ValueError("Production diagnosis must follow actual repository localization")
@@ -683,7 +685,7 @@ def check_causal_replay(
         elif step.tool_name in {"edit_file", "write_file"}:
             if (
                 isinstance(plan, CompactPlan)
-                and step.arguments.get("filepath") not in changed | probe_paths
+                and workspace_path(step.arguments.get("filepath")) not in changed | probe_paths
             ):
                 raise ValueError(
                     "Student replay may edit only final production paths, not tests or scratch files"
@@ -691,13 +693,13 @@ def check_causal_replay(
             if not localized:
                 raise ValueError("An edit was not preceded by actual repository localization")
             cosmetic_document = step.arguments.get("filepath", "").endswith((".md", ".rst"))
-            if step.arguments.get("filepath") not in probe_paths and (
+            if workspace_path(step.arguments.get("filepath")) not in probe_paths and (
                 alignment.check_script or not cosmetic_document
             ):
                 editing.append(i)
         if (
             step.tool_name in {"read_file", "edit_file", "write_file"}
-            and step.arguments.get("filepath") in changed
+            and workspace_path(step.arguments.get("filepath")) in changed
         ):
             sources.append((step, execution))
     if not editing:
@@ -721,7 +723,7 @@ def check_causal_replay(
         for index, row in enumerate(ledger)
     ):
         raise ValueError("Keep an actually executed successful behavior check after the final edit")
-    check_probe_grounding(ledger, probe_paths)
+    check_probe_grounding(ledger, allowed_probes or set())
     # Reuse literal visibility validation without forbidding supporting caller/source reads.
     check_guided_grounding(
         ObservedActions(steps=[s for s, _ in sources]), [r for _, r in sources], patch

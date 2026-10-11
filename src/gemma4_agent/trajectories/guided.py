@@ -22,6 +22,7 @@ from gemma4_agent.trajectories.contracts import (
     digest,
     write_json,
 )
+from gemma4_agent.trajectories.paths import workspace_path
 from gemma4_agent.trajectories.provider import ProviderCapture
 from gemma4_agent.trajectories.sandbox import NativeSandbox, execute_plan
 from gemma4_agent.trajectories.verifier import production_patch, verify
@@ -105,9 +106,9 @@ def check_guided_grounding(
     for step, execution in zip(plan.steps, ledger, strict=True):
         if step.tool_name not in {"read_file", "edit_file", "write_file"}:
             continue
-        path = step.arguments.get("filepath")
+        path = workspace_path(step.arguments.get("filepath"))
         if not isinstance(path, str):
-            raise ValueError("Guided source actions require a literal relative filepath")
+            raise ValueError("Guided source actions require a literal workspace filepath")
         if step.tool_name == "read_file":
             value = execution["result"]
             content = value.get("content", "")

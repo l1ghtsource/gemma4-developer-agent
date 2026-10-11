@@ -432,3 +432,38 @@ def test_operational_judge_failures_are_not_reported_as_bad_tasks(tmp_path):
     write_json(tmp_path / "artifacts/good/result.json", {"judging": {"result_sha256": "changed"}})
     with pytest.raises(ValueError, match="differs from its checkpoint"):
         eligibility_funnel(tmp_path, tasks)
+
+
+@pytest.mark.parametrize(
+    ("read_path", "edit_path"),
+    [
+        ("core.py", "/workspace/core.py"),
+        ("/workspace/core.py", "core.py"),
+        ("/workspace/core.py", "/workspace/core.py"),
+        ("./core.py", "/workspace//core.py"),
+    ],
+)
+def test_equivalent_workspace_paths_keep_real_source_visibility(
+    verdict, executed, read_path, edit_path
+):
+    rows = deepcopy(executed)
+    for row in rows:
+        if row["tool"] == "read_file" and row["arguments"].get("filepath") == "core.py":
+            row["arguments"]["filepath"] = read_path
+        elif row["tool"] == "edit_file" and row["arguments"].get("filepath") == "core.py":
+            row["arguments"]["filepath"] = edit_path
+    original = deepcopy(rows)
+    plan = plan_for(rows)
+    check_causal_replay(plan, rows, PATCH, eligibility_alignment(verdict))
+    assert rows == original
+    assert any(step.arguments.get("filepath") == edit_path for step in plan.steps)
+
+
+@pytest.mark.parametrize("path", ["/workspace-other/core.py", "../core.py", "/tmp/core.py"])
+def test_path_matching_cannot_grant_scope_outside_the_workspace(verdict, executed, path):
+    rows = deepcopy(executed)
+    for row in rows:
+        if row["tool"] == "edit_file":
+            row["arguments"]["filepath"] = path
+    with pytest.raises(ValueError, match="final production paths"):
+        check_causal_replay(plan_for(rows), rows, PATCH, eligibility_alignment(verdict))

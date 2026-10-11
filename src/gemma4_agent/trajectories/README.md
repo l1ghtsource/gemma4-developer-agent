@@ -63,6 +63,9 @@ the actual provider answer and validates the exact effective request. This avoid
 model-added ellipses and joined quotations without weakening exclusion criteria or
 treating an invalid judgment as acceptance. The legacy `quotes` mode remains the
 default for old configurations. These modes must not change inside a frozen run.
+Grounding compares repository-relative paths and their canonical `/workspace/`
+forms as the same source. This comparison preserves original executed arguments;
+it does not follow symlinks or grant scope to another absolute root or `..` paths.
 
 ## Historical human-approved export
 
