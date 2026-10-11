@@ -118,6 +118,22 @@ def audit_rollout_record(
         if student_budget_guidance(config) not in (long_dir / "private-teaching.txt").read_text():
             raise ValueError("Initial teacher student-budget guidance changed or was absent")
     ledger = solve["rollout"]["executed_tools"]
+    if config.compression_command_preflight:
+        from gemma4_agent.trajectories.evidence_compression import (
+            compression_lower_bound,
+            required_command_overruns,
+        )
+
+        required = compression_lower_bound(
+            ledger,
+            alignment,
+            preserve_reads=config.version in {"teacher_factory_v5", "teacher_factory_v6"},
+            require_localization=config.navigation_policy == "search_first",
+        )
+        if required_command_overruns(ledger, required, config.student.command_seconds):
+            raise ValueError(
+                "Original mandatory command violated the declared observed-cost preflight"
+            )
     if config.guarded_file_tools:
         from gemma4_agent.trajectories.tool_guards import check_workspace_writes
 
