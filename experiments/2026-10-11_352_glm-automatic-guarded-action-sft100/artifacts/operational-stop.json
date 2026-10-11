@@ -1,0 +1,7 @@
+{
+  "reason": "Stop new full collection after discovering a real supported shell-probe observation tracking error. The three-case gate itself completed3/3, but one valid discarded original showed a shared tracker bug; preserve all evidence and rerun separately frozen correction.",
+  "controller_pid": 120891,
+  "run_sha256": "5c4030f3b9ba28d4598bcfcd0f4bafea71a254a1dba7c940972784a9d919cd63",
+  "frozen_inputs_unchanged": true,
+  "interrupted_provider_usage_may_be_unknown": true
+}
