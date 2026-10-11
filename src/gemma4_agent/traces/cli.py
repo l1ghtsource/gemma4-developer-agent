@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import subprocess
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -83,7 +84,11 @@ def _dispatch(args: argparse.Namespace, kind: str, targets: list[tuple[str, str]
         Job(kind, task_id, sample, ports[index % len(ports)], args.campaign, args.submission)
         for index, (task_id, sample) in enumerate(targets)
     ]
-    todo = pending(jobs, retry_errors=args.retry_errors)
+    todo = (
+        list(jobs)
+        if getattr(args, "redo", False)
+        else pending(jobs, retry_errors=args.retry_errors)
+    )
     print(f"{kind}: {len(todo)} of {len(jobs)} jobs pending", flush=True)
     if not todo:
         return
@@ -183,7 +188,13 @@ def command_rollout(args: argparse.Namespace) -> None:
 
 
 def command_ladder(args: argparse.Namespace) -> None:
-    _dispatch(args, "ladder", [(task_id, "all") for task_id in _passed_gate(args.campaign)])
+    chosen = set(args.instance_id)
+    targets = [
+        (task_id, "all")
+        for task_id in _passed_gate(args.campaign)
+        if not chosen or task_id in chosen
+    ]
+    _dispatch(args, "ladder", targets)
 
 
 def _bounded_package_digest(campaign: Path, submission: Path) -> str:
@@ -348,6 +359,13 @@ def build_report(campaign: Path) -> dict[str, Any]:
         bounded.get(i, False) or any(unbounded.get(i, [])) for i in set(bounded) | set(unbounded)
     )
     accepted = sum(levels.values())
+    compacted_costs = [cost for cost in costs["accepted_after"] if cost.summaries]
+    dataset = campaign / "dataset.jsonl"
+    kinds = Counter(
+        json.loads(line).get("row_kind", "agent")
+        for line in (dataset.read_text().splitlines() if dataset.is_file() else [])
+        if line.strip()
+    )
     funnel_path = campaign / "selection_funnel.json"
     return {
         "selection": json.loads(funnel_path.read_text()) if funnel_path.is_file() else {},
@@ -362,6 +380,12 @@ def build_report(campaign: Path) -> dict[str, Any]:
             for metric in COST_METRICS
         },
         "levels": dict(sorted(levels.items())),
+        "compaction": {
+            "accepted_compacted": len(compacted_costs),
+            "summarization_requests": sum(cost.summaries for cost in compacted_costs),
+            "agent_rows": kinds["agent"],
+            "summary_rows": kinds["summary"],
+        },
         "examples": _examples(campaign, accepted_ladders),
         "accepted": accepted,
         "solvable": solvable,
@@ -437,6 +461,15 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "rollout":
             sub.add_argument(
                 "--unbounded-samples", type=int, default=4, help="Unbounded runs per task"
+            )
+        if name == "ladder":
+            sub.add_argument(
+                "--redo",
+                action="store_true",
+                help="Recompute every selected ladder job; earlier results are archived",
+            )
+            sub.add_argument(
+                "--instance-id", action="append", default=[], help="Restrict to these task IDs"
             )
     stage("report", command_report, "Write metrics.json and report.md")
     inspect = stage("inspect", command_inspect, "Print a parsed trajectory")

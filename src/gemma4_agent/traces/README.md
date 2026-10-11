@@ -260,8 +260,7 @@ whose image could not be pulled and `pending` for tasks without a final status.
 `replay_failed`, `verify_failed`, `budget_*` and `action_failed` are per-level reasons
 inside ladder attempts, with the failing step where applicable. Completed units are
 skipped on resume; jobs that ended with `*_error` rerun with `--retry-errors`.
-`ladder --redo` archives every existing ladder status and recomputes it, for a rerun
-under changed acceptance rules on the same rollouts.
+`ladder --redo` archives every selected ladder status and recomputes it; `--instance-id` restricts the stage to given tasks.
 An unhealthy model server stops the campaign with its state retained, as in
 `kaggle_pool`. Nothing is dropped without a recorded status.
 

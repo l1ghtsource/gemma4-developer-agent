@@ -66,6 +66,12 @@ def test_render_markdown_has_every_section() -> None:
                 "output_tokens": {"bounded": distribution([1.0])},
             },
             "levels": {"L1": 1},
+            "compaction": {
+                "accepted_compacted": 1,
+                "summarization_requests": 2,
+                "agent_rows": 3,
+                "summary_rows": 2,
+            },
             "examples": [
                 {
                     "task_id": "r__r-0",
@@ -98,6 +104,7 @@ def test_render_markdown_has_every_section() -> None:
         "## Headroom",
         "## Cost",
         "## Compression levels",
+        "## Compaction",
         "## Examples",
         "## Scale decision",
         "### r__r-0 (L1)",
@@ -107,6 +114,7 @@ def test_render_markdown_has_every_section() -> None:
     assert "| bounded_solve_rate | 0.000 |" in text
     assert "| unbounded_pass_at_1 | 1.000 |" in text
     assert "| unbounded_samples | 4 |" in text
+    assert "| summary_rows | 2 |" in text
 
 
 def test_render_markdown_cuts_long_tool_lists_and_handles_no_examples() -> None:
@@ -123,6 +131,12 @@ def test_render_markdown_cuts_long_tool_lists_and_handles_no_examples() -> None:
             },
             "costs": {"l4_seconds": {"bounded": distribution([1.0])}},
             "levels": {"L1": 1},
+            "compaction": {
+                "accepted_compacted": 0,
+                "summarization_requests": 0,
+                "agent_rows": 1,
+                "summary_rows": 0,
+            },
             "examples": [
                 {
                     "task_id": "t1",
@@ -167,6 +181,12 @@ def test_render_markdown_cuts_long_tool_lists_and_handles_no_examples() -> None:
             },
             "costs": {"l4_seconds": {"bounded": distribution([])}},
             "levels": {"native": 2},
+            "compaction": {
+                "accepted_compacted": 0,
+                "summarization_requests": 0,
+                "agent_rows": 0,
+                "summary_rows": 0,
+            },
             "examples": [],
             "accepted": 0,
             "solvable": 0,

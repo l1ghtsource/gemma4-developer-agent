@@ -131,6 +131,38 @@ def test_report_summarizes_statuses(tmp_path: Path) -> None:
     assert (campaign / "metrics.json").is_file()
 
 
+def test_report_counts_compaction_and_rows_by_kind(tmp_path: Path) -> None:
+    campaign = select_campaign(tmp_path)
+    compacted = asdict(trace_cost([(1000, 100), (900, 300), (1100, 50)], 1, 5.0, summaries=1))
+    plain = asdict(trace_cost([(1000, 100)], 1, 5.0))
+    jobs = campaign / "jobs"
+    for task_id, cost in (("r__r-0", compacted), ("r__r-1", plain)):
+        write_status(jobs / "gate" / task_id / "all", {"status": "gate_passed"})
+        write_status(
+            jobs / "ladder" / task_id / "all",
+            {"status": "accepted", "level": "native", "cost_before": cost, "cost_after": cost},
+        )
+    (campaign / "dataset.jsonl").write_text(
+        "".join(json.dumps({"row_kind": kind}) + "\n" for kind in ("agent", "summary", "agent"))
+    )
+    assert build_report(campaign)["compaction"] == {
+        "accepted_compacted": 1,
+        "summarization_requests": 1,
+        "agent_rows": 2,
+        "summary_rows": 1,
+    }
+
+
+def test_report_compaction_is_empty_before_the_first_export(tmp_path: Path) -> None:
+    campaign = select_campaign(tmp_path, count=1)
+    assert build_report(campaign)["compaction"] == {
+        "accepted_compacted": 0,
+        "summarization_requests": 0,
+        "agent_rows": 0,
+        "summary_rows": 0,
+    }
+
+
 def test_report_funnel_names_pull_and_rollout_failures(tmp_path: Path) -> None:
     campaign = select_campaign(tmp_path, count=4)
     cost = asdict(trace_cost([(1000, 100)], 1, 5.0))
@@ -367,6 +399,25 @@ def test_gate_skips_tasks_whose_image_failed_to_pull(
     monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", fake_pool)
     main(["gate", "--campaign", str(campaign)])
     assert [(job.kind, job.task_id, job.sample) for job in queued] == [("gate", "r__r-0", "all")]
+
+
+def test_ladder_redo_reruns_finished_jobs_for_the_chosen_tasks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path)
+    for task_id in ("r__r-0", "r__r-1"):
+        write_status(campaign / "jobs" / "gate" / task_id / "all", {"status": "gate_passed"})
+        write_status(campaign / "jobs" / "ladder" / task_id / "all", {"status": "not_fit"})
+    dispatched: list[list[str]] = []
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: True)
+    monkeypatch.setattr(
+        "gemma4_agent.traces.cli.run_pool",
+        lambda jobs, worker, max_workers: dispatched.append([j.task_id for j in jobs]) or [],
+    )
+    main(["ladder", "--campaign", str(campaign)])
+    main(["ladder", "--campaign", str(campaign), "--redo", "--instance-id", "r__r-1"])
+    main(["ladder", "--campaign", str(campaign), "--redo"])
+    assert [sorted(ids) for ids in dispatched] == [["r__r-1"], ["r__r-0", "r__r-1"]]
 
 
 def accepted_campaign(

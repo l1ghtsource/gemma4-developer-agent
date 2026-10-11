@@ -76,6 +76,7 @@ def render_markdown(report: dict[str, Any]) -> str:
                 f"{row['p90']:.1f} |"
             )
     lines += ["", "## Compression levels", "", *_table(report["levels"])]
+    lines += ["", "## Compaction", "", *_table(report["compaction"])]
     if report["examples"]:
         lines += ["", "## Examples"]
         for example in report["examples"]:
