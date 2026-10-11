@@ -1,0 +1,7 @@
+{
+  "configured_threads": "1",
+  "exit_code": 0,
+  "stderr": "",
+  "stdout": "src/termcolor/__init__.py:6:    ATTRIBUTES,\nsrc/termcolor/__init__.py:16:    \"ATTRIBUTES\",\nsrc/termcolor/termcolor.py:37:ATTRIBUTES: dict[str, int] = {\nsrc/termcolor/termcolor.py:180:            result = fmt_str % (ATTRIBUTES[attr], result)\ntests/test_termcolor.py:7:from termcolor import ATTRIBUTES, COLORS, HIGHLIGHTS, colored, cprint, termcolor\ntests/test_termcolor.py:17:ALL_ATTRIBUTES = [*ATTRIBUTES, None]\ntests/test_termcolor.py:53:            for attribute in ALL_ATTRIBUTES:\n",
+  "passed": true
+}

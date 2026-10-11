@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "source_ledger": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261011/three-stage-v13/cohort/artifacts/termcolor__termcolor-128/teacher-0/tools.jsonl",
+  "source_sha256": "38d827b2dd0f1a0f489ceee5316b7574128f112ffe657ac15923ad0fb364d22e",
+  "original_error_indices": {
+    "11": "CommandError"
+  },
+  "actions": 14,
+  "tool_wall_s": 2.7942264400189742,
+  "verified_twice": true,
+  "scope": "Actual error/action recovery execution capability only; no SFT or research yield."
+}

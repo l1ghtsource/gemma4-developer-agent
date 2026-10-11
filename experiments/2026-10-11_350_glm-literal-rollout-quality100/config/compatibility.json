@@ -1,0 +1,41 @@
+{
+  "scope": "Five technical cases only, excluded from research yield/cost; tirth judgment reused only to isolate previously blocked literal ADK delivery",
+  "source_gate": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261011/three-stage-v16",
+  "accepted_positive_ids": [
+    "termcolor__termcolor-128",
+    "jsonpath-ng__jsonpath-ng-241"
+  ],
+  "brace_regression_id": "tirth8205__code-review-graph-754",
+  "skipped_negative_ids": [
+    "timvink__mkdocs-git-revision-date-localized-plugin-165",
+    "camelot-dev__camelot-789"
+  ],
+  "prefix_cases": 8,
+  "audit": {
+    "schema": "teacher_sft_audit_v2",
+    "mode": "reference_rollout",
+    "planned": 100,
+    "completed": 5,
+    "accepted": 2,
+    "additional_audit_rejections": [],
+    "complete": false,
+    "provider_cost": {
+      "observed_calls": 171,
+      "calls_with_usage": 171,
+      "prompt_tokens_known": 2906679,
+      "completion_tokens_known": 80942,
+      "reasoning_tokens_known": 36960,
+      "sum_call_wall_s": 1012.0227923869388,
+      "interrupted_calls_possible": [],
+      "unfinished_requests": [],
+      "complete_cost": true,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "estimated_student_mean_l4_s": 56.97774998941969,
+    "estimated_student_120_task_s_with_reserve": 14037.329998730364,
+    "estimated_runtime_reserve_passed": true,
+    "real_l4_qualified": false,
+    "sft_sha256": "64e359b7cf99d0333e0aa6e6d4c3217659a3139789a530d9d2fa65d30e299a55"
+  },
+  "manual_review": "Read both actual accepted plans and observations before launch; record final assessment in artifacts/compatibility-review.json."
+}

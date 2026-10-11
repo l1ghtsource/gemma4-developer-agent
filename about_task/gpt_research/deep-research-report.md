@@ -177,6 +177,16 @@ independent observation/usage/native/token audit and manual semantic review of e
 accepted record. Automatic/native acceptance is not final training approval.
 Keep rejected originals/compressions and alignment skips in the fixed denominator.
 
+[Experiment350](../../experiments/2026-10-11_350_glm-literal-rollout-quality100/experiment.md)
+restarts the same100 tasks with fresh judgment and generation after actual ADK
+literal-source delivery, two positive complete replay cases, two negative alignment
+cases, causal-prefix/final-summary probes and native original-error recovery checks.
+The additional brace-bearing case reached native verification but remained rejected
+by causal/compression gates; that rejection stays recorded. Preserve all technical
+cases separately, including manual scope caveats; they establish capability rather
+than training-data approval. The active gate is full100 outcomes, exact registered
+source audit, complete/unknown costs and manual review of every accepted record.
+
 The user changed the active evaluation campaign to exact external317 (cv_v2) and
 requires deployable Kaggle packages for every new comparison. All previous native
 runs and queues were stopped with their evidence retained. Completed native mini-SWE

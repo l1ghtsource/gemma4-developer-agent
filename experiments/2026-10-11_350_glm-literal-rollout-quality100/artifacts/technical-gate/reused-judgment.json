@@ -1,0 +1,21 @@
+{
+  "original": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-reference-rollout-100-v1/artifacts/tirth8205__code-review-graph-754/judging",
+  "purpose": "Regression fixture only: pinned public judge isolates real brace-bearing ADK teacher failure. Full next100 collection must judge all tasks fresh.",
+  "hashes": {
+    "production.diff": "1e460f4eb9ddcc7ba7a48b7ef2bbbc66abd7bfb02a56c7361be2767694c18e8e",
+    "inputs.json": "3ae844dc8bb0f076413f1dfdf021053a61df665fd6da313b8ec11fd0e9dc3e2c",
+    "result.json": "ba9c117761bf273f5aace86a4c945c219f3bd0c3a1e3bf0b2725e5bc797d8937",
+    "attempt-0/public_check.py": "564400405c782ba699b82394916145e8620f9d7504ee2f77bd90800fe326b82e",
+    "attempt-0/probes.json": "2bfec3693d915a8fabeed1ca7c8ab5bf17d1cafe1a7bf98d7ce7a168ddbf713d",
+    "attempt-0/proposal/effective_request.json": "2190da949ff01bd2c9b167b89683abb833ff16e6821672a1978d36347c982e90",
+    "attempt-0/proposal/requests.jsonl.gz": "38b1ec40822962a9a80eb7c74d06513a3bcd07b2aebcca7803a64282112968e7",
+    "attempt-0/proposal/provider.jsonl.gz": "ecdf0cb9a9a0c111bbb80ec405333344c8011151b989995cf0746156026952d4",
+    "attempt-0/proposal/usage.json": "f7bff6a0e5db7dcb15fdeb868b5f58f0a514a0f08bb4f6e17b9e57e40dbedd0b",
+    "attempt-0/proposal/answer.txt": "5767feb1fde623a2ff8cb727663b56fad46ea0e8e8c3295deabce9976aeee83d",
+    "attempt-0/confirmation/effective_request.json": "e649d2d1eb31676b9e845b529b315edf647b1f4617df71d64381630832dbfa9e",
+    "attempt-0/confirmation/requests.jsonl.gz": "1e303bef53319b27f6ab88f3255a8b122de701534dd1457e1481417e68271c1d",
+    "attempt-0/confirmation/provider.jsonl.gz": "7bc1f45d0c0b4bab59c9e2d3e4a05f43276c87ec5e49c840c4fd72b931352168",
+    "attempt-0/confirmation/usage.json": "0ba4ad7ef247a35f36204f2b0230727d50ca7617f1d62cb6711619574dd2d32c",
+    "attempt-0/confirmation/answer.txt": "8989d57af71be4ccf31511ac186b213d8ce592fa8ee816ecd34c5cff83679556"
+  }
+}

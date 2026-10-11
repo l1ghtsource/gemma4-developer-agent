@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "adk_bypass_state_injection": true,
+  "source_private_teaching_sha256": "3b78ad7800ebf8a8f06b3dcf0ebe4ac60e7b797f576cf4f7eb521397e0612dda",
+  "resolved_instruction_sha256": "274e6b868a383e2d9b3e80d9c7a220e55708bd96db7acea710684fd3a57490ca",
+  "scope": "Actual pinned ADK instruction-provider execution, followed by real GLM rollout; capability only."
+}

@@ -1,0 +1,189 @@
+{
+  "scope": "Manual actual execution/selection compatibility only. Strict final dataset approval remains separate and excludes unsupported language.",
+  "compatible_positives": true,
+  "final_training_approval": false,
+  "records": [
+    {
+      "instance_id": "termcolor__termcolor-128",
+      "decision": "capability_proven_not_training_approval",
+      "plan_sha256": "396ad3afdf57966ae982b19242b6cecc1cd80e1aaf4a03d024e9add30c66bb63",
+      "ledger_sha256": "ec60213afce0d1959626a04f4189a8e54434b2aba11066cb08c84f5f8d5820dd",
+      "budget": {
+        "passed": true,
+        "errors": [],
+        "sequence_tokens": 7903,
+        "max_context_tokens": 7903,
+        "generated_tokens": 1435,
+        "tool_calls": 14,
+        "turns": 15,
+        "tool_wall_s": 2.7866218729759566,
+        "virtual_l4_s": 54.14793687297596,
+        "per_request": [
+          {
+            "prompt_tokens": 2515,
+            "completion_tokens": 168,
+            "virtual_l4_s": 6.728875
+          },
+          {
+            "prompt_tokens": 2726,
+            "completion_tokens": 90,
+            "virtual_l4_s": 2.8965199999999998
+          },
+          {
+            "prompt_tokens": 3331,
+            "completion_tokens": 63,
+            "virtual_l4_s": 2.421355
+          },
+          {
+            "prompt_tokens": 3753,
+            "completion_tokens": 65,
+            "virtual_l4_s": 2.3760949999999994
+          },
+          {
+            "prompt_tokens": 4290,
+            "completion_tokens": 69,
+            "virtual_l4_s": 2.60058
+          },
+          {
+            "prompt_tokens": 4845,
+            "completion_tokens": 68,
+            "virtual_l4_s": 2.614625
+          },
+          {
+            "prompt_tokens": 5518,
+            "completion_tokens": 126,
+            "virtual_l4_s": 4.40926
+          },
+          {
+            "prompt_tokens": 5804,
+            "completion_tokens": 104,
+            "virtual_l4_s": 3.52216
+          },
+          {
+            "prompt_tokens": 6099,
+            "completion_tokens": 145,
+            "virtual_l4_s": 4.729495
+          },
+          {
+            "prompt_tokens": 6475,
+            "completion_tokens": 162,
+            "virtual_l4_s": 5.297364999999999
+          },
+          {
+            "prompt_tokens": 6680,
+            "completion_tokens": 55,
+            "virtual_l4_s": 2.09835
+          },
+          {
+            "prompt_tokens": 6804,
+            "completion_tokens": 167,
+            "virtual_l4_s": 5.28608
+          },
+          {
+            "prompt_tokens": 7176,
+            "completion_tokens": 52,
+            "virtual_l4_s": 2.15416
+          },
+          {
+            "prompt_tokens": 7765,
+            "completion_tokens": 26,
+            "virtual_l4_s": 1.584885
+          },
+          {
+            "prompt_tokens": 7828,
+            "completion_tokens": 75,
+            "virtual_l4_s": 2.6415100000000002
+          }
+        ],
+        "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+        "real_l4_qualified": false
+      },
+      "assessment": "Read retained action arguments, rationales, actual source reads/edits, public assertions and test observations. Real base failure, search before production reads, visible exact edit, unchanged current success, actual public tests and fresh replay survive. Exact selected actions preserve their original tool arguments. Technical examples are excluded from research data/cost.",
+      "notes": "14/15 original tools retained; one test-usage grep omitted, with source mapping, public caller, docstring/demo, before/after,84-test run and diff retained. ANSI demonstration prints are supplementary evidence, not assertion substitutes."
+    },
+    {
+      "instance_id": "jsonpath-ng__jsonpath-ng-241",
+      "decision": "capability_proven_not_training_approval",
+      "plan_sha256": "7292e2b7a3a96516c369dfcccc0b2cd47776bb0b2afea1fd366197f9d4879524",
+      "ledger_sha256": "33adc25f7583c8ab51e293a9b77924027b63d5f48b9181fd7cf84e25d9898762",
+      "budget": {
+        "passed": true,
+        "errors": [],
+        "sequence_tokens": 7931,
+        "max_context_tokens": 7931,
+        "generated_tokens": 1545,
+        "tool_calls": 11,
+        "turns": 12,
+        "tool_wall_s": 6.085943105863407,
+        "virtual_l4_s": 59.807563105863416,
+        "per_request": [
+          {
+            "prompt_tokens": 2587,
+            "completion_tokens": 289,
+            "virtual_l4_s": 10.279414999999998
+          },
+          {
+            "prompt_tokens": 2930,
+            "completion_tokens": 53,
+            "virtual_l4_s": 1.9295199999999997
+          },
+          {
+            "prompt_tokens": 3110,
+            "completion_tokens": 73,
+            "virtual_l4_s": 2.40495
+          },
+          {
+            "prompt_tokens": 3919,
+            "completion_tokens": 73,
+            "virtual_l4_s": 2.8834549999999997
+          },
+          {
+            "prompt_tokens": 4594,
+            "completion_tokens": 94,
+            "virtual_l4_s": 3.4350199999999997
+          },
+          {
+            "prompt_tokens": 5678,
+            "completion_tokens": 70,
+            "virtual_l4_s": 3.0832499999999996
+          },
+          {
+            "prompt_tokens": 6469,
+            "completion_tokens": 167,
+            "virtual_l4_s": 5.727885
+          },
+          {
+            "prompt_tokens": 6810,
+            "completion_tokens": 296,
+            "virtual_l4_s": 9.16424
+          },
+          {
+            "prompt_tokens": 7160,
+            "completion_tokens": 87,
+            "virtual_l4_s": 3.1496
+          },
+          {
+            "prompt_tokens": 7342,
+            "completion_tokens": 257,
+            "virtual_l4_s": 7.95669
+          },
+          {
+            "prompt_tokens": 7809,
+            "completion_tokens": 19,
+            "virtual_l4_s": 1.300825
+          },
+          {
+            "prompt_tokens": 7864,
+            "completion_tokens": 67,
+            "virtual_l4_s": 2.40677
+          }
+        ],
+        "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+        "real_l4_qualified": false
+      },
+      "assessment": "Read retained action arguments, rationales, actual source reads/edits, public assertions and test observations. Real base failure, search before production reads, visible exact edit, unchanged current success, actual public tests and fresh replay survive. Exact selected actions preserve their original tool arguments. Technical examples are excluded from research data/cost.",
+      "notes": "11/11 original tools retained; the useful original was already short, so action compression was not forced. The final wording calls319 tests the full existing suite, but the real command names three files; this overstates scope and would require a manual training hold. No provider verdict or native pass overrides that semantic caveat. Literal real source and public before/after checks remain usable capability evidence."
+    }
+  ],
+  "read_all_retained_actions_and_observations": true
+}

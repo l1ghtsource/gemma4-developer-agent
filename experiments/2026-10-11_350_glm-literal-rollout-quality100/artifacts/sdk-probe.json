@@ -1,0 +1,5 @@
+{
+  "stdout": "(task: 'Task | Any', config: 'EvalConfig | Any', workspace_tree: 'str' = '', *, enable_sandbox_testing: 'bool | None' = None, declared_tools: 'Iterable[str] | None' = None) -> 'str'\n",
+  "stderr": "",
+  "code": 0
+}

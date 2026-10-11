@@ -1,0 +1,14 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-11_350_glm-literal-rollout-quality100",
+  "status": "running",
+  "incomplete": true,
+  "started_at_utc": "2026-10-11T00:07:32.623724+00:00",
+  "finished_at_utc": null,
+  "planned": 100,
+  "completed": 0,
+  "accepted": null,
+  "derived": null,
+  "decision": "pending",
+  "decision_reason": null
+}
