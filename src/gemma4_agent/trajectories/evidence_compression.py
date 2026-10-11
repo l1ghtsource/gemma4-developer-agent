@@ -698,6 +698,7 @@ def check_causal_replay(
     *,
     allowed_probes: set[str] | None = None,
     require_localization: bool = True,
+    strict_writes: bool = False,
 ) -> None:
     """Require observed source, exact edits and actual checks under the declared navigation policy."""
     if len(plan.steps) != len(ledger):
@@ -709,6 +710,10 @@ def check_causal_replay(
     editing = []
     check_indices = []
     checks = []
+    if strict_writes:
+        from gemma4_agent.trajectories.tool_guards import check_guard_ledger
+
+        check_guard_ledger(ledger)
     for i, (step, execution) in enumerate(zip(plan.steps, ledger, strict=True)):
         if step.tool_name != execution["tool"] or step.arguments != execution["arguments"]:
             raise ValueError("Causal plan differs from executed actions")
@@ -734,10 +739,12 @@ def check_causal_replay(
                 )
                 check_indices.append(i)
         elif step.tool_name in {"edit_file", "write_file"}:
-            if (
-                isinstance(plan, CompactPlan)
-                and workspace_path(step.arguments.get("filepath")) not in changed | probe_paths
-            ):
+            if strict_writes and execution["result"].get("error_type") == "FileWriteProtected":
+                # A real public denial changes no file. Preserve it and its recovery.
+                continue
+            if (isinstance(plan, CompactPlan) or strict_writes) and workspace_path(
+                step.arguments.get("filepath")
+            ) not in changed | probe_paths:
                 raise ValueError(
                     "Student replay may edit only final production paths, not tests or scratch files"
                 )

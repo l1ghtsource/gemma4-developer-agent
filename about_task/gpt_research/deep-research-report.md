@@ -139,6 +139,12 @@ three-task gate accepted two tasks; mixed shell output could not unambiguously b
 source to edit anchors in the third task. That evidence remains rejected. The new
 generation guidance requires direct read_file anchors before production edits,
 keeps existing tests untouched and creates temporary checks with literal heredocs.
+That prompt-only revision still produced existing-test edits and accepted two of
+three diagnostic tasks. The subsequent candidate enforces a public file-write
+guard in teacher and replay, records counted denials and independently checks the
+unfiltered original workspace diff. Actual SDK denial/source-edit/temporary-check
+execution and protected shell-write detection passed; captured valid executions
+remain accepted and the test-mutating execution is rejected before compression.
 Fresh eligibility and complete three-task replay/native/independent-audit gates must
 pass before a fresh identical100 campaign. No diagnostic outcomes may be reused.
 Preserve351 outcomes and the current registered controller;

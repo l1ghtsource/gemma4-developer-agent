@@ -1,5 +1,6 @@
 import asyncio
 import functools
+import inspect
 import json
 import time
 from collections.abc import Awaitable, Callable
@@ -9,7 +10,7 @@ from typing import Any
 
 import yaml
 
-from gemma4_agent.trajectories.contracts import CollectionConfig, append_json, write_json
+from gemma4_agent.trajectories.contracts import CollectionConfig, append_json, digest, write_json
 from gemma4_agent.trajectories.provider import ProviderCapture
 from gemma4_agent.trajectories.sandbox import NativeSandbox
 
@@ -79,7 +80,9 @@ def context(
     return ctx
 
 
-def instrument_tools(ctx: Any, directory: Path) -> dict[str, Any]:
+def instrument_tools(
+    ctx: Any, directory: Path, *, guarded_file_tools: bool = False
+) -> dict[str, Any]:
     functions = ctx.create_tools()
     wrapped = {}
     for name in TOOLS:
@@ -89,7 +92,20 @@ def instrument_tools(ctx: Any, directory: Path) -> dict[str, Any]:
             @functools.wraps(function)
             def invoke(*args: Any, **kwargs: Any) -> Any:
                 started = time.monotonic()
-                result = function(*args, **kwargs)
+                guarded = False
+                if guarded_file_tools and name in {"edit_file", "write_file"}:
+                    from gemma4_agent.trajectories.tool_guards import (
+                        denied_write,
+                        protected_write_path,
+                    )
+
+                    arguments = inspect.signature(function).bind(*args, **kwargs).arguments
+                    guarded = protected_write_path(arguments.get("filepath"))
+                result = (
+                    denied_write(ctx, arguments.get("filepath"))
+                    if guarded
+                    else function(*args, **kwargs)
+                )
                 append_json(
                     directory / "tools.jsonl",
                     {
@@ -98,11 +114,19 @@ def instrument_tools(ctx: Any, directory: Path) -> dict[str, Any]:
                         "positional": args,
                         "result": result,
                         "wall_s": time.monotonic() - started,
-                        "origin": "executed_in_fresh_native_container",
+                        "origin": "public_file_write_guard"
+                        if guarded
+                        else "executed_in_fresh_native_container",
                     },
                 )
                 return result
 
+            if guarded_file_tools and name in {"edit_file", "write_file"}:
+                invoke.__doc__ = (invoke.__doc__ or "") + (
+                    "\nPublic write guard: test paths, configuration/dependency files and external "
+                    "paths are read-only. Create checks under /tmp with run_command heredocs. "
+                    "Rejected actions still count against the tool budget."
+                )
             return invoke
 
         wrapped[name] = bind(function, name)
@@ -153,7 +177,7 @@ async def solve(
 
     capture = ProviderCapture(directory)
     ctx = context(config, sandbox, container, task, directory, teacher=True)
-    functions = instrument_tools(ctx, directory)
+    functions = instrument_tools(ctx, directory, guarded_file_tools=config.guarded_file_tools)
     async with capture.client() as http_client:
         client = SharedClient(
             api_key="EMPTY",
@@ -281,7 +305,24 @@ async def solve(
         result = sandbox.exec(container, "git add -N . && git diff --binary _swegemma_baseline")
         patch = result.stdout if not result.exit_code else ""
     (directory / "patch.diff").write_text(patch or "")
+    workspace_patch_sha256 = None
+    if config.guarded_file_tools:
+        from gemma4_agent.trajectories.tool_guards import check_workspace_writes
+
+        raw = sandbox.exec(container, "git diff --binary _swegemma_baseline")
+        if raw.exit_code:
+            error = error or "PublicWriteViolation: raw workspace diff is unavailable"
+        else:
+            path = directory / "workspace.diff"
+            path.write_text(raw.stdout)
+            workspace_patch_sha256 = digest(path)
+            try:
+                check_workspace_writes(raw.stdout)
+            except ValueError as exc:
+                error = error or str(exc)
     result = {"submitted": ctx.patch_submitted, "error": error, "provider": capture.summary()}
+    if config.guarded_file_tools:
+        result["workspace_patch_sha256"] = workspace_patch_sha256
     if capture.calls:
         last = capture.calls[-1]
         response = last["response"]

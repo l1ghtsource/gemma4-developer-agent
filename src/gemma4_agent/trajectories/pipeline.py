@@ -188,6 +188,10 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                     or not verified["passed"]
                     or not long["provider"]["usage_complete"]
                 ):
+                    if config.guarded_file_tools and (long["error"] or "").startswith(
+                        "PublicWriteViolation:"
+                    ):
+                        public_feedback = long["error"]
                     continue
                 if alignment is not None:
                     from gemma4_agent.trajectories.contracts import CompactAction, ObservedActions
@@ -216,6 +220,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             alignment,
                             allowed_probes=allowed_probes,
                             require_localization=config.navigation_policy == "search_first",
+                            strict_writes=config.guarded_file_tools,
                         )
                     except ValueError as exc:
                         if config.version == "teacher_factory_v6":
@@ -376,7 +381,9 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             )
                         observations, seconds = execute_plan(
                             plan.steps,
-                            instrument_tools(ctx, short_dir),
+                            instrument_tools(
+                                ctx, short_dir, guarded_file_tools=config.guarded_file_tools
+                            ),
                             messages,
                             expected_errors=expected_errors,
                         )
@@ -454,6 +461,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             alignment,
                             allowed_probes=allowed_probes,
                             require_localization=config.navigation_policy == "search_first",
+                            strict_writes=config.guarded_file_tools,
                         )
                         if proposal is None:
                             raise ValueError("Missing compression preservation map")

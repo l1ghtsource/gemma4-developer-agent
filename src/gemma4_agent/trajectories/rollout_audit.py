@@ -113,6 +113,13 @@ def audit_rollout_record(
         check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
     solve = json.loads((long_dir / "solve.json").read_text())
     ledger = solve["rollout"]["executed_tools"]
+    if config.guarded_file_tools:
+        from gemma4_agent.trajectories.tool_guards import check_workspace_writes
+
+        workspace_patch = long_dir / "workspace.diff"
+        if digest(workspace_patch) != solve.get("workspace_patch_sha256"):
+            raise ValueError("Unfiltered original workspace evidence changed")
+        check_workspace_writes(workspace_patch.read_text())
     if ledger != [json.loads(line) for line in (long_dir / "tools.jsonl").read_text().splitlines()]:
         raise ValueError("Teacher ledger differs from saved original")
     manifest = json.loads((root / "manifest.json").read_text())
@@ -133,6 +140,7 @@ def audit_rollout_record(
         alignment,
         allowed_probes=allowed_probes,
         require_localization=config.navigation_policy == "search_first",
+        strict_writes=config.guarded_file_tools,
     )
     plan, proposal = compile_evidence_selection(
         (short_dir / "plan.txt").read_text(),
@@ -192,6 +200,7 @@ def audit_rollout_record(
         alignment,
         allowed_probes=allowed_probes,
         require_localization=config.navigation_policy == "search_first",
+        strict_writes=config.guarded_file_tools,
     )
     expected_review = semantic_review_request(
         task["problem_statement"],

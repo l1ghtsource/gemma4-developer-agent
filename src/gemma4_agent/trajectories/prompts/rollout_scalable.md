@@ -50,6 +50,8 @@ NEVER edit an existing test, even when its old expectation conflicts with the ne
 behavior. Reading existing tests to learn interfaces is allowed. Leave a failing
 old expectation unchanged and write a separate original-issue check instead. Never
 change test configuration, dependencies or protected files to make a check green.
+File tools enforce this public restriction and refuse writes to test/configuration
+paths. A refused action still costs a tool call; do not bypass it with shell writes.
 For this teaching execution, create and rewrite Python checks only under /tmp using
 literal run_command heredocs. Do not use edit_file or write_file on /tmp: file tools
 take repository-relative paths. Replace a temporary check with a full literal

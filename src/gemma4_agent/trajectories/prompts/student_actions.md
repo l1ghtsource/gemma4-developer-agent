@@ -19,9 +19,10 @@ external services only, without bypassing the changed implementation or inventin
 expectations. If an environment problem blocks a check, preserve the source fix and
 the actual failure; do not install packages or repair unrelated environment issues.
 
-Never alter existing tests, protected configuration or dependency files. Temporary
-Python checks under /tmp and new regression tests absent from the base are permitted.
-Create a check before executing it; use run_command for /tmp scripts. Keep temporary
+Never alter existing tests, protected configuration or dependency files. File tools
+reject writes to test paths, configuration/dependency files and external paths;
+refused actions still count. Create and correct separate Python checks under /tmp
+with literal run_command heredocs before executing them. Keep temporary
 checks out of the submitted production patch. All repository investigation stays
 inside /workspace; external solutions and evaluator files are unavailable.
 

@@ -105,6 +105,18 @@ actual final submission is also a recorded preflight failure, not a fabricated a
 These mechanisms require actual schema/backend and complete fresh replay/native/audit
 gates before a separately frozen full-cohort comparison.
 
+`guarded_file_tools=true` is a separately registered public tool contract. File
+tools refuse writes to test, configuration/dependency and external paths through
+the actual SDK budget, recording the real policy error and its recovery. The same
+guard executes for teacher and fresh replay. It uses public path rules, never
+withheld test identities or reference paths. The original unfiltered workspace
+diff is retained and independently hashed/checked so persistent protected shell
+writes cannot disappear behind the SDK's submitted-patch filter. Original successful
+out-of-scope writes fail before compression. This guard is not a shell security
+sandbox: semantic action review and clean native verification remain required.
+The guarded public policy creates separate checks under /tmp with literal heredocs;
+older new-test permissions remain frozen in their original runs.
+
 ## Historical human-approved export
 
 After the exact registered independent audit completes, manually inspect every
