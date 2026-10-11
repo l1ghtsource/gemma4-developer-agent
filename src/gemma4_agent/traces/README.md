@@ -2,8 +2,8 @@
 
 Status: design approved on 2026-10-10; implemented on branch `msm1rnov/compact-traces`.
 Pilot `pilot-v1` measured on 2026-10-11; see [Pilot result](#pilot-result).
-Acceptance of compacted trajectories designed on 2026-10-11; see
-[Pilot v2: compaction](#pilot-v2-compaction).
+Acceptance of compacted trajectories implemented and measured as `pilot-v2` on
+2026-10-11; see [Pilot v2: compaction](#pilot-v2-compaction).
 
 This module produces supervised fine-tuning trajectories that Gemma can reproduce
 inside the competition budget. It belongs to stage C of the
@@ -248,6 +248,12 @@ Rows come from the audit of the accepted run: the bounded run's own audit at lev
 `native`, the accepted replay's audit otherwise. Assistant turns are normalized to one
 `reasoning_content` key, with provider fields and None values dropped. Chat-template
 rendering and token-level loss masks belong to training.
+
+Export repeats the hidden-test check on exactly the trained text: the content and
+reasoning of every assistant message from `loss_from` on, summaries included. A
+trajectory with a match is exported with none of its rows and is listed in
+`<campaign>/export_rejected.json`. A segment that is not one growing context stops the
+export with an error naming the task.
 Datasets, logs and images live on the server under `~/gemma4-traces/<run>/`; Git holds
 code, configuration and the pilot report.
 
@@ -375,6 +381,34 @@ rollouts without change, and reruns only the ladder (`ladder --redo`, every task
 export and report in the same campaign directory. The report and metrics go to
 `pilot-v2/` beside `pilot-v1/` and compare accepted tasks by level, compacted
 trajectories, summarization requests, rows by kind and the scale decision.
+
+Result, 2026-10-11 (full report in [pilot-v2/report.md](pilot-v2/report.md) and
+[pilot-v2/metrics.json](pilot-v2/metrics.json)): the ladder for all 240 run tasks took
+about 11 minutes on the two replicas; summaries were written live by Gemma during replay.
+
+| | pilot-v1 | pilot-v2 |
+|---|---:|---:|
+| Accepted tasks | 88 | 109 |
+| — native / L0 / L1 / L2 | 60 / 4 / 8 / 16 | 79 / 12 / 10 / 8 |
+| Not fit | 24 | 3 |
+| Accepted share of tasks with any successful run | 79% | 97% |
+| Accepted trajectories with compaction | 0 | 45 |
+| Summarization requests in accepted trajectories | 0 | 54 |
+| Exported rows (agent / summary) | 88 / 0 | 163 / 54 |
+| Repositories in the dataset | 70 | 83 |
+| Accepted L4 seconds after compression, median / p90 | 88.1 / 183.4 | 141.0 / 279.7 |
+| Accepted output tokens after compression, median / p90 | 2,479 / 5,440 | 3,879 / 8,021 |
+
+Accepting compaction recovered 21 of the 24 tasks pilot-v1 could not fit and moved
+19 tasks to native acceptance; the added trajectories are longer, which raises the
+cost medians. The export-time hidden-test scan rejected no trajectory. The dataset
+(217 rows, 8.2 MB) stays on the server in `~/gemma4-traces/pilot-v1/dataset.jsonl`;
+the pilot-v1 export is kept beside it as `dataset.v1.jsonl`.
+
+Scale decision: still no. Coverage of tasks with any successful run is 97%, but the
+headroom criterion is unchanged (unbounded pass@4 exceeds the bounded solve rate by
+7.9 percentage points; criterion 10), because rollouts were reused. The teacher stage
+remains the first to revise.
 
 ## Risks
 
