@@ -102,9 +102,10 @@ commands such as `sed`, `cat` and `git grep`; pipeline-only test summaries are n
 file excerpts. A later byte-identical duplicate may be removed. A
 post-edit success does not substitute for supporting source understanding. This
 revision may reject long originals that cannot retain those reads within limits.
-It also retains observed Python tracebacks and subsequent recovery even when a
-shell pipeline returns zero. This conservatively preserves logged exception
-evidence too; it does not infer that every displayed traceback terminated the process.
+It also retains observed Python tracebacks, Git fatal stderr diagnostics, nonzero
+command exits and subsequent recovery even when a shell pipeline masks an error.
+This conservatively preserves logged exception evidence too; it does not infer
+that every displayed traceback terminated the process or recognize every shell error.
 The unchanged selected tool arguments execute on fresh base first. A separate writer
 then receives only the original issue, preceding fresh observations and the pending
 action's name/arguments for each intention. It cannot see the selector's prose,

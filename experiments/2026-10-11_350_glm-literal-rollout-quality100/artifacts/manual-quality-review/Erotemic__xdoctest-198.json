@@ -1,0 +1,40 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "Erotemic__xdoctest-198",
+  "teacher_attempt": 1,
+  "compression_attempt": 1,
+  "automatic_acceptance": true,
+  "manual_decision": "approve_pending_complete_audit",
+  "semantic_review_passed": true,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all16 retained actions/arguments/fresh observations, full production diff, no original omissions and final summary. Final approval requires the complete independent audit for all100 outcomes.",
+  "source_record_sha256": "73a0ed6c7b2851778f9421adf6d45bbf696a0be5081d7943aac9dbcf808dc6f0",
+  "source_tools_sha256": "bb17b243cd3fc93d212bdb55661751e1b38a3c38c883ac226bdff60d49f340d4",
+  "source_evidence_plan_sha256": "a0b757561a3898722b126d1c900682030e812ddaabb872705fea40825777f68b",
+  "source_patch_sha256": "a28cfa397c6fed02632dfc050886419a0f8c447781790d68a8c11a7314f42f09",
+  "findings": [],
+  "retained_strengths": [
+    "The unchanged public parser check reproduces the decorated async crash and missing docstring on base, then passes after the patch while preserving decorated sync parsing.",
+    "Git search precedes complete reads of the shared async/sync visitor and the removed workaround. A real AST probe on the current interpreter tests the proposed direct lineno behavior before editing.",
+    "The issue already questions whether the workaround is necessary; the retained trace investigates that public hypothesis rather than claiming unaided discovery of the reference solution.",
+    "Both production edits use fully observed source. The reference-aware repair replaces the workaround call and removes the now-unused method.",
+    "The issue CLI invocation actually discovers and passes the async doctest. The guessed nonexistent test path and subsequent directory/search recovery are preserved in full.",
+    "The located static/dynamic files pass14 tests and the separate core/parser/runner files pass63. The final summary names these scoped suites rather than claiming all repository tests ran.",
+    "All original actions and observed errors are retained; no identified intention asserts a future result."
+  ],
+  "scope_notes": [
+    "The Python3.8+ code comment is part of the production reference guidance; the retained AST behavior check executes only on the current Python3.12 interpreter and does not certify all interpreter versions.",
+    "The failed guessed pytest path is hidden by a tail pipeline exit0, but its real error output and recovery remain visible. Green results are supported by explicit pytest summaries rather than exit status alone.",
+    "The CLI probe uses a temporary reproduction file, not a production edit. The broader final claim is limited to the named files actually run.",
+    "This record uses teacher attempt1 and compression attempt1; it is not first-attempt yield. Multiple bounded checks exceed one-check guidance but fit measured student caps."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 10252,
+    "generated_tokens": 2773,
+    "tool_calls": 16,
+    "turns": 17,
+    "virtual_l4_seconds": 97.68229209209738,
+    "real_l4_qualified": false
+  },
+  "preservation": "Conditional semantic approval is separate from automatic acceptance. Preserve the complete original ledger, real failed test-path discovery and successful recovery."
+}

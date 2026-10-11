@@ -23,7 +23,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     TraceVerdict,
     behavioral_test_failed,
     check_causal_replay,
-    command_traceback_observed,
+    command_failure_observed,
     compile_evidence_selection,
     essential_source_indices,
     evidence_request,
@@ -151,7 +151,7 @@ def test_pipeline_hidden_python_error_preserves_recovery(
             },
         },
     )
-    assert command_traceback_observed(ledger[1])
+    assert command_failure_observed(ledger[1])
     assert essential_source_indices(ledger, alignment) == set(range(len(ledger)))
 
 
@@ -164,9 +164,31 @@ def test_pipeline_hidden_python_error_preserves_recovery(
     ],
 )
 def test_source_text_and_green_summary_are_not_command_tracebacks(tool: str, output: str) -> None:
-    assert not command_traceback_observed(
+    assert not command_failure_observed(
         {"tool": tool, "arguments": {}, "result": {"status": "ok", "stdout": output}}
     )
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        {"status": "ok", "exit_code": 0, "stderr": "fatal: unable to resolve revision: -A\n"},
+        {"status": "ok", "exit_code": 1, "stdout": "", "stderr": ""},
+    ],
+)
+def test_git_pipeline_failure_and_nonzero_status_preserve_recovery(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision, result: dict[str, Any]
+) -> None:
+    ledger.insert(
+        1,
+        {
+            "tool": "run_command",
+            "arguments": {"command": "git grep -n symbol -A 30 -- src/ | head -45"},
+            "result": result,
+        },
+    )
+    assert command_failure_observed(ledger[1])
+    assert essential_source_indices(ledger, alignment) == set(range(len(ledger)))
 
 
 def test_alignment_rejects_patch_invented_requirement(alignment: AlignmentDecision) -> None:
@@ -601,13 +623,15 @@ def test_only_redundant_successful_middle_check_may_be_omitted(
             )
 
 
-def test_failed_search_is_not_mistaken_for_essential_localization(
+def test_failed_search_preserves_recovery_without_satisfying_localization(
     ledger: list[dict[str, Any]], alignment: AlignmentDecision
 ) -> None:
     failed = deepcopy(ledger[0])
     failed["result"]["stderr"] = "fatal: grep failed to create thread"
     ledger.insert(0, failed)
-    assert essential_source_indices(ledger, alignment) == {1, 3, 5}
+    assert not localization_succeeded(ledger[0])
+    assert localization_succeeded(ledger[1])
+    assert essential_source_indices(ledger, alignment) == set(range(len(ledger)))
 
 
 def test_replay_cannot_modify_a_test_omitted_by_patch_filter(

@@ -50,10 +50,10 @@ training-data approval. Results pending. Stopped349 remains partial:23 completed
 
 ## Interim manual review
 
-The first19 automatic acceptances have separate byte-bound reviews in
-`artifacts/manual-quality-review/`. Six pass semantic inspection pending the
+The first21 automatic acceptances have separate byte-bound reviews in
+`artifacts/manual-quality-review/`. Seven pass semantic inspection pending the
 complete independent audit: Docling, Django CAS, tqec, termcolor, cachetools and
-nirimod. Thirteen are held. Their
+nirimod and xdoctest. Fourteen are held. Their
 patches and native outcomes remain preserved; a hold does not relabel a passing
 patch as failing. This is an interim review, not the final yield of the100-task cohort.
 

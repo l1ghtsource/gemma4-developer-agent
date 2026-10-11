@@ -257,20 +257,24 @@ def essential_source_indices(
     original_errors = [
         i
         for i, row in enumerate(ledger)
-        if row["result"].get("status") == "error" or command_traceback_observed(row)
+        if row["result"].get("status") == "error" or command_failure_observed(row)
     ]
     if original_errors:
         essential.update(range(original_errors[0], len(ledger)))
     return essential
 
 
-def command_traceback_observed(row: dict[str, Any]) -> bool:
-    """Retain Python error evidence even when a shell pipeline returns zero."""
+def command_failure_observed(row: dict[str, Any]) -> bool:
+    """Retain observed command errors, including masked Python/Git diagnostics."""
     if row["tool"] != "run_command":
         return False
     result = row["result"]
     output = result.get("stdout", "") + "\n" + result.get("stderr", "")
-    return bool(re.search(r"^\s*Traceback \(most recent call last\):\s*$", output, re.M))
+    return (
+        result.get("exit_code", 0) != 0
+        or bool(re.search(r"^\s*Traceback \(most recent call last\):\s*$", output, re.M))
+        or bool(re.search(r"^fatal:\s", result.get("stderr", ""), re.M))
+    )
 
 
 def successful_read_key(row: dict[str, Any]) -> tuple[Any, ...] | None:

@@ -1,0 +1,44 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "beartype__beartype-654",
+  "teacher_attempt": 1,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "semantic_review_passed": false,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all12 retained actions/arguments/fresh observations, production diff, six omitted-action explanations and the actual omitted Git error, plus final summary.",
+  "source_record_sha256": "72b3989cb990fa9a42730d8d4d9b41f2094e3dd0ebd023c6275fb58822b9b916",
+  "source_tools_sha256": "0b897d1866476efc61c38f6020233cffbac7d9c2e79536d778fc480c4b219e9b",
+  "source_evidence_plan_sha256": "30789461ebe56040dc9241ac0d554638acff24b4fde6099f02a8781b3fd703d8",
+  "source_patch_sha256": "e6ba08126b4f06e9ec58b8020375bffe01b8366bbd1c1b92726879094f1e1f29",
+  "findings": [
+    {
+      "code": "omitted_masked_error_recovery",
+      "original_action_indices": [5, 6],
+      "text": "The compressor explicitly omits the failed Git search and its successful replacement. The original command git grep ... symbol -A30 ... | head reports fatal: unable to resolve revision: -A in stderr, but the pipeline returns0 and the tool ledger labels it ok. This bypasses the frozen original-error retention check and removes genuine failure/recovery, contrary to the evidence-preserving contract."
+    }
+  ],
+  "retained_strengths": [
+    "The issue gives the exact validator subscription and exception path; search and reads establish the factory and shared tuple-rejection helper.",
+    "Both exact source edits are visibly grounded and unwrap only one-item tuples before the existing argument/callable checks.",
+    "The unchanged public check verifies accepted one-tuple validators through a beartype-decorated function, invalid input rejection and preserved multi-argument rejection.",
+    "The actual scoped vale test suite reports13 passes; extra observations exercise empty/non-callable tuples and the original numpy trailing-comma scenario.",
+    "No definite future-result claim was identified in retained prose. The final correctly reports the scoped suite rather than claiming all repository tests."
+  ],
+  "scope_notes": [
+    "The original callable-validator helper and existing-test reads are omitted too. They are preserved in the long ledger; a new source-retention compression must reconsider their dependencies.",
+    "The extra edge script uses prints rather than hard assertions. The observed outputs support its narrow statements, but its exit0 alone would not detect wrong behavior.",
+    "The one-tuple success is from teacher1, not first-attempt success.",
+    "A justified descendant now protects observed Git fatal diagnostics and their subsequent recovery. This does not alter the current frozen automatic acceptance."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 8839,
+    "generated_tokens": 2265,
+    "tool_calls": 12,
+    "turns": 13,
+    "virtual_l4_seconds": 79.28191734913754,
+    "real_l4_qualified": false
+  },
+  "preservation": "The native-positive patch, complete long ledger and automatic short record remain unchanged. This compression is held from the human-approved SFT subset."
+}
