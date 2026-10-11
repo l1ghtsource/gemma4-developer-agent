@@ -308,3 +308,32 @@ def test_empty_preparation_preserves_existing_profile_serialization() -> None:
     assert "prepare_commands" not in profile.model_dump()
     profile.prepare_commands = [["compiler", "catalog"]]
     assert profile.model_dump()["prepare_commands"] == [["compiler", "catalog"]]
+
+
+@pytest.mark.parametrize("install_paths", [["packages/core"], []])
+def test_build_respects_package_location_and_resolved_pytest(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch, install_paths: list[str]
+) -> None:
+    source, config = source_corpus(tmp_path, candidate)
+    profile = config.repositories[0].model_copy(
+        update={
+            "install": ["pytest==8.3.3", "setuptools==69.5.1", "pip==25.3"],
+            "install_paths": install_paths,
+        }
+    )
+    monkeypatch.setattr(
+        verification.subprocess,
+        "run",
+        lambda *_args, **_kwargs: SimpleNamespace(returncode=0, stdout="built", stderr=""),
+    )
+    monkeypatch.setattr(
+        verification, "docker", lambda *args: '[{"Id":"image"}]' if args[0] == "image" else "lock"
+    )
+    verification.build_image(candidate, profile, source, config, "base@sha256:abc")
+    text = (source / "candidates" / candidate.task_id / "build/Dockerfile").read_text()
+    assert "pytest==8.4.2" not in text
+    assert "setuptools==80.9.0" not in text
+    assert text.count('"-e"') == len(install_paths)
+    if install_paths:
+        assert '"/workspace/packages/core"' in text
+    assert "ENV PYTHONPATH=" in text

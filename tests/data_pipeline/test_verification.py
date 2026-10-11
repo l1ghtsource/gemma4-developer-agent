@@ -63,3 +63,40 @@ def test_junit_preserves_parameterized_test_identity(tmp_path: Path) -> None:
         '<testsuite><testcase file="tests/test_x.py" classname="tests.test_x" name="test_x[a b]"/></testsuite>'
     )
     assert parse_junit(path) == {"tests/test_x.py::tests.test_x::test_x[a b]": "pass"}
+
+
+def test_stage_uses_declared_paths_without_repository_addopts(tmp_path, monkeypatch) -> None:
+    import subprocess
+    import tarfile
+    from pathlib import Path
+
+    from gemma4_agent.data_pipeline import stage
+
+    source = tmp_path / "input"
+    source.mkdir()
+    with tarfile.open(source / "snapshot.tgz", "w:gz"):
+        pass
+    workspace = tmp_path / "workspace"
+    monkeypatch.setattr(
+        stage, "Path", lambda value: workspace if value == "/workspace" else Path(value)
+    )
+    commands = []
+
+    def run(command, **kwargs):
+        commands.append(command)
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(stage.subprocess, "run", run)
+    assert (
+        stage.run_stage(
+            source,
+            tmp_path / "output",
+            "base",
+            ["tests/test_changed.py"],
+            base_pytest_args=["tests/test_existing.py"],
+        )
+        == 0
+    )
+    assert "tests/test_existing.py" in commands[0]
+    assert "tests/test_changed.py" not in commands[0]
+    assert "addopts=" in commands[0]

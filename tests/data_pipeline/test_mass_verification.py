@@ -75,7 +75,7 @@ def test_static_environment_inference_never_executes_setup(
         "packaging>=20",
         "hypothesis",
         "trio",
-        "pytest==8.4.2",
+        "pytest",
     } <= set(plan.requirements)
     assert "ruff" not in plan.requirements
     assert "trio==0.22" not in plan.requirements
@@ -355,3 +355,45 @@ def test_environment_retry_preserves_network_failures_and_stops_impossible_pins(
     from gemma4_agent.data_pipeline.mass_verification import environment_failure_state
 
     assert environment_failure_state(RuntimeError(message), attempts, 3) == expected
+
+
+def test_project_tool_pins_are_preserved(tmp_path: Path, candidate: Candidate) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    snapshot(
+        archive,
+        {
+            "requirements.txt": "pytest==8.3.3\nsetuptools<70\npytest-homeassistant-custom-component==0.13.193"
+        },
+    )
+    plan = infer_environment(archive, candidate)
+    assert "pytest==8.3.3" in plan.requirements
+    assert "setuptools<70" in plan.requirements
+    assert "pytest==8.4.2" not in plan.requirements
+    assert "setuptools==80.9.0" not in plan.requirements
+    assert plan.install_paths == []
+
+
+def test_monorepo_only_installs_the_task_package(tmp_path: Path, candidate: Candidate) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    snapshot(
+        archive,
+        {
+            "packages/core/pyproject.toml": '[project]\nname="core"\ndependencies=["httpx<1"]',
+            "packages/demo/pyproject.toml": '[project]\nname="demo"\ndependencies=["httpx>=1"]',
+            "packages/demo/requirements.txt": "broken-package @ https://example.invalid/x.whl",
+            "packages/core/tests/test_core.py": "",
+        },
+    )
+    candidate.test_paths = ["packages/core/tests/test_core.py"]
+    candidate.production_paths = ["packages/core/src/core.py"]
+    plan = infer_environment(archive, candidate)
+    assert plan.install_paths == ["packages/core"]
+    assert "httpx<1" in plan.requirements
+    assert "httpx>=1" not in plan.requirements
+
+
+def test_setup_bom_and_poetry_compatible_release() -> None:
+    from gemma4_agent.data_pipeline.environment import poetry_requirement
+
+    assert setup_requirements('\ufeffsetup(install_requires=["httpx"])') == ["httpx"]
+    assert poetry_requirement("pkg", "~=1.2") == "pkg~=1.2"

@@ -68,3 +68,19 @@ def test_package_budget_limits_downloads_without_losing_waiting_jobs(
             release.set()
         assert first.result() == (tmp_path, ["first"])
         assert second.result() == (tmp_path, ["second"])
+
+
+def test_retry_clears_only_incomplete_staging_wheels(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def resolve(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(command, 1, "", "resolver stopped")
+
+    monkeypatch.setattr(wheelhouse.subprocess, "run", resolve)
+    requirements = ["pytest==8.3.3"]
+    for _attempt in range(2):
+        with pytest.raises(RuntimeError, match="resolver stopped"):
+            wheelhouse.prepare_wheelhouse(requirements, tmp_path, "proxy")
+        root = next(tmp_path.glob("*/requirements.in")).parent
+        assert not list(root.glob("*.whl"))
+        (root / "stale.whl").write_bytes(b"old interrupted resolution")

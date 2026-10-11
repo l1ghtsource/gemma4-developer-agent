@@ -1,11 +1,12 @@
 import fcntl
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 from xml.etree.ElementTree import ParseError as ElementParseError
 
@@ -116,7 +117,47 @@ def build_image(
         except OSError:
             shutil.copyfile(directory / "snapshot.tgz", snapshot)
     shutil.copyfile(Path(__file__).with_name("stage.py"), context / "stage.py")
-    dependencies = ["pip==25.3", "setuptools==80.9.0", "pytest==8.4.2", *profile.install]
+    dependencies = list(profile.install)
+    installed_names = {
+        re.split(r"[<>=!~;\[]", value, maxsplit=1)[0].strip().lower() for value in dependencies
+    }
+    dependencies = [
+        value
+        for name, value in {
+            "pip": "pip==25.3",
+            "setuptools": "setuptools==80.9.0",
+            "pytest": "pytest==8.4.2",
+        }.items()
+        if name not in installed_names
+    ] + dependencies
+    for path in profile.install_paths:
+        if PurePosixPath(path).is_absolute() or ".." in PurePosixPath(path).parts:
+            raise ValueError("Unsafe repository install path")
+    editable = "".join(
+        "RUN "
+        + json.dumps(
+            [
+                "python",
+                "-m",
+                "pip",
+                "install",
+                "--no-deps",
+                "--no-build-isolation",
+                "-e",
+                str(PurePosixPath("/workspace") / path),
+            ]
+        )
+        + "\n"
+        for path in profile.install_paths
+    )
+    python_paths = ["/workspace", "/workspace/src"]
+    for path in profile.install_paths:
+        python_paths.extend(
+            [
+                str(PurePosixPath("/workspace") / path),
+                str(PurePosixPath("/workspace") / path / "src"),
+            ]
+        )
     offline = offline_build_contexts(root)
     provision = (
         "RUN --mount=type=bind,from=debian,target=/packages,ro "
@@ -141,7 +182,8 @@ def build_image(
         "COPY snapshot.tgz /tmp/snapshot.tgz\n"
         "RUN mkdir /workspace && tar -xzf /tmp/snapshot.tgz -C /workspace "
         "&& rm /tmp/snapshot.tgz\n"
-        "RUN python -m pip install --no-deps --no-build-isolation -e /workspace\n"
+        f"{editable}"
+        f"ENV PYTHONPATH={':'.join(dict.fromkeys(python_paths))}\n"
         "RUN python -m pip freeze --all > /opt/install-lock.txt "
         "&& rm -rf /workspace /root/.cache\n"
         "COPY stage.py /opt/stage.py\n"

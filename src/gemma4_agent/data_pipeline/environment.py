@@ -43,6 +43,7 @@ class EnvironmentPlan:
     metadata_hashes: dict[str, str]
     warnings: list[str]
     base_pytest_args: list[str] = field(default_factory=list)
+    install_paths: list[str] = field(default_factory=lambda: ["."])
 
     def key(self) -> str:
         return sha256(json.dumps(self.requirements))
@@ -74,7 +75,7 @@ def requirement_lines(text: str) -> list[str]:
 
 
 def setup_requirements(text: str) -> list[str]:
-    tree = ast.parse(text)
+    tree = ast.parse(text.lstrip("\ufeff"))
     values: dict[str, object] = {}
     for node in tree.body:
         if isinstance(node, ast.Assign):
@@ -129,7 +130,7 @@ def poetry_requirement(name: str, declaration: str | dict[str, object]) -> str:
         raise ValueError("Poetry source dependency requires an isolated source build")
     if value == "*":
         return name
-    if value.startswith(("^", "~")):
+    if value.startswith(("^", "~")) and not value.startswith("~="):
         parts = [int(part) for part in value[1:].split(".")]
         lower = value[1:]
         if value[0] == "^":
@@ -171,55 +172,95 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
                 path.name.startswith("test_") or path.name.endswith("_test.py")
             ):
                 existing_tests.add(name)
-            if len(path.parts) <= 3 and (
+            if len(path.parts) <= 8 and (
                 path.name in {"pyproject.toml", "setup.cfg", "setup.py", "pytest.ini", "tox.ini"}
                 or (path.suffix in {".txt", ".in"} and "requirements" in name.lower())
             ):
                 source = archive.extractfile(member)
                 if source:
                     texts[name] = source.read().decode("utf-8", errors="replace")
-    requirements = ["pip==25.3", "setuptools==80.9.0", "pytest==8.4.2"]
+    package_roots = {
+        PurePosixPath(name).parent
+        for name in texts
+        if PurePosixPath(name).name == "setup.py"
+        or (
+            PurePosixPath(name).name == "pyproject.toml"
+            and any(key in tomllib.loads(texts[name]) for key in {"project", "build-system"})
+        )
+        or (
+            PurePosixPath(name).name == "pyproject.toml"
+            and "poetry" in tomllib.loads(texts[name]).get("tool", {})
+        )
+    }
+    selected_roots: set[PurePosixPath] = set()
+    for name in [*candidate.test_paths, *candidate.production_paths]:
+        parents = PurePosixPath(name).parents
+        nearest = next((parent for parent in parents if parent in package_roots), None)
+        if nearest is not None:
+            selected_roots.add(nearest)
+    if not selected_roots and PurePosixPath(".") in package_roots:
+        selected_roots.add(PurePosixPath("."))
+    if not selected_roots and len(package_roots) == 1:
+        selected_roots = package_roots
+    if selected_roots:
+        texts = {
+            name: text
+            for name, text in texts.items()
+            if any(PurePosixPath(name).is_relative_to(root) for root in selected_roots)
+            and not any(
+                PurePosixPath(name).is_relative_to(root)
+                for root in package_roots - selected_roots
+                if root != PurePosixPath(".")
+            )
+        }
+    requirements: list[str] = []
     warnings = []
-    if "pyproject.toml" in texts:
-        metadata = tomllib.loads(texts["pyproject.toml"])
-        requirements.extend(metadata.get("build-system", {}).get("requires", []))
-        if metadata.get("build-system", {}).get("build-backend") == "hatchling.build":
-            requirements.append("editables==0.5")
-        project = metadata.get("project", {})
-        requirements.extend(project.get("dependencies", []))
-        for group, items in project.get("optional-dependencies", {}).items():
-            if group.lower() in TEST_GROUPS:
-                requirements.extend(items)
-        for group, items in metadata.get("dependency-groups", {}).items():
-            if group.lower() in TEST_GROUPS:
-                requirements.extend(item for item in items if isinstance(item, str))
-        poetry = metadata.get("tool", {}).get("poetry", {})
-        if poetry:
-            requirements.extend(
-                poetry_requirement(name, value)
-                for name, value in poetry.get("dependencies", {}).items()
-            )
-            requirements.extend(
-                poetry_requirement(name, value)
-                for name, value in poetry.get("dev-dependencies", {}).items()
-            )
-            for name, group in poetry.get("group", {}).items():
-                if name in TEST_GROUPS:
-                    requirements.extend(
-                        poetry_requirement(dep, value)
-                        for dep, value in group.get("dependencies", {}).items()
-                    )
-    if "setup.py" in texts:
-        requirements.extend(setup_requirements(texts["setup.py"]))
-    if "setup.cfg" in texts:
-        cfg = configparser.ConfigParser(interpolation=None)
-        cfg.read_string(texts["setup.cfg"])
-        requirements.extend(cfg.get("options", "install_requires", fallback="").splitlines())
-        requirements.extend(cfg.get("options", "setup_requires", fallback="").splitlines())
-        if cfg.has_section("options.extras_require"):
-            for group, value in cfg.items("options.extras_require"):
+    for root in sorted(selected_roots or {PurePosixPath(".")}, key=str):
+        metadata_texts = {
+            filename: texts[str(root / filename)]
+            for filename in ("pyproject.toml", "setup.py", "setup.cfg")
+            if str(root / filename) in texts
+        }
+        if "pyproject.toml" in metadata_texts:
+            metadata = tomllib.loads(metadata_texts["pyproject.toml"])
+            requirements.extend(metadata.get("build-system", {}).get("requires", []))
+            if metadata.get("build-system", {}).get("build-backend") == "hatchling.build":
+                requirements.append("editables==0.5")
+            project = metadata.get("project", {})
+            requirements.extend(project.get("dependencies", []))
+            for group, items in project.get("optional-dependencies", {}).items():
                 if group.lower() in TEST_GROUPS:
-                    requirements.extend(value.splitlines())
+                    requirements.extend(items)
+            for group, items in metadata.get("dependency-groups", {}).items():
+                if group.lower() in TEST_GROUPS:
+                    requirements.extend(item for item in items if isinstance(item, str))
+            poetry = metadata.get("tool", {}).get("poetry", {})
+            if poetry:
+                requirements.extend(
+                    poetry_requirement(name, value)
+                    for name, value in poetry.get("dependencies", {}).items()
+                )
+                requirements.extend(
+                    poetry_requirement(name, value)
+                    for name, value in poetry.get("dev-dependencies", {}).items()
+                )
+                for name, group in poetry.get("group", {}).items():
+                    if name in TEST_GROUPS:
+                        requirements.extend(
+                            poetry_requirement(dep, value)
+                            for dep, value in group.get("dependencies", {}).items()
+                        )
+        if "setup.py" in metadata_texts:
+            requirements.extend(setup_requirements(metadata_texts["setup.py"]))
+        if "setup.cfg" in metadata_texts:
+            cfg = configparser.ConfigParser(interpolation=None)
+            cfg.read_string(metadata_texts["setup.cfg"])
+            requirements.extend(cfg.get("options", "install_requires", fallback="").splitlines())
+            requirements.extend(cfg.get("options", "setup_requires", fallback="").splitlines())
+            if cfg.has_section("options.extras_require"):
+                for group, value in cfg.items("options.extras_require"):
+                    if group.lower() in TEST_GROUPS:
+                        requirements.extend(value.splitlines())
     for name, text in texts.items():
         path = PurePosixPath(name)
         if re.match(r"py3\d+(?:[-_.]|$)", path.stem):
@@ -251,10 +292,14 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
     cleaned = sorted(
         {result for value in requirements if value.strip() and (result := clean_requirement(value))}
     )
-    cleaned = [
-        r for r in cleaned if Requirement(r).name.lower() not in {"pip", "setuptools", "pytest"}
-    ]
-    cleaned.extend(["pip==25.3", "setuptools==80.9.0", "pytest==8.4.2"])
+    names = {Requirement(r).name.lower() for r in cleaned}
+    for name, fallback in {
+        "pip": "pip==25.3",
+        "setuptools": "setuptools<81",
+        "pytest": "pytest>=7,<9",
+    }.items():
+        if name not in names:
+            cleaned.append(fallback)
     cleaned.sort()
     changed = {
         path
@@ -278,4 +323,5 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
         {name: sha256(text) for name, text in texts.items()},
         sorted(set(warnings)),
         sorted(baseline),
+        sorted(str(root) for root in selected_roots),
     )

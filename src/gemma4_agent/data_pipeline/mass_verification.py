@@ -33,6 +33,15 @@ from gemma4_agent.data_pipeline.verification import (
 from gemma4_agent.data_pipeline.wheelhouse import prepare_wheelhouse
 
 MODULE_PACKAGES = {
+    "pydantic": "pydantic",
+    "h5py": "h5py",
+    "click": "click",
+    "starlette": "starlette",
+    "dotenv": "python-dotenv",
+    "boto3": "boto3",
+    "onnxscript": "onnxscript",
+    "psycopg": "psycopg[binary]",
+    "psycopg2": "psycopg2-binary",
     "yaml": "PyYAML",
     "dateutil": "python-dateutil",
     "PIL": "Pillow",
@@ -102,6 +111,7 @@ def environment_failure_state(error: Exception, attempts: int, limit: int) -> st
             "connection reset",
             "eof occurred",
             "broken pipe",
+            "package cdn hash mismatch",
         ]
     )
     if transient:
@@ -248,6 +258,10 @@ def missing_packages(root: Path) -> list[str]:
     ]
     for log in logs:
         text = log.read_text()
+        if "Unknown config option: timeout" in text:
+            packages.add("pytest-timeout")
+        if "unrecognized arguments: --dist" in text or "unrecognized arguments: -n" in text:
+            packages.add("pytest-xdist")
         if "Unknown config option: trio_mode" in text:
             packages.add("pytest-trio")
         if "Unknown config option: asyncio_mode" in text:
@@ -375,6 +389,7 @@ def process_job(
         root / "environment-plan.json",
         {
             "requirements": requirements,
+            "install_paths": plan.install_paths,
             "pytest_args": plan.pytest_args,
             "base_pytest_args": plan.base_pytest_args,
             "metadata_hashes": plan.metadata_hashes,
@@ -391,6 +406,7 @@ def process_job(
         pool="external_dev",
         domain=candidate.domain,
         install=pins,
+        install_paths=plan.install_paths,
         pytest_args=plan.pytest_args,
         base_pytest_args=plan.base_pytest_args,
     )

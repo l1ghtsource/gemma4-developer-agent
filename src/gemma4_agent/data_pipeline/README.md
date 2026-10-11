@@ -317,3 +317,28 @@ as environment blockers immediately; network failures remain eligible for retry.
 The native resolver targets manylinux 2.40, supported by the pinned Debian trixie
 image (glibc 2.41). This permits compatible 2.35 wheels that a 2.28 target rejected;
 it does not establish official evaluator compatibility.
+
+
+Mass verification infers editable installation directories from the task's base
+snapshot and changed paths. It installs the nearest Python package directories
+instead of assuming the repository root is a package; script-only repositories
+use the base workspace and `src` on `PYTHONPATH`. Dependency inference excludes
+unrelated monorepo package metadata, preserves declared pytest/build-tool
+constraints, and resolves fallback tool requirements into exact wheel pins.
+Verification overrides repository `addopts` so the declared base/test paths are
+the executed test scope; other pytest configuration, fixtures and assertions remain
+active. Repository-wide positional suites and coverage gates cannot silently widen
+the predeclared task verification command.
+Incomplete wheelhouses discard their staging links before resolving again;
+completed wheelhouses and accepted environments remain immutable. Download hash
+mismatches preserve the task for retry and never permit unverified bytes.
+
+The Mac package tunnel can be maintained with
+`uv run --locked python -m scripts.data_pipeline.package_tunnel --host stage-h200-node2 --local-port 18094 --remote-port 29199`.
+It checks PyPI through the remote forwarding endpoint every60 seconds and
+restarts its own SSH child after three consecutive failed checks. A healthy check
+resets the failure counter. The existing loopback relay keeps its package host
+allowlist. `verify_corpus --retry-environments` gives all blocked/internal-error
+tasks another attempt with preserved prior evidence; it does not guarantee that
+platform-specific services, unavailable source packages or unsupported Python
+versions will become executable on the pinned native worker.

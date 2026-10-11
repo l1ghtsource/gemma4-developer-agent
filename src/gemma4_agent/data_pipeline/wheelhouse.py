@@ -82,7 +82,7 @@ def _prepare_wheelhouse(
     requirements: list[str], cache: Path, proxy: str, *, source_builder_image: str | None = None
 ) -> tuple[Path, list[str]]:
     cpu = any(Requirement(r).name.lower() in PYTORCH_PACKAGES for r in requirements)
-    key = sha256(json.dumps({"requirements": requirements, "pytorch_cpu": cpu}))
+    key = sha256(json.dumps({"requirements": requirements, "pytorch_cpu": cpu, "policy": 2}))
     root = cache / key
     root.mkdir(parents=True, exist_ok=True)
     with (root / "lease.lock").open("a") as lease:
@@ -94,6 +94,11 @@ def _prepare_wheelhouse(
                 if sha256((root / filename).read_bytes()) != digest:
                     raise ValueError("Frozen wheel changed")
             return root, record["install"]
+        # Interrupted resolutions may leave wheels for a previous set of pins.
+        # Completed wheelhouses are immutable; only incomplete staging links are removed.
+        for staged in root.glob("*.whl"):
+            staged.unlink()
+        shutil.rmtree(root / "built", ignore_errors=True)
         request = root / "requirements.in"
         request.write_text("\n".join(requirements) + "\n")
         if cpu:
@@ -245,7 +250,9 @@ def _prepare_wheelhouse(
                             out.write(chunk)
                     if h.hexdigest() != digest:
                         partial.unlink()
-                        raise ValueError("Package CDN hash mismatch")
+                        raise RuntimeError(
+                            "Failed to download verified package: Package CDN hash mismatch"
+                        )
                     partial.replace(package_cache)
                 if sha256(package_cache.read_bytes()) != digest:
                     raise ValueError("Cached wheel hash mismatch")

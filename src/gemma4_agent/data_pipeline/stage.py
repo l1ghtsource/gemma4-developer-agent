@@ -38,6 +38,8 @@ def run_stage(
             *(base_pytest_args if stage == "base" and base_pytest_args else pytest_args),
             "-q",
             "-o",
+            "addopts=",
+            "-o",
             "junit_family=legacy",
             f"--junitxml={output / 'junit.xml'}",
         ],

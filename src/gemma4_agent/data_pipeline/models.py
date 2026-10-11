@@ -35,6 +35,9 @@ class Repository(StrictModel):
     pool: Pool
     domain: str
     install: list[str] = Field(default_factory=list)
+    install_paths: list[str] = Field(
+        default_factory=lambda: ["."], exclude_if=lambda value: value == ["."]
+    )
     pytest_args: list[str] = Field(default_factory=lambda: ["tests"])
     base_pytest_args: list[str] = Field(default_factory=list, exclude_if=lambda value: not value)
     prepare_commands: list[list[str]] = Field(
