@@ -16,7 +16,6 @@ from typing import Any
 
 from gemma4_agent.data_pipeline.collection import assert_no_competition_overlap, freeze
 from gemma4_agent.data_pipeline.curation import development_candidates
-from gemma4_agent.data_pipeline.environment import infer_environment
 from gemma4_agent.data_pipeline.models import (
     Candidate,
     PipelineConfig,
@@ -25,12 +24,12 @@ from gemma4_agent.data_pipeline.models import (
     sha256,
     write_json,
 )
+from gemma4_agent.data_pipeline.native_environment import prepare_native_environment
 from gemma4_agent.data_pipeline.verification import (
     implementation_hash,
     pinned_base,
     verify_candidate,
 )
-from gemma4_agent.data_pipeline.wheelhouse import prepare_wheelhouse
 
 MODULE_PACKAGES = {
     "pydantic": "pydantic",
@@ -112,6 +111,10 @@ def environment_failure_state(error: Exception, attempts: int, limit: int) -> st
             "eof occurred",
             "broken pipe",
             "package cdn hash mismatch",
+            "resource temporarily unavailable",
+            "pthread_create",
+            "failed to create new os thread",
+            "failed to start shim",
         ]
     )
     if transient:
@@ -381,9 +384,17 @@ def process_job(
     root = output / "attempts" / candidate.task_id / str(job["attempts"])
     root.mkdir(parents=True, exist_ok=True)
     prepare_candidate(source, root, candidate)
-    plan = infer_environment(source / "candidates" / candidate.task_id / "snapshot.tgz", candidate)
     extras_path = output / "extra-dependencies" / (candidate.task_id + ".json")
     extras = json.loads(extras_path.read_text()) if extras_path.exists() else []
+    plan, wheels, pins, native_image, python_version = prepare_native_environment(
+        source / "candidates" / candidate.task_id / "snapshot.tgz",
+        candidate,
+        output=output,
+        default_image=template.python_image,
+        proxy=proxy,
+        extras=extras,
+        receipt=root / "dependency-profile.json",
+    )
     requirements = sorted(set(plan.requirements + extras))
     write_json(
         root / "environment-plan.json",
@@ -395,10 +406,10 @@ def process_job(
             "metadata_hashes": plan.metadata_hashes,
             "warnings": plan.warnings,
             "kind": "automatically_inferred_not_manually_reviewed",
+            "python_version": python_version,
+            "python_image": native_image,
+            "requires_python": plan.requires_python,
         },
-    )
-    wheels, pins = prepare_wheelhouse(
-        requirements, output / "wheel-cache", proxy, source_builder_image=template.python_image
     )
     profile = Repository(
         repo=candidate.repo,
@@ -410,7 +421,9 @@ def process_job(
         pytest_args=plan.pytest_args,
         base_pytest_args=plan.base_pytest_args,
     )
-    config = template.model_copy(update={"repositories": [profile], "timeout_seconds": 120})
+    config = template.model_copy(
+        update={"repositories": [profile], "timeout_seconds": 120, "python_image": native_image}
+    )
     config_hash = freeze(config, root)
     write_json(root / "build-contexts.json", {"wheels": str(wheels), "debian": str(debian)})
     record = verify_candidate(
@@ -428,6 +441,17 @@ def process_job(
     retire_image(root, candidate, output, accepted=record.status == "accepted")
     result_path = root / "candidates" / candidate.task_id / "verification.json"
     if stage_environment_failure(record):
+        transient_logs = list(root.rglob("build.log")) + list(root.rglob("run.log"))
+        if any(
+            environment_failure_state(RuntimeError(path.read_text(errors="replace")), 1, 1)
+            == "pending"
+            for path in transient_logs
+        ):
+            return (
+                "pending",
+                result_path,
+                "Retry after transient environment infrastructure failure",
+            )
         added = sorted(set(missing_packages(root)) - set(extras))
         if added and job["attempts"] < max_attempts:
             write_json(extras_path, sorted(set(extras + added)))
@@ -465,6 +489,32 @@ def run_mass(
     if not os.environ.get("DOCKER_HOST", "").endswith("/gemma4-miner/private-docker/docker.sock"):
         raise ValueError("Mass verification requires the dedicated miner Docker daemon on /data")
     output.mkdir(parents=True, exist_ok=True)
+    repair_gate = output / "dependency-repair-gate.json"
+    if repair_gate.exists():
+        audit_status = output / "dependency-audit" / "status.json"
+        audit = json.loads(audit_status.read_text()) if audit_status.exists() else {}
+        if (
+            audit.get("phase") != "complete"
+            or not isinstance(audit.get("total_tasks"), int)
+            or audit.get("total_tasks", 0) <= 0
+            or audit.get("states", {}).get("dependencies_ready") != audit.get("total_tasks")
+            or audit.get("implementation_sha256") != implementation_hash()
+        ):
+            raise ValueError(
+                "Mining remains paused until every unfinished dependency profile is ready"
+            )
+        with sqlite3.connect(output / "queue.sqlite3") as connection:
+            unfinished = connection.execute(
+                "SELECT task_id,candidate_hash FROM jobs WHERE state NOT IN "
+                "('native_accepted','functional_quarantine') ORDER BY task_id"
+            ).fetchall()
+        image_file = output / "native-python-images.json"
+        image_hash = sha256(image_file.read_bytes()) if image_file.exists() else None
+        if (
+            audit.get("queue_inputs_sha256") != sha256(json.dumps(unfinished))
+            or audit.get("native_python_images_sha256") != image_hash
+        ):
+            raise ValueError("Dependency audit inputs changed; mining remains paused")
     with (output / "runner.lock").open("a") as lease:
         fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
         template = PipelineConfig.model_validate_json((source / "config.json").read_text())
@@ -525,6 +575,11 @@ def run_mass(
                 "workers": workers,
                 "retry_environments": retry_environments,
                 "package_proxy": proxy,
+                "native_python_images_sha256": sha256(
+                    (output / "native-python-images.json").read_bytes()
+                )
+                if (output / "native-python-images.json").exists()
+                else None,
                 "pid": os.getpid(),
                 "attempt_limits": attempt_limits,
             },

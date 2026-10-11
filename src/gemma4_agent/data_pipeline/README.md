@@ -250,12 +250,47 @@ hashes, preserving existing execution evidence instead of repeating healthy runs
 The SQLite queue atomically claims jobs, recovers interrupted workers and prioritizes
 smaller snapshots without dropping larger candidates. Static snapshot metadata
 produces dependency plans; setup.py is parsed rather than executed by the controller.
-The resolver prefers binary Linux Python 3.12 wheels, freezes exact versions and
-validates CDN hashes. Source-only distributions use a pinned Python 3.12 Docker
-builder with resource limits and no host credentials or source repository mounts.
-Its package download phase uses the package relay; task verification remains offline.
-URL/path dependencies and unsupported compiled builds remain explicit environment
-blockers. A package-network outage pauses scheduling.
+The resolver defaults to Linux Python 3.12 wheels, freezes exact versions and
+validates CDN hashes. An optional `native-python-images.json` in the verification
+run declares ordered `{version, image}` profiles with exact interpreter versions
+and immutable image digests. Repository Python constraints filter profiles; unresolved
+version/wheel constraints try the next compatible profile. Each successful attempt
+freezes its actual interpreter image independently of historical accepted tasks.
+Native profiles do not establish Python 3.12 official evaluator compatibility.
+Poetry alternatives resolve as separate dependency combinations, with the selected
+combination recorded in the attempt receipt. Custom wheel links use approved HTTPS
+hosts and the isolated source builder.
+
+Source-only distributions and approved HTTPS/Git dependencies build in pinned
+Linux containers with resource limits and no host credentials. Local source dependencies
+receive only the base snapshot and extract it inside the container with the tar data
+filter. Immutable cached wheels, source locks and hashes preserve the build evidence.
+Full Python builder images supply Git and C/C++ compilers; unsupported toolchains,
+missing source files and undeclared services remain unresolved cases to repair.
+Package preparation permits at most 8 GiB per environment. Its download phase uses
+the package relay; task verification remains offline. Network and process-capacity
+failures retain pending tasks. Timed-out source builders remove their own named container.
+
+Before resuming a stopped corpus, audit every unfinished task:
+
+```bash
+uv run --locked python -m scripts.data_pipeline.audit_dependencies \
+  --source DATA/tasks --output DATA/mass-verification-v1 \
+  --package-proxy http://127.0.0.1:29199 --resolve --workers 8
+```
+
+The audit holds the runner lock, checks frozen candidate identities and groups
+dependency profiles. `dependency-audit/status.json`, task records and profile receipts
+retain every unresolved case. It never changes the queue or accepts tasks. Dependency
+readiness is a setup checkpoint; complete functional verification is still required.
+When `dependency-repair-gate.json` is present, a corpus cannot resume until the audit
+reports every unfinished task ready for the current implementation, queue identities
+and pinned interpreter profiles. Successful metadata plans are cached against the
+inference code, candidate identity, snapshot stat and supplemental dependencies;
+unresolved metadata is inspected again on each audit.
+Raw snapshot metadata has a separate cache bound to snapshot identity, file stat
+and extraction code. Dependency-parser changes can reuse the raw metadata without
+decompressing each repository again.
 
 Each attempt has its own frozen configuration, dependency assets and execution
 logs. The verifier predeclares affected Python test files and their existing baseline

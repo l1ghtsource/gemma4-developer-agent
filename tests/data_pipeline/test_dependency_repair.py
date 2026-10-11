@@ -1,0 +1,397 @@
+import io
+import json
+import subprocess
+import tarfile
+from pathlib import Path
+
+import pytest
+from packaging.requirements import Requirement
+
+from gemma4_agent.data_pipeline import (
+    dependency_audit,
+    native_environment,
+    package_builder,
+    source_wheelhouse,
+)
+from gemma4_agent.data_pipeline.environment import (
+    EnvironmentPlan,
+    clean_requirement,
+    infer_environment,
+    poetry_requirement,
+    poetry_requirements,
+)
+from gemma4_agent.data_pipeline.mass_verification import (
+    VerificationQueue,
+    environment_failure_state,
+    run_mass,
+)
+from gemma4_agent.data_pipeline.models import Candidate
+from gemma4_agent.data_pipeline.wheelhouse import choose_wheel
+
+
+def make_snapshot(path: Path, files: dict[str, bytes]) -> None:
+    with tarfile.open(path, "w:gz") as archive:
+        for name, data in files.items():
+            member = tarfile.TarInfo(name)
+            member.size = len(data)
+            archive.addfile(member, io.BytesIO(data))
+
+
+def test_conditional_poetry_preserves_target_markers_and_prereleases() -> None:
+    variants = poetry_requirements(
+        "pkg",
+        [
+            {"version": "^1.5rc4", "python": ">=3.13", "extras": ["speed"]},
+            {"version": "~1.4,<=1.4.9", "python": "<3.13"},
+        ],
+    )
+    old, new = {"python_full_version": "3.12.15"}, {"python_full_version": "3.13.16"}
+    first, second = map(Requirement, variants)
+    assert first.marker
+    assert first.marker.evaluate(new)
+    assert not first.marker.evaluate(old)
+    assert second.marker
+    assert second.marker.evaluate(old)
+    assert not second.marker.evaluate(new)
+    assert "1.5rc4" in first.specifier
+    assert "2" not in first.specifier
+    assert first.extras == {"speed"}
+    assert "1.4.9" in second.specifier
+    assert "1.4.10" not in second.specifier
+    assert poetry_requirement("pkg", "^2.6a1") == "pkg>=2.6a1,<3"
+
+
+def test_setup_file_dependencies_utf16_and_local_project_identity(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        archive,
+        {
+            "setup.cfg": b"[metadata]\nname=local-project\n[options]\ninstall_requires=file: requirements.txt\npython_requires=>=3.13\n",
+            "requirements.txt": "pytest==8.4.0\nlocal-project\n".encode("utf-16"),
+            "examples/requirements.txt": b"example-only @ https://untrusted.invalid/pkg.whl",
+        },
+    )
+    plan = infer_environment(archive, candidate)
+    assert "pytest==8.4.0" in plan.requirements
+    assert "local-project" not in plan.requirements
+    assert plan.requires_python == [">=3.13"]
+    assert "unrelated_requirements:examples/requirements.txt" in plan.warnings
+
+
+def test_native_profile_selects_a_compatible_interpreter(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    images = [
+        {"version": version, "image": "registry/python@sha256:" + version.replace(".", "")}
+        for version in ["3.12.15", "3.13.16"]
+    ]
+    (tmp_path / "native-python-images.json").write_text(json.dumps(images))
+    monkeypatch.setattr(
+        native_environment,
+        "infer_environment",
+        lambda *_args, **_kwargs: EnvironmentPlan(
+            ["pkg"], ["tests"], {}, [], requires_python=[">=3.13"]
+        ),
+    )
+    calls = []
+
+    def prepare(*_args: object, **kwargs: object) -> tuple[Path, list[str]]:
+        calls.append(kwargs)
+        return tmp_path / "wheels", ["pkg==1"]
+
+    monkeypatch.setattr(native_environment, "prepare_wheelhouse", prepare)
+    result = native_environment.prepare_native_environment(
+        tmp_path / "snapshot.tgz",
+        candidate,
+        output=tmp_path,
+        default_image="unused",
+        proxy="proxy",
+        extras=[],
+        receipt=tmp_path / "receipt.json",
+    )
+    assert result[-1] == "3.13.16"
+    assert len(calls) == 1
+    assert calls[0]["python_version"] == "3.13.16"
+    receipt = json.loads((tmp_path / "receipt.json").read_text())
+    assert receipt["attempts"][0]["reason"] == "outside_repository_requires_python"
+
+
+def test_wheel_selection_uses_the_selected_python_abi() -> None:
+    wheels = [
+        {"filename": f"pkg-1.0-cp{abi}-cp{abi}-manylinux_2_28_x86_64.whl"} for abi in [312, 313]
+    ]
+    assert "cp313" in choose_wheel(wheels, "3.13.16")["filename"]
+    assert "cp312" in choose_wheel(wheels, "3.12.15")["filename"]
+
+
+def test_poetry_unions_preserve_boundaries_and_excluded_versions() -> None:
+    coverage = Requirement(poetry_requirement("coverage", "^5 || ^6"))
+    assert "5" in coverage.specifier
+    assert "6.9" in coverage.specifier
+    assert "7" not in coverage.specifier
+    assert "4.9" not in coverage.specifier
+    with pytest.raises(ValueError, match="excluded boundary"):
+        poetry_requirement("dataclasses", ">=0.6,<0.8 || >0.8,<1")
+    with pytest.raises(ValueError, match="Disjoint"):
+        poetry_requirement("pkg", "^1 || ^3")
+
+
+def test_legacy_marker_and_version_spacing() -> None:
+    requirement = Requirement(
+        clean_requirement(
+            'cffi @ https://github.com/python-cffi/cffi/archive/main.zip; python_version > "3.12"'
+        )
+    )
+    assert requirement.marker
+    assert not requirement.marker.evaluate({"python_version": "3.12"})
+    assert requirement.marker.evaluate({"python_version": "3.13"})
+    assert clean_requirement("transformers 4.3.0") == "transformers==4.3.0"
+
+
+def test_poetry_resolution_tries_the_cartesian_product_of_source_alternatives(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snapshot = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        snapshot,
+        {
+            "pyproject.toml": b'[tool.poetry]\nname="example"\n[tool.poetry.dependencies]\na="^1 || ^3"\nb="^2 || ^4"\n'
+        },
+    )
+    combinations = set()
+    for branch in range(4):
+        plan = infer_environment(snapshot, candidate, dependency_branch=branch)
+        assert plan.dependency_branches == 4
+        combinations.add(tuple(r for r in plan.requirements if r.startswith(("a<", "b<"))))
+    assert len(combinations) == 4
+    (tmp_path / "native-python-images.json").write_text(
+        json.dumps([{"version": "3.12.15", "image": "python@sha256:test"}])
+    )
+    attempts = []
+
+    def prepare(
+        requirements: list[str], *_args: object, **_kwargs: object
+    ) -> tuple[Path, list[str]]:
+        attempts.append(requirements)
+        if len(attempts) < 4:
+            raise RuntimeError("No\n solution found")
+        return tmp_path, ["a==3", "b==4"]
+
+    monkeypatch.setattr(native_environment, "prepare_wheelhouse", prepare)
+    native_environment.prepare_native_environment(
+        snapshot,
+        candidate,
+        output=tmp_path,
+        default_image="unused",
+        proxy="proxy",
+        extras=[],
+        receipt=tmp_path / "receipt.json",
+    )
+    assert len(attempts) == 4
+    assert json.loads((tmp_path / "receipt.json").read_text())["dependency_branch"] == 3
+
+
+def test_nested_requirement_paths_resolve_against_their_file(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    snapshot = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        snapshot,
+        {
+            "pyproject.toml": b'[project]\nname="local-project"\nversion="0.0.1"\n',
+            "tests/stress/requirements.txt": b"../..\npytest\n",
+        },
+    )
+    plan = infer_environment(snapshot, candidate)
+    assert all(not value.startswith(".") for value in plan.requirements)
+
+
+def test_raw_metadata_cache_reuses_only_an_unchanged_snapshot(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snapshot, cache = tmp_path / "snapshot.tgz", tmp_path / "metadata.json"
+    make_snapshot(snapshot, {"requirements.txt": b"pytest==8.4.0\n"})
+    first = infer_environment(snapshot, candidate, metadata_cache=cache)
+    with monkeypatch.context() as context:
+
+        def deny_read(*_args: object, **_kwargs: object) -> None:
+            pytest.fail("Unchanged snapshot was decompressed again")
+
+        context.setattr(tarfile, "open", deny_read)
+        assert infer_environment(snapshot, candidate, metadata_cache=cache) == first
+    make_snapshot(snapshot, {"requirements.txt": b"pytest==8.4.2\n"})
+    updated = infer_environment(snapshot, candidate, metadata_cache=cache)
+    assert "pytest==8.4.2" in updated.requirements
+    assert "pytest==8.4.0" not in updated.requirements
+
+
+def test_custom_wheel_links_are_preserved_and_restricted(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    snapshot = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        snapshot, {"requirements.txt": b"dgl < 2.0.0 -f https://data.dgl.ai/wheels/repo.html\n"}
+    )
+    plan = infer_environment(snapshot, candidate)
+    assert "dgl<2.0.0" in plan.requirements
+    assert "--find-links=https://data.dgl.ai/wheels/repo.html" in plan.requirements
+    assert source_wheelhouse.has_source_requirements(plan.requirements)
+    with pytest.raises(ValueError, match="approved HTTPS"):
+        clean_requirement("--find-links=https://untrusted.invalid/wheels")
+
+
+def test_timed_out_package_command_reaps_only_its_named_container(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(Path, "is_file", lambda _self: True)
+    commands = []
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        if command[1] == "run":
+            raise subprocess.TimeoutExpired(command, 600)
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(package_builder.subprocess, "run", run)
+    with pytest.raises(subprocess.TimeoutExpired):
+        package_builder.isolated_package_command(
+            "registry/python@sha256:abc", "proxy", tmp_path, ["pip", "compile"]
+        )
+    name = commands[0][commands[0].index("--name") + 1]
+    assert commands[1] == ["docker", "rm", "--force", name]
+
+
+def test_source_build_freezes_wheels_and_original_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def build(
+        _image: str, _proxy: str, root: Path, _args: list[str], **_kwargs: object
+    ) -> subprocess.CompletedProcess[str]:
+        (root / "built/pkg-1.2-py3-none-any.whl").write_bytes(b"frozen wheel")
+        (root / "source.lock").write_text("pkg @ git+https://github.com/example/pkg@fixed-commit\n")
+        return subprocess.CompletedProcess([], 0, "built", "")
+
+    monkeypatch.setattr(source_wheelhouse, "isolated_package_command", build)
+    root, pins = source_wheelhouse.build_source_wheelhouse(
+        tmp_path,
+        ["pkg @ git+https://github.com/example/pkg"],
+        snapshot=None,
+        image="registry/python@sha256:abc",
+        proxy="proxy",
+        python_version="3.12.15",
+    )
+    assert pins == ["pkg==1.2"]
+    complete = json.loads((root / "complete.json").read_text())
+    assert complete["source_lock_sha256"]
+    assert complete["files"]["pkg-1.2-py3-none-any.whl"]
+    assert complete["builder_image"] == "registry/python@sha256:abc"
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["fork: resource temporarily unavailable", "pthread_create failed", "failed to start shim"],
+)
+def test_infrastructure_failures_keep_tasks_pending_past_attempt_limit(message: str) -> None:
+    assert environment_failure_state(RuntimeError(message), 10, 3) == "pending"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("pkg>=1.3.0<1.40", "pkg<1.40,>=1.3.0"),
+        ("pkg>=0.1.8 <1.0.0", "pkg<1.0.0,>=0.1.8"),
+        ("pkg>=4.37.*", "pkg>=4.37"),
+        ("pkg<=2.16.*", "pkg<2.17"),
+        ("pkg==2.0.0;", "pkg==2.0.0"),
+    ],
+)
+def test_legacy_requirement_ranges_keep_their_declared_bounds(value: str, expected: str) -> None:
+    assert clean_requirement(value) == expected
+
+
+def test_local_poetry_sources_keep_markers_and_resolve_within_snapshot() -> None:
+    from pathlib import PurePosixPath
+
+    value = poetry_requirements(
+        "library", {"path": "../..", "python": ">=3.13"}, root=PurePosixPath("runtimes/model")
+    )[0]
+    requirement = Requirement(value)
+    assert requirement.url == "file:///tmp/repository/."
+    assert requirement.marker
+    assert requirement.marker.evaluate({"python_full_version": "3.13.16"})
+    assert not requirement.marker.evaluate({"python_full_version": "3.12.15"})
+    with pytest.raises(ValueError, match="escapes"):
+        poetry_requirements("library", {"path": "../.."})
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        {},
+        {"phase": "metadata_complete", "total_tasks": 10, "states": {"dependencies_ready": 10}},
+        {"phase": "complete", "total_tasks": 10, "states": {"dependencies_ready": 9}},
+    ],
+)
+def test_repair_gate_keeps_mining_stopped_until_every_profile_is_ready(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: dict[str, object]
+) -> None:
+    monkeypatch.setenv(
+        "DOCKER_HOST", "unix:///data/projects/ryzhichkin/gemma4-miner/private-docker/docker.sock"
+    )
+    (tmp_path / "dependency-repair-gate.json").write_text("{}")
+    (tmp_path / "dependency-audit").mkdir()
+    (tmp_path / "dependency-audit/status.json").write_text(json.dumps(status))
+    with pytest.raises(ValueError, match="remains paused"):
+        run_mass(
+            tmp_path / "source",
+            tmp_path,
+            tmp_path / "dedup",
+            workers=1,
+            proxy="proxy",
+            debian=tmp_path,
+            prior_roots=[],
+            python_image="registry/python@sha256:abc",
+        )
+    assert not (tmp_path / "queue.sqlite3").exists()
+
+
+def test_audit_preserves_all_queue_states_and_reuses_successful_metadata(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source, output = tmp_path / "source", tmp_path / "output"
+    output.mkdir()
+    candidates = [
+        candidate.model_copy(update={"task_id": name})
+        for name in ["owner__good-1", "owner__bad-1", "owner__accepted-1"]
+    ]
+    queue = VerificationQueue(output / "queue.sqlite3")
+    for item in candidates:
+        queue.add(item)
+        folder = source / "candidates" / item.task_id
+        folder.mkdir(parents=True)
+        (folder / "snapshot.tgz").write_bytes(b"frozen archive")
+    queue.finish("owner__bad-1", "environment_blocked", None, "original evidence")
+    queue.finish("owner__accepted-1", "native_accepted", None, "immutable accepted evidence")
+    before = queue.rows()
+    monkeypatch.setattr(dependency_audit, "development_candidates", lambda _source: candidates)
+    calls = []
+
+    def infer(_snapshot: Path, item: Candidate, **_kwargs: object) -> EnvironmentPlan:
+        calls.append(item.task_id)
+        if item.task_id == "owner__bad-1":
+            raise ValueError("unresolved original source")
+        return EnvironmentPlan(["pytest"], ["tests"], {}, [])
+
+    monkeypatch.setattr(dependency_audit, "infer_environment", infer)
+    for _ in range(2):
+        status = dependency_audit.audit_dependencies(
+            source, output, resolve=False, proxy="proxy", workers=2
+        )
+        assert status["total_tasks"] == 2
+        assert status["states"] == {"metadata_ready": 1, "metadata_unresolved": 1}
+        assert queue.rows() == before
+    assert calls.count("owner__good-1") == 1
+    assert calls.count("owner__bad-1") == 2
+    assert "owner__accepted-1" not in calls

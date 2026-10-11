@@ -64,6 +64,14 @@ class PackageTunnel(GitHubTunnel):
         {
             "pypi.org:443",
             "files.pythonhosted.org:443",
+            "github.com:443",
+            "gitlab.com:443",
+            "tzrec.oss-accelerate.aliyuncs.com:443",
+            "feature-store-py.oss-accelerate.aliyuncs.com:443",
+            "data.dgl.ai:443",
+            "codeload.github.com:443",
+            "objects.githubusercontent.com:443",
+            "release-assets.githubusercontent.com:443",
             "download.pytorch.org:443",
             "download-r2.pytorch.org:443",
         }

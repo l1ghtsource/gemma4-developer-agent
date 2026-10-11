@@ -21,22 +21,29 @@ from gemma4_agent.data_pipeline.package_index import (
     PYTORCH_PACKAGES,
     cpu_index_wheels,
 )
+from gemma4_agent.data_pipeline.source_wheelhouse import (
+    build_source_wheelhouse,
+    has_local_requirements,
+    has_source_requirements,
+)
 
 
-def target_tags() -> dict[object, int]:
+def target_tags(python_version: str = "3.12") -> dict[object, int]:
+    version = tuple(int(part) for part in python_version.split(".")[:2])
+    interpreter = "cp" + "".join(str(part) for part in version)
     platforms = [f"manylinux_2_{v}_x86_64" for v in range(41, 4, -1)]
     platforms.extend(
         ["manylinux2014_x86_64", "manylinux2010_x86_64", "manylinux1_x86_64", "linux_x86_64"]
     )
     tags = [
-        *cpython_tags((3, 12), abis=["cp312"], platforms=platforms),
-        *compatible_tags((3, 12), interpreter="cp312", platforms=platforms),
+        *cpython_tags(version, abis=[interpreter], platforms=platforms),
+        *compatible_tags(version, interpreter=interpreter, platforms=platforms),
     ]
     return {tag: rank for rank, tag in reversed(list(enumerate(tags)))}
 
 
-def choose_wheel(files: list[dict[str, Any]]) -> dict[str, Any]:
-    ranks = target_tags()
+def choose_wheel(files: list[dict[str, Any]], python_version: str = "3.12") -> dict[str, Any]:
+    ranks = target_tags(python_version)
     choices = []
     for item in files:
         filename = str(item["filename"])
@@ -47,7 +54,7 @@ def choose_wheel(files: list[dict[str, Any]]) -> dict[str, Any]:
         if matching:
             choices.append((min(matching), filename, item))
     if not choices:
-        raise ValueError("No Python 3.12 Linux x86_64 binary wheel")
+        raise ValueError(f"No Python {python_version} Linux x86_64 binary wheel")
     return min(choices, key=lambda item: (item[0], item[1]))[2]
 
 
@@ -113,23 +120,62 @@ _PREPARATION_LOCKS: dict[str, threading.Lock] = {}
 
 
 def prepare_wheelhouse(
-    requirements: list[str], cache: Path, proxy: str, *, source_builder_image: str | None = None
+    requirements: list[str],
+    cache: Path,
+    proxy: str,
+    *,
+    source_builder_image: str | None = None,
+    python_version: str = "3.12",
+    snapshot: Path | None = None,
 ) -> tuple[Path, list[str]]:
-    key = sha256(json.dumps([str(cache.resolve()), requirements]))
+    key = sha256(
+        json.dumps(
+            [
+                str(cache.resolve()),
+                requirements,
+                python_version,
+                str(snapshot) if has_local_requirements(requirements) else None,
+            ]
+        )
+    )
     with _PREPARATION_LOCK:
         preparation = _PREPARATION_LOCKS.setdefault(key, threading.Lock())
     # Followers of an in-flight environment wait before reserving network slots.
     with preparation, _PACKAGE_SLOTS:
         return _prepare_wheelhouse(
-            requirements, cache, proxy, source_builder_image=source_builder_image
+            requirements,
+            cache,
+            proxy,
+            source_builder_image=source_builder_image,
+            python_version=python_version,
+            snapshot=snapshot,
         )
 
 
 def _prepare_wheelhouse(
-    requirements: list[str], cache: Path, proxy: str, *, source_builder_image: str | None = None
+    requirements: list[str],
+    cache: Path,
+    proxy: str,
+    *,
+    source_builder_image: str | None = None,
+    python_version: str = "3.12",
+    snapshot: Path | None = None,
 ) -> tuple[Path, list[str]]:
-    cpu = any(Requirement(r).name.lower() in PYTORCH_PACKAGES for r in requirements)
-    key = sha256(json.dumps({"requirements": requirements, "pytorch_cpu": cpu, "policy": 2}))
+    sources = has_source_requirements(requirements)
+    source_snapshot = snapshot if has_local_requirements(requirements) else None
+    cpu = any(
+        Requirement(r).name.lower() in PYTORCH_PACKAGES
+        for r in requirements
+        if not r.startswith(("./", "https://", "git+https://", "--find-links="))
+    )
+    key_input: dict[str, Any] = {"requirements": requirements, "pytorch_cpu": cpu, "policy": 2}
+    if python_version != "3.12" or sources:
+        key_input.update(
+            python_version=python_version,
+            builder_image=source_builder_image,
+            snapshot_sha256=sha256(source_snapshot.read_bytes()) if source_snapshot else None,
+        )
+    key = sha256(json.dumps(key_input))
     root = cache / key
     root.mkdir(parents=True, exist_ok=True)
     with (root / "lease.lock").open("a") as lease:
@@ -137,6 +183,11 @@ def _prepare_wheelhouse(
         complete = root / "complete.json"
         if complete.exists():
             record = json.loads(complete.read_text())
+            if (
+                record.get("source_lock_sha256")
+                and sha256((root / "source.lock").read_bytes()) != record["source_lock_sha256"]
+            ):
+                raise ValueError("Frozen source dependency lock changed")
             for filename, digest in record["files"].items():
                 if sha256((root / filename).read_bytes()) != digest:
                     raise ValueError("Frozen wheel changed")
@@ -146,13 +197,26 @@ def _prepare_wheelhouse(
         for staged in root.glob("*.whl"):
             staged.unlink()
         shutil.rmtree(root / "built", ignore_errors=True)
+        if sources:
+            if source_builder_image is None:
+                raise ValueError("Source dependencies require a pinned package builder")
+            return build_source_wheelhouse(
+                root,
+                requirements,
+                snapshot=source_snapshot,
+                image=source_builder_image,
+                proxy=proxy,
+                python_version=python_version,
+            )
         request = root / "requirements.in"
         request.write_text("\n".join(requirements) + "\n")
         if cpu:
             request = root / "pyproject.toml"
             request.write_text(
                 '[project]\nname = "miner-environment"\nversion = "0.0.0"\n'
-                'requires-python = ">=3.12"\ndependencies = '
+                'requires-python = ">='
+                + python_version
+                + '"\ndependencies = '
                 + json.dumps(requirements)
                 + "\n[tool.uv.sources]\n"
                 + "".join(
@@ -167,6 +231,10 @@ def _prepare_wheelhouse(
             "HTTP_PROXY": proxy,
             "NO_PROXY": "localhost,127.0.0.1",
             "UV_CACHE_DIR": str(cache / "resolver-cache"),
+            "UV_CONCURRENT_BUILDS": "2",
+            "UV_CONCURRENT_DOWNLOADS": "4",
+            "RAYON_NUM_THREADS": "2",
+            "GOMAXPROCS": "2",
         }
         result = subprocess.run(
             [
@@ -178,7 +246,7 @@ def _prepare_wheelhouse(
                 "--no-header",
                 "--no-annotate",
                 "--python-version",
-                "3.12",
+                python_version,
                 "--python-platform",
                 "x86_64-manylinux_2_40",
                 "--index-url",
@@ -192,7 +260,9 @@ def _prepare_wheelhouse(
         )
         (root / "resolve.log").write_text(result.stdout + result.stderr)
         if result.returncode:
-            if source_builder_image is None or "no usable wheels" not in result.stderr:
+            if source_builder_image is None or "no usable wheels" not in " ".join(
+                result.stderr.split()
+            ):
                 raise RuntimeError("dependency_resolution_failed:" + result.stderr[-1400:])
             result = isolated_package_command(
                 source_builder_image,
@@ -205,7 +275,7 @@ def _prepare_wheelhouse(
                     "--no-header",
                     "--no-annotate",
                     "--python-version",
-                    "3.12",
+                    python_version,
                     "--index-url",
                     "https://pypi.org/simple",
                     "--output-file",
@@ -244,7 +314,7 @@ def _prepare_wheelhouse(
                             metadata = json.load(response)
                     write_json(metadata_cache, metadata)
             try:
-                wheel = choose_wheel(metadata["urls"])
+                wheel = choose_wheel(metadata["urls"], python_version)
             except ValueError:
                 if source_builder_image is None:
                     raise
@@ -269,9 +339,9 @@ def _prepare_wheelhouse(
                 )
             if urlparse(url).hostname not in PACKAGE_CDN_HOSTS or urlparse(url).scheme != "https":
                 raise ValueError("Wheel download is outside the package CDN")
-            if environment_bytes + int(wheel.get("size", 0)) > 2 * 1024**3:
+            if environment_bytes + int(wheel.get("size", 0)) > 8 * 1024**3:
                 raise ValueError(
-                    "Environment dependencies exceed 2 GiB; a specific profile is required"
+                    "Environment dependencies exceed 8 GiB; a specific profile is required"
                 )
             filename = str(wheel["filename"])
             if Path(filename).name != filename:
@@ -288,9 +358,9 @@ def _prepare_wheelhouse(
                 if sha256(package_cache.read_bytes()) != digest:
                     raise ValueError("Cached wheel hash mismatch")
                 environment_bytes += package_cache.stat().st_size
-                if environment_bytes > 2 * 1024**3:
+                if environment_bytes > 8 * 1024**3:
                     raise ValueError(
-                        "Environment dependencies exceed 2 GiB; a specific profile is required"
+                        "Environment dependencies exceed 8 GiB; a specific profile is required"
                     )
                 destination = root / filename
                 if not destination.exists():
@@ -349,8 +419,10 @@ def _prepare_wheelhouse(
                 "requirements": requirements,
                 "install": install,
                 "files": files,
-                "target": "python312_linux_x86_64",
+                "target": "python" + "".join(python_version.split(".")[:2]) + "_linux_x86_64",
+                "python_version": python_version,
                 "pytorch_cpu": cpu,
             },
         )
+        shutil.rmtree(root / "built", ignore_errors=True)
         return root, install

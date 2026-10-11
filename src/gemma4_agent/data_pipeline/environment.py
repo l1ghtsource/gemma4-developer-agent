@@ -1,17 +1,34 @@
 import ast
 import configparser
 import json
+import posixpath
 import re
-import tarfile
 import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from math import prod
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urlparse
 
 from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
+from packaging.version import Version
 
 from gemma4_agent.data_pipeline.models import Candidate, sha256
+from gemma4_agent.data_pipeline.snapshot_metadata import snapshot_metadata
 
 TEST_GROUPS = {"test", "tests", "testing", "dev", "development"}
+SOURCE_HOSTS = {
+    "github.com",
+    "gitlab.com",
+    "tzrec.oss-accelerate.aliyuncs.com",
+    "feature-store-py.oss-accelerate.aliyuncs.com",
+    "data.dgl.ai",
+    "codeload.github.com",
+    "files.pythonhosted.org",
+    "download.pytorch.org",
+    "download-r2.pytorch.org",
+}
 SKIP_TOOLS = {
     "black",
     "ruff",
@@ -28,8 +45,6 @@ SKIP_TOOLS = {
     "tox",
     "pip-tools",
     "pip-compile-multi",
-    "build",
-    "wheel",
     "bandit",
     "mkdocs",
     "mkdocs-material",
@@ -44,22 +59,91 @@ class EnvironmentPlan:
     warnings: list[str]
     base_pytest_args: list[str] = field(default_factory=list)
     install_paths: list[str] = field(default_factory=lambda: ["."])
+    requires_python: list[str] = field(default_factory=list)
+    dependency_branches: int = 1
 
     def key(self) -> str:
         return sha256(json.dumps(self.requirements))
 
 
-def clean_requirement(value: str) -> str:
+@dataclass
+class PoetryBranches:
+    selection: int = 0
+    counts: dict[str, int] = field(default_factory=dict)
+
+    def choose(self, key: str, versions: list[str]) -> str:
+        stride = 1
+        for previous, count in self.counts.items():
+            if previous == key:
+                break
+            stride *= count
+        self.counts[key] = len(versions)
+        if prod(self.counts.values()) > 64:
+            raise ValueError(
+                "Poetry alternatives exceed 64 combinations; explicit profile required"
+            )
+        return versions[self.selection // stride % len(versions)].strip()
+
+
+def clean_requirement(value: str, *, required_tools: set[str] | None = None) -> str:
     value = value.strip()
+    value = value.replace("git+git://github.com/", "git+https://github.com/")
+    value = re.split(r"\s+#", value, maxsplit=1)[0].strip()
+    if value.startswith("--find-links="):
+        url = urlparse(value.split("=", 1)[1])
+        if url.scheme != "https" or url.hostname not in SOURCE_HOSTS:
+            raise ValueError("Dependency wheel index requires an approved HTTPS host")
+        return value
+    if " @ " in value:
+        value = re.sub(r"(?<=\S);\s+(?=\w+\s*(?:[<>=!~]|in |not in ))", " ; ", value)
+    else:
+        declaration, separator, marker = value.partition(";")
+        declaration = re.sub(r"^([A-Za-z0-9._-]+)\s+(\d+(?:\.\d+)+)$", r"\1==\2", declaration)
+        value = declaration + separator + marker
+        match = re.fullmatch(r"([A-Za-z0-9._-]+(?:\[[^]]+\])?)\s*([<>=!~].*)", declaration)
+        if match:
+            spec = re.sub(r"(?<=[0-9*])\s*(?=[<>=!~])", ",", match[2])
+            spec = re.sub(r"([<>]=?)(\d+(?:\.\d+)*)\.\*", ordered_wildcard, spec)
+            value = match[1] + spec + (separator + marker if separator and marker.strip() else "")
+    if value.startswith("-e "):
+        value = value[3:].strip()
+    if value.startswith(("git+https://", "https://")):
+        if urlparse(value.removeprefix("git+")).hostname not in SOURCE_HOSTS:
+            raise ValueError("Dependency URL requires an approved isolated source build")
+        return value
+    if value.startswith("./"):
+        path = PurePosixPath(value)
+        if ".." in path.parts:
+            raise ValueError("Unsafe local source dependency")
+        return value
     try:
         requirement = Requirement(value)
     except InvalidRequirement as error:
         raise ValueError(f"Unsupported dependency declaration: {value[:120]}") from error
     if requirement.url:
-        raise ValueError(f"Dependency URL requires isolated source build: {requirement.name}")
-    if requirement.name.lower().replace("_", "-") in SKIP_TOOLS:
+        url = urlparse(requirement.url.removeprefix("git+"))
+        local = (
+            url.scheme == "file"
+            and not url.netloc
+            and url.path.startswith("/tmp/repository/")
+            and ".." not in PurePosixPath(unquote(url.path)).parts
+        )
+        if not local and (url.scheme != "https" or url.hostname not in SOURCE_HOSTS):
+            raise ValueError(f"Dependency URL requires isolated source build: {requirement.name}")
+    if canonicalize_name(requirement.name) in SKIP_TOOLS and canonicalize_name(
+        requirement.name
+    ) not in (required_tools or set()):
         return ""
     return str(requirement)
+
+
+def ordered_wildcard(match: re.Match[str]) -> str:
+    operator, version = match.groups()
+    if operator in {">=", "<"}:
+        return operator + version
+    parts = [int(part) for part in version.split(".")]
+    parts[-1] += 1
+    return ("<" if operator == "<=" else ">=") + ".".join(map(str, parts))
 
 
 def requirement_lines(text: str) -> list[str]:
@@ -70,11 +154,12 @@ def requirement_lines(text: str) -> list[str]:
         if not line or line.startswith("#"):
             continue
         line = re.sub(r"\s+--hash(?:=|\s+)sha256:[0-9a-fA-F]{64}(?=\s|$)", "", line)
+        line = re.sub(r"\s+--(?:no-binary|only-binary)(?:=|\s+)\S+", "", line)
         result.append(line.strip())
     return result
 
 
-def setup_requirements(text: str) -> list[str]:
+def setup_requirements(text: str, *, fields: set[str] | None = None) -> list[str]:
     tree = ast.parse(text.lstrip("\ufeff"))
     values: dict[str, object] = {}
     for node in tree.body:
@@ -101,6 +186,8 @@ def setup_requirements(text: str) -> list[str]:
                 "extras_require",
             }:
                 continue
+            if fields is not None and keyword.arg not in fields:
+                continue
             try:
                 value = (
                     values.get(keyword.value.id)
@@ -118,6 +205,27 @@ def setup_requirements(text: str) -> list[str]:
     return result
 
 
+def setup_identity(text: str) -> tuple[str | None, str | None]:
+    tree = ast.parse(text.lstrip("\ufeff"))
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        name = node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
+        if name != "setup":
+            continue
+        values = {}
+        for keyword in node.keywords:
+            if keyword.arg in {"name", "python_requires"}:
+                try:
+                    value = ast.literal_eval(keyword.value)
+                except (ValueError, TypeError):
+                    continue
+                if isinstance(value, str):
+                    values[keyword.arg] = value
+        return values.get("name"), values.get("python_requires")
+    return None, None
+
+
 def poetry_requirement(name: str, declaration: str | dict[str, object]) -> str:
     if name.lower() == "python":
         return ""
@@ -126,26 +234,161 @@ def poetry_requirement(name: str, declaration: str | dict[str, object]) -> str:
     value = declaration if isinstance(declaration, str) else declaration.get("version", "*")
     if not isinstance(value, str):
         raise ValueError("Unsupported Poetry version declaration")
+    if "||" in value:
+        value = poetry_version_union(value)
+    extras = declaration.get("extras", []) if isinstance(declaration, dict) else []
+    if not isinstance(extras, list):
+        raise ValueError("Poetry extras must be a list")
+    package = name + ("[" + ",".join(str(extra) for extra in extras) + "]" if extras else "")
     if isinstance(declaration, dict) and any(k in declaration for k in {"git", "path", "url"}):
-        raise ValueError("Poetry source dependency requires an isolated source build")
-    if value == "*":
-        return name
-    if value.startswith(("^", "~")) and not value.startswith("~="):
-        parts = [int(part) for part in value[1:].split(".")]
-        lower = value[1:]
-        if value[0] == "^":
-            index = next((i for i, part in enumerate(parts) if part), len(parts) - 1)
+        if "git" in declaration:
+            source = "git+" + str(declaration["git"])
+            ref = next((declaration[k] for k in ["rev", "tag", "branch"] if k in declaration), None)
+            if ref:
+                source += "@" + str(ref)
+            if declaration.get("subdirectory"):
+                source += "#subdirectory=" + str(declaration["subdirectory"])
+        elif "url" in declaration:
+            source = str(declaration["url"])
         else:
-            index = max(0, len(parts) - 2)
-        upper = parts[: index + 1]
-        upper[index] += 1
-        return f"{name}>={lower},<{'.'.join(str(p) for p in upper)}"
-    return name + ("==" if value[0].isdigit() else "") + value
+            path = PurePosixPath(str(declaration["path"]))
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError("Unsafe local source dependency")
+            source = "file:///tmp/repository/" + str(path)
+        return clean_requirement(
+            package + " @ " + source + " " + poetry_markers(declaration),
+            required_tools={canonicalize_name(name)},
+        )
+    clauses = []
+    for clause in value.split(","):
+        clause = clause.strip()
+        if clause == "*":
+            continue
+        if clause.startswith(("^", "~")) and not clause.startswith("~="):
+            lower = Version(clause[1:]).public
+            parts = list(Version(lower).release)
+            if clause[0] == "^":
+                index = next((i for i, part in enumerate(parts) if part), len(parts) - 1)
+            else:
+                index = max(0, len(parts) - 2)
+            upper = parts[: index + 1]
+            upper[index] += 1
+            clauses.extend([f">={lower}", f"<{'.'.join(str(p) for p in upper)}"])
+        else:
+            if clause.startswith("=") and not clause.startswith("=="):
+                clause = "=" + clause
+            clauses.append(("==" if clause[0].isdigit() else "") + clause)
+    result = package + ",".join(clauses)
+    if isinstance(declaration, dict):
+        result += poetry_markers(declaration)
+    return result
 
 
-def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
-    texts: dict[str, str] = {}
-    existing_tests: set[str] = set()
+def poetry_version_union(value: str) -> str:
+    intervals = []
+    for branch in value.split("||"):
+        specs = Requirement(poetry_requirement("interval", branch.strip())).specifier
+        lower = [spec for spec in specs if spec.operator in {">", ">="}]
+        upper = [spec for spec in specs if spec.operator in {"<", "<="}]
+        if len(specs) != 2 or len(lower) != 1 or len(upper) != 1:
+            raise ValueError("Poetry disjunction needs an explicit dependency profile")
+        intervals.append((Version(lower[0].version), lower[0], Version(upper[0].version), upper[0]))
+    intervals.sort(key=lambda interval: (interval[0], interval[1].operator == ">"))
+    _low, lower, high, upper = intervals[0]
+    for next_low, next_lower, next_high, next_upper in intervals[1:]:
+        if next_low > high:
+            raise ValueError("Disjoint Poetry ranges need an explicit dependency profile")
+        if next_low == high and upper.operator == "<" and next_lower.operator == ">":
+            raise ValueError("Poetry ranges with an excluded boundary need an explicit profile")
+        if next_high > high or (next_high == high and next_upper.operator == "<="):
+            high, upper = next_high, next_upper
+    return ",".join([str(lower), str(upper)])
+
+
+def poetry_markers(declaration: dict[str, object]) -> str:
+    markers = []
+    if declaration.get("markers"):
+        markers.append(str(declaration["markers"]))
+    if declaration.get("platform"):
+        markers.append(f'sys_platform == "{declaration["platform"]}"')
+    if declaration.get("python"):
+        branches = []
+        for branch in str(declaration["python"]).split("||"):
+            spec = Requirement(poetry_requirement("python-target", branch.strip())).specifier
+            branches.append(
+                " and ".join(f'python_full_version {s.operator} "{s.version}"' for s in spec)
+            )
+        markers.append(" or ".join(f"({branch})" for branch in branches))
+    return "; " + " and ".join(f"({marker})" for marker in markers) if markers else ""
+
+
+def poetry_requirements(
+    name: str,
+    declaration: object,
+    *,
+    root: PurePosixPath | None = None,
+    include_tools: bool = False,
+    branches: PoetryBranches | None = None,
+) -> list[str]:
+    root = root or PurePosixPath(".")
+    if (
+        name.lower().replace("_", "-") in SKIP_TOOLS and not include_tools
+    ) or name.lower() == "python":
+        return []
+    variants = declaration if isinstance(declaration, list) else [declaration]
+    result = []
+    for index, variant in enumerate(variants):
+        if not isinstance(variant, (str, dict)):
+            raise ValueError(f"Unsupported Poetry dependency: {name}")
+        if isinstance(variant, dict) and variant.get("optional"):
+            continue
+        if isinstance(variant, dict) and "path" in variant:
+            path = posixpath.normpath(str(root / str(variant["path"])))
+            if path == ".." or path.startswith(("../", "/")):
+                raise ValueError("Local Poetry dependency escapes the base snapshot")
+            variant = {**variant, "path": path}
+        version = variant if isinstance(variant, str) else variant.get("version", "*")
+        if branches is not None and isinstance(version, str) and "||" in version:
+            selected = branches.choose(f"{root}:{name}:{index}:{version}", version.split("||"))
+            variant = selected if isinstance(variant, str) else {**variant, "version": selected}
+        requirement = poetry_requirement(name, variant)
+        if requirement:
+            result.append(requirement)
+    return result
+
+
+def metadata_requirements(value: str, texts: Mapping[str, str], root: PurePosixPath) -> list[str]:
+    if value.strip().startswith("file:"):
+        result = []
+        for filename in value.strip()[5:].split(","):
+            path = root / filename.strip()
+            if path.is_absolute() or ".." in path.parts or str(path) not in texts:
+                raise ValueError(f"Missing dependency metadata file: {path}")
+            result.extend(requirement_lines(texts[str(path)]))
+        return result
+    lines = []
+    for line in requirement_lines(value):
+        parts = line.split(";")
+        try:
+            for part in parts:
+                Requirement(part.strip())
+        except InvalidRequirement:
+            lines.append(line)
+        else:
+            lines.extend(part.strip() for part in parts)
+    return lines
+
+
+def infer_environment(
+    snapshot: Path,
+    candidate: Candidate,
+    *,
+    python_version: str = "3.12",
+    dependency_branch: int = 0,
+    metadata_cache: Path | None = None,
+) -> EnvironmentPlan:
+    branches = PoetryBranches(dependency_branch)
+    texts, existing_tests = snapshot_metadata(snapshot, candidate.snapshot_sha256, metadata_cache)
     test_roots = set()
     for path in candidate.test_paths:
         parts = PurePosixPath(path).parts
@@ -155,30 +398,6 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
             (i for i, part in enumerate(parts) if part in {"tests", "test", "testing"}), None
         )
         test_roots.add(str(PurePosixPath(path).parent) if root is not None else path)
-    with tarfile.open(snapshot) as archive:
-        for member in archive:
-            path = PurePosixPath(member.name.removeprefix("./"))
-            if (
-                not member.isfile()
-                or path.is_absolute()
-                or ".." in path.parts
-                or member.size > 1024 * 1024
-            ):
-                continue
-            name = path.as_posix()
-            if ".git" in path.parts:
-                continue
-            if path.suffix == ".py" and (
-                path.name.startswith("test_") or path.name.endswith("_test.py")
-            ):
-                existing_tests.add(name)
-            if len(path.parts) <= 8 and (
-                path.name in {"pyproject.toml", "setup.cfg", "setup.py", "pytest.ini", "tox.ini"}
-                or (path.suffix in {".txt", ".in"} and "requirements" in name.lower())
-            ):
-                source = archive.extractfile(member)
-                if source:
-                    texts[name] = source.read().decode("utf-8", errors="replace")
     parsed_projects = {}
     invalid_projects = []
     for name, text in texts.items():
@@ -223,6 +442,9 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
             )
         }
     requirements: list[str] = []
+    mandatory: list[str] = []
+    requires_python: list[str] = []
+    project_names: set[str] = set()
     warnings = [f"invalid_pyproject_fixture:{name}" for name in invalid_projects]
     for root in sorted(selected_roots or {PurePosixPath(".")}, key=str):
         metadata_texts = {
@@ -233,10 +455,16 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
         if "pyproject.toml" in metadata_texts:
             metadata = tomllib.loads(metadata_texts["pyproject.toml"])
             requirements.extend(metadata.get("build-system", {}).get("requires", []))
+            mandatory.extend(metadata.get("build-system", {}).get("requires", []))
             if metadata.get("build-system", {}).get("build-backend") == "hatchling.build":
                 requirements.append("editables==0.5")
             project = metadata.get("project", {})
+            if project.get("requires-python"):
+                requires_python.append(str(project["requires-python"]))
+            if project.get("name"):
+                project_names.add(str(project["name"]).lower().replace("_", "-"))
             requirements.extend(project.get("dependencies", []))
+            mandatory.extend(project.get("dependencies", []))
             for group, items in project.get("optional-dependencies", {}).items():
                 if group.lower() in TEST_GROUPS:
                     requirements.extend(items)
@@ -245,39 +473,118 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
                     requirements.extend(item for item in items if isinstance(item, str))
             poetry = metadata.get("tool", {}).get("poetry", {})
             if poetry:
+                if "python" in poetry.get("dependencies", {}):
+                    declaration = poetry["dependencies"]["python"]
+                    if isinstance(declaration, str):
+                        requires_python.append(
+                            " || ".join(
+                                str(
+                                    Requirement(
+                                        poetry_requirement("python-target", branch.strip())
+                                    ).specifier
+                                )
+                                for branch in declaration.split("||")
+                            )
+                        )
+                if poetry.get("name"):
+                    project_names.add(str(poetry["name"]).lower().replace("_", "-"))
                 requirements.extend(
-                    poetry_requirement(name, value)
+                    requirement
                     for name, value in poetry.get("dependencies", {}).items()
+                    for requirement in poetry_requirements(
+                        name, value, root=root, include_tools=True, branches=branches
+                    )
+                )
+                mandatory.extend(
+                    requirement
+                    for name, value in poetry.get("dependencies", {}).items()
+                    for requirement in poetry_requirements(
+                        name, value, root=root, include_tools=True, branches=branches
+                    )
                 )
                 requirements.extend(
-                    poetry_requirement(name, value)
+                    requirement
                     for name, value in poetry.get("dev-dependencies", {}).items()
+                    for requirement in poetry_requirements(
+                        name, value, root=root, branches=branches
+                    )
                 )
                 for name, group in poetry.get("group", {}).items():
                     if name in TEST_GROUPS:
                         requirements.extend(
-                            poetry_requirement(dep, value)
+                            requirement
                             for dep, value in group.get("dependencies", {}).items()
+                            for requirement in poetry_requirements(
+                                dep, value, root=root, branches=branches
+                            )
                         )
         if "setup.py" in metadata_texts:
             requirements.extend(setup_requirements(metadata_texts["setup.py"]))
+            mandatory.extend(
+                setup_requirements(
+                    metadata_texts["setup.py"], fields={"install_requires", "setup_requires"}
+                )
+            )
+            project_name, python_spec = setup_identity(metadata_texts["setup.py"])
+            if project_name:
+                project_names.add(project_name.lower().replace("_", "-"))
+            if python_spec:
+                requires_python.append(python_spec)
         if "setup.cfg" in metadata_texts:
             cfg = configparser.ConfigParser(interpolation=None)
             cfg.read_string(metadata_texts["setup.cfg"])
-            requirements.extend(cfg.get("options", "install_requires", fallback="").splitlines())
-            requirements.extend(cfg.get("options", "setup_requires", fallback="").splitlines())
+            if cfg.has_option("metadata", "name"):
+                project_names.add(cfg.get("metadata", "name").lower().replace("_", "-"))
+            if cfg.has_option("options", "python_requires"):
+                requires_python.append(cfg.get("options", "python_requires"))
+            for key in ["install_requires", "setup_requires"]:
+                declared = metadata_requirements(cfg.get("options", key, fallback=""), texts, root)
+                requirements.extend(declared)
+                mandatory.extend(declared)
             if cfg.has_section("options.extras_require"):
                 for group, value in cfg.items("options.extras_require"):
                     if group.lower() in TEST_GROUPS:
-                        requirements.extend(value.splitlines())
+                        value = re.sub(
+                            r"%\(([^)]+)\)s",
+                            lambda match, cfg=cfg: cfg.get("options.extras_require", match[1]),
+                            value,
+                        )
+                        requirements.extend(metadata_requirements(value, texts, root))
     for name, text in texts.items():
         path = PurePosixPath(name)
+        scopes = selected_roots or {PurePosixPath(".")}
+        if "requirements" in name.lower() and not any(
+            (relative := path.relative_to(root)).parent == PurePosixPath(".")
+            or relative.parts[0] in {"requirements", "tests", "test", "testing"}
+            or any(
+                PurePosixPath(changed).is_relative_to(path.parent)
+                for changed in [*candidate.test_paths, *candidate.production_paths]
+            )
+            for root in scopes
+            if path.is_relative_to(root)
+        ):
+            warnings.append(f"unrelated_requirements:{name}")
+            continue
+        if re.fullmatch(r"cu\d+", path.stem):
+            variants = [
+                key
+                for key in texts
+                if PurePosixPath(key).parent == path.parent
+                and re.fullmatch(r"cu\d+", PurePosixPath(key).stem)
+            ]
+            selected = max(variants, key=lambda key: int(PurePosixPath(key).stem[2:]))
+            if name != selected:
+                warnings.append(f"alternate_cuda_requirements:{name}")
+                continue
         if re.match(r"py3\d+(?:[-_.]|$)", path.stem):
             matching = sorted(
                 key
                 for key in texts
                 if PurePosixPath(key).parent == path.parent
-                and re.match(r"py312(?:[-_.]|$)", PurePosixPath(key).stem)
+                and re.match(
+                    r"py" + python_version.replace(".", "") + r"(?:[-_.]|$)",
+                    PurePosixPath(key).stem,
+                )
             )
             if not matching or name != matching[-1]:
                 continue
@@ -289,6 +596,24 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
         if "requirements" not in name.lower():
             continue
         lowered = name.lower()
+        if any(
+            part.lower()
+            in {
+                "fixtures",
+                "fixture",
+                "examples",
+                "example",
+                "templates",
+                "template",
+                "test_data",
+                "testdata",
+                "_fixtures",
+            }
+            or "{{" in part
+            for part in path.parts[:-1]
+        ):
+            warnings.append(f"non_runtime_requirements:{name}")
+            continue
         if any(
             word in lowered
             for word in [
@@ -304,16 +629,77 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
         ):
             continue
         for line in requirement_lines(text):
+            links = re.fullmatch(r"(.*?)\s*(?:-f|--find-links)(?:\s+|=)(https://\S+)", line)
+            if links:
+                requirements.append("--find-links=" + links[2])
+                line = links[1].strip()
+                if not line:
+                    continue
+            local = re.sub(r"^(?:-e|--editable)\s+", "", line)
+            if local.startswith(("./", "../")) or local == "..":
+                target = posixpath.normpath(str(path.parent / local))
+                if PurePosixPath(target) in scopes:
+                    continue
+                if target == ".." or target.startswith(("../", "/")):
+                    raise ValueError("Local dependency escapes the base snapshot")
+                line = "./" + target
+            if re.fullmatch(r"(?:-e )?file:\.(?:\[[^]]+\])?", line):
+                continue
             if line.startswith(("-r ", "--requirement ", "-c ")):
                 continue
-            if line.startswith("-"):
+            if line in {".", "-e .", "--editable ."} or re.fullmatch(r"(?:-e )?\.\[[^]]+\]", line):
+                continue
+            if line.startswith("-") and not line.startswith("-e "):
+                if line.startswith("--find-links="):
+                    requirements.append(line)
+                    continue
                 warnings.append(f"unsupported_requirement_option:{name}")
                 continue
             requirements.append(line)
+    project_names = {canonicalize_name(name) for name in project_names}
+    external_requirements = []
+    for value in requirements:
+        identity = re.match(
+            r"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^]]+\])?(?=[<>=!~;\s]|$)", value.strip()
+        )
+        if identity and canonicalize_name(identity[1]) in project_names:
+            continue
+        external_requirements.append(value)
+    required_tools: set[str] = {
+        canonicalize_name(match[1])
+        for item in mandatory
+        if (match := re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)", item.strip()))
+    }
     cleaned = sorted(
-        {result for value in requirements if value.strip() and (result := clean_requirement(value))}
+        {
+            result
+            for value in external_requirements
+            if value.strip() and (result := clean_requirement(value, required_tools=required_tools))
+        }
     )
-    names = {Requirement(r).name.lower() for r in cleaned}
+    cleaned = [
+        value
+        for value in cleaned
+        if value.startswith(("git+https://", "https://", "./", "--find-links="))
+        or canonicalize_name(Requirement(value).name) not in project_names
+    ]
+    runtime_requirements = []
+    for value in cleaned:
+        if value.startswith(("git+https://", "https://", "./", "--find-links=")):
+            runtime_requirements.append(value)
+            continue
+        requirement = Requirement(value)
+        if requirement.name.lower() == "python" and not requirement.marker and not requirement.url:
+            requires_python.append(str(requirement.specifier))
+            warnings.append("python_runtime_from_requirements")
+        else:
+            runtime_requirements.append(value)
+    cleaned = runtime_requirements
+    names = {
+        Requirement(r).name.lower()
+        for r in cleaned
+        if not r.startswith(("git+https://", "https://", "./", "--find-links="))
+    }
     for name, fallback in {
         "pip": "pip==25.3",
         "setuptools": "setuptools<81",
@@ -345,4 +731,6 @@ def infer_environment(snapshot: Path, candidate: Candidate) -> EnvironmentPlan:
         sorted(set(warnings)),
         sorted(baseline),
         sorted(str(root) for root in selected_roots),
+        sorted(set(requires_python)),
+        prod(branches.counts.values()),
     )

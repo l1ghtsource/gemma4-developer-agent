@@ -426,7 +426,7 @@ def verify_candidate(
         stages=stages,
         required_f2p=f2p,
         required_p2p=p2p,
-        compatibility="quarantine" if reasons else "native_valid_python312",
+        compatibility="quarantine" if reasons else "native_valid",
     )
     write_json(
         root / "candidates" / candidate.task_id / "verification.json",

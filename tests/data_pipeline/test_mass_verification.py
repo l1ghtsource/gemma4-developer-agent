@@ -151,11 +151,19 @@ def test_dependency_lock_rejects_unresolved_inputs(text: str) -> None:
         locked_packages(text)
 
 
-def test_package_proxy_allowlist_does_not_expand_github_access() -> None:
+def test_package_proxy_allows_source_hosts_without_expanding_discovery_access() -> None:
     assert {"pypi.org:443", "files.pythonhosted.org:443"} <= PackageTunnel.allowed_hosts
     assert PackageTunnel.allowed_hosts - {"pypi.org:443", "files.pythonhosted.org:443"} == {
         "download.pytorch.org:443",
         "download-r2.pytorch.org:443",
+        "github.com:443",
+        "gitlab.com:443",
+        "tzrec.oss-accelerate.aliyuncs.com:443",
+        "feature-store-py.oss-accelerate.aliyuncs.com:443",
+        "data.dgl.ai:443",
+        "codeload.github.com:443",
+        "objects.githubusercontent.com:443",
+        "release-assets.githubusercontent.com:443",
     }
     assert "pypi.org:443" not in GitHubTunnel.allowed_hosts
 
