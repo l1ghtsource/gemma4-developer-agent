@@ -1,0 +1,86 @@
+[
+  {
+    "instance_id": "docling-project__docling-mcp-104",
+    "teacher_attempt": 0,
+    "compression_attempt": 1,
+    "original_tools": 12,
+    "original_glm_generated_tokens_including_reasoning": 3872,
+    "student_replay_gemma_sequence_tokens": 9781,
+    "student_replay_gemma_generated_tokens": 1476,
+    "student_tools": 10,
+    "virtual_l4_seconds": 62.580106405137826,
+    "original_and_student_tokenizers_differ": true
+  },
+  {
+    "instance_id": "django-cas-ng__django-cas-ng-397",
+    "teacher_attempt": 0,
+    "compression_attempt": 0,
+    "original_tools": 13,
+    "original_glm_generated_tokens_including_reasoning": 5688,
+    "student_replay_gemma_sequence_tokens": 10499,
+    "student_replay_gemma_generated_tokens": 3363,
+    "student_tools": 12,
+    "virtual_l4_seconds": 114.62941183500696,
+    "original_and_student_tokenizers_differ": true
+  },
+  {
+    "instance_id": "tkem__cachetools-408",
+    "teacher_attempt": 1,
+    "compression_attempt": 0,
+    "original_tools": 13,
+    "original_glm_generated_tokens_including_reasoning": 6116,
+    "student_replay_gemma_sequence_tokens": 10905,
+    "student_replay_gemma_generated_tokens": 4461,
+    "student_tools": 12,
+    "virtual_l4_seconds": 148.00267626200264,
+    "original_and_student_tokenizers_differ": true
+  },
+  {
+    "instance_id": "tqec__tqec-1069",
+    "teacher_attempt": 0,
+    "compression_attempt": 0,
+    "original_tools": 12,
+    "original_glm_generated_tokens_including_reasoning": 3117,
+    "student_replay_gemma_sequence_tokens": 6638,
+    "student_replay_gemma_generated_tokens": 1777,
+    "student_tools": 7,
+    "virtual_l4_seconds": 60.726060367939695,
+    "original_and_student_tokenizers_differ": true
+  },
+  {
+    "instance_id": "termcolor__termcolor-128",
+    "teacher_attempt": 0,
+    "compression_attempt": 0,
+    "original_tools": 12,
+    "original_glm_generated_tokens_including_reasoning": 1631,
+    "student_replay_gemma_sequence_tokens": 7533,
+    "student_replay_gemma_generated_tokens": 1254,
+    "student_tools": 12,
+    "virtual_l4_seconds": 47.617759028992815,
+    "original_and_student_tokenizers_differ": true
+  },
+  {
+    "instance_id": "srinivasr__nirimod-47",
+    "teacher_attempt": 0,
+    "compression_attempt": 0,
+    "original_tools": 16,
+    "original_glm_generated_tokens_including_reasoning": 4711,
+    "student_replay_gemma_sequence_tokens": 10683,
+    "student_replay_gemma_generated_tokens": 3015,
+    "student_tools": 16,
+    "virtual_l4_seconds": 103.52091131206609,
+    "original_and_student_tokenizers_differ": true
+  },
+  {
+    "instance_id": "Erotemic__xdoctest-198",
+    "teacher_attempt": 1,
+    "compression_attempt": 1,
+    "original_tools": 16,
+    "original_glm_generated_tokens_including_reasoning": 3307,
+    "student_replay_gemma_sequence_tokens": 10252,
+    "student_replay_gemma_generated_tokens": 2773,
+    "student_tools": 16,
+    "virtual_l4_seconds": 97.68229209209738,
+    "original_and_student_tokenizers_differ": true
+  }
+]

@@ -12,6 +12,7 @@ from gemma4_agent.trajectories.budgets import check_limits, gemma_messages, trai
 from gemma4_agent.trajectories.compression import compression_request, parse_plan
 from gemma4_agent.trajectories.contracts import CollectionConfig, digest, write_json
 from gemma4_agent.trajectories.provider import compress
+from gemma4_agent.trajectories.recovery import finish_task_checkpoint
 from gemma4_agent.trajectories.sandbox import NativeSandbox, execute_plan
 from gemma4_agent.trajectories.verifier import verify
 
@@ -460,9 +461,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
     except Exception as exc:
         result["error"] = type(exc).__name__ + ": " + str(exc)
     finally:
-        sandbox.close()
-        result["wall_s"] = time.monotonic() - started
-        write_json(checkpoint, result)
+        finish_task_checkpoint(sandbox, result, checkpoint, started)
     return result
 
 

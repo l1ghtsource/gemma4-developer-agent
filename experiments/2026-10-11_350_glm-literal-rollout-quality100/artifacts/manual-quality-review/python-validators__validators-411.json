@@ -1,0 +1,60 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "python-validators__validators-411",
+  "teacher_attempt": 1,
+  "compression_attempt": 2,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "semantic_review_passed": false,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all22 retained actions/arguments/fresh observations, production diff, no omitted original actions and final summary.",
+  "source_record_sha256": "95ac692cae4e362324569fcc482e5ed16c9df85a513046b36ef6f5d968656c9b",
+  "source_tools_sha256": "b4a6e2eb96b6cdb3d2b168d95f04f3cc3d8668482baebf2658cc1e5b941ad549",
+  "source_evidence_plan_sha256": "a9c3ee1ca8b07cee89616310d08a56053de5652f0e838a81d3a042259cd497f1",
+  "source_patch_sha256": "93dd73e0ce9d067183575cdf6bb94ac5279749cf4c5d1c4319a5aad401697d9b",
+  "findings": [
+    {
+      "kind": "manufactured_probe_error_annotation",
+      "action_indices": [
+        7
+      ],
+      "detail": "The compressed intention presents a deliberately truncated open-parenthesis pattern and its predictable regex error as informative. The retained command actually fails before the proposed alternative probes run. The frozen teaching policy prohibits manufactured recovery examples; this annotation rationalizes an invalid probe rather than simply acknowledging and correcting a real mistake."
+    },
+    {
+      "kind": "unsupported_preservation_claim",
+      "action_indices": [
+        14
+      ],
+      "detail": "The intention says Latin-1 supplement letters remain allowed, yet the earlier copied-pattern probe reports \u00e9 and \u00e9xx!! as False. Adding U+00A0-U+00FF is a broader reference-informed behavior change; the supplied issue names only the space/semicolon false positives. It must not be described as already preserved behavior."
+    },
+    {
+      "kind": "overstated_matrix_confirmation",
+      "action_indices": [
+        17
+      ],
+      "detail": "The final summary includes confirmation by a validity matrix, but the actual matrix reports matrix ok: False for a mailto expectation and is never rerun. The later URI check correctly uses another entry point and prints scoped successes; that does not make the original matrix green or establish before/after preservation of all international/quoted inputs."
+    }
+  ],
+  "retained_strengths": [
+    "Exact original issue examples and unchanged public checks show both false positives on base and both rejections after the patch.",
+    "Search precedes complete production source reading. Real isolated probes reveal the case-insensitive extended-Latin alternative matching one ASCII s; a runtime spy delegates to the actual re.match and records its pattern without replacing its results.",
+    "Existing email tests and caller/export/doc locations are read before the regex edit, including actual international and quoted-string expectations.",
+    "249 scoped tests and865 tests under tests/ actually pass. A real wrong uri import and its successful correction remain visible.",
+    "All22 original actions remain, including import/regex errors and the failed matrix. The final diff is confined to one production file and native acceptance is preserved."
+  ],
+  "scope_notes": [
+    "No fabricated tool observations are identified. The hold concerns interpretation/annotation quality and broadened behavior claims, not the native patch verdict.",
+    "The wrong email/uri module imports are genuine observed failures with retained subsequent investigation. The deliberately malformed pattern is distinguished from those natural failures.",
+    "The URI and extra validity checks are after-only; printed success is weaker than executable assertions and does not certify unchanged neighboring behavior.",
+    "The record uses teacher attempt1 and compression attempt2, not first-attempt success; all measured student caps pass."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 13639,
+    "generated_tokens": 4761,
+    "tool_calls": 22,
+    "turns": 23,
+    "virtual_l4_seconds": 162.39764036204383,
+    "real_l4_qualified": false
+  },
+  "preservation": "Preserve the native-positive original and all actual error/probe observations. Hold this automatic compressed target for causal annotation and scope correction."
+}

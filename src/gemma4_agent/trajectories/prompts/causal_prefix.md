@@ -16,6 +16,18 @@ reproducer; its observed reproduction is still unavailable until the command run
 Hypotheses must be explicit possibilities, not asserted source discoveries. Intentions
 may use facts already present in the original issue or previous actual observations.
 New code may propose a justified correction; it must not imply it was already checked.
+Bug reports often show the current wrong output. A reproducer may assert the desired
+corrected result inferred from the issue and therefore fail on base. Do not reject
+solely because this expected result differs from the reported faulty result; check
+that the issue supports the intended behavior. Keep proposed expectations and actual
+observations distinct. Reject assertions imported from a private implementation.
+
+Check factual consistency as well as timing. A claim can use only visible inputs
+and still misstate them: reversing expected and observed results, changing a concrete
+value, assigning conversion to the wrong operand, or calling printed values an
+unexecuted equality assertion. Compare the statement with the actual issue, command,
+source and result; do not accept an elaborate diagnosis merely because it sounds
+plausible. A final claim of unchanged behavior needs a real before/after comparison.
 
 Bad before a read: "This file contains the missing mapping and confirms the cause."
 Good before a read: "Read this module to inspect the mapping and its caller."

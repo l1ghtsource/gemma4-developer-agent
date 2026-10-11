@@ -1,0 +1,778 @@
+{
+  "instance_id": "gouline__dbt-metabase-384",
+  "accepted": false,
+  "attempts": [
+    {
+      "teacher_attempt": 0,
+      "solver_error": null,
+      "compressions": [
+        {
+          "attempt": 0,
+          "recovered_from_artifacts": true,
+          "error": "ValueError: Every original action must be retained exactly once or explicitly classified as omitted",
+          "failure_sha256": "77aff99f90de2cbf9510c4bd6b8bd30f6b00329fc4980ee8a5f0692684902530"
+        },
+        {
+          "attempt": 1,
+          "recovered_from_artifacts": true,
+          "error": "ValueError: Student replay may edit only final production paths, not tests or scratch files",
+          "failure_sha256": "8afb192ffdd3eb81b68a75fb143ed53ce7a58987798c322a87ea33ccb03a52b1",
+          "budget": {
+            "passed": true,
+            "errors": [],
+            "sequence_tokens": 16067,
+            "max_context_tokens": 16067,
+            "generated_tokens": 5141,
+            "tool_calls": 24,
+            "turns": 25,
+            "tool_wall_s": 8.40503269113833,
+            "virtual_l4_s": 181.29276769113835,
+            "per_request": [
+              {
+                "prompt_tokens": 2547,
+                "completion_tokens": 399,
+                "virtual_l4_s": 13.428614999999997
+              },
+              {
+                "prompt_tokens": 3018,
+                "completion_tokens": 72,
+                "virtual_l4_s": 2.57178
+              },
+              {
+                "prompt_tokens": 4026,
+                "completion_tokens": 83,
+                "virtual_l4_s": 3.3156499999999998
+              },
+              {
+                "prompt_tokens": 4688,
+                "completion_tokens": 71,
+                "virtual_l4_s": 2.76652
+              },
+              {
+                "prompt_tokens": 5074,
+                "completion_tokens": 78,
+                "virtual_l4_s": 2.79961
+              },
+              {
+                "prompt_tokens": 5919,
+                "completion_tokens": 73,
+                "virtual_l4_s": 3.0182949999999997
+              },
+              {
+                "prompt_tokens": 6546,
+                "completion_tokens": 84,
+                "virtual_l4_s": 3.22026
+              },
+              {
+                "prompt_tokens": 7363,
+                "completion_tokens": 178,
+                "virtual_l4_s": 6.112894999999999
+              },
+              {
+                "prompt_tokens": 7751,
+                "completion_tokens": 339,
+                "virtual_l4_s": 10.491125
+              },
+              {
+                "prompt_tokens": 8344,
+                "completion_tokens": 232,
+                "virtual_l4_s": 7.572889999999999
+              },
+              {
+                "prompt_tokens": 8780,
+                "completion_tokens": 261,
+                "virtual_l4_s": 8.32664
+              },
+              {
+                "prompt_tokens": 9321,
+                "completion_tokens": 122,
+                "virtual_l4_s": 4.411745
+              },
+              {
+                "prompt_tokens": 9657,
+                "completion_tokens": 363,
+                "virtual_l4_s": 11.253675000000001
+              },
+              {
+                "prompt_tokens": 10412,
+                "completion_tokens": 395,
+                "virtual_l4_s": 12.509110000000002
+              },
+              {
+                "prompt_tokens": 10879,
+                "completion_tokens": 56,
+                "virtual_l4_s": 2.5389749999999998
+              },
+              {
+                "prompt_tokens": 10993,
+                "completion_tokens": 672,
+                "virtual_l4_s": 20.104074999999998
+              },
+              {
+                "prompt_tokens": 11718,
+                "completion_tokens": 602,
+                "virtual_l4_s": 18.542540000000002
+              },
+              {
+                "prompt_tokens": 12578,
+                "completion_tokens": 182,
+                "virtual_l4_s": 6.544989999999999
+              },
+              {
+                "prompt_tokens": 13020,
+                "completion_tokens": 95,
+                "virtual_l4_s": 3.76658
+              },
+              {
+                "prompt_tokens": 13599,
+                "completion_tokens": 193,
+                "virtual_l4_s": 6.725155000000001
+              },
+              {
+                "prompt_tokens": 13881,
+                "completion_tokens": 48,
+                "virtual_l4_s": 2.3452349999999997
+              },
+              {
+                "prompt_tokens": 14077,
+                "completion_tokens": 42,
+                "virtual_l4_s": 2.123275
+              },
+              {
+                "prompt_tokens": 15422,
+                "completion_tokens": 399,
+                "virtual_l4_s": 13.30736
+              },
+              {
+                "prompt_tokens": 15928,
+                "completion_tokens": 19,
+                "virtual_l4_s": 1.77428
+              },
+              {
+                "prompt_tokens": 15984,
+                "completion_tokens": 83,
+                "virtual_l4_s": 3.3164599999999997
+              }
+            ],
+            "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+            "real_l4_qualified": false
+          }
+        },
+        {
+          "attempt": 2,
+          "recovered_from_artifacts": true,
+          "error": "ValueError: Every original action must be retained exactly once or explicitly classified as omitted",
+          "failure_sha256": "77aff99f90de2cbf9510c4bd6b8bd30f6b00329fc4980ee8a5f0692684902530"
+        },
+        {
+          "attempt": 3,
+          "recovered_from_artifacts": true,
+          "error": "ValueError: Student replay may edit only final production paths, not tests or scratch files",
+          "failure_sha256": "8afb192ffdd3eb81b68a75fb143ed53ce7a58987798c322a87ea33ccb03a52b1",
+          "budget": {
+            "passed": true,
+            "errors": [],
+            "sequence_tokens": 16080,
+            "max_context_tokens": 16080,
+            "generated_tokens": 5154,
+            "tool_calls": 24,
+            "turns": 25,
+            "tool_wall_s": 7.660203846928198,
+            "virtual_l4_s": 180.84786384692822,
+            "per_request": [
+              {
+                "prompt_tokens": 2547,
+                "completion_tokens": 399,
+                "virtual_l4_s": 13.428614999999997
+              },
+              {
+                "prompt_tokens": 3018,
+                "completion_tokens": 79,
+                "virtual_l4_s": 2.7740799999999997
+              },
+              {
+                "prompt_tokens": 4033,
+                "completion_tokens": 74,
+                "virtual_l4_s": 3.0607649999999995
+              },
+              {
+                "prompt_tokens": 4686,
+                "completion_tokens": 70,
+                "virtual_l4_s": 2.7312999999999996
+              },
+              {
+                "prompt_tokens": 5071,
+                "completion_tokens": 81,
+                "virtual_l4_s": 2.885455
+              },
+              {
+                "prompt_tokens": 5919,
+                "completion_tokens": 59,
+                "virtual_l4_s": 2.6157649999999997
+              },
+              {
+                "prompt_tokens": 6532,
+                "completion_tokens": 79,
+                "virtual_l4_s": 3.0653299999999994
+              },
+              {
+                "prompt_tokens": 7344,
+                "completion_tokens": 176,
+                "virtual_l4_s": 6.050599999999999
+              },
+              {
+                "prompt_tokens": 7730,
+                "completion_tokens": 333,
+                "virtual_l4_s": 10.31519
+              },
+              {
+                "prompt_tokens": 8317,
+                "completion_tokens": 228,
+                "virtual_l4_s": 7.451665
+              },
+              {
+                "prompt_tokens": 8749,
+                "completion_tokens": 257,
+                "virtual_l4_s": 8.206574999999999
+              },
+              {
+                "prompt_tokens": 9286,
+                "completion_tokens": 125,
+                "virtual_l4_s": 4.49376
+              },
+              {
+                "prompt_tokens": 9625,
+                "completion_tokens": 360,
+                "virtual_l4_s": 11.167285
+              },
+              {
+                "prompt_tokens": 10377,
+                "completion_tokens": 394,
+                "virtual_l4_s": 12.476215
+              },
+              {
+                "prompt_tokens": 10843,
+                "completion_tokens": 55,
+                "virtual_l4_s": 2.507405
+              },
+              {
+                "prompt_tokens": 10956,
+                "completion_tokens": 658,
+                "virtual_l4_s": 19.696749999999998
+              },
+              {
+                "prompt_tokens": 11667,
+                "completion_tokens": 602,
+                "virtual_l4_s": 18.530075
+              },
+              {
+                "prompt_tokens": 12527,
+                "completion_tokens": 179,
+                "virtual_l4_s": 6.4554849999999995
+              },
+              {
+                "prompt_tokens": 12966,
+                "completion_tokens": 90,
+                "virtual_l4_s": 3.61704
+              },
+              {
+                "prompt_tokens": 13540,
+                "completion_tokens": 198,
+                "virtual_l4_s": 6.86296
+              },
+              {
+                "prompt_tokens": 13827,
+                "completion_tokens": 48,
+                "virtual_l4_s": 2.345715
+              },
+              {
+                "prompt_tokens": 14023,
+                "completion_tokens": 43,
+                "virtual_l4_s": 2.149205
+              },
+              {
+                "prompt_tokens": 15369,
+                "completion_tokens": 399,
+                "virtual_l4_s": 13.305134999999998
+              },
+              {
+                "prompt_tokens": 15875,
+                "completion_tokens": 23,
+                "virtual_l4_s": 1.886965
+              },
+              {
+                "prompt_tokens": 15935,
+                "completion_tokens": 145,
+                "virtual_l4_s": 5.108325000000001
+              }
+            ],
+            "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+            "real_l4_qualified": false
+          }
+        }
+      ],
+      "recovered_from_artifacts": true,
+      "solve_sha256": "0c9bf76d4b434c3a9de4543df865a2ae636e3e168261cf50cbc03b5cf5e549f3",
+      "verified": true,
+      "verification_sha256": "de8b32742be511712fda4f10eb53e4aa2665044ad8da16d96f47a9e3842acafe"
+    },
+    {
+      "teacher_attempt": 1,
+      "solver_error": null,
+      "compressions": [
+        {
+          "attempt": 0,
+          "recovered_from_artifacts": true,
+          "error": "ValidationError: 2 validation errors for EvidenceSelection\nomissions.5.category\n  Input should be 'duplicate', 'unrelated_detour', 'superseded_edit' or 'failed_detour' [type=literal_error, input_value='superseded_detour', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error\nomissions.6.category\n  Input should be 'duplicate', 'unrelated_detour', 'superseded_edit' or 'failed_detour' [type=literal_error, input_value='superseded_detour', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error",
+          "failure_sha256": "8f8b21d7f06f92412fba3e84656d6954ca63cac6651d827f3d5c82e284414292"
+        },
+        {
+          "attempt": 1,
+          "recovered_from_artifacts": true,
+          "error": "ValueError: Causal-prefix review rejected rationale: The analysis asserts components 'are now sanitized individually', but no supplied action defines or sanitizes the native query via _format_native_query; that function was only referenced in an edit and the earlier probe showed it does not exist (ImportError). Its behavior (wrapping in {% raw %}) is unverified.; The claim that the raw-wrapped SQL 'must keep its {% raw %} markers intact' presumes the pending/future _format_native_query implementation and its output, which has not been observed.; Removing the whole-string safe_description call means metadata/header text is only partially covered; whether the assembled description is Jinja-safe is unknown until the missing _format_native_query is actually implemented and tested.",
+          "failure_sha256": "d55fa6c3e417c090d7c42e0917bb4d1b28ec83bcbd1c2d4161ec18c8e0f0d32f",
+          "budget": {
+            "passed": true,
+            "errors": [],
+            "sequence_tokens": 15036,
+            "max_context_tokens": 15036,
+            "generated_tokens": 4672,
+            "tool_calls": 23,
+            "turns": 24,
+            "tool_wall_s": 7.580075812002178,
+            "virtual_l4_s": 164.87013581200222,
+            "per_request": [
+              {
+                "prompt_tokens": 2547,
+                "completion_tokens": 417,
+                "virtual_l4_s": 13.948815
+              },
+              {
+                "prompt_tokens": 3036,
+                "completion_tokens": 78,
+                "virtual_l4_s": 2.7585900000000003
+              },
+              {
+                "prompt_tokens": 4050,
+                "completion_tokens": 73,
+                "virtual_l4_s": 3.03211
+              },
+              {
+                "prompt_tokens": 4849,
+                "completion_tokens": 74,
+                "virtual_l4_s": 2.9566049999999997
+              },
+              {
+                "prompt_tokens": 5238,
+                "completion_tokens": 73,
+                "virtual_l4_s": 2.6661999999999995
+              },
+              {
+                "prompt_tokens": 5736,
+                "completion_tokens": 62,
+                "virtual_l4_s": 2.4509
+              },
+              {
+                "prompt_tokens": 5987,
+                "completion_tokens": 81,
+                "virtual_l4_s": 2.843375
+              },
+              {
+                "prompt_tokens": 7223,
+                "completion_tokens": 178,
+                "virtual_l4_s": 6.394304999999999
+              },
+              {
+                "prompt_tokens": 7611,
+                "completion_tokens": 339,
+                "virtual_l4_s": 10.483425
+              },
+              {
+                "prompt_tokens": 8204,
+                "completion_tokens": 229,
+                "virtual_l4_s": 7.47849
+              },
+              {
+                "prompt_tokens": 8637,
+                "completion_tokens": 261,
+                "virtual_l4_s": 8.316704999999999
+              },
+              {
+                "prompt_tokens": 9178,
+                "completion_tokens": 127,
+                "virtual_l4_s": 4.54838
+              },
+              {
+                "prompt_tokens": 9519,
+                "completion_tokens": 355,
+                "virtual_l4_s": 11.018334999999999
+              },
+              {
+                "prompt_tokens": 10266,
+                "completion_tokens": 395,
+                "virtual_l4_s": 12.49556
+              },
+              {
+                "prompt_tokens": 10733,
+                "completion_tokens": 58,
+                "virtual_l4_s": 2.588745
+              },
+              {
+                "prompt_tokens": 10849,
+                "completion_tokens": 493,
+                "virtual_l4_s": 14.924435
+              },
+              {
+                "prompt_tokens": 11423,
+                "completion_tokens": 100,
+                "virtual_l4_s": 3.914325
+              },
+              {
+                "prompt_tokens": 11696,
+                "completion_tokens": 91,
+                "virtual_l4_s": 3.46155
+              },
+              {
+                "prompt_tokens": 11967,
+                "completion_tokens": 91,
+                "virtual_l4_s": 3.475075
+              },
+              {
+                "prompt_tokens": 12245,
+                "completion_tokens": 454,
+                "virtual_l4_s": 13.985895
+              },
+              {
+                "prompt_tokens": 12920,
+                "completion_tokens": 501,
+                "virtual_l4_s": 15.655249999999999
+              },
+              {
+                "prompt_tokens": 13554,
+                "completion_tokens": 39,
+                "virtual_l4_s": 2.3100300000000002
+              },
+              {
+                "prompt_tokens": 14896,
+                "completion_tokens": 19,
+                "virtual_l4_s": 2.2943599999999997
+              },
+              {
+                "prompt_tokens": 14952,
+                "completion_tokens": 84,
+                "virtual_l4_s": 3.2885999999999997
+              }
+            ],
+            "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+            "real_l4_qualified": false
+          }
+        },
+        {
+          "attempt": 2,
+          "recovered_from_artifacts": true,
+          "error": "ValueError: Causal-prefix review rejected rationale: The analysis asserts safe_description 'appears to only rewrite {{...}} expressions' before the file has been read; its contents are not yet available evidence. The prior grep and tests only show the function exists and is called, not what transformations it performs. It should instead state the intent, e.g. 'Read safe_description to inspect its current escaping and check whether {% %} and {# #} are handled.'",
+          "failure_sha256": "e535c98c1a7a896ccca855fc5ec6c1a7f351a2dbee2e816b6cd6cd4afdc63a56",
+          "budget": {
+            "passed": true,
+            "errors": [],
+            "sequence_tokens": 16112,
+            "max_context_tokens": 16112,
+            "generated_tokens": 4847,
+            "tool_calls": 24,
+            "turns": 25,
+            "tool_wall_s": 8.082970783871133,
+            "virtual_l4_s": 172.43705078387111,
+            "per_request": [
+              {
+                "prompt_tokens": 2547,
+                "completion_tokens": 416,
+                "virtual_l4_s": 13.919915
+              },
+              {
+                "prompt_tokens": 3035,
+                "completion_tokens": 79,
+                "virtual_l4_s": 2.786745
+              },
+              {
+                "prompt_tokens": 4050,
+                "completion_tokens": 76,
+                "virtual_l4_s": 3.1194999999999995
+              },
+              {
+                "prompt_tokens": 4852,
+                "completion_tokens": 75,
+                "virtual_l4_s": 2.98774
+              },
+              {
+                "prompt_tokens": 5242,
+                "completion_tokens": 78,
+                "virtual_l4_s": 2.81161
+              },
+              {
+                "prompt_tokens": 5745,
+                "completion_tokens": 64,
+                "virtual_l4_s": 2.512645
+              },
+              {
+                "prompt_tokens": 5998,
+                "completion_tokens": 82,
+                "virtual_l4_s": 2.8742599999999996
+              },
+              {
+                "prompt_tokens": 7235,
+                "completion_tokens": 97,
+                "virtual_l4_s": 4.054755
+              },
+              {
+                "prompt_tokens": 8198,
+                "completion_tokens": 181,
+                "virtual_l4_s": 6.34626
+              },
+              {
+                "prompt_tokens": 8589,
+                "completion_tokens": 331,
+                "virtual_l4_s": 10.308085
+              },
+              {
+                "prompt_tokens": 9174,
+                "completion_tokens": 229,
+                "virtual_l4_s": 7.52632
+              },
+              {
+                "prompt_tokens": 9607,
+                "completion_tokens": 258,
+                "virtual_l4_s": 8.283355
+              },
+              {
+                "prompt_tokens": 10145,
+                "completion_tokens": 117,
+                "virtual_l4_s": 4.310495
+              },
+              {
+                "prompt_tokens": 10476,
+                "completion_tokens": 370,
+                "virtual_l4_s": 11.49757
+              },
+              {
+                "prompt_tokens": 11238,
+                "completion_tokens": 395,
+                "virtual_l4_s": 12.55937
+              },
+              {
+                "prompt_tokens": 11705,
+                "completion_tokens": 67,
+                "virtual_l4_s": 2.902305
+              },
+              {
+                "prompt_tokens": 11830,
+                "completion_tokens": 499,
+                "virtual_l4_s": 15.158
+              },
+              {
+                "prompt_tokens": 12410,
+                "completion_tokens": 101,
+                "virtual_l4_s": 4.00165
+              },
+              {
+                "prompt_tokens": 12720,
+                "completion_tokens": 87,
+                "virtual_l4_s": 3.4278000000000004
+              },
+              {
+                "prompt_tokens": 12986,
+                "completion_tokens": 81,
+                "virtual_l4_s": 3.23867
+              },
+              {
+                "prompt_tokens": 13254,
+                "completion_tokens": 433,
+                "virtual_l4_s": 13.42759
+              },
+              {
+                "prompt_tokens": 13908,
+                "completion_tokens": 507,
+                "virtual_l4_s": 15.868499999999997
+              },
+              {
+                "prompt_tokens": 14548,
+                "completion_tokens": 39,
+                "virtual_l4_s": 2.36884
+              },
+              {
+                "prompt_tokens": 15890,
+                "completion_tokens": 19,
+                "virtual_l4_s": 2.34903
+              },
+              {
+                "prompt_tokens": 15946,
+                "completion_tokens": 166,
+                "virtual_l4_s": 5.71307
+              }
+            ],
+            "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+            "real_l4_qualified": false
+          }
+        },
+        {
+          "attempt": 3,
+          "recovered_from_artifacts": true,
+          "error": "ValueError: Read the complete old_string before editing dbtmetabase/format.py",
+          "failure_sha256": "0f230e0cfd672ed9009a522b23e41d2047079b8fc46ed365522df3a57b469e56",
+          "budget": {
+            "passed": true,
+            "errors": [],
+            "sequence_tokens": 13539,
+            "max_context_tokens": 13539,
+            "generated_tokens": 4702,
+            "tool_calls": 21,
+            "turns": 22,
+            "tool_wall_s": 8.750213336083107,
+            "virtual_l4_s": 164.44526833608313,
+            "per_request": [
+              {
+                "prompt_tokens": 2547,
+                "completion_tokens": 420,
+                "virtual_l4_s": 14.035515
+              },
+              {
+                "prompt_tokens": 3039,
+                "completion_tokens": 79,
+                "virtual_l4_s": 2.789725
+              },
+              {
+                "prompt_tokens": 4054,
+                "completion_tokens": 78,
+                "virtual_l4_s": 3.17752
+              },
+              {
+                "prompt_tokens": 4858,
+                "completion_tokens": 79,
+                "virtual_l4_s": 3.1050499999999994
+              },
+              {
+                "prompt_tokens": 5252,
+                "completion_tokens": 74,
+                "virtual_l4_s": 2.6993199999999997
+              },
+              {
+                "prompt_tokens": 5751,
+                "completion_tokens": 82,
+                "virtual_l4_s": 3.0304149999999996
+              },
+              {
+                "prompt_tokens": 6988,
+                "completion_tokens": 178,
+                "virtual_l4_s": 6.38207
+              },
+              {
+                "prompt_tokens": 7376,
+                "completion_tokens": 341,
+                "virtual_l4_s": 10.5283
+              },
+              {
+                "prompt_tokens": 7971,
+                "completion_tokens": 229,
+                "virtual_l4_s": 7.467055
+              },
+              {
+                "prompt_tokens": 8404,
+                "completion_tokens": 264,
+                "virtual_l4_s": 8.39059
+              },
+              {
+                "prompt_tokens": 8948,
+                "completion_tokens": 126,
+                "virtual_l4_s": 4.5089
+              },
+              {
+                "prompt_tokens": 9288,
+                "completion_tokens": 362,
+                "virtual_l4_s": 11.20724
+              },
+              {
+                "prompt_tokens": 10042,
+                "completion_tokens": 397,
+                "virtual_l4_s": 12.54587
+              },
+              {
+                "prompt_tokens": 10511,
+                "completion_tokens": 60,
+                "virtual_l4_s": 2.635715
+              },
+              {
+                "prompt_tokens": 10629,
+                "completion_tokens": 518,
+                "virtual_l4_s": 15.636214999999998
+              },
+              {
+                "prompt_tokens": 11228,
+                "completion_tokens": 107,
+                "virtual_l4_s": 4.12315
+              },
+              {
+                "prompt_tokens": 11508,
+                "completion_tokens": 92,
+                "virtual_l4_s": 3.48494
+              },
+              {
+                "prompt_tokens": 11744,
+                "completion_tokens": 98,
+                "virtual_l4_s": 3.6409599999999998
+              },
+              {
+                "prompt_tokens": 12030,
+                "completion_tokens": 449,
+                "virtual_l4_s": 13.83509
+              },
+              {
+                "prompt_tokens": 12700,
+                "completion_tokens": 529,
+                "virtual_l4_s": 16.448900000000002
+              },
+              {
+                "prompt_tokens": 13362,
+                "completion_tokens": 30,
+                "virtual_l4_s": 2.05869
+              },
+              {
+                "prompt_tokens": 13429,
+                "completion_tokens": 110,
+                "virtual_l4_s": 3.963825
+              }
+            ],
+            "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+            "real_l4_qualified": false
+          }
+        }
+      ],
+      "recovered_from_artifacts": true,
+      "solve_sha256": "144844aa0cfb71ed11bfdee448aeae8c026395a9a43c88306995d28d47aff5d2",
+      "verified": true,
+      "verification_sha256": "373e62089c930a25f4245e264d16e3b5659ab67885573bdb3139ed829a3ec097"
+    },
+    {
+      "teacher_attempt": 2,
+      "solver_error": null,
+      "compressions": [],
+      "recovered_from_artifacts": true,
+      "solve_sha256": "23e9f683667fd1dbd9a7f8efddda3dc1ab24e79bd47a9b06a117fd303b5c5be5"
+    }
+  ],
+  "judging": {
+    "accepted": true,
+    "result_sha256": "c0a2f8c47a70f6ae21435bb5674eb50f491ed0d74de32d2d06b78d67b549624c",
+    "reason": "The patch wraps native queries containing Jinja-like delimiters in {% raw %} blocks and extends safe_description to neutralize {% %} and {# #} syntax, directly addressing the dbt parse failure. The refactoring of query formatting into _format_native_query preserves the existing code-block behavior for non-Jinja queries.",
+    "selected_attempt": 1
+  },
+  "error": "TimeoutExpired: Docker cleanup escaped the worker; terminal operational rejection",
+  "wall_s": null,
+  "operational_finalization": {
+    "schema": "teacher_cleanup_failure_finalization_v1",
+    "registration_sha256": "a3cdeebdf5e09e15a0591ddd6a9c4c81e88e45e78d882fbb763c90785339e012",
+    "controller_log_sha256": "d8d1cc25a7944f555306f5b5429c02fa5c4ecb0bf3b6edca4b9aa53f8e81c869",
+    "original_worker_checkpoint_missing": true,
+    "rerun_or_new_inference": false,
+    "unknown_task_wall_s": true,
+    "unknown_unfinished_verification": true
+  }
+}

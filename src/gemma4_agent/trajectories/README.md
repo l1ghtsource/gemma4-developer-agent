@@ -92,7 +92,7 @@ must exercise accepted and rejected cases before a full research collection star
 A semantic model verdict and deterministic replay establish collection gates,
 not improved Gemma solve quality or permission to start training.
 
-### Prepared prefix-only annotation revision
+### Prefix-only annotation revision
 
 Version5 with `rationale_mode=prefix_only` separates action selection from annotation.
 Its conservative selector also protects the first distinct successful file
@@ -121,9 +121,12 @@ request and answer is costed, and the independent auditor reconstructs the exact
 allowed prefix and annotations from provider journals. Existing semantic, prefix,
 native and Gemma budget/mask checks still apply. Restricted inputs reduce hindsight
 exposure but do not guarantee factual prose; final manual review remains mandatory.
-This prepared implementation has CPU behavioral checks only. It requires separately
-frozen actual GLM/native compatibility gates and a new immutable research registration
-before use; the running version4 campaign is unchanged.
+CPU behavioral checks are complete. A separately frozen two-case actual GLM/native
+compatibility check is running on retained original executions. This is diagnostic
+reuse, not fresh collection yield. Inspect its actual annotations, source retention,
+error recovery and complete incremental usage before claiming capability. A new
+immutable research registration is required before any full collection; the completed
+version4 campaign remains unchanged.
 
 ## Inputs and execution
 
@@ -133,6 +136,15 @@ owner-family exclusions, licenses, image IDs, policies and 100 task IDs before
 teacher inference. Never reselect IDs by results. Actual model/action replay
 fixtures gate each registered implementation before the full collection; fixture
 observations and cost stay separate from research outcomes.
+
+Workers record terminal checkpoints even when container cleanup raises, preserving
+any earlier error and the candidate verdict before cleanup. Cleanup failure rejects
+export rather than silently losing the outcome. For a historical exited controller
+without a checkpoint, `python -m scripts.trajectories.finalize` accepts only a
+separately pinned incident registration proving the exact frozen task, container and
+cleanup traceback. It appends the single missing operational outcome, preserving
+existing artifacts and unavailable verification/time as unknown; it never reruns the
+solver or overwrites results.
 
 Repository checks use Python 3.13 with `uv run --locked`. Live ADK execution uses
 the pinned official Python 3.12 evaluator environment and its SDK. Transformers

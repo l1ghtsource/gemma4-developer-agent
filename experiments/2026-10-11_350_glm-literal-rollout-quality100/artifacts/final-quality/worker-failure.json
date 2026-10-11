@@ -1,0 +1,9 @@
+{
+  "schema": "teacher_cleanup_failure_finalization_v1",
+  "registration_sha256": "a3cdeebdf5e09e15a0591ddd6a9c4c81e88e45e78d882fbb763c90785339e012",
+  "controller_log_sha256": "d8d1cc25a7944f555306f5b5429c02fa5c4ecb0bf3b6edca4b9aa53f8e81c869",
+  "original_worker_checkpoint_missing": true,
+  "rerun_or_new_inference": false,
+  "unknown_task_wall_s": true,
+  "unknown_unfinished_verification": true
+}

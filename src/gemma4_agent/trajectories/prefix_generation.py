@@ -14,11 +14,11 @@ from gemma4_agent.trajectories.contracts import (
 
 
 class ActionIntention(StrictRecord):
-    analysis: str = Field(min_length=1, max_length=1000)
+    analysis: str = Field(min_length=1, max_length=400)
 
 
 class FinalSummary(StrictRecord):
-    final: str = Field(min_length=1, max_length=2000)
+    final: str = Field(min_length=1, max_length=1200)
 
 
 def rationale_request(

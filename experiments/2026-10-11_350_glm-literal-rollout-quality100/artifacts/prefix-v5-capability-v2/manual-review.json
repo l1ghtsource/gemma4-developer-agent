@@ -1,0 +1,107 @@
+{
+  "diagnostic_only": true,
+  "planned_capability_cases": 2,
+  "automatic_accepted": 2,
+  "independent_audit_accepted": 2,
+  "manually_reviewed": 2,
+  "manually_approved": 0,
+  "manually_held": 2,
+  "registration_sha256": "dc1102d3987d9525fdde379b8b7642a923a18d6ac3d9d7b3ac70ff83b49ca401",
+  "result_sha256": "47158be7f8e5bda22151cd40202ce8c86726039de5b5c89a8233f42c679bcecc",
+  "fresh_cost": {
+    "calls": 97,
+    "prompt_tokens": 540863,
+    "completion_tokens": 15490,
+    "reasoning_tokens": 2235,
+    "summed_call_wall_s": 301.09364221495343,
+    "unknown_usage": [],
+    "complete": true
+  },
+  "seeded350_cost_not_spent_again": {
+    "calls": 28,
+    "prompt_tokens": 234773,
+    "completion_tokens": 11320,
+    "reasoning_tokens": 5418,
+    "summed_call_wall_s": 272.60174256394384,
+    "unknown_usage": [],
+    "complete": true
+  },
+  "records": [
+    {
+      "instance_id": "beartype__beartype-654",
+      "automatic_and_audit_accepted": true,
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "review_scope": "Full issue, every intention/action/comment/observation, source reads, omissions, patch, final summary, replay budgets and independent audit; prefix writer delivery bound by registered audit.",
+      "findings": [
+        {
+          "kind": "unexecuted_representation_equality",
+          "action": "final_summary",
+          "detail": "The final says the1-tuple repr matches the plain form. The actual edge command prints only repr(b) and checks type(a) is type(b); it never compares repr(a) and repr(b)."
+        }
+      ],
+      "hashes": {
+        "sft.json": "b40ecf0b6ddef41052fe6ccc15de112cd03305aca22767c54efd0559b2d30fcf",
+        "tools.jsonl": "5d4293894b1537ef1f1fcaaf2ee145001f5974d01d455cbfd82448e2e9f05a3c",
+        "evidence-plan.json": "d250d5046f1c311fee66f109b185dc83a001c8d5cc408ecedbf2fba3ae2f994d",
+        "patch.diff": "e6ba08126b4f06e9ec58b8020375bffe01b8366bbd1c1b92726879094f1e1f29"
+      },
+      "retained_strengths": "Actual public base/fix checks, supporting source, production edits and native-positive real replay; beartype masked Git fatal and actual recovery retained.",
+      "budget": {
+        "passed": true,
+        "errors": [],
+        "sequence_tokens": 13012,
+        "max_context_tokens": 13012,
+        "generated_tokens": 4640,
+        "tool_calls": 17,
+        "turns": 18,
+        "tool_wall_s": 4.009047681931406,
+        "virtual_l4_s": 155.05208768193143,
+        "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+        "real_l4_qualified": false
+      }
+    },
+    {
+      "instance_id": "jsonpath-ng__jsonpath-ng-241",
+      "automatic_and_audit_accepted": true,
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "review_scope": "Full issue, every intention/action/comment/observation, source reads, omissions, patch, final summary, replay budgets and independent audit; prefix writer delivery bound by registered audit.",
+      "findings": [
+        {
+          "kind": "incorrect_numeric_diagnosis",
+          "actions": [
+            5,
+            6,
+            7,
+            9,
+            "final_summary"
+          ],
+          "detail": "The writer repeatedly claims =0.0 fails to match int0 and suggests0.0 should not equal int0 under strict typing. The issue and base check show the float query already matches A,C; the faulty extra match is0.6 truncated by int(), not equality of0.0 and0. Correct source/edit/native behavior does not justify these erroneous explanations."
+        }
+      ],
+      "hashes": {
+        "sft.json": "ea2907f0e60d71663ef47eb1967cd4684fa0aeaa2cc05dd456527615d81521cf",
+        "tools.jsonl": "fe0f81b4112e074b5bf4ab8156c3980495a07ad7dabe4e93defa5fd82755ae58",
+        "evidence-plan.json": "e11af0b676d925d660d5e7374832277d5c4dc725db3dc1d456a7fa784bfed502",
+        "patch.diff": "94869cc41db368cf54513f6778105ec08c8a0419f76222f5868b4a0b9281e1e9"
+      },
+      "retained_strengths": "Actual public base/fix checks, supporting source, production edits and native-positive real replay; beartype masked Git fatal and actual recovery retained.",
+      "budget": {
+        "passed": true,
+        "errors": [],
+        "sequence_tokens": 11748,
+        "max_context_tokens": 11748,
+        "generated_tokens": 3497,
+        "tool_calls": 14,
+        "turns": 15,
+        "tool_wall_s": 11.176235347869806,
+        "virtual_l4_s": 126.41851034786981,
+        "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+        "real_l4_qualified": false
+      }
+    }
+  ],
+  "full100_or_quality_claim": false,
+  "training_started": false
+}

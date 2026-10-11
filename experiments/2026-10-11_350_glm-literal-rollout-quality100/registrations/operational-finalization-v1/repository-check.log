@@ -1,0 +1,148 @@
+uv --no-config run --locked ruff check .
+All checks passed!
+uv --no-config run --locked ruff format --check .
+710 files already formatted
+uv --no-config run --locked ty check
+All checks passed!
+uv --no-config run --locked pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.1.1, pluggy-1.6.0
+rootdir: /Users/tochkamac/Documents/GitHub/gemma4-developer-agent
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.12.3, anyio-4.15.1
+collected 1220 items
+
+tests/data_pipeline/test_build.py ........                               [  0%]
+tests/data_pipeline/test_corpus_export.py ......                         [  1%]
+tests/data_pipeline/test_corpus_sync.py ..                               [  1%]
+tests/data_pipeline/test_curation.py ...............                     [  2%]
+tests/data_pipeline/test_discovery.py .........                          [  3%]
+tests/data_pipeline/test_failure_modes.py ....                           [  3%]
+tests/data_pipeline/test_fast_collection.py ............................ [  5%]
+.................                                                        [  7%]
+tests/data_pipeline/test_hydration.py ...                                [  7%]
+tests/data_pipeline/test_isolation.py ......                             [  8%]
+tests/data_pipeline/test_mass_verification.py .......................... [ 10%]
+.....                                                                    [ 10%]
+tests/data_pipeline/test_provenance_edges.py ..                          [ 10%]
+tests/data_pipeline/test_quality.py ..............                       [ 11%]
+tests/data_pipeline/test_queue.py .......                                [ 12%]
+tests/data_pipeline/test_source_batch.py ......                          [ 12%]
+tests/data_pipeline/test_verification.py ............                    [ 13%]
+tests/data_pipeline/test_wheelhouse_indexes.py ...                       [ 14%]
+tests/discussions/test_discussion_snapshot.py .......                    [ 14%]
+tests/harnesses/test_adaptive_compute.py ....................            [ 16%]
+tests/harnesses/test_alpha_candidates.py ............................... [ 18%]
+..................................................................       [ 24%]
+tests/harnesses/test_caller_audit.py .......................             [ 26%]
+tests/harnesses/test_candidates.py ...                                   [ 26%]
+tests/harnesses/test_contract_context.py ....                            [ 26%]
+tests/harnesses/test_contract_systems.py ............                    [ 27%]
+tests/harnesses/test_import_probe.py ........                            [ 28%]
+tests/harnesses/test_kaggle_improvement.py ............................. [ 30%]
+........................................................................ [ 36%]
+........................                                                 [ 38%]
+tests/harnesses/test_kaggle_recovery.py .........                        [ 39%]
+tests/harnesses/test_kaggle_workspace.py .....                           [ 39%]
+tests/harnesses/test_native.py ........................                  [ 41%]
+tests/harnesses/test_native_agentless_context.py ...........             [ 42%]
+tests/harnesses/test_native_agentless_structure.py .....                 [ 43%]
+tests/harnesses/test_native_context.py .....                             [ 43%]
+tests/harnesses/test_native_gemma.py .....                               [ 43%]
+tests/harnesses/test_native_opencode.py ...................              [ 45%]
+tests/harnesses/test_native_opencode_assets.py ....                      [ 45%]
+tests/harnesses/test_native_openhands.py .............                   [ 46%]
+tests/harnesses/test_native_provider_budget.py ....................      [ 48%]
+tests/harnesses/test_native_qwen.py .......                              [ 49%]
+tests/harnesses/test_native_qwen_context.py .....                        [ 49%]
+tests/harnesses/test_native_repograph.py ......................          [ 51%]
+tests/harnesses/test_native_repograph_agentless.py ..                    [ 51%]
+tests/harnesses/test_native_repograph_context.py ...                     [ 51%]
+tests/harnesses/test_native_socket.py ..                                 [ 51%]
+tests/harnesses/test_native_swe_context.py ....                          [ 52%]
+tests/harnesses/test_native_swe_environment.py ....                      [ 52%]
+tests/harnesses/test_patch_review.py .............                       [ 53%]
+tests/harnesses/test_repair_helper.py ...                                [ 53%]
+tests/harnesses/test_workbench.py ...........                            [ 54%]
+tests/quality/test_project_docs.py ...................................   [ 57%]
+tests/runtime/test_candidate_registration.py .......                     [ 58%]
+tests/runtime/test_diagnostics.py ......                                 [ 58%]
+tests/runtime/test_gemma4_parser.py .........                            [ 59%]
+tests/runtime/test_request_audit.py ...........................          [ 61%]
+tests/runtime/test_research_state.py .............                       [ 62%]
+tests/runtime/test_runtime_tools.py ............                         [ 63%]
+tests/runtime/test_sample_registration.py ..                             [ 63%]
+tests/runtime/test_sandbox_storage.py ....                               [ 64%]
+tests/runtime/test_serving_overlay.py ...                                [ 64%]
+tests/runtime/test_submission_settings.py .....                          [ 64%]
+tests/runtime/test_task_wheels.py ..                                     [ 65%]
+tests/trajectories/test_audit.py .........................               [ 67%]
+tests/trajectories/test_curation.py .........                            [ 67%]
+tests/trajectories/test_factory.py ..............................        [ 70%]
+tests/trajectories/test_guided.py .......................                [ 72%]
+tests/trajectories/test_prefix_generation.py .......                     [ 72%]
+tests/trajectories/test_quality.py .....                                 [ 73%]
+tests/trajectories/test_recovery.py ...........                          [ 74%]
+tests/trajectories/test_three_stage.py ................................. [ 76%]
+....................................                                     [ 79%]
+tests/validation/test_budget_overlay.py .......                          [ 80%]
+tests/validation/test_compaction_metadata.py .....                       [ 80%]
+tests/validation/test_compatibility_fixture.py .......                   [ 81%]
+tests/validation/test_contract_probe.py .............                    [ 82%]
+tests/validation/test_development_study.py ............................. [ 84%]
+.............                                                            [ 85%]
+tests/validation/test_expert_probe.py ..........................         [ 87%]
+tests/validation/test_failure_analysis.py ..                             [ 88%]
+tests/validation/test_gold_health.py .............                       [ 89%]
+tests/validation/test_http_observer.py ................                  [ 90%]
+tests/validation/test_kaggle_pool.py ...................                 [ 91%]
+tests/validation/test_kaggle_resume.py ....                              [ 92%]
+tests/validation/test_l4_clock.py ..........                             [ 93%]
+tests/validation/test_process_cleanup.py ...                             [ 93%]
+tests/validation/test_review_probe.py ........                           [ 94%]
+tests/validation/test_search_cohort.py ........                          [ 94%]
+tests/validation/test_serving_health.py ..                               [ 94%]
+tests/validation/test_study_analysis.py ..........                       [ 95%]
+tests/validation/test_thought_history_probe.py .............             [ 96%]
+tests/validation/test_throughput.py .                                    [ 96%]
+tests/validation/test_trace_audit.py ..........................          [ 98%]
+tests/validation/test_validation_tools.py .............                  [100%]
+
+=============================== warnings summary ===============================
+tests/harnesses/test_native_repograph.py::test_original_consumer_reference_scope[line0-fl/localize.py]
+tests/harnesses/test_native_repograph.py::test_original_consumer_reference_scope[line0-repair/repair.py]
+tests/harnesses/test_native_repograph.py::test_original_consumer_reference_scope[6-fl/localize.py]
+tests/harnesses/test_native_repograph.py::test_original_consumer_reference_scope[6-repair/repair.py]
+tests/harnesses/test_native_repograph.py::test_original_consumer_reference_scope[-1-fl/localize.py]
+tests/harnesses/test_native_repograph.py::test_original_consumer_reference_scope[-1-repair/repair.py]
+tests/harnesses/test_native_repograph.py::test_consumer_ast_matches_native_paths_and_async
+tests/harnesses/test_native_repograph.py::test_single_task_is_not_skipped_by_original_resume_offset
+tests/harnesses/test_native_repograph.py::test_agent_recipe_and_prompts_remain_pinned
+  agentless/repair/repair.py:712: SyntaxWarning: invalid escape sequence '\ '
+
+tests/harnesses/test_native_repograph.py::test_original_consumer_reference_scope[line0-repair/repair.py]
+tests/harnesses/test_native_repograph.py::test_original_consumer_reference_scope[6-repair/repair.py]
+tests/harnesses/test_native_repograph.py::test_original_consumer_reference_scope[-1-repair/repair.py]
+  <unknown>:712: SyntaxWarning: invalid escape sequence '\ '
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 1220 passed, 12 warnings in 52.07s ======================
+uv --no-config run --locked python -m scripts.quality.check_project_docs
+{
+  "status": "passed",
+  "maintained_files_checked": 38450,
+  "active_split": "cv_v2",
+  "id_hashes_preserved": true,
+  "english_cyrillic_check": "passed; raw source content excluded",
+  "local_links": "passed",
+  "markdown_anchors": "passed",
+  "skill_discovery": "canonical symlink verified",
+  "reachable_skill_resources": 11,
+  "frozen_id_hashes": "passed",
+  "experiment_categories": "research comparisons only; technical diagnostics excluded",
+  "discussion_topics": 155,
+  "discussion_comments": 484,
+  "discussion_index_and_fetch_metadata": "passed",
+  "discussion_source_hashes": "passed"
+}

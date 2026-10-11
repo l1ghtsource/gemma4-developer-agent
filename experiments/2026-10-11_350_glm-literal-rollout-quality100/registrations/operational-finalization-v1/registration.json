@@ -1,0 +1,28 @@
+{
+  "schema": "teacher_cleanup_failure_finalization_v1",
+  "registered_at_utc": "2026-10-11T01:26:39.822615+00:00",
+  "instance_id": "gouline__dbt-metabase-384",
+  "teacher_attempt": 2,
+  "controller_pid": 3948221,
+  "run_sha256": "b02bb52fab06aeaf783ff9dc804e3ad34543c8ac3ef07a1c4d64832f9398fc01",
+  "manifest_sha256": "cf7fe7df1536da80e5533d87b63cd2aca56bf4ff2a2dae3fa583cb16e3395a47",
+  "controller_log_sha256": "d8d1cc25a7944f555306f5b5429c02fa5c4ecb0bf3b6edca4b9aa53f8e81c869",
+  "container": "gemma4-teacher-8ece021cafe5b07ff3b3be",
+  "source_hashes": {
+    "README.md": "e5a4a0ebdcd6a09f9663c31b05265487f84e10024b6f7a3afbf52f222c1f6a25",
+    "repository-check.log": "1b3d08f03f2abab9577a625374537bf3a72431d163448c98315bca4a21175fa2",
+    "source/pyproject.toml": "f438ffb3c3e2f8ff56545d3c638f59c8cf2373599f160610c20e73c5aa82b938",
+    "source/scripts/__init__.py": "390c367fbae0b18b195eb8c5f0f4d9347059edcf48d6eed5252a130435e2513a",
+    "source/scripts/trajectories/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/scripts/trajectories/finalize.py": "9c4980ce002fde33f75a78cf8a0c79987f7288bdccb0bf2781dbcef5e0adb344",
+    "source/src/gemma4_agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/src/gemma4_agent/trajectories/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/src/gemma4_agent/trajectories/contracts.py": "eebf97aedf14aec33d39f9e82f25b09e1606c046a052af16566eb3c9e2e060b7",
+    "source/src/gemma4_agent/trajectories/recovery.py": "fee59d4c3c245939eb676605aaf24247c53c9b559b586d0ac5aed434df03a324",
+    "source/src/gemma4_agent/trajectories/sandbox.py": "bbb78568736404a3468de236db99e954d87140e3740577136f860dcbe323b60c",
+    "source/tests/trajectories/test_recovery.py": "3fa7cbb594b3a7ce5b7e7f4c8e2fb0097631817700d098919328635bb5b10bde",
+    "source/uv.lock": "2f80fd8f9f7bd9ab0c9b9f4c413577996c00c7dca47718fcc542fc82da53cf13"
+  },
+  "outcome_semantics": "99 normal checkpoints plus one explicit operational failure; no rerun or inferred unknown verification; preserve all existing artifacts",
+  "compatibility_gate": "1220 repository tests and actual Linux Python3.12 CLI import passed"
+}

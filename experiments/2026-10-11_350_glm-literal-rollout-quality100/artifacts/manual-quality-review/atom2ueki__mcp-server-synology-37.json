@@ -1,0 +1,62 @@
+{
+  "schema": "manual_causal_trace_review_v1",
+  "instance_id": "atom2ueki__mcp-server-synology-37",
+  "teacher_attempt": 1,
+  "compression_attempt": 0,
+  "automatic_acceptance": true,
+  "manual_decision": "hold",
+  "semantic_review_passed": false,
+  "approved_for_training": false,
+  "review_scope": "Complete original issue, all17 retained actions/arguments/fresh observations, visible source, production edits, no omitted original actions and final summary.",
+  "source_record_sha256": "999e8d8f0e07c7268fd532491feeeb0b3ecba14f9aa45558b30badf69dcbc9c6",
+  "source_tools_sha256": "ef9834c15879ac22eb3fca731820f48a4f6b4a364a592b09f642be9d42fff472",
+  "source_evidence_plan_sha256": "960939c15bf2d33bed1d8f746393c2da2ad587bcf700bbd71537b9173f092190",
+  "source_patch_sha256": "bdef0d9693aa73cc21bf9f1867652efb228bbb0f5e51a6fc42337ffdbdf335d9",
+  "findings": [
+    {
+      "kind": "patch_specific_baseline_check",
+      "action_indices": [
+        0,
+        11
+      ],
+      "detail": "The concurrency probe calls auth.relogin(\"OLDSID\"), a reference-added optional argument absent from the original issue and base API. It catches the resulting TypeError as False. On base it does not execute two actual relogins and therefore does not reproduce the reported duplicate-login race. A predeclared base-to-fix Boolean transition alone is insufficient."
+    },
+    {
+      "kind": "mocked_implementation_and_overstated_coverage",
+      "action_indices": [
+        0,
+        13,
+        14
+      ],
+      "detail": "The public probe assigns private credentials/SID state and replaces login_with_session. The first retained HTTP-stub check fails; recovery replaces the internal login implementation with a function that sets NEWSID/TOK2. This exercises part of the real client/lock path but bypasses actual authentication and is weaker than the final end-to-end119-recovery claim. The frozen alignment policy prohibits mocked implementation internals."
+    },
+    {
+      "kind": "unqualified_skipped_suite_summary",
+      "action_indices": [
+        12
+      ],
+      "detail": "The actual tests/ invocation reports23 passed and40 skipped. The final sentence says full test suite and end-to-end recovery all pass without preserving these material scope limits."
+    }
+  ],
+  "retained_strengths": [
+    "Issue explicitly names the silenced ImportError and concurrent119 defect. Search precedes real reads of both production files and relogin caller locations.",
+    "The edit updates both the helper and API-client consumer, adds a per-instance lock and preserves the no-argument path.",
+    "All17 original actions are retained, including an empty test search and an actual failed HTTP-stub assertion followed by a different successful scoped check.",
+    "Logging is checked without inventing an issue-unspecified exact message; the unchanged public probe and native verification remain real recorded observations."
+  ],
+  "scope_notes": [
+    "The code repair may be correct despite the held demonstration; preserve native-positive patch results.",
+    "The concurrency probe does exercise patched lock/stale-SID behavior, but its base failure has a different cause from the issue race.",
+    "The broader probe is after-only and does not prove all client/authentication behavior is unchanged. Live DSM/network behavior is unavailable.",
+    "This uses teacher attempt1 rather than first-attempt success; the held record fits measured student caps."
+  ],
+  "measured_replay": {
+    "sequence_tokens": 17943,
+    "generated_tokens": 5528,
+    "tool_calls": 17,
+    "turns": 18,
+    "virtual_l4_seconds": 187.32247605981465,
+    "real_l4_qualified": false
+  },
+  "preservation": "Keep complete native-positive original/replay and both failed/successful proxy checks; exclude this automatic record from the manually approved SFT subset."
+}

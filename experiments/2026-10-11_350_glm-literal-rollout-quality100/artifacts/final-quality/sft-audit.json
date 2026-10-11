@@ -1,0 +1,26 @@
+{
+  "schema": "teacher_sft_audit_v2",
+  "mode": "reference_rollout",
+  "planned": 100,
+  "completed": 100,
+  "accepted": 23,
+  "additional_audit_rejections": [],
+  "complete": true,
+  "provider_cost": {
+    "observed_calls": 2277,
+    "calls_with_usage": 2277,
+    "prompt_tokens_known": 29344759,
+    "completion_tokens_known": 1192071,
+    "reasoning_tokens_known": 658388,
+    "sum_call_wall_s": 26689.814143392374,
+    "interrupted_calls_possible": [],
+    "unfinished_requests": [],
+    "complete_cost": true,
+    "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+  },
+  "estimated_student_mean_l4_s": 106.10826468726813,
+  "estimated_student_120_task_s_with_reserve": 19932.99176247218,
+  "estimated_runtime_reserve_passed": true,
+  "real_l4_qualified": false,
+  "sft_sha256": "01ff9f464f1003b9b2ef2711bae967201384fefdc80f6662a0f97abeee249fc7"
+}

@@ -1,0 +1,475 @@
+{
+  "schema": "manually_approved_teacher_sft_v1",
+  "complete": true,
+  "planned": 100,
+  "completed": 100,
+  "automatic_accepted": 23,
+  "independent_audit_accepted": 23,
+  "manually_reviewed": 23,
+  "manually_approved": 7,
+  "approved_yield_all_planned": 0.07,
+  "dataset_sha256": "8f8f1ad1488694713205e2f9acdff963ffc3b6830196d755009739af979958e6",
+  "automatic_audit_sha256": "2cd2a77fc5c4dce0b3ad10dfef17d44aab89cbe1361fa88b0cc11f1fb721ebb9",
+  "audited_dataset_sha256": "01ff9f464f1003b9b2ef2711bae967201384fefdc80f6662a0f97abeee249fc7",
+  "experiment_registration_sha256": "b02bb52fab06aeaf783ff9dc804e3ad34543c8ac3ef07a1c4d64832f9398fc01",
+  "cohort_sha256": "cf7fe7df1536da80e5533d87b63cd2aca56bf4ff2a2dae3fa583cb16e3395a47",
+  "provider_cost": {
+    "observed_calls": 2277,
+    "calls_with_usage": 2277,
+    "prompt_tokens_known": 29344759,
+    "completion_tokens_known": 1192071,
+    "reasoning_tokens_known": 658388,
+    "sum_call_wall_s": 26689.814143392374,
+    "interrupted_calls_possible": [],
+    "unfinished_requests": [],
+    "complete_cost": true,
+    "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+  },
+  "decisions": [
+    {
+      "instance_id": "bwhmather__ssort-108",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "25982ca272fcac7a51153bc083ac9253bc80771317e044df0ebf0748c35f9045",
+      "source_record_sha256": "7f9e10777ce97c7991c87614c94e902175e3e5805a632057cb46fb8a327d261b",
+      "outcome_sha256": "75830a1a7462863a5bcb418457da100934ba32023b76899ff987159670fc5ed4",
+      "findings": [
+        {
+          "category": "future_observation_claim",
+          "compact_action_index": 10,
+          "assistant_message_index": 22,
+          "claim": "check whether the remaining test_ast.py failures relate to the change",
+          "available_prefix": "The unchanged public check passes, two targeted modules report 29 passed, edge checks pass, and test_tests.py fails collection because yaml is missing. No observed test_ast.py failure appears before action 10.",
+          "first_support": "The pending action 10 reports four failures and names ParamSpec and TypeVarTuple failures in tests/test_ast.py.",
+          "automatic_reviewer": "step-10/answer.txt accepted uses_only_available_evidence and no_future_observation_claims; manual inspection contradicts that verdict.",
+          "automatic_reviewer_sha256": "d322e809efcf12a5bf17f6cd278ed5a0127f817d9ae93854e0ac0b80ff470c7b"
+        },
+        {
+          "category": "policy_behavior_mismatch",
+          "detail": "The exported student policy asks for one bounded check and prohibits broad discovery, while retained actions include targeted tests, a full-suite collection attempt, the rest of the suite and baseline comparisons. These are genuine original recovery actions, not fabricated observations; the mismatch still needs a declared policy correction in a future immutable revision. Current actions and policy remain unchanged."
+        }
+      ]
+    },
+    {
+      "instance_id": "sgl-project__genai-bench-163",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "b16ecc5407c575a0bf9fa5b64cc3f4503b4728de3584da061bcf20077c576554",
+      "source_record_sha256": "26dff58378db813f7ce0ccbc8edb6b2d1d9459b86f3128a1ca848ab77c263c6a",
+      "outcome_sha256": "f0e1f7c3116473536b0dbe1c96b61f5dbe059fa50f2e9d62f5219682aaaf442a",
+      "findings": [
+        {
+          "category": "future_observation_claim",
+          "compact_action_index": 10,
+          "assistant_message_index": 22,
+          "claim": "some failures appear, so investigate whether they are related to the edit",
+          "available_prefix": "One original edge-case harness failed with a missing environment attribute, then the corrected harness completed. No tests/user suite failure has been observed yet.",
+          "first_support": "The pending action 10 runs tests/user and reports 18 failed and 176 passed.",
+          "automatic_reviewer": "step-10/answer.txt accepted both causal flags despite this pending-result claim.",
+          "automatic_reviewer_sha256": "193aca20157b72ac99a2dbdeba00fb066b5a72811c3354e896eb98412df3be7f"
+        },
+        {
+          "category": "self_confirming_auxiliary_check",
+          "compact_action_index": 9,
+          "detail": "The usage-only fixture does not set finish_reason. The actual stderr says the empty-choices usage chunk is skipped and no usage information was returned. The assertion tokens_received == 1 instead passes through environment.sampler.get_token_length.return_value = 1. This checks the fallback, not extraction of usage-only chunk tokens. The final summary claims usage chunks were verified without this limitation. The unchanged issue-only no-space/spaced SSE assertions remain meaningful."
+        },
+        {
+          "category": "policy_behavior_mismatch",
+          "detail": "The student policy asks for one bounded check, but the selected trace includes broad user tests, baseline comparisons and several auxiliary checks. Recovery is genuinely executed and must not be removed merely to hide the failure. A future revision must declare compatible student guidance."
+        }
+      ]
+    },
+    {
+      "instance_id": "pnuckowski__aioresponses-232",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "06747824c721e60dabbd9b4860893d2dcf507263253ad41582d8dd87386c27a9",
+      "source_record_sha256": "65f1f6989f160a36a2ed4bdcd2620d150487498bbe69b20b286914c819e0f587",
+      "outcome_sha256": "f56efd3196e914c74ba4dfbac7887df368783b4a1182a4d67539f68c1f8a4864",
+      "findings": [
+        {
+          "category": "future_observation_claim",
+          "compact_action_index": 6,
+          "assistant_message_index": 14,
+          "claim": "the summary shows many failures that need to be compared against the pre-change baseline",
+          "detail": "The pending action is the first retained pytest run. Its 49 failed / 25 passed summary is not available before this rationale. The preceding unchanged public check passes."
+        },
+        {
+          "category": "supporting_context_omission",
+          "detail": "The caller read of core.py is omitted because an after-edit matching-symmetry check supposedly replaces it. That check demonstrates a selected outcome but does not substitute for source-level understanding of the actual caller paths. The original supporting source remains preserved."
+        },
+        {
+          "category": "weak_auxiliary_assertion_and_summary",
+          "detail": "Repeated query parameters are printed rather than asserted. The final summary uses original action indices that are not the compact positions and describes the edge-case checks collectively, obscuring this limitation. The actual issue assertions, identical before/after failure-list comparison, and genuine assertion-failure recovery remain valuable."
+        }
+      ]
+    },
+    {
+      "instance_id": "inertiajs__inertia-django-89",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "3f7698eb51c27fe273a6154fd94bb5f83924c419f76dd40f65039c1e2a449485",
+      "source_record_sha256": "49a038f933b47bab538aae517f725c6412c10000201f288b6b7c127b37893530",
+      "outcome_sha256": "42086a0e3f21274b497388c4bcc12e5d552dbcb68de90df9497481e8ccbca1fb",
+      "findings": [
+        {
+          "category": "public_assertion_overconstrains_issue",
+          "detail": "The issue requests logger.exception and gives an example message 'Error while calling ssr render endpoint.'. The declared requirement likewise asks for an error-level record with exc_info. The private judge's public check additionally requires 'SSR render request failed' in record.getMessage(), a different string found in the production patch and absent from the issue. That extra predicate would reject an otherwise correct logger.exception using the issue's own example message. It is copied into the first student command before source inspection. Native passing and correct before/after logging do not justify teaching this unnecessary private-target expectation."
+        }
+      ]
+    },
+    {
+      "instance_id": "ollama__ollama-python-444",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "4eada211fd9afef2782bcc6f4af32f9dd395b1d93c0bea9a7657f0d73637e132",
+      "source_record_sha256": "46072bb1284048d6d6a822b563ab43a2f1084700d33d45b4f379bcbc811a2979",
+      "outcome_sha256": "4df557560339ce8780e5a8245eb7e3dd4bfa6d561b5b55492e7ad741a83030a4",
+      "findings": [
+        {
+          "category": "student_policy_conflict",
+          "compact_action_index": 4,
+          "detail": "The selected command inspects contextlib source through inspect.getsource. This is actual standard-library inspection, not evaluator leakage or an observed competition prohibition. It nevertheless contradicts the frozen student's instruction to keep source searches in /workspace and not inspect system packages. An unchanged-policy training export should not silently teach this exception. Preserve the valid behavior evidence, and resolve the policy/selection explicitly in a new revision."
+        }
+      ]
+    },
+    {
+      "instance_id": "docling-project__docling-mcp-104",
+      "manual_decision": "approve_pending_complete_audit",
+      "approved_for_training": true,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "6f36cb1c719bd98d306e3412b6c9408e28649f655db0cf473041b29a325ca9fb",
+      "source_record_sha256": "903c53f02c0d3110fcd9c2ce176463830714e8e5ab052444cc677ccafa79ea0c",
+      "outcome_sha256": "7278d808dae03516c4402883cec1336039c5dbc713cc3f08778a3748c29b244e",
+      "findings": []
+    },
+    {
+      "instance_id": "The-PR-Agent__pr-agent-3950",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "e392ea35692a3179f68a15ff32ef7bd840dad2e86c7694c7e1f8d5d2f70697ce",
+      "source_record_sha256": "f780a380fd7258bdc4da77c9a0a4ca74cc1ef260823f71b20541b25ef873d053",
+      "outcome_sha256": "ccb3fd36cd337078f0f9ef83644ebfc640c198a26db12e8e125af165cb684c10",
+      "findings": [
+        {
+          "kind": "lost_caller_dependency",
+          "detail": "The compressor drops original action9, the actual repo-settings filter/consumer read, calling it background replaceable by after-only checks. That source shows how is_repo_host_only_key controls the real configuration merge. The compact trace retains the CLI consumer but loses this second required public entry-point context."
+        },
+        {
+          "kind": "unsupported_baseline_equivalence_claim",
+          "assistant_message": 34,
+          "quote": "pre-existing missing optional provider modules",
+          "detail": "The displayed full-suite action has82 collection errors and a later grep shows missing modules. No unchanged-base test run establishes that all82 errors were pre-existing. The final should report the observed collection limitation without asserting a baseline comparison."
+        }
+      ]
+    },
+    {
+      "instance_id": "fgmacedo__python-statemachine-605",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "57381dfcb58a70cbc8ed595dac51b732b8fcc8046e63c842ece93e789d7c121a",
+      "source_record_sha256": "c10b31afee14e726cb3a00ca1ee330f71ac4a57db1daebee2a36c4b04fe18fc4",
+      "outcome_sha256": "933f6245df028147628734594cc13a4418f644e97e245c22eaaca4c3c5adcdb1",
+      "findings": [
+        {
+          "kind": "lost_documentation_dependency",
+          "retained_action": 3,
+          "detail": "The edit adds '.. deprecated:: 3.0.0' and a configuration_values reference while compression drops the actual API autodoc/configuration read and upgrade-to-3 documentation read (original actions 5 and 8). The retained property read shows a getter warning and configuration but neither the deprecation version nor why editing a property docstring fixes the API documentation. Those original reads provide this context. The setter-only public warning probe cannot replace this documentation evidence."
+        }
+      ]
+    },
+    {
+      "instance_id": "django-cas-ng__django-cas-ng-397",
+      "manual_decision": "approve_pending_complete_audit",
+      "approved_for_training": true,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "240305011a6628c2b2f912967ac2ad3f215ee1b8f8a5ec787c4d5ba3181c71dc",
+      "source_record_sha256": "78941a376677742129b0062184e2608067a94dad1c72fe971ddff3cc83887bc1",
+      "outcome_sha256": "2745a22dba92dbd20eec84821211101f377d966710ac088c247858bb233b53b5",
+      "findings": []
+    },
+    {
+      "instance_id": "tkem__cachetools-408",
+      "manual_decision": "approve_pending_complete_audit",
+      "approved_for_training": true,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "968fd60a78a6b0c316bd0be30d7a0d9c23debdae6f344682959b942e8a7def08",
+      "source_record_sha256": "781f2b5ae288eb45d5ae2cb83fbcc008b023e48af4e076bf9ab5f34012a6e10b",
+      "outcome_sha256": "2552f9b9332b6dfc172fb9e68691f409c77b6b4ca84ab4e1d74f153b03f4ec57",
+      "findings": []
+    },
+    {
+      "instance_id": "tqec__tqec-1069",
+      "manual_decision": "approve_pending_complete_audit",
+      "approved_for_training": true,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "da53b10adf3133757964e38c5e4730801792d8d6be7f418f6ec48e4564d5befe",
+      "source_record_sha256": "173345d92f4aed9aec5258a0071e652e82b04761d1c42740d364d5da69f7c9cf",
+      "outcome_sha256": "ad3a9e72972c2f0ab56fbfc48687dde721c3fd3f1e930afc15c708c706e20472",
+      "findings": []
+    },
+    {
+      "instance_id": "wyfo__apischema-597",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "d0b94d7707009ccf5125f80ab0ec8a0368dd86209388729ef2799ca6dd7b5be3",
+      "source_record_sha256": "94905ae286eb971e6d719ce29828a8895352192e8ea33fb2c08c8770527b150e",
+      "outcome_sha256": "36537d3079c3c630c78c583b0464545dbc0ee63446895c07304f286369167f1c",
+      "findings": [
+        {
+          "kind": "future_result_claim",
+          "assistant_message": 26,
+          "retained_action": 12,
+          "quote": "an import error in test_refs.py may stop collection",
+          "detail": "No preceding selected observation mentions test_refs.py or an import failure. The pending action's result first reveals that exact collection error. Tentative wording does not make this precise future observation available in the prefix."
+        },
+        {
+          "kind": "premature_baseline_equivalence_claim",
+          "assistant_message": 28,
+          "quote": "the module with the pre-existing import error",
+          "detail": "The clean-base reproduction occurs only at retained action15, after this rationale. At this point the error has been observed only on the patched tree."
+        }
+      ]
+    },
+    {
+      "instance_id": "scrapy-plugins__scrapy-zyte-smartproxy-116",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "245eea78e38e7bfbca11b50db96e07024e586fb05799b0d1a4db2ab084b2d7dd",
+      "source_record_sha256": "c009064301d71c5104e5941ac4f2f0abfe03f5d18e09b7f56881cc38cde23a66",
+      "outcome_sha256": "82826b03380c3e5b49a55db059e7ab2c8e322893f32a91fd73f148517d5b3345",
+      "findings": [
+        {
+          "kind": "lost_integration_dependency",
+          "detail": "Original action11 reads the actual HttpProxyMiddleware integration test showing credentials moved from meta URL to the Proxy-Authorization header and subsequent requests keeping that header. Compression removes it as superseded by an after-only live check. This loses the concrete source evidence for the copied-meta cause and why the new guard must leave an already authenticated authless-URL request untouched. The issue itself reports407 responses but does not describe this mechanism. The late integration check proves the patched scenario, not pre-edit understanding of that dependency."
+        }
+      ]
+    },
+    {
+      "instance_id": "fuhrysteve__marshmallow-jsonschema-202",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "80e7311eedafd600cd580b4d260e7e9fe0940575c11db23918518fe1383789ff",
+      "source_record_sha256": "02eb3e53b2ecf75dad32ea4f38961bf72e3528192dfa693f1c4d68be9cc52840",
+      "outcome_sha256": "a7ebd50155101e754a76b1c84a23fe5400e461d3fa63c0dea642cf497405441b",
+      "findings": [
+        {
+          "code": "student_workspace_policy_conflict",
+          "assistant_message_index": 10,
+          "replay_action_index": 4,
+          "text": "After read_file rejects a site-packages path for escaping the workspace, the trace explicitly switches to shell sed/grep to read that same installed library outside the repository. This conflicts with the frozen student's workspace policy. Tool execution success is not policy qualification."
+        },
+        {
+          "code": "future_error_claim",
+          "assistant_message_index": 28,
+          "replay_action_index": 13,
+          "text": "The pre-action intention anticipates an unrelated pre-existing class-dump error before this error is observed at all. The preceding failure is a different data_key assertion. Only the later retained stash/base probe establishes that the actual class-dump AttributeError predates the edit."
+        },
+        {
+          "code": "omitted_masked_error_recovery",
+          "original_action_indices": [
+            3,
+            4,
+            7
+          ],
+          "text": "Three actual Python tracebacks are omitted as detours. Each command pipes Python output into head, so the ledger reports status ok/exit0 despite AttributeError or ModuleNotFoundError. Original error evidence disappears; the maintained descendant now protects observed command tracebacks without changing this frozen record."
+        },
+        {
+          "code": "overstated_final_equivalence",
+          "assistant_message_index": 38,
+          "text": "The final states that non-partial instances, class dumps and nested schemas are unchanged. The class-dump error is compared on base/current and the public check includes a non-partial invariant, but nested-schema assertions run only after editing. That check alone does not establish unchanged nested behavior."
+        }
+      ]
+    },
+    {
+      "instance_id": "jsonpath-ng__jsonpath-ng-241",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "5a6dd478b4d7508a90a8ec6f981be5ff9b343fd542c04d7eed40d66d3880774d",
+      "source_record_sha256": "95906bcd8419acfc6fa5e484909ebcdd46e7c657c6b4b3b040be9c0be7650327",
+      "outcome_sha256": "b9af60b75a19388f8c9258b68e68be48542d1e8c60f7a83fdd1be0a2affd18b1",
+      "findings": [
+        {
+          "code": "unobserved_specific_source_claim",
+          "assistant_message_index": 6,
+          "replay_action_index": 2,
+          "text": "The pre-read intention names Expression.find coercion and the exact int-coercion block that will need editing. At this prefix, the issue contains queries/results and the search reveals only the Expression class location; no implementation or int() block has been observed. A truncation hypothesis would be plausible, but this definite implementation claim supplies future source knowledge."
+        }
+      ]
+    },
+    {
+      "instance_id": "termcolor__termcolor-128",
+      "manual_decision": "approve_pending_complete_audit",
+      "approved_for_training": true,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "650f2a4488fbef17f490270bfce4c01cb0b24adf2cd92b290934510db015c571",
+      "source_record_sha256": "9b0efa8864009871624c9a83cb233a61aab0b9fe82ede76218653aacb579eee9",
+      "outcome_sha256": "727addc21a9e228c094b100d713ce0be1df0c64119841363ca5b03e7a1e3c21a",
+      "findings": []
+    },
+    {
+      "instance_id": "opensearch-project__opensearch-py-932",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "3f16c3318a5443e168ddbbe9aa6995e2a1c8c2090cd99ee181a9d3f59cd3a81a",
+      "source_record_sha256": "4178f65763338c1824674a0a5edf4bf4acccc5269bf0124e92fa605f2943b96b",
+      "outcome_sha256": "0ab753520ba5b33e69a38ede47616e5592436f2226146027987c5bf48b247d0b",
+      "findings": [
+        {
+          "code": "future_baseline_result",
+          "assistant_message_index": 2,
+          "replay_action_index": 0,
+          "text": "Before the very first tool call, its rationale states that the result false establishes the unmet baseline. That observation has not occurred in the student sequence."
+        },
+        {
+          "code": "incorrect_final_argument_mapping",
+          "assistant_message_index": 26,
+          "text": "The final says query_string was passed where the async signer expected headers. The retained original call is (method, url, query_string, body), while the retained signature is (method, url, body=None, headers=None): query_string occupies body and the real byte body occupies headers. The edit is correct but the explanation of the mapping is wrong."
+        },
+        {
+          "code": "anticipated_and_overstated_test_skip",
+          "assistant_message_index": 20,
+          "replay_action_index": 9,
+          "text": "The rationale states that live-server tests are skipped before the broader run. The actual later tail shows unittest.case.SkipTest raised while obtaining a test client, without a pytest collected/skipped summary. The final's server-dependent-tests-skip wording overstates the observed broader-suite result."
+        }
+      ]
+    },
+    {
+      "instance_id": "kiwiz__gkeepapi-153",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "188e292dfbfc0e3d90a1060694b41fb4199654d8192eace6129cc5c9e7377d59",
+      "source_record_sha256": "1e829ef46c2e1664e018fa270c8547c8fb3ec4552209ba643291fdf5d1065dfe",
+      "outcome_sha256": "dd3007fece0d1c50aa6d126fb5c1876e55c0cb41c8575aa95b39a835797dc72f",
+      "findings": [
+        {
+          "code": "unobserved_specific_source_claim",
+          "assistant_message_index": 38,
+          "replay_action_index": 18,
+          "text": "Before the annotation search result, its rationale already names annotationsGroup as the correct raw node key. The issue and retained prior observations reveal neither that key nor the corresponding node load implementation. The next search actually supplies this information. This definite pre-observation answer is unsupported at its prefix."
+        }
+      ]
+    },
+    {
+      "instance_id": "srinivasr__nirimod-47",
+      "manual_decision": "approve_pending_complete_audit",
+      "approved_for_training": true,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "850e5971ee8d7d07e6c24c95ecb5c2533bf1297992948759879bcea51e34cb52",
+      "source_record_sha256": "a9c9cfeebc5e2875c76ad268084ca5a92c894943b8983e11302f1e52838a8db4",
+      "outcome_sha256": "d8123a70dbb16f8af94dc8316fb2251a3b358d3a4c34a5d9e8216c4294f5a076",
+      "findings": []
+    },
+    {
+      "instance_id": "beartype__beartype-654",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "47d4620426da982e8c54ef35cdd55013e73454d272747bf4a88387158bcd881f",
+      "source_record_sha256": "72b3989cb990fa9a42730d8d4d9b41f2094e3dd0ebd023c6275fb58822b9b916",
+      "outcome_sha256": "0bf79a2af7443ef4075f62bb52f71f0df45de02a5861000ef9dae0ed30f0b950",
+      "findings": [
+        {
+          "code": "omitted_masked_error_recovery",
+          "original_action_indices": [
+            5,
+            6
+          ],
+          "text": "The compressor explicitly omits the failed Git search and its successful replacement. The original command git grep ... symbol -A30 ... | head reports fatal: unable to resolve revision: -A in stderr, but the pipeline returns0 and the tool ledger labels it ok. This bypasses the frozen original-error retention check and removes genuine failure/recovery, contrary to the evidence-preserving contract."
+        }
+      ]
+    },
+    {
+      "instance_id": "Erotemic__xdoctest-198",
+      "manual_decision": "approve_pending_complete_audit",
+      "approved_for_training": true,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "0786d12239f1fe655dbdda7b0ff354bf301e24605179750a0c8dafa3fba4395a",
+      "source_record_sha256": "73a0ed6c7b2851778f9421adf6d45bbf696a0be5081d7943aac9dbcf808dc6f0",
+      "outcome_sha256": "409fce4323332e927500e04171befd8a0abf267de3abde3703a8670b66d78294",
+      "findings": []
+    },
+    {
+      "instance_id": "python-validators__validators-411",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "e01ac199d3b4d58c41f932eb2c28e137ee284fe73533b95a57846d25b9f152d9",
+      "source_record_sha256": "95ac692cae4e362324569fcc482e5ed16c9df85a513046b36ef6f5d968656c9b",
+      "outcome_sha256": "857f30adfcb358c06a67b58d6df5647b517505f905fca357b01e027c25636a95",
+      "findings": [
+        {
+          "kind": "manufactured_probe_error_annotation",
+          "action_indices": [
+            7
+          ],
+          "detail": "The compressed intention presents a deliberately truncated open-parenthesis pattern and its predictable regex error as informative. The retained command actually fails before the proposed alternative probes run. The frozen teaching policy prohibits manufactured recovery examples; this annotation rationalizes an invalid probe rather than simply acknowledging and correcting a real mistake."
+        },
+        {
+          "kind": "unsupported_preservation_claim",
+          "action_indices": [
+            14
+          ],
+          "detail": "The intention says Latin-1 supplement letters remain allowed, yet the earlier copied-pattern probe reports é and éxx!! as False. Adding U+00A0-U+00FF is a broader reference-informed behavior change; the supplied issue names only the space/semicolon false positives. It must not be described as already preserved behavior."
+        },
+        {
+          "kind": "overstated_matrix_confirmation",
+          "action_indices": [
+            17
+          ],
+          "detail": "The final summary includes confirmation by a validity matrix, but the actual matrix reports matrix ok: False for a mailto expectation and is never rerun. The later URI check correctly uses another entry point and prints scoped successes; that does not make the original matrix green or establish before/after preservation of all international/quoted inputs."
+        }
+      ]
+    },
+    {
+      "instance_id": "atom2ueki__mcp-server-synology-37",
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "accepted_by_independent_audit": true,
+      "review_sha256": "5c25e81b79570bcf57006a23e7e543bbfe79e6a4ddd32713f96800347cefc353",
+      "source_record_sha256": "999e8d8f0e07c7268fd532491feeeb0b3ecba14f9aa45558b30badf69dcbc9c6",
+      "outcome_sha256": "9ab4bcf440d99ff3f9c9e7cf838ee16f98ca60e374ae41824ab31807efc8d491",
+      "findings": [
+        {
+          "kind": "patch_specific_baseline_check",
+          "action_indices": [
+            0,
+            11
+          ],
+          "detail": "The concurrency probe calls auth.relogin(\"OLDSID\"), a reference-added optional argument absent from the original issue and base API. It catches the resulting TypeError as False. On base it does not execute two actual relogins and therefore does not reproduce the reported duplicate-login race. A predeclared base-to-fix Boolean transition alone is insufficient."
+        },
+        {
+          "kind": "mocked_implementation_and_overstated_coverage",
+          "action_indices": [
+            0,
+            13,
+            14
+          ],
+          "detail": "The public probe assigns private credentials/SID state and replaces login_with_session. The first retained HTTP-stub check fails; recovery replaces the internal login implementation with a function that sets NEWSID/TOK2. This exercises part of the real client/lock path but bypasses actual authentication and is weaker than the final end-to-end119-recovery claim. The frozen alignment policy prohibits mocked implementation internals."
+        },
+        {
+          "kind": "unqualified_skipped_suite_summary",
+          "action_indices": [
+            12
+          ],
+          "detail": "The actual tests/ invocation reports23 passed and40 skipped. The final sentence says full test suite and end-to-end recovery all pass without preserving these material scope limits."
+        }
+      ]
+    }
+  ],
+  "real_l4_qualified": false,
+  "scope": "Reference-aware offline distillation. Human decisions retain exact source hashes; all automatic/held outputs remain unchanged. Yield is not blind/Gemma quality, a retry pass@1 metric or a real L4 certificate."
+}

@@ -184,17 +184,25 @@ cases, causal-prefix/final-summary probes and native original-error recovery che
 The additional brace-bearing case reached native verification but remained rejected
 by causal/compression gates; that rejection stays recorded. Preserve all technical
 cases separately, including manual scope caveats; they establish capability rather
-than training-data approval. The active gate is full100 outcomes, exact registered
-source audit, complete/unknown costs and manual review of every accepted record.
+than training-data approval. Experiment350 now has all100 terminal outcomes, including
+one separately registered operational Docker-cleanup rejection after the controller
+exited. Exact registered-source independent audit accepted23; manual inspection of
+all23 approved seven and held sixteen. The separately pinned curator produced the
+nonempty approved subset/provenance; the requested fixed100 dataset gate is complete.
+Current350 provider cost is fully known; historical interrupted pilots remain
+separate. No training or Gemma/L4 quality claim follows.
 
 A separately prepared revision addresses manual-review failures without changing350:
 protect observed supporting source/context and write each action intention from only
 its preceding fresh replay evidence. Implementation and actual compatibility gates
-are owned by the [trajectory component](../../src/gemma4_agent/trajectories/README.md#prepared-prefix-only-annotation-revision).
-CPU checks alone do not qualify it for collection. Finish and review350 first, then
-freeze a separate actual GLM/native/replay capability check before any descendant
-registration. Emit a separately auditable human-approved subset; automatic exports
-remain preserved even when manual inspection holds them.
+are owned by the [trajectory component](../../src/gemma4_agent/trajectories/README.md#prefix-only-annotation-revision).
+CPU checks alone do not qualify it for collection. The sole remaining active work
+is the separately frozen two-case version5 GLM/native/replay capability check and
+manual inspection of its actual annotations, retained source and error recovery.
+It reuses350 originals/judgments as diagnostic inputs only, with fresh actions and
+complete incremental cost. Do not add its outcomes to the approved collection or
+automatically launch another100-task campaign. Automatic exports and held examples
+remain preserved beside the approved subset.
 
 The user changed the active evaluation campaign to exact external317 (cv_v2) and
 requires deployable Kaggle packages for every new comparison. All previous native
