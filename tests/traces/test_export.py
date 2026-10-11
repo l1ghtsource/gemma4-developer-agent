@@ -115,6 +115,54 @@ def test_a_final_segment_with_only_the_final_reply_starts_loss_at_it(
     assert final["loss_from"] == len(final["messages"]) - 1
 
 
+def test_a_failed_summarization_request_does_not_merge_two_segments(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
+    user = {"role": "user", "content": "task"}
+    reply = {"role": "assistant", "content": "a"}
+    audit(
+        tmp_path,
+        [
+            {"request": {"messages": [user]}, "message": reply},
+            {
+                "request": {"messages": [user, reply]},
+                "kind": "official_compaction",
+                "message": {"role": "assistant", "content": "S"},
+            },
+            {
+                "request": {"messages": [{"role": "user", "content": "S"}]},
+                "message": {"role": "assistant", "content": "Done."},
+            },
+        ],
+    )
+    responses = tmp_path / "http_responses.jsonl"
+    lines = [json.loads(line) for line in responses.read_text().splitlines()]
+    lines[1]["choices"] = None
+    responses.write_text("".join(json.dumps(line) + "\n" for line in lines))
+    with pytest.raises(ValueError, match="not one growing context"):
+        conversation_rows(tmp_path)
+
+
+def test_a_segment_whose_later_request_drops_a_message_is_refused(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
+    system = {"role": "system", "content": "s"}
+    user = {"role": "user", "content": "task"}
+    reply = {"role": "assistant", "content": "a"}
+    audit(
+        tmp_path,
+        [
+            {"request": {"messages": [system, user]}, "message": reply},
+            {
+                "request": {"messages": [user, reply]},
+                "message": {"role": "assistant", "content": "Done."},
+            },
+        ],
+    )
+    with pytest.raises(ValueError, match="not one growing context"):
+        conversation_rows(tmp_path)
+
+
 def test_unanswered_requests_are_skipped(tmp_path: Path) -> None:
     tools = [{"type": "function", "function": {"name": "read_file"}}]
     good = {"messages": [{"role": "user", "content": "task"}], "tools": tools}

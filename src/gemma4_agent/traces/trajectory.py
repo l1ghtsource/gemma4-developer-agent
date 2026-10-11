@@ -85,13 +85,6 @@ def exchanges(directory: Path) -> list[Exchange]:
     return answered
 
 
-def agent_exchanges(directory: Path) -> tuple[list[tuple[dict[str, Any], dict[str, Any]]], bool]:
-    """Pair agent requests with their responses and report whether compaction ran."""
-    answered = exchanges(directory)
-    pairs = [(item.request, item.response) for item in answered if item.kind == AGENT_KIND]
-    return pairs, any(item.kind == SUMMARY_KIND for item in answered)
-
-
 def load_trajectory(directory: Path, task_id: str, sample_id: str) -> Trajectory:
     """Rebuild agent actions and their tool results from one run's HTTP audit."""
     answered = exchanges(directory)

@@ -53,9 +53,18 @@ def _row(
     }
 
 
+def _with_reply(item: Exchange) -> list[dict[str, Any]]:
+    return [*item.request["messages"], item.response["choices"][0]["message"]]
+
+
 def _agent_row(segment: int, first: dict[str, Any], last: Exchange) -> dict[str, Any]:
     """The segment's last request plus its reply; loss starts at the first message it generated."""
-    messages = [*last.request["messages"], last.response["choices"][0]["message"]]
+    if last.request["messages"][: len(first["messages"])] != first["messages"]:
+        raise ValueError(
+            f"Segment {segment} is not one growing context: its last request does not extend "
+            "its first (a failed summarization request or a rewritten history)"
+        )
+    messages = _with_reply(last)
     retained = sum(item.get("role") == "assistant" for item in first["messages"])
     generated = [index for index, item in enumerate(messages) if item.get("role") == "assistant"]
     return _row(
@@ -76,8 +85,7 @@ def conversation_rows(audit: Path) -> list[dict[str, Any]]:
             continue
         if first is not None and last is not None:
             rows.append(_agent_row(segment, first, last))
-        messages = [*item.request["messages"], item.response["choices"][0]["message"]]
-        rows.append(_row("summary", segment, len(item.request["messages"]), messages, []))
+        rows.append(_row("summary", segment, len(item.request["messages"]), _with_reply(item), []))
         segment += 1
         first = last = None
     if first is not None and last is not None:

@@ -369,13 +369,35 @@ def test_gate_skips_tasks_whose_image_failed_to_pull(
     assert [(job.kind, job.task_id, job.sample) for job in queued] == [("gate", "r__r-0", "all")]
 
 
-def test_export_writes_only_accepted_trajectories(
-    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
-) -> None:
+def accepted_campaign(
+    tmp_path: Path, final_audit: Path, cost_after: dict[str, Any]
+) -> tuple[Path, Path]:
+    """A campaign with one accepted task (r__r-0), one rejected task and a submission package."""
     campaign = select_campaign(tmp_path)
     (campaign / "images.json").write_text(
         json.dumps({"r__r-0": "img@sha256:abc", "r__r-1": "img@sha256:def"})
     )
+    jobs = campaign / "jobs"
+    accepted = {
+        "status": "accepted",
+        "level": "L2",
+        "sample": "u1",
+        "audit": str(final_audit),
+        "cost_before": asdict(trace_cost([(1000, 100)], 1, 5.0)),
+        "cost_after": cost_after,
+    }
+    write_status(jobs / "ladder" / "r__r-0" / "all", accepted)
+    write_status(jobs / "ladder" / "r__r-1" / "all", {"status": "not_fit"})
+    submission = tmp_path / "submission"
+    (submission / "configs").mkdir(parents=True)
+    (submission / "agent.yaml").write_text("name: agent\n")
+    (submission / "configs" / "sampling.yaml").write_text("temperature: 0.6\ntop_p: 0.95\n")
+    return campaign, submission
+
+
+def test_export_writes_only_accepted_trajectories(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
     final_audit = tmp_path / "final-audit"
     tools = [{"type": "function", "function": {"name": "read_file"}}]
     audit(
@@ -388,21 +410,7 @@ def test_export_writes_only_accepted_trajectories(
         ],
     )
     cost = asdict(trace_cost([(1000, 100)], 1, 5.0))
-    jobs = campaign / "jobs"
-    accepted = {
-        "status": "accepted",
-        "level": "L2",
-        "sample": "u1",
-        "audit": str(final_audit),
-        "cost_before": cost,
-        "cost_after": cost,
-    }
-    write_status(jobs / "ladder" / "r__r-0" / "all", accepted)
-    write_status(jobs / "ladder" / "r__r-1" / "all", {"status": "not_fit"})
-    submission = tmp_path / "submission"
-    (submission / "configs").mkdir(parents=True)
-    (submission / "agent.yaml").write_text("name: agent\n")
-    (submission / "configs" / "sampling.yaml").write_text("temperature: 0.6\ntop_p: 0.95\n")
+    campaign, submission = accepted_campaign(tmp_path, final_audit, cost)
     main(["export", "--campaign", str(campaign), "--submission", str(submission)])
     lines = (campaign / "dataset.jsonl").read_text().splitlines()
     assert len(lines) == 1
@@ -434,6 +442,46 @@ def test_export_writes_only_accepted_trajectories(
         main(["export", "--campaign", str(campaign), "--submission", str(submission)])
     assert package_digest(package) == exported["package_sha256"]
     assert not (campaign / "package-bounded.tmp").exists()
+
+
+def test_export_splits_a_compacted_trajectory_into_rows(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
+    final_audit = tmp_path / "final-audit"
+    tools = [{"type": "function", "function": {"name": "read_file"}}]
+    user = {"role": "user", "content": "task"}
+    reply = {"role": "assistant", "content": "a"}
+    audit(
+        final_audit,
+        [
+            {"request": {"messages": [user], "tools": tools}, "message": reply},
+            {
+                "request": {"messages": [user, reply]},
+                "kind": "official_compaction",
+                "message": {"role": "assistant", "content": "S"},
+            },
+            {
+                "request": {"messages": [{"role": "user", "content": "S"}, reply], "tools": tools},
+                "message": {"role": "assistant", "content": "Done."},
+            },
+        ],
+    )
+    cost = trace_cost([(1000, 100), (900, 50), (400, 80)], 2, 5.0, summaries=1)
+    campaign, submission = accepted_campaign(tmp_path, final_audit, asdict(cost))
+    main(["export", "--campaign", str(campaign), "--submission", str(submission)])
+    rows = [json.loads(line) for line in (campaign / "dataset.jsonl").read_text().splitlines()]
+    assert [(r["row_kind"], r["segment"]) for r in rows] == [
+        ("agent", 0),
+        ("summary", 0),
+        ("agent", 1),
+    ]
+    for exported in rows:
+        assert exported["task_id"] == "r__r-0"
+        assert exported["l4_seconds_after"] == cost.l4_seconds
+        assert exported["tool_calls"] == 2
+        assert exported["turns"] == 2
+        assert exported["summaries"] == 1
+        assert exported["peak_prompt_tokens"] == 1000
 
 
 def test_main_resolves_the_campaign_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
