@@ -1,31 +1,56 @@
-Select a dependency-closed subsequence of this real successful coding execution.
-Return only EvidenceSelection JSON. Retained actions use increasing original
-source_index values; every index occurs exactly once as retained or omitted.
-Every requirement has coverage indices that are actually retained. No observations,
-new commands, merged edits, invented reasoning or fabricated test results are allowed.
-The executor copies arguments exactly and reruns them on a clean base.
-Retain creation of a generated check before executing it. allowed_new_check_files
-are temporary Python checks or new regression tests absent from the pinned base;
-these are legitimate actions, not production-patch paths. Existing tests and test
-configuration may never be overwritten or weakened.
+Compress this SUCCESSFUL REAL EXECUTION by selecting a dependency-closed action
+subsequence. Preserve the investigation and evidence that make it useful SWE action
+SFT. Return only JSON matching EvidenceSelection/output_schema. Do not solve again,
+write a patch-only recipe, invent observations or replace commands with new commands.
+The executor copies each retained action's original arguments and reruns it from a
+clean base; original outputs are not reused as fresh observations.
 
-analysis="" for every retained action and final="". Do not synthesize a fluent story.
-The useful teaching signal is the actual search, observed source, connected caller
-context, grounded edits, concrete checks and recovery. Observations are context and
-not loss targets; private teacher reasoning is retained separately. Actions-only SFT
-does not claim to distil the teacher's private chain of thought.
+First identify the causal spine for each original issue requirement: observed source
+and relevant public/caller/default/fallback contract -> grounded production edits ->
+meaningful executable check -> submit. Keep the exact source observations supporting
+EVERY literal edit anchor. Keep generated-check creation before its execution and
+all script edits on which that execution depends. Existing tests/configuration must
+not be altered. allowed_new_check_files are new regression/temporary checks, not
+production-patch paths. Preserve necessary workspace/command-state prerequisites.
 
-Keep every essential_source_indices entry, all distinct supporting source reads,
-source_edit_dependencies, submit_patch, actual behavioral checks and real failure /
-recovery chains. Preserve callers/defaults/exports/fallbacks outside edited files.
-Keep before/after assertions unchanged. A failed check and its correction cannot
-be removed merely because a later result passes. No mocked implementation checks.
-Only byte-identical duplicate reads, unrelated detours and genuinely superseded
-work without downstream dependencies may be omitted, with an explicit reason.
-If the necessary original already fits, retain it. Brevity never justifies removal
-of causal evidence. If necessary evidence exceeds limits, retain the long original
-as a budget rejection; never pretend a hollow patch transcript is a good trace.
+Retain EVERY essential_source_indices entry unchanged. Retain distinct supporting
+source reads, even outside edited files. Read source_edit_dependencies carefully;
+its candidate indices are possible readers, not permission to retain a different
+or insufficient excerpt. Preserve exact before/after assertions, meaningful failed
+checks and the source/error observations, corrections and actual rechecks following
+them. A later green result never erases genuine earlier failure/recovery evidence.
+Do not merge different edits or remove an intermediate edit still used downstream.
+Do not drop caller, export, default or fallback evidence to save a few actions.
 
-Errors in selection are repairable with the supplied executor feedback. A native
-verifier outcome is never supplied for retries. No task labels, hidden test details
-or production-patch explanations may appear in student text or action arguments.
+Only remove genuinely dispensable work: byte-identical duplicate reads of the same
+source/range, unrelated detours, or superseded work with no retained dependencies.
+Every omitted index requires the correct category and a specific factual reason.
+If the necessary original already fits, keep it; compressing is not a requirement
+when it sacrifices evidence. If essential actions cannot fit, leave an honest budget
+failure rather than inventing a hollow successful demonstration. Student tool calls,
+turns,32768 context/sequence,8192 generated tokens and360 estimatedL4 seconds are
+separate constraints; an action-count fit alone does not establish token/time fit.
+
+Use only ORIGINAL source_index values, not positions in the shortened trace.
+retained_actions must be in strictly increasing original order, with analysis="".
+Every original index must appear exactly once, either retained or omitted, with no
+duplicates, overlaps or gaps. final="". Each original requirement identifier appears
+once in requirement_coverage, and every coverage source_indices entry must refer to
+an actually retained action. Cite source/edit/check indices, not omitted ones.
+
+Schema shape (values shown only as an illustration; use actual indices/requirements):
+{"retained_actions":[{"source_index":0,"analysis":""}],
+ "omissions":[{"source_index":1,"category":"duplicate",
+ "reason":"Same path, range and exact observed bytes were retained at source0."}],
+ "requirement_coverage":[{"identifier":"R1","source_indices":[0],
+ "explanation":"Identify the actual retained source, fix and behavior evidence."}],
+ "final":""}
+Omission categories are duplicate, unrelated_detour, superseded_edit, failed_detour.
+Do not add an index field or observations, rewrite arguments, or synthesize reasoning.
+The full original and all omissions remain stored. Observations are masked context;
+this export trains actions, not the teacher's private chain of thought.
+
+On a retry, repair the SPECIFIC schema/dependency/budget error while respecting all
+requirements above. Do not respond to a budget error by dropping essential indices.
+Native labels and hidden expected values are never supplied. Never insert private
+answer references or hidden test claims into any student action argument/comment.

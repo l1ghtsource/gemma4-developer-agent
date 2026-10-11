@@ -25,6 +25,7 @@ from gemma4_agent.trajectories.contracts import (
 from gemma4_agent.trajectories.paths import workspace_path
 from gemma4_agent.trajectories.provider import ProviderCapture
 from gemma4_agent.trajectories.sandbox import NativeSandbox, execute_plan
+from gemma4_agent.trajectories.source_views import merge_observed_lines, shell_source_excerpt
 from gemma4_agent.trajectories.verifier import production_patch, verify
 
 PRIVILEGED_TEXT = re.compile(
@@ -102,8 +103,33 @@ def check_guided_grounding(
     files = {file.path: file for file in PatchSet(patch)}
     visible: dict[str, list[str]] = {}
     complete_reads = set()
-    last_end: dict[str, int] = {}
+    observed_lines: dict[str, dict[int, str]] = {}
+
+    def observe(path: str, content: str, start: int | None) -> None:
+        known = observed_lines.setdefault(path, {})
+        if start is not None and any(
+            index in known and known[index] != text
+            for index, text in enumerate(content.splitlines(), start=start)
+        ):
+            visible[path] = []
+            complete_reads.discard(path)
+        fragments = visible.setdefault(path, [])
+        fragments.append(content)
+        if start is not None:
+            fragments.extend(merge_observed_lines(known, content, start))
+
     for step, execution in zip(plan.steps, ledger, strict=True):
+        if step.tool_name == "run_command":
+            excerpt = shell_source_excerpt(
+                {
+                    "tool": step.tool_name,
+                    "arguments": step.arguments,
+                    "result": execution.get("result", {}),
+                }
+            )
+            if excerpt is not None and excerpt.path in files:
+                observe(excerpt.path, excerpt.content, excerpt.start_line)
+            continue
         if step.tool_name not in {"read_file", "edit_file", "write_file"}:
             continue
         path = workspace_path(step.arguments.get("filepath"))
@@ -111,15 +137,14 @@ def check_guided_grounding(
             raise ValueError("Guided source actions require a literal workspace filepath")
         if step.tool_name == "read_file":
             value = execution["result"]
+            if value.get("status", "ok") != "ok":
+                continue
             content = value.get("content", "")
-            fragments = visible.setdefault(path, [])
-            if fragments and value.get("start_line") == last_end.get(path, -2) + 1:
-                # The official read tool joins displayed lines without their final delimiter.
-                fragments[-1] += "\n" + content
-            else:
-                fragments.append(content)
-            if isinstance(value.get("end_line"), int):
-                last_end[path] = value["end_line"]
+            observe(
+                path,
+                content,
+                value.get("start_line") if isinstance(value.get("start_line"), int) else None,
+            )
             if (
                 value.get("start_line") == 1
                 and not value.get("is_truncated", True)
@@ -137,6 +162,7 @@ def check_guided_grounding(
                 raise ValueError("Read the complete old_string before editing " + str(path))
             if execution["result"].get("status") == "error":
                 continue
+            observed_lines.pop(path, None)
             visible[path] = [
                 text.replace(old, new)
                 if old in text

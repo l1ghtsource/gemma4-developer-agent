@@ -122,6 +122,7 @@ def audit_rollout_record(
         (long_dir / "patch.diff").read_text(),
         alignment,
         allowed_probes=allowed_probes,
+        require_localization=config.navigation_policy == "search_first",
     )
     plan, proposal = compile_evidence_selection(
         (short_dir / "plan.txt").read_text(),
@@ -130,6 +131,7 @@ def audit_rollout_record(
         config.student,
         alignment,
         preserve_reads=config.version in {"teacher_factory_v5", "teacher_factory_v6"},
+        require_localization=config.navigation_policy == "search_first",
     )
     replay = [json.loads(line) for line in (short_dir / "tools.jsonl").read_text().splitlines()]
     if config.rationale_mode == "prefix_only":
@@ -179,6 +181,7 @@ def audit_rollout_record(
         (short_dir / "patch.diff").read_text(),
         alignment,
         allowed_probes=allowed_probes,
+        require_localization=config.navigation_policy == "search_first",
     )
     expected_review = semantic_review_request(
         task["problem_statement"],

@@ -123,14 +123,17 @@ and automatic dataset/provenance/cost reporting. Historical350
 and its manual subset remain immutable; new results must distinguish eligibility,
 generation, compression, execution, native and operational failures. Do not conflate
 failed public-check construction with proven bad tasks. No training is authorized.
-A separately frozen follow-up is queued after351 cleanup: source-indexed verbatim
-eligibility evidence, canonical workspace-path grounding and a40-tool student
-profile with unchanged32K context,8K generated and360 estimatedL4 seconds. Actual
-captured-path positive/negative checks passed; fresh model eligibility and complete
-three-task replay/native/audit gates must pass before a fresh identical100 campaign.
-No diagnostic outcomes are reused. The unexecuted preceding dispatcher was stopped
-before inference and remains preserved. Do not duplicate either controller or alter
-registered inputs. This bundled revision has no measured full-cohort gain yet.
+The preceding indexed40-tool dispatchers were stopped before inference after the
+user requested higher limits and stronger three-stage prompts. Their frozen inputs
+remain preserved. A separately frozen source-grounded60-tool dispatcher is waiting for351 completion:
+source-indexed verbatim eligibility evidence, canonical workspace paths, actual literal
+shell-source visibility, issue-directed navigation and rewritten generation/compression
+prompts. It keeps32K context,8K generated and360 estimatedL4 seconds. Actual captured positive/negative checks passed for canonical paths, shell source
+readers and issue-directed navigation. A separate captured Lemon attempt remains
+rejected for genuinely unseen source. Fresh model eligibility plus complete three-task
+replay/native/independent-audit gates must pass before a fresh identical100 campaign.
+No diagnostic outcomes may be reused. Do not duplicate the351 controller or change
+its registered inputs. This bundled revision has no measured full-cohort gain yet.
 The completion statements below describe the prior factory, not the current gate.
 
 On2026-10-10 the user stopped harness search and authorized implementation of a

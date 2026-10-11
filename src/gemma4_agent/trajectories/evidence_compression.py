@@ -24,6 +24,7 @@ from gemma4_agent.trajectories.contracts import (
 )
 from gemma4_agent.trajectories.guided import PRIVILEGED_TEXT, check_guided_grounding
 from gemma4_agent.trajectories.paths import workspace_path
+from gemma4_agent.trajectories.source_views import shell_source_excerpt
 
 PRIVILEGED_RATIONALE = re.compile(
     r"mirroring the production change|as (?:given|provided)|reference implementation|gold", re.I
@@ -163,6 +164,7 @@ def evidence_request(
     *,
     preserve_reads: bool = False,
     allowed_probes: set[str] | None = None,
+    require_localization: bool = True,
 ) -> list[dict[str, str]]:
     # Private teacher reasoning can mention the answer. It is not a student rationale source.
     payload = {
@@ -186,7 +188,10 @@ def evidence_request(
         "full_evidence_required": True,
         "essential_source_indices": sorted(
             essential_source_indices(
-                rollout["executed_tools"], alignment, preserve_reads=preserve_reads
+                rollout["executed_tools"],
+                alignment,
+                preserve_reads=preserve_reads,
+                require_localization=require_localization,
             )
         ),
         "essential_action_rule": "Retain EVERY listed original index unchanged, even if its file is not edited. Investigation and checks are part of the demonstration, not dispensable decoration.",
@@ -197,8 +202,7 @@ def evidence_request(
                 "candidate_prior_read_indices": [
                     prior
                     for prior, read in enumerate(rollout["executed_tools"][:index])
-                    if read["tool"] == "read_file"
-                    and workspace_path(read["arguments"].get("filepath"))
+                    if observed_source_path(read)
                     == workspace_path(row["arguments"].get("filepath"))
                 ],
             }
@@ -206,6 +210,7 @@ def evidence_request(
             if row["tool"] in {"edit_file", "write_file"}
         ],
     }
+    payload["navigation_policy"] = "search_first" if require_localization else "source_grounded"
     if preserve_reads:
         payload["read_retention_rule"] = (
             "Retain every first distinct successful file observation, including caller, "
@@ -218,6 +223,14 @@ def evidence_request(
         {"role": "system", "content": policy},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]
+
+
+def observed_source_path(row: dict[str, Any]) -> str | None:
+    """Bind successful file observations to their literal workspace source path."""
+    if row["tool"] == "read_file" and row["result"].get("status") == "ok":
+        return workspace_path(row["arguments"].get("filepath"))
+    excerpt = shell_source_excerpt(row)
+    return excerpt.path if excerpt else None
 
 
 def new_check_paths(snapshot: Path, ledger: list[dict[str, Any]]) -> set[str]:
@@ -295,7 +308,11 @@ def check_probe_grounding(ledger: list[dict[str, Any]], allowed: set[str]) -> No
 
 
 def essential_source_indices(
-    ledger: list[dict[str, Any]], alignment: AlignmentDecision, *, preserve_reads: bool = False
+    ledger: list[dict[str, Any]],
+    alignment: AlignmentDecision,
+    *,
+    preserve_reads: bool = False,
+    require_localization: bool = True,
 ) -> set[int]:
     checks = [
         index
@@ -305,9 +322,11 @@ def essential_source_indices(
         and is_public_check_command(row["arguments"].get("command", ""), alignment.check_script)
     ]
     first_search = next((i for i, row in enumerate(ledger) if localization_succeeded(row)), None)
-    if (alignment.check_script and len(checks) < 2) or first_search is None:
+    if (alignment.check_script and len(checks) < 2) or (
+        require_localization and first_search is None
+    ):
         raise ValueError("Original needs a successful search and original before/final checks")
-    essential = {first_search}
+    essential = {first_search} if first_search is not None else set()
     if checks:
         essential.update([checks[0], checks[-1]])
     if not alignment.check_script:
@@ -537,6 +556,7 @@ def compile_evidence_selection(
     alignment: AlignmentDecision,
     *,
     preserve_reads: bool = False,
+    require_localization: bool = True,
 ) -> tuple[CompactPlan, EvidencePlan]:
     """Select real teacher actions; the model cannot rewrite tool arguments or lineage."""
     selection = EvidenceSelection.model_validate_json(text)
@@ -572,7 +592,13 @@ def compile_evidence_selection(
         final=selection.final,
     )
     return parse_evidence_plan(
-        proposal.model_dump_json(), ledger, tools, limits, alignment, preserve_reads=preserve_reads
+        proposal.model_dump_json(),
+        ledger,
+        tools,
+        limits,
+        alignment,
+        preserve_reads=preserve_reads,
+        require_localization=require_localization,
     )
 
 
@@ -584,6 +610,7 @@ def parse_evidence_plan(
     alignment: AlignmentDecision,
     *,
     preserve_reads: bool = False,
+    require_localization: bool = True,
 ) -> tuple[CompactPlan, EvidencePlan]:
     proposal = EvidencePlan.model_validate_json(text)
     plan = parse_plan(
@@ -606,7 +633,9 @@ def parse_evidence_plan(
         raise ValueError(
             "Every original action must be retained exactly once or explicitly classified as omitted"
         )
-    protected = essential_source_indices(ledger, alignment, preserve_reads=preserve_reads)
+    protected = essential_source_indices(
+        ledger, alignment, preserve_reads=preserve_reads, require_localization=require_localization
+    )
     if not protected <= set(retained):
         raise ValueError(
             "Compression removed essential original source indices: "
@@ -648,8 +677,9 @@ def check_causal_replay(
     alignment: AlignmentDecision,
     *,
     allowed_probes: set[str] | None = None,
+    require_localization: bool = True,
 ) -> None:
-    """Require actual localization, visible exact edits and one unchanged differential check."""
+    """Require observed source, exact edits and actual checks under the declared navigation policy."""
     if len(plan.steps) != len(ledger):
         raise ValueError("Replay is missing actions")
     changed = {f.path for f in PatchSet(patch)}
@@ -666,6 +696,7 @@ def check_causal_replay(
             step.tool_name == "read_file"
             and workspace_path(step.arguments.get("filepath")) in changed
             and not localized
+            and require_localization
         ):
             raise ValueError("Production diagnosis must follow actual repository localization")
         if step.tool_name == "run_command":
@@ -690,7 +721,7 @@ def check_causal_replay(
                 raise ValueError(
                     "Student replay may edit only final production paths, not tests or scratch files"
                 )
-            if not localized:
+            if require_localization and not localized:
                 raise ValueError("An edit was not preceded by actual repository localization")
             cosmetic_document = step.arguments.get("filepath", "").endswith((".md", ".rst"))
             if workspace_path(step.arguments.get("filepath")) not in probe_paths and (
@@ -700,7 +731,7 @@ def check_causal_replay(
         if (
             step.tool_name in {"read_file", "edit_file", "write_file"}
             and workspace_path(step.arguments.get("filepath")) in changed
-        ):
+        ) or (step.tool_name == "run_command" and observed_source_path(execution) in changed):
             sources.append((step, execution))
     if not editing:
         raise ValueError("No actual source edit in demonstration")

@@ -67,6 +67,21 @@ Grounding compares repository-relative paths and their canonical `/workspace/`
 forms as the same source. This comparison preserves original executed arguments;
 it does not follow symlinks or grant scope to another absolute root or `..` paths.
 
+A separately registered revision may use `navigation_policy=source_grounded`:
+reading an issue-identified source location directly is permitted; successful search
+is not a compulsory predecessor to every read/edit. Literal visible edit anchors,
+relevant interface context, executable behavior checks and native verification still
+apply. The default `search_first` retains historical configurations. Actual bounded
+shell readers (`cat`, `sed -n`, `head -n`, `tail -n`) can ground edits when a literal
+workspace path and unambiguous observed output bind the excerpt. A unique observed
+marker separates earlier command output. Ambiguous commands, failed reads, external
+paths and nonadjacent line gaps do not grant visibility; shell reads alone do not
+grant whole-file overwrite permission. Producer and independent audit use the same
+frozen declared navigation mode. Revised eligibility, rollout, compression and review
+prompts are a bundled candidate requiring fresh actual gates and fixed-cohort evidence.
+Raising the student action ceiling to60 keeps32K context/sequence,8K generated and
+360 estimatedL4 seconds; none of those budgets follows from action count alone.
+
 ## Historical human-approved export
 
 After the exact registered independent audit completes, manually inspect every

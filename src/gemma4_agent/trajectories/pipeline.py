@@ -215,6 +215,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             (long_dir / "patch.diff").read_text(),
                             alignment,
                             allowed_probes=allowed_probes,
+                            require_localization=config.navigation_policy == "search_first",
                         )
                     except ValueError as exc:
                         if config.version == "teacher_factory_v6":
@@ -254,6 +255,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             preserve_reads=config.version
                             in {"teacher_factory_v5", "teacher_factory_v6"},
                             allowed_probes=allowed_probes,
+                            require_localization=config.navigation_policy == "search_first",
                         )
                     (short_dir / "compression_request.json").write_text(
                         json.dumps(request, ensure_ascii=False)
@@ -284,6 +286,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             alignment,
                             preserve_reads=config.version
                             in {"teacher_factory_v5", "teacher_factory_v6"},
+                            require_localization=config.navigation_policy == "search_first",
                         )
                         write_json(short_dir / "evidence-plan.json", proposal.model_dump())
                     else:
@@ -406,6 +409,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             (short_dir / "patch.diff").read_text(),
                             alignment,
                             allowed_probes=allowed_probes,
+                            require_localization=config.navigation_policy == "search_first",
                         )
                         if proposal is None:
                             raise ValueError("Missing compression preservation map")
