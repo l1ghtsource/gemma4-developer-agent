@@ -11,10 +11,12 @@ import pytest
 
 from gemma4_agent.traces import jobs as jobs_module
 from gemma4_agent.traces.cost import trace_cost
+from gemma4_agent.traces.harness import Phase1Result
 from gemma4_agent.traces.jobs import Job, read_status, run_job, server_healthy, write_status
 from gemma4_agent.traces.ladder import LEVEL_NAMES
 from gemma4_agent.traces.pool import pending, run_pool
 from gemma4_agent.traces.tasks import TaskRecord, write_tasks
+from gemma4_agent.traces.verify import Verification
 from tests.traces.pool_workers import child_pid, crash, crash_on_two
 
 
@@ -134,6 +136,43 @@ def test_run_job_detects_unhealthy_server_after_run(
     assert result["error"] == "server_unhealthy_after_run"
 
 
+def test_rollout_counts_summarization_requests_as_model_time_not_turns(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    make_task: Callable[..., TaskRecord],
+    audit: Callable[[Path, list[dict[str, Any]]], None],
+) -> None:
+    task = make_task()
+    write_tasks(tmp_path / "tasks.jsonl", [task])
+    job = Job("rollout", task.instance_id, "bounded", 8600, tmp_path, tmp_path)
+    usages = ((3000, 100), (14544, 58), (3983, 612))
+    messages = [{"role": "user", "content": "task"}]
+    reply = {"role": "assistant", "content": "ok"}
+    exchanges = [
+        {"request": {"messages": messages}, "message": reply, "kind": kind}
+        | {"usage": {"prompt_tokens": prompt, "completion_tokens": output}}
+        for kind, (prompt, output) in zip(
+            ("agent", "official_compaction", "agent"), usages, strict=True
+        )
+    ]
+
+    async def run_phase1(task: TaskRecord, submission: Path, output: Path, port: int) -> Any:
+        audit(output, exchanges)
+        return Phase1Result("patch", None, 2, 3, 30.0, 20.0, True, usages, ())
+
+    monkeypatch.setattr(jobs_module, "server_healthy", lambda port: True)
+    monkeypatch.setattr(jobs_module, "write_submission", lambda *args: None)
+    monkeypatch.setattr(jobs_module, "run_phase1", run_phase1)
+    monkeypatch.setattr(
+        jobs_module, "verify_patch", lambda *args: Verification(True, 0, (), "", {})
+    )
+
+    cost = run_job(job)["cost"]
+    expected = trace_cost(list(usages), 2, 10.0)
+    assert (cost["turns"], cost["summaries"], cost["compacted"]) == (2, 1, True)
+    assert cost["l4_seconds"] == expected.l4_seconds
+
+
 def test_ladder_returns_error_when_rollouts_incomplete(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
 ) -> None:
@@ -169,7 +208,7 @@ def test_ladder_accepts_native_solution(
     task = make_task()
     write_tasks(tmp_path / "tasks.jsonl", [task])
 
-    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0))
     rollouts = tmp_path / "jobs" / "rollout" / task.instance_id
     write_status(
         rollouts / "bounded",
@@ -201,7 +240,7 @@ def test_ladder_accepts_native_solution(
 
     job = Job("ladder", task.instance_id, "all", 8600, tmp_path, tmp_path)
     result = run_job(job)
-    counted = {**cost, "tool_calls": 2}
+    counted = {**cost, "tool_calls": 2, "turns": 2}
     assert result["status"] == "accepted"
     assert result["level"] == "native"
     assert result["sample"] == "bounded"
@@ -215,7 +254,7 @@ def test_server_healthy_is_false_when_nothing_listens() -> None:
 
 
 def rollout_status(seconds: float, resolved: bool) -> dict[str, Any]:
-    cost = asdict(trace_cost([(1000, 100)], 1, seconds, compacted=False))
+    cost = asdict(trace_cost([(1000, 100)], 1, seconds))
     return {"status": "rollout_done", "resolved": resolved, "cost": cost, "phase1": {}}
 
 
@@ -254,7 +293,7 @@ def ladder_job(
         attempts = [{"sample": sample, "level": levels[0], "reasons": [status]}]
         record = {"status": status, "sample": sample, "attempts": attempts}
         if status == "accepted":
-            after = asdict(trace_cost([(500, 50)], 1, 1.0, compacted=False))
+            after = asdict(trace_cost([(500, 50)], 1, 1.0))
             audit = str(workdir / levels[0] / "audit")
             record.update(level=levels[0], audit=audit, cost_after=after)
         if status == "ladder_error":

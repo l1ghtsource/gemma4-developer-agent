@@ -27,6 +27,7 @@ class TraceCost:
     peak_prompt_tokens: int
     output_tokens: int
     compacted: bool
+    summaries: int = 0
 
 
 def counted_tool_calls(names: list[str]) -> int:
@@ -38,11 +39,17 @@ def trace_cost(
     tool_calls: int,
     command_seconds: float,
     *,
-    compacted: bool,
+    summaries: int = 0,
 ) -> TraceCost:
-    """Apply the team's sequential TP4 L4 fit to (prompt, completion) token pairs."""
+    """Apply the team's sequential TP4 L4 fit to (prompt, completion) token pairs.
+
+    `usages` lists every model call in order, summarization requests included: they add
+    L4 time but are not agent turns.
+    """
     if command_seconds < 0:
         raise ValueError("Negative command time")
+    if not 0 <= summaries <= len(usages):
+        raise ValueError("More summarization requests than model calls")
     clock = L4Clock()
     for prompt, output in usages:
         clock.record(prompt, output, 0.0)
@@ -51,10 +58,11 @@ def trace_cost(
         model_l4_seconds=clock.model_l4_s,
         command_seconds=command_seconds,
         tool_calls=tool_calls,
-        turns=len(usages),
+        turns=len(usages) - summaries,
         peak_prompt_tokens=max((prompt for prompt, _ in usages), default=0),
         output_tokens=sum(output for _, output in usages),
-        compacted=compacted,
+        compacted=summaries > 0,
+        summaries=summaries,
     )
 
 
@@ -64,6 +72,5 @@ def budget_violations(cost: TraceCost, limits: BudgetLimits = DEFAULT_LIMITS) ->
         "tool_calls": cost.tool_calls > limits.tool_calls,
         "turns": cost.turns > limits.turns,
         "context": cost.peak_prompt_tokens + limits.max_output_tokens > limits.context_tokens,
-        "compaction": cost.compacted,
     }
     return [name for name, violated in checks.items() if violated]

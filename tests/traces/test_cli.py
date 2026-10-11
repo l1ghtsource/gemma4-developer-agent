@@ -91,7 +91,7 @@ def test_select_writes_tasks_and_funnel(tmp_path: Path) -> None:
 
 def test_report_summarizes_statuses(tmp_path: Path) -> None:
     campaign = select_campaign(tmp_path)
-    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0))
     jobs = campaign / "jobs"
     write_status(jobs / "gate" / "r__r-0" / "all", {"status": "gate_passed"})
     write_status(jobs / "gate" / "r__r-1" / "all", {"status": "gate_failed"})
@@ -133,7 +133,7 @@ def test_report_summarizes_statuses(tmp_path: Path) -> None:
 
 def test_report_funnel_names_pull_and_rollout_failures(tmp_path: Path) -> None:
     campaign = select_campaign(tmp_path, count=4)
-    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0))
     jobs = campaign / "jobs"
     (campaign / "images.json").write_text(
         json.dumps({"r__r-0": "pull_failed: x", "r__r-1": "img@sha256:a", "r__r-2": "img@sha256:b"})
@@ -158,7 +158,7 @@ def test_report_funnel_names_pull_and_rollout_failures(tmp_path: Path) -> None:
 
 def test_report_tolerates_an_unreadable_audit_path(tmp_path: Path) -> None:
     campaign = select_campaign(tmp_path, count=1)
-    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0))
     not_a_directory = tmp_path / "audit-file"
     not_a_directory.write_text("")
     jobs = campaign / "jobs"
@@ -181,8 +181,8 @@ def test_report_examples_pick_the_largest_savings_and_load_tools(
 ) -> None:
     campaign = select_campaign(tmp_path, count=5)
     ids = [f"r__r-{i}" for i in range(5)]
-    large = asdict(trace_cost([(1000, 1000)], 5, 100.0, compacted=False))
-    small = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    large = asdict(trace_cost([(1000, 1000)], 5, 100.0))
+    small = asdict(trace_cost([(1000, 100)], 1, 5.0))
     jobs = campaign / "jobs"
     for task_id in ids:
         write_status(jobs / "gate" / task_id / "all", {"status": "gate_passed"})
@@ -341,7 +341,7 @@ def test_rollout_does_not_check_health_when_nothing_is_pending(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     campaign = select_campaign(tmp_path, count=1)
-    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0))
     jobs = campaign / "jobs"
     write_status(jobs / "gate" / "r__r-0" / "all", {"status": "gate_passed"})
     for sample in ("bounded", "u1"):
@@ -387,7 +387,7 @@ def test_export_writes_only_accepted_trajectories(
             }
         ],
     )
-    cost = asdict(trace_cost([(1000, 100)], 1, 5.0, compacted=False))
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0))
     jobs = campaign / "jobs"
     accepted = {
         "status": "accepted",

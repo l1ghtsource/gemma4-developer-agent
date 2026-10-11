@@ -26,7 +26,7 @@ from tests.traces.tool_results import (
 READ = ToolCall("c1", "read_file", {"filepath": "a.py"})
 EDIT = ToolCall("c2", "edit_file", {"filepath": "a.py", "old_string": "x", "new_string": "y"})
 STEPS = (Step("look", "", (READ,), ("1 x",)), Step("", "", (EDIT,), ("Edited.",)))
-FITS = trace_cost([(8000, 500)] * 3, 2, 10.0, compacted=False)
+FITS = trace_cost([(8000, 500)] * 3, 2, 10.0)
 
 
 def test_scripted_messages_rebuild_provider_replies() -> None:
@@ -46,7 +46,7 @@ def test_acceptance_requires_every_criterion() -> None:
     leaking = Trajectory(
         "t", "s", (Step("test_hidden passes", "", (READ,), ("1",)), *STEPS[1:]), "Done."
     )
-    slow = trace_cost([(30000, 11000)], 2, 10.0, compacted=False)
+    slow = trace_cost([(30000, 11000)], 2, 10.0)
     result = acceptance(
         replay_complete=False, resolved=False, cost=slow, trajectory=blind, test_patch=""
     )
@@ -69,7 +69,7 @@ def test_acceptance_requires_every_criterion() -> None:
 
 def test_acceptance_rejects_incomplete_usage_and_sampling_errors() -> None:
     good = Trajectory("t", "s", STEPS, "Done.")
-    slow = trace_cost([(30000, 11000)], 2, 10.0, compacted=False)
+    slow = trace_cost([(30000, 11000)], 2, 10.0)
     result = acceptance(
         replay_complete=True,
         resolved=True,

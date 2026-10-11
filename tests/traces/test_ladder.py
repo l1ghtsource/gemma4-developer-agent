@@ -1,6 +1,6 @@
 import json
 from collections.abc import Callable, Iterator
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -10,11 +10,19 @@ import pytest
 from gemma4_agent.traces import ladder
 from gemma4_agent.traces.cost import TraceCost, trace_cost
 from gemma4_agent.traces.harness import Phase1Result
-from gemma4_agent.traces.ladder import best_unbounded, climb, ladder_variants, native_reasons
+from gemma4_agent.traces.ladder import (
+    best_unbounded,
+    climb,
+    counted_cost,
+    ladder_variants,
+    native_reasons,
+)
 from gemma4_agent.traces.replay import Acceptance
 from gemma4_agent.traces.tasks import TaskRecord
-from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
+from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory, load_trajectory
 from tests.traces.tool_results import BUDGET_EXCEEDED, EDIT_MISS, edit_ok, ok, read_ok, submit_ok
+
+COMPACTED = Path(__file__).parent / "data" / "compacted_audit"
 
 AuditWriter = Callable[[Path, list[dict[str, Any]]], None]
 
@@ -26,7 +34,7 @@ def in_process_isolation(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def run(seconds: float, resolved: bool) -> dict[str, Any]:
-    cost = trace_cost([], 0, seconds, compacted=False)
+    cost = trace_cost([], 0, seconds)
     return {"status": "rollout_done", "resolved": resolved, "cost": asdict(cost)}
 
 
@@ -116,7 +124,7 @@ def test_native_reasons_flag_incomplete_usage_and_sampling_errors(
     write_reading_audit(tmp_path, audit)
     record = {
         "resolved": True,
-        "cost": asdict(trace_cost([(1000, 10)], 1, 1.0, compacted=False)),
+        "cost": asdict(trace_cost([(1000, 10)], 1, 1.0)),
         "phase1": {"clock_complete": False, "http_errors": ["x"], "error": None},
     }
     assert native_reasons(make_task(), record, tmp_path) == [
@@ -132,7 +140,7 @@ def test_native_reasons_flag_incomplete_usage_and_sampling_errors(
     [
         (
             False,
-            trace_cost([(30000, 11000)], 2, 10.0, compacted=False),
+            trace_cost([(30000, 11000)], 2, 10.0),
             False,
             ["x"],
             [
@@ -143,14 +151,7 @@ def test_native_reasons_flag_incomplete_usage_and_sampling_errors(
                 "http_sampling_error",
             ],
         ),
-        (False, trace_cost([(1000, 10)], 1, 1.0, compacted=False), True, [], ["verify_failed"]),
-        (
-            True,
-            trace_cost([(1000, 10)], 1, 1.0, compacted=True),
-            True,
-            [],
-            ["budget_compaction"],
-        ),
+        (False, trace_cost([(1000, 10)], 1, 1.0), True, [], ["verify_failed"]),
     ],
 )
 def test_native_reasons_follow_the_acceptance_order(
@@ -177,9 +178,19 @@ def test_native_reasons_count_tool_calls_from_the_trajectory(
 ) -> None:
     reads = [("read_file", {"filepath": "a.py"}, read_ok("a.py", "x\n"))] * 41
     write_steps_audit(tmp_path, audit, [reads])
-    saturated = trace_cost([(1000, 10)], 40, 1.0, compacted=False)
+    saturated = trace_cost([(1000, 10)], 40, 1.0)
     record = {"resolved": True, "cost": asdict(saturated), "phase1": phase1()}
     assert native_reasons(make_task(), record, tmp_path) == ["budget_tool_calls"]
+
+
+def test_counted_cost_takes_turns_and_summaries_from_the_audit() -> None:
+    trajectory = load_trajectory(COMPACTED, "t", "bounded")
+    recorded = trace_cost([*trajectory.usages, (3983, 612)], 40, 3.2)
+    record = {"cost": asdict(replace(recorded, compacted=True))}
+    assert (recorded.turns, recorded.summaries) == (14, 0)
+    cost = counted_cost(record, trajectory)
+    assert (cost.tool_calls, cost.turns, cost.summaries, cost.compacted) == (11, 13, 1, True)
+    assert cost.l4_seconds == recorded.l4_seconds
 
 
 def test_native_reasons_reject_harness_errors_and_exhausted_budgets(
@@ -196,7 +207,7 @@ def test_native_reasons_reject_harness_errors_and_exhausted_budgets(
     )
     record = {
         "resolved": True,
-        "cost": asdict(trace_cost([(1000, 10)], 2, 1.0, compacted=False)),
+        "cost": asdict(trace_cost([(1000, 10)], 2, 1.0)),
         "phase1": phase1("Agent exceeded tool call budget (40 calls)"),
     }
     assert native_reasons(make_task(), record, tmp_path) == [
@@ -247,7 +258,7 @@ def rejecting(replayed: list[str]) -> Callable[..., Any]:
         attempt = {"level": args[1], "reasons": ["verify_failed"], "cost": {}}
         return (
             Acceptance(False, ("verify_failed",)),
-            trace_cost([], 0, 0.0, compacted=False),
+            trace_cost([], 0, 0.0),
             attempt,
         )
 
@@ -361,7 +372,7 @@ def test_climb_replays_every_level_through_run_isolated(
 
     def record_and_reject(function: Callable[..., Any], *args: Any) -> Any:
         calls.append((function, args))
-        cost = trace_cost([], 0, 0.0, compacted=False)
+        cost = trace_cost([], 0, 0.0)
         attempt = {"level": args[1], "reasons": ["verify_failed"]}
         return Acceptance(False, ("verify_failed",)), cost, attempt
 

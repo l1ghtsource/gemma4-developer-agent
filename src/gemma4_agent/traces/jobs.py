@@ -18,7 +18,7 @@ from gemma4_agent.traces.ladder import (
     native_reasons,
 )
 from gemma4_agent.traces.tasks import TaskRecord, read_tasks
-from gemma4_agent.traces.trajectory import agent_exchanges, load_trajectory
+from gemma4_agent.traces.trajectory import SUMMARY_KIND, exchanges, load_trajectory
 from gemma4_agent.traces.verify import gate_task, verify_patch
 
 SERVER_KINDS = frozenset({"rollout", "ladder"})
@@ -90,9 +90,9 @@ def _rollout(job: Job, task: TaskRecord) -> dict[str, Any]:
     write_submission(job.submission, submission, profile)
     result = asyncio.run(run_phase1(task, submission, job.directory / "audit", job.port))
     verification = verify_patch(task, result.patch, job.directory / "verify")
-    _, compacted = agent_exchanges(job.directory / "audit")
+    summaries = sum(item.kind == SUMMARY_KIND for item in exchanges(job.directory / "audit"))
     cost = trace_cost(
-        list(result.usages), result.tool_calls, result.command_seconds, compacted=compacted
+        list(result.usages), result.tool_calls, result.command_seconds, summaries=summaries
     )
     return {
         "status": "rollout_done",

@@ -39,8 +39,18 @@ def ladder_variants(
 
 
 def counted_cost(run: dict[str, Any], trajectory: Trajectory) -> TraceCost:
-    """The run's cost with tool calls counted from its actions, not the saturating harness counter."""
-    return replace(TraceCost(**run["cost"]), tool_calls=counted_tool_calls(trajectory.tool_names))
+    """The run's cost with calls, turns and summaries counted from its audit.
+
+    The harness tool counter saturates at the budget, and pilot-v1 records counted the
+    summarization request as a turn.
+    """
+    return replace(
+        TraceCost(**run["cost"]),
+        tool_calls=counted_tool_calls(trajectory.tool_names),
+        turns=len(trajectory.usages),
+        summaries=len(trajectory.summaries),
+        compacted=bool(trajectory.summaries),
+    )
 
 
 def native_reasons(task: TaskRecord, run: dict[str, Any], audit: Path) -> list[str]:
@@ -81,7 +91,7 @@ def replay_level(
         list(result.usages),
         counted_tool_calls(replayed.tool_names),
         result.command_seconds,
-        compacted=replayed.compacted,
+        summaries=len(replayed.summaries),
     )
     verdict = acceptance(
         replay_complete=model.complete and result.error is None,
