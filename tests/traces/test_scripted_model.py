@@ -1,5 +1,6 @@
 import asyncio
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -72,7 +73,7 @@ def test_unexpected_history_is_rejected() -> None:
     (response,) = exchange(model, [[{"role": "user", "content": "t"}, SCRIPT[0]]])
     assert response.status_code == 400
     assert not model.complete
-    assert model.errors == ["history does not end with the 1 most recently served of 0 messages"]
+    assert model.errors == ["history has 1 assistant messages but only 0 were served"]
 
 
 def test_compaction_and_exhaustion_are_rejected() -> None:
@@ -205,13 +206,14 @@ def test_retained_messages_that_are_not_the_latest_are_rejected() -> None:
         ],
     )
     assert response.status_code == 400
-    assert "most recently served" in model.errors[-1]
+    assert model.errors == ["history message 0 does not match served message 1"]
 
 
 def test_missing_messages_without_a_summary_are_rejected() -> None:
     model = model_with([served("a"), served("b")])
     *_, response = exchange(model, [TASK, TASK])
     assert response.status_code == 400
+    assert model.errors == ["history lost 1 served messages without a summary"]
 
 
 def test_a_failed_summary_is_recorded_not_raised() -> None:
@@ -252,6 +254,14 @@ def test_text_only_messages_match_by_content() -> None:
     )
 
 
+def test_a_text_message_does_not_match_one_with_calls() -> None:
+    with_calls = {"role": "assistant", "content": "x", "tool_calls": [call("a", "read_file", {})]}
+    assert not same_message(with_calls, {"role": "assistant", "content": "x"})
+    assert same_message(
+        {"role": "assistant", "content": "x", "tool_calls": []}, with_calls | {"tool_calls": []}
+    )
+
+
 def test_the_real_compacted_run_replays_in_sync() -> None:
     trajectory = load_trajectory(COMPACTED, "aaugustin__websockets-543", "u1")
     model = model_with(scripted_messages(trajectory), summarize=summarizer(SUMMARY_BODY))
@@ -263,27 +273,59 @@ def test_the_real_compacted_run_replays_in_sync() -> None:
     assert (model.served, model.summaries, model.errors) == (13, 1, [])
 
 
-def test_summarization_requests_reach_the_server_unchanged(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def live_model(handler: Callable[[httpx.Request], httpx.Response]) -> ScriptedModel:
+    summarize = vllm_summarizer(8600, transport=httpx.MockTransport(handler))
+    return model_with([served("a")], summarize=summarize)
+
+
+def test_summarization_requests_reach_the_server_unchanged() -> None:
     sent: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         sent.append(request)
         return httpx.Response(200, json=SUMMARY_BODY)
 
-    client = httpx.AsyncClient
-    monkeypatch.setattr(
-        scripted_model.httpx,
-        "AsyncClient",
-        lambda **options: client(transport=httpx.MockTransport(handler), **options),
-    )
     payload = {"model": MODEL_ALIAS, "messages": summary_request(), "temperature": 0.3}
+    summarize = vllm_summarizer(8600, transport=httpx.MockTransport(handler))
 
-    async def summarize() -> dict[str, Any]:
-        return await vllm_summarizer(8600)(payload)
+    async def summarized() -> dict[str, Any]:
+        return await summarize(payload)
 
-    assert asyncio.run(summarize()) == SUMMARY_BODY
+    assert asyncio.run(summarized()) == SUMMARY_BODY
     (request,) = sent
     assert str(request.url) == "http://127.0.0.1:8600/v1/chat/completions"
     assert json.loads(request.content) == payload
+    assert request.extensions["timeout"]["read"] == 1900
+
+
+def test_a_server_error_is_recorded_with_its_message() -> None:
+    model = live_model(lambda _: httpx.Response(400, text="maximum context length exceeded"))
+    (response,) = exchange(model, [summary_request()])
+    assert response.status_code == 400
+    assert model.summaries == 0
+    assert model.errors[0].startswith("summary failed")
+    assert "maximum context length exceeded" in model.errors[0]
+
+
+def test_only_the_start_of_a_long_server_error_is_recorded() -> None:
+    model = live_model(lambda _: httpx.Response(500, text="x" * 1000))
+    exchange(model, [summary_request()])
+    assert "x" * 300 in model.errors[0]
+    assert "x" * 301 not in model.errors[0]
+
+
+@pytest.mark.parametrize("text", ["", "<html>gateway</html>"])
+def test_a_reply_that_is_not_json_is_recorded(text: str) -> None:
+    model = live_model(lambda _: httpx.Response(200, text=text))
+    (response,) = exchange(model, [summary_request()])
+    assert response.status_code == 400
+    assert model.summaries == 0
+    assert model.errors[0].startswith("summary failed")
+
+
+@pytest.mark.parametrize("body", [{}, {"choices": []}, {"error": "overloaded"}, [], "ok", None])
+def test_a_reply_without_choices_is_recorded(body: Any) -> None:
+    model = live_model(lambda _: httpx.Response(200, content=json.dumps(body)))
+    (response,) = exchange(model, [summary_request()])
+    assert response.status_code == 400
+    assert (model.summaries, model.errors) == (0, ["summary failed: unexpected body"])

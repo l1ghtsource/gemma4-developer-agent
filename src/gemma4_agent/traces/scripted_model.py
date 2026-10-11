@@ -17,7 +17,9 @@ def same_message(seen: dict[str, Any], sent: dict[str, Any]) -> bool:
     sent_ids = [call.get("id") for call in sent.get("tool_calls") or []]
     if sent_ids:
         return [call.get("id") for call in seen.get("tool_calls") or []] == sent_ids
-    return message_text(seen.get("content")) == message_text(sent.get("content"))
+    return not seen.get("tool_calls") and message_text(seen.get("content")) == message_text(
+        sent.get("content")
+    )
 
 
 @dataclass
@@ -43,11 +45,8 @@ class ScriptedModel:
         ):
             return await self._summary(payload)
         assistant = [item for item in history if item.get("role") == "assistant"]
-        if not self._in_sync(assistant):
-            return self._reject(
-                f"history does not end with the {len(assistant)} most recently served "
-                f"of {self.served} messages"
-            )
+        if (problem := self._desync(assistant)) is not None:
+            return self._reject(problem)
         if self.served >= len(self.messages):
             return self._reject("script exhausted")
         message = self.messages[self.served]
@@ -82,18 +81,31 @@ class ScriptedModel:
             return self._reject("compaction request")
         try:
             body = await self.summarize(payload)
-        except httpx.HTTPError as error:
+        except httpx.HTTPStatusError as error:
+            return self._reject(f"summary failed: {error!r}: {error.response.text[:300]}")
+        except (httpx.HTTPError, ValueError) as error:
             return self._reject(f"summary failed: {error!r}")
+        choices = body.get("choices") if isinstance(body, dict) else None
+        if not isinstance(choices, list) or not choices:
+            return self._reject("summary failed: unexpected body")
         self.summaries += 1
         return httpx.Response(200, json=body)
 
-    def _in_sync(self, assistant: list[dict[str, Any]]) -> bool:
-        """Before compaction every served message is present; after it, the latest ones."""
+    def _desync(self, assistant: list[dict[str, Any]]) -> str | None:
+        """Why the history is out of sync, or None.
+
+        Before compaction every served message is present; after it, the latest ones.
+        """
         count = len(assistant)
-        if count > self.served or (count < self.served and self.summaries == 0):
-            return False
-        expected = self.messages[self.served - count : self.served]
-        return all(same_message(seen, sent) for seen, sent in zip(assistant, expected, strict=True))
+        if count > self.served:
+            return f"history has {count} assistant messages but only {self.served} were served"
+        if count < self.served and self.summaries == 0:
+            return f"history lost {self.served - count} served messages without a summary"
+        first = self.served - count
+        for index, seen in enumerate(assistant):
+            if not same_message(seen, self.messages[first + index]):
+                return f"history message {index} does not match served message {first + index}"
+        return None
 
     def _reject(self, reason: str) -> httpx.Response:
         self.errors.append(reason)
@@ -149,12 +161,12 @@ def vllm_counters(port: int) -> tuple[Counter, Counter]:
     return prompt, completion
 
 
-def vllm_summarizer(port: int) -> Summarizer:
+def vllm_summarizer(port: int, transport: httpx.AsyncBaseTransport | None = None) -> Summarizer:
     """Send a harness summarization request unchanged to the running Gemma server."""
     url = f"http://127.0.0.1:{port}/v1/chat/completions"
 
     async def summarize(payload: dict[str, Any]) -> dict[str, Any]:
-        async with httpx.AsyncClient(trust_env=False, timeout=600) as client:
+        async with httpx.AsyncClient(trust_env=False, timeout=1900, transport=transport) as client:
             response = await client.post(url, json=payload)
             response.raise_for_status()
             return response.json()
