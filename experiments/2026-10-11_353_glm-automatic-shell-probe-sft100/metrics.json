@@ -1,0 +1,13 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-11_353_glm-automatic-shell-probe-sft100",
+  "status": "running",
+  "incomplete": true,
+  "planned": 100,
+  "completed": 0,
+  "accepted": null,
+  "started_at_utc": "2026-10-11T22:48:24.239799+00:00",
+  "finished_at_utc": null,
+  "decision": "pending",
+  "derived": null
+}

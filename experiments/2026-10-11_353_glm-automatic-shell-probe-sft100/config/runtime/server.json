@@ -1,0 +1,1 @@
+{"pid": 1555518, "port": 9590, "gpus": [4, 5, 6, 7], "purpose": "User-authorized scalable automated SFT factory v6", "context": 131072, "max_seqs": 16, "cpu_thread_limits": {"OMP": 1, "OPENBLAS": 1, "MKL": 1, "NUMEXPR": 1, "RAYON": 8}, "prior_server_pid": 980711}

@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "diagnostic_only": true,
+  "model_calls": 0,
+  "captured_original_check_index": 30,
+  "captured_after_last_edit_causal_gate": true,
+  "captured_script_dependencies": [
+    27,
+    29,
+    30
+  ],
+  "captured_temporary_cli_setup_retained": true,
+  "actual_sdk_literal_creation_failure_update_success": true,
+  "actual_sdk_new_masked_command_failure_rejected": true,
+  "native_outcomes_reinterpreted": false,
+  "training_record": false
+}

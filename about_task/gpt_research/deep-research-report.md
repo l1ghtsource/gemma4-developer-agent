@@ -164,8 +164,13 @@ Preserve352's three completed and97 unfinished outcomes, six unknown interrupted
 requests and frozen inputs; never resume it or count it as a full-cohort comparison.
 The sequential correction recognizes a bounded literal temporary-script protocol,
 retains creation/update/setup dependencies and rejects new replay command failures.
-Actual SDK execution, captured causal regression and fresh three-case full pipeline
-gates must pass before another separately frozen identical100 campaign.
+Actual SDK execution and captured causal regression passed. The fresh three-case
+full pipeline accepted3/3 with complete provider cost, and all17 eligibility/schema
+fixtures passed. [Experiment353](../../experiments/2026-10-11_353_glm-automatic-shell-probe-sft100/experiment.md)
+is now running the same100 IDs with fresh judgments/generation, eight workers and
+one controller. Its registered shell-probe dependency tracking and command-failure
+comparison apply in both producer and independent audit. No diagnostic outcome is
+reused and no full-cohort yield is yet known.
 Preserve351 and352 outcomes; never duplicate controllers or alter frozen inputs.
 No full-cohort gain is measured yet.
 The completion statements below describe the prior factory, not the current gate.

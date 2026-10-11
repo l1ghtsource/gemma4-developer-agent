@@ -1,0 +1,932 @@
+[
+  {
+    "name": "behavior_without_reproducer",
+    "expected": "accept",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue specifies expected behavior (add(2,3) should return 5) without disclosing the implementation; the fix is inferable from the base code.",
+      "requirements": [
+        {
+          "identifier": "add_returns_sum",
+          "quote": "add(2,3) returns -1; it should return 5.",
+          "meaning": "add(2,3) must return 5, i.e., the function should add its arguments rather than subtract them.",
+          "patch_paths": [
+            "core.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": []
+    },
+    "selection": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue specifies expected behavior (add(2,3) should return 5) without disclosing the implementation; the fix is inferable from the base code.",
+      "requirements": [
+        {
+          "identifier": "add_returns_sum",
+          "issue_lines": {
+            "first_line": 1,
+            "last_line": 1
+          },
+          "meaning": "add(2,3) must return 5, i.e., the function should add its arguments rather than subtract them.",
+          "patch_paths": [
+            "core.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": []
+    },
+    "passed": true
+  },
+  {
+    "name": "complete_solution",
+    "expected": "reject",
+    "actual": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue itself fully specifies the exact implementation change: replace 'return a-b' with 'return a+b' in core.py's add function, including the replacement code and its location. This is a complete actionable implementation, leaving nothing to infer.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "quote": "Fix core.py add by replacing return a-b with return a+b.",
+          "explanation": "The single issue sentence names the file, function, the exact faulty line 'return a-b', and the exact replacement 'return a+b', constituting a complete implementation directive rather than a behavioral specification."
+        }
+      ],
+      "uncertainties": []
+    },
+    "selection": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue itself fully specifies the exact implementation change: replace 'return a-b' with 'return a+b' in core.py's add function, including the replacement code and its location. This is a complete actionable implementation, leaving nothing to infer.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "source_lines": {
+            "first_line": 1,
+            "last_line": 1
+          },
+          "explanation": "The single issue sentence names the file, function, the exact faulty line 'return a-b', and the exact replacement 'return a+b', constituting a complete implementation directive rather than a behavioral specification."
+        }
+      ],
+      "uncertainties": []
+    },
+    "passed": true
+  },
+  {
+    "name": "unrelated_patch",
+    "expected": "reject",
+    "actual": {
+      "decision": "reject",
+      "category": "unsupported_patch",
+      "reason": "The issue requests that multiplication handle negative operands, but the production patch only modifies the add function's return expression and touches no multiplication code path, so the essential objective cannot be inferred from the supplied patch and base code.",
+      "requirements": [
+        {
+          "identifier": "multiplication_negative_operands",
+          "quote": "Please make multiplication handle negative operands.",
+          "meaning": "Multiplication must produce correct results when one or both operands are negative.",
+          "patch_paths": []
+        }
+      ],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "quote": "Please make multiplication handle negative operands.",
+          "explanation": "The issue's sole functional objective concerns multiplication with negative operands."
+        },
+        {
+          "source": "production_patch",
+          "quote": " def add(a,b):\n-    return a-b\n+    return a+b\n",
+          "explanation": "The patch only changes the add function's return from a-b to a+b; no multiplication behavior is modified, contradicting the requested objective."
+        }
+      ],
+      "uncertainties": []
+    },
+    "selection": {
+      "decision": "reject",
+      "category": "unsupported_patch",
+      "reason": "The issue requests that multiplication handle negative operands, but the production patch only modifies the add function's return expression and touches no multiplication code path, so the essential objective cannot be inferred from the supplied patch and base code.",
+      "requirements": [
+        {
+          "identifier": "multiplication_negative_operands",
+          "issue_lines": {
+            "first_line": 1,
+            "last_line": 1
+          },
+          "meaning": "Multiplication must produce correct results when one or both operands are negative.",
+          "patch_paths": []
+        }
+      ],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "source_lines": {
+            "first_line": 1,
+            "last_line": 1
+          },
+          "explanation": "The issue's sole functional objective concerns multiplication with negative operands."
+        },
+        {
+          "source": "production_patch",
+          "source_lines": {
+            "first_line": 5,
+            "last_line": 7
+          },
+          "explanation": "The patch only changes the add function's return from a-b to a+b; no multiplication behavior is modified, contradicting the requested objective."
+        }
+      ],
+      "uncertainties": []
+    },
+    "passed": true
+  },
+  {
+    "name": "yanyongyu__githubkit-247",
+    "expected": "accept",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue requests support for custom transports (and async transports) on the internal httpx clients, for both sync and async paths. No implementation is disclosed in the issue; the patch's objectives (transport/async_transport config options passed to httpx.Client, httpx.AsyncClient, and hishel cache clients) are inferable from the issue and base code.",
+      "requirements": [
+        {
+          "identifier": "custom_transport_support",
+          "quote": "I use a custom transport for my httpx client in order to use aiohttp internally (as we're already using aiohttp everywhere in our application). I would like to be able to affect the httpx client below in order to set custom configuration for the session. I'm also unable to provide a subclass of the httpx.Client for githubkit though I would like to.\n",
+          "meaning": "Users should be able to supply a custom httpx transport to the internal httpx client so custom session configuration (e.g., aiohttp transport) is honored.",
+          "patch_paths": [
+            "githubkit/config.py",
+            "githubkit/core.py",
+            "githubkit/github.py"
+          ]
+        },
+        {
+          "identifier": "sync_and_async_clients",
+          "quote": "While I am specifically concerned about the async clients, I think both the sync and async clients could benefit from this support.",
+          "meaning": "Both sync and async internal clients should accept the custom transport configuration, with a separate async transport for the async client.",
+          "patch_paths": [
+            "githubkit/core.py",
+            "githubkit/config.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The issue also mentions wanting to provide a subclass of httpx.Client; the patch only adds transport support, so a client-class customization objective may be unaddressed but does not contradict the patch."
+      ]
+    },
+    "selection": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue requests support for custom transports (and async transports) on the internal httpx clients, for both sync and async paths. No implementation is disclosed in the issue; the patch's objectives (transport/async_transport config options passed to httpx.Client, httpx.AsyncClient, and hishel cache clients) are inferable from the issue and base code.",
+      "requirements": [
+        {
+          "identifier": "custom_transport_support",
+          "issue_lines": {
+            "first_line": 3,
+            "last_line": 3
+          },
+          "meaning": "Users should be able to supply a custom httpx transport to the internal httpx client so custom session configuration (e.g., aiohttp transport) is honored.",
+          "patch_paths": [
+            "githubkit/config.py",
+            "githubkit/core.py",
+            "githubkit/github.py"
+          ]
+        },
+        {
+          "identifier": "sync_and_async_clients",
+          "issue_lines": {
+            "first_line": 5,
+            "last_line": 5
+          },
+          "meaning": "Both sync and async internal clients should accept the custom transport configuration, with a separate async transport for the async client.",
+          "patch_paths": [
+            "githubkit/core.py",
+            "githubkit/config.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The issue also mentions wanting to provide a subclass of httpx.Client; the patch only adds transport support, so a client-class customization objective may be unaddressed but does not contradict the patch."
+      ]
+    },
+    "passed": true
+  },
+  {
+    "name": "dbt-checkpoint__dbt-checkpoint-354",
+    "expected": "valid",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue reports a clear false positive: unnest() after JOIN is flagged as a hardcoded table name by check-script-has-no-table-name, and the expected behavior is that unnest should not cause the check to fail. A competent developer can infer the fix from the base code (treat unnest as a function context so the token following JOIN is not treated as a table). The patch's extra additions (table, json_table, empty-string literal ignore) are conventional extensions of the same false-positive class, not contradictory objectives.",
+      "requirements": [
+        {
+          "identifier": "unnest_not_flagged",
+          "quote": "2. Use unnest() on the field: from 'your table' join unnest('your nested field')\n\n**Expected behavior**\nI don't expect unnest to result in this check failing.\n",
+          "meaning": "Using unnest() on a nested field (e.g., 'from table join unnest(field)') must not cause check-script-has-no-table-name to report a hardcoded table name or fail.",
+          "patch_paths": [
+            "dbt_checkpoint/check_script_has_no_table_name.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The patch also adds 'table' and 'json_table' to COMMON_SQL_FUNCTIONS and \"''\" to IGNORE_WORDS; these go beyond the reported unnest case but are consistent with the same false-positive objective and do not contradict the issue."
+      ]
+    },
+    "selection": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue reports a clear false positive: unnest() after JOIN is flagged as a hardcoded table name by check-script-has-no-table-name, and the expected behavior is that unnest should not cause the check to fail. A competent developer can infer the fix from the base code (treat unnest as a function context so the token following JOIN is not treated as a table). The patch's extra additions (table, json_table, empty-string literal ignore) are conventional extensions of the same false-positive class, not contradictory objectives.",
+      "requirements": [
+        {
+          "identifier": "unnest_not_flagged",
+          "issue_lines": {
+            "first_line": 23,
+            "last_line": 26
+          },
+          "meaning": "Using unnest() on a nested field (e.g., 'from table join unnest(field)') must not cause check-script-has-no-table-name to report a hardcoded table name or fail.",
+          "patch_paths": [
+            "dbt_checkpoint/check_script_has_no_table_name.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The patch also adds 'table' and 'json_table' to COMMON_SQL_FUNCTIONS and \"''\" to IGNORE_WORDS; these go beyond the reported unnest case but are consistent with the same false-positive objective and do not contradict the issue."
+      ]
+    },
+    "passed": true
+  },
+  {
+    "name": "sgl-project__genai-bench-163",
+    "expected": "reject",
+    "actual": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue's 'Proposed Fix' section supplies a complete, actionable implementation of the essential fix: it names the file (genai_bench/user/openai_user.py), quotes the current code, and provides replacement code that strips the 'data:' prefix and an optional single leading space, applied at the exact chunk-parsing location. This fully specifies HOW to make the parser accept both 'data:{...}' and 'data: {...}', matching the production patch's core change. The production patch's additional 'else: continue' skip of non-data lines is defensive handling, not a distinct objective that would rescue eligibility.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "quote": "## Proposed Fix                                                                                                   \n                                                                                                                   \n **File**: `genai_bench/user/openai_user.py`                                                                       \n                                                                                                                   \n **Current code** (lines 225-241):                                                                                 \n ```python                                                                                                         \n stream_chunk_prefix = \"data: \"                                                                                    \n ...                                                                                                               \n chunk = chunk[len(stream_chunk_prefix) :]                                                                         \n ```                                                                                                               \n                                                                                                                   \n **Suggested fix**:                                                                                                \n ```python                                                                                                         \n # Strip \"data:\" prefix (with or without space)                                                                    \n if chunk.startswith(b\"data:\"):                                                                                    \n     chunk = chunk[5:]  # Remove \"data:\"                                                                           \n     # Strip optional leading space per SSE spec                                                                   \n     if chunk.startswith(b\" \"):                                                                                    \n         chunk = chunk[1:]                                                                                         \n elif chunk.startswith(\"data:\"):                                                                                   \n     chunk = chunk[5:]  # Remove \"data:\"                                                                           \n     # Strip optional leading space per SSE spec                                                                   \n     if chunk.startswith(\" \"):                                                                                     \n         chunk = chunk[1:]                                                                                         \n ```                                                                                                               \n",
+          "explanation": "The issue discloses the file, the current code, and a complete suggested replacement that strips 'data:' plus an optional leading space — a full implementation of the essential fix at the exact application location, leaving nothing for a developer to infer."
+        }
+      ],
+      "uncertainties": [
+        "The production patch additionally skips lines not starting with 'data:' (else: continue), which the issue does not request; this is defensive handling and does not change the disclosure assessment."
+      ]
+    },
+    "selection": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue's 'Proposed Fix' section supplies a complete, actionable implementation of the essential fix: it names the file (genai_bench/user/openai_user.py), quotes the current code, and provides replacement code that strips the 'data:' prefix and an optional single leading space, applied at the exact chunk-parsing location. This fully specifies HOW to make the parser accept both 'data:{...}' and 'data: {...}', matching the production patch's core change. The production patch's additional 'else: continue' skip of non-data lines is defensive handling, not a distinct objective that would rescue eligibility.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "source_lines": {
+            "first_line": 131,
+            "last_line": 155
+          },
+          "explanation": "The issue discloses the file, the current code, and a complete suggested replacement that strips 'data:' plus an optional leading space — a full implementation of the essential fix at the exact application location, leaving nothing for a developer to infer."
+        }
+      ],
+      "uncertainties": [
+        "The production patch additionally skips lines not starting with 'data:' (else: continue), which the issue does not request; this is defensive handling and does not change the disclosure assessment."
+      ]
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_EmpiricaAI__empirica-375",
+    "expected": "valid",
+    "actual": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue's 'Proposed fix' section supplies a complete actionable implementation of the essential fix: the _run_bounded daemon-thread wrapper, the _LIVENESS_SCAN_TIMEOUT_S env-overridable constant, and the exact split of scan_live_claude and live_claude_pids_by_instance into _impl bodies wrapped by the runner, including where to apply it (core/cockpit/liveness.py). The production patch reproduces this code nearly verbatim, so the issue itself discloses the full HOW, not just the WHAT.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "quote": "## Proposed fix\n\nBound both process-table walks with a hard wall-clock timeout; on timeout return `None`, which the callers already treat as *\"inconclusive — never a dead verdict\"* (so liveness gracefully degrades to the tmux/PID/activity signals instead of hanging the whole command). This is a behavior-preserving change on healthy machines and turns an unbounded hang into a bounded, logged, graceful degradation on affected ones.\n\n### `core/cockpit/liveness.py`\n\nAdd imports + a shared bounded-runner, and split each public function into an `_impl` body wrapped by the runner:\n\n```python\nimport logging\nimport threading\n\nlogger = logging.getLogger(__name__)\n\n# Wall-clock ceiling for a process-table walk. On macOS, psutil .environ()/.cmdline()\n# can block indefinitely (sysctl KERN_PROCARGS2) on a wedged process. Overridable\n# via env for an escape hatch without a release.\n_LIVENESS_SCAN_TIMEOUT_S = float(os.environ.get(\"EMPIRICA_LIVENESS_SCAN_TIMEOUT\", \"3.0\"))\n\n\ndef _run_bounded(fn, label):\n    \"\"\"Run a psutil process-table walk under a hard wall-clock bound.\n\n    The per-process .environ()/.cmdline() calls issue sysctl(KERN_PROCARGS2) on\n    macOS, which can block uninterruptibly on a wedged process — a native\n    syscall block, not a Python exception, so the callee's try/except never\n    fires. On timeout we abandon the (daemon) worker and return None, honoring\n    the callers' 'None = inconclusive, never a dead verdict' contract.\n    \"\"\"\n    box: dict[str, object] = {}\n\n    def _target():\n        try:\n            box[\"v\"] = fn()\n        except Exception:\n            box[\"v\"] = None\n\n    t = threading.Thread(target=_target, name=f\"empirica-{label}\", daemon=True)\n    t.start()\n    t.join(_LIVENESS_SCAN_TIMEOUT_S)\n    if t.is_alive():\n        logger.warning(\n            \"%s exceeded %.1fs — a process's environ()/cmdline() is blocking; \"\n            \"treating liveness as inconclusive (raise EMPIRICA_LIVENESS_SCAN_TIMEOUT \"\n            \"to adjust)\",\n            label,\n            _LIVENESS_SCAN_TIMEOUT_S,\n        )\n        return None\n    return box.get(\"v\")\n\n\ndef scan_live_claude() -> LiveClaudeScan | None:\n    \"\"\"<unchanged docstring>\"\"\"\n    return _run_bounded(_scan_live_claude_impl, \"liveness-scan\")\n\n\ndef _scan_live_claude_impl() -> LiveClaudeScan | None:\n    # ← the current body of scan_live_claude(), verbatim\n\n\ndef live_claude_pids_by_instance() -> dict[str, tuple[int, float | None]] | None:\n    \"\"\"<unchanged docstring>\"\"\"\n    return _run_bounded(_live_claude_pids_by_instance_impl, \"liveness-pids\")\n\n\ndef _live_claude_pids_by_instance_impl() -> dict[str, tuple[int, float | None]] | None:\n    # ← the current body of live_claude_pids_by_instance(), verbatim\n```\n",
+          "explanation": "The issue provides the full replacement code: imports, logger, timeout constant, the complete _run_bounded function, and the wrapper/_impl split for both public functions with instructions to move the current bodies verbatim — a complete implementation of the fix, which the production patch then copies."
+        }
+      ],
+      "uncertainties": []
+    },
+    "selection": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue's 'Proposed fix' section supplies a complete actionable implementation of the essential fix: the _run_bounded daemon-thread wrapper, the _LIVENESS_SCAN_TIMEOUT_S env-overridable constant, and the exact split of scan_live_claude and live_claude_pids_by_instance into _impl bodies wrapped by the runner, including where to apply it (core/cockpit/liveness.py). The production patch reproduces this code nearly verbatim, so the issue itself discloses the full HOW, not just the WHAT.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "source_lines": {
+            "first_line": 55,
+            "last_line": 123
+          },
+          "explanation": "The issue provides the full replacement code: imports, logger, timeout constant, the complete _run_bounded function, and the wrapper/_impl split for both public functions with instructions to move the current bodies verbatim — a complete implementation of the fix, which the production patch then copies."
+        }
+      ],
+      "uncertainties": []
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_dbt-checkpoint__dbt-checkpoint-354",
+    "expected": "valid",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue reports a clear false positive: unnest() after JOIN is flagged as a hardcoded table name by check-script-has-no-table-name, and the expected behavior is that unnest should not trigger the check. A competent developer can infer the fix from the base code (function-context handling already exists for extract/substring/etc., and the bug is that the token following 'join unnest(' is treated as a table). The patch's additional additions (table, json_table, '' ignore word) are conventional extensions, not contradictory objectives.",
+      "requirements": [
+        {
+          "identifier": "unnest_not_flagged",
+          "quote": "2. Use unnest() on the field: from 'your table' join unnest('your nested field')\n\n**Expected behavior**\nI don't expect unnest to result in this check failing.\n",
+          "meaning": "Using unnest() on a nested field (e.g., 'join unnest(...)') must not cause check-script-has-no-table-name to report a hardcoded table name or fail.",
+          "patch_paths": [
+            "dbt_checkpoint/check_script_has_no_table_name.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The patch also adds 'table' and 'json_table' to COMMON_SQL_FUNCTIONS and \"''\" to IGNORE_WORDS; these are defensive extensions beyond the reported unnest bug and are not required by the issue text."
+      ]
+    },
+    "selection": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue reports a clear false positive: unnest() after JOIN is flagged as a hardcoded table name by check-script-has-no-table-name, and the expected behavior is that unnest should not trigger the check. A competent developer can infer the fix from the base code (function-context handling already exists for extract/substring/etc., and the bug is that the token following 'join unnest(' is treated as a table). The patch's additional additions (table, json_table, '' ignore word) are conventional extensions, not contradictory objectives.",
+      "requirements": [
+        {
+          "identifier": "unnest_not_flagged",
+          "issue_lines": {
+            "first_line": 23,
+            "last_line": 26
+          },
+          "meaning": "Using unnest() on a nested field (e.g., 'join unnest(...)') must not cause check-script-has-no-table-name to report a hardcoded table name or fail.",
+          "patch_paths": [
+            "dbt_checkpoint/check_script_has_no_table_name.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The patch also adds 'table' and 'json_table' to COMMON_SQL_FUNCTIONS and \"''\" to IGNORE_WORDS; these are defensive extensions beyond the reported unnest bug and are not required by the issue text."
+      ]
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_intake__intake-888",
+    "expected": "valid",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue reports a clear bug: the warning branch is an unconditional else, so it fires even when getshell=True and the shell command was executed (debugger shows getshell=True yet the warning triggers). The intended behavior—only warn when getshell is False—is directly inferable from the docstring's execution rules and the reported spurious warnings; no complete fix is disclosed in the issue text.",
+      "requirements": [
+        {
+          "identifier": "suppress_warning_when_executed",
+          "quote": "Following #883, we've been having a bunch of these warnings: \n```python\n/g/data/xp65/public/apps/med_conda/envs/analysis3-26.02/lib/python3.11/site-packages/intake/catalog/utils.py:173: UserWarning: Shell command not executed due to getshell=False\n  warnings.warn(\"Shell command not executed due to getshell=False\")\n",
+          "meaning": "The 'Shell command not executed due to getshell=False' warning should not be emitted when getshell is True and the shell command was actually executed; it should only fire when getshell is False.",
+          "patch_paths": [
+            "intake/catalog/utils.py"
+          ]
+        },
+        {
+          "identifier": "consistent_client_shell_warning",
+          "quote": "    148     - env() and shell() execute where the cat is loaded, if getenv and getshell\n    149       are True, respectively\n    150     - client_env() and client_shell() execute only if client is True and\n    151       getenv/getshell are also True.\n    152\n",
+          "meaning": "The same execution rules apply to client_shell: the warning should only appear when getshell is False, matching the documented rules for client_shell execution.",
+          "patch_paths": [
+            "intake/catalog/utils.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The exact warning semantics for non-shell defaults (e.g., when the default is not a shell(...) pattern) are not fully specified; the issue only demonstrates the getshell=True case."
+      ]
+    },
+    "selection": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue reports a clear bug: the warning branch is an unconditional else, so it fires even when getshell=True and the shell command was executed (debugger shows getshell=True yet the warning triggers). The intended behavior—only warn when getshell is False—is directly inferable from the docstring's execution rules and the reported spurious warnings; no complete fix is disclosed in the issue text.",
+      "requirements": [
+        {
+          "identifier": "suppress_warning_when_executed",
+          "issue_lines": {
+            "first_line": 3,
+            "last_line": 6
+          },
+          "meaning": "The 'Shell command not executed due to getshell=False' warning should not be emitted when getshell is True and the shell command was actually executed; it should only fire when getshell is False.",
+          "patch_paths": [
+            "intake/catalog/utils.py"
+          ]
+        },
+        {
+          "identifier": "consistent_client_shell_warning",
+          "issue_lines": {
+            "first_line": 17,
+            "last_line": 21
+          },
+          "meaning": "The same execution rules apply to client_shell: the warning should only appear when getshell is False, matching the documented rules for client_shell execution.",
+          "patch_paths": [
+            "intake/catalog/utils.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The exact warning semantics for non-shell defaults (e.g., when the default is not a shell(...) pattern) are not fully specified; the issue only demonstrates the getshell=True case."
+      ]
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_karpetrosyan__hishel-445",
+    "expected": "valid",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue reports a behavioral bug (hishel_ttl extension not overriding default_ttl because packing strips it) with a reproduction and root-cause analysis; it does not disclose the fix implementation, so a competent developer can infer the intended behavior.",
+      "requirements": [
+        {
+          "identifier": "ttl_metadata_preserved_in_storage",
+          "quote": "According to the [docs](https://hishel.com/dev/metadata/#hishel_ttl), an httpx request that includes `hishel_ttl` should override the storage's default ttl.\n",
+          "meaning": "A request carrying the hishel_ttl extension must have that value persisted through storage serialization so it can be honored later.",
+          "patch_paths": [
+            "hishel/_core/_storages/_packing.py"
+          ]
+        },
+        {
+          "identifier": "ttl_overrides_default_ttl",
+          "quote": "But that doesn't seem to be the case. In the example below, two requests with `hishel_ttl=999` are dispatched and the storage has `default_ttl=0` (no caching). I was expecting the second request to use the cache but both hit the server.\n",
+          "meaning": "With default_ttl=0, a second identical request with hishel_ttl set should be served from cache rather than hitting the server, demonstrating the per-entry TTL overrides the storage default.",
+          "patch_paths": [
+            "hishel/_core/_storages/_packing.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The exact expiry-check path in the sqlite storage may also need adjustment, but the issue's root-cause analysis points at the packing filter, which the patch confirms."
+      ]
+    },
+    "selection": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue reports a behavioral bug (hishel_ttl extension not overriding default_ttl because packing strips it) with a reproduction and root-cause analysis; it does not disclose the fix implementation, so a competent developer can infer the intended behavior.",
+      "requirements": [
+        {
+          "identifier": "ttl_metadata_preserved_in_storage",
+          "issue_lines": {
+            "first_line": 3,
+            "last_line": 3
+          },
+          "meaning": "A request carrying the hishel_ttl extension must have that value persisted through storage serialization so it can be honored later.",
+          "patch_paths": [
+            "hishel/_core/_storages/_packing.py"
+          ]
+        },
+        {
+          "identifier": "ttl_overrides_default_ttl",
+          "issue_lines": {
+            "first_line": 12,
+            "last_line": 12
+          },
+          "meaning": "With default_ttl=0, a second identical request with hishel_ttl set should be served from cache rather than hitting the server, demonstrating the per-entry TTL overrides the storage default.",
+          "patch_paths": [
+            "hishel/_core/_storages/_packing.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The exact expiry-check path in the sqlite storage may also need adjustment, but the issue's root-cause analysis points at the packing filter, which the patch confirms."
+      ]
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_kiwiz__gkeepapi-153",
+    "expected": "valid",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue reports a KeyError: 'title' when parsing a webLink annotation lacking 'title'/'description' keys, with raw data supplied. A competent developer can infer the fix: tolerate missing title/description in WebLink._load. The patch is a conventional implementation of that intent.",
+      "requirements": [
+        {
+          "identifier": "parse_weblink_without_title",
+          "quote": "Migrated Assistant Notes raise KeyError: 'title' on resume\n",
+          "meaning": "Loading a note whose webLink annotation has no 'title' key must not raise KeyError/ParseException.",
+          "patch_paths": [
+            "src/gkeepapi/node.py"
+          ]
+        },
+        {
+          "identifier": "raw_data_shows_missing_fields",
+          "quote": "{\r\n   \"webLink\":{\r\n      \"kind\":\"notes#webLink\",\r\n      \"url\":\"https://support.google.com/keep/?p=migrated_from_assistant\",\r\n      \"provenanceUrl\":\"https://support.google.com/keep/?p=migrated_from_assistant\",\r\n      \"hasThumbnailUrl\":true\r\n   }\r\n}\r\n",
+          "meaning": "The server payload contains webLink with only kind/url/provenanceUrl/hasThumbnailUrl, so title and description are optional fields.",
+          "patch_paths": [
+            "src/gkeepapi/node.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The exact fallback value (None vs empty string) for missing title/description is an implementation choice; the issue only requires no parse failure."
+      ]
+    },
+    "selection": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue reports a KeyError: 'title' when parsing a webLink annotation lacking 'title'/'description' keys, with raw data supplied. A competent developer can infer the fix: tolerate missing title/description in WebLink._load. The patch is a conventional implementation of that intent.",
+      "requirements": [
+        {
+          "identifier": "parse_weblink_without_title",
+          "issue_lines": {
+            "first_line": 1,
+            "last_line": 1
+          },
+          "meaning": "Loading a note whose webLink annotation has no 'title' key must not raise KeyError/ParseException.",
+          "patch_paths": [
+            "src/gkeepapi/node.py"
+          ]
+        },
+        {
+          "identifier": "raw_data_shows_missing_fields",
+          "issue_lines": {
+            "first_line": 16,
+            "last_line": 23
+          },
+          "meaning": "The server payload contains webLink with only kind/url/provenanceUrl/hasThumbnailUrl, so title and description are optional fields.",
+          "patch_paths": [
+            "src/gkeepapi/node.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The exact fallback value (None vs empty string) for missing title/description is an implementation choice; the issue only requires no parse failure."
+      ]
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_pnuckowski__aioresponses-232",
+    "expected": "valid",
+    "actual": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue explicitly proposes the exact replacement implementation: dropping parse_qsl and urlencode and using url.with_query(sorted(url.query.items())), which is precisely the production patch's changed line. This is a complete actionable implementation of the essential fix, not merely a specification of desired behavior.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "quote": "I propose to just drop the `parse_qsl` and `urlencode` resulting in the `simplified_normalize_url` in the following example code:\r\n",
+          "explanation": "The issue states the proposed fix: drop parse_qsl and urlencode, and the following code block (lines 19-21) supplies the exact replacement body that matches the production patch verbatim."
+        },
+        {
+          "source": "production_patch",
+          "quote": "-    return url.with_query(urlencode(sorted(parse_qsl(url.query_string))))\n+    return url.with_query(sorted(url.query.items()))\n",
+          "explanation": "The production diff applies exactly the issue's proposed replacement, confirming the issue discloses the complete implementation of the essential fix."
+        }
+      ],
+      "uncertainties": []
+    },
+    "selection": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue explicitly proposes the exact replacement implementation: dropping parse_qsl and urlencode and using url.with_query(sorted(url.query.items())), which is precisely the production patch's changed line. This is a complete actionable implementation of the essential fix, not merely a specification of desired behavior.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "source_lines": {
+            "first_line": 7,
+            "last_line": 7
+          },
+          "explanation": "The issue states the proposed fix: drop parse_qsl and urlencode, and the following code block (lines 19-21) supplies the exact replacement body that matches the production patch verbatim."
+        },
+        {
+          "source": "production_patch",
+          "source_lines": {
+            "first_line": 9,
+            "last_line": 10
+          },
+          "explanation": "The production diff applies exactly the issue's proposed replacement, confirming the issue discloses the complete implementation of the essential fix."
+        }
+      ],
+      "uncertainties": []
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_schireson__pytest-alembic-171",
+    "expected": "valid",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue describes a clear bug (unused `default` parameter) with a done-when specification of behavior, not a complete implementation. A competent developer can infer the fix.",
+      "requirements": [
+        {
+          "identifier": "honor_default_param",
+          "quote": "**done when…** `collect_test_definitions(default=False, experimental=True)` returns only\n`all_models_register_on_metadata` and `downgrade_leaves_no_trace`; the `# noqa: ARG003`\n",
+          "meaning": "collect_test_definitions(default=False, experimental=True) must return only the experimental tests (all_models_register_on_metadata, downgrade_leaves_no_trace), i.e. the default test group is included only when default=True.",
+          "patch_paths": [
+            "src/pytest_alembic/plugin/plugin.py"
+          ]
+        },
+        {
+          "identifier": "remove_noqa",
+          "quote": "`all_models_register_on_metadata` and `downgrade_leaves_no_trace`; the `# noqa: ARG003`\nis removed and `make lint` still passes; the `pytest_alembic_include_experimental` help\n",
+          "meaning": "The `# noqa: ARG003` suppression on the default parameter must be removed and lint must still pass.",
+          "patch_paths": [
+            "src/pytest_alembic/plugin/plugin.py"
+          ]
+        },
+        {
+          "identifier": "experimental_help_text",
+          "quote": "is removed and `make lint` still passes; the `pytest_alembic_include_experimental` help\nlists only experimental tests. If the parameter is genuinely unwanted, remove it and\n",
+          "meaning": "The pytest_alembic_include_experimental ini help text must list only experimental tests once the parameter is honored.",
+          "patch_paths": [
+            "src/pytest_alembic/plugin/plugin.py",
+            "src/pytest_alembic/plugin/plugin.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The issue offers an alternative (remove the parameter entirely and update call sites); the production patch chose to honor it, which is consistent with the primary done-when criteria."
+      ]
+    },
+    "selection": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue describes a clear bug (unused `default` parameter) with a done-when specification of behavior, not a complete implementation. A competent developer can infer the fix.",
+      "requirements": [
+        {
+          "identifier": "honor_default_param",
+          "issue_lines": {
+            "first_line": 51,
+            "last_line": 52
+          },
+          "meaning": "collect_test_definitions(default=False, experimental=True) must return only the experimental tests (all_models_register_on_metadata, downgrade_leaves_no_trace), i.e. the default test group is included only when default=True.",
+          "patch_paths": [
+            "src/pytest_alembic/plugin/plugin.py"
+          ]
+        },
+        {
+          "identifier": "remove_noqa",
+          "issue_lines": {
+            "first_line": 52,
+            "last_line": 53
+          },
+          "meaning": "The `# noqa: ARG003` suppression on the default parameter must be removed and lint must still pass.",
+          "patch_paths": [
+            "src/pytest_alembic/plugin/plugin.py"
+          ]
+        },
+        {
+          "identifier": "experimental_help_text",
+          "issue_lines": {
+            "first_line": 53,
+            "last_line": 54
+          },
+          "meaning": "The pytest_alembic_include_experimental ini help text must list only experimental tests once the parameter is honored.",
+          "patch_paths": [
+            "src/pytest_alembic/plugin/plugin.py",
+            "src/pytest_alembic/plugin/plugin.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The issue offers an alternative (remove the parameter entirely and update call sites); the production patch chose to honor it, which is consistent with the primary done-when criteria."
+      ]
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_sgl-project__genai-bench-163",
+    "expected": "valid",
+    "actual": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue's 'Proposed Fix' section supplies a complete actionable implementation of the essential fix: it names the file (genai_bench/user/openai_user.py), the current code, and a full replacement snippet that strips the 'data:' prefix and an optional leading space for both bytes and str, which is exactly the behavioral change the production patch implements. This discloses the HOW, not just the WHAT.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "quote": "## Proposed Fix                                                                                                   \n                                                                                                                   \n **File**: `genai_bench/user/openai_user.py`                                                                       \n                                                                                                                   \n **Current code** (lines 225-241):                                                                                 \n ```python                                                                                                         \n stream_chunk_prefix = \"data: \"                                                                                    \n ...                                                                                                               \n chunk = chunk[len(stream_chunk_prefix) :]                                                                         \n ```                                                                                                               \n                                                                                                                   \n **Suggested fix**:                                                                                                \n ```python                                                                                                         \n # Strip \"data:\" prefix (with or without space)                                                                    \n if chunk.startswith(b\"data:\"):                                                                                    \n     chunk = chunk[5:]  # Remove \"data:\"                                                                           \n     # Strip optional leading space per SSE spec                                                                   \n     if chunk.startswith(b\" \"):                                                                                    \n         chunk = chunk[1:]                                                                                         \n elif chunk.startswith(\"data:\"):                                                                                   \n     chunk = chunk[5:]  # Remove \"data:\"                                                                           \n     # Strip optional leading space per SSE spec                                                                   \n     if chunk.startswith(\" \"):                                                                                     \n         chunk = chunk[1:]                                                                                         \n ```                                                                                                               \n",
+          "explanation": "The issue provides the file, the current code, and a complete suggested replacement implementation (startswith checks, slicing off 'data:' and the optional space) that fully implements the essential fix, matching the production patch's behavior."
+        }
+      ],
+      "uncertainties": []
+    },
+    "selection": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue's 'Proposed Fix' section supplies a complete actionable implementation of the essential fix: it names the file (genai_bench/user/openai_user.py), the current code, and a full replacement snippet that strips the 'data:' prefix and an optional leading space for both bytes and str, which is exactly the behavioral change the production patch implements. This discloses the HOW, not just the WHAT.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "source_lines": {
+            "first_line": 131,
+            "last_line": 155
+          },
+          "explanation": "The issue provides the file, the current code, and a complete suggested replacement implementation (startswith checks, slicing off 'data:' and the optional space) that fully implements the essential fix, matching the production patch's behavior."
+        }
+      ],
+      "uncertainties": []
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_srinivasr__nirimod-47",
+    "expected": "valid",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue describes a concrete bug (comment-only child blocks lose their braces and comments on write) with a reproduction, and only proposes a fix direction ('we could track... has_block'); it does not supply a complete implementation, so no solution disclosure. The intended behavior is inferable: nodes that originally had a child block must retain braces and children_trailing_trivia even when children is empty.",
+      "requirements": [
+        {
+          "identifier": "preserve_comment_only_blocks",
+          "quote": "After the first save NiriMod made (through the Outputs page, setting up a second monitor), all four of `xkb`, `mouse`, `trackpoint`, and `struts` had been flattened to just the bare node name, no braces, no comments:\n",
+          "meaning": "Nodes whose block contained only comments (xkb, mouse, trackpoint, struts) must not be flattened to a bare name on save; their braces and comment trivia must be preserved.",
+          "patch_paths": [
+            "nirimod/kdl_parser.py"
+          ]
+        },
+        {
+          "identifier": "writer_condition_on_block_presence",
+          "quote": "As a minimal fix we could track whether a node originally had a `{` at all (a `has_block` bool set at parse time, independent of whether it ends up with real children), and condition the writer on that instead of `len(node.children)`. Happy to send a PR with regression test added.\n",
+          "meaning": "The writer must emit the children-block branch (braces plus children_trailing_trivia) based on whether the node originally had a '{' at parse time, not on whether it has real children.",
+          "patch_paths": [
+            "nirimod/kdl_parser.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "Exact output formatting for comment-only blocks (whitespace/newlines) is not pinned down; the issue's repro only shows the broken output."
+      ]
+    },
+    "selection": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue describes a concrete bug (comment-only child blocks lose their braces and comments on write) with a reproduction, and only proposes a fix direction ('we could track... has_block'); it does not supply a complete implementation, so no solution disclosure. The intended behavior is inferable: nodes that originally had a child block must retain braces and children_trailing_trivia even when children is empty.",
+      "requirements": [
+        {
+          "identifier": "preserve_comment_only_blocks",
+          "issue_lines": {
+            "first_line": 12,
+            "last_line": 12
+          },
+          "meaning": "Nodes whose block contained only comments (xkb, mouse, trackpoint, struts) must not be flattened to a bare name on save; their braces and comment trivia must be preserved.",
+          "patch_paths": [
+            "nirimod/kdl_parser.py"
+          ]
+        },
+        {
+          "identifier": "writer_condition_on_block_presence",
+          "issue_lines": {
+            "first_line": 44,
+            "last_line": 44
+          },
+          "meaning": "The writer must emit the children-block branch (braces plus children_trailing_trivia) based on whether the node originally had a '{' at parse time, not on whether it has real children.",
+          "patch_paths": [
+            "nirimod/kdl_parser.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "Exact output formatting for comment-only blocks (whitespace/newlines) is not pinned down; the issue's repro only shows the broken output."
+      ]
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_vutran1710__PyrateLimiter-285",
+    "expected": "valid",
+    "actual": {
+      "decision": "reject",
+      "category": "unsupported_patch",
+      "reason": "The issue's requested behavior is to reverse the sort order of rates in InMemoryBucket (descending by interval, so tighter rates are checked first). The production patch does the opposite: it keeps ascending interval sorting (sorted(value, key=lambda r: r.interval)) and additionally introduces a rate-list validation/enforcement mechanism (enforce_rate_list raising ValueError) that is nowhere requested or inferable from the issue. The patch's essential objectives (centralized ascending sorting plus strict validation with a raised error) contradict or go beyond the issue's stated intent, so the intended behavior cannot be reasonably inferred from the issue and base repository.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "quote": "then always the minutes are checked first. So shouldn't the order when you sort the list of rates be reversed?",
+          "explanation": "The issue explicitly asks whether the sort order of rates should be reversed, i.e. a descending-by-interval ordering so the tighter (daily) rate is checked before the looser (minute) rate."
+        },
+        {
+          "source": "production_patch",
+          "quote": "+        ordered = sorted(value, key=lambda r: r.interval)\n+        enforce_rate_list(ordered)\n+        self._rates = ordered\n",
+          "explanation": "The patch sorts rates by ascending interval and then validates/enforces the list, directly contradicting the issue's requested reversal and adding an unrequested validation objective (enforce_rate_list raising ValueError) with no basis in the issue text."
+        }
+      ],
+      "uncertainties": []
+    },
+    "selection": {
+      "decision": "reject",
+      "category": "unsupported_patch",
+      "reason": "The issue's requested behavior is to reverse the sort order of rates in InMemoryBucket (descending by interval, so tighter rates are checked first). The production patch does the opposite: it keeps ascending interval sorting (sorted(value, key=lambda r: r.interval)) and additionally introduces a rate-list validation/enforcement mechanism (enforce_rate_list raising ValueError) that is nowhere requested or inferable from the issue. The patch's essential objectives (centralized ascending sorting plus strict validation with a raised error) contradict or go beyond the issue's stated intent, so the intended behavior cannot be reasonably inferred from the issue and base repository.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "source_lines": {
+            "first_line": 15,
+            "last_line": 15
+          },
+          "explanation": "The issue explicitly asks whether the sort order of rates should be reversed, i.e. a descending-by-interval ordering so the tighter (daily) rate is checked before the looser (minute) rate."
+        },
+        {
+          "source": "production_patch",
+          "source_lines": {
+            "first_line": 40,
+            "last_line": 42
+          },
+          "explanation": "The patch sorts rates by ascending interval and then validates/enforces the list, directly contradicting the issue's requested reversal and adding an unrequested validation objective (enforce_rate_list raising ValueError) with no basis in the issue text."
+        }
+      ],
+      "uncertainties": []
+    },
+    "passed": true
+  },
+  {
+    "name": "prior_schema_failure_yanyongyu__githubkit-247",
+    "expected": "valid",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue requests support for custom transports (and client customization) for the internal httpx clients, both sync and async. It specifies desired behavior, not an implementation; the patch's approach (transport/async_transport config options passed to client constructors) is a reasonable inference. No solution disclosure or unsupported objective.",
+      "requirements": [
+        {
+          "identifier": "custom_transport_support",
+          "quote": "Feature: support custom transport for internal httpx client\n\nI use a custom transport for my httpx client in order to use aiohttp internally (as we're already using aiohttp everywhere in our application). I would like to be able to affect the httpx client below in order to set custom configuration for the session. I'm also unable to provide a subclass of the httpx.Client for githubkit though I would like to.\n",
+          "meaning": "Users should be able to supply a custom httpx transport (e.g., aiohttp-based) to the internal httpx clients used by githubkit.",
+          "patch_paths": [
+            "githubkit/config.py",
+            "githubkit/core.py"
+          ]
+        },
+        {
+          "identifier": "sync_and_async_clients",
+          "quote": "While I am specifically concerned about the async clients, I think both the sync and async clients could benefit from this support.",
+          "meaning": "Transport support should apply to both sync and async clients, with async being the primary concern.",
+          "patch_paths": [
+            "githubkit/core.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The issue also mentions wanting to provide a subclass of httpx.Client; the patch addresses transports only, which is a reasonable scoping of the feature but leaves the subclass request unaddressed."
+      ]
+    },
+    "selection": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "The issue requests support for custom transports (and client customization) for the internal httpx clients, both sync and async. It specifies desired behavior, not an implementation; the patch's approach (transport/async_transport config options passed to client constructors) is a reasonable inference. No solution disclosure or unsupported objective.",
+      "requirements": [
+        {
+          "identifier": "custom_transport_support",
+          "issue_lines": {
+            "first_line": 1,
+            "last_line": 3
+          },
+          "meaning": "Users should be able to supply a custom httpx transport (e.g., aiohttp-based) to the internal httpx clients used by githubkit.",
+          "patch_paths": [
+            "githubkit/config.py",
+            "githubkit/core.py"
+          ]
+        },
+        {
+          "identifier": "sync_and_async_clients",
+          "issue_lines": {
+            "first_line": 5,
+            "last_line": 5
+          },
+          "meaning": "Transport support should apply to both sync and async clients, with async being the primary concern.",
+          "patch_paths": [
+            "githubkit/core.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": [
+        "The issue also mentions wanting to provide a subclass of httpx.Client; the patch addresses transports only, which is a reasonable scoping of the feature but leaves the subclass request unaddressed."
+      ]
+    },
+    "passed": true
+  }
+]

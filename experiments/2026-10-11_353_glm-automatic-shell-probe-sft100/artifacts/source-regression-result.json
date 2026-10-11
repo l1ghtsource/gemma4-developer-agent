@@ -1,0 +1,107 @@
+{
+  "passed": true,
+  "old": [
+    {
+      "task_id": "mrexodia__ida-pro-mcp-478",
+      "mechanism": "canonical_path",
+      "actual": {
+        "accepted": false,
+        "error": "1 validation error for ObservedActions\nsteps\n  List should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.12/v/too_short"
+      },
+      "without_necessary_source": {
+        "accepted": false,
+        "error": "1 validation error for ObservedActions\nsteps\n  List should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.12/v/too_short"
+      },
+      "actual_actions": 36,
+      "removed_actions": 2,
+      "native_original_passed": true,
+      "original_arguments_unchanged": true
+    },
+    {
+      "task_id": "NVIDIA__SkillEvaluator-99",
+      "mechanism": "shell_source",
+      "actual": {
+        "accepted": false,
+        "error": "Read the complete old_string before editing src/skillevaluator/validators/quality_score.py"
+      },
+      "without_necessary_source": {
+        "accepted": false,
+        "error": "Read the complete old_string before editing src/skillevaluator/validators/quality_score.py"
+      },
+      "actual_actions": 51,
+      "removed_actions": 1,
+      "native_original_passed": true,
+      "original_arguments_unchanged": true
+    },
+    {
+      "task_id": "lemon24__reader-415",
+      "mechanism": "direct_navigation",
+      "actual": {
+        "accepted": false,
+        "error": "Production diagnosis must follow actual repository localization"
+      },
+      "without_necessary_source": {
+        "accepted": false,
+        "error": "Read the complete old_string before editing src/reader/_storage/_base.py"
+      },
+      "actual_actions": 70,
+      "removed_actions": 6,
+      "native_original_passed": true,
+      "original_arguments_unchanged": true
+    }
+  ],
+  "new": [
+    {
+      "task_id": "mrexodia__ida-pro-mcp-478",
+      "mechanism": "canonical_path",
+      "actual": {
+        "accepted": true,
+        "error": null
+      },
+      "without_necessary_source": {
+        "accepted": false,
+        "error": "Read the complete old_string before editing src/ida_pro_mcp/idalib_session_manager.py"
+      },
+      "actual_actions": 36,
+      "removed_actions": 2,
+      "native_original_passed": true,
+      "original_arguments_unchanged": true
+    },
+    {
+      "task_id": "NVIDIA__SkillEvaluator-99",
+      "mechanism": "shell_source",
+      "actual": {
+        "accepted": true,
+        "error": null
+      },
+      "without_necessary_source": {
+        "accepted": false,
+        "error": "Read the complete old_string before editing src/skillevaluator/validators/quality_score.py"
+      },
+      "actual_actions": 51,
+      "removed_actions": 1,
+      "native_original_passed": true,
+      "original_arguments_unchanged": true
+    },
+    {
+      "task_id": "lemon24__reader-415",
+      "mechanism": "direct_navigation",
+      "actual": {
+        "accepted": true,
+        "error": null
+      },
+      "without_necessary_source": {
+        "accepted": false,
+        "error": "Read the complete old_string before editing src/reader/_storage/_base.py"
+      },
+      "actual_actions": 70,
+      "removed_actions": 6,
+      "native_original_passed": true,
+      "original_arguments_unchanged": true
+    }
+  ],
+  "registration_sha256": "b09783ef305ac3be49402b1df4048c4ee8774608a0b9322b0cf9132ea65ca1eb",
+  "diagnostic_only": true,
+  "fresh_inference_calls": 0,
+  "fresh_replay": false
+}

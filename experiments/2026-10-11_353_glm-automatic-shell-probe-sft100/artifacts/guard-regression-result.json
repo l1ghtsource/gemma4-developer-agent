@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "actual_sdk_unread_edit_counted": true,
+  "source_bytes_unchanged_on_denial": true,
+  "real_read_and_edit_recovery": true,
+  "protected_write_denied": true,
+  "actual_guard_ledger_recomputed": true,
+  "captured_unread_edits": [
+    {
+      "identity": "NVIDIA__SkillEvaluator-99",
+      "unobserved_original_edit_indices": [
+        29
+      ],
+      "diagnostic_only": true
+    },
+    {
+      "identity": "lemon24__reader-415",
+      "unobserved_original_edit_indices": [
+        40
+      ],
+      "diagnostic_only": true
+    }
+  ],
+  "captured_original_command_overruns": [
+    {
+      "source_index": 34,
+      "wall_s": 84.79539051902248,
+      "command": "cd /workspace && timeout 175 python3 -m pytest tests -q -p no:cacheprovider --ignore=tests/evaluation --continue-on-collection-errors 2>&1 | tail -4"
+    },
+    {
+      "source_index": 35,
+      "wall_s": 84.36003853101283,
+      "command": "cd /workspace && timeout 175 python3 -m pytest tests -q -p no:cacheprovider --ignore=tests/evaluation --continue-on-collection-errors 2>&1 | grep \"^FAILED\" | sed 's/ - .*//' | awk -F:: '{print $1}' | sort | uniq -c | sort -rn | head -15"
+    },
+    {
+      "source_index": 36,
+      "wall_s": 83.97646474302746,
+      "command": "cd /workspace && timeout 175 python3 -m pytest tests -q -p no:cacheprovider --ignore=tests/evaluation --continue-on-collection-errors 2>&1 | grep \"^FAILED\" | sed 's/ - .*//' | sort > /tmp/cur_failures.txt; wc -l /tmp/cur_failures.txt"
+    },
+    {
+      "source_index": 37,
+      "wall_s": 84.98485732701374,
+      "command": "cd /workspace && git stash -q && timeout 175 python3 -m pytest tests -q -p no:cacheprovider --ignore=tests/evaluation --continue-on-collection-errors 2>&1 | grep \"^FAILED\" | sed 's/ - .*//' | sort > /tmp/base_failures.txt; git stash pop -q; diff /tmp/base_failures.txt /tmp/cur_failures.txt && echo \"IDENTICAL FAILURE SETS - all pre-existing\"; wc -l /tmp/base_failures.txt"
+    }
+  ],
+  "zero_model_calls": true,
+  "diagnostic_only": true
+}
