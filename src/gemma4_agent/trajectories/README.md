@@ -82,6 +82,13 @@ prompts are a bundled candidate requiring fresh actual gates and fixed-cohort ev
 Raising the student action ceiling to60 keeps32K context/sequence,8K generated and
 360 estimatedL4 seconds; none of those budgets follows from action count alone.
 
+`prompts/student_actions.md` is the public60-tool action policy for the separately
+registered grounded revision. It permits real bounded before/after and correction
+checks and new regression checks absent from base, requires observed edit anchors,
+and removes the inherited one-check and forced unread-edit instructions. Teacher
+and student permissions must match the actual demonstrations; pin both effective
+policies rather than silently rewriting earlier trajectories.
+
 `structured_output=json_schema` constrains actual stage responses to their declared
 JSON schemas through the serving API. Eligibility paths and citation ranges derive
 from the actual immutable diff/issue; compression indices derive from the real ledger,

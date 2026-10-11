@@ -130,7 +130,9 @@ before inference when the user requested proof of fixes for all three stages.
 A separately frozen waiting dispatcher now gates a bundled revision with schema-constrained actual stage responses and immutable
 path/line/index bounds and an impossible-compression preflight, alongside the rewritten
 three-stage prompts, canonical paths, actual shell-source visibility and issue-directed
-navigation. It keeps32K context,8K generated and360 estimatedL4 seconds. Actual captured
+navigation. The public student action policy also removes contradictory one-check,
+forced unread-edit and new-check prohibitions; the teacher base already permits real
+behavior verification. Pin the complete effective policies in the new registration. It keeps32K context,8K generated and360 estimatedL4 seconds. Actual captured
 positive/negative source checks and actual backend grammar compilation passed; a separate captured Lemon attempt remains
 rejected for genuinely unseen source. Fresh schema/eligibility and complete three-task
 replay/native/independent-audit gates must pass before a fresh identical100 campaign.
