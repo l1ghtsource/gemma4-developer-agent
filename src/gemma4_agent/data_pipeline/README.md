@@ -288,6 +288,8 @@ reports every unfinished task ready for the current implementation, queue identi
 and pinned interpreter profiles. Successful metadata plans are cached against the
 inference code, candidate identity, snapshot stat and supplemental dependencies;
 unresolved metadata is inspected again on each audit.
+Known unresolved runtime requirements in the gate's `runtime_blockers` also prevent
+restart, even when every package wheelhouse is ready.
 Raw snapshot metadata has a separate cache bound to snapshot identity, file stat
 and extraction code. Dependency-parser changes can reuse the raw metadata without
 decompressing each repository again.

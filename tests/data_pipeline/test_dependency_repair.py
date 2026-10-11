@@ -355,6 +355,31 @@ def test_repair_gate_keeps_mining_stopped_until_every_profile_is_ready(
             python_image="registry/python@sha256:abc",
         )
     assert not (tmp_path / "queue.sqlite3").exists()
+    status = {
+        "phase": "complete",
+        "total_tasks": 10,
+        "states": {"dependencies_ready": 10},
+        "implementation_sha256": "current",
+    }
+    monkeypatch.setattr(
+        "gemma4_agent.data_pipeline.mass_verification.implementation_hash", lambda: "current"
+    )
+    (tmp_path / "dependency-audit/status.json").write_text(json.dumps(status))
+    (tmp_path / "dependency-repair-gate.json").write_text(
+        json.dumps({"runtime_blockers": [{"requirement": "additional native interpreter"}]})
+    )
+    with pytest.raises(ValueError, match="remains paused"):
+        run_mass(
+            tmp_path / "source",
+            tmp_path,
+            tmp_path / "dedup",
+            workers=1,
+            proxy="proxy",
+            debian=tmp_path,
+            prior_roots=[],
+            python_image="registry/python@sha256:abc",
+        )
+    assert not (tmp_path / "queue.sqlite3").exists()
 
 
 def test_audit_preserves_all_queue_states_and_reuses_successful_metadata(

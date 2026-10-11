@@ -41,7 +41,12 @@ def audit_dependencies(
         profiles: dict[str, list[str]] = {}
         counts: Counter[str] = Counter()
         version = implementation_hash()
-        inference_hash = sha256(Path(__file__).with_name("environment.py").read_bytes())
+        inference_hash = sha256(
+            "".join(
+                sha256(Path(__file__).with_name(name).read_bytes())
+                for name in ["environment.py", "snapshot_metadata.py"]
+            )
+        )
         queue_hash = sha256(json.dumps(rows))
         image_file = output / "native-python-images.json"
         image_hash = sha256(image_file.read_bytes()) if image_file.exists() else None

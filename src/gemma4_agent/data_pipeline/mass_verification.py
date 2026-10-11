@@ -491,6 +491,7 @@ def run_mass(
     output.mkdir(parents=True, exist_ok=True)
     repair_gate = output / "dependency-repair-gate.json"
     if repair_gate.exists():
+        repair = json.loads(repair_gate.read_text())
         audit_status = output / "dependency-audit" / "status.json"
         audit = json.loads(audit_status.read_text()) if audit_status.exists() else {}
         if (
@@ -499,6 +500,7 @@ def run_mass(
             or audit.get("total_tasks", 0) <= 0
             or audit.get("states", {}).get("dependencies_ready") != audit.get("total_tasks")
             or audit.get("implementation_sha256") != implementation_hash()
+            or repair.get("runtime_blockers")
         ):
             raise ValueError(
                 "Mining remains paused until every unfinished dependency profile is ready"
