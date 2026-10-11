@@ -6,9 +6,18 @@ from typing import Any
 import httpx
 
 from gemma4_agent.traces.harness import MODEL_ALIAS
-from gemma4_agent.traces.trajectory import parse_arguments
+from gemma4_agent.traces.trajectory import message_text, parse_arguments
 
 Counter = Callable[[dict[str, Any]], Awaitable[int]]
+Summarizer = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
+
+
+def same_message(seen: dict[str, Any], sent: dict[str, Any]) -> bool:
+    """Match a history message to a served one by tool-call ids, or by text without calls."""
+    sent_ids = [call.get("id") for call in sent.get("tool_calls") or []]
+    if sent_ids:
+        return [call.get("id") for call in seen.get("tool_calls") or []] == sent_ids
+    return message_text(seen.get("content")) == message_text(sent.get("content"))
 
 
 @dataclass
@@ -19,7 +28,9 @@ class ScriptedModel:
     count_prompt: Counter
     count_completion: Counter
     compaction_prefix: str
+    summarize: Summarizer | None = None
     served: int = 0
+    summaries: int = 0
     errors: list[str] = field(default_factory=list)
 
     async def handle(self, request: httpx.Request) -> httpx.Response:
@@ -30,10 +41,13 @@ class ScriptedModel:
             and item["content"].startswith(self.compaction_prefix)
             for item in history
         ):
-            return self._reject("compaction request")
-        prior = sum(item.get("role") == "assistant" for item in history)
-        if prior != self.served:
-            return self._reject(f"expected {self.served} prior assistant messages, got {prior}")
+            return await self._summary(payload)
+        assistant = [item for item in history if item.get("role") == "assistant"]
+        if not self._in_sync(assistant):
+            return self._reject(
+                f"history does not end with the {len(assistant)} most recently served "
+                f"of {self.served} messages"
+            )
         if self.served >= len(self.messages):
             return self._reject("script exhausted")
         message = self.messages[self.served]
@@ -61,6 +75,25 @@ class ScriptedModel:
                 },
             },
         )
+
+    async def _summary(self, payload: dict[str, Any]) -> httpx.Response:
+        """Summaries are not scripted: the live model writes them for the replayed history."""
+        if self.summarize is None:
+            return self._reject("compaction request")
+        try:
+            body = await self.summarize(payload)
+        except httpx.HTTPError as error:
+            return self._reject(f"summary failed: {error!r}")
+        self.summaries += 1
+        return httpx.Response(200, json=body)
+
+    def _in_sync(self, assistant: list[dict[str, Any]]) -> bool:
+        """Before compaction every served message is present; after it, the latest ones."""
+        count = len(assistant)
+        if count > self.served or (count < self.served and self.summaries == 0):
+            return False
+        expected = self.messages[self.served - count : self.served]
+        return all(same_message(seen, sent) for seen, sent in zip(assistant, expected, strict=True))
 
     def _reject(self, reason: str) -> httpx.Response:
         self.errors.append(reason)
@@ -114,3 +147,16 @@ def vllm_counters(port: int) -> tuple[Counter, Counter]:
         return await tokenize({"prompt": completion_text(message), "add_special_tokens": False})
 
     return prompt, completion
+
+
+def vllm_summarizer(port: int) -> Summarizer:
+    """Send a harness summarization request unchanged to the running Gemma server."""
+    url = f"http://127.0.0.1:{port}/v1/chat/completions"
+
+    async def summarize(payload: dict[str, Any]) -> dict[str, Any]:
+        async with httpx.AsyncClient(trust_env=False, timeout=600) as client:
+            response = await client.post(url, json=payload)
+            response.raise_for_status()
+            return response.json()
+
+    return summarize

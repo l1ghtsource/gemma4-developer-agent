@@ -6,7 +6,7 @@ from typing import Any
 from gemma4_agent.traces.compress import mentions_hidden_tests, reads_before_edits, tool_error
 from gemma4_agent.traces.cost import DEFAULT_LIMITS, BudgetLimits, TraceCost, budget_violations
 from gemma4_agent.traces.harness import Phase1Result, compaction_prefix, run_phase1
-from gemma4_agent.traces.scripted_model import ScriptedModel, vllm_counters
+from gemma4_agent.traces.scripted_model import ScriptedModel, vllm_counters, vllm_summarizer
 from gemma4_agent.traces.tasks import TaskRecord
 from gemma4_agent.traces.trajectory import Trajectory
 
@@ -103,7 +103,11 @@ async def replay(
     """Re-execute fixed model actions through the official harness and real tools."""
     count_prompt, count_completion = vllm_counters(port)
     model = ScriptedModel(
-        scripted_messages(trajectory), count_prompt, count_completion, compaction_prefix()
+        scripted_messages(trajectory),
+        count_prompt,
+        count_completion,
+        compaction_prefix(),
+        summarize=vllm_summarizer(port),
     )
     result = await run_phase1(task, submission, output, port, transport=model.transport())
     return result, model
