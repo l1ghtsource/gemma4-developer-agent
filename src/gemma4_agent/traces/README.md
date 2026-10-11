@@ -1,7 +1,7 @@
 # Compact Gemma trajectories under the L4 budget
 
 Status: design approved on 2026-10-10; implemented on branch `msm1rnov/compact-traces`.
-No measured result exists yet.
+Pilot `pilot-v1` measured on 2026-10-11; see [Pilot result](#pilot-result).
 
 This module produces supervised fine-tuning trajectories that Gemma can reproduce
 inside the competition budget. It belongs to stage C of the
@@ -269,6 +269,53 @@ Scale to more SWE-rebench tasks and Kirill's mined tasks when both hold:
 - accepted trajectories cover at least 30% of tasks with any successful run.
 
 Otherwise the funnel decides which stage to revise first.
+
+## Pilot result
+
+`pilot-v1` ran on 2026-10-10/11 with the code at this branch: SWE-rebench-V2 revision
+`10483de0f50fe5da545942705a76c6150171af7f`, the exp331 package, Gemma 4 31B QAT on
+two TP1 replicas (GPUs 6 and 7) and N = 4 unbounded samples per task. Rollouts took
+about 5.5 hours at 24 workers, so the reduced sample count was not needed. The full
+report and metrics are in [pilot-v1/report.md](pilot-v1/report.md) and
+[pilot-v1/metrics.json](pilot-v1/metrics.json); the 88 exported rows (70 repositories,
+3.7 MB) stay on the server in `~/gemma4-traces/pilot-v1/dataset.jsonl`.
+
+| Stage | Tasks |
+|---|---:|
+| Selected | 300 |
+| Image missing on Docker Hub (`pull_failed`) | 2 |
+| Gate failed (gold patch fails: 41; empty patch unverifiable: 17) | 58 |
+| Run (gate passed) | 240 |
+| No resolved run (`no_success`) | 128 |
+| Resolved by at least one run | 112 |
+| Accepted: native 60, L0 4, L1 8, L2 16 | 88 |
+| Not fit | 24 |
+
+Headroom on the 240 run tasks: bounded solve rate 37.1%, unbounded pass@1 36.0%,
+unbounded pass@4 45.0%.
+
+| Accepted trajectories | Median before | Median after | p90 before | p90 after |
+|---|---:|---:|---:|---:|
+| L4 seconds | 114.1 | 88.1 | 272.9 | 183.4 |
+| Tool calls | 10 | 10 | 17 | 15 |
+| Output tokens | 3,248 | 2,479 | 8,131 | 5,440 |
+
+Bounded runs needed a median of 202.7 L4 seconds (p90 371.2). L2 brought the three
+largest examples from 358–418 to 59–88 L4 seconds, still resolving the task. 22 of
+the 24 `not_fit` tasks failed because the replayed context reached the official
+compaction threshold, which the scripted model rejects; the same rule rejected 11 of
+12 natively rejected bounded runs in a mid-run check.
+
+Scale decision: no. Accepted trajectories cover 79% of tasks with any successful run
+(criterion: 30%), but unbounded pass@4 exceeds the bounded solve rate by only
+7.9 percentage points (criterion: 10). The largest loss is unsolved tasks (128 of 240),
+so the teacher stage comes first: more or stronger samples per task, not more
+compression. Compaction in replay is the second loss.
+
+Caveats: "after" output tokens and L4 seconds of replayed levels use the approximate
+scripted completion count. Fourteen tasks from eight cv_v2 repositories listed under
+historical owners were selected before name-based exclusion was added and were then
+replaced; their job directories remain on the server and are not in the dataset.
 
 ## Risks
 

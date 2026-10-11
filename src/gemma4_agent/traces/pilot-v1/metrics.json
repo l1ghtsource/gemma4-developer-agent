@@ -1,0 +1,267 @@
+{
+  "selection": {
+    "input": 32079,
+    "not_python_pytest": 24836,
+    "license": 1748,
+    "unguessable_names": 386,
+    "excluded_repository": 1839,
+    "quality": 1228,
+    "eligible": 2042,
+    "selected": 300
+  },
+  "funnel": {
+    "accepted": 88,
+    "gate_failed": 58,
+    "no_success": 128,
+    "not_fit": 24,
+    "pull_failed": 2
+  },
+  "headroom": {
+    "tasks": 240,
+    "bounded_solve_rate": 0.37083333333333335,
+    "unbounded_pass_at_1": 0.36041666666666666,
+    "unbounded_pass_at_k": 0.45
+  },
+  "unbounded_samples": 4,
+  "costs": {
+    "l4_seconds": {
+      "bounded": {
+        "count": 240,
+        "median": 202.74672337629198,
+        "p90": 371.15569639293665
+      },
+      "unbounded_solved": {
+        "count": 346,
+        "median": 159.14406814521666,
+        "p90": 356.602905834911
+      },
+      "accepted_before": {
+        "count": 88,
+        "median": 114.1166283180821,
+        "p90": 272.85634942669384
+      },
+      "accepted_after": {
+        "count": 88,
+        "median": 88.0766713441491,
+        "p90": 183.35694611047504
+      }
+    },
+    "tool_calls": {
+      "bounded": {
+        "count": 240,
+        "median": 13.0,
+        "p90": 30.0
+      },
+      "unbounded_solved": {
+        "count": 346,
+        "median": 12.0,
+        "p90": 29.0
+      },
+      "accepted_before": {
+        "count": 88,
+        "median": 10.0,
+        "p90": 17.0
+      },
+      "accepted_after": {
+        "count": 88,
+        "median": 10.0,
+        "p90": 15.0
+      }
+    },
+    "output_tokens": {
+      "bounded": {
+        "count": 240,
+        "median": 5856.0,
+        "p90": 11185.0
+      },
+      "unbounded_solved": {
+        "count": 346,
+        "median": 4722.0,
+        "p90": 10658.0
+      },
+      "accepted_before": {
+        "count": 88,
+        "median": 3247.5,
+        "p90": 8131.0
+      },
+      "accepted_after": {
+        "count": 88,
+        "median": 2478.5,
+        "p90": 5440.0
+      }
+    }
+  },
+  "levels": {
+    "L0": 4,
+    "L1": 8,
+    "L2": 16,
+    "native": 60
+  },
+  "examples": [
+    {
+      "task_id": "pallets__werkzeug-2615",
+      "level": "L2",
+      "before": {
+        "l4_seconds": 417.60143154934167,
+        "tool_calls": 19,
+        "turns": 22,
+        "output_tokens": 13173,
+        "tools": [
+          "run_command",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "read_file",
+          "run_command",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "run_command",
+          "edit_file",
+          "run_command",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      },
+      "after": {
+        "l4_seconds": 87.53258779441835,
+        "tool_calls": 16,
+        "turns": 18,
+        "output_tokens": 2337,
+        "tools": [
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "run_command",
+          "edit_file",
+          "run_command",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      }
+    },
+    {
+      "task_id": "s-knibbs__dataclasses-jsonschema-135",
+      "level": "L2",
+      "before": {
+        "l4_seconds": 358.04666778341766,
+        "tool_calls": 16,
+        "turns": 19,
+        "output_tokens": 9692,
+        "tools": [
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "edit_file",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      },
+      "after": {
+        "l4_seconds": 58.87080394538879,
+        "tool_calls": 15,
+        "turns": 17,
+        "output_tokens": 1545,
+        "tools": [
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "edit_file",
+          "run_command",
+          "submit_patch"
+        ]
+      }
+    },
+    {
+      "task_id": "pallets__jinja-1449",
+      "level": "L2",
+      "before": {
+        "l4_seconds": 360.9036402153372,
+        "tool_calls": 16,
+        "turns": 19,
+        "output_tokens": 11356,
+        "tools": [
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "run_command",
+          "read_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      },
+      "after": {
+        "l4_seconds": 69.82264447987555,
+        "tool_calls": 14,
+        "turns": 16,
+        "output_tokens": 1741,
+        "tools": [
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "run_command",
+          "read_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      }
+    }
+  ],
+  "accepted": 88,
+  "solvable": 112,
+  "scale": false
+}
