@@ -37,6 +37,7 @@ class CollectionConfig(StrictRecord):
     structured_output: Literal["json_object", "json_schema"] = "json_object"
     compression_preflight: bool = False
     compression_command_preflight: bool = False
+    compression_command_errors: bool = False
     guarded_file_tools: bool = False
     guarded_source_edits: bool = False
     teacher_student_budget_guidance: bool = False

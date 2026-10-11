@@ -266,6 +266,7 @@ def execute_plan(
     messages: list[dict[str, Any]],
     *,
     expected_errors: dict[int, str] | None = None,
+    expected_command_failures: dict[int, bool] | None = None,
 ) -> tuple[list[dict[str, Any]], float]:
     """Record each fresh tool result; a plan can supply actions but never observations."""
     observations = []
@@ -298,13 +299,26 @@ def execute_plan(
             {"role": "tool", "tool_call_id": identifier, "name": step.tool_name, "content": content}
         )
         observations.append({"tool_call_id": identifier, "result": result, "wall_s": seconds})
-        check_replay_tool_error(result, (expected_errors or {}).get(index))
+        check_replay_tool_error(
+            result,
+            (expected_errors or {}).get(index),
+            expected_command_failure=(expected_command_failures or {}).get(index),
+        )
     return observations, elapsed
 
 
-def check_replay_tool_error(result: Any, expected_error: str | None) -> None:
+def check_replay_tool_error(
+    result: Any, expected_error: str | None, *, expected_command_failure: bool | None = None
+) -> None:
     """Allow a real original failure to be replayed and recovered, never an unregistered one."""
     if isinstance(result, dict) and result.get("status") == "error":
         actual = result.get("error_type")
         if not expected_error or actual != expected_error or "timeout" in expected_error.lower():
             raise ValueError("Replay tool action failed: " + json.dumps(result)[:2000])
+    if expected_command_failure is False and isinstance(result, dict):
+        from gemma4_agent.trajectories.evidence_compression import command_failure_observed
+
+        if command_failure_observed({"tool": "run_command", "result": result}):
+            raise ValueError(
+                "Replay command introduced a new failure: " + json.dumps(result)[:2000]
+            )

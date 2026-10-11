@@ -19,6 +19,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     TraceVerdict,
     check_causal_replay,
     compile_evidence_selection,
+    expected_command_failures,
     expected_replay_errors,
     new_check_paths,
     prefix_review_request,
@@ -213,8 +214,15 @@ def audit_rollout_record(
     from gemma4_agent.trajectories.sandbox import check_replay_tool_error
 
     expected_errors = expected_replay_errors(ledger, proposal)
+    command_failures = (
+        expected_command_failures(ledger, proposal) if config.compression_command_errors else {}
+    )
     for index, execution in enumerate(replay):
-        check_replay_tool_error(execution["result"], expected_errors.get(index))
+        check_replay_tool_error(
+            execution["result"],
+            expected_errors.get(index),
+            expected_command_failure=command_failures.get(index),
+        )
     check_causal_replay(
         plan,
         replay,

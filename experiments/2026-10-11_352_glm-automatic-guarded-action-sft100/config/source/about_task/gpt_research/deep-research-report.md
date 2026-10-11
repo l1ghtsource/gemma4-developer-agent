@@ -1,0 +1,572 @@
+# Gemma 4 Developer Agent — research plan
+
+Work order: **harness → prompts/skills → executable GitHub tasks → verified teacher
+trajectories → Gemma training**. Mining and environment design may support early
+validation; mass teacher rollouts wait for the A+B freeze. No early SFT.
+
+This plan owns research priorities and decision gates. Detailed validation is in
+[cv_v2](../../skills/gemma4-developer-agent/validation.md), run registration in
+[experiment_v2](../../skills/gemma4-developer-agent/experiments.md), and sources in
+[the research registry](../../skills/gemma4-developer-agent/reference.md).
+Measured run outcomes belong in [experiments](../../experiments/README.md).
+
+## A — Establish and improve the harness
+
+First complete the user-selected [no-LoRA sample baseline](../../experiments/2026-10-06_001_no-lora-sample/experiment.md),
+copied from Andrey's `gemma_kaggle` agent. Preserve its prompt, tools, sampling and
+evaluation YAML, including its unspecified seed. Record source hashes and local
+wrapper/environment differences. The earlier unchanged organizer sample was stopped
+by the user and is no longer a prerequisite for harness work.
+
+Then reproduce complete public agents using their original harnesses, tools,
+prompts, history and patch-selection recipes. Declare unavoidable substitutions
+for Gemma and the local tasks. A prompt fragment or an ADK adapter is a separate
+candidate and cannot establish the upstream agent's native result. Port the
+validated methods to supported competition ADK after native measurements.
+The public corpus is concentrated in a few repositories, so local improvements need
+external repository validation. The detailed comparison matrix and retrieval contract
+are in [optimization.md](../../skills/gemma4-developer-agent/optimization.md).
+
+| Priority | Comparison | Hypothesis to test |
+|---|---|---|
+| P0 | Recovery and patch survival | Detecting repeated failures, revising hypotheses and preserving a valid diff recovers otherwise lost solves |
+| P1 | mini-SWE thin loop versus Agentless stages | A small action loop or explicit localization/repair stages improve solve/time under common budgets |
+| P1 | SWE-agent navigation/edit/error handling | Clear tool contracts and actionable errors reduce wasted actions |
+| P1 | Lexical-only versus symbol/graph/test retrieval | Optional structured evidence helps enough tasks to justify its cost; lexical fallback covers asset gaps |
+| P1 | Conditional analyzer and sequential review | Extra analysis pays for itself on ambiguous or cross-file tasks |
+| P1 | Context and verification policy | Bounded reads, useful summaries and targeted tests improve completion without losing necessary evidence |
+
+OpenHands, Qwen Code, OpenCode and live-SWE are additional native system candidates.
+Reproduce first, improve second, then isolate component effects. Recovery is a research
+priority whose frequency and solve contribution still require measurement.
+
+## B — Optimize prompts and skills
+
+Hold the harness fixed for initial comparisons: official/public policies, short versus
+structured root/analyzer instructions, tool examples, recovery rules and skill
+compression. Measure sampling/thinking variants separately. Joint search follows
+isolated reproductions and interaction ablations.
+
+Compare GEPA/MIPROv2 iterative search, gskill-style learned skills and CASD-style
+static trace reflection when applicable. Match development data and total search,
+reflection and rollout cost; log rejected candidates and ancestry. The
+[prompt matrix](../../skills/gemma4-developer-agent/optimization.md#promptskill-matrix)
+contains the implementation details. Optimize execution solve/time, not judge
+impressions or patch similarity.
+
+## C — Executable tasks and teacher trajectories
+
+Build external validation alongside A+B. Freeze repo/fork/related-owner and duplicate
+component pools before their tasks enter prompt search, trajectories or training.
+Use diverse Python problem families and audit both functional execution and whether
+the original issue specifies the behavior tested by the verifier.
+
+Reuse ready collectors/builders and compare them on matched candidates. Scale from
+accepted functional-task yield, diversity and build/verification cost. Priorities are
+historical issue provenance, clean base, functional FAIL-to-PASS, regression tests,
+leakage review and deterministic environments. Source choices are in
+[data-tools.md](../../skills/gemma4-developer-agent/data-tools.md); task and trajectory
+contracts are in [mining.md](../../skills/gemma4-developer-agent/mining.md).
+
+After A+B freezes, compare exact teacher checkpoints on the same accepted development
+tasks. GLM, Qwen and other source-reviewed candidates are in the registry. Choose by
+verified success/hour, student-context feasibility and recovery coverage. Adapt the
+frozen tools/prompts to teacher templates and record differences. Richer scaffolds
+are separate ablations requiring causal action re-execution.
+
+Collect observable actions/results and provenance, including useful prefixes and
+verified continuations from student-produced mistake states. Long teacher reasoning
+and environment-censored failures need explicit treatment before becoming targets.
+
+## D — Gemma post-training
+
+Pass base-lineage, tokenizer, masking and QAT+LoRA export/serving parity checks first.
+Start with verified action/skill/trajectory SFT. Prioritize iterative student rollouts,
+recovery distillation and outcome RL; compare preferences and process credit where
+the data and resources justify them.
+
+DPO/KTO, GRPO/RLOO/PPO, DAPO/GSPO, PivotOPD, Privileged Self-Practice, SWE-MILE,
+expert consolidation, Hindsight Hint Distillation and Socratic-SWE remain controlled
+branches. Self-play and surrogate environments need real-task execution controls.
+The [training queue](../../skills/gemma4-developer-agent/training.md) defines their
+mechanisms and limits. Do not force every method into one sequence.
+
+## Decision gates
+
+| Transition | Required evidence |
+|---|---|
+| Baseline → harness changes | Complete no-LoRA sample development evaluation with official outcomes and cost |
+| A+B → mass teacher rollouts | Paired multi-seed selection solve/time benefit, external repository transfer, valid ADK package and sequential L4 replay with reserve |
+| Accepted tasks → training | Frozen data lineage/pools, functional verifiers, leakage review and compatible verified trajectories |
+| Training → finalist | Paired downstream execution and external_selection, compatible export and measured runtime |
+| Finalist → submission | Configuration freeze, one registered final paired audit, independent external_blind confirmation and packaged replay |
+
+Validation access and uncertainty follow cv_v2; protected historical pools retain cv_v1. Each branch registers a resource/time
+budget and stop rule; retain the best validated configuration when a branch misses
+its gate. H200 throughput alone does not establish L4 scoring fit. Check current
+[official dates and rules](../README.md) before submission.
+
+## Current completion status
+
+On2026-10-11 the user rejected the low-yield manual-selection factory and authorized
+a scalable automatic revision. The current gate is version6 eligibility limited to
+complete solution disclosure or essential issue/patch mismatch, real reference-aware
+tool generation, evidence-preserving actions-only compression and clean replay,
+followed by automatic semantic/native/lineage/token acceptance. Manual observations
+are diagnostic feedback, not per-record export decisions. The implementation owner is
+[the trajectory component](../../src/gemma4_agent/trajectories/README.md#automated-collection-revision).
+Actual eligibility positive/negative probes and three fresh real task replays
+passed before [experiment351](../../experiments/2026-10-11_351_glm-automatic-action-sft100/experiment.md),
+a registered fresh fixed100 comparison with automatic selection and no reused
+diagnostic outcomes. Experiment351 completed all100 outcomes with36 automatic and
+independently audited action traces. Historical350
+and its manual subset remain immutable; new results must distinguish eligibility,
+generation, compression, execution, native and operational failures. Do not conflate
+failed public-check construction with proven bad tasks. No training is authorized.
+The preceding indexed40-tool dispatchers were stopped before inference after the
+user requested higher limits and stronger three-stage prompts. Their frozen inputs
+remain preserved. The unexecuted source-grounded60-tool dispatcher was also stopped
+before inference when the user requested proof of fixes for all three stages.
+A separately frozen dispatcher now gates a bundled revision with schema-constrained actual stage responses and immutable
+path/line/index bounds and an impossible-compression preflight, alongside the rewritten
+three-stage prompts, canonical paths, actual shell-source visibility and issue-directed
+navigation. The public student action policy also removes contradictory one-check,
+forced unread-edit and new-check prohibitions; the teacher base already permits real
+behavior verification. Pin the complete effective policies in the new registration.
+It keeps32K context,8K generated and360 estimatedL4 seconds. Actual captured
+positive/negative source checks and backend grammar compilation passed. The preceding
+three-task gate accepted two tasks; mixed shell output could not unambiguously bind
+source to edit anchors in the third task. That evidence remains rejected. The new
+generation guidance requires direct read_file anchors before production edits,
+keeps existing tests untouched and creates temporary checks with literal heredocs.
+That prompt-only revision still produced existing-test edits and accepted two of
+three diagnostic tasks. The subsequent candidate enforces a public file-write
+guard in teacher and replay, records counted denials and independently checks the
+unfiltered original workspace diff. Actual SDK denial/source-edit/temporary-check
+execution and protected shell-write detection passed; captured valid executions
+remain accepted and the test-mutating execution is rejected before compression.
+Fresh eligibility and complete three-task replay/native/independent-audit gates must
+pass before a fresh identical100 campaign. No diagnostic outcomes may be reused.
+The file-guard diagnostic still found missing edit-anchor observations, omitted final
+submission and oversized replay sequences. One mandatory original pytest command
+took84.8s and its shortened replay repeatedly hit the unchanged60s watchdog.
+A sequential correction adds an actual counted unread-anchor guard, initial student
+budget/headroom guidance, explicit mandatory terminal submission in compressor inputs
+and preflight feedback for observed mandatory command overruns. Real SDK capability
+and the same fresh three-case full pipeline gates must pass before full registration;
+local tests alone do not establish readiness or yield. No gate or export is manually
+selected, and neither observations nor executed arguments are rewritten to fit.
+Preserve351 outcomes and the current registered controller;
+never duplicate controllers or alter frozen inputs. No full-cohort gain is measured yet.
+The completion statements below describe the prior factory, not the current gate.
+
+On2026-10-10 the user stopped harness search and authorized implementation of a
+100-task verified teacher-trajectory pilot for later SFT/RL. Experiments339–344
+are aborted and inconclusive; preserve their frozen inputs and partial outcomes.
+Do not restart the old controllers. The new current gate is a pinned readable
+w4-nvg policy, exact GLM-5.3-Flash serving, a training-disjoint mined task subset,
+and solve→independent verification→compact action replay→verification→export.
+The user authorized wide-budget solving, independent verification, action-only
+compression, fresh replay and Gemma-tokenizer SFT export on100 diverse mined tasks.
+[Experiment345](../../experiments/2026-10-10_345_glm-w4-verified-compression100/experiment.md)
+froze the cohort. Its five-task gate produced no independently verified solution
+in15 attempts and exposed context overflow. Preserve those outcomes; do not resume
+that implementation. [Experiment346](../../experiments/2026-10-10_346_glm-w4-compaction-compression100/experiment.md)
+retained exactly the100 IDs and environments with separately frozen context
+compaction, complete request accounting and consistent compression/student checks.
+Actual GLM tool execution, compaction and fresh compressed replay fixtures gate
+the full100-task collection with8 workers. The user subsequently stopped this blind
+collection and authorized GLM to see the correct production patch. Preserve its
+partial outcomes and interrupted usage; do not resume345 or346. The active gate is
+[Experiment347](../../experiments/2026-10-10_347_glm-reference-guided100/experiment.md),
+a separately frozen reference-guided100 revision: correct production patch and
+real base excerpts are private teacher inputs; original issue, real source actions
+and fresh observations form the student sequence. Withheld tests stay private.
+Require reference equality, repeated independent verification, complete provider
+cost and exact student-template isolation before registration and export. Its actual
+two-task GLM gate passed first attempt and independent SFT audit. Its completed
+100-task run produced88 audited records, with12 preserved rejections.
+[Experiment348](../../experiments/2026-10-10_348_glm-reference-grounding100/experiment.md)
+completed the identical100-task comparison after a three-task actual GLM/native/audit
+gate corrected official read-line boundaries and known optional whitespace-check
+failures. Its final96-record export passed both complete audits, retaining all88
+parent successes and adding8. Four rejected tasks remain recorded. The fixed100
+SFT collection gate is complete; training and actual Gemma/L4 deployment quality
+remain separate, unexecuted gates. Preserve both runs and their complete comparison. A literal production-hunk catalog prevents corrupted edit strings:
+GLM selects actions and writes brief intentions; the executor obtains observations.
+This is privileged reconstruction yield, not blind solve quality. Only independently verified and
+Gemma-budgeted replay records qualify for SFT; no export yield is assumed. Component usage and export contracts
+are in [trajectories](../../src/gemma4_agent/trajectories/README.md). This changes
+the previous A+B prerequisite for this teacher pilot; it does not start training
+or establish deployment quality. Native task acceptance still requires overlap
+isolation and solver/verifier compatibility before trajectories become training data.
+
+On2026-10-11 the user requested a semantic review of all collected traces and then
+replaced reconstruction with three-stage collection: issue/patch alignment judgment,
+actual reference-aware teacher tool execution, and evidence-preserving compressed
+replay. The96 old records remain frozen; native replay acceptance does not establish
+full-agent SFT suitability. The review is recorded beside experiment348. The current
+gate is actual positive/negative GLM/native execution of the new mode, including
+meaningful search, visible source diagnosis and unchanged public base/current checks,
+followed by a separately frozen identical100-task collection and independent audit.
+Compression must preserve necessary causal evidence; context overflow rejects instead
+of silently discarding it. Implementation and prompt ownership are in the
+[trajectory component](../../src/gemma4_agent/trajectories/README.md#historical-three-stage-collection).
+No training starts from this change.
+
+[Experiment349](../../experiments/2026-10-11_349_glm-reference-rollout-quality100/experiment.md)
+was stopped after23/100 completed outcomes because private patch braces were
+interpreted as ADK session-state placeholders. Preserve the partial results and
+unknown interrupted usage; do not restart its frozen controller. Its sole automatic
+acceptance is manually held for a future-observation claim; no349 record is approved
+for training. The current gate is actual ADK literal instruction delivery and GLM
+rollout/replay of a separately frozen correction, followed by a fresh identical100
+collection. Original policy placeholders must resolve once; private source is data.
+Actual positive/negative GLM/native fixtures, causal-prefix/final-summary checks and
+an original-error recovery replay passed before registration; fixture counts and
+cost remain separate. The current completion gate is all100 outcomes, complete
+independent observation/usage/native/token audit and manual semantic review of every
+accepted record. Automatic/native acceptance is not final training approval.
+Keep rejected originals/compressions and alignment skips in the fixed denominator.
+
+[Experiment350](../../experiments/2026-10-11_350_glm-literal-rollout-quality100/experiment.md)
+restarts the same100 tasks with fresh judgment and generation after actual ADK
+literal-source delivery, two positive complete replay cases, two negative alignment
+cases, causal-prefix/final-summary probes and native original-error recovery checks.
+The additional brace-bearing case reached native verification but remained rejected
+by causal/compression gates; that rejection stays recorded. Preserve all technical
+cases separately, including manual scope caveats; they establish capability rather
+than training-data approval. Experiment350 now has all100 terminal outcomes, including
+one separately registered operational Docker-cleanup rejection after the controller
+exited. Exact registered-source independent audit accepted23; manual inspection of
+all23 approved seven and held sixteen. The separately pinned curator produced the
+nonempty approved subset/provenance; the requested fixed100 dataset gate is complete.
+Current350 provider cost is fully known; historical interrupted pilots remain
+separate. No training or Gemma/L4 quality claim follows.
+
+A separately prepared revision addresses manual-review failures without changing350:
+protect observed supporting source/context and write each action intention from only
+its preceding fresh replay evidence. Implementation and actual compatibility gates
+are owned by the [trajectory component](../../src/gemma4_agent/trajectories/README.md#prefix-only-annotation-revision).
+CPU checks alone do not qualify it for collection. Two separately frozen two-case
+version5 checks have completed real replay, native verification and independent
+audits; all four automatic candidates were inspected manually. The shorter revision
+corrects the numeric cause and preserves source/error recovery but still has
+intention-coherence and exact-exception-grounding holds. Keep these diagnostic
+branches without promoting a full collection. They reuse350 originals/judgments;
+incremental inference cost excludes copied provider history. The requested approved
+fixed100 dataset is complete. Do not add fixture outcomes or automatically launch
+another100-task collection/training. Automatic exports, holds and limitations remain
+preserved beside the approved subset. A future producer needs a complete actual
+manual compatibility gate before registration.
+
+The user changed the active evaluation campaign to exact external317 (cv_v2) and
+requires deployable Kaggle packages for every new comparison. All previous native
+runs and queues were stopped with their evidence retained. Completed native mini-SWE
+and live-SWE results provide source references; incomplete methods have no established
+best score. Their latest usable policies are references for explicitly declared ports.
+
+All seven Kaggle packages passed compilation, registered tool/skill execution and a
+small synthetic end-to-end scoring fixture on Andrey's pinned backend. Agentless uses
+independent stage contexts with state outputs passed in instructions; final validation
+alone exposes submission. These technical checks establish compatibility, not quality.
+
+Experiments 018–024 were stopped after real tasks exposed missing stage reports,
+an unavailable search function name in our routing instruction and the SDK's implicit
+500-call cap despite null budgets. Preserve their partial outcomes as inconclusive.
+Experiments 025–031 passed fresh technical probes but were stopped after the user
+changed the desired speed/cost policy. Preserve their partial observations and frozen
+unbounded inputs. The active comparison now includes mini-SWE, live-SWE, SWE-agent,
+Agentless, OpenHands, OpenCode, Qwen Code and Andrey's exact no-LoRA sub1 baseline.
+All eight use exact external317 and the same explicit sub1 budget profile from the
+[validation contract](../../skills/gemma4-developer-agent/validation.md). Four shared
+TP1 servers on GPUs 4–7 batch a measured number of independent workers.
+Experiments 032–039 passed tiny technical fixtures but were stopped when real
+32-worker load produced duplicate in-flight requests and queue growth. Preserve
+their partial outcomes. The corrected transport observes direct SDK connections,
+closes them on cancellation and starts with Andrey's 12 workers per GPU. Agentless
+localization stages now receive localization-only budget guidance. Experiments
+040–047 completed all 317 observations per method with
+12 workers per GPU. The baseline package remains byte-for-byte identical to the
+captured current sub1; the seven other packages retain declared ADK substitutions.
+The outcome and trace analyses are recorded beside each experiment. Experiments
+056–063 tested one recovery descendant per method plus an unchanged baseline
+repeat: compact instructions, bounded reads/exact edits, source-only repair and
+prompt termination after submission. Agentless replaces unbounded localization
+loops with a tool-free query planner and one repair/validation stage. Generation
+budgets change explicitly; task caps, task order, scorer and backend stay fixed.
+Experiments 056–063 were aborted with 67–68 observations per method after all four
+shared serving API event loops stalled in Gemma4 array parsing. Preserve every
+partial outcome; these measurements cannot establish solver gains. A hash-pinned
+serving parser repair passed fresh compatibility gates for all eight packages.
+Experiments 064–071 completed all 317 observations per method under the repaired
+runtime. The unchanged baseline has the highest observed solve count. Agentless,
+OpenHands and Qwen Code improved over their previous completed comparisons, while
+OpenCode regressed; these differences also include a changed serving parser and
+unseeded repeat variation. Results and paired differences belong in the run index.
+The campaign completed 2536 observations in 4 hours 38 minutes, without serving
+health aborts. All frozen input hashes were verified. The baseline has complete
+virtual L4 usage accounting; the seven ports have 1–3 observations each with unknown
+usage, so their deployment budget qualification remains incomplete.
+The failed and successful traces have been audited, and five targeted regression
+comparisons completed 3920 observations across 122 registrations. These are repeated
+adaptive debugging tasks, not 3920 unique tasks or a new complete external317 score.
+They did not establish an improvement for every method; weakened candidates were
+rejected. The [executor-clock review](../../experiments/2026-10-09_121_qwen-code-guarded-tools-v2-regression/experiment.md#research-clock-correction)
+identified a research timing confound that must be corrected for both controls and
+descendants. Repeating the guarded-tool comparison under the corrected common clock
+did not recover every method. The staged shell-helper descendants also failed to
+terminate initialization reliably on actual issue inputs despite tiny fixture PASS;
+their losses and useful successful branches are recorded in experiments 162–193.
+The stock-tool and generation-budget comparison completed experiments 194–217.
+Mini-SWE fast gained two net cases, stock-tool OpenHands gained two and baseline
+fast gained two on forty adaptive tasks, with retained-case losses in each branch.
+They require follow-up rather than promotion. Negative and tied branches remain
+rejected, and the SWE-agent stock-tool workflow omission is explicitly documented.
+The
+[latest cross-method review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#latest-cross-method-and-andrey-review)
+also separates Andrey's larger-budget references from submission candidates and
+identifies an evaluator SDK difference. Experiments 218–242 completed the
+complete-repair/import-versus-existing-test comparison on a twenty-task matched debugging
+study with twelve successful-case controls and eight observed failure cases under
+the common frozen official SDK update. The complete readable Andrey w4-nvg package
+is a normalized-budget reference against the same baseline control; its prompt/tool/
+sampling source hashes and runtime differences are retained. All 500 observations
+completed. Mini import, live test, SWE import, OpenHands test, OpenCode test and
+Qwen import had positive net counts; only OpenCode test lost no successful control
+in this small cohort. Agentless descendants and both baseline descendants failed
+to improve the matched solve count and are rejected. The readable Andrey reference
+gained four/lost two. None is promoted from twenty adaptive tasks. Compilation,
+actual tools and end-to-end fixture gates passed before research registration.
+Preserve old SDK results and use contemporaneous controls;
+SDK differences cannot be interpreted as isolated solver improvements. Then
+compare justified retained descendants on complete external317. The user changed
+the next research allocation to at most 360 seconds on 2026-10-10 and requested
+continuous iterations toward the strongest combined harness. Keep completed 240-second
+comparisons frozen; new six-minute comparisons need contemporaneous controls and
+the same global runtime acceptance rule. Iterate alpha candidates now using the
+reviewed useful components and rejected failure mechanisms; improving all eight
+families first is no longer a prerequisite under this steering. Alpha candidates
+must beat matched controls, retain previously solved behavior and fit measured
+aggregate cost before promotion. A 240-second prompt finish target inside the
+360-second hard allocation is a tested hypothesis, not an enforced deadline.
+Avoid unproductive helper initialization and repeated multi-stage localization;
+extra stages require evidence that their gain repays their model/tool cost.
+The first alpha study freezes six new generic policy variants and five six-minute
+reference controls on the same forty-task diagnostic cohort. Import versus visible
+contract/import, existing-test versus adaptive verification and fast/deep generation
+are explicit hypotheses. All eleven passed official CPU compilation and actual
+execution/HTTP sampling/context/fixture gates. Experiments 243–253 completed all
+440 observations after 218–242 with 48 independent workers on GPUs 4–7.
+Small positive alpha counts retain losses and do not establish a winner; fast/deep
+and other tied or negative branches are rejected. The
+[completed alpha review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#first-alpha-comparison-243253)
+owns scores, matched cases and timing qualifications. Preserve their frozen inputs.
+Experiments 254–267 completed all 560 observations. Only the OpenHands and Qwen
+branches have small positive counts, with retained-case losses and unstable
+unseeded evidence; neither is promoted. The other family/reference branches tie
+or regress. The [retention review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#retention-screening-254267)
+owns all scores, usage defects and the 59 changed-case reviews. Six controls
+duplicate the full issue and hints already supplied by the SDK user message,
+overflowing one initial context; this is a separate minimal-fix hypothesis.
+Experiments 268–271 completed all 160 observations. Alpha boundary review gains
+six and loses three tasks, while smaller Andrey generation allowances regress;
+neither is promoted. The [boundary/generation review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#boundary-and-generation-comparison-268271)
+owns every changed pair and the measured uncapped-compaction tail risk. Cohort
+proxy costs fit the reserve, but full317 and real L4 runtime remain open gates.
+Experiments 272–277 completed all240 outcomes. The single-payload SWE branch and
+unchanged OpenHands repeat regress and are rejected; Qwen's small repeat gain
+retains losses and remains inconclusive. The [completed comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#single-payload-and-repeat-comparison-272277)
+owns all24 changed pairs, missing usage and the expensive official compaction tail.
+No new candidate is promoted. Experiments278–280 completed all120 outcomes.
+Boundary's repeat net+1 retains three successful-control losses; only its CRLF
+gain repeats. The [repeat review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#boundary-repeat-278280)
+owns every changed pair and incomplete baseline context-error usage.
+Experiments281–283 passed fresh actual gates and completed120 outcomes for a
+generic filtered-submission response contract and unchanged alpha/baseline controls.
+The [finish review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#filtered-finish-comparison-281283)
+owns all20 changed pairs and the reduction in terminal actions without a mean-time
+gain. No candidate is promoted. Repeat the small unstable gain unchanged.
+Experiments284–286 completed120 outcomes. The behavioral-verification descendant
+regresses and fails the fitted reserve; it is rejected. The [behavior review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#boundary-behavior-comparison-284286)
+owns all26 changed pairs, check-route noncompliance and the retained failure denominator.
+Experiments287–289 completed another120 unchanged filtered-finish observations.
+Its second net+1 versus alpha still ties baseline, retains losses and supplies no
+overall speed gain. The [repeat review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#filtered-finish-repeat-287289)
+owns all20 changed pairs and the unsuccessful empty-patch correction branch.
+No candidate is promoted. Experiments290–292 completed all120 outcomes. Separate
+argument guidance regresses and fails the fitted reserve; reject it. Shell editing
+has a positive matched count with retained losses and an interval including zero.
+The [tool argument review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#tool-argument-comparison-290292)
+owns all13 changed pairs,24 distinct sides, syntax/schema mechanisms and complete
+compaction overshoot. Repeat the exact shell package against the unchanged baseline
+on the same40 failure/retention tasks. Preserve repair/import policy, bounded reads,
+sampling and six-minute caps; no gain is inferred from schema validity alone.
+Experiments293–294 completed all80 repeat observations. The shell gain does not
+reproduce; retain all five changed pairs, exploratory timeouts and incomplete
+baseline DVC usage. The [repeat review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#shell-edit-repeat293294)
+owns the combined repeated-task denominator and successful/failing mechanisms.
+No unchanged full317 advancement is justified. The next registered comparison
+retains both controls and tests generic literal/count guidance separately from
+baseline output6144 with thinking4096 retained. Require fresh actual gates and
+complete matched retention/cost evidence; neither changes the official compactor.
+Experiments295–298 completed all160 observations. Literal guidance gives13/40
+versus12/40 baseline and10/40 shell, with retained losses and paired intervals
+including zero. The [literal/headroom review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#literal-and-context-headroom295298)
+owns all41 changed comparison pairs,59 distinct sides and the incomplete-cost
+qualification. Shell has no stable repeated gain. Output6144 eliminates the observed
+DVC reservation rejection but still fails that task and regresses to11/40 overall;
+its cohort timing has complete usage and fits the reserve. No candidate is promoted.
+Repeat the exact literal and baseline, retain unchanged6144 as a diagnostic
+reference and test only6144 output in the literal descendant. Thinking4096,
+official compactor, tools and all other caps remain unchanged. Fresh actual
+execution gates precede registration of the next160 observations on the same40 IDs.
+Experiments299–302 completed160 outcomes:10/10/8/11 PASS per40 tasks. Literal
+guidance does not reproduce a gain;6144 alone regresses again. Combined302 gains
+three tasks without losses against301 but retains four losses against299 and
+three against300. The [repeat review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#literal-and-headroom-repeat299302)
+owns all33 changed comparison pairs,45 distinct sides and complete compaction
+overshoots.302 narrowly fits the cohort reserve and cannot qualify deployment.
+No candidate advances to full317. Experiments303–306 passed fresh actual HTTP
+sampling/context/fixture gates and started their160-observation comparison with
+48 workers on GPUs4–7. The comparison changes only root sampling
+temperature0.2 to0 within unchanged baseline299 and combined302 policies, with
+both exact0.2 controls. Greedy decoding is not a deterministic-batching guarantee.
+All160 outcomes completed:11/13/8/10 PASS per40 tasks.304 gains four/loses two
+against303 and has complete usage, but its interval includes zero.306 gains six/
+loses four against305 while remaining below baseline with incomplete DVC usage.
+The [completed temperature review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#completed-temperature-results)
+owns all44 changed pairs,57 sides,13 greedy successes and retained full cost.
+Repeat304 unchanged against303. Test roottemperature0 in the earlier shell-edit
+policy against its exact0.2 control and greedy baseline;43 malformed edit calls
+justify this interaction check. No candidate advances to full317.
+Experiments307–310 passed fresh actual HTTP/context/execution gates and started
+the registered160-observation comparison on the same40 IDs.307/308 repeat the
+exact303/304 packages;309 retains296 shell-edit policy at0.2, and310 changes
+only its root temperature to0. The shell policy retains bounded read_file and
+structural lookup tools; source edits use run_command. Primary comparisons are
+308 versus307 and310 versus309, with310 versus308 declared as a policy/tools
+interaction. Require complete outcomes and retained-case/cost review before
+selection. All160 outcomes completed:12/12/12/10 PASS per40. Greedy baseline's
+net0 repeat does not establish a quality gain;shell greedy regresses and lacks
+DVC usage. The [completed review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#temperature-repeat-and-shell-interaction307310)
+owns all46 changed pairs,47 sides,46 successful patches and complete cost.
+No full317 advancement is justified. Next isolate a bounded behavioral verification
+route in baseline at both root temperatures with unchanged controls. Preserve
+localization,tools,sampling and caps;do not assume the earlier rejected alpha
+behavioral fork transfers. Experiments311–314 passed fresh actual HTTP/context/execution gates and started
+160 observations on the same40 IDs with48 workers on GPUs4–7. The
+[registered comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-behavioral-verification311314)
+owns312 versus311 and314 versus313. Wait for complete outcomes;inspect actual
+verification compliance,all matched gains/losses,retained solves and full cost.
+All160 outcomes completed:10/13/12/10 PASS per40.312 has an inconclusive net+3
+but fails usage/reserve;314 regresses.No candidate advances.The completed
+[review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-behavioral-verification311314)
+owns28 changed pairs,45 successful implementations,the scratch-tool path mismatch,
+misleading print-only probes and missing official compaction usage.Next isolate
+inline verification without new fixtures/files,then an edit-first precedence
+contract,against exact contemporaneous import/behavior0.2 controls.Require actual
+gates,complete retention and full cost before repeat or unchanged full317.
+Experiments315–318 passed fresh actual gates and started160 observations with48
+workers on GPUs4–7.The [comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-inline-and-edit-first315318)
+owns317 versus316 and318 versus317,with exact315 import and316 behavior controls.
+All160 outcomes completed:13/8/11/15 PASS per40.316 regresses;317 remains below
+baseline;318 has an inconclusive net+2 versus baseline and fails reserve by846s.
+The completed review owns36 changed pairs,47 successful patches and unenforced
+inline/edit-first routes.No candidate advances.Next isolate edit-first precedence
+in the cheaper import baseline and no-existing-test inline verification in318,
+with both exact contemporaneous controls.Require fresh actual gates,complete
+retention and full cost;318 remains an unpromoted diagnostic reference.
+Experiments319–322 passed fresh actual gates and started160 observations with48
+workers on GPUs4–7.The [comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-check-route319322)
+owns321 versus319(import precedence) and322 versus320(inline-only),with exact315
+and318 controls.Keep both new hypotheses separate;review complete matched repairs,
+actual compliance,retention and full cost before selection.
+All160 observations completed:10/12/10/13 PASS per40.321 has no net gain;322 has
+an inconclusive net+3 versus baseline,retained losses and18-second proxy reserve
+margin;320 has one unknown model usage.The completed review owns36 changed pairs,
+45 successful patches and all unresolved denominators.No deployment promotion.
+The user challenged40-task candidate assessment;next compare full systems on all
+317 exact external_dev IDs with contemporaneous controls.Small cohorts serve bug
+checks only. The next eight full systems comprise exact import and inline controls,
+two fresh-context read-only patch reviewers (required or conditional), and four
+source-expert systems (source analysis or implementation, each with medium or
+deep expert generation). Optional AgentTools were ignored in all six technical
+descendants; the actual-role gate rejected the v1 campaign before any research
+registration. Its frozen inputs remain technical evidence. Revised systems use
+explicit SequentialAgent stages and output_key handoffs: implement/review/finalize
+or expert/finalize. Only the final stage can submit. These are bundled changes,
+not isolated prompt or sampling ablations. Delegation and review costs share the
+360-second budget; per-stage action bounds and review skip conditions are guidance.
+Require actual nested source/tool/usage/result delivery gates, then complete
+matched quality, retention and total cost. No candidate is a combined oracle.
+The initial explicit-stage series323–330 was stopped after actual HTTP inspection
+found the first issue duplicated in system and SDK user messages. Preserve its
+incomplete outcomes and frozen inputs. Corrected packages require one complete
+issue per first stage request: SDK user delivery initially, instruction state in
+later fresh stages. Restart all eight full317 arms with contemporaneous controls
+after this additional compatibility gate; do not rank the stopped series.
+Experiments331–338 completed all2536 observations after fresh actual gates. The
+[completed systems review](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#baseline-full-systems331338)
+owns paired gains/losses, mechanisms and cost.331 remains the quality reference;
+none of the staged descendants improves it, and missing usage prevents every arm
+from runtime qualification. Reject current333–338 packages and preserve332 as an
+unpromoted diagnostic. Proceed with the prepared six-arm fixed159 structural study
+only after actual packaged component gates; keep contemporaneous controls. The target127/317 is an
+objective, not an achieved result. After complete review, prioritize structural
+descendants addressing measured remaining failures: source slices connecting
+changed APIs to callers/exports/default consumers, cheaper navigation followed
+by deeper repair reasoning, bounded executable checks, and reversible alternative
+repairs when concrete evidence contradicts the first patch. Do not add all mechanisms
+at once or assume that another prompt paragraph realizes a new architecture.
+A full317 development system comparison is authorized despite inconclusive small
+screening;this is evaluation,not promotion or an independent blind result.
+Keep one active controller and one sequenced follow-up; preserve frozen inputs
+and full overshooting usage, without serving clamps. Technical packages and
+specifications remain under .runtime/diagnostics/alpha-search/20261010.
+The user subsequently authorized fixed159-task comparisons to accelerate search.
+Future structural comparisons use search_half_v1 with contemporaneous controls;
+exp331–338 retain their full317 inputs. Promising unchanged packages advance to
+complete matched external317 confirmation. The cohort protocol belongs in cv_v2.
+Prepare single-loop component comparisons for compact contract/caller source
+context, syntax-guarded exact edits and discriminating base/current import probes,
+separately and combined, against both exact baseline and a common coherent-loop
+control. These address prior missed consumers, edit payload errors and self-confirming
+checks without another compulsory long source-analysis stage. Keep inherited
+sampling and shared costs; require actual packaged feature execution before research
+registration. Generated assertions and lexical relations remain diagnostics.
+The first six technical fixtures solved the public-default example but bypassed all
+four declared script-bearing mechanisms; v3 was rejected before any research
+registration. Preserve its traces. Revise only early skill-loading guidance in
+new packages and repeat actual feature gates; do not accept a solved fixture
+without executed mechanisms or mutate prior inputs. Early loading enabled the
+combined and edit routes; separate context/probe still bypassed their routes on
+the generic fixture. Keep these rejected technical observations. The next fixture
+explicitly requests available script dispatch without changing solver bytes or
+external task issues. This tests capability; quality runs must separately audit
+actual adoption, retention and total overhead.
+Experiments339–344 passed fresh actual dispatch, issue, usage and retention gates
+and started954 observations on the fixed159 IDs before the user stopped the series. The
+[component comparison](../../experiments/2026-10-08_071_baseline-recovery-v1-kaggle-cv2/experiment.md#contract-components339344)
+owns controls, technical-gate limitations and the incomplete stop record. Its
+controller, servers and waiting completed-analysis job were stopped; preserve
+all frozen inputs and partial traces. No candidate is selected from this series.
+An independently prepared thought-history fork retains internal reasoning while
+omitting prior thoughts through permitted YAML. Pinned SDK CPU execution confirms
+the serialization distinction and preserved usage; no actual-model gate or quality
+claim exists yet. After the active comparison, consider it with contemporaneous
+controls against measured context/compaction losses. It does not cap the official
+compactor or alter active frozen inputs.
+Preserve the full development denominator and resolve missing usage accounting
+before candidate promotion. Preserve package hashes and declared substitutions;
+ADK ports are not native reproductions, and the H200 token fit does not certify
+real L4 compliance or competition parser parity.
+
+Validation and protected historical pools belong in [validation.md](../../skills/gemma4-developer-agent/validation.md).
+Run registration belongs in [experiments.md](../../skills/gemma4-developer-agent/experiments.md).
+Technical compatibility checks stay in .runtime/diagnostics; measured research
+outcomes belong in the [run index](../../experiments/README.md).
+
+The GitHub data pipeline has a verified CPU pilot and resumable collection. The
+new teacher pilot has started wide GLM inference and verified compression. Gemma
+training and final submission selection have not started.

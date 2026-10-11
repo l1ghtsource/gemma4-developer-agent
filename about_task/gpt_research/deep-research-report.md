@@ -156,8 +156,18 @@ and preflight feedback for observed mandatory command overruns. Real SDK capabil
 and the same fresh three-case full pipeline gates must pass before full registration;
 local tests alone do not establish readiness or yield. No gate or export is manually
 selected, and neither observations nor executed arguments are rewritten to fit.
-Preserve351 outcomes and the current registered controller;
-never duplicate controllers or alter frozen inputs. No full-cohort gain is measured yet.
+The next fresh three-case gate accepted3/3, and352 started briefly, completing three
+automatically audited records before an operational stop. A discarded native-positive
+gate original exposed unsupported shell-created assertion scripts: its check passed
+after the final edit but the tracker ignored the literal shell creation/update route.
+Preserve352's three completed and97 unfinished outcomes, six unknown interrupted
+requests and frozen inputs; never resume it or count it as a full-cohort comparison.
+The sequential correction recognizes a bounded literal temporary-script protocol,
+retains creation/update/setup dependencies and rejects new replay command failures.
+Actual SDK execution, captured causal regression and fresh three-case full pipeline
+gates must pass before another separately frozen identical100 campaign.
+Preserve351 and352 outcomes; never duplicate controllers or alter frozen inputs.
+No full-cohort gain is measured yet.
 The completion statements below describe the prior factory, not the current gate.
 
 On2026-10-10 the user stopped harness search and authorized implementation of a

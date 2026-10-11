@@ -59,6 +59,10 @@ For this teaching execution, create and rewrite Python checks only under /tmp us
 literal run_command heredocs. Do not use edit_file or write_file on /tmp: file tools
 take repository-relative paths. Replace a temporary check with a full literal
 heredoc when correcting its implementation; retain creation before execution.
+Use a quoted delimiter and a literal /tmp/*.py path. Prefer separate creation and
+execution commands; avoid conditional shell programs, generated paths, in-place
+script rewriting and masked exit codes. A check must genuinely assert public
+behavior, and every required temporary fixture must be created in this execution.
 Keep identical behavioral assertions before/after the fix where practical. Do not
 change expected values merely to match the implemented behavior. Keep temporary
 checks out of the production patch. Avoid unavailable

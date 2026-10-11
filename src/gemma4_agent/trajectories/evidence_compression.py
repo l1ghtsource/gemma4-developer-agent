@@ -24,6 +24,7 @@ from gemma4_agent.trajectories.contracts import (
 )
 from gemma4_agent.trajectories.guided import PRIVILEGED_TEXT, check_guided_grounding
 from gemma4_agent.trajectories.paths import workspace_path
+from gemma4_agent.trajectories.shell_probes import probe_dependencies, shell_setup_observed
 from gemma4_agent.trajectories.source_views import shell_source_excerpt
 
 PRIVILEGED_RATIONALE = re.compile(
@@ -266,23 +267,9 @@ def new_check_paths(snapshot: Path, ledger: list[dict[str, Any]]) -> set[str]:
 
 def observed_check_indices(ledger: list[dict[str, Any]]) -> set[int]:
     """Recognize checks against code actually written earlier, never a future script."""
-    scripts: dict[str, str] = {}
-    checks = set()
-    for index, row in enumerate(ledger):
-        if behavior_check_observed(row, scripts):
-            checks.add(index)
-        args = row["arguments"]
-        if row["result"].get("status") != "ok":
-            continue
-        path = args.get("filepath")
-        if not isinstance(path, str):
-            continue
-        path = path.removeprefix("/workspace/")
-        if row["tool"] == "write_file" and isinstance(args.get("content"), str):
-            scripts[path] = args["content"]
-        elif row["tool"] == "edit_file" and path in scripts:
-            scripts[path] = scripts[path].replace(args["old_string"], args["new_string"])
-    return checks
+    return set(probe_dependencies(ledger)) | {
+        index for index, row in enumerate(ledger) if behavior_check_observed(row)
+    }
 
 
 def check_probe_grounding(ledger: list[dict[str, Any]], allowed: set[str]) -> None:
@@ -333,6 +320,12 @@ def essential_source_indices(
     if not alignment.check_script:
         # These are solver-visible checks, not invented judge scripts or withheld tests.
         essential.update(observed_check_indices(ledger))
+    for index, dependencies in probe_dependencies(ledger).items():
+        if index in essential:
+            essential.update(dependencies)
+    # Temporary state can be shared by later CLI checks. Preserve its actual setup,
+    # even when an earlier shell wrapper masked the initial failure's exit status.
+    essential.update(i for i, row in enumerate(ledger) if shell_setup_observed(row))
     if preserve_reads:
         seen = set()
         for index, row in enumerate(ledger):
@@ -474,6 +467,20 @@ def expected_replay_errors(ledger: list[dict[str, Any]], proposal: EvidencePlan)
                 raise ValueError("Original failure lacks a replayable non-timeout error identity")
             expected[index] = error
     return expected
+
+
+def expected_command_failures(
+    ledger: list[dict[str, Any]], proposal: EvidencePlan
+) -> dict[int, bool]:
+    """Compare replay failures with their real original single-action provenance."""
+    failures = {}
+    for index, sources in enumerate(proposal.source_steps):
+        if len(sources) != 1:
+            raise ValueError("Command failure checks require one exact original action")
+        original = ledger[sources[0]]
+        if original["tool"] == "run_command":
+            failures[index] = command_failure_observed(original)
+    return failures
 
 
 def shell_invocations(command: str) -> list[list[str]]:

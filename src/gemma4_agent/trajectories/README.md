@@ -38,8 +38,15 @@ temporary Python checks may remain in the action sequence, including their creat
 and execution dependencies. Existing tests, test configuration and symlink aliases
 never receive this permission. They remain outside the verified production patch.
 The independent audit recomputes permissions from the immutable snapshot and actual
-original ledger. Only earlier written script contents can qualify a script execution
-as an assertion check; future code cannot qualify an earlier command. OCI/containerd manifest identities must derive from the pinned archive
+original ledger. A bounded literal shell protocol recognizes quoted `cat` heredocs
+under `/tmp` and literal Python read/replace/write updates in execution order.
+Check creation and updates are retained as dependencies; unknown mutations invalidate
+stored script evidence. Future code cannot qualify an earlier command. Temporary
+setup actions remain mandatory even when a shell wrapper masked their failure.
+`compression_command_errors=True` additionally rejects new replay command failures,
+including nonzero exits and masked Python/Git errors; independent audit repeats the
+comparison against the unmodified selected original action. This does not interpret
+arbitrary shell programs or certify a check's semantics. OCI/containerd manifest identities must derive from the pinned archive
 and its original configuration digest; an arbitrary image tag never establishes
 environment equivalence. Reconstructed intention/final prose is excluded from student targets
 deterministically; originals and selector prose remain diagnostic artifacts. This
