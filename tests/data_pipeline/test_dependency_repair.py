@@ -535,3 +535,40 @@ def test_unrelated_example_lock_does_not_override_runtime_lock(
     candidate.test_paths = ["examples/test_client.py"]
     example_plan = infer_environment(archive, candidate)
     assert "pre-commit==4.3.0" in example_plan.requirements
+
+
+def test_supplemental_legacy_pip_replaces_only_inferred_fallback(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = EnvironmentPlan(
+        ["pip==25.3", "build"], ["tests"], {}, [], fallback_requirements=["pip==25.3"]
+    )
+    monkeypatch.setattr(native_environment, "infer_environment", lambda *_args, **_kwargs: plan)
+    calls = []
+
+    def prepare(requirements: list[str], *_args: object, **_kwargs: object):
+        calls.append(requirements)
+        return tmp_path / "wheels", ["pip==25.0.1", "build==1"]
+
+    monkeypatch.setattr(native_environment, "prepare_wheelhouse", prepare)
+    native_environment.prepare_native_environment(
+        tmp_path / "snapshot.tgz",
+        candidate,
+        output=tmp_path,
+        default_image="registry/python@sha256:abc",
+        proxy="proxy",
+        extras=["pip==25.0.1"],
+        receipt=tmp_path / "receipt.json",
+    )
+    assert calls == [["build", "pip==25.0.1"]]
+    plan.fallback_requirements = []
+    native_environment.prepare_native_environment(
+        tmp_path / "snapshot.tgz",
+        candidate,
+        output=tmp_path,
+        default_image="registry/python@sha256:abc",
+        proxy="proxy",
+        extras=["pip==25.0.1"],
+        receipt=tmp_path / "receipt.json",
+    )
+    assert "pip==25.3" in calls[-1]

@@ -198,14 +198,24 @@ def build_image(
     conda_packages = (
         "COPY --from=conda runtime.tgz /tmp/conda-runtime.tgz\n"
         "RUN mkdir -p /job/channels && tar -xzf /tmp/conda-runtime.tgz -C /job "
-        "&& rm /tmp/conda-runtime.tgz && ln -s /job/channel /job/channels/conda-forge\n"
+        "&& rm /tmp/conda-runtime.tgz && mkdir -p /job/channels/pkgs "
+        "&& ln -s /job/channel /job/channels/pkgs/main "
+        "&& ln -s /job/channel /job/channels/conda-forge\n"
         "ENV PATH=/usr/local/bin:/job/conda/bin:${PATH} CONDA_EXE=/job/conda/bin/conda "
-        "CONDA_OFFLINE=true CONDA_DEFAULT_CHANNELS=file:///job/channel "
+        "CONDA_OFFLINE=true CONDA_DEFAULT_CHANNELS=file:///job/channels/pkgs/main "
         "CONDA_CHANNEL_ALIAS=file:///job/channels CONDA_PKGS_DIRS=/tmp/conda-pkgs:/job/conda/pkgs "
         "CONDA_BLD_PATH=/tmp/conda-bld CONDA_ENVS_PATH=/tmp/conda-envs CONDA_SOLVER=classic\n"
         if "conda" in offline
         else ""
     )
+    for name in profile.environment:
+        if not re.fullmatch(r"[A-Z_][A-Z0-9_]*", name):
+            raise ValueError("Invalid repository environment variable name")
+    repository_environment = "".join(
+        f"ENV {name}={json.dumps(value)}\n" for name, value in sorted(profile.environment.items())
+    )
+    record_sources = "from pathlib import Path; from stage import record_source_files; record_source_files(Path('/workspace'),Path('/opt/source-files.json'))"
+    preserve_assets = "from pathlib import Path; from stage import preserve_derived_assets; preserve_derived_assets(Path('/workspace'),Path('/opt/source-files.json'),Path('/opt/base-build-assets.tgz'))"
     dockerfile = (
         f"FROM {base_digest}\n"
         "ENV PIP_DISABLE_PIP_VERSION_CHECK=1\n"
@@ -213,14 +223,21 @@ def build_image(
         f"RUN {mount}{json.dumps([*install, *dependencies])}\n"
         f"{nested_packages}"
         f"{conda_packages}"
+        "COPY stage.py /opt/stage.py\n"
         "COPY snapshot.tgz /tmp/snapshot.tgz\n"
         "RUN mkdir /workspace && tar -xzf /tmp/snapshot.tgz -C /workspace "
         "&& rm /tmp/snapshot.tgz\n"
+        "RUN "
+        + json.dumps(["python", "-c", "import sys;sys.path.insert(0,'/opt');" + record_sources])
+        + "\n"
         f"{editable}"
+        "RUN "
+        + json.dumps(["python", "-c", "import sys;sys.path.insert(0,'/opt');" + preserve_assets])
+        + "\n"
         f"ENV PYTHONPATH={':'.join(dict.fromkeys(python_paths))}\n"
         "RUN python -m pip freeze --all > /opt/install-lock.txt "
         "&& rm -rf /workspace /root/.cache\n"
-        "COPY stage.py /opt/stage.py\n"
+        f"{repository_environment}"
         "ENV PYTHONDONTWRITEBYTECODE=1\n"
     )
     (context / "Dockerfile").write_text(dockerfile)

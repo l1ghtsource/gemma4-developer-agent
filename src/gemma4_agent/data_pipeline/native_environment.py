@@ -6,6 +6,7 @@ from typing import Any
 
 from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
+from packaging.utils import canonicalize_name
 from packaging.version import Version
 
 from gemma4_agent.data_pipeline.dependency_errors import transient_dependency_failure
@@ -100,7 +101,16 @@ def prepare_native_environment(
                     metadata_cache=output / "snapshot-metadata" / (candidate.task_id + ".json"),
                 )
             )
-            requirements = sorted(set(plan.requirements + packages))
+            supplemental_names = {canonicalize_name(Requirement(value).name) for value in packages}
+            overridden_fallbacks = {
+                value
+                for value in plan.fallback_requirements
+                if canonicalize_name(Requirement(value).name) in supplemental_names
+            }
+            requirements = sorted(
+                {value for value in plan.requirements if value not in overridden_fallbacks}
+                | set(packages)
+            )
             try:
                 for retry in range(3):
                     try:

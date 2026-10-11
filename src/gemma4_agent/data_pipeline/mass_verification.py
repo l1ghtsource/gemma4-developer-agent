@@ -82,6 +82,8 @@ MODULE_PACKAGES = {
     "aiohttp": "aiohttp",
     "pytest_httpserver": "pytest-httpserver",
     "django": "Django",
+    "sqlalchemy": "SQLAlchemy",
+    "homeassistant": "homeassistant",
     "flask": "Flask",
     "pytest_django": "pytest-django",
     "pytest_trio": "pytest-trio",
@@ -287,6 +289,9 @@ def missing_packages(root: Path) -> list[str]:
             packages.add("pytest-trio")
         if "Unknown config option: asyncio_mode" in text:
             packages.add("pytest-asyncio")
+        for tool in re.findall(r"Command `([a-zA-Z0-9_-]+)` not found", text):
+            if tool in {"flake8", "mypy", "ruff", "pylint", "black", "isort"}:
+                packages.add(tool)
         for module in re.findall(r"ModuleNotFoundError: No module named ['\"]([^'\"]+)", text):
             package = MODULE_PACKAGES.get(module.split(".")[0])
             if package:
@@ -442,6 +447,15 @@ def process_job(
     runtime_path = output / "runtime-profiles" / (candidate.task_id + ".json")
     runtime = json.loads(runtime_path.read_text()) if runtime_path.exists() else {}
     conda = runtime.pop("conda_repository", None)
+    repository_overrides = runtime.pop("repository", {})
+    if set(repository_overrides) - {
+        "environment",
+        "prepare_commands",
+        "pytest_args",
+        "base_pytest_args",
+    }:
+        raise ValueError("Runtime repository overrides may only change test setup")
+    profile = Repository.model_validate({**profile.model_dump(), **repository_overrides})
     config = PipelineConfig.model_validate(
         {
             **template.model_dump(),

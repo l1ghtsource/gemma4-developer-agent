@@ -62,6 +62,7 @@ class EnvironmentPlan:
     install_paths: list[str] = field(default_factory=lambda: ["."])
     requires_python: list[str] = field(default_factory=list)
     dependency_branches: int = 1
+    fallback_requirements: list[str] = field(default_factory=list)
 
     def key(self) -> str:
         return sha256(json.dumps(self.requirements))
@@ -709,6 +710,7 @@ def infer_environment(
         for r in cleaned
         if not r.startswith(("git+https://", "https://", "./", "--find-links="))
     }
+    fallbacks = []
     for name, fallback in {
         "pip": "pip==25.0.1" if Version(python_version) < Version("3.9") else "pip==25.3",
         "setuptools": "setuptools<81",
@@ -717,6 +719,7 @@ def infer_environment(
     }.items():
         if name not in names:
             cleaned.append(fallback)
+            fallbacks.append(fallback)
     cleaned.sort()
     changed = {
         path
@@ -743,4 +746,5 @@ def infer_environment(
         sorted(str(root) for root in selected_roots),
         sorted(set(requires_python)),
         prod(branches.counts.values()),
+        fallbacks,
     )

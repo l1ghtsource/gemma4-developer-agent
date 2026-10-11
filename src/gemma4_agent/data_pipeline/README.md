@@ -426,3 +426,14 @@ modules can extend a task's dependency profile without an arbitrary retry cutoff
 Workers remain available while unresolved tasks exist. Batch mode still requires
 a complete matching dependency audit before launch. The exclusive bulk audit
 must stop before per-task mining takes the runner lock.
+
+Editable installation may generate version modules or compiled files absent from
+the source archive. The builder records original filenames and preserves only
+new derived files. Each stage restores them before preparation and patches,
+without overwriting snapshot source. Base-derived artifacts never include gold
+changes. Repository `environment` entries freeze test settings such as Django's
+settings module and test package paths. Per-task runtime profiles may override
+`repository.environment`, `prepare_commands`, `pytest_args`, or `base_pytest_args`;
+repository identity and installation pins remain controlled by the native resolver.
+Explicit supplemental tool pins replace inferred fallbacks while preserving
+requirements declared by the original repository.

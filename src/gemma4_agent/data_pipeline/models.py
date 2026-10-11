@@ -40,6 +40,7 @@ class Repository(StrictModel):
     )
     pytest_args: list[str] = Field(default_factory=lambda: ["tests"])
     base_pytest_args: list[str] = Field(default_factory=list, exclude_if=lambda value: not value)
+    environment: dict[str, str] = Field(default_factory=dict, exclude_if=lambda value: not value)
     prepare_commands: list[list[str]] = Field(
         default_factory=list, exclude_if=lambda value: not value
     )
