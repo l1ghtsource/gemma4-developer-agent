@@ -257,6 +257,10 @@ and immutable image digests. Repository Python constraints filter profiles; unre
 version/wheel constraints try the next compatible profile. Each successful attempt
 freezes its actual interpreter image independently of historical accepted tasks.
 Native profiles do not establish Python 3.12 official evaluator compatibility.
+Profiles can declare `glibc_minor` to bound Linux wheel selection to the actual
+builder runtime. Supplemental `python==VERSION` entries constrain the interpreter
+rather than resolving a package named Python. The embedded stage runner supports
+Python 3.8 and later; the project controller remains on locked Python 3.13.
 Poetry alternatives resolve as separate dependency combinations, with the selected
 combination recorded in the attempt receipt. Custom wheel links use approved HTTPS
 hosts and the isolated source builder.

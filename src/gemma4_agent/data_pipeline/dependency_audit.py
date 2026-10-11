@@ -13,7 +13,10 @@ from typing import Any
 from gemma4_agent.data_pipeline.curation import development_candidates
 from gemma4_agent.data_pipeline.environment import infer_environment
 from gemma4_agent.data_pipeline.models import Candidate, sha256, write_json
-from gemma4_agent.data_pipeline.native_environment import prepare_native_environment
+from gemma4_agent.data_pipeline.native_environment import (
+    prepare_native_environment,
+    supplemental_dependencies_hash,
+)
 from gemma4_agent.data_pipeline.source_wheelhouse import (
     has_local_requirements,
     has_source_requirements,
@@ -48,6 +51,7 @@ def audit_dependencies(
             )
         )
         queue_hash = sha256(json.dumps(rows))
+        extra_hash = supplemental_dependencies_hash(output, [task_id for task_id, _ in rows])
         image_file = output / "native-python-images.json"
         image_hash = sha256(image_file.read_bytes()) if image_file.exists() else None
 
@@ -61,6 +65,7 @@ def audit_dependencies(
                 "updated": time.time(),
                 "implementation_sha256": version,
                 "queue_inputs_sha256": queue_hash,
+                "extra_dependencies_sha256": extra_hash,
                 "native_python_images_sha256": image_hash,
                 "miner_paused": True,
                 "queue_mutated": False,
@@ -164,9 +169,16 @@ def audit_dependencies(
                 )
                 return key, tasks, "dependencies_ready"
             except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
+                receipt = audit / "profiles" / (key + ".json")
+                previous = json.loads(receipt.read_text()) if receipt.exists() else {}
                 write_json(
-                    audit / "profiles" / (key + ".json"),
-                    {"state": "dependencies_unresolved", "error": str(error), "tasks": tasks},
+                    receipt,
+                    {
+                        "state": "dependencies_unresolved",
+                        "error": str(error),
+                        "tasks": tasks,
+                        "attempts": previous.get("attempts", []),
+                    },
                 )
                 return key, tasks, "dependencies_unresolved"
 

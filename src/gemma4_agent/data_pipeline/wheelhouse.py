@@ -28,10 +28,10 @@ from gemma4_agent.data_pipeline.source_wheelhouse import (
 )
 
 
-def target_tags(python_version: str = "3.12") -> dict[object, int]:
+def target_tags(python_version: str = "3.12", glibc_minor: int = 41) -> dict[object, int]:
     version = tuple(int(part) for part in python_version.split(".")[:2])
     interpreter = "cp" + "".join(str(part) for part in version)
-    platforms = [f"manylinux_2_{v}_x86_64" for v in range(41, 4, -1)]
+    platforms = [f"manylinux_2_{v}_x86_64" for v in range(glibc_minor, 4, -1)]
     platforms.extend(
         ["manylinux2014_x86_64", "manylinux2010_x86_64", "manylinux1_x86_64", "linux_x86_64"]
     )
@@ -42,8 +42,10 @@ def target_tags(python_version: str = "3.12") -> dict[object, int]:
     return {tag: rank for rank, tag in reversed(list(enumerate(tags)))}
 
 
-def choose_wheel(files: list[dict[str, Any]], python_version: str = "3.12") -> dict[str, Any]:
-    ranks = target_tags(python_version)
+def choose_wheel(
+    files: list[dict[str, Any]], python_version: str = "3.12", glibc_minor: int = 41
+) -> dict[str, Any]:
+    ranks = target_tags(python_version, glibc_minor)
     choices = []
     for item in files:
         filename = str(item["filename"])
@@ -126,6 +128,7 @@ def prepare_wheelhouse(
     *,
     source_builder_image: str | None = None,
     python_version: str = "3.12",
+    glibc_minor: int = 41,
     snapshot: Path | None = None,
 ) -> tuple[Path, list[str]]:
     key = sha256(
@@ -134,6 +137,7 @@ def prepare_wheelhouse(
                 str(cache.resolve()),
                 requirements,
                 python_version,
+                glibc_minor,
                 str(snapshot) if has_local_requirements(requirements) else None,
             ]
         )
@@ -148,6 +152,7 @@ def prepare_wheelhouse(
             proxy,
             source_builder_image=source_builder_image,
             python_version=python_version,
+            glibc_minor=glibc_minor,
             snapshot=snapshot,
         )
 
@@ -159,6 +164,7 @@ def _prepare_wheelhouse(
     *,
     source_builder_image: str | None = None,
     python_version: str = "3.12",
+    glibc_minor: int = 41,
     snapshot: Path | None = None,
 ) -> tuple[Path, list[str]]:
     sources = has_source_requirements(requirements)
@@ -175,6 +181,8 @@ def _prepare_wheelhouse(
             builder_image=source_builder_image,
             snapshot_sha256=sha256(source_snapshot.read_bytes()) if source_snapshot else None,
         )
+    if glibc_minor != 41:
+        key_input["glibc_minor"] = glibc_minor
     key = sha256(json.dumps(key_input))
     root = cache / key
     root.mkdir(parents=True, exist_ok=True)
@@ -248,7 +256,7 @@ def _prepare_wheelhouse(
                 "--python-version",
                 python_version,
                 "--python-platform",
-                "x86_64-manylinux_2_40",
+                f"x86_64-manylinux_2_{min(glibc_minor, 40)}",
                 "--index-url",
                 "https://pypi.org/simple",
                 str(request),
@@ -314,7 +322,7 @@ def _prepare_wheelhouse(
                             metadata = json.load(response)
                     write_json(metadata_cache, metadata)
             try:
-                wheel = choose_wheel(metadata["urls"], python_version)
+                wheel = choose_wheel(metadata["urls"], python_version, glibc_minor)
             except ValueError:
                 if source_builder_image is None:
                     raise
@@ -421,6 +429,7 @@ def _prepare_wheelhouse(
                 "files": files,
                 "target": "python" + "".join(python_version.split(".")[:2]) + "_linux_x86_64",
                 "python_version": python_version,
+                "glibc_minor": glibc_minor,
                 "pytorch_cpu": cpu,
             },
         )

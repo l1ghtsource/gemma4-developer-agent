@@ -124,6 +124,64 @@ def test_wheel_selection_uses_the_selected_python_abi() -> None:
     ]
     assert "cp313" in choose_wheel(wheels, "3.13.16")["filename"]
     assert "cp312" in choose_wheel(wheels, "3.12.15")["filename"]
+    older = [
+        {"filename": f"pkg-1.0-cp38-cp38-manylinux_2_{minor}_x86_64.whl"} for minor in [40, 36, 28]
+    ]
+    assert "manylinux_2_36" in choose_wheel(older, "3.8.20", 36)["filename"]
+
+
+def test_supplemental_python_constraint_selects_the_recorded_native_runtime(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snapshot = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        snapshot,
+        {
+            "pyproject.toml": b'[project]\nname="example"\nversion="0.0.1"\nrequires-python=">=3.7"\n'
+        },
+    )
+    (tmp_path / "native-python-images.json").write_text(
+        json.dumps(
+            [
+                {"version": "3.12.15", "image": "python@sha256:new"},
+                {"version": "3.8.20", "image": "python@sha256:old", "glibc_minor": "36"},
+            ]
+        )
+    )
+    requests = []
+
+    def prepare(
+        requirements: list[str], *_args: object, **kwargs: object
+    ) -> tuple[Path, list[str]]:
+        requests.append((requirements, kwargs))
+        return tmp_path, ["pip==25.0.1"]
+
+    monkeypatch.setattr(native_environment, "prepare_wheelhouse", prepare)
+    result = native_environment.prepare_native_environment(
+        snapshot,
+        candidate,
+        output=tmp_path,
+        default_image="unused",
+        proxy="proxy",
+        extras=["python==3.8.20"],
+        receipt=tmp_path / "receipt.json",
+    )
+    assert result[-1] == "3.8.20"
+    assert len(requests) == 1
+    assert "pip==25.0.1" in requests[0][0]
+    assert "python==3.8.20" not in requests[0][0]
+    assert requests[0][1]["glibc_minor"] == 36
+    assert json.loads((tmp_path / "receipt.json").read_text())["runtime_constraints"] == [
+        "==3.8.20"
+    ]
+    assert native_environment.supplemental_dependencies_hash(tmp_path, [candidate.task_id])
+    before = native_environment.supplemental_dependencies_hash(tmp_path, [candidate.task_id])
+    folder = tmp_path / "extra-dependencies"
+    folder.mkdir()
+    (folder / (candidate.task_id + ".json")).write_text('["python==3.8.20"]')
+    assert (
+        native_environment.supplemental_dependencies_hash(tmp_path, [candidate.task_id]) != before
+    )
 
 
 def test_poetry_unions_preserve_boundaries_and_excluded_versions() -> None:
@@ -136,6 +194,40 @@ def test_poetry_unions_preserve_boundaries_and_excluded_versions() -> None:
         poetry_requirement("dataclasses", ">=0.6,<0.8 || >0.8,<1")
     with pytest.raises(ValueError, match="Disjoint"):
         poetry_requirement("pkg", "^1 || ^3")
+
+
+def test_transient_dependency_downloads_retry_the_same_native_profile(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snapshot = tmp_path / "snapshot.tgz"
+    make_snapshot(snapshot, {"requirements.txt": b"pytest\n"})
+    (tmp_path / "native-python-images.json").write_text(
+        json.dumps([{"version": "3.12.15", "image": "python@sha256:test"}])
+    )
+    calls = []
+
+    def prepare(*_args: object, **kwargs: object) -> tuple[Path, list[str]]:
+        calls.append(kwargs)
+        if len(calls) < 3:
+            raise RuntimeError("Failed to download package within time budget; partial retained")
+        return tmp_path, ["pytest==8.4.2"]
+
+    monkeypatch.setattr(native_environment, "prepare_wheelhouse", prepare)
+    monkeypatch.setattr(native_environment.time, "sleep", lambda _seconds: None)
+    native_environment.prepare_native_environment(
+        snapshot,
+        candidate,
+        output=tmp_path,
+        default_image="unused",
+        proxy="proxy",
+        extras=[],
+        receipt=tmp_path / "receipt.json",
+    )
+    assert len(calls) == 3
+    assert all(call["python_version"] == "3.12.15" for call in calls)
+    receipt = json.loads((tmp_path / "receipt.json").read_text())
+    assert receipt["state"] == "dependencies_ready"
+    assert [attempt["retry"] for attempt in receipt["attempts"]] == [1, 2]
 
 
 def test_legacy_marker_and_version_spacing() -> None:

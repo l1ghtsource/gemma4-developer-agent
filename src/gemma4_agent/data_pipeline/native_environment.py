@@ -1,13 +1,25 @@
 import json
+import subprocess
+import time
 from pathlib import Path
 from typing import Any
 
+from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
+from gemma4_agent.data_pipeline.dependency_errors import transient_dependency_failure
 from gemma4_agent.data_pipeline.environment import EnvironmentPlan, infer_environment
-from gemma4_agent.data_pipeline.models import Candidate, write_json
+from gemma4_agent.data_pipeline.models import Candidate, sha256, write_json
 from gemma4_agent.data_pipeline.wheelhouse import prepare_wheelhouse
+
+
+def supplemental_dependencies_hash(output: Path, task_ids: list[str]) -> str:
+    inputs = []
+    for task_id in sorted(task_ids):
+        path = output / "extra-dependencies" / (task_id + ".json")
+        inputs.append((task_id, sha256(path.read_bytes()) if path.exists() else None))
+    return sha256(json.dumps(inputs))
 
 
 def native_images(output: Path, default_image: str) -> list[dict[str, str]]:
@@ -34,6 +46,14 @@ def prepare_native_environment(
     extras: list[str],
     receipt: Path,
 ) -> tuple[EnvironmentPlan, Path, list[str], str, str]:
+    runtime_constraints = []
+    packages = []
+    for value in extras:
+        requirement = Requirement(value)
+        if requirement.name.lower() == "python" and not requirement.url and not requirement.marker:
+            runtime_constraints.append(str(requirement.specifier))
+        else:
+            packages.append(value)
     failures: list[dict[str, Any]] = []
     for image in native_images(output, default_image):
         version = image["version"]
@@ -46,7 +66,7 @@ def prepare_native_environment(
         )
         if any(
             not any(Version(version) in SpecifierSet(branch.strip()) for branch in spec.split("||"))
-            for spec in plan.requires_python
+            for spec in [*plan.requires_python, *runtime_constraints]
         ):
             failures.append({"version": version, "reason": "outside_repository_requires_python"})
             continue
@@ -63,16 +83,35 @@ def prepare_native_environment(
                     metadata_cache=output / "snapshot-metadata" / (candidate.task_id + ".json"),
                 )
             )
-            requirements = sorted(set(plan.requirements + extras))
+            requirements = sorted(set(plan.requirements + packages))
             try:
-                wheels, pins = prepare_wheelhouse(
-                    requirements,
-                    output / "wheel-cache",
-                    proxy,
-                    source_builder_image=image["image"],
-                    python_version=version,
-                    snapshot=snapshot,
-                )
+                for retry in range(3):
+                    try:
+                        wheels, pins = prepare_wheelhouse(
+                            requirements,
+                            output / "wheel-cache",
+                            proxy,
+                            source_builder_image=image["image"],
+                            python_version=version,
+                            glibc_minor=int(image.get("glibc_minor", "41")),
+                            snapshot=snapshot,
+                        )
+                        break
+                    except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
+                        if not transient_dependency_failure(error) or retry == 2:
+                            raise
+                        failures.append(
+                            {
+                                "version": version,
+                                "branch": branch,
+                                "retry": retry + 1,
+                                "reason": str(error),
+                            }
+                        )
+                        write_json(
+                            receipt, {"state": "retrying_dependencies", "attempts": failures}
+                        )
+                        time.sleep(retry + 1)
             except (RuntimeError, ValueError) as error:
                 failures.append({"version": version, "branch": branch, "reason": str(error)})
                 write_json(receipt, {"state": "unresolved", "attempts": failures})
@@ -99,6 +138,7 @@ def prepare_native_environment(
                     "wheelhouse": str(wheels),
                     "attempts": failures,
                     "dependency_branch": branch,
+                    "runtime_constraints": runtime_constraints,
                 },
             )
             return plan, wheels, pins, image["image"], version

@@ -69,6 +69,7 @@ class PackageTunnel(GitHubTunnel):
             "tzrec.oss-accelerate.aliyuncs.com:443",
             "feature-store-py.oss-accelerate.aliyuncs.com:443",
             "data.dgl.ai:443",
+            "storage.googleapis.com:443",
             "codeload.github.com:443",
             "objects.githubusercontent.com:443",
             "release-assets.githubusercontent.com:443",

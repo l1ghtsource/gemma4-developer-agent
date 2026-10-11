@@ -16,6 +16,7 @@ from typing import Any
 
 from gemma4_agent.data_pipeline.collection import assert_no_competition_overlap, freeze
 from gemma4_agent.data_pipeline.curation import development_candidates
+from gemma4_agent.data_pipeline.dependency_errors import transient_dependency_failure
 from gemma4_agent.data_pipeline.models import (
     Candidate,
     PipelineConfig,
@@ -24,7 +25,10 @@ from gemma4_agent.data_pipeline.models import (
     sha256,
     write_json,
 )
-from gemma4_agent.data_pipeline.native_environment import prepare_native_environment
+from gemma4_agent.data_pipeline.native_environment import (
+    prepare_native_environment,
+    supplemental_dependencies_hash,
+)
 from gemma4_agent.data_pipeline.verification import (
     implementation_hash,
     pinned_base,
@@ -97,27 +101,7 @@ TERMINAL = {"native_accepted", "functional_quarantine", "environment_blocked", "
 
 def environment_failure_state(error: Exception, attempts: int, limit: int) -> str:
     message = str(error).lower()
-    transient = any(
-        marker in message
-        for marker in [
-            "failed to fetch",
-            "failed to download",
-            "connection refused",
-            "network is unreachable",
-            "remote end closed",
-            "timed out",
-            "502 bad gateway",
-            "connection reset",
-            "eof occurred",
-            "broken pipe",
-            "package cdn hash mismatch",
-            "resource temporarily unavailable",
-            "pthread_create",
-            "failed to create new os thread",
-            "failed to start shim",
-        ]
-    )
-    if transient:
+    if transient_dependency_failure(error):
         return "pending"
     impossible_resolution = "dependency_resolution_failed:" in message and (
         "no solution found" in message or "unsatisfiable" in message
@@ -515,6 +499,8 @@ def run_mass(
         if (
             audit.get("queue_inputs_sha256") != sha256(json.dumps(unfinished))
             or audit.get("native_python_images_sha256") != image_hash
+            or audit.get("extra_dependencies_sha256")
+            != supplemental_dependencies_hash(output, [task_id for task_id, _ in unfinished])
         ):
             raise ValueError("Dependency audit inputs changed; mining remains paused")
     with (output / "runner.lock").open("a") as lease:

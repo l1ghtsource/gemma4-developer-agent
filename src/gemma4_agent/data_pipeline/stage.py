@@ -4,15 +4,16 @@ import os
 import subprocess
 import tarfile
 from pathlib import Path
+from typing import List, Optional
 
 
 def run_stage(
     source: Path,
     output: Path,
     stage: str,
-    pytest_args: list[str],
-    prepare_commands: list[list[str]] | None = None,
-    base_pytest_args: list[str] | None = None,
+    pytest_args: List[str],
+    prepare_commands: Optional[List[List[str]]] = None,
+    base_pytest_args: Optional[List[str]] = None,
 ) -> int:
     workspace = Path("/workspace")
     workspace.mkdir(exist_ok=True)

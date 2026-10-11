@@ -24,6 +24,7 @@ SOURCE_HOSTS = {
     "tzrec.oss-accelerate.aliyuncs.com",
     "feature-store-py.oss-accelerate.aliyuncs.com",
     "data.dgl.ai",
+    "storage.googleapis.com",
     "codeload.github.com",
     "files.pythonhosted.org",
     "download.pytorch.org",
@@ -701,7 +702,7 @@ def infer_environment(
         if not r.startswith(("git+https://", "https://", "./", "--find-links="))
     }
     for name, fallback in {
-        "pip": "pip==25.3",
+        "pip": "pip==25.0.1" if Version(python_version) < Version("3.9") else "pip==25.3",
         "setuptools": "setuptools<81",
         "pytest": "pytest>=7,<9",
     }.items():
