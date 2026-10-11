@@ -3,7 +3,7 @@ import json
 import os
 import threading
 from collections.abc import Callable
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +17,7 @@ from gemma4_agent.traces.ladder import LEVEL_NAMES
 from gemma4_agent.traces.pool import pending, run_pool
 from gemma4_agent.traces.tasks import TaskRecord, write_tasks
 from gemma4_agent.traces.verify import Verification
+from tests.traces.conftest import write_audit
 from tests.traces.pool_workers import child_pid, crash, crash_on_two
 
 
@@ -136,29 +137,25 @@ def test_run_job_detects_unhealthy_server_after_run(
     assert result["error"] == "server_unhealthy_after_run"
 
 
-def test_rollout_counts_summarization_requests_as_model_time_not_turns(
+def rollout_cost(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    make_task: Callable[..., TaskRecord],
+    task: TaskRecord,
     audit: Callable[[Path, list[dict[str, Any]]], None],
-) -> None:
-    task = make_task()
+    kinds: tuple[str, ...],
+    usages: tuple[tuple[int, int], ...],
+    clock_complete: bool = True,
+) -> dict[str, Any]:
+    """The recorded cost of a rollout whose audit holds one exchange of each kind."""
     write_tasks(tmp_path / "tasks.jsonl", [task])
     job = Job("rollout", task.instance_id, "bounded", 8600, tmp_path, tmp_path)
-    usages = ((3000, 100), (14544, 58), (3983, 612))
     messages = [{"role": "user", "content": "task"}]
     reply = {"role": "assistant", "content": "ok"}
-    exchanges = [
-        {"request": {"messages": messages}, "message": reply, "kind": kind}
-        | {"usage": {"prompt_tokens": prompt, "completion_tokens": output}}
-        for kind, (prompt, output) in zip(
-            ("agent", "official_compaction", "agent"), usages, strict=True
-        )
-    ]
+    exchanges = [{"request": {"messages": messages}, "message": reply, "kind": k} for k in kinds]
 
     async def run_phase1(task: TaskRecord, submission: Path, output: Path, port: int) -> Any:
         audit(output, exchanges)
-        return Phase1Result("patch", None, 2, 3, 30.0, 20.0, True, usages, ())
+        return Phase1Result("patch", None, 2, 3, 30.0, 20.0, clock_complete, usages, ())
 
     monkeypatch.setattr(jobs_module, "server_healthy", lambda port: True)
     monkeypatch.setattr(jobs_module, "write_submission", lambda *args: None)
@@ -166,11 +163,36 @@ def test_rollout_counts_summarization_requests_as_model_time_not_turns(
     monkeypatch.setattr(
         jobs_module, "verify_patch", lambda *args: Verification(True, 0, (), "", {})
     )
+    record = run_job(job)
+    assert record["status"] == "rollout_done"
+    return record["cost"]
 
-    cost = run_job(job)["cost"]
+
+def test_rollout_counts_summarization_requests_as_model_time_not_turns(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    make_task: Callable[..., TaskRecord],
+    audit: Callable[[Path, list[dict[str, Any]]], None],
+) -> None:
+    usages = ((3000, 100), (14544, 58), (3983, 612))
+    kinds = ("agent", "official_compaction", "agent")
+    cost = rollout_cost(tmp_path, monkeypatch, make_task(), audit, kinds, usages)
     expected = trace_cost(list(usages), 2, 10.0)
     assert (cost["turns"], cost["summaries"], cost["compacted"]) == (2, 1, True)
     assert cost["l4_seconds"] == expected.l4_seconds
+
+
+def test_rollout_with_fewer_usages_than_summaries_is_recorded_not_failed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    make_task: Callable[..., TaskRecord],
+    audit: Callable[[Path, list[dict[str, Any]]], None],
+) -> None:
+    kinds = ("agent", "official_compaction", "official_compaction")
+    cost = rollout_cost(
+        tmp_path, monkeypatch, make_task(), audit, kinds, ((3000, 100),), clock_complete=False
+    )
+    assert (cost["turns"], cost["summaries"]) == (0, 1)
 
 
 def test_ladder_returns_error_when_rollouts_incomplete(
@@ -261,6 +283,17 @@ def rollout_status(seconds: float, resolved: bool) -> dict[str, Any]:
 Climb = tuple[str, Path, tuple[str, ...]]
 
 
+def reading_turn(kind: str = "agent") -> dict[str, Any]:
+    """One audited exchange whose answer is a single read_file call."""
+    call = {"id": "c1", "type": "function", "function": {"name": "read_file", "arguments": "{}"}}
+    message = {"role": "assistant", "content": None, "tool_calls": [call]}
+    return {
+        "request": {"messages": [{"role": "user", "content": "task"}]},
+        "message": message,
+        "kind": kind,
+    }
+
+
 def ladder_job(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -274,6 +307,7 @@ def ladder_job(
     rollouts = tmp_path / "jobs" / "rollout" / task.instance_id
     for sample, status in runs.items():
         write_status(rollouts / sample, status)
+        write_audit(rollouts / sample / "audit", [reading_turn()])
     sources: list[str] = []
     climbs: list[Climb] = []
 
@@ -361,6 +395,34 @@ def test_a_bounded_source_that_is_accepted_or_failed_ends_the_ladder(
     assert result["cost_before"] == runs["bounded"]["cost"]
 
 
+def test_the_ladder_source_cost_is_counted_from_its_audit(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    make_task: Callable[..., TaskRecord],
+    audit: Callable[[Path, list[dict[str, Any]]], None],
+) -> None:
+    # pilot-v1 counted the summarization request as a turn and saturated the tool counter.
+    usages = [(3000, 100), (14544, 58), (3983, 612)]
+    recorded = replace(trace_cost(usages, 40, 2.0), compacted=True)
+    legacy = asdict(recorded)
+    del legacy["summaries"]
+    runs = {
+        "bounded": rollout_status(100.0, False),
+        "u1": {"status": "rollout_done", "resolved": True, "cost": legacy, "phase1": {}},
+    }
+    job, _, _ = ladder_job(tmp_path, monkeypatch, make_task(), runs, ["verify_failed"])
+    source = tmp_path / "jobs" / "rollout" / job.task_id / "u1" / "audit"
+    audit(source, [reading_turn(), reading_turn("official_compaction"), reading_turn()])
+    cost_before = run_job(job)["cost_before"]
+    assert recorded.turns == 3
+    assert (cost_before["turns"], cost_before["summaries"], cost_before["compacted"]) == (
+        2,
+        1,
+        True,
+    )
+    assert (cost_before["tool_calls"], cost_before["l4_seconds"]) == (2, recorded.l4_seconds)
+
+
 def test_a_resolved_bounded_run_alone_is_never_no_success(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
 ) -> None:
@@ -405,4 +467,5 @@ def test_ladder_waits_for_every_configured_rollout_sample(
     write_status(rollouts / "u2.attempt1", rollout_status(50.0, True))
     assert run_job(job)["error"] == "rollouts_incomplete"
     write_status(rollouts / "u2", rollout_status(200.0, True))
+    write_audit(rollouts / "u2" / "audit", [reading_turn()])
     assert run_job(job)["sample"] == "u2"

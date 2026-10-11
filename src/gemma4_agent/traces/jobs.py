@@ -91,8 +91,12 @@ def _rollout(job: Job, task: TaskRecord) -> dict[str, Any]:
     result = asyncio.run(run_phase1(task, submission, job.directory / "audit", job.port))
     verification = verify_patch(task, result.patch, job.directory / "verify")
     summaries = sum(item.kind == SUMMARY_KIND for item in exchanges(job.directory / "audit"))
+    # An incomplete clock may record fewer usages than the audit shows; acceptance rejects it then.
     cost = trace_cost(
-        list(result.usages), result.tool_calls, result.command_seconds, summaries=summaries
+        list(result.usages),
+        result.tool_calls,
+        result.command_seconds,
+        summaries=min(summaries, len(result.usages)),
     )
     return {
         "status": "rollout_done",
@@ -161,7 +165,9 @@ def _ladder(job: Job, task: TaskRecord) -> dict[str, Any]:
             levels=levels,
         )
         attempts += record["attempts"]
-        record = {**record, "attempts": attempts, "cost_before": runs[sample]["cost"]}
+        source = load_trajectory(rollouts / sample / "audit", task.instance_id, sample)
+        cost_before = asdict(counted_cost(runs[sample], source))
+        record = {**record, "attempts": attempts, "cost_before": cost_before}
         if record["status"] != "not_fit":
             break
     return record
