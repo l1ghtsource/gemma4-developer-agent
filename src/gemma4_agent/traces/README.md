@@ -2,6 +2,8 @@
 
 Status: design approved on 2026-10-10; implemented on branch `msm1rnov/compact-traces`.
 Pilot `pilot-v1` measured on 2026-10-11; see [Pilot result](#pilot-result).
+Acceptance of compacted trajectories designed on 2026-10-11; see
+[Pilot v2: compaction](#pilot-v2-compaction).
 
 This module produces supervised fine-tuning trajectories that Gemma can reproduce
 inside the competition budget. It belongs to stage C of the
@@ -140,18 +142,24 @@ previous call, or the whole prompt when it shrank after compaction. Measured com
 time in container A is added. The teacher is Gemma, so recorded usage is already in
 Gemma tokens.
 
+Context compaction is part of the scoring harness: when an agent request reaches
+14,336 prompt tokens, ADK sends Gemma a separate summarization request and continues
+from the system instruction, the summary and the last five events. A summarization
+request is a model call, so its L4 time counts like any other call; it is not a turn.
+The cost records how many summarization requests ran.
+
 A trajectory fits the budget when all of the following hold:
 
-- virtual L4 time ≤ 330 s (10% margin under 360 s);
-- counted tool calls ≤ 40 and model turns ≤ 60;
-- every request has `prompt_tokens + 8192 ≤ 32768`;
-- harness context compaction never triggered.
+- virtual L4 time ≤ 330 s (10% margin under 360 s), summarization requests included;
+- counted tool calls ≤ 40 and agent turns ≤ 60;
+- every request, agent or summarization, has `prompt_tokens + 8192 ≤ 32768`.
 
 ## Compression ladder
 
 Compression edits only model actions: thought plus tool call. Tool results are never
-edited; replay regenerates them. Compaction in the source run therefore does not
-matter, because every action is present in the recorded responses.
+edited; replay regenerates them. Compaction in the source run does not hide any
+action, because every action is present in the recorded responses; replay compacts
+again wherever the compressed history reaches the threshold.
 
 Each task tries the levels in order and keeps the first trajectory that passes
 acceptance:
@@ -181,6 +189,19 @@ initial task message, tool schemas and tool-result encoding. The harness enforce
 the budget itself. Replay is rejected when any action fails, the harness ends the
 session or the scripted endpoint receives an unexpected request.
 
+Summarization requests are not scripted. The endpoint recognizes them by the ADK
+summarizer prompt and forwards them unchanged, with the harness's sampling
+parameters, to the running Gemma server, then returns Gemma's summary and real usage.
+The summary therefore describes the compressed history that replay actually built,
+as it would during scoring. A summary from the source run is never reused: after
+pruning or shortening it would describe removed steps.
+
+The endpoint stays synchronized with the harness without counting messages, because
+compaction removes older assistant messages from later requests. The assistant
+messages in each agent request must be the most recently served scripted messages,
+in order, matched by tool-call ids, or by content for messages without tool calls.
+A request that fails this check is rejected as unexpected.
+
 ## Acceptance
 
 A trajectory is accepted when:
@@ -190,25 +211,43 @@ A trajectory is accepted when:
 2. the submitted patch resolves the task in container B;
 3. the replayed run fits the budget defined in [Cost model](#cost-model);
 4. every edited file was read earlier in the same trajectory;
-5. no thought mentions a test function or test file that `test_patch` adds.
+5. no thought and no summary mentions a test function or test file that `test_patch`
+   adds.
 
-A resolved bounded run that already satisfies criteria 2–5, ended without a harness
-error and has no action stopped by a budget or timeout is accepted without replay at
-level `native`: its requests were produced under the scoring budget.
+Compaction alone never rejects a trajectory. A resolved bounded run that already
+satisfies criteria 2–5, ended without a harness error and has no action stopped by a
+budget or timeout is accepted without replay at level `native`, compacted or not: its
+requests and summaries were produced under the scoring budget.
 
 ## Export and storage
 
-One JSONL row per accepted trajectory:
+An accepted trajectory is split at its summarization requests into context segments.
+Segment 0 runs from the first agent request to the first summarization request,
+segment 1 from there to the next one, and so on. Each segment and each summarization
+request becomes one JSONL row, so every row holds exactly one context the model saw:
 
 ```text
 task_id, source_dataset, dataset_revision, image_digest, package_sha256,
-teacher, sample_id, compression_level, messages, tools,
-l4_seconds_before, l4_seconds_after, tool_calls, turns, peak_prompt_tokens
+teacher, sample_id, compression_level, row_kind, segment, loss_from, messages, tools,
+l4_seconds_before, l4_seconds_after, tool_calls, turns, summaries, peak_prompt_tokens
 ```
 
-`messages` and `tools` are the final replay request plus the final assistant response.
-Assistant turns are normalized to one `reasoning_content` key, with provider fields
-and None values dropped. Chat-template rendering and loss masks belong to training.
+| `row_kind` | `segment` | `messages` | `tools` | `loss_from` |
+|---|---|---|---|---|
+| `agent` | its segment | the segment's last agent request plus its response | the request's tool schemas | index of the first assistant message generated in this segment |
+| `summary` | the segment it summarizes | the summarization request plus Gemma's summary | empty | 1 |
+
+Messages before `loss_from` are context the model received: in segment 0 the system
+instruction and task message; after compaction also the summary and the retained
+events, whose assistant messages were already trained in the previous segment's row.
+A trajectory without compaction gives one `agent` row with segment 0 and the same
+messages as before. The trajectory fields (`l4_seconds_*`, `tool_calls`, `turns`,
+`summaries`, `peak_prompt_tokens`) repeat on every row of a trajectory.
+
+Rows come from the audit of the accepted run: the bounded run's own audit at level
+`native`, the accepted replay's audit otherwise. Assistant turns are normalized to one
+`reasoning_content` key, with provider fields and None values dropped. Chat-template
+rendering and token-level loss masks belong to training.
 Datasets, logs and images live on the server under `~/gemma4-traces/<run>/`; Git holds
 code, configuration and the pilot report.
 
@@ -221,6 +260,8 @@ whose image could not be pulled and `pending` for tasks without a final status.
 `replay_failed`, `verify_failed`, `budget_*` and `action_failed` are per-level reasons
 inside ladder attempts, with the failing step where applicable. Completed units are
 skipped on resume; jobs that ended with `*_error` rerun with `--retry-errors`.
+`ladder --redo` archives every existing ladder status and recomputes it, for a rerun
+under changed acceptance rules on the same rollouts.
 An unhealthy model server stops the campaign with its state retained, as in
 `kaggle_pool`. Nothing is dropped without a recorded status.
 
@@ -252,8 +293,12 @@ An unhealthy model server stops the campaign with its state retained, as in
 Tests are written before the code they cover and run offline on synthetic
 trajectories and temporary files, as elsewhere in the repository. They cover the cost
 formula against `l4_clock`, each pruning rule, the read-before-edit invariant, task
-filters, the scripted endpoint and the export schema. One end-to-end technical run
-on wtforms-614 on the server checks gate, rollout, compression, replay and export.
+filters, the scripted endpoint and the export schema. Compaction is tested on a real
+compacted audit from pilot-v1 (aaugustin__websockets-543, a public repository):
+trajectory loading across the summary, summary forwarding, synchronization before and
+after compaction, cost and the split into rows. One end-to-end technical run on the
+server checks gate, rollout, compression, replay and export; a second one replays
+every ladder level of two or three tasks that pilot-v1 rejected for compaction.
 `make check` passes before every commit.
 
 ## Pilot report and scale decision
@@ -261,7 +306,9 @@ on wtforms-614 on the server checks gate, rollout, compression, replay and expor
 The report contains the selection and execution funnel, the headroom between the
 bounded solve rate and unbounded pass@1/pass@4, cost distributions before and after
 compression (median and p90 of L4 seconds, tool calls and output tokens, which are
-mostly thinking), the contribution of each ladder level and three before/after examples.
+mostly thinking), the contribution of each ladder level, the number of accepted
+trajectories with compaction and of summarization requests, exported rows by kind and
+three before/after examples.
 
 Scale to more SWE-rebench tasks and Kirill's mined tasks when both hold:
 
@@ -317,6 +364,17 @@ scripted completion count. Fourteen tasks from eight cv_v2 repositories listed u
 historical owners were selected before name-based exclusion was added and were then
 replaced; their job directories remain on the server and are not in the dataset.
 
+## Pilot v2: compaction
+
+pilot-v1 rejected every compacted trajectory, although compaction ran in 713 runs,
+170 of them resolved (about 40% of resolved runs). pilot-v2 accepts compacted
+trajectories as described in [Replay](#replay), [Acceptance](#acceptance) and
+[Export and storage](#export-and-storage). It reuses pilot-v1's tasks, gate and
+rollouts without change, and reruns only the ladder (`ladder --redo`, every task),
+export and report in the same campaign directory. The report and metrics go to
+`pilot-v2/` beside `pilot-v1/` and compare accepted tasks by level, compacted
+trajectories, summarization requests, rows by kind and the scale decision.
+
 ## Risks
 
 - Shortened thoughts may remove reasoning that hard tasks need. Only a trained model
@@ -326,3 +384,9 @@ replaced; their job directories remain on the server and are not in the dataset.
 - Docker Hub allows 200 authenticated pulls per 6 hours; 300 images need one night.
 - Scripted completion token counts for tool calls are approximate.
 - Self-distillation cannot exceed the unbounded solve rate.
+- A regenerated summary may omit a detail that a later recorded thought refers to.
+  Replay and verification reject trajectories whose actions then fail, but an
+  accepted trajectory can still contain a thought that cites forgotten context.
+- Replays with compaction are not deterministic: each replay writes a new summary.
+- Each summarization request costs about 20 L4 seconds, so long compacted
+  trajectories may still exceed 330 seconds.
