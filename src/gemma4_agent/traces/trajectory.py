@@ -34,6 +34,8 @@ class Trajectory:
     usages: tuple[tuple[int, int], ...] = ()
     compacted: bool = False
     summaries: tuple[str, ...] = ()
+    final_reasoning: str = ""
+    summary_reasonings: tuple[str, ...] = ()
 
     @property
     def tool_names(self) -> list[str]:
@@ -85,18 +87,26 @@ def exchanges(directory: Path) -> list[Exchange]:
     return answered
 
 
+def message_reasoning(message: dict[str, Any]) -> tuple[str | None, str]:
+    """The key the server used for the message's reasoning, and its text."""
+    for key in REASONING_KEYS:
+        if message.get(key):
+            return key, message_text(message[key])
+    return None, ""
+
+
 def load_trajectory(directory: Path, task_id: str, sample_id: str) -> Trajectory:
     """Rebuild agent actions and their tool results from one run's HTTP audit."""
     answered = exchanges(directory)
     pairs = [(item.request, item.response) for item in answered if item.kind == AGENT_KIND]
-    summaries = tuple(
-        message_text(item.response["choices"][0]["message"].get("content"))
-        for item in answered
-        if item.kind == SUMMARY_KIND
-    )
+    replies = [
+        item.response["choices"][0]["message"] for item in answered if item.kind == SUMMARY_KIND
+    ]
+    summaries = tuple(message_text(reply.get("content")) for reply in replies)
     steps: list[Step] = []
     usages: list[tuple[int, int]] = []
     final_text = ""
+    final_reasoning = ""
     reasoning_key = "reasoning_content"
     for index, (_, response) in enumerate(pairs):
         message = response["choices"][0]["message"]
@@ -104,11 +114,9 @@ def load_trajectory(directory: Path, task_id: str, sample_id: str) -> Trajectory
         usages.append(
             (int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0))
         )
-        reasoning = ""
-        for key in REASONING_KEYS:
-            if message.get(key):
-                reasoning_key, reasoning = key, message_text(message[key])
-                break
+        key, reasoning = message_reasoning(message)
+        if key is not None:
+            reasoning_key = key
         content = message_text(message.get("content"))
         calls = tuple(
             ToolCall(
@@ -119,7 +127,7 @@ def load_trajectory(directory: Path, task_id: str, sample_id: str) -> Trajectory
             for item in message.get("tool_calls") or []
         )
         if not calls and index == len(pairs) - 1:
-            final_text = content
+            final_text, final_reasoning = content, reasoning
             continue
         following = pairs[index + 1][0].get("messages", []) if index + 1 < len(pairs) else []
         results = {
@@ -137,4 +145,6 @@ def load_trajectory(directory: Path, task_id: str, sample_id: str) -> Trajectory
         tuple(usages),
         bool(summaries),
         summaries,
+        final_reasoning,
+        tuple(message_reasoning(reply)[1] for reply in replies),
     )

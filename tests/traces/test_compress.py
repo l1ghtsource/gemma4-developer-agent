@@ -10,6 +10,7 @@ from gemma4_agent.traces.compress import (
     is_failed,
     is_inspection,
     mentions_hidden_tests,
+    names_hidden_tests,
     prune,
     read_paths,
     reads_before_edits,
@@ -127,11 +128,22 @@ def test_prune_keeps_the_solution_path() -> None:
     assert reads_before_edits(pruned)
 
 
-def test_prune_drops_recorded_summaries() -> None:
+def test_prune_drops_recorded_summaries_and_the_final_reasoning() -> None:
     step = Step("", "", (ToolCall("c1", "submit_patch", {}),), ('{"status": "ok"}',))
-    trajectory = Trajectory("t", "s", (step,), "Done.", compacted=True, summaries=("old",))
+    trajectory = Trajectory(
+        "t",
+        "s",
+        (step,),
+        "Done.",
+        compacted=True,
+        summaries=("old",),
+        final_reasoning="Submitted.",
+        summary_reasonings=("Summarize.",),
+    )
     pruned = prune(trajectory)
-    assert (pruned.compacted, pruned.summaries) == (False, ())
+    assert (pruned.compacted, pruned.summaries, pruned.summary_reasonings) == (False, (), ())
+    # The scripted closing message carries no reasoning.
+    assert pruned.final_reasoning == ""
 
 
 def test_prune_keeps_a_failing_reproduction_and_drops_rejected_calls() -> None:
@@ -339,6 +351,31 @@ def test_a_summary_that_names_a_hidden_test_is_flagged() -> None:
     leaking = replace(clean, summaries=("Next run test_flags_none to confirm.",))
     assert not mentions_hidden_tests(clean, TEST_PATCH)
     assert mentions_hidden_tests(leaking, TEST_PATCH)
+
+
+def test_reasoning_of_a_summary_or_the_final_reply_that_names_a_hidden_test_is_flagged() -> None:
+    step = Step("look", "", (ToolCall("c1", "read_file", {"filepath": "a.py"}),), ("{}",))
+    clean = Trajectory(
+        "t",
+        "s",
+        (step,),
+        "Done.",
+        summaries=("Read a.py.",),
+        final_reasoning="Submitted.",
+        summary_reasonings=("Summarize the reads.",),
+    )
+    assert not mentions_hidden_tests(clean, TEST_PATCH)
+    leaking_summary = replace(clean, summary_reasonings=("Then run test_flags_none.",))
+    assert mentions_hidden_tests(leaking_summary, TEST_PATCH)
+    assert mentions_hidden_tests(
+        replace(clean, final_reasoning="test_flags_none passes."), TEST_PATCH
+    )
+
+
+def test_hidden_test_names_in_text_match_whole_words() -> None:
+    assert names_hidden_tests("then run test_flags_none", TEST_PATCH)
+    assert not names_hidden_tests("then run test_flags_none_extra", TEST_PATCH)
+    assert not names_hidden_tests("then run test_flags_none", "")
 
 
 def test_hidden_markers_match_whole_names_only() -> None:

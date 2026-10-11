@@ -12,6 +12,22 @@ Counter = Callable[[dict[str, Any]], Awaitable[int]]
 Summarizer = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
 
 
+def summary_request(payload: dict[str, Any], prefix: str) -> bool:
+    """A harness summarization request: mirrors the observer's compaction predicate.
+
+    The predicate is inline in `gemma4_agent.evaluation.sampling.validate_sampling`.
+    """
+    messages = payload.get("messages", [])
+    return bool(
+        prefix
+        and not payload.get("tools")
+        and len(messages) == 1
+        and messages[0].get("role") == "user"
+        and isinstance(messages[0].get("content"), str)
+        and messages[0]["content"].startswith(prefix)
+    )
+
+
 def same_message(seen: dict[str, Any], sent: dict[str, Any]) -> bool:
     """Match a history message to a served one by tool-call ids, or by text without calls."""
     sent_ids = [call.get("id") for call in sent.get("tool_calls") or []]
@@ -38,11 +54,7 @@ class ScriptedModel:
     async def handle(self, request: httpx.Request) -> httpx.Response:
         payload = json.loads(request.content)
         history = payload.get("messages", [])
-        if any(
-            isinstance(item.get("content"), str)
-            and item["content"].startswith(self.compaction_prefix)
-            for item in history
-        ):
+        if summary_request(payload, self.compaction_prefix):
             return await self._summary(payload)
         assistant = [item for item in history if item.get("role") == "assistant"]
         if (problem := self._desync(assistant)) is not None:

@@ -87,13 +87,16 @@ def replay_level(
     result, model = asyncio.run(replay(task, variant, submission, output / "audit", port))
     verification = verify_patch(task, result.patch, output / "verify")
     replayed = load_trajectory(output / "audit", task.instance_id, variant.sample_id)
+    # An incomplete clock may record fewer usages than the audit shows; acceptance rejects it then.
     cost = trace_cost(
         list(result.usages),
         counted_tool_calls(replayed.tool_names),
         result.command_seconds,
-        summaries=len(replayed.summaries),
+        summaries=min(len(replayed.summaries), len(result.usages)),
     )
-    judged = replace(variant, summaries=replayed.summaries)
+    judged = replace(
+        variant, summaries=replayed.summaries, summary_reasonings=replayed.summary_reasonings
+    )
     verdict = acceptance(
         replay_complete=model.complete and result.error is None,
         resolved=verification.resolved,

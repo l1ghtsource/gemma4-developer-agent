@@ -39,7 +39,7 @@ def run(seconds: float, resolved: bool) -> dict[str, Any]:
     return {"status": "rollout_done", "resolved": resolved, "cost": asdict(cost)}
 
 
-def write_reading_audit(directory: Path, audit: AuditWriter) -> None:
+def write_reading_audit(directory: Path, audit: AuditWriter, final_reasoning: str = "") -> None:
     """One agent turn that reads a file, then a final text."""
     system = [{"role": "system", "content": "sys"}, {"role": "user", "content": "task"}]
     read = {
@@ -49,14 +49,14 @@ def write_reading_audit(directory: Path, audit: AuditWriter) -> None:
     }
     turn1 = {"role": "assistant", "content": None, "tool_calls": [read]}
     result = {"role": "tool", "tool_call_id": "c1", "content": "1 x"}
+    final = {"role": "assistant", "content": "Done."}
+    if final_reasoning:
+        final["reasoning"] = final_reasoning
     audit(
         directory,
         [
             {"request": {"messages": system}, "message": turn1},
-            {
-                "request": {"messages": [*system, turn1, result]},
-                "message": {"role": "assistant", "content": "Done."},
-            },
+            {"request": {"messages": [*system, turn1, result]}, "message": final},
         ],
     )
 
@@ -172,6 +172,18 @@ def test_native_reasons_follow_the_acceptance_order(
         "phase1": {"clock_complete": clock_complete, "http_errors": http_errors, "error": None},
     }
     assert native_reasons(make_task(), record, tmp_path) == expected
+
+
+def test_native_reasons_reject_a_final_reply_whose_reasoning_names_a_hidden_test(
+    tmp_path: Path, audit: AuditWriter, make_task: Callable[..., TaskRecord]
+) -> None:
+    write_reading_audit(tmp_path, audit, final_reasoning="Now test_flags_none passes.")
+    record = {
+        "resolved": True,
+        "cost": asdict(trace_cost([(1000, 10)], 1, 1.0)),
+        "phase1": phase1(),
+    }
+    assert native_reasons(make_task(), record, tmp_path) == ["hidden_test_mention"]
 
 
 def test_native_reasons_count_tool_calls_from_the_trajectory(
@@ -530,19 +542,23 @@ def test_replay_level_checks_replayed_actions_and_counts_their_tools(
     assert attempt["cost"]["tool_calls"] == 2
 
 
-def test_replay_level_judges_the_summaries_written_during_replay(
-    tmp_path: Path,
-    audit: AuditWriter,
-    make_task: Callable[..., TaskRecord],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    call = {"id": "c1", "type": "function", "function": {"name": "submit_patch", "arguments": "{}"}}
-    variant = Trajectory(
-        "t",
-        "s",
-        (Step("", "", (ToolCall("c1", "submit_patch", {}),), ('{"status": "ok"}',)),),
-        "Done.",
-    )
+SUBMIT_CALL = {
+    "id": "c1",
+    "type": "function",
+    "function": {"name": "submit_patch", "arguments": "{}"},
+}
+SUBMITTING = Trajectory(
+    "t",
+    "s",
+    (Step("", "", (ToolCall("c1", "submit_patch", {}),), ('{"status": "ok"}',)),),
+    "Done.",
+)
+
+
+def compacting_replay(
+    audit: AuditWriter, summary: dict[str, Any], result: Phase1Result
+) -> Callable[..., Any]:
+    """A replay stand-in whose audit holds a submit, one summary and the closing text."""
 
     async def fake_replay(
         task: TaskRecord, trajectory: Trajectory, submission: Path, output: Path, port: int
@@ -552,12 +568,12 @@ def test_replay_level_judges_the_summaries_written_during_replay(
             [
                 {
                     "request": {"messages": []},
-                    "message": {"role": "assistant", "tool_calls": [call]},
+                    "message": {"role": "assistant", "tool_calls": [SUBMIT_CALL]},
                 },
                 {
                     "request": {"messages": [{"role": "user", "content": "summarize"}]},
                     "kind": "official_compaction",
-                    "message": {"role": "assistant", "content": "Then run test_flags_none."},
+                    "message": summary,
                 },
                 {
                     "request": {
@@ -569,13 +585,47 @@ def test_replay_level_judges_the_summaries_written_during_replay(
                 },
             ],
         )
-        result = Phase1Result(
-            "diff", None, 0, 3, 10.0, 9.0, True, ((100, 10), (50, 5), (120, 3)), ()
-        )
         return result, SimpleNamespace(complete=True, errors=[])
 
-    monkeypatch.setattr(ladder, "replay", fake_replay)
+    return fake_replay
+
+
+@pytest.mark.parametrize(
+    "summary",
+    [
+        {"role": "assistant", "content": "Then run test_flags_none."},
+        {
+            "role": "assistant",
+            "content": "The patch is submitted.",
+            "reasoning": "Mention that test_flags_none runs next.",
+        },
+    ],
+)
+def test_replay_level_judges_the_summaries_written_during_replay(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+    summary: dict[str, Any],
+) -> None:
+    result = Phase1Result("diff", None, 0, 3, 10.0, 9.0, True, ((100, 10), (50, 5), (120, 3)), ())
+    monkeypatch.setattr(ladder, "replay", compacting_replay(audit, summary, result))
     monkeypatch.setattr(ladder, "verify_patch", lambda *_: SimpleNamespace(resolved=True))
-    verdict, cost, _ = replay_level(make_task(), "L0", variant, tmp_path, tmp_path, 0)
-    assert "hidden_test_mention" in verdict.reasons
+    verdict, cost, _ = replay_level(make_task(), "L0", SUBMITTING, tmp_path, tmp_path, 0)
+    assert verdict.reasons == ("hidden_test_mention",)
     assert (cost.turns, cost.summaries) == (2, 1)
+
+
+def test_replay_level_rejects_a_clock_that_missed_a_summary(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    summary = {"role": "assistant", "content": "The patch is submitted."}
+    result = Phase1Result("diff", None, 0, 0, 10.0, 0.0, False, (), ())
+    monkeypatch.setattr(ladder, "replay", compacting_replay(audit, summary, result))
+    monkeypatch.setattr(ladder, "verify_patch", lambda *_: SimpleNamespace(resolved=True))
+    verdict, cost, _ = replay_level(make_task(), "L0", SUBMITTING, tmp_path, tmp_path, 0)
+    assert verdict.reasons == ("usage_incomplete",)
+    assert (cost.turns, cost.summaries) == (0, 0)

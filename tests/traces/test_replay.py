@@ -1,15 +1,23 @@
+import asyncio
 import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
 
+import httpx
 import pytest
 
+from gemma4_agent.traces import replay as replay_module
 from gemma4_agent.traces.cost import trace_cost
 from gemma4_agent.traces.replay import (
     FALLBACK_FINAL_TEXT,
     acceptance,
     action_failures,
     limit_failures,
+    replay,
     scripted_messages,
 )
+from gemma4_agent.traces.tasks import TaskRecord
 from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
 from tests.traces.tool_results import (
     BUDGET_EXCEEDED,
@@ -177,3 +185,45 @@ def test_missing_or_different_replayed_actions_mismatch() -> None:
         (SUBMIT, submit_ok()),
     )
     assert action_failures(SOURCE, other) == ["action_mismatch:1"]
+
+
+def test_replay_forwards_summaries_to_the_server_it_counts_with(
+    tmp_path: Path, make_task: Callable[..., TaskRecord], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    body = {"choices": [{"index": 0, "message": {"role": "assistant", "content": "S"}}]}
+
+    async def summarize(_: dict[str, Any]) -> dict[str, Any]:
+        return body
+
+    async def count(_: dict[str, Any]) -> int:
+        return 0
+
+    summarizer_ports: list[int] = []
+    phase1_calls: list[tuple[Any, ...]] = []
+
+    def vllm_summarizer(port: int) -> Callable[..., Any]:
+        summarizer_ports.append(port)
+        return summarize
+
+    async def run_phase1(
+        task: TaskRecord, submission: Path, output: Path, port: int, transport: Any
+    ) -> dict[str, Any]:
+        """Send one summarization request through the transport replay hands the harness."""
+        phase1_calls.append((task, submission, output, port))
+        async with httpx.AsyncClient(transport=transport, base_url="http://scripted") as client:
+            messages = [{"role": "user", "content": "SUMMARIZE: events"}]
+            response = await client.post("/v1/chat/completions", json={"messages": messages})
+        return response.json()
+
+    monkeypatch.setattr(replay_module, "vllm_summarizer", vllm_summarizer)
+    monkeypatch.setattr(replay_module, "vllm_counters", lambda port: (count, count))
+    monkeypatch.setattr(replay_module, "compaction_prefix", lambda: "SUMMARIZE:")
+    monkeypatch.setattr(replay_module, "run_phase1", run_phase1)
+    task = make_task()
+    trajectory = Trajectory("t", "s", STEPS, "Done.")
+    result, model = asyncio.run(replay(task, trajectory, tmp_path, tmp_path / "audit", 8601))
+    assert summarizer_ports == [8601]
+    assert model.summarize is summarize
+    assert (result, model.summaries, model.errors) == (body, 1, [])
+    assert phase1_calls == [(task, tmp_path, tmp_path / "audit", 8601)]
+    assert model.messages == scripted_messages(trajectory)

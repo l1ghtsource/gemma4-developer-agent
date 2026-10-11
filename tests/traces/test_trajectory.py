@@ -88,6 +88,7 @@ def test_load_trajectory_rebuilds_actions_and_results(
     assert trajectory.steps[1].tool_calls[0].arguments["new_string"] == "y"
     assert trajectory.steps[0].reasoning == "look"
     assert trajectory.final_text == "Done."
+    assert (trajectory.final_reasoning, trajectory.summary_reasonings) == ("", ("",))
     assert trajectory.compacted
     assert trajectory.usages == ((100, 10), (200, 10), (400, 10), (500, 10))
     assert trajectory.tool_names == ["read_file", "edit_file", "submit_patch"]
@@ -141,6 +142,13 @@ def test_a_compacted_run_keeps_every_step_and_its_results() -> None:
     assert trajectory.summaries[0].startswith("The conversation focuses on implementing support")
 
 
+def test_a_compacted_run_keeps_the_reasoning_of_its_summary_and_final_reply() -> None:
+    trajectory = load_trajectory(COMPACTED, "aaugustin__websockets-543", "u1")
+    (reasoning,) = trajectory.summary_reasonings
+    assert reasoning.startswith("The user wants a summary of the conversation history")
+    assert trajectory.final_reasoning == "The patch has been submitted successfully.\n"
+
+
 def test_summaries_are_read_from_synthetic_audits(
     tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
 ) -> None:
@@ -152,14 +160,20 @@ def test_summaries_are_read_from_synthetic_audits(
             {
                 "request": {"messages": [{"role": "user", "content": "summarize"}]},
                 "kind": "official_compaction",
-                "message": {"role": "assistant", "content": "Short summary."},
+                "message": {
+                    "role": "assistant",
+                    "content": "Short summary.",
+                    "reasoning_content": "Keep it short.",
+                },
             },
             {
                 "request": {"messages": [{"role": "tool", "tool_call_id": "c1", "content": "x"}]},
-                "message": {"role": "assistant", "content": "Done."},
+                "message": {"role": "assistant", "content": "Done.", "reasoning": "All read."},
             },
         ],
     )
     trajectory = load_trajectory(tmp_path, "t", "s")
     assert trajectory.summaries == ("Short summary.",)
+    assert trajectory.summary_reasonings == ("Keep it short.",)
+    assert trajectory.final_reasoning == "All read."
     assert len(trajectory.usages) == 2

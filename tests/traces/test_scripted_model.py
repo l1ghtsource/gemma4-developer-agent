@@ -179,6 +179,31 @@ def test_summarization_requests_go_to_the_live_model() -> None:
     assert (model.served, model.summaries, model.errors) == (0, 1, [])
 
 
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {
+            "model": "m",
+            "messages": [{"role": "system", "content": "sys"}, *summary_request()],
+        },
+        {
+            "model": "m",
+            "messages": summary_request(),
+            "tools": [{"type": "function", "function": {"name": "read_file"}}],
+        },
+    ],
+)
+def test_only_the_observers_summarization_shape_goes_to_the_live_model(
+    payload: dict[str, Any],
+) -> None:
+    model = model_with([served("a")], summarize=summarizer(SUMMARY_BODY))
+    request = httpx.Request("POST", "http://scripted/v1/chat/completions", json=payload)
+    response = asyncio.run(model.handle(request))
+    assert response.status_code == 200
+    assert json.loads(response.content)["choices"][0]["message"] == served("a")
+    assert (model.served, model.summaries, model.errors) == (1, 0, [])
+
+
 def test_after_a_summary_only_the_latest_served_messages_may_remain() -> None:
     model = model_with([served("a"), served("b"), served("c")], summarize=summarizer(SUMMARY_BODY))
     *_, response = exchange(

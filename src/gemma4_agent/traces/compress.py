@@ -315,7 +315,15 @@ def prune(trajectory: Trajectory) -> Trajectory:
         if not all(is_failed(c, o) for c, o in zip(s.tool_calls, s.observations, strict=True))
     ]
     steps = _without_dead_ends(_last_check_only(_without_repeats(steps)))
-    return replace(trajectory, steps=tuple(steps), usages=(), compacted=False, summaries=())
+    return replace(
+        trajectory,
+        steps=tuple(steps),
+        usages=(),
+        compacted=False,
+        summaries=(),
+        final_reasoning="",
+        summary_reasonings=(),
+    )
 
 
 def reads_before_edits(trajectory: Trajectory) -> bool:
@@ -338,18 +346,25 @@ def hidden_test_markers(test_patch: str) -> set[str]:
     return markers
 
 
-def mentions_hidden_tests(trajectory: Trajectory, test_patch: str) -> bool:
-    text = " ".join(
-        [
-            *(f"{step.reasoning} {step.content}" for step in trajectory.steps),
-            trajectory.final_text,
-            *trajectory.summaries,
-        ]
-    )
+def names_hidden_tests(text: str, test_patch: str) -> bool:
+    """The text names a test or a test file that `test_patch` adds, as a whole word."""
     return any(
         re.search(rf"(?<!\w){re.escape(marker)}(?!\w)", text)
         for marker in hidden_test_markers(test_patch)
     )
+
+
+def mentions_hidden_tests(trajectory: Trajectory, test_patch: str) -> bool:
+    text = " ".join(
+        [
+            *(f"{step.reasoning} {step.content}" for step in trajectory.steps),
+            trajectory.final_reasoning,
+            trajectory.final_text,
+            *trajectory.summary_reasonings,
+            *trajectory.summaries,
+        ]
+    )
+    return names_hidden_tests(text, test_patch)
 
 
 MAX_RESULT_CHARS = 1500
