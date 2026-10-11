@@ -1,0 +1,106 @@
+{
+  "diagnostic_only": true,
+  "planned_capability_cases": 2,
+  "automatic_accepted": 2,
+  "independent_audit_accepted": 2,
+  "manually_reviewed": 2,
+  "manually_approved": 0,
+  "manually_held": 2,
+  "registration_sha256": "0832da934e51adc250967299e0f30f9fdaf689382722de10e93161648b56c4ba",
+  "result_sha256": "f596b78b79113136507a2b4ac11c6b08dd05a6a0e0c13b5d3bc305987e0d739f",
+  "fresh_cost": {
+    "calls": 106,
+    "prompt_tokens": 619984,
+    "completion_tokens": 10146,
+    "reasoning_tokens": 2097,
+    "summed_call_wall_s": 225.53291435877327,
+    "unknown_usage": [],
+    "complete": true
+  },
+  "seeded350_cost_not_spent_again": {
+    "calls": 28,
+    "prompt_tokens": 234773,
+    "completion_tokens": 11320,
+    "reasoning_tokens": 5418,
+    "summed_call_wall_s": 272.60174256394384,
+    "unknown_usage": [],
+    "complete": true
+  },
+  "records": [
+    {
+      "instance_id": "beartype__beartype-654",
+      "automatic_and_audit_accepted": true,
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "review_scope": "Full issue, every intention/action/comment/observation, source reads, omissions, patch, final summary, replay budgets and independent audit; prefix writer delivery bound by registered audit.",
+      "findings": [
+        {
+          "kind": "unsupported_exception_precision",
+          "action": "final_summary",
+          "detail": "The final names BeartypeCallHintViolation for the empty-string check; the actual command imports/catches BeartypeCallHintParamViolation. The broader family may exist, but its inheritance/name is not established by this visible trace. The summary must preserve the demonstrated exact exception rather than silently broaden it."
+        },
+        {
+          "kind": "unacknowledged_error_recovery",
+          "action": 5,
+          "detail": "The genuine masked Git fatal and successful replacement are correctly retained. The new pre-recovery prose repeats the bug instead of identifying the observed -A search error, despite writer guidance. This preserves the actions but weakens the intended recovery explanation."
+        }
+      ],
+      "hashes": {
+        "sft.json": "dc0937b28bede37754be8a51b25b354e926a67b7349e83e7813dd56074c2f8cf",
+        "tools.jsonl": "fd4ac5e031ed19d4451e9011f19fcdcdce76b67fb8191039ea1971d6a170f394",
+        "evidence-plan.json": "c6a1497ef90bee0d2e941fb0a25657a83b6e41a50619c85be082840b660f2e7b",
+        "patch.diff": "e6ba08126b4f06e9ec58b8020375bffe01b8366bbd1c1b92726879094f1e1f29"
+      },
+      "retained_strengths": "Actual public base/fix checks, supporting source, production edits and native-positive real replay; beartype masked Git fatal and actual recovery retained.",
+      "budget": {
+        "passed": true,
+        "errors": [],
+        "sequence_tokens": 11755,
+        "max_context_tokens": 11755,
+        "generated_tokens": 3383,
+        "tool_calls": 17,
+        "turns": 18,
+        "tool_wall_s": 4.052360239089467,
+        "virtual_l4_s": 117.33223023908947,
+        "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+        "real_l4_qualified": false
+      }
+    },
+    {
+      "instance_id": "jsonpath-ng__jsonpath-ng-241",
+      "automatic_and_audit_accepted": true,
+      "manual_decision": "hold",
+      "approved_for_training": false,
+      "review_scope": "Full issue, every intention/action/comment/observation, source reads, omissions, patch, final summary, replay budgets and independent audit; prefix writer delivery bound by registered audit.",
+      "findings": [
+        {
+          "kind": "unfulfilled_additional_test_intent",
+          "action": 7,
+          "detail": "The pre-read intention says before adding a regression case, although the pending action reads existing tests and no selected action adds a regression. The frozen concise-writer guidance forbids promising work not in the pending action. This is a policy/coherence hold, not a wrong patch or fabricated observation."
+        }
+      ],
+      "hashes": {
+        "sft.json": "c6dc140fa4c8bd29c752e0bd55a84230775dc6efd0996fe0f9c011c5c40fbfe0",
+        "tools.jsonl": "742404f648a191a04d472300abbee9bb9a617862e04127c51a329bf3c5e54a53",
+        "evidence-plan.json": "0d59294af7325475bdc121c00edd0e9fde95221c887ccdda57daa7101bcf7ffb",
+        "patch.diff": "94869cc41db368cf54513f6778105ec08c8a0419f76222f5868b4a0b9281e1e9"
+      },
+      "retained_strengths": "Actual public base/fix checks, supporting source, production edits and native-positive real replay; beartype masked Git fatal and actual recovery retained.",
+      "budget": {
+        "passed": true,
+        "errors": [],
+        "sequence_tokens": 10463,
+        "max_context_tokens": 10463,
+        "generated_tokens": 2431,
+        "tool_calls": 13,
+        "turns": 14,
+        "tool_wall_s": 11.211573308915831,
+        "virtual_l4_s": 93.82948830891581,
+        "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+        "real_l4_qualified": false
+      }
+    }
+  ],
+  "full100_or_quality_claim": false,
+  "training_started": false
+}

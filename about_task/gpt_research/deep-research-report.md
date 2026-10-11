@@ -196,13 +196,17 @@ A separately prepared revision addresses manual-review failures without changing
 protect observed supporting source/context and write each action intention from only
 its preceding fresh replay evidence. Implementation and actual compatibility gates
 are owned by the [trajectory component](../../src/gemma4_agent/trajectories/README.md#prefix-only-annotation-revision).
-CPU checks alone do not qualify it for collection. The sole remaining active work
-is the separately frozen two-case version5 GLM/native/replay capability check and
-manual inspection of its actual annotations, retained source and error recovery.
-It reuses350 originals/judgments as diagnostic inputs only, with fresh actions and
-complete incremental cost. Do not add its outcomes to the approved collection or
-automatically launch another100-task campaign. Automatic exports and held examples
-remain preserved beside the approved subset.
+CPU checks alone do not qualify it for collection. Two separately frozen two-case
+version5 checks have completed real replay, native verification and independent
+audits; all four automatic candidates were inspected manually. The shorter revision
+corrects the numeric cause and preserves source/error recovery but still has
+intention-coherence and exact-exception-grounding holds. Keep these diagnostic
+branches without promoting a full collection. They reuse350 originals/judgments;
+incremental inference cost excludes copied provider history. The requested approved
+fixed100 dataset is complete. Do not add fixture outcomes or automatically launch
+another100-task collection/training. Automatic exports, holds and limitations remain
+preserved beside the approved subset. A future producer needs a complete actual
+manual compatibility gate before registration.
 
 The user changed the active evaluation campaign to exact external317 (cv_v2) and
 requires deployable Kaggle packages for every new comparison. All previous native

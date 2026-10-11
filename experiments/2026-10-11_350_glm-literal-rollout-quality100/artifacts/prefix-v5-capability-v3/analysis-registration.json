@@ -1,0 +1,8 @@
+{
+  "schema": "read_only_diagnostic_manual_cost_binding_v1",
+  "source": ".runtime/diagnostics/teacher-factory/20261011/review-prefix-v3.py",
+  "source_sha256": "3d7cbaabce1e5cc410594288654d225bc02d1b9d1e7ab9bb6bd3fdac53f2a872",
+  "capability_registration_sha256": "0832da934e51adc250967299e0f30f9fdaf689382722de10e93161648b56c4ba",
+  "mutates_only_new_manual_cost_report": true,
+  "no_inference": true
+}

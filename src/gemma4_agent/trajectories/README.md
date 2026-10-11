@@ -112,7 +112,10 @@ action's name/arguments for each intention. It cannot see the selector's prose,
 pending observation, future actions, reference patch or private teacher reasoning.
 The final-summary writer receives only the complete fresh ledger. This is causal
 post-execution annotation, not a claim that the original teacher wrote those words
-online. [The writer policy](prompts/prefix_rationale.md) is frozen as
+online. The writer returns at most400 characters per local intention and1200 for
+the final, without repeating the complete diagnosis at every read. Exact schema
+examples and factual evidence checks constrain names, values and comparisons.
+[The writer policy](prompts/prefix_rationale.md) is frozen as
 `compression/rationale.md` for this revision.
 
 Original selector plans/messages remain separate artifacts. Only explanatory text
@@ -121,12 +124,13 @@ request and answer is costed, and the independent auditor reconstructs the exact
 allowed prefix and annotations from provider journals. Existing semantic, prefix,
 native and Gemma budget/mask checks still apply. Restricted inputs reduce hindsight
 exposure but do not guarantee factual prose; final manual review remains mandatory.
-CPU behavioral checks are complete. A separately frozen two-case actual GLM/native
-compatibility check is running on retained original executions. This is diagnostic
-reuse, not fresh collection yield. Inspect its actual annotations, source retention,
-error recovery and complete incremental usage before claiming capability. A new
-immutable research registration is required before any full collection; the completed
-version4 campaign remains unchanged.
+CPU behavioral checks and separately frozen actual GLM/native/audit execution are
+complete. These diagnostic replays prove mechanism execution, not fresh collection
+yield or complete semantic qualification. Manual inspection still holds annotations;
+details and incremental costs belong in
+[experiment350](../../../experiments/2026-10-11_350_glm-literal-rollout-quality100/experiment.md#collection-cost-and-follow-up).
+A complete actual manual compatibility gate and new immutable research registration
+are required before full collection; the completed version4 campaign remains unchanged.
 
 ## Inputs and execution
 

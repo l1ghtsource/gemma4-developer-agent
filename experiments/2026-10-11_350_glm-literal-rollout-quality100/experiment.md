@@ -161,4 +161,32 @@ every read, gives exact JSON-key examples and explicitly distinguishes faulty
 observations from intended public assertions. It is a two-case fresh replay gate,
 not another100-task collection. Prior judgments/originals are diagnostic inputs;
 no fixture can add training records or yield to350. Actual manual compatibility
-results must precede any future research registration.
+results must precede any future research registration. This revision completed with
+two automatic/native/audit acceptances and no extra audit rejection. All179 source,
+29 input and64 seeded artifact hashes remain unchanged. Source reads are identical
+to the previously inspected real observations, and all writer requests were audited
+against their allowed prefixes. One actual attempt was rejected for an invented
+`BeartypeValeCallHintParamViolation` name before a subsequent automatic acceptance.
+
+| Technical v3 replay | Tools | Gemma sequence | Gemma generated | Estimated L4 seconds |
+|---|---:|---:|---:|---:|
+| JSONPath241 | 13 | 10463 | 2431 | 93.8 |
+| beartype654 | 17 | 11755 | 3383 | 117.3 |
+
+Manual inspection preserves narrower holds. JSONPath's numeric explanation is now
+correct, but one intention promises adding a regression while only reading existing
+tests; no selected action adds one. Beartype retains actual error/recovery but its
+annotation does not explain the preceding Git failure, and its final broadens the
+observed `BeartypeCallHintParamViolation` to an unestablished superclass name.
+That family may exist; the hold concerns exact demonstrated evidence, not a new
+native patch failure. The stricter complete annotation/policy gate remains unmet,
+so neither diagnostic is promoted or inserted into training data. See
+[v3 manual review](artifacts/prefix-v5-capability-v3/manual-review.json).
+Its106 fresh calls used619,984 prompt and10,146 completion tokens; copied350 costs
+are separate. Shorter output is an observation on these adaptive technical fixtures,
+not an isolated prompt effect or validated student improvement.
+
+The fixed100 collection and seven-record approved dataset are complete. Preserve
+the experimental writer branch and its limitations; no further full collection or
+training is started automatically. Future collection needs an actual complete
+manual compatibility gate, especially exact factual names and coherent intentions.
