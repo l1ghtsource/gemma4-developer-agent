@@ -122,7 +122,16 @@ prepared worker directories. The Debian directory contains `Packages` and its lo
 `.deb` files. Named BuildKit contexts mount these assets read-only; apt uses only the
 local index and pip uses `--no-index`. Builds run with `--network=none`, and asset
 hashes are frozen in `build-assets.json` and included in each image recipe hash.
-The local Debian closure must include both `git` and `less`. Repository profiles
+Frozen wheels also remain inside the image at `/opt/wheels`; nested test-created
+virtual environments inherit a local pip index generated from those frozen wheels.
+Test-specific `PIP_FIND_LINKS` can add fixture wheels without hiding the system cache.
+The local Debian closure must include missing `git` and `less` dependencies for the
+pinned base image. Its index advertises only physically available, hash-verified
+packages. Offline apt clears inherited lists and preserves preinstalled versions.
+Use `python -m scripts.data_pipeline.prepare_native_system` to repair an existing
+index with `--existing` or download a signed suite-specific closure with `--image`,
+`--suite` and `--package-proxy`. Both modes require a new `--output` directory;
+published build assets remain immutable. Repository profiles
 can declare `prepare_commands` as argument vectors to generate base-derived build
 assets, such as gettext catalogs, before patches and tests in each fresh stage.
 The exported verifier repeats those commands in its reconstructed workspace.
@@ -257,6 +266,8 @@ and immutable image digests. Repository Python constraints filter profiles; unre
 version/wheel constraints try the next compatible profile. Each successful attempt
 freezes its actual interpreter image independently of historical accepted tasks.
 Native profiles do not establish Python 3.12 official evaluator compatibility.
+Profiles can declare `debian_repository` to select a suite-specific offline system
+package context for that image. Bookworm and trixie contexts must not be mixed.
 Profiles can declare `glibc_minor` to bound Linux wheel selection to the actual
 builder runtime. Supplemental `python==VERSION` entries constrain the interpreter
 rather than resolving a package named Python. The embedded stage runner supports

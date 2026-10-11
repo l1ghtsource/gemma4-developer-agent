@@ -597,6 +597,14 @@ def infer_environment(
         if "requirements" not in name.lower():
             continue
         lowered = name.lower()
+        auxiliary = re.search(r"(?:^|[-_.])(docs?|examples?)(?:[-_.]|$)", path.stem.lower())
+        if auxiliary and not any(
+            auxiliary[1].rstrip("s")
+            in {part.rstrip("s") for part in PurePosixPath(changed).parts[:-1]}
+            for changed in [*candidate.test_paths, *candidate.production_paths]
+        ):
+            warnings.append(f"unrelated_auxiliary_requirements:{name}")
+            continue
         if any(
             part.lower()
             in {
@@ -704,6 +712,7 @@ def infer_environment(
     for name, fallback in {
         "pip": "pip==25.0.1" if Version(python_version) < Version("3.9") else "pip==25.3",
         "setuptools": "setuptools<81",
+        "wheel": "wheel",
         "pytest": "pytest>=7,<9",
     }.items():
         if name not in names:

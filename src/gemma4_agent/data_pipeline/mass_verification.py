@@ -26,6 +26,7 @@ from gemma4_agent.data_pipeline.models import (
     write_json,
 )
 from gemma4_agent.data_pipeline.native_environment import (
+    native_debian_repository,
     prepare_native_environment,
     supplemental_dependencies_hash,
 )
@@ -409,6 +410,7 @@ def process_job(
         update={"repositories": [profile], "timeout_seconds": 120, "python_image": native_image}
     )
     config_hash = freeze(config, root)
+    debian = native_debian_repository(output, native_image, debian)
     write_json(root / "build-contexts.json", {"wheels": str(wheels), "debian": str(debian)})
     record = verify_candidate(
         candidate,

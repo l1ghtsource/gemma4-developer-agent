@@ -512,3 +512,26 @@ def test_audit_preserves_all_queue_states_and_reuses_successful_metadata(
     assert calls.count("owner__good-1") == 1
     assert calls.count("owner__bad-1") == 2
     assert "owner__accepted-1" not in calls
+
+
+def test_unrelated_example_lock_does_not_override_runtime_lock(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    archive = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        archive,
+        {
+            "pyproject.toml": b'[project]\nname="project"\ndependencies=["pre-commit>=4.3"]\n',
+            "requirements.txt": b"pre-commit==4.4.0\n",
+            "requirements-examples.txt": b"pre-commit==4.3.0\n",
+            "requirements-doc.txt": b"other-package==1.0\n",
+        },
+    )
+    candidate.test_paths = ["tests/test_client.py"]
+    plan = infer_environment(archive, candidate)
+    assert "pre-commit==4.4.0" in plan.requirements
+    assert "pre-commit==4.3.0" not in plan.requirements
+    assert "other-package==1.0" not in plan.requirements
+    candidate.test_paths = ["examples/test_client.py"]
+    example_plan = infer_environment(archive, candidate)
+    assert "pre-commit==4.3.0" in example_plan.requirements

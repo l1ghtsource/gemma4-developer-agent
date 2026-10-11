@@ -162,9 +162,10 @@ def build_image(
     provision = (
         "RUN --mount=type=bind,from=debian,target=/packages,ro "
         "printf 'deb [trusted=yes] file:/packages ./\\n' > /tmp/offline.list "
+        "&& rm -rf /var/lib/apt/lists/* "
         "&& apt-get -o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=- update "
         "&& apt-get -o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=- "
-        "install -y --no-install-recommends git less "
+        "install -y --no-upgrade --no-install-recommends git less "
         "&& rm -rf /var/lib/apt/lists/* /tmp/offline.list\n"
         if offline
         else "RUN apt-get update && apt-get install -y --no-install-recommends git less "
@@ -174,11 +175,30 @@ def build_image(
     mount = "--mount=type=bind,from=wheels,target=/wheels,ro " if offline else ""
     if offline:
         install.extend(["--no-index", "--find-links=/wheels"])
+    index_script = (
+        "from pathlib import Path; import html; "
+        "wheels=Path('/opt/wheels'); index=Path('/opt/wheel-index'); "
+        "names={p.name.split('-')[0].lower().replace('_','-') for p in wheels.glob('*.whl')}; "
+        "[(index/name).mkdir(parents=True,exist_ok=True) for name in names]; "
+        "[(index/name/'index.html').write_text(''.join('<a href=\"file://'+str(p)+'\">'+"
+        "html.escape(p.name)+'</a>\\n' for p in wheels.glob('*.whl') "
+        "if p.name.split('-')[0].lower().replace('_','-')==name)) for name in names]"
+    )
+    nested_packages = (
+        "COPY --from=wheels *.whl /opt/wheels/\n"
+        + "RUN "
+        + json.dumps(["python", "-c", index_script])
+        + "\n"
+        + "ENV PIP_NO_INDEX=0 PIP_INDEX_URL=file:///opt/wheel-index PIP_EXTRA_INDEX_URL=\n"
+        if offline
+        else ""
+    )
     dockerfile = (
         f"FROM {base_digest}\n"
         "ENV PIP_DISABLE_PIP_VERSION_CHECK=1\n"
         f"{provision}"
         f"RUN {mount}{json.dumps([*install, *dependencies])}\n"
+        f"{nested_packages}"
         "COPY snapshot.tgz /tmp/snapshot.tgz\n"
         "RUN mkdir /workspace && tar -xzf /tmp/snapshot.tgz -C /workspace "
         "&& rm /tmp/snapshot.tgz\n"

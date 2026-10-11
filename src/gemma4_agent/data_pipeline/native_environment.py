@@ -36,6 +36,16 @@ def native_images(output: Path, default_image: str) -> list[dict[str, str]]:
     return images
 
 
+def native_debian_repository(output: Path, image: str, fallback: Path) -> Path:
+    for profile in native_images(output, image):
+        if profile["image"] == image:
+            repository = Path(profile.get("debian_repository", str(fallback)))
+            if not (repository / "Packages").is_file():
+                raise ValueError("Native Debian repository has no package index")
+            return repository
+    raise ValueError("No system package profile matches the selected native image")
+
+
 def prepare_native_environment(
     snapshot: Path,
     candidate: Candidate,

@@ -337,3 +337,33 @@ def test_build_respects_package_location_and_resolved_pytest(
     if install_paths:
         assert '"/workspace/packages/core"' in text
     assert "ENV PYTHONPATH=" in text
+
+
+def test_offline_build_exposes_frozen_packages_to_nested_environments(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source, config = source_corpus(tmp_path, candidate)
+    wheels, debian = tmp_path / "wheels", tmp_path / "debian"
+    wheels.mkdir()
+    debian.mkdir()
+    (wheels / "build.whl").write_bytes(b"wheel")
+    (debian / "Packages").write_text("Package: less\n")
+    (source / "build-contexts.json").write_text(
+        json.dumps({"wheels": str(wheels), "debian": str(debian)})
+    )
+    calls = []
+
+    def run(args: list[str], **kwargs: object) -> SimpleNamespace:
+        calls.append(args)
+        return SimpleNamespace(returncode=0, stdout="built", stderr="")
+
+    monkeypatch.setattr(verification.subprocess, "run", run)
+    monkeypatch.setattr(
+        verification, "docker", lambda *args: '[{"Id":"image"}]' if args[0] == "image" else "lock"
+    )
+    verification.build_image(candidate, config.repositories[0], source, config, "base@sha256:abc")
+    recipe = (source / "candidates" / candidate.task_id / "build/Dockerfile").read_text()
+    assert "COPY --from=wheels *.whl /opt/wheels/" in recipe
+    assert "PIP_INDEX_URL=file:///opt/wheel-index" in recipe
+    assert "--no-upgrade" in recipe
+    assert "--network=none" in calls[0]
