@@ -81,13 +81,18 @@ def offline_build_contexts(root: Path) -> dict[str, Path]:
     )
     if not contexts:
         return {}
-    if set(contexts) not in ({"wheels", "debian"}, {"wheels", "debian", "conda"}):
+    if not {"wheels", "debian"} <= set(contexts) or set(contexts) - {
+        "wheels",
+        "debian",
+        "conda",
+        "auxiliary_wheels",
+    }:
         raise ValueError("Offline builds require both wheelhouse and Debian repository")
     assets = {}
     for key, directory in contexts.items():
         files = (
             list(directory.glob("*.whl"))
-            if key == "wheels"
+            if key in {"wheels", "auxiliary_wheels"}
             else [directory / "runtime.tgz"]
             if key == "conda"
             else [directory / "Packages", *directory.rglob("*.deb")]
@@ -186,8 +191,22 @@ def build_image(
         "html.escape(p.name)+'</a>\\n' for p in wheels.glob('*.whl') "
         "if p.name.split('-')[0].lower().replace('_','-')==name)) for name in names]"
     )
+    auxiliary_wheels = (
+        "RUN --mount=type=bind,from=auxiliary_wheels,target=/auxiliary-wheels,ro "
+        + json.dumps(
+            [
+                "python",
+                "-c",
+                "from pathlib import Path; import shutil; [shutil.copyfile(p,Path('/opt/wheels')/p.name) for p in Path('/auxiliary-wheels').glob('*.whl') if not (Path('/opt/wheels')/p.name).exists()]",
+            ]
+        )
+        + "\n"
+        if "auxiliary_wheels" in offline
+        else ""
+    )
     nested_packages = (
         "COPY --from=wheels *.whl /opt/wheels/\n"
+        + auxiliary_wheels
         + "RUN "
         + json.dumps(["python", "-c", index_script])
         + "\n"
@@ -216,8 +235,21 @@ def build_image(
     )
     record_sources = "from pathlib import Path; from stage import record_source_files; record_source_files(Path('/workspace'),Path('/opt/source-files.json'))"
     preserve_assets = "from pathlib import Path; from stage import preserve_derived_assets; preserve_derived_assets(Path('/workspace'),Path('/opt/source-files.json'),Path('/opt/base-build-assets.tgz'))"
+    auxiliary_python = ""
+    auxiliary_stage = ""
+    if config.auxiliary_python_image:
+        if "@sha256:" not in config.auxiliary_python_image:
+            raise ValueError("Auxiliary Python image requires a pinned digest")
+        auxiliary_stage = f"FROM {config.auxiliary_python_image} AS auxiliary_python\n"
+        auxiliary_python = (
+            "COPY --from=auxiliary_python /usr/local /opt/auxiliary-python\n"
+            "ENV LD_LIBRARY_PATH=/opt/auxiliary-python/lib\n"
+            "RUN find /opt/auxiliary-python/bin -maxdepth 1 -type f -name 'python3.*' "
+            "-exec ln -s {} /usr/local/bin/ \\;\n"
+        )
     dockerfile = (
-        f"FROM {base_digest}\n"
+        auxiliary_stage + f"FROM {base_digest}\n"
+        f"{auxiliary_python}"
         "ENV PIP_DISABLE_PIP_VERSION_CHECK=1\n"
         f"{provision}"
         f"RUN {mount}{json.dumps([*install, *dependencies])}\n"

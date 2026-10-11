@@ -447,6 +447,7 @@ def process_job(
     runtime_path = output / "runtime-profiles" / (candidate.task_id + ".json")
     runtime = json.loads(runtime_path.read_text()) if runtime_path.exists() else {}
     conda = runtime.pop("conda_repository", None)
+    auxiliary_wheels = runtime.pop("auxiliary_wheelhouse", None)
     repository_overrides = runtime.pop("repository", {})
     if set(repository_overrides) - {
         "environment",
@@ -470,6 +471,8 @@ def process_job(
     contexts = {"wheels": str(wheels), "debian": str(debian)}
     if conda:
         contexts["conda"] = str(conda)
+    if auxiliary_wheels:
+        contexts["auxiliary_wheels"] = str(auxiliary_wheels)
     write_json(root / "build-contexts.json", contexts)
     record = verify_candidate(
         candidate,

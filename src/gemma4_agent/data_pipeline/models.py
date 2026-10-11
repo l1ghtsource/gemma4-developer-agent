@@ -52,6 +52,7 @@ class PipelineConfig(StrictModel):
     blocked_owners: list[str]
     allowed_licenses: list[str] = ["MIT", "BSD-3-Clause", "BSD-2-Clause", "Apache-2.0"]
     python_image: str = "python:3.12-slim-bookworm"
+    auxiliary_python_image: str | None = Field(default=None, exclude_if=lambda value: value is None)
     platform: Literal["linux/amd64"] = "linux/amd64"
     repeats: int = Field(default=2, ge=2)
     max_files: int = Field(default=12, ge=2)

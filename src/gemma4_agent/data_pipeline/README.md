@@ -437,3 +437,11 @@ settings module and test package paths. Per-task runtime profiles may override
 repository identity and installation pins remain controlled by the native resolver.
 Explicit supplemental tool pins replace inferred fallbacks while preserving
 requirements declared by the original repository.
+
+A native runtime profile may select `auxiliary_python_image`, pinned by digest,
+for tests that need a second genuine interpreter. The primary Python executable
+stays first on PATH. An `auxiliary_wheelhouse` adds frozen packages compatible
+with that interpreter to the local pip index; primary wheel files take precedence
+on filename collisions. Both wheel contexts participate in build asset hashes.
+Conda default and named channel aliases preserve canonical channel names while
+resolving packages from the declared local cache.

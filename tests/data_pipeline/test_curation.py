@@ -401,3 +401,27 @@ def test_conda_context_is_frozen_and_keeps_offline_execution(
     (tmp_path / "conda/runtime.tgz").write_bytes(b"changed")
     with pytest.raises(ValueError, match="assets changed"):
         verification.offline_build_contexts(source)
+
+
+def test_auxiliary_python_and_repository_environment_are_frozen_in_recipe(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source, config = source_corpus(tmp_path, candidate)
+    config = config.model_copy(update={"auxiliary_python_image": "registry/python@sha256:legacy"})
+    profile = config.repositories[0].model_copy(
+        update={"environment": {"DJANGO_SETTINGS_MODULE": "test_project.settings"}}
+    )
+    monkeypatch.setattr(
+        verification.subprocess,
+        "run",
+        lambda *_args, **_kwargs: SimpleNamespace(returncode=0, stdout="built", stderr=""),
+    )
+    monkeypatch.setattr(
+        verification, "docker", lambda *args: '[{"Id":"image"}]' if args[0] == "image" else "lock"
+    )
+    verification.build_image(candidate, profile, source, config, "base@sha256:abc")
+    recipe = (source / "candidates" / candidate.task_id / "build/Dockerfile").read_text()
+    assert "FROM registry/python@sha256:legacy AS auxiliary_python" in recipe
+    assert "COPY --from=auxiliary_python /usr/local /opt/auxiliary-python" in recipe
+    assert 'ENV DJANGO_SETTINGS_MODULE="test_project.settings"' in recipe
+    assert "preserve_derived_assets" in recipe
