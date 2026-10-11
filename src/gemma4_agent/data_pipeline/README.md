@@ -415,3 +415,14 @@ allowlist. `verify_corpus --retry-environments` gives all blocked/internal-error
 tasks another attempt with preserved prior evidence; it does not guarantee that
 platform-specific services, unavailable source packages or unsupported Python
 versions will become executable on the pinned native worker.
+
+Dependency repair can run in `per_task` mode, declared in
+`dependency-repair-gate.json`. Each worker prepares and freezes its current native
+environment before verification. Named runtime holds stay pending while other
+tasks continue. Dependency failures remain in `environment_blocked`; changing
+dependency, runtime, interpreter or implementation inputs automatically requeues
+them without resetting attempts or deleting evidence. Newly observed missing
+modules can extend a task's dependency profile without an arbitrary retry cutoff.
+Workers remain available while unresolved tasks exist. Batch mode still requires
+a complete matching dependency audit before launch. The exclusive bulk audit
+must stop before per-task mining takes the runner lock.

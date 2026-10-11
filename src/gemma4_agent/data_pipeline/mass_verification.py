@@ -17,6 +17,11 @@ from typing import Any
 from gemma4_agent.data_pipeline.collection import assert_no_competition_overlap, freeze
 from gemma4_agent.data_pipeline.curation import development_candidates
 from gemma4_agent.data_pipeline.dependency_errors import transient_dependency_failure
+from gemma4_agent.data_pipeline.dependency_gate import (
+    environment_inputs_hash,
+    held_runtime_tasks,
+    per_task_dependencies,
+)
 from gemma4_agent.data_pipeline.models import (
     Candidate,
     PipelineConfig,
@@ -177,11 +182,20 @@ class VerificationQueue:
                 "UPDATE jobs SET state='pending' WHERE state IN ('environment_blocked','internal_error')"
             )
 
-    def claim(self) -> dict[str, Any] | None:
+    def claim(self, excluded_task_ids: set[str] | None = None) -> dict[str, Any] | None:
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
+            excluded = sorted(excluded_task_ids or set())
+            restriction = (
+                (" AND task_id NOT IN (" + ",".join("?" for _ in excluded) + ")")
+                if excluded
+                else ""
+            )
             row = db.execute(
-                "SELECT * FROM jobs WHERE state='pending' ORDER BY attempts,priority,task_id LIMIT 1"
+                "SELECT * FROM jobs WHERE state='pending'"
+                + restriction
+                + " ORDER BY attempts,priority,task_id LIMIT 1",
+                excluded,
             ).fetchone()
             if row is None:
                 return None
@@ -227,6 +241,25 @@ class VerificationQueue:
             "training_eligible": False,
             "quality_review_required": False,
         }
+
+
+def retry_changed_environments(queue: VerificationQueue, output: Path, code_hash: str) -> int:
+    retried = 0
+    for job in queue.rows():
+        if job["state"] not in {"environment_blocked", "internal_error"}:
+            continue
+        receipt = (
+            output / "attempts" / job["task_id"] / str(job["attempts"]) / "environment-inputs.json"
+        )
+        current = environment_inputs_hash(output, job["task_id"], code_hash)
+        if not receipt.exists() or json.loads(receipt.read_text()).get("sha256") != current:
+            with queue.connect() as db:
+                changed = db.execute(
+                    "UPDATE jobs SET state='pending',detail='Retry after dependency or runtime inputs changed',updated=? WHERE task_id=? AND state IN ('environment_blocked','internal_error')",
+                    (time.time(), job["task_id"]),
+                )
+                retried += changed.rowcount
+    return retried
 
 
 def stage_environment_failure(record: Verification) -> bool:
@@ -451,7 +484,7 @@ def process_job(
                 "Retry after transient environment infrastructure failure",
             )
         added = sorted(set(missing_packages(root)) - set(extras))
-        if added and job["attempts"] < max_attempts:
+        if added and (per_task_dependencies(output) or job["attempts"] < max_attempts):
             write_json(extras_path, sorted(set(extras + added)))
             return (
                 "pending",
@@ -488,7 +521,8 @@ def run_mass(
         raise ValueError("Mass verification requires the dedicated miner Docker daemon on /data")
     output.mkdir(parents=True, exist_ok=True)
     repair_gate = output / "dependency-repair-gate.json"
-    if repair_gate.exists():
+    rolling_dependencies = per_task_dependencies(output)
+    if repair_gate.exists() and not rolling_dependencies:
         repair = json.loads(repair_gate.read_text())
         audit_status = output / "dependency-audit" / "status.json"
         audit = json.loads(audit_status.read_text()) if audit_status.exists() else {}
@@ -613,9 +647,18 @@ def run_mass(
                         {"reason": "disk_capacity", "minimum_free_gib": minimum_free_gib},
                     )
                     return
-                job = queue.claim()
+                held = held_runtime_tasks(output) if rolling_dependencies else set()
+                job = queue.claim(held)
                 if job is None:
+                    if rolling_dependencies and not queue.report()["complete_execution"]:
+                        time.sleep(10)
+                        continue
                     return
+                root = output / "attempts" / job["task_id"] / str(job["attempts"])
+                write_json(
+                    root / "environment-inputs.json",
+                    {"sha256": environment_inputs_hash(output, job["task_id"], code_hash)},
+                )
                 try:
                     state, path, detail = process_job(
                         candidates[job["task_id"]],
@@ -691,6 +734,11 @@ def run_mass(
                 report["workers"] = workers
                 report["active_worker_loops"] = sum(not future.done() for future in futures)
                 report["failed_worker_loops"] = len(failures)
+                report["miner_paused"] = (output / "stop-after-active-jobs").exists()
+                report["dependency_mode"] = "per_task" if rolling_dependencies else "audited_batch"
+                if rolling_dependencies:
+                    report["held_runtime_tasks"] = len(held_runtime_tasks(output))
+                    retry_changed_environments(queue, output, code_hash)
                 write_json(output / "status.json", report)
                 if time.monotonic() - last_maintenance > 300:
                     maintenance = subprocess.run(
