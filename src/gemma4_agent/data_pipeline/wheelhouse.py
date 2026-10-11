@@ -16,6 +16,7 @@ from packaging.utils import parse_wheel_filename
 
 from gemma4_agent.data_pipeline.models import sha256, write_json
 from gemma4_agent.data_pipeline.package_builder import isolated_package_command
+from gemma4_agent.data_pipeline.package_cache import retain_source_wheels
 from gemma4_agent.data_pipeline.package_index import (
     PACKAGE_CDN_HOSTS,
     PYTORCH_PACKAGES,
@@ -204,6 +205,8 @@ def _prepare_wheelhouse(
         # Completed wheelhouses are immutable; only incomplete staging links are removed.
         for staged in root.glob("*.whl"):
             staged.unlink()
+        if sources:
+            retain_source_wheels(root)
         shutil.rmtree(root / "built", ignore_errors=True)
         if sources:
             if source_builder_image is None:

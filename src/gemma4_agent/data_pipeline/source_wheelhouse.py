@@ -76,19 +76,37 @@ def build_source_wheelhouse(
         "--wheel-dir",
         "/job/built",
         "--requirement",
-        "/job/source.lock",
+        "/job/remaining.lock",
     ]
     if cpu:
         wheel_command += ["--extra-index-url", "https://download.pytorch.org/whl/cpu"]
     wheel_command += [arg for link in links for arg in ("--find-links", link)]
+    input_hash = sha256(
+        json.dumps(
+            [
+                requirements,
+                image,
+                python_version,
+                sha256(snapshot.read_bytes()) if snapshot else None,
+            ]
+        )
+    )
+    cache_script = Path(__file__).with_name("package_cache.py").read_text()
     # Repository metadata executes only inside the pinned Linux package builder.
     script = (
-        "import pathlib,subprocess,tarfile\n"
+        cache_script + "\nimport pathlib,subprocess,tarfile,hashlib,json\n"
         "snapshot=pathlib.Path('/source/snapshot.tgz')\n"
         "if snapshot.exists():\n"
         " pathlib.Path('/tmp/repository').mkdir()\n"
         " with tarfile.open(snapshot) as archive: archive.extractall('/tmp/repository',filter='data')\n"
-        "subprocess.run(['/tools/uv','pip','compile','--no-config','--no-header','--no-annotate',"
+        "root=pathlib.Path('/job')\nmarker=root/'source-lock-input.json'\n"
+        "expected=" + repr(input_hash) + "\n"
+        "try: cached=json.loads(marker.read_text()) if marker.exists() else {}\n"
+        "except (ValueError,OSError): cached={}\n"
+        "lock=root/'source.lock'\n"
+        "ready=lock.exists() and cached.get('input_sha256')==expected and cached.get('lock_sha256')==hashlib.sha256(lock.read_bytes()).hexdigest()\n"
+        "if not ready:\n"
+        " subprocess.run(['/tools/uv','pip','compile','--no-config','--no-header','--no-annotate',"
         "'--python-version',"
         + repr(python_version)
         + ",'--output-file','/job/source.lock',"
@@ -96,7 +114,8 @@ def build_source_wheelhouse(
         + ",*"
         + repr([arg for link in links for arg in ("--find-links", link)])
         + "],check=True)\n"
-        + "subprocess.run("
+        + " temporary=root/'source-lock-input.tmp'\n temporary.write_text(json.dumps({'input_sha256':expected,'lock_sha256':hashlib.sha256(lock.read_bytes()).hexdigest()}))\n temporary.replace(marker)\n"
+        + "if partition_source_lock(root):\n subprocess.run("
         + repr(wheel_command)
         + ",check=True)\n"
     )
@@ -133,4 +152,5 @@ def build_source_wheelhouse(
     }
     write_json(root / "complete.json", record)
     shutil.rmtree(built)
+    shutil.rmtree(root / "partial-wheels", ignore_errors=True)
     return root, sorted(install)

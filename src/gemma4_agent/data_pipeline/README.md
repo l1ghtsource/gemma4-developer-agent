@@ -445,3 +445,12 @@ with that interpreter to the local pip index; primary wheel files take precedenc
 on filename collisions. Both wheel contexts participate in build asset hashes.
 Conda default and named channel aliases preserve canonical channel names while
 resolving packages from the declared local cache.
+
+Interrupted source builds retain completed wheels in a task-profile cache. Retries
+reuse only registry requirements matching the frozen version, active marker,
+interpreter requirement and wheel platform tags. Explicit source URLs still build
+from their declared source. A successful source resolution freezes its lock and
+input fingerprint, avoiding a full dependency resolution on each transfer retry.
+The package builder downloads or builds only the remaining lock entries. Its reuse
+receipt records reused wheel names and unresolved requirements. Completed wheelhouses
+retain their existing immutable manifests.
