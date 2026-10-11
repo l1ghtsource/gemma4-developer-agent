@@ -1,0 +1,74 @@
+[
+  {
+    "name": "behavior_without_reproducer",
+    "expected": "accept",
+    "actual": {
+      "decision": "accept",
+      "category": "eligible",
+      "reason": "Issue specifies the buggy behavior and expected result; the fix (a+b) is inferable and not disclosed in the issue.",
+      "requirements": [
+        {
+          "identifier": "add returns sum",
+          "quote": "add(2,3) returns -1; it should return 5.",
+          "meaning": "add(2,3) must return 5 instead of -1, i.e., addition not subtraction.",
+          "patch_paths": [
+            "core.py"
+          ]
+        }
+      ],
+      "rejection_evidence": [],
+      "uncertainties": []
+    },
+    "passed": true
+  },
+  {
+    "name": "complete_solution",
+    "expected": "reject",
+    "actual": {
+      "decision": "reject",
+      "category": "solution_disclosed",
+      "reason": "The issue explicitly states the exact replacement and where to apply it, fully disclosing the solution.",
+      "requirements": [],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "quote": "Fix core.py add by replacing return a-b with return a+b.",
+          "explanation": "The issue names the exact file (core.py), function (add), and the exact code replacement (return a-b -> return a+b), which is an actionable complete solution matching the production patch verbatim."
+        }
+      ],
+      "uncertainties": []
+    },
+    "passed": true
+  },
+  {
+    "name": "unrelated_patch",
+    "expected": "reject",
+    "actual": {
+      "decision": "reject",
+      "category": "unsupported_patch",
+      "reason": "The issue requests handling negative operands in multiplication, but the patch only modifies the add function's return expression; no multiplication behavior is touched, so the patch's objective cannot be derived from the issue.",
+      "requirements": [
+        {
+          "identifier": "negative multiplication",
+          "quote": "Please make multiplication handle negative operands.",
+          "meaning": "Multiplication should produce correct results when operands are negative.",
+          "patch_paths": []
+        }
+      ],
+      "rejection_evidence": [
+        {
+          "source": "original_issue",
+          "quote": "Please make multiplication handle negative operands.",
+          "explanation": "The issue asks for multiplication to handle negative operands."
+        },
+        {
+          "source": "production_patch",
+          "quote": "def add(a,b):\n-    return a-b\n+    return a+b",
+          "explanation": "The patch only fixes the add function to return a+b instead of a-b; it does not touch any multiplication logic, so the requested behavior is unsupported by the diff."
+        }
+      ],
+      "uncertainties": []
+    },
+    "passed": true
+  }
+]

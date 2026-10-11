@@ -33,7 +33,13 @@ No native labels or outputs enter teacher or compressor retries.
 [The compressor](prompts/compression_actions.md) selects original action indices,
 retains distinct supporting source reads, exact-edit dependencies, real checks and
 error recovery, and replays unchanged arguments from clean base. It cannot invent
-observations. OCI/containerd manifest identities must derive from the pinned archive
+observations. New Python regression tests absent from the pinned snapshot and
+temporary Python checks may remain in the action sequence, including their creation
+and execution dependencies. Existing tests, test configuration and symlink aliases
+never receive this permission. They remain outside the verified production patch.
+The independent audit recomputes permissions from the immutable snapshot and actual
+original ledger. Only earlier written script contents can qualify a script execution
+as an assertion check; future code cannot qualify an earlier command. OCI/containerd manifest identities must derive from the pinned archive
 and its original configuration digest; an arbitrary image tag never establishes
 environment equivalence. Reconstructed intention/final prose is excluded from student targets
 deterministically; originals and selector prose remain diagnostic artifacts. This

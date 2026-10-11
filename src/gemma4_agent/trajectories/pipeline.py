@@ -131,6 +131,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                 )
             )
         public_feedback = ""
+        allowed_probes: set[str] = set()
         for teacher_attempt in range(config.teacher_attempts):
             long_dir = output / f"teacher-{teacher_attempt}"
             long_dir.mkdir(exist_ok=True)
@@ -190,9 +191,17 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                     continue
                 if alignment is not None:
                     from gemma4_agent.trajectories.contracts import CompactAction, ObservedActions
-                    from gemma4_agent.trajectories.evidence_compression import check_causal_replay
+                    from gemma4_agent.trajectories.evidence_compression import (
+                        check_causal_replay,
+                        new_check_paths,
+                    )
 
                     ledger = long["rollout"]["executed_tools"]
+                    allowed_probes = (
+                        new_check_paths(snapshot, ledger)
+                        if config.version == "teacher_factory_v6"
+                        else set()
+                    )
                     executed_plan = ObservedActions(
                         steps=[
                             CompactAction(tool_name=r["tool"], arguments=r["arguments"])
@@ -201,7 +210,11 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                     )
                     try:
                         check_causal_replay(
-                            executed_plan, ledger, (long_dir / "patch.diff").read_text(), alignment
+                            executed_plan,
+                            ledger,
+                            (long_dir / "patch.diff").read_text(),
+                            alignment,
+                            allowed_probes=allowed_probes,
                         )
                     except ValueError as exc:
                         if config.version == "teacher_factory_v6":
@@ -240,6 +253,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             previous_error,
                             preserve_reads=config.version
                             in {"teacher_factory_v5", "teacher_factory_v6"},
+                            allowed_probes=allowed_probes,
                         )
                     (short_dir / "compression_request.json").write_text(
                         json.dumps(request, ensure_ascii=False)
@@ -387,7 +401,11 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             for line in (short_dir / "tools.jsonl").read_text().splitlines()
                         ]
                         check_causal_replay(
-                            plan, replay_ledger, (short_dir / "patch.diff").read_text(), alignment
+                            plan,
+                            replay_ledger,
+                            (short_dir / "patch.diff").read_text(),
+                            alignment,
+                            allowed_probes=allowed_probes,
                         )
                         if proposal is None:
                             raise ValueError("Missing compression preservation map")
@@ -522,6 +540,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             record.update(
                                 annotation_policy="actions_only_no_reconstructed_reasoning",
                                 acceptance_policy="automated_v6_no_manual_selection",
+                                allowed_probe_paths=sorted(allowed_probes),
                                 semantic_review_second_sha256=digest(
                                     short_dir / "semantic-review-second/result.json"
                                 ),

@@ -20,6 +20,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     check_causal_replay,
     compile_evidence_selection,
     expected_replay_errors,
+    new_check_paths,
     prefix_review_request,
     require_prefix_acceptance,
     require_semantic_acceptance,
@@ -103,6 +104,15 @@ def audit_rollout_record(
     ledger = solve["rollout"]["executed_tools"]
     if ledger != [json.loads(line) for line in (long_dir / "tools.jsonl").read_text().splitlines()]:
         raise ValueError("Teacher ledger differs from saved original")
+    manifest = json.loads((root / "manifest.json").read_text())
+    snapshot = Path(manifest["bindings"][task["instance_id"]]["snapshot"])
+    allowed_probes = (
+        new_check_paths(snapshot, ledger) if config.version == "teacher_factory_v6" else set()
+    )
+    if config.version == "teacher_factory_v6" and record["allowed_probe_paths"] != sorted(
+        allowed_probes
+    ):
+        raise ValueError("Generated check permissions differ from the pinned clean base")
     check_causal_replay(
         ObservedActions(
             steps=[CompactAction(tool_name=r["tool"], arguments=r["arguments"]) for r in ledger]
@@ -110,6 +120,7 @@ def audit_rollout_record(
         ledger,
         (long_dir / "patch.diff").read_text(),
         alignment,
+        allowed_probes=allowed_probes,
     )
     plan, proposal = compile_evidence_selection(
         (short_dir / "plan.txt").read_text(),
@@ -161,7 +172,13 @@ def audit_rollout_record(
     expected_errors = expected_replay_errors(ledger, proposal)
     for index, execution in enumerate(replay):
         check_replay_tool_error(execution["result"], expected_errors.get(index))
-    check_causal_replay(plan, replay, (short_dir / "patch.diff").read_text(), alignment)
+    check_causal_replay(
+        plan,
+        replay,
+        (short_dir / "patch.diff").read_text(),
+        alignment,
+        allowed_probes=allowed_probes,
+    )
     expected_review = semantic_review_request(
         task["problem_statement"],
         alignment,

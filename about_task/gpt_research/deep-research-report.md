@@ -115,8 +115,11 @@ tool generation, evidence-preserving actions-only compression and clean replay,
 followed by automatic semantic/native/lineage/token acceptance. Manual observations
 are diagnostic feedback, not per-record export decisions. The implementation owner is
 [the trajectory component](../../src/gemma4_agent/trajectories/README.md#automated-collection-revision).
-Run actual positive/negative and previously failing technical cases before a fresh,
-separately frozen comparison retaining the100 IDs and environments. Historical350
+Actual eligibility positive/negative probes and three fresh real task replays
+passed before [experiment351](../../experiments/2026-10-11_351_glm-automatic-action-sft100/experiment.md),
+a registered fresh fixed100 comparison with automatic selection and no reused
+diagnostic outcomes. The current gate is complete collection, independent audit
+and automatic dataset/provenance/cost reporting. Historical350
 and its manual subset remain immutable; new results must distinguish eligibility,
 generation, compression, execution, native and operational failures. Do not conflate
 failed public-check construction with proven bad tasks. No training is authorized.

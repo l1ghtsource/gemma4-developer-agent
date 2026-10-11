@@ -1,6 +1,8 @@
 import json
 import re
 import shlex
+import tarfile
+from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 from pydantic import Field
@@ -159,6 +161,7 @@ def evidence_request(
     error: str,
     *,
     preserve_reads: bool = False,
+    allowed_probes: set[str] | None = None,
 ) -> list[dict[str, str]]:
     # Private teacher reasoning can mention the answer. It is not a student rationale source.
     payload = {
@@ -175,6 +178,7 @@ def evidence_request(
             "final_production_patch": rollout["final_production_patch"],
         },
         "allowed_tools": tools,
+        "allowed_new_check_files": sorted(allowed_probes or set()),
         "student_limits": limits.model_dump(),
         "previous_public_executor_or_budget_error": error,
         "output_schema": EvidenceSelection.model_json_schema(),
@@ -214,6 +218,80 @@ def evidence_request(
     ]
 
 
+def new_check_paths(snapshot: Path, ledger: list[dict[str, Any]]) -> set[str]:
+    """Permit temporary Python checks and new tests, never existing tests or symlink aliases."""
+    with tarfile.open(snapshot) as archive:
+        members = {str(PurePosixPath(m.name)): m for m in archive.getmembers()}
+    allowed = set()
+    for row in ledger:
+        if row["tool"] not in {"write_file", "edit_file"}:
+            continue
+        raw = row["arguments"].get("filepath")
+        if not isinstance(raw, str):
+            continue
+        path = PurePosixPath(raw.removeprefix("/workspace/"))
+        if ".." in path.parts or ".git" in path.parts or path.suffix != ".py":
+            continue
+        if path.is_absolute():
+            if path.parts[:2] == ("/", "tmp"):
+                allowed.add(raw)
+            continue
+        if (
+            str(path) not in members
+            and (path.name.startswith("test_") or path.name.endswith("_test.py"))
+            and not any(
+                (member := members.get(str(parent))) and (member.issym() or member.islnk())
+                for parent in path.parents
+            )
+        ):
+            allowed.add(raw)
+    return allowed
+
+
+def observed_check_indices(ledger: list[dict[str, Any]]) -> set[int]:
+    """Recognize checks against code actually written earlier, never a future script."""
+    scripts: dict[str, str] = {}
+    checks = set()
+    for index, row in enumerate(ledger):
+        if behavior_check_observed(row, scripts):
+            checks.add(index)
+        args = row["arguments"]
+        if row["result"].get("status") != "ok":
+            continue
+        path = args.get("filepath")
+        if not isinstance(path, str):
+            continue
+        path = path.removeprefix("/workspace/")
+        if row["tool"] == "write_file" and isinstance(args.get("content"), str):
+            scripts[path] = args["content"]
+        elif row["tool"] == "edit_file" and path in scripts:
+            scripts[path] = scripts[path].replace(args["old_string"], args["new_string"])
+    return checks
+
+
+def check_probe_grounding(ledger: list[dict[str, Any]], allowed: set[str]) -> None:
+    """Require literal creation and visible source before changing a generated check."""
+    visible: dict[str, str] = {}
+    for row in ledger:
+        path = row["arguments"].get("filepath")
+        if not isinstance(path, str) or path not in allowed:
+            continue
+        path = path.removeprefix("/workspace/")
+        args, result = row["arguments"], row["result"]
+        if row["tool"] == "edit_file":
+            old = args.get("old_string")
+            if not isinstance(old, str) or not old or old not in visible.get(path, ""):
+                raise ValueError("Generated check edit lacks previously observed source")
+        if result.get("status") != "ok":
+            continue
+        if row["tool"] == "write_file":
+            visible[path] = args["content"]
+        elif row["tool"] == "edit_file":
+            visible[path] = visible[path].replace(args["old_string"], args["new_string"])
+        elif row["tool"] == "read_file":
+            visible[path] = visible.get(path, "") + "\n" + result.get("content", "")
+
+
 def essential_source_indices(
     ledger: list[dict[str, Any]], alignment: AlignmentDecision, *, preserve_reads: bool = False
 ) -> set[int]:
@@ -232,7 +310,7 @@ def essential_source_indices(
         essential.update([checks[0], checks[-1]])
     if not alignment.check_script:
         # These are solver-visible checks, not invented judge scripts or withheld tests.
-        essential.update(i for i, row in enumerate(ledger) if behavior_check_observed(row))
+        essential.update(observed_check_indices(ledger))
     if preserve_reads:
         seen = set()
         for index, row in enumerate(ledger):
@@ -404,7 +482,7 @@ def behavioral_test_failed(row: dict[str, Any]) -> bool | None:
     )
 
 
-def behavior_check_observed(row: dict[str, Any]) -> bool:
+def behavior_check_observed(row: dict[str, Any], scripts: dict[str, str] | None = None) -> bool:
     """Recognize a visible runner or inline Python assertions; semantics remain reviewed."""
     if behavioral_test_failed(row) is not None:
         return True
@@ -414,10 +492,14 @@ def behavior_check_observed(row: dict[str, Any]) -> bool:
     invocations = shell_invocations(command)
     import ast
 
-    scripts = []
+    bodies = []
     for segment in invocations:
         if segment[0] in {"python", "python3"} and segment[1:2] == ["-c"] and len(segment) > 2:
-            scripts.append(segment[2])
+            bodies.append(segment[2])
+        elif segment[0] in {"python", "python3"} and len(segment) > 1 and scripts:
+            path = segment[1].removeprefix("/workspace/")
+            if path in scripts:
+                bodies.append(scripts[path])
     stdin_python = any(
         segment[0] in {"python", "python3"} and segment[1:2] == ["-"] for segment in invocations
     )
@@ -427,8 +509,8 @@ def behavior_check_observed(row: dict[str, Any]) -> bool:
         re.S,
     ):
         if stdin_python:
-            scripts.append(match.group(3))
-    for script in scripts:
+            bodies.append(match.group(3))
+    for script in bodies:
         try:
             tree = ast.parse(script)
         except SyntaxError:
@@ -562,11 +644,14 @@ def check_causal_replay(
     ledger: list[dict[str, Any]],
     patch: str,
     alignment: AlignmentDecision,
+    *,
+    allowed_probes: set[str] | None = None,
 ) -> None:
     """Require actual localization, visible exact edits and one unchanged differential check."""
     if len(plan.steps) != len(ledger):
         raise ValueError("Replay is missing actions")
     changed = {f.path for f in PatchSet(patch)}
+    probe_paths = allowed_probes or set()
     sources = []
     localized = False
     editing = []
@@ -596,14 +681,19 @@ def check_causal_replay(
                 )
                 check_indices.append(i)
         elif step.tool_name in {"edit_file", "write_file"}:
-            if isinstance(plan, CompactPlan) and step.arguments.get("filepath") not in changed:
+            if (
+                isinstance(plan, CompactPlan)
+                and step.arguments.get("filepath") not in changed | probe_paths
+            ):
                 raise ValueError(
                     "Student replay may edit only final production paths, not tests or scratch files"
                 )
             if not localized:
                 raise ValueError("An edit was not preceded by actual repository localization")
             cosmetic_document = step.arguments.get("filepath", "").endswith((".md", ".rst"))
-            if alignment.check_script or not cosmetic_document:
+            if step.arguments.get("filepath") not in probe_paths and (
+                alignment.check_script or not cosmetic_document
+            ):
                 editing.append(i)
         if (
             step.tool_name in {"read_file", "edit_file", "write_file"}
@@ -620,9 +710,10 @@ def check_causal_replay(
         raise ValueError("Keep the same behavior check before and after all source changes")
     if alignment.check_script and (all(checks[0].values()) or not all(checks[-1].values())):
         raise ValueError("Replay did not demonstrate original issue FAIL-to-PASS")
+    observed_checks = observed_check_indices(ledger)
     if not alignment.check_script and not any(
         index > max(editing)
-        and behavior_check_observed(row)
+        and index in observed_checks
         and row["result"].get("status") == "ok"
         and row["result"].get("exit_code", 0) == 0
         and behavioral_test_failed(row) is not True
@@ -630,6 +721,7 @@ def check_causal_replay(
         for index, row in enumerate(ledger)
     ):
         raise ValueError("Keep an actually executed successful behavior check after the final edit")
+    check_probe_grounding(ledger, probe_paths)
     # Reuse literal visibility validation without forbidding supporting caller/source reads.
     check_guided_grounding(
         ObservedActions(steps=[s for s, _ in sources]), [r for _, r in sources], patch

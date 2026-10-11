@@ -31,8 +31,10 @@ If public trajectory feedback is supplied, repair that specific visibility/check
 dependency/budget problem in this fresh execution. Never claim old observations
 occurred here. No native results or hidden expected values are supplied as feedback.
 Retain relevant failure -> observation -> correction -> check sequences. Do not
-manufacture errors. Do not modify protected tests/configs/dependencies or leave
-scratch files in the patch. Do not read external solution repositories or private
+manufacture errors. Do not modify existing tests, test configuration or dependencies. New Python
+regression tests and temporary Python checks under /tmp are allowed; keep them out
+of the production patch. Prefer a compact inline assertion or targeted existing
+test when it demonstrates the issue. Do not leave scratch files in the patch. Do not read external solution repositories or private
 controller files. Submit a nonempty production patch when the visible checks support it.
 
 Write causal local reasoning based on previous observations, never a future result.

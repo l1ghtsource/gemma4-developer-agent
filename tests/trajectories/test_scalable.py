@@ -1,4 +1,6 @@
+import io
 import json
+import tarfile
 from copy import deepcopy
 
 import pytest
@@ -17,6 +19,8 @@ from gemma4_agent.trajectories.evidence_compression import (
     behavioral_test_failed,
     check_causal_replay,
     essential_source_indices,
+    new_check_paths,
+    observed_check_indices,
 )
 
 PATCH = "diff --git a/core.py b/core.py\n--- a/core.py\n+++ b/core.py\n@@ -1 +1 @@\n-old\n+new\n"
@@ -273,3 +277,80 @@ def test_cosmetic_doc_edit_keeps_source_grounding_without_repeating_runtime_chec
     del rows[3]
     with pytest.raises(ValueError, match=r"not visible|before edit"):
         check_causal_replay(plan_for(rows), rows, PATCH + doc_patch, eligibility_alignment(verdict))
+
+
+@pytest.fixture
+def base_snapshot(tmp_path):
+    path = tmp_path / "base.tgz"
+    with tarfile.open(path, "w:gz") as archive:
+        for name in ["core.py", "tests/test_existing.py"]:
+            info = tarfile.TarInfo(name)
+            content = b"# existing base source\n"
+            info.size = len(content)
+            archive.addfile(info, io.BytesIO(content))
+        alias = tarfile.TarInfo("alias")
+        alias.type = tarfile.SYMTYPE
+        alias.linkname = "tests"
+        archive.addfile(alias)
+    return path
+
+
+def test_only_new_checks_and_temporary_python_files_receive_permissions(base_snapshot):
+    paths = [
+        "/tmp/probe.py",
+        "tests/test_new.py",
+        "tests/test_existing.py",
+        "tests/conftest.py",
+        "../test_escape.py",
+        "alias/test_new.py",
+        "setup.py",
+    ]
+    rows = [{"tool": "write_file", "arguments": {"filepath": p}} for p in paths]
+    assert new_check_paths(base_snapshot, rows) == {"/tmp/probe.py", "tests/test_new.py"}
+
+
+def test_new_check_creation_and_execution_are_real_retained_dependencies(
+    verdict, executed, base_snapshot
+):
+    rows = deepcopy(executed)
+    rows.insert(
+        4,
+        {
+            "tool": "write_file",
+            "arguments": {
+                "filepath": "tests/test_new.py",
+                "content": "import core\nassert core.run() == 'new'\n",
+            },
+            "result": {"status": "ok"},
+        },
+    )
+    rows[5]["arguments"]["command"] = "python /workspace/tests/test_new.py"
+    allowed = new_check_paths(base_snapshot, rows)
+    assert observed_check_indices(rows) == {5}
+    assert 5 in essential_source_indices(rows, eligibility_alignment(verdict), preserve_reads=True)
+    check_causal_replay(
+        plan_for(rows), rows, PATCH, eligibility_alignment(verdict), allowed_probes=allowed
+    )
+    with pytest.raises(ValueError, match="final production paths"):
+        check_causal_replay(plan_for(rows), rows, PATCH, eligibility_alignment(verdict))
+    del rows[4]
+    with pytest.raises(ValueError, match="behavior check"):
+        check_causal_replay(
+            plan_for(rows), rows, PATCH, eligibility_alignment(verdict), allowed_probes=allowed
+        )
+
+
+def test_a_future_script_cannot_qualify_an_earlier_execution():
+    rows = [
+        {
+            "tool": "run_command",
+            "arguments": {"command": "python /tmp/probe.py"},
+            "result": {"status": "ok"},
+        },
+        {
+            "tool": "write_file",
+            "arguments": {"filepath": "/tmp/probe.py", "content": "assert True"},
+            "result": {"status": "ok"},
+        },
+    ]
+    assert observed_check_indices(rows) == set()

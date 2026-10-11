@@ -4,6 +4,10 @@ source_index values; every index occurs exactly once as retained or omitted.
 Every requirement has coverage indices that are actually retained. No observations,
 new commands, merged edits, invented reasoning or fabricated test results are allowed.
 The executor copies arguments exactly and reruns them on a clean base.
+Retain creation of a generated check before executing it. allowed_new_check_files
+are temporary Python checks or new regression tests absent from the pinned base;
+these are legitimate actions, not production-patch paths. Existing tests and test
+configuration may never be overwritten or weakened.
 
 analysis="" for every retained action and final="". Do not synthesize a fluent story.
 The useful teaching signal is the actual search, observed source, connected caller

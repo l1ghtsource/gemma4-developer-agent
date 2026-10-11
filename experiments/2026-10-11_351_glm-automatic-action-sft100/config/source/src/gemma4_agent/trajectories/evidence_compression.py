@@ -1,0 +1,766 @@
+import json
+import re
+import shlex
+import tarfile
+from pathlib import Path, PurePosixPath
+from typing import Any, Literal
+
+from pydantic import Field
+from unidiff import PatchSet
+
+from gemma4_agent.trajectories.alignment import (
+    AlignmentDecision,
+    check_observation,
+    is_public_check_command,
+    public_check_command,
+)
+from gemma4_agent.trajectories.compression import parse_plan
+from gemma4_agent.trajectories.contracts import (
+    CompactAction,
+    CompactPlan,
+    ObservedActions,
+    StrictRecord,
+    StudentLimits,
+)
+from gemma4_agent.trajectories.guided import PRIVILEGED_TEXT, check_guided_grounding
+
+PRIVILEGED_RATIONALE = re.compile(
+    r"mirroring the production change|as (?:given|provided)|reference implementation|gold", re.I
+)
+
+
+class OmittedAction(StrictRecord):
+    source_index: int = Field(ge=0)
+    category: Literal["duplicate", "unrelated_detour", "superseded_edit", "failed_detour"]
+    reason: str = Field(min_length=12)
+
+
+class RequirementCoverage(StrictRecord):
+    identifier: str
+    step_indices: list[int] = Field(min_length=1)
+    explanation: str = Field(min_length=12)
+
+
+class EvidencePlan(StrictRecord):
+    steps: list[CompactAction] = Field(min_length=1)
+    final: str = Field(default="", max_length=2000)
+    source_steps: list[list[int]]
+    omissions: list[OmittedAction]
+    requirement_coverage: list[RequirementCoverage]
+
+
+class RetainedAction(StrictRecord):
+    source_index: int = Field(ge=0)
+    analysis: str = Field(max_length=2000)
+
+
+class SelectedCoverage(StrictRecord):
+    identifier: str
+    source_indices: list[int] = Field(min_length=1)
+    explanation: str = Field(min_length=12)
+
+
+class EvidenceSelection(StrictRecord):
+    retained_actions: list[RetainedAction] = Field(min_length=1)
+    omissions: list[OmittedAction]
+    requirement_coverage: list[SelectedCoverage]
+    final: str = Field(default="", max_length=2000)
+
+
+class TraceVerdict(StrictRecord):
+    decision: Literal["accept", "reject"]
+    evidence_grounded: bool
+    preserves_requirements: bool
+    no_privileged_hindsight: bool
+    checks_meaningful: bool
+    problems: list[str]
+
+
+class PrefixVerdict(StrictRecord):
+    decision: Literal["accept", "reject"]
+    uses_only_available_evidence: bool
+    no_future_observation_claims: bool
+    problems: list[str]
+
+
+def prefix_review_request(
+    issue: str,
+    ledger: list[dict[str, Any]],
+    plan: CompactPlan,
+    index: int,
+    policy: str,
+) -> list[dict[str, str]]:
+    """Review a pre-action rationale without revealing its result or any future action."""
+    payload = {
+        "original_issue": issue,
+        "prior_executed_actions_and_observations": ledger[:index],
+        "pending_action": plan.steps[index].model_dump()
+        if index < len(plan.steps)
+        else {"kind": "final_summary", "content": plan.final},
+        "output_schema": PrefixVerdict.model_json_schema(),
+        "timing": "The pending action has NOT been executed. Its observation is unavailable."
+        if index < len(plan.steps)
+        else "All supplied actions have completed. Summarize only their observations; omitted original and private native-verification results are unavailable.",
+    }
+    return [
+        {"role": "system", "content": policy},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
+
+
+def require_prefix_acceptance(verdict: PrefixVerdict) -> None:
+    if (
+        verdict.decision != "accept"
+        or not verdict.uses_only_available_evidence
+        or not verdict.no_future_observation_claims
+        or verdict.problems
+    ):
+        raise ValueError("Causal-prefix review rejected rationale: " + "; ".join(verdict.problems))
+
+
+def localization_succeeded(row: dict[str, Any]) -> bool:
+    """Recognize an executed search command, excluding quoted names and failed searches."""
+    if row["tool"] != "run_command":
+        return False
+    result = row["result"]
+    if (
+        result.get("status") != "ok"
+        or result.get("exit_code", 0) != 0
+        or result.get("stderr", "").strip()
+        or not result.get("stdout", "").strip()
+    ):
+        return False
+    try:
+        lexer = shlex.shlex(
+            row["arguments"].get("command", ""), posix=True, punctuation_chars=";&|"
+        )
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:
+        return False
+    beginning = True
+    for index, token in enumerate(tokens):
+        if token and set(token) <= set(";&|"):
+            beginning = True
+        elif beginning:
+            if token in {"grep", "rg", "find"} or (
+                token == "git" and tokens[index + 1 : index + 2] == ["grep"]
+            ):
+                return True
+            beginning = False
+    return False
+
+
+def evidence_request(
+    issue: str,
+    rollout: dict[str, Any],
+    tools: list[dict[str, Any]],
+    limits: StudentLimits,
+    alignment: AlignmentDecision,
+    policy: str,
+    error: str,
+    *,
+    preserve_reads: bool = False,
+    allowed_probes: set[str] | None = None,
+) -> list[dict[str, str]]:
+    # Private teacher reasoning can mention the answer. It is not a student rationale source.
+    payload = {
+        "original_issue": issue,
+        "requirements": [r.model_dump() for r in alignment.requirements],
+        "public_check_command": public_check_command(alignment.check_script)
+        if alignment.check_script
+        else None,
+        "successful_rollout": {
+            "executed_tools": [
+                {"source_index": index, **row}
+                for index, row in enumerate(rollout["executed_tools"])
+            ],
+            "final_production_patch": rollout["final_production_patch"],
+        },
+        "allowed_tools": tools,
+        "allowed_new_check_files": sorted(allowed_probes or set()),
+        "student_limits": limits.model_dump(),
+        "previous_public_executor_or_budget_error": error,
+        "output_schema": EvidenceSelection.model_json_schema(),
+        "full_evidence_required": True,
+        "essential_source_indices": sorted(
+            essential_source_indices(
+                rollout["executed_tools"], alignment, preserve_reads=preserve_reads
+            )
+        ),
+        "essential_action_rule": "Retain EVERY listed original index unchanged, even if its file is not edited. Investigation and checks are part of the demonstration, not dispensable decoration.",
+        "source_edit_dependencies": [
+            {
+                "source_index": index,
+                "filepath": row["arguments"].get("filepath"),
+                "candidate_prior_read_indices": [
+                    prior
+                    for prior, read in enumerate(rollout["executed_tools"][:index])
+                    if read["tool"] == "read_file"
+                    and read["arguments"].get("filepath") == row["arguments"].get("filepath")
+                ],
+            }
+            for index, row in enumerate(rollout["executed_tools"])
+            if row["tool"] in {"edit_file", "write_file"}
+        ],
+    }
+    if preserve_reads:
+        payload["read_retention_rule"] = (
+            "Retain every first distinct successful file observation, including caller, "
+            "test, documentation and settings context displayed by read_file or shell readers. "
+            "Only later byte-identical reads of "
+            "the same path and displayed range may be omitted as duplicates. A passing "
+            "after-only check does not replace observed source or documentation context."
+        )
+    return [
+        {"role": "system", "content": policy},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
+
+
+def new_check_paths(snapshot: Path, ledger: list[dict[str, Any]]) -> set[str]:
+    """Permit temporary Python checks and new tests, never existing tests or symlink aliases."""
+    with tarfile.open(snapshot) as archive:
+        members = {str(PurePosixPath(m.name)): m for m in archive.getmembers()}
+    allowed = set()
+    for row in ledger:
+        if row["tool"] not in {"write_file", "edit_file"}:
+            continue
+        raw = row["arguments"].get("filepath")
+        if not isinstance(raw, str):
+            continue
+        path = PurePosixPath(raw.removeprefix("/workspace/"))
+        if ".." in path.parts or ".git" in path.parts or path.suffix != ".py":
+            continue
+        if path.is_absolute():
+            if path.parts[:2] == ("/", "tmp"):
+                allowed.add(raw)
+            continue
+        if (
+            str(path) not in members
+            and (path.name.startswith("test_") or path.name.endswith("_test.py"))
+            and not any(
+                (member := members.get(str(parent))) and (member.issym() or member.islnk())
+                for parent in path.parents
+            )
+        ):
+            allowed.add(raw)
+    return allowed
+
+
+def observed_check_indices(ledger: list[dict[str, Any]]) -> set[int]:
+    """Recognize checks against code actually written earlier, never a future script."""
+    scripts: dict[str, str] = {}
+    checks = set()
+    for index, row in enumerate(ledger):
+        if behavior_check_observed(row, scripts):
+            checks.add(index)
+        args = row["arguments"]
+        if row["result"].get("status") != "ok":
+            continue
+        path = args.get("filepath")
+        if not isinstance(path, str):
+            continue
+        path = path.removeprefix("/workspace/")
+        if row["tool"] == "write_file" and isinstance(args.get("content"), str):
+            scripts[path] = args["content"]
+        elif row["tool"] == "edit_file" and path in scripts:
+            scripts[path] = scripts[path].replace(args["old_string"], args["new_string"])
+    return checks
+
+
+def check_probe_grounding(ledger: list[dict[str, Any]], allowed: set[str]) -> None:
+    """Require literal creation and visible source before changing a generated check."""
+    visible: dict[str, str] = {}
+    for row in ledger:
+        path = row["arguments"].get("filepath")
+        if not isinstance(path, str) or path not in allowed:
+            continue
+        path = path.removeprefix("/workspace/")
+        args, result = row["arguments"], row["result"]
+        if row["tool"] == "edit_file":
+            old = args.get("old_string")
+            if not isinstance(old, str) or not old or old not in visible.get(path, ""):
+                raise ValueError("Generated check edit lacks previously observed source")
+        if result.get("status") != "ok":
+            continue
+        if row["tool"] == "write_file":
+            visible[path] = args["content"]
+        elif row["tool"] == "edit_file":
+            visible[path] = visible[path].replace(args["old_string"], args["new_string"])
+        elif row["tool"] == "read_file":
+            visible[path] = visible.get(path, "") + "\n" + result.get("content", "")
+
+
+def essential_source_indices(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision, *, preserve_reads: bool = False
+) -> set[int]:
+    checks = [
+        index
+        for index, row in enumerate(ledger)
+        if row["tool"] == "run_command"
+        and alignment.check_script
+        and is_public_check_command(row["arguments"].get("command", ""), alignment.check_script)
+    ]
+    first_search = next((i for i, row in enumerate(ledger) if localization_succeeded(row)), None)
+    if (alignment.check_script and len(checks) < 2) or first_search is None:
+        raise ValueError("Original needs a successful search and original before/final checks")
+    essential = {first_search}
+    if checks:
+        essential.update([checks[0], checks[-1]])
+    if not alignment.check_script:
+        # These are solver-visible checks, not invented judge scripts or withheld tests.
+        essential.update(observed_check_indices(ledger))
+    if preserve_reads:
+        seen = set()
+        for index, row in enumerate(ledger):
+            key = successful_read_key(row)
+            if key is not None and key not in seen:
+                essential.add(index)
+                seen.add(key)
+    for index in checks[1:-1]:
+        result = ledger[index]["result"]
+        try:
+            passed = (
+                all(
+                    check_observation(
+                        result["stdout"], {r.identifier for r in alignment.requirements}
+                    ).values()
+                )
+                and result.get("exit_code", 0) == 0
+                and result.get("status") == "ok"
+            )
+        except (KeyError, ValueError):
+            passed = False
+        if not passed:
+            essential.add(index)
+    test_results = [(i, behavioral_test_failed(row)) for i, row in enumerate(ledger)]
+    failed_tests = [i for i, failed in test_results if failed is True]
+    if failed_tests:
+        last_test = max(i for i, failed in test_results if failed is not None)
+        # Preserve actual investigation/rechecks, not only the eventual green summary.
+        essential.update(range(failed_tests[0], last_test + 1))
+    original_errors = [
+        i
+        for i, row in enumerate(ledger)
+        if row["result"].get("status") == "error" or command_failure_observed(row)
+    ]
+    if original_errors:
+        essential.update(range(original_errors[0], len(ledger)))
+    return essential
+
+
+def command_failure_observed(row: dict[str, Any]) -> bool:
+    """Retain observed command errors, including masked Python/Git diagnostics."""
+    if row["tool"] != "run_command":
+        return False
+    result = row["result"]
+    output = result.get("stdout", "") + "\n" + result.get("stderr", "")
+    return (
+        result.get("exit_code", 0) != 0
+        or bool(re.search(r"^\s*Traceback \(most recent call last\):\s*$", output, re.M))
+        or bool(re.search(r"^fatal:\s", result.get("stderr", ""), re.M))
+    )
+
+
+def successful_read_key(row: dict[str, Any]) -> tuple[Any, ...] | None:
+    """Conservatively retain actual file excerpts, including common shell read routes."""
+    result = row["result"]
+    if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
+        return None
+    if row["tool"] == "read_file":
+        return (
+            row["tool"],
+            row["arguments"]["filepath"],
+            result.get("start_line"),
+            result.get("end_line"),
+            result.get("content"),
+        )
+    if row["tool"] != "run_command" or not result.get("stdout", "").strip():
+        return None
+    command = row["arguments"]["command"]
+    try:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|<>")
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:
+        return None
+    segments: list[list[str]] = [[]]
+    for token in tokens:
+        if token and set(token) <= set(";&|<>"):
+            segments.append([])
+        else:
+            segments[-1].append(token)
+    for segment in segments:
+        if not segment or not (
+            segment[0] in {"cat", "sed", "awk", "head", "tail", "grep", "rg"}
+            or segment[:2] in [["git", "grep"], ["git", "show"]]
+        ):
+            continue
+        for token in segment[1:]:
+            candidate = token.removeprefix("/workspace/")
+            if candidate.startswith(("-", "/", "../")):
+                continue
+            if re.search(r"(?:\.(?:py|md|rst|toml|yaml|yml|ini|cfg|json)|README)$", candidate):
+                return row["tool"], command, result["stdout"], result.get("stderr", "")
+    return None
+
+
+def expected_replay_errors(ledger: list[dict[str, Any]], proposal: EvidencePlan) -> dict[int, str]:
+    """Bind recoverable tool failures to selected unmodified original actions."""
+    expected = {}
+    for index, sources in enumerate(proposal.source_steps):
+        if len(sources) != 1:
+            raise ValueError("Recovery requires one exact original action per replay step")
+        result = ledger[sources[0]]["result"]
+        if result.get("status") == "error":
+            error = result.get("error_type")
+            if not isinstance(error, str) or not error or "timeout" in error.lower():
+                raise ValueError("Original failure lacks a replayable non-timeout error identity")
+            expected[index] = error
+    return expected
+
+
+def shell_invocations(command: str) -> list[list[str]]:
+    """Recognize simple shell invocations through explicit env and timeout wrappers."""
+    try:
+        lexer = shlex.shlex(command, punctuation_chars=";&|", posix=True)
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:
+        return []
+    segments: list[list[str]] = [[]]
+    for token in tokens:
+        if token and set(token) <= set(";&|"):
+            segments.append([])
+        else:
+            segments[-1].append(token)
+    invocations = []
+    for segment in segments:
+        while segment and re.fullmatch(r"[A-Za-z_]\w*=.*", segment[0], re.S):
+            segment = segment[1:]
+        if segment and segment[0] == "env":
+            segment = segment[1:]
+            if segment[:1] == ["--"]:
+                segment = segment[1:]
+            while segment and re.fullmatch(r"[A-Za-z_]\w*=.*", segment[0], re.S):
+                segment = segment[1:]
+        if segment and segment[0] == "timeout":
+            segment = segment[1:]
+            if segment[:1] == ["--"]:
+                segment = segment[1:]
+            if not segment or not re.fullmatch(r"\d+(?:\.\d+)?[smhd]?", segment[0]):
+                continue
+            segment = segment[1:]
+        if segment:
+            invocations.append(segment)
+    return invocations
+
+
+def behavioral_test_failed(row: dict[str, Any]) -> bool | None:
+    """Recognize standard executed test runners and failures hidden by shell pipelines."""
+    if row["tool"] != "run_command":
+        return None
+    test = any(
+        segment[0] == "pytest"
+        or (
+            segment[0] in {"python", "python3"}
+            and segment[1:3] in [["-m", "pytest"], ["-m", "unittest"]]
+        )
+        for segment in shell_invocations(row["arguments"].get("command", ""))
+    )
+    if not test:
+        return None
+    result = row["result"]
+    output = result.get("stdout", "") + "\n" + result.get("stderr", "")
+    return (
+        result.get("exit_code", 0) != 0
+        or result.get("status") != "ok"
+        or bool(
+            re.search(r"\b[1-9]\d* (?:failed|errors?)\b|^FAILED\b|^ERROR\b|FAILED \(", output, re.M)
+        )
+    )
+
+
+def behavior_check_observed(row: dict[str, Any], scripts: dict[str, str] | None = None) -> bool:
+    """Recognize a visible runner or inline Python assertions; semantics remain reviewed."""
+    if behavioral_test_failed(row) is not None:
+        return True
+    if row["tool"] != "run_command":
+        return False
+    command = row["arguments"].get("command", "")
+    invocations = shell_invocations(command)
+    import ast
+
+    bodies = []
+    for segment in invocations:
+        if segment[0] in {"python", "python3"} and segment[1:2] == ["-c"] and len(segment) > 2:
+            bodies.append(segment[2])
+        elif segment[0] in {"python", "python3"} and len(segment) > 1 and scripts:
+            path = segment[1].removeprefix("/workspace/")
+            if path in scripts:
+                bodies.append(scripts[path])
+    stdin_python = any(
+        segment[0] in {"python", "python3"} and segment[1:2] == ["-"] for segment in invocations
+    )
+    for match in re.finditer(
+        r"\bpython(?:3)?\s+-\s+<<-?\s*(['\"]?)(\w+)\1\s*\n(.*?)\n\s*\2(?:\n|$)",
+        command,
+        re.S,
+    ):
+        if stdin_python:
+            bodies.append(match.group(3))
+    for script in bodies:
+        try:
+            tree = ast.parse(script)
+        except SyntaxError:
+            continue
+        if any(isinstance(node, ast.Assert) for node in ast.walk(tree)):
+            return True
+    return False
+
+
+def action_targets(plan: CompactPlan) -> CompactPlan:
+    """Exclude reconstructed prose from targets, preserving every actual tool argument."""
+    return CompactPlan(
+        steps=[step.model_copy(update={"analysis": ""}) for step in plan.steps], final=""
+    )
+
+
+def compile_evidence_selection(
+    text: str,
+    ledger: list[dict[str, Any]],
+    tools: set[str],
+    limits: StudentLimits,
+    alignment: AlignmentDecision,
+    *,
+    preserve_reads: bool = False,
+) -> tuple[CompactPlan, EvidencePlan]:
+    """Select real teacher actions; the model cannot rewrite tool arguments or lineage."""
+    selection = EvidenceSelection.model_validate_json(text)
+    indices = [row.source_index for row in selection.retained_actions]
+    if indices != sorted(set(indices)) or any(index >= len(ledger) for index in indices):
+        raise ValueError("Selected original actions must be unique, in range and in causal order")
+    positions = {index: position for position, index in enumerate(indices)}
+    if any(
+        source not in positions
+        for coverage in selection.requirement_coverage
+        for source in coverage.source_indices
+    ):
+        raise ValueError("Every coverage source_index must refer to an actually retained action")
+    proposal = EvidencePlan(
+        steps=[
+            CompactAction(
+                tool_name=ledger[row.source_index]["tool"],
+                arguments=ledger[row.source_index]["arguments"],
+                analysis=row.analysis,
+            )
+            for row in selection.retained_actions
+        ],
+        source_steps=[[index] for index in indices],
+        omissions=selection.omissions,
+        requirement_coverage=[
+            RequirementCoverage(
+                identifier=coverage.identifier,
+                step_indices=[positions[index] for index in coverage.source_indices],
+                explanation=coverage.explanation,
+            )
+            for coverage in selection.requirement_coverage
+        ],
+        final=selection.final,
+    )
+    return parse_evidence_plan(
+        proposal.model_dump_json(), ledger, tools, limits, alignment, preserve_reads=preserve_reads
+    )
+
+
+def parse_evidence_plan(
+    text: str,
+    ledger: list[dict[str, Any]],
+    tools: set[str],
+    limits: StudentLimits,
+    alignment: AlignmentDecision,
+    *,
+    preserve_reads: bool = False,
+) -> tuple[CompactPlan, EvidencePlan]:
+    proposal = EvidencePlan.model_validate_json(text)
+    plan = parse_plan(
+        json.dumps({"steps": [s.model_dump() for s in proposal.steps], "final": proposal.final}),
+        tools,
+        limits,
+    )
+    if len(proposal.source_steps) != len(plan.steps) or any(
+        not indices for indices in proposal.source_steps
+    ):
+        raise ValueError("Every compact action needs original executed-action lineage")
+    retained = [index for indices in proposal.source_steps for index in indices]
+    omitted = [row.source_index for row in proposal.omissions]
+    if (
+        len(set(retained)) != len(retained)
+        or len(set(omitted)) != len(omitted)
+        or set(retained) & set(omitted)
+        or set(retained + omitted) != set(range(len(ledger)))
+    ):
+        raise ValueError(
+            "Every original action must be retained exactly once or explicitly classified as omitted"
+        )
+    protected = essential_source_indices(ledger, alignment, preserve_reads=preserve_reads)
+    if not protected <= set(retained):
+        raise ValueError(
+            "Compression removed essential original source indices: "
+            + str(sorted(protected - set(retained)))
+            + "; required: "
+            + str(sorted(protected))
+        )
+    for step, indices in zip(plan.steps, proposal.source_steps, strict=True):
+        if any(ledger[index]["tool"] != step.tool_name for index in indices):
+            raise ValueError("Compact action lineage refers to a different tool mechanism")
+        if any(index in protected for index in indices) and (
+            len(indices) != 1 or step.arguments != ledger[indices[0]]["arguments"]
+        ):
+            raise ValueError("Keep essential localization and public behavior commands unchanged")
+    expected = {r.identifier for r in alignment.requirements}
+    if {r.identifier for r in proposal.requirement_coverage} != expected or len(
+        proposal.requirement_coverage
+    ) != len(expected):
+        raise ValueError("Compression omitted an original issue requirement")
+    for row in proposal.requirement_coverage:
+        if any(not 0 <= index < len(plan.steps) for index in row.step_indices):
+            raise ValueError("Requirement coverage refers to a nonexistent step")
+    if (
+        any(
+            PRIVILEGED_TEXT.search(s.analysis) or PRIVILEGED_RATIONALE.search(s.analysis)
+            for s in plan.steps
+        )
+        or PRIVILEGED_TEXT.search(plan.final)
+        or PRIVILEGED_RATIONALE.search(plan.final)
+    ):
+        raise ValueError("Compressed student explanation mentions private answer knowledge")
+    return plan, proposal
+
+
+def check_causal_replay(
+    plan: CompactPlan | ObservedActions,
+    ledger: list[dict[str, Any]],
+    patch: str,
+    alignment: AlignmentDecision,
+    *,
+    allowed_probes: set[str] | None = None,
+) -> None:
+    """Require actual localization, visible exact edits and one unchanged differential check."""
+    if len(plan.steps) != len(ledger):
+        raise ValueError("Replay is missing actions")
+    changed = {f.path for f in PatchSet(patch)}
+    probe_paths = allowed_probes or set()
+    sources = []
+    localized = False
+    editing = []
+    check_indices = []
+    checks = []
+    for i, (step, execution) in enumerate(zip(plan.steps, ledger, strict=True)):
+        if step.tool_name != execution["tool"] or step.arguments != execution["arguments"]:
+            raise ValueError("Causal plan differs from executed actions")
+        if (
+            step.tool_name == "read_file"
+            and step.arguments.get("filepath") in changed
+            and not localized
+        ):
+            raise ValueError("Production diagnosis must follow actual repository localization")
+        if step.tool_name == "run_command":
+            command = step.arguments.get("command", "")
+            if localization_succeeded(execution):
+                localized = True
+            if alignment.check_script and is_public_check_command(command, alignment.check_script):
+                result = execution["result"]
+                if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
+                    raise ValueError("Public check must execute successfully in both states")
+                checks.append(
+                    check_observation(
+                        result["stdout"], {r.identifier for r in alignment.requirements}
+                    )
+                )
+                check_indices.append(i)
+        elif step.tool_name in {"edit_file", "write_file"}:
+            if (
+                isinstance(plan, CompactPlan)
+                and step.arguments.get("filepath") not in changed | probe_paths
+            ):
+                raise ValueError(
+                    "Student replay may edit only final production paths, not tests or scratch files"
+                )
+            if not localized:
+                raise ValueError("An edit was not preceded by actual repository localization")
+            cosmetic_document = step.arguments.get("filepath", "").endswith((".md", ".rst"))
+            if step.arguments.get("filepath") not in probe_paths and (
+                alignment.check_script or not cosmetic_document
+            ):
+                editing.append(i)
+        if (
+            step.tool_name in {"read_file", "edit_file", "write_file"}
+            and step.arguments.get("filepath") in changed
+        ):
+            sources.append((step, execution))
+    if not editing:
+        raise ValueError("No actual source edit in demonstration")
+    if alignment.check_script and (
+        len(checks) < 2
+        or not check_indices[0] < min(editing)
+        or not check_indices[-1] > max(editing)
+    ):
+        raise ValueError("Keep the same behavior check before and after all source changes")
+    if alignment.check_script and (all(checks[0].values()) or not all(checks[-1].values())):
+        raise ValueError("Replay did not demonstrate original issue FAIL-to-PASS")
+    observed_checks = observed_check_indices(ledger)
+    if not alignment.check_script and not any(
+        index > max(editing)
+        and index in observed_checks
+        and row["result"].get("status") == "ok"
+        and row["result"].get("exit_code", 0) == 0
+        and behavioral_test_failed(row) is not True
+        and not command_failure_observed(row)
+        for index, row in enumerate(ledger)
+    ):
+        raise ValueError("Keep an actually executed successful behavior check after the final edit")
+    check_probe_grounding(ledger, probe_paths)
+    # Reuse literal visibility validation without forbidding supporting caller/source reads.
+    check_guided_grounding(
+        ObservedActions(steps=[s for s, _ in sources]), [r for _, r in sources], patch
+    )
+
+
+def semantic_review_request(
+    issue: str,
+    alignment: AlignmentDecision,
+    original_ledger: list[dict[str, Any]],
+    messages: list[dict[str, Any]],
+    proposal: EvidencePlan,
+    policy: str,
+) -> list[dict[str, str]]:
+    payload = {
+        "original_issue": issue,
+        "requirements": [r.model_dump() for r in alignment.requirements],
+        "original_executed_ledger": original_ledger,
+        "executed_student_messages": messages,
+        "preservation_map": proposal.model_dump(),
+        "output_schema": TraceVerdict.model_json_schema(),
+    }
+    return [
+        {"role": "system", "content": policy},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
+
+
+def require_semantic_acceptance(verdict: TraceVerdict) -> None:
+    if (
+        verdict.decision != "accept"
+        or verdict.problems
+        or not all(
+            (
+                verdict.evidence_grounded,
+                verdict.preserves_requirements,
+                verdict.no_privileged_hindsight,
+                verdict.checks_meaningful,
+            )
+        )
+    ):
+        raise ValueError("Semantic SFT review rejected replay: " + "; ".join(verdict.problems))
