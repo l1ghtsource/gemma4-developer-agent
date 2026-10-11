@@ -33,9 +33,14 @@ occurred here. No native results or hidden expected values are supplied as feedb
 Retain relevant failure -> observation -> correction -> check sequences. Do not
 manufacture errors. Do not modify existing tests, test configuration or dependencies. New Python
 regression tests and temporary Python checks under /tmp are allowed; keep them out
-of the production patch. Prefer a compact inline assertion or targeted existing
+of the production patch. write_file/edit_file accept repository-relative paths;
+create a /tmp check through run_command with a literal heredoc, or create a new
+test_*.py inside the repository. Do not send absolute /tmp paths to file tools.
+Prefer a compact inline assertion or targeted existing
 test when it demonstrates the issue. Do not leave scratch files in the patch. Do not read external solution repositories or private
 controller files. Submit a nonempty production patch when the visible checks support it.
+Do not run unavailable lint/type-check tools or start installing them. Use existing
+tests or the small real issue check; duplicate broad checks consume student budget.
 
 Write causal local reasoning based on previous observations, never a future result.
 Never mention the private patch, teacher, gold or supplied solution in public text,

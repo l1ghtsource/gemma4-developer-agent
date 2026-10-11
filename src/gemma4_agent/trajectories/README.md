@@ -56,6 +56,14 @@ change research outcomes or select export IDs. Actual positive/negative model an
 replay gates precede a separately frozen identical100-task comparison. Preserve
 historical exports/holds and unsuccessful retries; count all fixed IDs and costs.
 
+`eligibility_citations=line_ranges` is a separately registered citation encoding:
+the judge selects inclusive one-based issue/patch line ranges, and code extracts
+the unmodified contiguous evidence. The independent audit repeats extraction from
+the actual provider answer and validates the exact effective request. This avoids
+model-added ellipses and joined quotations without weakening exclusion criteria or
+treating an invalid judgment as acceptance. The legacy `quotes` mode remains the
+default for old configurations. These modes must not change inside a frozen run.
+
 ## Historical human-approved export
 
 After the exact registered independent audit completes, manually inspect every

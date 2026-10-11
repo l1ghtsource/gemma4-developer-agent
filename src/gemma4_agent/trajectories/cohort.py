@@ -37,6 +37,8 @@ BENCHMARK_OWNERS = {
 
 
 def validate_policy(config: CollectionConfig, policy: Path) -> None:
+    if config.eligibility_citations == "line_ranges" and config.version != "teacher_factory_v6":
+        raise ValueError("Indexed eligibility evidence requires the automatic version6 factory")
     if config.version == "teacher_factory_v6":
         if config.mode != "reference_rollout" or config.rationale_mode != "actions_only":
             raise ValueError("Version6 requires reference rollout with actions-only targets")

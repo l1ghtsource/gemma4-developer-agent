@@ -76,6 +76,7 @@ def audit_rollout_record(
             patch,
             judgment,
             (root / "policy/judging/alignment.md").read_text(),
+            citations=config.eligibility_citations,
         )
     else:
         validate_alignment(alignment, task["problem_statement"], patch)

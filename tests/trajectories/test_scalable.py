@@ -9,8 +9,11 @@ from gemma4_agent.trajectories.alignment import AlignmentDecision
 from gemma4_agent.trajectories.contracts import CompactAction, CompactPlan
 from gemma4_agent.trajectories.eligibility import (
     EligibilityVerdict,
+    SourceLines,
     eligibility_alignment,
     eligibility_request,
+    parse_eligibility,
+    quote_lines,
     validate_eligibility,
 )
 from gemma4_agent.trajectories.evidence_compression import (
@@ -54,6 +57,56 @@ def test_eligibility_does_not_demand_a_judge_reproducer(verdict: EligibilityVerd
     payload = json.loads(eligibility_request(ISSUE, PATCH, [], "policy")[1]["content"])
     assert "check_script" not in payload["output_schema"]["properties"]
     assert "test_patch" not in payload
+
+
+def test_source_indices_resolve_exact_issue_text_without_model_copying(verdict) -> None:
+    issue = "Bug report\r\n\r\nThe public function returns the wrong value.\nMore context."
+    selection = verdict.model_dump()
+    selection["requirements"][0].pop("quote")
+    selection["requirements"][0]["issue_lines"] = {"first_line": 3, "last_line": 3}
+    resolved, original = parse_eligibility(json.dumps(selection), issue, PATCH, "line_ranges")
+    assert resolved.requirements[0].quote == "The public function returns the wrong value.\n"
+    assert original == selection
+    request = eligibility_request(issue, PATCH, [], "criteria", citations="line_ranges")
+    payload = json.loads(request[1]["content"])
+    assert payload["original_issue"] == issue
+    assert payload["source_lines"]["original_issue"][2] == {
+        "line": 3,
+        "text": "The public function returns the wrong value.\n",
+    }
+    assert "line_ranges" in request[0]["content"]
+
+
+@pytest.mark.parametrize(("first", "last"), [(2, 1), (1, 10), (2, 2)])
+def test_source_ranges_cannot_invent_or_select_empty_evidence(first, last):
+    with pytest.raises(ValueError, match=r"range|empty"):
+        quote_lines("Bug report\n\n", SourceLines(first_line=first, last_line=last))
+
+
+def test_indexed_rejection_still_requires_both_actual_sources(verdict):
+    selection = verdict.model_dump() | {
+        "decision": "reject",
+        "category": "unsupported_patch",
+        "requirements": [],
+        "rejection_evidence": [
+            {
+                "source": "original_issue",
+                "source_lines": {"first_line": 1, "last_line": 1},
+                "explanation": "The production change contradicts this requirement",
+            }
+        ],
+    }
+    with pytest.raises(ValueError, match="both issue and patch"):
+        parse_eligibility(json.dumps(selection), ISSUE, PATCH, "line_ranges")
+    selection["rejection_evidence"].append(
+        {
+            "source": "production_patch",
+            "source_lines": {"first_line": 5, "last_line": 6},
+            "explanation": "The actual patch removes the required behavior",
+        }
+    )
+    resolved, _ = parse_eligibility(json.dumps(selection), ISSUE, PATCH, "line_ranges")
+    assert resolved.rejection_evidence[1].quote == "-old\n+new\n"
 
 
 @pytest.mark.parametrize(
@@ -354,3 +407,28 @@ def test_a_future_script_cannot_qualify_an_earlier_execution():
         },
     ]
     assert observed_check_indices(rows) == set()
+
+
+def test_operational_judge_failures_are_not_reported_as_bad_tasks(tmp_path):
+    from gemma4_agent.trajectories.contracts import write_json
+    from gemma4_agent.trajectories.report import eligibility_funnel
+
+    judgments = {
+        "good": {"accepted": True},
+        "parse_failed": {"accepted": False, "operational_judging_failure": True},
+        "disclosed": {"accepted": False, "exclusion_category": "solution_disclosed"},
+        "unrelated": {"accepted": False, "exclusion_category": "unsupported_patch"},
+    }
+    for iid, row in judgments.items():
+        write_json(tmp_path / "artifacts" / iid / "judging/result.json", row)
+    tasks = [{"instance_id": iid} for iid in [*judgments, "waiting"]]
+    assert eligibility_funnel(tmp_path, tasks) == {
+        "eligible": 1,
+        "operational_judging_failure": 1,
+        "excluded_solution_disclosed": 1,
+        "excluded_unsupported_patch": 1,
+        "pending": 1,
+    }
+    write_json(tmp_path / "artifacts/good/result.json", {"judging": {"result_sha256": "changed"}})
+    with pytest.raises(ValueError, match="differs from its checkpoint"):
+        eligibility_funnel(tmp_path, tasks)

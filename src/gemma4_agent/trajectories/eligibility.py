@@ -27,12 +27,93 @@ class EligibilityVerdict(StrictRecord):
     uncertainties: list[str]
 
 
+class SourceLines(StrictRecord):
+    first_line: int = Field(ge=1)
+    last_line: int = Field(ge=1)
+
+
+class RequirementSelection(StrictRecord):
+    identifier: str = Field(min_length=1)
+    issue_lines: SourceLines
+    meaning: str = Field(min_length=5)
+    patch_paths: list[str]
+
+
+class RejectionSelection(StrictRecord):
+    source: Literal["original_issue", "production_patch"]
+    source_lines: SourceLines
+    explanation: str = Field(min_length=12)
+
+
+class EligibilitySelection(StrictRecord):
+    decision: Literal["accept", "reject"]
+    category: Literal["eligible", "solution_disclosed", "unsupported_patch"]
+    reason: str = Field(min_length=12)
+    requirements: list[RequirementSelection]
+    rejection_evidence: list[RejectionSelection]
+    uncertainties: list[str]
+
+
+def quote_lines(source: str, span: SourceLines) -> str:
+    """Extract a contiguous literal span; models select indices instead of copying text."""
+    lines = source.splitlines(keepends=True)
+    if not 1 <= span.first_line <= span.last_line <= len(lines):
+        raise ValueError(f"Source line range must lie within 1..{len(lines)}")
+    quote = "".join(lines[span.first_line - 1 : span.last_line])
+    if len(quote.strip()) < 3:
+        raise ValueError("Selected evidence is empty or shorter than three characters")
+    return quote
+
+
+def parse_eligibility(
+    text: str, issue: str, patch: str, citations: Literal["quotes", "line_ranges"] = "quotes"
+) -> tuple[EligibilityVerdict, dict[str, Any] | None]:
+    """Resolve model-selected evidence against the exact supplied source bytes."""
+    if citations == "quotes":
+        verdict = EligibilityVerdict.model_validate_json(text)
+        selection = None
+    else:
+        selected = EligibilitySelection.model_validate_json(text)
+        verdict = EligibilityVerdict(
+            decision=selected.decision,
+            category=selected.category,
+            reason=selected.reason,
+            requirements=[
+                IssueRequirement(
+                    identifier=row.identifier,
+                    quote=quote_lines(issue, row.issue_lines),
+                    meaning=row.meaning,
+                    patch_paths=row.patch_paths,
+                )
+                for row in selected.requirements
+            ],
+            rejection_evidence=[
+                RejectionEvidence(
+                    source=row.source,
+                    quote=quote_lines(
+                        issue if row.source == "original_issue" else patch, row.source_lines
+                    ),
+                    explanation=row.explanation,
+                )
+                for row in selected.rejection_evidence
+            ],
+            uncertainties=selected.uncertainties,
+        )
+        selection = selected.model_dump()
+    validate_eligibility(verdict, issue, patch)
+    return verdict, selection
+
+
 def validate_eligibility(verdict: EligibilityVerdict, issue: str, patch: str) -> None:
     """Missing reproducer machinery is never evidence that a task is unsuitable."""
     paths = {file.path for file in PatchSet(patch)}
     for requirement in verdict.requirements:
         if " ".join(requirement.quote.split()) not in " ".join(issue.split()):
-            raise ValueError("Eligibility requirement must quote a contiguous original issue span")
+            raise ValueError(
+                f"Requirement {requirement.identifier!r} has a nonliteral quote: "
+                f"{requirement.quote!r}. Copy one contiguous original issue span without "
+                "ellipses or joining separated excerpts."
+            )
         if verdict.decision == "accept" and (
             not requirement.patch_paths or not set(requirement.patch_paths) <= paths
         ):
@@ -51,7 +132,10 @@ def validate_eligibility(verdict: EligibilityVerdict, issue: str, patch: str) ->
     for row in verdict.rejection_evidence:
         source = issue if row.source == "original_issue" else patch
         if " ".join(row.quote.split()) not in " ".join(source.split()):
-            raise ValueError("Rejection evidence is absent from its claimed original source")
+            raise ValueError(
+                f"Rejection quote {row.quote!r} is absent from {row.source}. "
+                "Copy an exact contiguous span without reformulating or joining excerpts."
+            )
     sources = {row.source for row in verdict.rejection_evidence}
     if "original_issue" not in sources or (
         verdict.category == "unsupported_patch" and "production_patch" not in sources
@@ -62,16 +146,40 @@ def validate_eligibility(verdict: EligibilityVerdict, issue: str, patch: str) ->
 
 
 def eligibility_request(
-    issue: str, patch: str, sources: list[dict[str, Any]], policy: str, error: str = ""
+    issue: str,
+    patch: str,
+    sources: list[dict[str, Any]],
+    policy: str,
+    error: str = "",
+    *,
+    citations: Literal["quotes", "line_ranges"] = "quotes",
 ) -> list[dict[str, str]]:
     payload = {
         "original_issue": issue,
         "production_patch": patch,
         "actual_base_source": sources,
-        "output_schema": EligibilityVerdict.model_json_schema(),
+        "output_schema": (
+            EligibilitySelection if citations == "line_ranges" else EligibilityVerdict
+        ).model_json_schema(),
         "previous_schema_error": error,
         "scope": "Eligibility only. No executable check, native labels or test_patch are supplied.",
     }
+    if citations == "line_ranges":
+        payload["source_lines"] = {
+            name: [
+                {"line": number, "text": text}
+                for number, text in enumerate(source.splitlines(keepends=True), 1)
+            ]
+            for name, source in [("original_issue", issue), ("production_patch", patch)]
+        }
+        policy += (
+            "\nCitation mode: line_ranges. Return EligibilitySelection JSON from the supplied "
+            "schema, not copied quotations. For requirements select issue_lines; for rejection "
+            "evidence select source_lines. first_line and last_line are inclusive, one-based "
+            "indices in source_lines for the claimed source. The executor extracts the literal "
+            "text. Use one short contiguous range per objective/evidence. Do not invent line "
+            "numbers, quote fields or merge separated spans. Eligibility criteria are unchanged."
+        )
     return [
         {"role": "system", "content": policy},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
@@ -134,24 +242,39 @@ async def judge_eligibility(
                 config,
                 stage / "proposal",
                 eligibility_request(
-                    task["problem_statement"], patch, sources, policy.read_text(), error
+                    task["problem_statement"],
+                    patch,
+                    sources,
+                    policy.read_text(),
+                    error,
+                    citations=config.eligibility_citations,
                 ),
             )
-            verdict = EligibilityVerdict.model_validate_json(text)
-            validate_eligibility(verdict, task["problem_statement"], patch)
+            verdict, selection = parse_eligibility(
+                text, task["problem_statement"], patch, config.eligibility_citations
+            )
             record["eligibility"] = verdict.model_dump()
+            if selection is not None:
+                record["citation_selection"] = selection
             if verdict.decision == "reject":
                 # A second reviewer does not see the first verdict: confirm concrete exclusions only.
                 text, _ = await structured_call(
                     config,
                     stage / "confirmation",
                     eligibility_request(
-                        task["problem_statement"], patch, sources, policy.read_text()
+                        task["problem_statement"],
+                        patch,
+                        sources,
+                        policy.read_text(),
+                        citations=config.eligibility_citations,
                     ),
                 )
-                confirmation = EligibilityVerdict.model_validate_json(text)
-                validate_eligibility(confirmation, task["problem_statement"], patch)
+                confirmation, selection = parse_eligibility(
+                    text, task["problem_statement"], patch, config.eligibility_citations
+                )
                 record["confirmation"] = confirmation.model_dump()
+                if selection is not None:
+                    record["confirmation_citation_selection"] = selection
                 if confirmation.decision == "reject" and confirmation.category == verdict.category:
                     record.update(reason=verdict.reason, exclusion_category=verdict.category)
                     write_json(directory / "result.json", record)
@@ -180,25 +303,42 @@ async def judge_eligibility(
 
 
 def audit_eligibility(
-    directory: Path, issue: str, patch: str, judgment: dict[str, Any], policy: str
+    directory: Path,
+    issue: str,
+    patch: str,
+    judgment: dict[str, Any],
+    policy: str,
+    *,
+    citations: Literal["quotes", "line_ranges"] = "quotes",
 ) -> None:
     from gemma4_agent.trajectories.audit import check_provider_lineage
 
     stage = directory / f"attempt-{judgment['selected_attempt']}"
-    verdict = EligibilityVerdict.model_validate_json((stage / "proposal/answer.txt").read_text())
-    validate_eligibility(verdict, issue, patch)
+    verdict, selection = parse_eligibility(
+        (stage / "proposal/answer.txt").read_text(), issue, patch, citations
+    )
+    if selection is not None and selection != judgment["citation_selection"]:
+        raise ValueError("Eligibility source indices differ from the actual provider answer")
     inputs = json.loads((directory / "inputs.json").read_text())
     request = json.loads((stage / "proposal/effective_request.json").read_text())
     payload = json.loads(request[1]["content"])
     if request != eligibility_request(
-        issue, patch, inputs["actual_base_source"], policy, payload["previous_schema_error"]
+        issue,
+        patch,
+        inputs["actual_base_source"],
+        policy,
+        payload["previous_schema_error"],
+        citations=citations,
     ):
         raise ValueError("Eligibility reviewer received changed policy or additional private data")
     if (
         payload["original_issue"] != issue
         or payload["production_patch"] != patch
         or payload["actual_base_source"] != inputs["actual_base_source"]
-        or payload["output_schema"] != EligibilityVerdict.model_json_schema()
+        or payload["output_schema"]
+        != (
+            EligibilitySelection if citations == "line_ranges" else EligibilityVerdict
+        ).model_json_schema()
     ):
         raise ValueError("Eligibility reviewer received changed input")
     check_provider_lineage(
@@ -209,13 +349,14 @@ def audit_eligibility(
     if verdict.decision == "reject":
         confirmed_request = json.loads((stage / "confirmation/effective_request.json").read_text())
         if confirmed_request != eligibility_request(
-            issue, patch, inputs["actual_base_source"], request[0]["content"]
+            issue, patch, inputs["actual_base_source"], policy, citations=citations
         ):
             raise ValueError("Second eligibility review was contaminated by prior verdicts")
-        confirmation = EligibilityVerdict.model_validate_json(
-            (stage / "confirmation/answer.txt").read_text()
+        confirmation, selection = parse_eligibility(
+            (stage / "confirmation/answer.txt").read_text(), issue, patch, citations
         )
-        validate_eligibility(confirmation, issue, patch)
+        if selection is not None and selection != judgment["confirmation_citation_selection"]:
+            raise ValueError("Second reviewer source indices changed")
         check_provider_lineage(
             stage / "confirmation", json.loads((stage / "confirmation/usage.json").read_text())
         )

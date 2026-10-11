@@ -9,6 +9,35 @@ from gemma4_agent.trajectories.contracts import digest, write_json
 from gemma4_agent.trajectories.pipeline import validate_inputs
 
 
+def eligibility_funnel(root: Path, tasks: list[dict[str, Any]]) -> dict[str, int]:
+    """Keep technical judgment failures distinct from evidenced task exclusions."""
+    counts: Counter[str] = Counter()
+    for task in tasks:
+        directory = root / "artifacts" / task["instance_id"]
+        judgment_path = directory / "judging/result.json"
+        checkpoint = directory / "result.json"
+        if not judgment_path.exists():
+            counts["before_judgment_failure" if checkpoint.exists() else "pending"] += 1
+            continue
+        judgment = json.loads(judgment_path.read_text())
+        if checkpoint.exists():
+            result = json.loads(checkpoint.read_text())
+            if result.get("judging") and result["judging"]["result_sha256"] != digest(
+                judgment_path
+            ):
+                raise ValueError("Eligibility funnel evidence differs from its checkpoint")
+        if judgment["accepted"]:
+            category = "eligible"
+        elif judgment.get("operational_judging_failure"):
+            category = "operational_judging_failure"
+        elif judgment.get("exclusion_category") in {"solution_disclosed", "unsupported_patch"}:
+            category = "excluded_" + judgment["exclusion_category"]
+        else:
+            category = "unclassified_judgment_failure"
+        counts[category] += 1
+    return dict(counts)
+
+
 def collection_report(root: Path, *, require_complete: bool = False) -> dict[str, Any]:
     config, manifest = validate_inputs(root)
     tasks = list(map(json.loads, (root / "tasks.jsonl").read_text().splitlines()))
@@ -134,6 +163,8 @@ def collection_report(root: Path, *, require_complete: bool = False) -> dict[str
             ),
             scope="Privileged actual teacher rollouts after issue/patch judgment, dependency-closed compression and causal replay; not blind teacher pass@1. All100 IDs, costs and skips retained. No Gemma training/deployment quality claim.",
         )
+        if config.version == "teacher_factory_v6":
+            report["eligibility_funnel"] = eligibility_funnel(root, tasks)
     return report
 
 
