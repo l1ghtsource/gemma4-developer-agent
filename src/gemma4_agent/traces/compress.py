@@ -339,7 +339,13 @@ def hidden_test_markers(test_patch: str) -> set[str]:
 
 
 def mentions_hidden_tests(trajectory: Trajectory, test_patch: str) -> bool:
-    text = " ".join(f"{s.reasoning} {s.content}" for s in trajectory.steps) + trajectory.final_text
+    text = " ".join(
+        [
+            *(f"{step.reasoning} {step.content}" for step in trajectory.steps),
+            trajectory.final_text,
+            *trajectory.summaries,
+        ]
+    )
     return any(
         re.search(rf"(?<!\w){re.escape(marker)}(?!\w)", text)
         for marker in hidden_test_markers(test_patch)

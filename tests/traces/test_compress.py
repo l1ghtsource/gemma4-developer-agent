@@ -1,3 +1,4 @@
+from dataclasses import replace
 from itertools import count
 from typing import Any
 
@@ -18,6 +19,7 @@ from gemma4_agent.traces.compress import (
     tool_error,
 )
 from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
+from tests.traces.conftest import TEST_PATCH
 from tests.traces.tool_results import (
     BUDGET_EXCEEDED,
     COMMAND_TIMEOUT,
@@ -329,6 +331,14 @@ def test_mentions_of_hidden_tests_are_flagged() -> None:
     assert not mentions_hidden_tests(thinking("see tests/test_fields.py"), EXISTING_TEST_FILE)
     assert mentions_hidden_tests(thinking("run /workspace/tests/test_new.py"), NEW_TEST_FILE)
     assert mentions_hidden_tests(thinking("check tests/sub/__init__.py"), NEW_SUPPORT_FILES)
+
+
+def test_a_summary_that_names_a_hidden_test_is_flagged() -> None:
+    step = Step("look", "", (ToolCall("c1", "read_file", {"filepath": "a.py"}),), ("{}",))
+    clean = Trajectory("t", "s", (step,), "Done.")
+    leaking = replace(clean, summaries=("Next run test_flags_none to confirm.",))
+    assert not mentions_hidden_tests(clean, TEST_PATCH)
+    assert mentions_hidden_tests(leaking, TEST_PATCH)
 
 
 def test_hidden_markers_match_whole_names_only() -> None:

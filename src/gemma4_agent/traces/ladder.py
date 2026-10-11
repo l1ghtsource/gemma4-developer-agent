@@ -93,11 +93,12 @@ def replay_level(
         result.command_seconds,
         summaries=len(replayed.summaries),
     )
+    judged = replace(variant, summaries=replayed.summaries)
     verdict = acceptance(
         replay_complete=model.complete and result.error is None,
         resolved=verification.resolved,
         cost=cost,
-        trajectory=variant,
+        trajectory=judged,
         test_patch=task.test_patch,
         usage_complete=result.clock_complete,
         http_errors=result.http_errors,

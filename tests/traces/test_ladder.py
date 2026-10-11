@@ -16,6 +16,7 @@ from gemma4_agent.traces.ladder import (
     counted_cost,
     ladder_variants,
     native_reasons,
+    replay_level,
 )
 from gemma4_agent.traces.replay import Acceptance
 from gemma4_agent.traces.tasks import TaskRecord
@@ -191,6 +192,19 @@ def test_counted_cost_takes_turns_and_summaries_from_the_audit() -> None:
     cost = counted_cost(record, trajectory)
     assert (cost.tool_calls, cost.turns, cost.summaries, cost.compacted) == (11, 13, 1, True)
     assert cost.l4_seconds == recorded.l4_seconds
+
+
+def pilot_v1_record() -> dict[str, Any]:
+    """A pilot-v1 rollout status: the summary call counted as a turn, no summaries field."""
+    cost = asdict(trace_cost([(3171, 198)] * 14, 11, 3.2))
+    cost.update(turns=14, compacted=True)
+    del cost["summaries"]
+    phase1 = {"clock_complete": True, "http_errors": [], "error": None}
+    return {"resolved": True, "cost": cost, "phase1": phase1}
+
+
+def test_a_compacted_bounded_run_is_accepted_natively(make_task: Callable[..., TaskRecord]) -> None:
+    assert native_reasons(make_task(), pilot_v1_record(), COMPACTED) == []
 
 
 def test_native_reasons_reject_harness_errors_and_exhausted_budgets(
@@ -514,3 +528,54 @@ def test_replay_level_checks_replayed_actions_and_counts_their_tools(
     assert attempt["reasons"] == ["action_failed:1:edit_file:FileEditError"]
     assert cost.tool_calls == 2
     assert attempt["cost"]["tool_calls"] == 2
+
+
+def test_replay_level_judges_the_summaries_written_during_replay(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    call = {"id": "c1", "type": "function", "function": {"name": "submit_patch", "arguments": "{}"}}
+    variant = Trajectory(
+        "t",
+        "s",
+        (Step("", "", (ToolCall("c1", "submit_patch", {}),), ('{"status": "ok"}',)),),
+        "Done.",
+    )
+
+    async def fake_replay(
+        task: TaskRecord, trajectory: Trajectory, submission: Path, output: Path, port: int
+    ) -> tuple[Phase1Result, Any]:
+        audit(
+            output,
+            [
+                {
+                    "request": {"messages": []},
+                    "message": {"role": "assistant", "tool_calls": [call]},
+                },
+                {
+                    "request": {"messages": [{"role": "user", "content": "summarize"}]},
+                    "kind": "official_compaction",
+                    "message": {"role": "assistant", "content": "Then run test_flags_none."},
+                },
+                {
+                    "request": {
+                        "messages": [
+                            {"role": "tool", "tool_call_id": "c1", "content": '{"status": "ok"}'}
+                        ]
+                    },
+                    "message": {"role": "assistant", "content": "Done."},
+                },
+            ],
+        )
+        result = Phase1Result(
+            "diff", None, 0, 3, 10.0, 9.0, True, ((100, 10), (50, 5), (120, 3)), ()
+        )
+        return result, SimpleNamespace(complete=True, errors=[])
+
+    monkeypatch.setattr(ladder, "replay", fake_replay)
+    monkeypatch.setattr(ladder, "verify_patch", lambda *_: SimpleNamespace(resolved=True))
+    verdict, cost, _ = replay_level(make_task(), "L0", variant, tmp_path, tmp_path, 0)
+    assert "hidden_test_mention" in verdict.reasons
+    assert (cost.turns, cost.summaries) == (2, 1)
