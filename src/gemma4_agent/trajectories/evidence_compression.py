@@ -164,7 +164,9 @@ def evidence_request(
     payload = {
         "original_issue": issue,
         "requirements": [r.model_dump() for r in alignment.requirements],
-        "public_check_command": public_check_command(alignment.check_script),
+        "public_check_command": public_check_command(alignment.check_script)
+        if alignment.check_script
+        else None,
         "successful_rollout": {
             "executed_tools": [
                 {"source_index": index, **row}
@@ -219,12 +221,18 @@ def essential_source_indices(
         index
         for index, row in enumerate(ledger)
         if row["tool"] == "run_command"
+        and alignment.check_script
         and is_public_check_command(row["arguments"].get("command", ""), alignment.check_script)
     ]
     first_search = next((i for i, row in enumerate(ledger) if localization_succeeded(row)), None)
-    if len(checks) < 2 or first_search is None:
+    if (alignment.check_script and len(checks) < 2) or first_search is None:
         raise ValueError("Original needs a successful search and original before/final checks")
-    essential = {checks[0], checks[-1], first_search}
+    essential = {first_search}
+    if checks:
+        essential.update([checks[0], checks[-1]])
+    if not alignment.check_script:
+        # These are solver-visible checks, not invented judge scripts or withheld tests.
+        essential.update(i for i, row in enumerate(ledger) if behavior_check_observed(row))
     if preserve_reads:
         seen = set()
         for index, row in enumerate(ledger):
@@ -335,29 +343,54 @@ def expected_replay_errors(ledger: list[dict[str, Any]], proposal: EvidencePlan)
     return expected
 
 
+def shell_invocations(command: str) -> list[list[str]]:
+    """Recognize simple shell invocations through explicit env and timeout wrappers."""
+    try:
+        lexer = shlex.shlex(command, punctuation_chars=";&|", posix=True)
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:
+        return []
+    segments: list[list[str]] = [[]]
+    for token in tokens:
+        if token and set(token) <= set(";&|"):
+            segments.append([])
+        else:
+            segments[-1].append(token)
+    invocations = []
+    for segment in segments:
+        while segment and re.fullmatch(r"[A-Za-z_]\w*=.*", segment[0], re.S):
+            segment = segment[1:]
+        if segment and segment[0] == "env":
+            segment = segment[1:]
+            if segment[:1] == ["--"]:
+                segment = segment[1:]
+            while segment and re.fullmatch(r"[A-Za-z_]\w*=.*", segment[0], re.S):
+                segment = segment[1:]
+        if segment and segment[0] == "timeout":
+            segment = segment[1:]
+            if segment[:1] == ["--"]:
+                segment = segment[1:]
+            if not segment or not re.fullmatch(r"\d+(?:\.\d+)?[smhd]?", segment[0]):
+                continue
+            segment = segment[1:]
+        if segment:
+            invocations.append(segment)
+    return invocations
+
+
 def behavioral_test_failed(row: dict[str, Any]) -> bool | None:
     """Recognize standard executed test runners and failures hidden by shell pipelines."""
     if row["tool"] != "run_command":
         return None
-    try:
-        lexer = shlex.shlex(
-            row["arguments"].get("command", ""), punctuation_chars=";&|", posix=True
+    test = any(
+        segment[0] == "pytest"
+        or (
+            segment[0] in {"python", "python3"}
+            and segment[1:3] in [["-m", "pytest"], ["-m", "unittest"]]
         )
-        lexer.whitespace_split = True
-        tokens = list(lexer)
-    except ValueError:
-        return None
-    beginning = True
-    test = False
-    for index, token in enumerate(tokens):
-        if token and set(token) <= set(";&|"):
-            beginning = True
-        elif beginning:
-            test |= token == "pytest" or (
-                token in {"python", "python3"}
-                and tokens[index + 1 : index + 3] in [["-m", "pytest"], ["-m", "unittest"]]
-            )
-            beginning = False
+        for segment in shell_invocations(row["arguments"].get("command", ""))
+    )
     if not test:
         return None
     result = row["result"]
@@ -368,6 +401,47 @@ def behavioral_test_failed(row: dict[str, Any]) -> bool | None:
         or bool(
             re.search(r"\b[1-9]\d* (?:failed|errors?)\b|^FAILED\b|^ERROR\b|FAILED \(", output, re.M)
         )
+    )
+
+
+def behavior_check_observed(row: dict[str, Any]) -> bool:
+    """Recognize a visible runner or inline Python assertions; semantics remain reviewed."""
+    if behavioral_test_failed(row) is not None:
+        return True
+    if row["tool"] != "run_command":
+        return False
+    command = row["arguments"].get("command", "")
+    invocations = shell_invocations(command)
+    import ast
+
+    scripts = []
+    for segment in invocations:
+        if segment[0] in {"python", "python3"} and segment[1:2] == ["-c"] and len(segment) > 2:
+            scripts.append(segment[2])
+    stdin_python = any(
+        segment[0] in {"python", "python3"} and segment[1:2] == ["-"] for segment in invocations
+    )
+    for match in re.finditer(
+        r"\bpython(?:3)?\s+-\s+<<-?\s*(['\"]?)(\w+)\1\s*\n(.*?)\n\s*\2(?:\n|$)",
+        command,
+        re.S,
+    ):
+        if stdin_python:
+            scripts.append(match.group(3))
+    for script in scripts:
+        try:
+            tree = ast.parse(script)
+        except SyntaxError:
+            continue
+        if any(isinstance(node, ast.Assert) for node in ast.walk(tree)):
+            return True
+    return False
+
+
+def action_targets(plan: CompactPlan) -> CompactPlan:
+    """Exclude reconstructed prose from targets, preserving every actual tool argument."""
+    return CompactPlan(
+        steps=[step.model_copy(update={"analysis": ""}) for step in plan.steps], final=""
     )
 
 
@@ -511,7 +585,7 @@ def check_causal_replay(
             command = step.arguments.get("command", "")
             if localization_succeeded(execution):
                 localized = True
-            if is_public_check_command(command, alignment.check_script):
+            if alignment.check_script and is_public_check_command(command, alignment.check_script):
                 result = execution["result"]
                 if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
                     raise ValueError("Public check must execute successfully in both states")
@@ -528,21 +602,34 @@ def check_causal_replay(
                 )
             if not localized:
                 raise ValueError("An edit was not preceded by actual repository localization")
-            editing.append(i)
+            cosmetic_document = step.arguments.get("filepath", "").endswith((".md", ".rst"))
+            if alignment.check_script or not cosmetic_document:
+                editing.append(i)
         if (
             step.tool_name in {"read_file", "edit_file", "write_file"}
             and step.arguments.get("filepath") in changed
         ):
             sources.append((step, execution))
-    if (
-        not editing
-        or len(checks) < 2
+    if not editing:
+        raise ValueError("No actual source edit in demonstration")
+    if alignment.check_script and (
+        len(checks) < 2
         or not check_indices[0] < min(editing)
         or not check_indices[-1] > max(editing)
     ):
         raise ValueError("Keep the same behavior check before and after all source changes")
-    if all(checks[0].values()) or not all(checks[-1].values()):
+    if alignment.check_script and (all(checks[0].values()) or not all(checks[-1].values())):
         raise ValueError("Replay did not demonstrate original issue FAIL-to-PASS")
+    if not alignment.check_script and not any(
+        index > max(editing)
+        and behavior_check_observed(row)
+        and row["result"].get("status") == "ok"
+        and row["result"].get("exit_code", 0) == 0
+        and behavioral_test_failed(row) is not True
+        and not command_failure_observed(row)
+        for index, row in enumerate(ledger)
+    ):
+        raise ValueError("Keep an actually executed successful behavior check after the final edit")
     # Reuse literal visibility validation without forbidding supporting caller/source reads.
     check_guided_grounding(
         ObservedActions(steps=[s for s, _ in sources]), [r for _, r in sources], patch

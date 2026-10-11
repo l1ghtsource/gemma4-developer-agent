@@ -11,7 +11,65 @@ pinned artifacts. Teacher substitutions include GLM-5.3-Flash, 128K context, lar
 budgets and permission for targeted behavioral checks. They are not an unchanged
 Gemma baseline. No training or Kaggle submission occurs here.
 
-## Current three-stage collection
+## Automated collection revision
+
+On2026-10-11 the user replaced manual final selection with a scalable automatic
+pipeline. Version6 uses `reference_rollout` and `rationale_mode=actions_only`.
+[Eligibility](prompts/eligibility.md) excludes only disclosed complete solutions or
+essential patch behavior unsupported by the issue and base. Concrete verbatim
+evidence and a separate review are required for an exclusion; disputed rejections
+with an accepted second verdict proceed. Missing or malformed public reproducers
+are generation failures, never task-mismatch evidence. Model/schema failures remain
+operational outcomes with their own category. Native verified task provenance and
+evaluation-family isolation remain unchanged.
+
+[The teacher](prompts/rollout_scalable.md) discovers actual source and callers, edits
+from visible source and constructs executable checks after API inspection. Identical
+before/after assertions are encouraged; a successful visible behavioral check after
+the final edit is mandatory. A failing baseline is not mandatory when unavailable:
+the controller still verifies actual required native F2P/P2P twice for both patches.
+No native labels or outputs enter teacher or compressor retries.
+
+[The compressor](prompts/compression_actions.md) selects original action indices,
+retains distinct supporting source reads, exact-edit dependencies, real checks and
+error recovery, and replays unchanged arguments from clean base. It cannot invent
+observations. OCI/containerd manifest identities must derive from the pinned archive
+and its original configuration digest; an arbitrary image tag never establishes
+environment equivalence. Reconstructed intention/final prose is excluded from student targets
+deterministically; originals and selector prose remain diagnostic artifacts. This
+is action SFT, not distillation of private reasoning. It removes a source of hindsight
+and inaccurate summaries without dropping the actual investigation. Two fresh
+[automatic reviews](prompts/actions_review.md), independent lineage/usage/native
+audits and Gemma limits/masks gate export. Reviews are fallible and no absolute
+semantic guarantee or student benefit is claimed.
+
+Version6 audit writes `sft-approved.jsonl` and `automatic-approval.json` from records
+that pass the full automatic audit. There is no per-record human selection. Manual
+inspection calibrates diagnostics and improves shared code/policies; it does not
+change research outcomes or select export IDs. Actual positive/negative model and
+replay gates precede a separately frozen identical100-task comparison. Preserve
+historical exports/holds and unsuccessful retries; count all fixed IDs and costs.
+
+## Historical human-approved export
+
+After the exact registered independent audit completes, manually inspect every
+automatic acceptance. Store one `manual_causal_trace_review_v1` JSON decision per
+ID in the experiment's `artifacts/manual-quality-review/`: include complete review
+scope, findings, attempts and SHA256 of the inspected `sft.json`, `tools.jsonl`,
+`evidence-plan.json` and `patch.diff`. A held example requires a reason. Semantic
+approval remains `approve_pending_complete_audit`; it does not alter producer data.
+
+Run `python -m scripts.trajectories.curate --root ROOT --reviews REVIEWS --output OUT
+--experiment EXPERIMENT` from the repository root or a separately registered analysis
+snapshot. The reusable curator refuses incomplete outcomes/audits, missing or changed
+manual evidence, foreign identities and empty approved exports. It creates a separate
+`sft-manual-approved.jsonl` and `provenance.json` only for records passing both checks.
+The provenance retains all human decisions, honest planned denominators, audit/run
+hashes and total provider cost including unknown usage. Automatic records, audited
+exports and held originals remain unchanged. This prepares data; it does not train
+or certify student solving quality.
+
+## Historical three-stage collection
 
 The user requested `mode=reference_rollout`, `version=teacher_factory_v4` after the
 semantic review of the96-record reconstruction export. The old reference catalog
@@ -153,7 +211,7 @@ solver or overwrites results.
 Repository checks use Python 3.13 with `uv run --locked`. Live ADK execution uses
 the pinned official Python 3.12 evaluator environment and its SDK. Transformers
 5.13.1 is declared in the `trajectories` extra. The native environment archives use
-a dedicated Docker socket, immutable images, no network, no host credentials or
+a configured local Docker socket, immutable images, no network, no host credentials or
 evaluator mounts, a read-only root and an unprivileged writable workspace.
 
 CLI entry point: `python -m scripts.trajectories.collect`. `prepare` requires
@@ -270,22 +328,3 @@ Keep bulk data on the node and synchronize only code and compact research eviden
 Unknown benchmark or teacher pretraining overlap remains explicit. The isolation
 claim is limited to declared evaluation owners and conservative public benchmark
 exclusions. No unseen-repository quality claim follows from this pilot.
-
-## Human-approved export
-
-After the exact registered independent audit completes, manually inspect every
-automatic acceptance. Store one `manual_causal_trace_review_v1` JSON decision per
-ID in the experiment's `artifacts/manual-quality-review/`: include complete review
-scope, findings, attempts and SHA256 of the inspected `sft.json`, `tools.jsonl`,
-`evidence-plan.json` and `patch.diff`. A held example requires a reason. Semantic
-approval remains `approve_pending_complete_audit`; it does not alter producer data.
-
-Run `python -m scripts.trajectories.curate --root ROOT --reviews REVIEWS --output OUT
---experiment EXPERIMENT` from the repository root or a separately registered analysis
-snapshot. The reusable curator refuses incomplete outcomes/audits, missing or changed
-manual evidence, foreign identities and empty approved exports. It creates a separate
-`sft-manual-approved.jsonl` and `provenance.json` only for records passing both checks.
-The provenance retains all human decisions, honest planned denominators, audit/run
-hashes and total provider cost including unknown usage. Automatic records, audited
-exports and held originals remain unchanged. This prepares data; it does not train
-or certify student solving quality.

@@ -108,6 +108,20 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+On2026-10-11 the user rejected the low-yield manual-selection factory and authorized
+a scalable automatic revision. The current gate is version6 eligibility limited to
+complete solution disclosure or essential issue/patch mismatch, real reference-aware
+tool generation, evidence-preserving actions-only compression and clean replay,
+followed by automatic semantic/native/lineage/token acceptance. Manual observations
+are diagnostic feedback, not per-record export decisions. The implementation owner is
+[the trajectory component](../../src/gemma4_agent/trajectories/README.md#automated-collection-revision).
+Run actual positive/negative and previously failing technical cases before a fresh,
+separately frozen comparison retaining the100 IDs and environments. Historical350
+and its manual subset remain immutable; new results must distinguish eligibility,
+generation, compression, execution, native and operational failures. Do not conflate
+failed public-check construction with proven bad tasks. No training is authorized.
+The completion statements below describe the prior factory, not the current gate.
+
 On2026-10-10 the user stopped harness search and authorized implementation of a
 100-task verified teacher-trajectory pilot for later SFT/RL. Experiments339–344
 are aborted and inconclusive; preserve their frozen inputs and partial outcomes.
@@ -159,7 +173,7 @@ meaningful search, visible source diagnosis and unchanged public base/current ch
 followed by a separately frozen identical100-task collection and independent audit.
 Compression must preserve necessary causal evidence; context overflow rejects instead
 of silently discarding it. Implementation and prompt ownership are in the
-[trajectory component](../../src/gemma4_agent/trajectories/README.md#current-three-stage-collection).
+[trajectory component](../../src/gemma4_agent/trajectories/README.md#historical-three-stage-collection).
 No training starts from this change.
 
 [Experiment349](../../experiments/2026-10-11_349_glm-reference-rollout-quality100/experiment.md)

@@ -66,26 +66,39 @@ def audit_rollout_record(
         or digest(judging / "production.diff") != judgment["production_patch_sha256"]
     ):
         raise ValueError("Issue/patch judgment input or acceptance changed")
-    validate_alignment(alignment, task["problem_statement"], patch)
-    if (selected / "public_check.py").read_text() != alignment.check_script:
-        raise ValueError("Executed public check differs from declared issue assertions")
-    confirmation = AlignmentConfirmation.model_validate(judgment["confirmation"])
-    if confirmation.decision != "accept" or confirmation.problems:
-        raise ValueError("Judge confirmation did not approve original acceptance criteria")
-    if judgment["versions"] != json.loads((selected / "probes.json").read_text()):
-        raise ValueError("Public behavior evidence changed")
-    check_differential(judgment["versions"], alignment.requirements)
-    for stage in (selected / "proposal", selected / "confirmation", short_dir / "semantic-review"):
-        check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
-    if (
-        AlignmentDecision.model_validate_json((selected / "proposal/answer.txt").read_text())
-        != alignment
-        or AlignmentConfirmation.model_validate_json(
-            (selected / "confirmation/answer.txt").read_text()
+    if config.version == "teacher_factory_v6":
+        from gemma4_agent.trajectories.eligibility import audit_eligibility
+
+        audit_eligibility(
+            judging,
+            task["problem_statement"],
+            patch,
+            judgment,
+            (root / "policy/judging/alignment.md").read_text(),
         )
-        != confirmation
-    ):
-        raise ValueError("Judgment differs from original provider answers")
+    else:
+        validate_alignment(alignment, task["problem_statement"], patch)
+        if (selected / "public_check.py").read_text() != alignment.check_script:
+            raise ValueError("Executed public check differs from declared issue assertions")
+        confirmation = AlignmentConfirmation.model_validate(judgment["confirmation"])
+        if confirmation.decision != "accept" or confirmation.problems:
+            raise ValueError("Judge confirmation did not approve original acceptance criteria")
+        if judgment["versions"] != json.loads((selected / "probes.json").read_text()):
+            raise ValueError("Public behavior evidence changed")
+        check_differential(judgment["versions"], alignment.requirements)
+        if (
+            AlignmentDecision.model_validate_json((selected / "proposal/answer.txt").read_text())
+            != alignment
+            or AlignmentConfirmation.model_validate_json(
+                (selected / "confirmation/answer.txt").read_text()
+            )
+            != confirmation
+        ):
+            raise ValueError("Judgment differs from original provider answers")
+        for stage in (selected / "proposal", selected / "confirmation"):
+            check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
+    for stage in (short_dir / "semantic-review",):
+        check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
     solve = json.loads((long_dir / "solve.json").read_text())
     ledger = solve["rollout"]["executed_tools"]
     if ledger != [json.loads(line) for line in (long_dir / "tools.jsonl").read_text().splitlines()]:
@@ -104,7 +117,7 @@ def audit_rollout_record(
         {t["function"]["name"] for t in solve["tools"]},
         config.student,
         alignment,
-        preserve_reads=config.version == "teacher_factory_v5",
+        preserve_reads=config.version in {"teacher_factory_v5", "teacher_factory_v6"},
     )
     replay = [json.loads(line) for line in (short_dir / "tools.jsonl").read_text().splitlines()]
     if config.rationale_mode == "prefix_only":
@@ -125,6 +138,19 @@ def audit_rollout_record(
             plan,
             (root / "policy/compression/rationale.md").read_text(),
         )
+        proposal = proposal.model_copy(update={"steps": plan.steps, "final": plan.final})
+    if config.rationale_mode == "actions_only":
+        from gemma4_agent.trajectories.evidence_compression import action_targets
+
+        if (
+            plan.model_dump() != json.loads((short_dir / "selected-plan.json").read_text())
+            or proposal.model_dump()
+            != json.loads((short_dir / "selected-evidence-plan.json").read_text())
+            or record.get("annotation_policy") != "actions_only_no_reconstructed_reasoning"
+            or record.get("acceptance_policy") != "automated_v6_no_manual_selection"
+        ):
+            raise ValueError("Actions-only selection or automatic acceptance policy changed")
+        plan = action_targets(plan)
         proposal = proposal.model_copy(update={"steps": plan.steps, "final": plan.final})
     if proposal.model_dump() != json.loads(
         (short_dir / "evidence-plan.json").read_text()
@@ -159,8 +185,30 @@ def audit_rollout_record(
     ):
         raise ValueError("Semantic verdict differs from provider answer")
     require_semantic_acceptance(verdict)
+    if config.version == "teacher_factory_v6":
+        second_stage = short_dir / "semantic-review-second"
+        if digest(second_stage / "result.json") != record["semantic_review_second_sha256"]:
+            raise ValueError("Independent automatic verdict changed")
+        expected_second = semantic_review_request(
+            task["problem_statement"],
+            alignment,
+            ledger,
+            record["messages"],
+            proposal,
+            (root / "policy/compression/review.md").read_text()
+            + "\nIndependent critical pass: inspect actual command arguments, false assertions, fabricated recovery, outside-workspace access, dropped caller/default context and omission dependencies. Do not require explanatory prose or judge-generated public checks. Accept only an educational, genuinely executed action sequence.",
+        )
+        if expected_second != json.loads((second_stage / "effective_request.json").read_text()):
+            raise ValueError("Independent automatic reviewer input changed")
+        check_provider_lineage(second_stage, json.loads((second_stage / "usage.json").read_text()))
+        second = TraceVerdict.model_validate_json((second_stage / "answer.txt").read_text())
+        if second.model_dump() != json.loads((second_stage / "result.json").read_text()):
+            raise ValueError("Second automatic verdict differs from provider answer")
+        require_semantic_acceptance(second)
     prefixes = json.loads((short_dir / "prefix-review/result.json").read_text())
-    if len(prefixes) != len(plan.steps) + bool(plan.final):
+    if len(prefixes) != (
+        0 if config.rationale_mode == "actions_only" else len(plan.steps) + bool(plan.final)
+    ):
         raise ValueError("Missing pre-action causal verdicts")
     for index, row in enumerate(prefixes):
         stage = short_dir / f"prefix-review/step-{index}"

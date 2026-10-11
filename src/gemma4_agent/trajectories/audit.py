@@ -344,4 +344,25 @@ def audit_export(root: Path, *, require_complete: bool = False) -> dict[str, Any
     temporary.replace(destination)
     report["sft_sha256"] = digest(destination)
     write_json(root / "sft-audit.json", report)
+    if config.version == "teacher_factory_v6":
+        approved = root / "sft-approved.jsonl"
+        approved.write_bytes(destination.read_bytes())
+        write_json(
+            root / "automatic-approval.json",
+            {
+                "schema": "automatic_sft_approval_v1",
+                "approval_policy": "automated_v6_no_manual_selection",
+                "planned": config.tasks,
+                "completed": completed,
+                "accepted": len(accepted),
+                "complete": report["complete"],
+                "dataset_sha256": digest(approved),
+                "cohort_sha256": digest(root / "manifest.json"),
+                "audit_sha256": digest(root / "sft-audit.json"),
+                "provider_cost": report["provider_cost"],
+                "manual_selection": False,
+                "reasoning_targets": False,
+                "quality_scope": "Native-verified causal action training; automatic semantic reviewers are fallible. No student quality claim.",
+            },
+        )
     return report

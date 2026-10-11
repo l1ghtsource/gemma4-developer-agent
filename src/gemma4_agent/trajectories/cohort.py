@@ -37,6 +37,11 @@ BENCHMARK_OWNERS = {
 
 
 def validate_policy(config: CollectionConfig, policy: Path) -> None:
+    if config.version == "teacher_factory_v6":
+        if config.mode != "reference_rollout" or config.rationale_mode != "actions_only":
+            raise ValueError("Version6 requires reference rollout with actions-only targets")
+    elif config.rationale_mode == "actions_only":
+        raise ValueError("Actions-only targets require the separately registered version6")
     if config.rationale_mode == "prefix_only" and (
         config.mode != "reference_rollout" or config.version != "teacher_factory_v5"
     ):
@@ -53,10 +58,10 @@ def validate_policy(config: CollectionConfig, policy: Path) -> None:
         if not (policy / path).is_file():
             raise ValueError("Three-stage collection requires a frozen policy: " + path)
     if (
-        config.version not in {"teacher_factory_v4", "teacher_factory_v5"}
+        config.version not in {"teacher_factory_v4", "teacher_factory_v5", "teacher_factory_v6"}
         or not config.teacher_tokenizer
     ):
-        raise ValueError("Three-stage collection requires version4/5 and exact teacher tokenizer")
+        raise ValueError("Three-stage collection requires version4/5/6 and exact teacher tokenizer")
     if config.version == "teacher_factory_v5":
         if config.rationale_mode != "prefix_only":
             raise ValueError("Version5 requires prefix-only annotation")

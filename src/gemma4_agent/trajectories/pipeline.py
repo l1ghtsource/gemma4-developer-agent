@@ -75,21 +75,35 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
             )
 
             judging = output / "judging"
-            judgment = (
-                json.loads((judging / "result.json").read_text())
-                if (judging / "result.json").exists()
-                else await judge_task(
+            if config.version == "teacher_factory_v6":
+                from gemma4_agent.trajectories.eligibility import judge_eligibility
+
+                judgment = await judge_eligibility(
                     config,
                     sandbox,
                     image,
                     snapshot,
-                    evidence,
                     task,
                     evaluator["patch"],
                     judging,
                     root / "policy/judging/alignment.md",
                 )
-            )
+            else:
+                judgment = (
+                    json.loads((judging / "result.json").read_text())
+                    if (judging / "result.json").exists()
+                    else await judge_task(
+                        config,
+                        sandbox,
+                        image,
+                        snapshot,
+                        evidence,
+                        task,
+                        evaluator["patch"],
+                        judging,
+                        root / "policy/judging/alignment.md",
+                    )
+                )
             result["judging"] = {
                 "accepted": judgment["accepted"],
                 "result_sha256": digest(judging / "result.json"),
@@ -109,9 +123,14 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                 + "\n<private_reference>\n"
                 + evaluator["patch"]
                 + "\n</private_reference>\n"
-                + "Validated issue-only check; run this exact command before editing and after your final edit. Its JSON Boolean results are observations, not expected success:\n"
-                + public_check_command(alignment.check_script)
+                + (
+                    "Validated issue-only check; run this exact command before editing and after your final edit. Its JSON Boolean results are observations, not expected success:\n"
+                    + public_check_command(alignment.check_script)
+                    if alignment.check_script
+                    else ""
+                )
             )
+        public_feedback = ""
         for teacher_attempt in range(config.teacher_attempts):
             long_dir = output / f"teacher-{teacher_attempt}"
             long_dir.mkdir(exist_ok=True)
@@ -131,7 +150,11 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         task,
                         root / "policy/teacher",
                         long_dir,
-                        private_teaching=private_teaching,
+                        private_teaching=private_teaching
+                        + "\nPublic trajectory validation feedback from your previous executed attempt (not native verifier output):\n"
+                        + public_feedback
+                        if private_teaching and public_feedback
+                        else private_teaching,
                     )
                 finally:
                     await asyncio.to_thread(sandbox.stop, container)
@@ -176,9 +199,15 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             for r in ledger
                         ]
                     )
-                    check_causal_replay(
-                        executed_plan, ledger, (long_dir / "patch.diff").read_text(), alignment
-                    )
+                    try:
+                        check_causal_replay(
+                            executed_plan, ledger, (long_dir / "patch.diff").read_text(), alignment
+                        )
+                    except ValueError as exc:
+                        if config.version == "teacher_factory_v6":
+                            public_feedback = str(exc)
+                            attempt["public_causal_error"] = public_feedback
+                        raise
                     attempt["causal_qualified"] = True
             except Exception as exc:
                 attempt["verification_error"] = type(exc).__name__ + ": " + str(exc)
@@ -209,7 +238,8 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             alignment,
                             (root / "policy/compression/evidence.md").read_text(),
                             previous_error,
-                            preserve_reads=config.version == "teacher_factory_v5",
+                            preserve_reads=config.version
+                            in {"teacher_factory_v5", "teacher_factory_v6"},
                         )
                     (short_dir / "compression_request.json").write_text(
                         json.dumps(request, ensure_ascii=False)
@@ -238,7 +268,8 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             {t["function"]["name"] for t in long["tools"]},
                             config.student,
                             alignment,
-                            preserve_reads=config.version == "teacher_factory_v5",
+                            preserve_reads=config.version
+                            in {"teacher_factory_v5", "teacher_factory_v6"},
                         )
                         write_json(short_dir / "evidence-plan.json", proposal.model_dump())
                     else:
@@ -247,6 +278,18 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             {tool["function"]["name"] for tool in long["tools"]},
                             config.student,
                         )
+                    if config.rationale_mode == "actions_only":
+                        from gemma4_agent.trajectories.evidence_compression import action_targets
+
+                        if proposal is None:
+                            raise ValueError("Actions-only targets require real original lineage")
+                        write_json(short_dir / "selected-plan.json", plan.model_dump())
+                        write_json(short_dir / "selected-evidence-plan.json", proposal.model_dump())
+                        plan = action_targets(plan)
+                        proposal = proposal.model_copy(
+                            update={"steps": plan.steps, "final": plan.final}
+                        )
+                        write_json(short_dir / "evidence-plan.json", proposal.model_dump())
                     write_json(short_dir / "plan.json", plan.model_dump())
                     container = await asyncio.to_thread(
                         sandbox.start, image, snapshot, task["base_commit"], str(short_dir)
@@ -363,6 +406,26 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         verdict = TraceVerdict.model_validate_json(text_review)
                         write_json(short_dir / "semantic-review/result.json", verdict.model_dump())
                         require_semantic_acceptance(verdict)
+                        if config.version == "teacher_factory_v6":
+                            # Fresh independent view, without the first verdict or hidden labels.
+                            second_request = semantic_review_request(
+                                task["problem_statement"],
+                                alignment,
+                                long["rollout"]["executed_tools"],
+                                gemma_messages(messages),
+                                proposal,
+                                (root / "policy/compression/review.md").read_text()
+                                + "\nIndependent critical pass: inspect actual command arguments, false assertions, fabricated recovery, outside-workspace access, dropped caller/default context and omission dependencies. Do not require explanatory prose or judge-generated public checks. Accept only an educational, genuinely executed action sequence.",
+                            )
+                            second_text, _ = await structured_call(
+                                config, short_dir / "semantic-review-second", second_request
+                            )
+                            second = TraceVerdict.model_validate_json(second_text)
+                            write_json(
+                                short_dir / "semantic-review-second/result.json",
+                                second.model_dump(),
+                            )
+                            require_semantic_acceptance(second)
                         from gemma4_agent.trajectories.evidence_compression import (
                             PrefixVerdict,
                             prefix_review_request,
@@ -370,7 +433,11 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         )
 
                         prefix_verdicts = []
-                        for index in range(len(plan.steps) + bool(plan.final)):
+                        for index in range(
+                            0
+                            if config.rationale_mode == "actions_only"
+                            else len(plan.steps) + bool(plan.final)
+                        ):
                             text_prefix, _ = await structured_call(
                                 config,
                                 short_dir / f"prefix-review/step-{index}",
@@ -386,6 +453,8 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             prefix_verdicts.append(prefix.model_dump())
                             write_json(short_dir / "prefix-review/result.json", prefix_verdicts)
                             require_prefix_acceptance(prefix)
+                        if config.rationale_mode == "actions_only":
+                            write_json(short_dir / "prefix-review/result.json", [])
                     try:
                         verified = await asyncio.to_thread(
                             verify,
@@ -449,6 +518,14 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             record["rationale_generation_sha256"] = digest(
                                 short_dir / "rationale-generation/result.json"
                             )
+                        if config.rationale_mode == "actions_only":
+                            record.update(
+                                annotation_policy="actions_only_no_reconstructed_reasoning",
+                                acceptance_policy="automated_v6_no_manual_selection",
+                                semantic_review_second_sha256=digest(
+                                    short_dir / "semantic-review-second/result.json"
+                                ),
+                            )
                     write_json(short_dir / "sft.json", record)
                     result.update(accepted=True, sft=str(short_dir / "sft.json"))
                     break
@@ -458,6 +535,8 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                     write_json(short_dir / "failure.json", {"error": previous_error})
             if result["accepted"]:
                 break
+            if config.version == "teacher_factory_v6" and previous_error:
+                public_feedback = previous_error
     except Exception as exc:
         result["error"] = type(exc).__name__ + ": " + str(exc)
     finally:

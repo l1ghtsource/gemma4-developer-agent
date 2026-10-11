@@ -1,8 +1,10 @@
 import asyncio
+import hashlib
 import json
 import os
 import shlex
 import subprocess
+import tarfile
 import threading
 import time
 from dataclasses import dataclass
@@ -20,8 +22,41 @@ class CommandResult:
     timed_out: bool = False
 
 
+def pinned_oci_identity(path: Path, config_identity: str) -> str | None:
+    """Bind a containerd image identity to the pinned archive's original config digest."""
+    with tarfile.open(path) as archive:
+        try:
+            stream = archive.extractfile("index.json")
+        except KeyError:
+            return None
+        if stream is None:
+            raise ValueError("Pinned OCI index is not a file")
+        manifests = json.loads(stream.read())["manifests"]
+        if len(manifests) != 1:
+            raise ValueError("Pinned environment requires one OCI image manifest")
+        identity = manifests[0]["digest"]
+        if not isinstance(identity, str) or not identity.startswith("sha256:"):
+            raise ValueError("Pinned OCI manifest requires a SHA256 digest")
+        stream = archive.extractfile("blobs/sha256/" + identity.removeprefix("sha256:"))
+        if stream is None:
+            raise ValueError("Pinned OCI manifest is not a file")
+        content = stream.read()
+        if "sha256:" + hashlib.sha256(content).hexdigest() != identity:
+            raise ValueError("Pinned OCI manifest digest changed")
+        manifest = json.loads(content)
+        if manifest["config"]["digest"] != config_identity:
+            raise ValueError("Pinned OCI manifest differs from original image config")
+        stream = archive.extractfile("blobs/sha256/" + config_identity.removeprefix("sha256:"))
+        if (
+            stream is None
+            or "sha256:" + hashlib.sha256(stream.read()).hexdigest() != config_identity
+        ):
+            raise ValueError("Pinned image config digest changed")
+        return identity
+
+
 class NativeSandbox:
-    """Run only pinned base source in an offline, dedicated Docker daemon."""
+    """Run only pinned base source in owned offline Docker containers."""
 
     _image_lock = threading.Lock()
 
@@ -51,9 +86,18 @@ class NativeSandbox:
                 path = Path(archive["path"])
                 if digest(path) != archive["sha256"]:
                     raise ValueError("Pinned environment archive changed")
-                loaded = self.docker("load", "-i", str(path), timeout=1200)
-                if loaded.returncode:
-                    raise RuntimeError(loaded.stderr)
+                # Docker's classic store addresses config digests; containerd addresses
+                # manifests. Both must derive from exactly the same immutable archive.
+                oci_identity = pinned_oci_identity(path, identifier)
+                candidate = oci_identity or identifier
+                if self.docker("image", "inspect", candidate).returncode:
+                    loaded = self.docker("load", "-i", str(path), timeout=1200)
+                    if loaded.returncode:
+                        raise RuntimeError(loaded.stderr)
+                if self.docker("image", "inspect", identifier).returncode:
+                    if not oci_identity or self.docker("image", "inspect", oci_identity).returncode:
+                        raise ValueError("Loaded environment has neither pinned image identity")
+                    identifier = oci_identity
             tagged = self.docker("tag", identifier, tag)
             if tagged.returncode:
                 raise RuntimeError(tagged.stderr)

@@ -1,0 +1,275 @@
+import json
+from copy import deepcopy
+
+import pytest
+
+from gemma4_agent.trajectories.alignment import AlignmentDecision
+from gemma4_agent.trajectories.contracts import CompactAction, CompactPlan
+from gemma4_agent.trajectories.eligibility import (
+    EligibilityVerdict,
+    eligibility_alignment,
+    eligibility_request,
+    validate_eligibility,
+)
+from gemma4_agent.trajectories.evidence_compression import (
+    action_targets,
+    behavior_check_observed,
+    behavioral_test_failed,
+    check_causal_replay,
+    essential_source_indices,
+)
+
+PATCH = "diff --git a/core.py b/core.py\n--- a/core.py\n+++ b/core.py\n@@ -1 +1 @@\n-old\n+new\n"
+ISSUE = "The public function should return new."
+
+
+@pytest.fixture
+def verdict() -> EligibilityVerdict:
+    return EligibilityVerdict(
+        decision="accept",
+        category="eligible",
+        reason="Public return behavior is inferable",
+        requirements=[
+            {
+                "identifier": "R1",
+                "quote": "should return new",
+                "meaning": "Correct public return value",
+                "patch_paths": ["core.py"],
+            }
+        ],
+        rejection_evidence=[],
+        uncertainties=["A short inline reproducer is not yet available"],
+    )
+
+
+def test_eligibility_does_not_demand_a_judge_reproducer(verdict: EligibilityVerdict) -> None:
+    validate_eligibility(verdict, ISSUE, PATCH)
+    alignment = eligibility_alignment(verdict)
+    assert alignment.check_script == ""
+    assert alignment.requirements == verdict.requirements
+    payload = json.loads(eligibility_request(ISSUE, PATCH, [], "policy")[1]["content"])
+    assert "check_script" not in payload["output_schema"]["properties"]
+    assert "test_patch" not in payload
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("category", "unsupported_patch"),
+        ("requirements", []),
+        (
+            "rejection_evidence",
+            [
+                {
+                    "source": "original_issue",
+                    "quote": "public function",
+                    "explanation": "There is insufficient reproducer machinery",
+                }
+            ],
+        ),
+    ],
+)
+def test_eligibility_cannot_hide_exclusions_inside_acceptance(verdict, field, value) -> None:
+    row = EligibilityVerdict.model_validate(verdict.model_dump() | {field: value})
+    with pytest.raises(ValueError, match="Accepted task"):
+        validate_eligibility(row, ISSUE, PATCH)
+
+
+def test_rejection_requires_actual_issue_and_patch_evidence(verdict) -> None:
+    row = verdict.model_copy(update={"decision": "reject", "category": "unsupported_patch"})
+    with pytest.raises(ValueError, match="explicit"):
+        validate_eligibility(row, ISSUE, PATCH)
+    data = row.model_dump() | {
+        "rejection_evidence": [
+            {
+                "source": "original_issue",
+                "quote": "public function",
+                "explanation": "Mismatch explanation",
+            }
+        ]
+    }
+    with pytest.raises(ValueError, match="both issue and patch"):
+        validate_eligibility(EligibilityVerdict.model_validate(data), ISSUE, PATCH)
+    data["rejection_evidence"].append(
+        {
+            "source": "production_patch",
+            "quote": "invented change",
+            "explanation": "Mismatch explanation",
+        }
+    )
+    with pytest.raises(ValueError, match="absent"):
+        validate_eligibility(EligibilityVerdict.model_validate(data), ISSUE, PATCH)
+
+
+@pytest.mark.parametrize(
+    ("command", "recognized"),
+    [
+        ("python -c 'import core; assert core.run() == 3'", True),
+        ("python - <<'PY'\nimport core\nassert core.run() == 3\nPY", True),
+        ("python - <<'PY'\nimport core\nprint(core.run())\nPY", False),
+        ("echo \"python - <<'PY'\nassert True\nPY\"", False),
+        ("echo \"python - <<'PY'\nassert True\nPY\n\"", False),
+        ("cd /workspace && python -m pytest tests/test_core.py", True),
+        ("cd /workspace && timeout 170 python -m pytest tests -q 2>&1 | tail -3", True),
+        ("DJANGO_SETTINGS_MODULE=testapp.settings timeout 170 python -m pytest tests", True),
+        ("env PYTHONPATH=/workspace timeout 60 python -c 'import core; assert core.run()'", True),
+        ("echo timeout 170 python -m pytest tests", False),
+        ("echo python -c 'assert True'", False),
+        ("python -c 'import core; print(core.run())'", False),
+        ("python -c 'import core'", False),
+        ("echo pytest", False),
+        ("python -c 'assert ('", False),
+    ],
+)
+def test_actual_assertions_or_test_runners_are_required(command, recognized) -> None:
+    row = {
+        "tool": "run_command",
+        "arguments": {"command": command},
+        "result": {"status": "ok", "stdout": "", "exit_code": 0},
+    }
+    assert behavior_check_observed(row) is recognized
+
+
+@pytest.mark.parametrize("failed", [True, False])
+def test_wrapped_runner_retains_actual_failure_even_when_tail_masks_exit(failed) -> None:
+    row = {
+        "tool": "run_command",
+        "arguments": {
+            "command": "cd /workspace && timeout 170 python -m pytest tests -q 2>&1 | tail -3"
+        },
+        "result": {
+            "status": "ok",
+            "stdout": "1 failed, 56 passed" if failed else "56 passed, 12 deselected",
+            "exit_code": 0,
+        },
+    }
+    assert behavioral_test_failed(row) is failed
+
+
+@pytest.fixture
+def executed() -> list[dict]:
+    rows = [
+        ("run_command", {"command": "git grep -n old"}, {"stdout": "core.py:1:old"}),
+        (
+            "read_file",
+            {"filepath": "core.py"},
+            {
+                "content": "old",
+                "start_line": 1,
+                "end_line": 1,
+                "total_lines": 1,
+                "is_truncated": False,
+            },
+        ),
+        (
+            "read_file",
+            {"filepath": "caller.py"},
+            {
+                "content": "core.run()",
+                "start_line": 1,
+                "end_line": 1,
+                "total_lines": 1,
+                "is_truncated": False,
+            },
+        ),
+        ("edit_file", {"filepath": "core.py", "old_string": "old", "new_string": "new"}, {}),
+        ("run_command", {"command": "python -m pytest tests/test_core.py"}, {"stdout": "1 passed"}),
+        ("submit_patch", {}, {}),
+    ]
+    return [
+        {"tool": tool, "arguments": args, "result": {"status": "ok", "exit_code": 0} | result}
+        for tool, args, result in rows
+    ]
+
+
+def plan_for(rows: list[dict]) -> CompactPlan:
+    return CompactPlan(
+        steps=[CompactAction(tool_name=row["tool"], arguments=row["arguments"]) for row in rows]
+    )
+
+
+def test_optional_baseline_preserves_source_caller_and_final_check(verdict, executed) -> None:
+    alignment = eligibility_alignment(verdict)
+    assert essential_source_indices(executed, alignment, preserve_reads=True) == {0, 1, 2, 4}
+    check_causal_replay(plan_for(executed), executed, PATCH, alignment)
+
+
+@pytest.mark.parametrize(
+    "change", ["missing_source", "check_before_edit", "print_only", "masked_failure"]
+)
+def test_actions_only_still_rejects_hollow_or_broken_sequences(verdict, executed, change) -> None:
+    rows = deepcopy(executed)
+    if change == "missing_source":
+        del rows[1]
+    elif change == "check_before_edit":
+        rows[3], rows[4] = rows[4], rows[3]
+    elif change == "print_only":
+        rows[4]["arguments"]["command"] = "python -c 'print(3)'"
+    else:
+        rows[4]["result"]["stdout"] = "1 failed, 2 passed"
+    with pytest.raises(ValueError, match=r"(?:not visible|behavior check|before edit|unseen)"):
+        check_causal_replay(plan_for(rows), rows, PATCH, eligibility_alignment(verdict))
+
+
+def test_prose_is_removed_without_rewriting_actions_or_originals(executed) -> None:
+    original = plan_for(executed)
+    original.steps[0].analysis = "Future tests passed; a privately known class needs editing."
+    original.final = "The entire suite passed."
+    cleaned = action_targets(original)
+    assert (
+        original.steps[0].analysis == "Future tests passed; a privately known class needs editing."
+    )
+    assert original.final == "The entire suite passed."
+    assert not cleaned.final
+    assert all(not step.analysis for step in cleaned.steps)
+    assert [(s.tool_name, s.arguments) for s in cleaned.steps] == [
+        (s.tool_name, s.arguments) for s in original.steps
+    ]
+
+
+def test_nonempty_public_check_keeps_old_differential_gate(verdict, executed) -> None:
+    data = eligibility_alignment(verdict).model_dump() | {
+        "check_script": "import json; print('{}')"
+    }
+    with pytest.raises(ValueError, match="same behavior check"):
+        check_causal_replay(
+            plan_for(executed), executed, PATCH, AlignmentDecision.model_validate(data)
+        )
+
+
+def test_cosmetic_doc_edit_keeps_source_grounding_without_repeating_runtime_check(
+    verdict, executed
+) -> None:
+    doc_patch = "diff --git a/docs/usage.rst b/docs/usage.rst\n--- a/docs/usage.rst\n+++ b/docs/usage.rst\n@@ -1 +1 @@\n-before\n+after\n"
+    rows = deepcopy(executed)
+    rows.insert(
+        3,
+        {
+            "tool": "read_file",
+            "arguments": {"filepath": "docs/usage.rst"},
+            "result": {
+                "status": "ok",
+                "content": "before",
+                "start_line": 1,
+                "end_line": 1,
+                "total_lines": 1,
+                "is_truncated": False,
+            },
+        },
+    )
+    rows.insert(
+        -1,
+        {
+            "tool": "edit_file",
+            "arguments": {
+                "filepath": "docs/usage.rst",
+                "old_string": "before",
+                "new_string": "after",
+            },
+            "result": {"status": "ok"},
+        },
+    )
+    check_causal_replay(plan_for(rows), rows, PATCH + doc_patch, eligibility_alignment(verdict))
+    del rows[3]
+    with pytest.raises(ValueError, match=r"not visible|before edit"):
+        check_causal_replay(plan_for(rows), rows, PATCH + doc_patch, eligibility_alignment(verdict))
