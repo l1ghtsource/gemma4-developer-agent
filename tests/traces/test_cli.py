@@ -13,16 +13,19 @@ from gemma4_agent.traces.cli import build_parser, build_report, main
 from gemma4_agent.traces.cost import trace_cost
 from gemma4_agent.traces.export import package_digest
 from gemma4_agent.traces.jobs import Job, read_status, write_status
+from tests.traces.conftest import TEST_PATCH
+
+AuditWriter = Callable[[Path, list[dict[str, Any]]], None]
 
 
-def row(identifier: str, repo: str) -> dict[str, object]:
+def row(identifier: str, repo: str, test_patch: str = "") -> dict[str, object]:
     return {
         "instance_id": identifier,
         "repo": repo,
         "base_commit": "a" * 40,
         "problem_statement": "Fix it.",
         "patch": "+x = 1\n",
-        "test_patch": "",
+        "test_patch": test_patch,
         "created_at": "2024-01-01",
         "image_name": "img",
         "language": "python",
@@ -41,9 +44,11 @@ def row(identifier: str, repo: str) -> dict[str, object]:
     }
 
 
-def select_campaign(tmp_path: Path, count: int = 2) -> Path:
+def select_campaign(tmp_path: Path, count: int = 2, test_patch: str = "") -> Path:
     rows = tmp_path / "rows.jsonl"
-    rows.write_text("".join(json.dumps(row(f"r__r-{i}", f"r{i}/r")) + "\n" for i in range(count)))
+    rows.write_text(
+        "".join(json.dumps(row(f"r__r-{i}", f"r{i}/r", test_patch)) + "\n" for i in range(count))
+    )
     manifest = tmp_path / "manifest.json"
     manifest.write_text(json.dumps({"metadata": []}))
     campaign = tmp_path / "campaign"
@@ -505,10 +510,10 @@ def test_ladder_names_instance_ids_that_did_not_pass_the_gate(
 
 
 def accepted_campaign(
-    tmp_path: Path, final_audit: Path, cost_after: dict[str, Any]
+    tmp_path: Path, final_audit: Path, cost_after: dict[str, Any], test_patch: str = ""
 ) -> tuple[Path, Path]:
     """A campaign with one accepted task (r__r-0), one rejected task and a submission package."""
-    campaign = select_campaign(tmp_path)
+    campaign = select_campaign(tmp_path, test_patch=test_patch)
     (campaign / "images.json").write_text(
         json.dumps({"r__r-0": "img@sha256:abc", "r__r-1": "img@sha256:def"})
     )
@@ -579,30 +584,12 @@ def test_export_writes_only_accepted_trajectories(
     assert not (campaign / "package-bounded.tmp").exists()
 
 
-def test_export_splits_a_compacted_trajectory_into_rows(
-    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
-) -> None:
+def test_export_splits_a_compacted_trajectory_into_rows(tmp_path: Path, audit: AuditWriter) -> None:
     final_audit = tmp_path / "final-audit"
-    tools = [{"type": "function", "function": {"name": "read_file"}}]
-    user = {"role": "user", "content": "task"}
-    reply = {"role": "assistant", "content": "a"}
-    audit(
-        final_audit,
-        [
-            {"request": {"messages": [user], "tools": tools}, "message": reply},
-            {
-                "request": {"messages": [user, reply]},
-                "kind": "official_compaction",
-                "message": {"role": "assistant", "content": "S"},
-            },
-            {
-                "request": {"messages": [{"role": "user", "content": "S"}, reply], "tools": tools},
-                "message": {"role": "assistant", "content": "Done."},
-            },
-        ],
-    )
+    summary = {"role": "assistant", "content": "S", "reasoning": "Name what was read."}
+    write_compacted_audit(final_audit, audit, summary)
     cost = trace_cost([(1000, 100), (900, 50), (400, 80)], 2, 5.0, summaries=1)
-    campaign, submission = accepted_campaign(tmp_path, final_audit, asdict(cost))
+    campaign, submission = accepted_campaign(tmp_path, final_audit, asdict(cost), TEST_PATCH)
     main(["export", "--campaign", str(campaign), "--submission", str(submission)])
     rows = [json.loads(line) for line in (campaign / "dataset.jsonl").read_text().splitlines()]
     assert [(r["row_kind"], r["segment"]) for r in rows] == [
@@ -617,6 +604,70 @@ def test_export_splits_a_compacted_trajectory_into_rows(
         assert exported["turns"] == 2
         assert exported["summaries"] == 1
         assert exported["peak_prompt_tokens"] == 1000
+    assert json.loads((campaign / "export_rejected.json").read_text()) == []
+
+
+def write_compacted_audit(directory: Path, audit: AuditWriter, summary: dict[str, Any]) -> None:
+    """An agent turn, one summarization request answered by `summary`, the closing reply."""
+    tools = [{"type": "function", "function": {"name": "read_file"}}]
+    user = {"role": "user", "content": "task"}
+    reply = {"role": "assistant", "content": "a"}
+    audit(
+        directory,
+        [
+            {"request": {"messages": [user], "tools": tools}, "message": reply},
+            {
+                "request": {"messages": [user, reply]},
+                "kind": "official_compaction",
+                "message": summary,
+            },
+            {
+                "request": {"messages": [{"role": "user", "content": "S"}, reply], "tools": tools},
+                "message": {"role": "assistant", "content": "Done."},
+            },
+        ],
+    )
+
+
+def test_export_rejects_a_trajectory_whose_summary_reasoning_names_a_hidden_test(
+    tmp_path: Path, audit: AuditWriter, capsys: pytest.CaptureFixture[str]
+) -> None:
+    final_audit = tmp_path / "final-audit"
+    summary = {"role": "assistant", "content": "S", "reasoning": "Keep test_flags_none in mind."}
+    write_compacted_audit(final_audit, audit, summary)
+    cost = trace_cost([(1000, 100), (900, 50), (400, 80)], 2, 5.0, summaries=1)
+    campaign, submission = accepted_campaign(tmp_path, final_audit, asdict(cost), TEST_PATCH)
+    capsys.readouterr()
+    main(["export", "--campaign", str(campaign), "--submission", str(submission)])
+    assert (campaign / "dataset.jsonl").read_text() == ""
+    assert json.loads((campaign / "export_rejected.json").read_text()) == [
+        {"task_id": "r__r-0", "reason": "hidden_test_mention"}
+    ]
+    assert capsys.readouterr().out == "exported 0 rows from 0 trajectories; 1 rejected\n"
+
+
+def test_export_names_the_trajectory_whose_rows_cannot_be_built(
+    tmp_path: Path, audit: AuditWriter
+) -> None:
+    final_audit = tmp_path / "final-audit"
+    system = {"role": "system", "content": "s"}
+    user = {"role": "user", "content": "task"}
+    reply = {"role": "assistant", "content": "a"}
+    audit(
+        final_audit,
+        [
+            {"request": {"messages": [system, user]}, "message": reply},
+            {
+                "request": {"messages": [user, reply]},
+                "message": {"role": "assistant", "content": "Done."},
+            },
+        ],
+    )
+    cost = asdict(trace_cost([(1000, 100), (900, 50)], 1, 5.0))
+    campaign, submission = accepted_campaign(tmp_path, final_audit, cost)
+    with pytest.raises(ValueError, match="not one growing context") as raised:
+        main(["export", "--campaign", str(campaign), "--submission", str(submission)])
+    assert str(raised.value).startswith(f"r__r-0 ({final_audit}): ")
 
 
 def test_main_resolves_the_campaign_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

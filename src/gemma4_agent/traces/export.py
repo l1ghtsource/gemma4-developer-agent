@@ -2,7 +2,7 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from gemma4_agent.traces.trajectory import AGENT_KIND, Exchange, exchanges
+from gemma4_agent.traces.trajectory import AGENT_KIND, Exchange, exchanges, message_text
 
 EXPORT_FIELDS = (
     "task_id",
@@ -93,6 +93,16 @@ def conversation_rows(audit: Path) -> list[dict[str, Any]]:
     if not any(row["row_kind"] == "agent" for row in rows):
         raise ValueError(f"No answered agent request in {audit}")
     return rows
+
+
+def trained_text(row: dict[str, Any]) -> str:
+    """Content and reasoning of the assistant messages the row trains on."""
+    return "\n".join(
+        message_text(message.get(key))
+        for message in row["messages"][row["loss_from"] :]
+        if message.get("role") == "assistant"
+        for key in ("reasoning_content", "content")
+    )
 
 
 def package_digest(directory: Path) -> str:

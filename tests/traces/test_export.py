@@ -5,7 +5,13 @@ from typing import Any
 
 import pytest
 
-from gemma4_agent.traces.export import EXPORT_FIELDS, conversation_rows, export_row, package_digest
+from gemma4_agent.traces.export import (
+    EXPORT_FIELDS,
+    conversation_rows,
+    export_row,
+    package_digest,
+    trained_text,
+)
 
 COMPACTED = Path(__file__).parent / "data" / "compacted_audit"
 ALLOWED_ASSISTANT_KEYS = {"role", "content", "tool_calls", "reasoning_content"}
@@ -251,6 +257,27 @@ def test_assistant_turns_keep_one_uniform_shape(
         {"role": "assistant", "reasoning_content": "Nothing to add."},
         {"role": "assistant", "content": "Done.", "reasoning_content": "The fix is in."},
     ]
+
+
+def test_trained_text_is_the_content_and_reasoning_from_loss_from_on() -> None:
+    row = {
+        "loss_from": 2,
+        "messages": [
+            {"role": "user", "content": "context test_flags_none"},
+            {"role": "assistant", "content": "retained", "reasoning_content": "earlier"},
+            {"role": "assistant", "reasoning_content": "think", "tool_calls": [{"id": "c1"}]},
+            {"role": "tool", "tool_call_id": "c1", "content": "result"},
+            {"role": "assistant", "content": [{"type": "text", "text": "Done."}]},
+        ],
+    }
+    assert trained_text(row).split() == ["think", "Done."]
+
+
+def test_the_trained_text_of_a_summary_row_includes_its_reasoning() -> None:
+    summary = conversation_rows(COMPACTED)[1]
+    text = trained_text(summary)
+    assert "The user wants a summary of the conversation history" in text
+    assert "The conversation focuses" in text
 
 
 def test_export_row_enforces_the_schema() -> None:

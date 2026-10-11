@@ -7,8 +7,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from gemma4_agent.traces.compress import names_hidden_tests
 from gemma4_agent.traces.cost import TraceCost
-from gemma4_agent.traces.export import conversation_rows, export_row, package_digest
+from gemma4_agent.traces.export import (
+    conversation_rows,
+    export_row,
+    package_digest,
+    trained_text,
+)
 from gemma4_agent.traces.harness import BOUNDED, MODEL_ALIAS, write_submission
 from gemma4_agent.traces.jobs import (
     ROLLOUT_SAMPLES,
@@ -222,14 +228,24 @@ def command_export(args: argparse.Namespace) -> None:
     images = json.loads((args.campaign / "images.json").read_text())
     package = _bounded_package_digest(args.campaign, args.submission)
     rows = []
+    rejected: list[dict[str, str]] = []
     trajectories = 0
-    for task_id in read_tasks(args.campaign / "tasks.jsonl"):
+    for task_id, task in read_tasks(args.campaign / "tasks.jsonl").items():
         status = _status(args.campaign, "ladder", task_id)
         if not status or status.get("status") != "accepted":
             continue
+        audit = Path(status["audit"])
+        try:
+            parts = conversation_rows(audit)
+        except ValueError as error:
+            raise ValueError(f"{task_id} ({audit}): {error}") from error
+        # Independent of acceptance: no text a row trains on may name a hidden test.
+        if any(names_hidden_tests(trained_text(part), task.test_patch) for part in parts):
+            rejected.append({"task_id": task_id, "reason": "hidden_test_mention"})
+            continue
         trajectories += 1
         before, after = TraceCost(**status["cost_before"]), TraceCost(**status["cost_after"])
-        for part in conversation_rows(Path(status["audit"])):
+        for part in parts:
             rows.append(
                 export_row(
                     task_id=task_id,
@@ -254,7 +270,11 @@ def command_export(args: argparse.Namespace) -> None:
                 )
             )
     (args.campaign / "dataset.jsonl").write_text("".join(json.dumps(item) + "\n" for item in rows))
-    print(f"exported {len(rows)} rows from {trajectories} trajectories", flush=True)
+    _write_json(args.campaign / "export_rejected.json", rejected)
+    print(
+        f"exported {len(rows)} rows from {trajectories} trajectories; {len(rejected)} rejected",
+        flush=True,
+    )
 
 
 def _tool_names(audit: Path | None, task_id: str, label: str) -> list[str]:
