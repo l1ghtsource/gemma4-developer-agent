@@ -367,3 +367,37 @@ def test_offline_build_exposes_frozen_packages_to_nested_environments(
     assert "PIP_INDEX_URL=file:///opt/wheel-index" in recipe
     assert "--no-upgrade" in recipe
     assert "--network=none" in calls[0]
+
+
+def test_conda_context_is_frozen_and_keeps_offline_execution(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source, config = source_corpus(tmp_path, candidate)
+    contexts = {}
+    for name, filename in [
+        ("wheels", "build.whl"),
+        ("debian", "Packages"),
+        ("conda", "runtime.tgz"),
+    ]:
+        directory = tmp_path / name
+        directory.mkdir()
+        (directory / filename).write_bytes(b"asset")
+        contexts[name] = str(directory)
+    (source / "build-contexts.json").write_text(json.dumps(contexts))
+    monkeypatch.setattr(
+        verification.subprocess,
+        "run",
+        lambda *_args, **_kwargs: SimpleNamespace(returncode=0, stdout="built", stderr=""),
+    )
+    monkeypatch.setattr(
+        verification, "docker", lambda *args: '[{"Id":"image"}]' if args[0] == "image" else "lock"
+    )
+    verification.build_image(candidate, config.repositories[0], source, config, "base@sha256:abc")
+    recipe = (source / "candidates" / candidate.task_id / "build/Dockerfile").read_text()
+    assert "COPY --from=conda runtime.tgz" in recipe
+    assert "CONDA_OFFLINE=true" in recipe
+    assert "PATH=/usr/local/bin:/job/conda/bin:" in recipe
+    assert json.loads((source / "build-assets.json").read_text())["conda"]["files"]["runtime.tgz"]
+    (tmp_path / "conda/runtime.tgz").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="assets changed"):
+        verification.offline_build_contexts(source)

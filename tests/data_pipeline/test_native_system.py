@@ -79,3 +79,12 @@ def test_system_preparation_uses_signed_matching_suite_without_upgrades(
         native_system.prepare_debian_repository(
             tmp_path, image="registry/python@sha256:abc", suite="bookworm", proxy="http://proxy"
         )
+
+
+def test_native_runtime_overrides_are_included_in_dependency_gate_hash(tmp_path: Path) -> None:
+    from gemma4_agent.data_pipeline.native_environment import supplemental_dependencies_hash
+
+    before = supplemental_dependencies_hash(tmp_path, ["owner__repo-1"])
+    (tmp_path / "runtime-profiles").mkdir()
+    (tmp_path / "runtime-profiles/owner__repo-1.json").write_text('{"memory_gib":6}')
+    assert supplemental_dependencies_hash(tmp_path, ["owner__repo-1"]) != before

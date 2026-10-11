@@ -57,6 +57,13 @@ class PipelineConfig(StrictModel):
     max_changed_lines: int = Field(default=600, ge=1)
     min_problem_chars: int = Field(default=120, ge=40)
     timeout_seconds: int = Field(default=600, ge=10)
+    memory_gib: int = Field(default=2, ge=2, le=16, exclude_if=lambda value: value == 2)
+    temporary_megabytes: int = Field(
+        default=256, ge=256, le=8192, exclude_if=lambda value: value == 256
+    )
+    workspace_megabytes: int = Field(
+        default=768, ge=768, le=8192, exclude_if=lambda value: value == 768
+    )
     fuzzy_threshold: float = Field(default=0.85, gt=0, le=1)
 
     @model_validator(mode="after")

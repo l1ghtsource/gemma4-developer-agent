@@ -81,13 +81,15 @@ def offline_build_contexts(root: Path) -> dict[str, Path]:
     )
     if not contexts:
         return {}
-    if set(contexts) != {"wheels", "debian"}:
+    if set(contexts) not in ({"wheels", "debian"}, {"wheels", "debian", "conda"}):
         raise ValueError("Offline builds require both wheelhouse and Debian repository")
     assets = {}
     for key, directory in contexts.items():
         files = (
             list(directory.glob("*.whl"))
             if key == "wheels"
+            else [directory / "runtime.tgz"]
+            if key == "conda"
             else [directory / "Packages", *directory.rglob("*.deb")]
         )
         if not files:
@@ -193,12 +195,24 @@ def build_image(
         if offline
         else ""
     )
+    conda_packages = (
+        "COPY --from=conda runtime.tgz /tmp/conda-runtime.tgz\n"
+        "RUN mkdir -p /job/channels && tar -xzf /tmp/conda-runtime.tgz -C /job "
+        "&& rm /tmp/conda-runtime.tgz && ln -s /job/channel /job/channels/conda-forge\n"
+        "ENV PATH=/usr/local/bin:/job/conda/bin:${PATH} CONDA_EXE=/job/conda/bin/conda "
+        "CONDA_OFFLINE=true CONDA_DEFAULT_CHANNELS=file:///job/channel "
+        "CONDA_CHANNEL_ALIAS=file:///job/channels CONDA_PKGS_DIRS=/tmp/conda-pkgs:/job/conda/pkgs "
+        "CONDA_BLD_PATH=/tmp/conda-bld CONDA_ENVS_PATH=/tmp/conda-envs CONDA_SOLVER=classic\n"
+        if "conda" in offline
+        else ""
+    )
     dockerfile = (
         f"FROM {base_digest}\n"
         "ENV PIP_DISABLE_PIP_VERSION_CHECK=1\n"
         f"{provision}"
         f"RUN {mount}{json.dumps([*install, *dependencies])}\n"
         f"{nested_packages}"
+        f"{conda_packages}"
         "COPY snapshot.tgz /tmp/snapshot.tgz\n"
         "RUN mkdir /workspace && tar -xzf /tmp/snapshot.tgz -C /workspace "
         "&& rm /tmp/snapshot.tgz\n"
@@ -333,14 +347,14 @@ def execute_stage(
         "--platform",
         config.platform,
         "--cpus=2",
-        "--memory=2g",
+        f"--memory={config.memory_gib}g",
         "--pids-limit=256",
         "--cap-drop=ALL",
         "--security-opt=no-new-privileges",
         "--tmpfs",
-        "/workspace:exec,size=768m",
+        f"/workspace:exec,size={config.workspace_megabytes}m",
         "--tmpfs",
-        "/tmp:exec,size=256m",
+        f"/tmp:exec,size={config.temporary_megabytes}m",
         "--tmpfs",
         "/root:size=16m",
         "-e",

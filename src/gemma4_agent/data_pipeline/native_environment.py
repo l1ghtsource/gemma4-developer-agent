@@ -18,7 +18,14 @@ def supplemental_dependencies_hash(output: Path, task_ids: list[str]) -> str:
     inputs = []
     for task_id in sorted(task_ids):
         path = output / "extra-dependencies" / (task_id + ".json")
-        inputs.append((task_id, sha256(path.read_bytes()) if path.exists() else None))
+        runtime = output / "runtime-profiles" / (task_id + ".json")
+        inputs.append(
+            (
+                task_id,
+                sha256(path.read_bytes()) if path.exists() else None,
+                sha256(runtime.read_bytes()) if runtime.exists() else None,
+            )
+        )
     return sha256(json.dumps(inputs))
 
 

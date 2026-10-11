@@ -406,12 +406,24 @@ def process_job(
         pytest_args=plan.pytest_args,
         base_pytest_args=plan.base_pytest_args,
     )
-    config = template.model_copy(
-        update={"repositories": [profile], "timeout_seconds": 120, "python_image": native_image}
+    runtime_path = output / "runtime-profiles" / (candidate.task_id + ".json")
+    runtime = json.loads(runtime_path.read_text()) if runtime_path.exists() else {}
+    conda = runtime.pop("conda_repository", None)
+    config = PipelineConfig.model_validate(
+        {
+            **template.model_dump(),
+            **runtime,
+            "repositories": [profile.model_dump()],
+            "timeout_seconds": runtime.get("timeout_seconds", 120),
+            "python_image": native_image,
+        }
     )
     config_hash = freeze(config, root)
     debian = native_debian_repository(output, native_image, debian)
-    write_json(root / "build-contexts.json", {"wheels": str(wheels), "debian": str(debian)})
+    contexts = {"wheels": str(wheels), "debian": str(debian)}
+    if conda:
+        contexts["conda"] = str(conda)
+    write_json(root / "build-contexts.json", contexts)
     record = verify_candidate(
         candidate,
         profile,

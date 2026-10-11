@@ -266,6 +266,19 @@ and immutable image digests. Repository Python constraints filter profiles; unre
 version/wheel constraints try the next compatible profile. Each successful attempt
 freezes its actual interpreter image independently of historical accepted tasks.
 Native profiles do not establish Python 3.12 official evaluator compatibility.
+Tasks needing genuine Conda can prepare a pinned Miniforge runtime with
+`python -m scripts.data_pipeline.prepare_conda_runtime`. The preparer preserves
+completed steps and package downloads across transient retries, creates a local
+Conda channel, and freezes the runtime archive. Preparation alone does not establish
+functional acceptance. A task's `runtime-profiles/TASK_ID.json` may declare
+`conda_repository`, `memory_gib`, `temporary_megabytes`, `workspace_megabytes`, and
+`timeout_seconds`. Runtime overrides participate in the dependency gate input hash.
+The optional Conda build context is frozen with the other offline assets. Test
+containers keep network access disabled and use local channels and package caches.
+Resource overrides are bounded by `PipelineConfig`; default historical recipes
+retain their original resource limits. Windows-only package requirements remain
+unresolved on Linux rather than being silently removed.
+
 Profiles can declare `debian_repository` to select a suite-specific offline system
 package context for that image. Bookworm and trixie contexts must not be mixed.
 Profiles can declare `glibc_minor` to bound Linux wheel selection to the actual
