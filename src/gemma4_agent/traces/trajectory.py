@@ -5,6 +5,8 @@ from typing import Any
 
 REASONING_KEYS = ("reasoning_content", "reasoning")
 COMPACTION_KIND = "official_compaction"
+AGENT_KIND = "agent"
+SUMMARY_KIND = "summary"
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,7 @@ class Trajectory:
     reasoning_key: str = "reasoning_content"
     usages: tuple[tuple[int, int], ...] = ()
     compacted: bool = False
+    summaries: tuple[str, ...] = ()
 
     @property
     def tool_names(self) -> list[str]:
@@ -59,27 +62,45 @@ def parse_arguments(raw: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {"_raw": raw}
 
 
-def agent_exchanges(directory: Path) -> tuple[list[tuple[dict[str, Any], dict[str, Any]]], bool]:
-    """Pair agent requests with their responses and report whether compaction ran."""
+@dataclass(frozen=True)
+class Exchange:
+    kind: str
+    request: dict[str, Any]
+    response: dict[str, Any]
+
+
+def exchanges(directory: Path) -> list[Exchange]:
+    """Answered model requests in order: agent turns and harness summarization requests."""
     requests = read_jsonl(directory / "http_requests.jsonl")
     responses = {
         item["request_number"]: item for item in read_jsonl(directory / "http_responses.jsonl")
     }
-    pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
-    compacted = False
+    answered: list[Exchange] = []
     for number, record in enumerate(requests, start=1):
-        if record.get("request_kind") == COMPACTION_KIND:
-            compacted = True
-            continue
         response = responses.get(number)
-        if response is not None and response.get("choices"):
-            pairs.append((record["request"], response))
-    return pairs, compacted
+        if response is None or not response.get("choices"):
+            continue
+        kind = SUMMARY_KIND if record.get("request_kind") == COMPACTION_KIND else AGENT_KIND
+        answered.append(Exchange(kind, record["request"], response))
+    return answered
+
+
+def agent_exchanges(directory: Path) -> tuple[list[tuple[dict[str, Any], dict[str, Any]]], bool]:
+    """Pair agent requests with their responses and report whether compaction ran."""
+    answered = exchanges(directory)
+    pairs = [(item.request, item.response) for item in answered if item.kind == AGENT_KIND]
+    return pairs, any(item.kind == SUMMARY_KIND for item in answered)
 
 
 def load_trajectory(directory: Path, task_id: str, sample_id: str) -> Trajectory:
     """Rebuild agent actions and their tool results from one run's HTTP audit."""
-    pairs, compacted = agent_exchanges(directory)
+    answered = exchanges(directory)
+    pairs = [(item.request, item.response) for item in answered if item.kind == AGENT_KIND]
+    summaries = tuple(
+        message_text(item.response["choices"][0]["message"].get("content"))
+        for item in answered
+        if item.kind == SUMMARY_KIND
+    )
     steps: list[Step] = []
     usages: list[tuple[int, int]] = []
     final_text = ""
@@ -115,5 +136,12 @@ def load_trajectory(directory: Path, task_id: str, sample_id: str) -> Trajectory
         }
         steps.append(Step(reasoning, content, calls, tuple(results.get(c.id, "") for c in calls)))
     return Trajectory(
-        task_id, sample_id, tuple(steps), final_text, reasoning_key, tuple(usages), compacted
+        task_id,
+        sample_id,
+        tuple(steps),
+        final_text,
+        reasoning_key,
+        tuple(usages),
+        bool(summaries),
+        summaries,
     )

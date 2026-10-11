@@ -125,6 +125,13 @@ def test_prune_keeps_the_solution_path() -> None:
     assert reads_before_edits(pruned)
 
 
+def test_prune_drops_recorded_summaries() -> None:
+    step = Step("", "", (ToolCall("c1", "submit_patch", {}),), ('{"status": "ok"}',))
+    trajectory = Trajectory("t", "s", (step,), "Done.", compacted=True, summaries=("old",))
+    pruned = prune(trajectory)
+    assert (pruned.compacted, pruned.summaries) == (False, ())
+
+
 def test_prune_keeps_a_failing_reproduction_and_drops_rejected_calls() -> None:
     source = trajectory(
         step(

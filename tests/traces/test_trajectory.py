@@ -2,7 +2,16 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from gemma4_agent.traces.trajectory import load_trajectory, message_text, parse_arguments
+from gemma4_agent.traces.trajectory import (
+    AGENT_KIND,
+    SUMMARY_KIND,
+    exchanges,
+    load_trajectory,
+    message_text,
+    parse_arguments,
+)
+
+COMPACTED = Path(__file__).parent / "data" / "compacted_audit"
 
 
 def call(identifier: str, name: str, arguments: str) -> dict[str, Any]:
@@ -114,3 +123,43 @@ def test_message_helpers_tolerate_provider_shapes() -> None:
     assert parse_arguments('{"a": 1}') == {"a": 1}
     assert parse_arguments("not json") == {"_raw": "not json"}
     assert parse_arguments({"a": 1}) == {"a": 1}
+
+
+def test_exchanges_mark_summarization_requests() -> None:
+    kinds = [item.kind for item in exchanges(COMPACTED)]
+    assert kinds == [AGENT_KIND] * 11 + [SUMMARY_KIND] + [AGENT_KIND] * 2
+
+
+def test_a_compacted_run_keeps_every_step_and_its_results() -> None:
+    trajectory = load_trajectory(COMPACTED, "aaugustin__websockets-543", "u1")
+    assert len(trajectory.steps) == 12
+    assert trajectory.tool_names[-1] == "submit_patch"
+    assert all(all(result for result in step.observations) for step in trajectory.steps)
+    assert len(trajectory.usages) == 13
+    assert trajectory.compacted
+    assert len(trajectory.summaries) == 1
+    assert trajectory.summaries[0].startswith("The conversation focuses on implementing support")
+
+
+def test_summaries_are_read_from_synthetic_audits(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
+    read = call("c1", "read_file", "{}")
+    audit(
+        tmp_path,
+        [
+            {"request": {"messages": []}, "message": {"role": "assistant", "tool_calls": [read]}},
+            {
+                "request": {"messages": [{"role": "user", "content": "summarize"}]},
+                "kind": "official_compaction",
+                "message": {"role": "assistant", "content": "Short summary."},
+            },
+            {
+                "request": {"messages": [{"role": "tool", "tool_call_id": "c1", "content": "x"}]},
+                "message": {"role": "assistant", "content": "Done."},
+            },
+        ],
+    )
+    trajectory = load_trajectory(tmp_path, "t", "s")
+    assert trajectory.summaries == ("Short summary.",)
+    assert len(trajectory.usages) == 2

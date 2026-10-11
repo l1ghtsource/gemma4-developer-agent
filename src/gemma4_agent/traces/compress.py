@@ -315,7 +315,7 @@ def prune(trajectory: Trajectory) -> Trajectory:
         if not all(is_failed(c, o) for c, o in zip(s.tool_calls, s.observations, strict=True))
     ]
     steps = _without_dead_ends(_last_check_only(_without_repeats(steps)))
-    return replace(trajectory, steps=tuple(steps), usages=(), compacted=False)
+    return replace(trajectory, steps=tuple(steps), usages=(), compacted=False, summaries=())
 
 
 def reads_before_edits(trajectory: Trajectory) -> bool:
