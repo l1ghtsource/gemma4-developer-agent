@@ -13,6 +13,7 @@ from gemma4_agent.traces.harness import BOUNDED, MODEL_ALIAS, write_submission
 from gemma4_agent.traces.jobs import (
     ROLLOUT_SAMPLES,
     Job,
+    archive_previous_attempt,
     read_status,
     rollout_samples,
     run_job,
@@ -84,11 +85,8 @@ def _dispatch(args: argparse.Namespace, kind: str, targets: list[tuple[str, str]
         Job(kind, task_id, sample, ports[index % len(ports)], args.campaign, args.submission)
         for index, (task_id, sample) in enumerate(targets)
     ]
-    todo = (
-        list(jobs)
-        if getattr(args, "redo", False)
-        else pending(jobs, retry_errors=args.retry_errors)
-    )
+    redo = getattr(args, "redo", False)
+    todo = list(jobs) if redo else pending(jobs, retry_errors=args.retry_errors)
     print(f"{kind}: {len(todo)} of {len(jobs)} jobs pending", flush=True)
     if not todo:
         return
@@ -96,6 +94,10 @@ def _dispatch(args: argparse.Namespace, kind: str, targets: list[tuple[str, str]
         for port in ports:
             if not server_healthy(port):
                 raise SystemExit(f"Model server on port {port} is unhealthy; campaign stopped")
+    if redo:
+        # Archive every selected job now, so an interrupted redo resumes with a plain run.
+        for job in todo:
+            archive_previous_attempt(job.directory)
     results = run_pool(todo, run_job, max_workers=args.workers)
     print(json.dumps(funnel([str(result.get("status")) for result in results])), flush=True)
 
@@ -188,12 +190,11 @@ def command_rollout(args: argparse.Namespace) -> None:
 
 
 def command_ladder(args: argparse.Namespace) -> None:
+    passed = _passed_gate(args.campaign)
     chosen = set(args.instance_id)
-    targets = [
-        (task_id, "all")
-        for task_id in _passed_gate(args.campaign)
-        if not chosen or task_id in chosen
-    ]
+    if unknown := sorted(chosen - set(passed)):
+        raise SystemExit(f"Not gate-passed tasks of this campaign: {', '.join(unknown)}")
+    targets = [(task_id, "all") for task_id in passed if not chosen or task_id in chosen]
     _dispatch(args, "ladder", targets)
 
 

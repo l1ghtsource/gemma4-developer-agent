@@ -12,7 +12,14 @@ import pytest
 from gemma4_agent.traces import jobs as jobs_module
 from gemma4_agent.traces.cost import trace_cost
 from gemma4_agent.traces.harness import Phase1Result
-from gemma4_agent.traces.jobs import Job, read_status, run_job, server_healthy, write_status
+from gemma4_agent.traces.jobs import (
+    Job,
+    archive_previous_attempt,
+    read_status,
+    run_job,
+    server_healthy,
+    write_status,
+)
 from gemma4_agent.traces.ladder import LEVEL_NAMES
 from gemma4_agent.traces.pool import pending, run_pool
 from gemma4_agent.traces.tasks import TaskRecord, write_tasks
@@ -86,6 +93,29 @@ def test_run_job_records_an_unhealthy_server_as_a_retryable_error(
     assert status is not None
     assert status["status"] == "rollout_error"
     assert pending([job], retry_errors=True) == [job]
+
+
+def test_each_rerun_moves_the_previous_job_directory_to_a_numbered_attempt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    task = make_task()
+    write_tasks(tmp_path / "tasks.jsonl", [task])
+    job = Job("rollout", task.instance_id, "bounded", 8600, tmp_path, tmp_path)
+    monkeypatch.setattr(jobs_module, "server_healthy", lambda port: False)
+    for attempt in ("first", "second", "third"):
+        run_job(job)
+        (job.directory / "marker").write_text(attempt)
+    siblings = job.directory.parent
+    assert (siblings / "bounded.attempt1" / "marker").read_text() == "first"
+    assert (siblings / "bounded.attempt2" / "marker").read_text() == "second"
+    assert (job.directory / "marker").read_text() == "third"
+    assert not (siblings / "bounded.attempt3").exists()
+    assert read_status(job.directory) is not None
+
+
+def test_archiving_a_missing_job_directory_does_nothing(tmp_path: Path) -> None:
+    archive_previous_attempt(tmp_path / "absent")
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_server_healthy_ignores_proxy_env(monkeypatch: pytest.MonkeyPatch) -> None:

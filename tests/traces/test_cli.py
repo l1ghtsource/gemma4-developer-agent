@@ -12,7 +12,7 @@ import yaml
 from gemma4_agent.traces.cli import build_parser, build_report, main
 from gemma4_agent.traces.cost import trace_cost
 from gemma4_agent.traces.export import package_digest
-from gemma4_agent.traces.jobs import Job, write_status
+from gemma4_agent.traces.jobs import Job, read_status, write_status
 
 
 def row(identifier: str, repo: str) -> dict[str, object]:
@@ -418,6 +418,90 @@ def test_ladder_redo_reruns_finished_jobs_for_the_chosen_tasks(
     main(["ladder", "--campaign", str(campaign), "--redo", "--instance-id", "r__r-1"])
     main(["ladder", "--campaign", str(campaign), "--redo"])
     assert [sorted(ids) for ids in dispatched] == [["r__r-1"], ["r__r-0", "r__r-1"]]
+
+
+def finished_ladder_campaign(tmp_path: Path) -> Path:
+    campaign = select_campaign(tmp_path)
+    for task_id in ("r__r-0", "r__r-1"):
+        write_status(campaign / "jobs" / "gate" / task_id / "all", {"status": "gate_passed"})
+        write_status(campaign / "jobs" / "ladder" / task_id / "all", {"status": "not_fit"})
+    return campaign
+
+
+def test_an_interrupted_ladder_redo_resumes_with_a_plain_ladder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = finished_ladder_campaign(tmp_path)
+    dispatched: list[list[Job]] = []
+
+    def interrupted_pool(jobs: list[Job], worker: Any, *, max_workers: int) -> list[Any]:
+        dispatched.append(jobs)
+        return [write_status(jobs[0].directory, {"status": "accepted", "level": "L1"})]
+
+    def resumed_pool(jobs: list[Job], worker: Any, *, max_workers: int) -> list[Any]:
+        dispatched.append(jobs)
+        return []
+
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: True)
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", interrupted_pool)
+    main(["ladder", "--campaign", str(campaign), "--redo"])
+    redone = dispatched[0][0].task_id
+    (unfinished,) = {"r__r-0", "r__r-1"} - {redone}
+    directory = campaign / "jobs" / "ladder" / unfinished
+    assert read_status(directory / "all") is None
+    assert read_status(directory / "all.attempt1") == {"status": "not_fit"}
+    assert read_status(campaign / "jobs" / "ladder" / redone / "all") == {
+        "status": "accepted",
+        "level": "L1",
+    }
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", resumed_pool)
+    main(["ladder", "--campaign", str(campaign)])
+    assert [job.task_id for job in dispatched[1]] == [unfinished]
+
+
+def test_ladder_redo_archives_nothing_when_a_model_server_is_unhealthy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = finished_ladder_campaign(tmp_path)
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: False)
+    monkeypatch.setattr(
+        "gemma4_agent.traces.cli.run_pool",
+        lambda jobs, worker, max_workers: pytest.fail("must not run"),
+    )
+    with pytest.raises(SystemExit, match="unhealthy"):
+        main(["ladder", "--campaign", str(campaign), "--redo"])
+    for task_id in ("r__r-0", "r__r-1"):
+        directory = campaign / "jobs" / "ladder" / task_id
+        assert read_status(directory / "all") == {"status": "not_fit"}
+        assert not (directory / "all.attempt1").exists()
+
+
+def test_ladder_names_instance_ids_that_did_not_pass_the_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path)
+    write_status(campaign / "jobs" / "gate" / "r__r-0" / "all", {"status": "gate_passed"})
+    write_status(campaign / "jobs" / "gate" / "r__r-1" / "all", {"status": "gate_failed"})
+    monkeypatch.setattr(
+        "gemma4_agent.traces.cli.run_pool",
+        lambda jobs, worker, max_workers: pytest.fail("must not run"),
+    )
+    arguments = ["ladder", "--campaign", str(campaign)]
+    with pytest.raises(SystemExit) as raised:
+        main(
+            [
+                *arguments,
+                "--instance-id",
+                "r__r-0",
+                "--instance-id",
+                "r__r-1",
+                "--instance-id",
+                "ghost",
+            ]
+        )
+    assert "ghost" in str(raised.value)
+    assert "r__r-1" in str(raised.value)
+    assert "r__r-0" not in str(raised.value)
 
 
 def accepted_campaign(

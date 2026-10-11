@@ -70,7 +70,7 @@ def unbounded_samples(campaign: Path) -> int | None:
     return int(json.loads(path.read_text())["unbounded_samples"]) if path.is_file() else None
 
 
-def _archive_previous_attempt(directory: Path) -> None:
+def archive_previous_attempt(directory: Path) -> None:
     if not directory.exists():
         return
     attempt = 1
@@ -176,7 +176,7 @@ def _ladder(job: Job, task: TaskRecord) -> dict[str, Any]:
 def run_job(job: Job) -> dict[str, Any]:
     """Run one stage for one task in this process and record its status."""
     task = read_tasks(job.campaign / "tasks.jsonl")[job.task_id]
-    _archive_previous_attempt(job.directory)
+    archive_previous_attempt(job.directory)
     stages = {"gate": _gate, "rollout": _rollout, "ladder": _ladder}
     try:
         if job.kind in SERVER_KINDS and not server_healthy(job.port):
