@@ -13,7 +13,10 @@ all script edits on which that execution depends. Existing tests/configuration m
 not be altered. allowed_new_check_files are new regression/temporary checks, not
 production-patch paths. Preserve necessary workspace/command-state prerequisites.
 
-Retain EVERY essential_source_indices entry unchanged. Retain distinct supporting
+Retain EVERY essential_source_indices entry unchanged. The terminal_source_index
+identifies the actual final submit_patch; retain it as the LAST action. It is
+mandatory, never an omitted duplicate or an optional final message. Do not replace
+submission with the JSON final field (which must remain empty). Retain distinct supporting
 source reads, even outside edited files. Read source_edit_dependencies carefully;
 its candidate indices are possible readers, not permission to retain a different
 or insufficient excerpt. Preserve exact before/after assertions, meaningful failed

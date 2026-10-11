@@ -7,7 +7,11 @@ import pytest
 from gemma4_agent.trajectories.alignment import AlignmentDecision
 from gemma4_agent.trajectories.contracts import CollectionConfig, StudentLimits
 from gemma4_agent.trajectories.eligibility import eligibility_request
-from gemma4_agent.trajectories.evidence_compression import compression_lower_bound, evidence_request
+from gemma4_agent.trajectories.evidence_compression import (
+    compression_lower_bound,
+    evidence_request,
+    required_command_overruns,
+)
 from gemma4_agent.trajectories.structured import check_structured_request, stage_response_format
 
 PATCH = "--- a/core.py\n+++ b/core.py\n@@ -1 +1 @@\n-old\n+new\n"
@@ -127,6 +131,18 @@ def test_preflight_includes_final_submit_and_preserves_actual_error_recovery(led
         compression_lower_bound(
             ledger[:-1], alignment, preserve_reads=True, require_localization=False
         )
+
+
+def test_command_preflight_distinguishes_actual_overruns_from_unknown_and_omitted_cost(ledger):
+    ledger[0]["wall_s"] = 100  # A read is not a command watchdog observation.
+    ledger[2]["wall_s"] = 84.8
+    assert required_command_overruns(ledger, [0, 2, 3], 60) == [
+        {"source_index": 2, "wall_s": 84.8, "command": "python -m pytest tests/test_core.py"}
+    ]
+    assert required_command_overruns(ledger, [0, 3], 60) == []
+    assert required_command_overruns(ledger, [0, 2, 3], 90) == []
+    del ledger[2]["wall_s"]
+    assert required_command_overruns(ledger, [0, 2, 3], 60) == []
 
 
 @pytest.mark.parametrize("change", ["schema", "messages", "empty"])

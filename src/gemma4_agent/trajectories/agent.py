@@ -81,8 +81,14 @@ def context(
 
 
 def instrument_tools(
-    ctx: Any, directory: Path, *, guarded_file_tools: bool = False
+    ctx: Any,
+    directory: Path,
+    *,
+    guarded_file_tools: bool = False,
+    guarded_source_edits: bool = False,
 ) -> dict[str, Any]:
+    if guarded_source_edits and not guarded_file_tools:
+        raise ValueError("Source edit guards require the public file-write contract")
     functions = ctx.create_tools()
     wrapped = {}
     for name in TOOLS:
@@ -93,6 +99,7 @@ def instrument_tools(
             def invoke(*args: Any, **kwargs: Any) -> Any:
                 started = time.monotonic()
                 guarded = False
+                unread = False
                 if guarded_file_tools and name in {"edit_file", "write_file"}:
                     from gemma4_agent.trajectories.tool_guards import (
                         denied_write,
@@ -101,11 +108,26 @@ def instrument_tools(
 
                     arguments = inspect.signature(function).bind(*args, **kwargs).arguments
                     guarded = protected_write_path(arguments.get("filepath"))
-                result = (
-                    denied_write(ctx, arguments.get("filepath"))
-                    if guarded
-                    else function(*args, **kwargs)
-                )
+                    if guarded_source_edits and name == "edit_file" and not guarded:
+                        from gemma4_agent.trajectories.tool_guards import edit_anchor_observed
+
+                        ledger_path = directory / "tools.jsonl"
+                        prefix = (
+                            list(map(json.loads, ledger_path.read_text().splitlines()))
+                            if ledger_path.exists()
+                            else []
+                        )
+                        unread = not edit_anchor_observed(dict(arguments), prefix)
+                if unread:
+                    from gemma4_agent.trajectories.tool_guards import denied_edit
+
+                    result = denied_edit(ctx, dict(arguments))
+                else:
+                    result = (
+                        denied_write(ctx, arguments.get("filepath"))
+                        if guarded
+                        else function(*args, **kwargs)
+                    )
                 append_json(
                     directory / "tools.jsonl",
                     {
@@ -116,10 +138,19 @@ def instrument_tools(
                         "wall_s": time.monotonic() - started,
                         "origin": "public_file_write_guard"
                         if guarded
+                        else "public_source_edit_guard"
+                        if unread
                         else "executed_in_fresh_native_container",
                     },
                 )
                 return result
+
+            if guarded_source_edits and name == "edit_file":
+                invoke.__doc__ = (invoke.__doc__ or "") + (
+                    "\nPublic source guard: read_file must display the complete literal old_string "
+                    "before editing. Unread anchors return SourceNotObserved without changing the "
+                    "file; denials count as tool calls. Use short unique observed anchors."
+                )
 
             if guarded_file_tools and name in {"edit_file", "write_file"}:
                 invoke.__doc__ = (invoke.__doc__ or "") + (
@@ -141,6 +172,22 @@ def initial_prompt(task: dict[str, Any], ctx: Any) -> str:
         SimpleNamespace(budget=ctx.budget, harness=ctx.harness),
         enable_sandbox_testing=True,
         declared_tools=TOOLS,
+    )
+
+
+def student_budget_guidance(config: CollectionConfig) -> str:
+    """Expose real student budgets initially while preserving the larger teacher solve caps."""
+    return (
+        "\nStudent export constraints (separate from the large teacher solve budget):\n"
+        + json.dumps(config.student.model_dump(), sort_keys=True)
+        + "\nPlan purposeful bounded source reads and checks from the start. Aim for at most "
+        + str(int(min(config.student.context_tokens, config.student.sequence_tokens) * 0.8))
+        + " Gemma tokens in the complete action/observation sequence, leaving headroom below the "
+        "hard limit. This is planning guidance, not a teacher cutoff: take necessary steps for "
+        "correctness. Tool observations are real and cannot later be rewritten or cropped. "
+        "Retaining every required source/check/recovery dependency may make a verbose original "
+        "impossible to compress. Prefer short unique anchors, useful bounded excerpts and compact "
+        "assertion output; avoid repeated whole-file reads and redundant checks.\n"
     )
 
 
@@ -177,7 +224,12 @@ async def solve(
 
     capture = ProviderCapture(directory)
     ctx = context(config, sandbox, container, task, directory, teacher=True)
-    functions = instrument_tools(ctx, directory, guarded_file_tools=config.guarded_file_tools)
+    functions = instrument_tools(
+        ctx,
+        directory,
+        guarded_file_tools=config.guarded_file_tools,
+        guarded_source_edits=config.guarded_source_edits,
+    )
     async with capture.client() as http_client:
         client = SharedClient(
             api_key="EMPTY",

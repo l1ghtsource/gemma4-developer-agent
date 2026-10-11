@@ -147,6 +147,15 @@ execution and protected shell-write detection passed; captured valid executions
 remain accepted and the test-mutating execution is rejected before compression.
 Fresh eligibility and complete three-task replay/native/independent-audit gates must
 pass before a fresh identical100 campaign. No diagnostic outcomes may be reused.
+The file-guard diagnostic still found missing edit-anchor observations, omitted final
+submission and oversized replay sequences. One mandatory original pytest command
+took84.8s and its shortened replay repeatedly hit the unchanged60s watchdog.
+A sequential correction adds an actual counted unread-anchor guard, initial student
+budget/headroom guidance, explicit mandatory terminal submission in compressor inputs
+and preflight feedback for observed mandatory command overruns. Real SDK capability
+and the same fresh three-case full pipeline gates must pass before full registration;
+local tests alone do not establish readiness or yield. No gate or export is manually
+selected, and neither observations nor executed arguments are rewritten to fit.
 Preserve351 outcomes and the current registered controller;
 never duplicate controllers or alter frozen inputs. No full-cohort gain is measured yet.
 The completion statements below describe the prior factory, not the current gate.

@@ -5,13 +5,14 @@ from typing import Any
 
 import pytest
 
-from gemma4_agent.trajectories.agent import TOOLS, instrument_tools
+from gemma4_agent.trajectories.agent import TOOLS, instrument_tools, student_budget_guidance
 from gemma4_agent.trajectories.alignment import AlignmentDecision
-from gemma4_agent.trajectories.contracts import CompactAction, ObservedActions
+from gemma4_agent.trajectories.contracts import CollectionConfig, CompactAction, ObservedActions
 from gemma4_agent.trajectories.evidence_compression import check_causal_replay
 from gemma4_agent.trajectories.tool_guards import (
     check_guard_ledger,
     check_workspace_writes,
+    edit_anchor_observed,
     protected_write_path,
 )
 
@@ -120,3 +121,108 @@ def test_original_successful_test_edit_rejects_before_compression() -> None:
         check_causal_replay(
             plan, ledger, "", alignment, require_localization=False, strict_writes=True
         )
+
+
+def source_read(content: str, start: int = 1) -> dict[str, Any]:
+    return {
+        "tool": "read_file",
+        "arguments": {"filepath": "/workspace/core.py"},
+        "result": {"status": "ok", "content": content, "start_line": start},
+    }
+
+
+@pytest.mark.parametrize(("second_start", "expected"), [(2, True), (3, False)])
+def test_anchor_requires_adjacent_real_read_lines(second_start: int, expected: bool) -> None:
+    args = {"filepath": "core.py", "old_string": "first\nsecond\n"}
+    assert (
+        edit_anchor_observed(args, [source_read("first", 1), source_read("second", second_start)])
+        is expected
+    )
+
+
+def test_anchor_uses_actual_edited_state_and_conflicting_reads_invalidate_old_source() -> None:
+    rows = [
+        source_read("old\nother"),
+        {
+            "tool": "edit_file",
+            "arguments": {"filepath": "core.py", "old_string": "old", "new_string": "new"},
+            "result": {"status": "ok"},
+        },
+    ]
+    assert edit_anchor_observed({"filepath": "core.py", "old_string": "new"}, rows)
+    assert not edit_anchor_observed({"filepath": "core.py", "old_string": "old"}, rows)
+    rows.append(source_read("unexpected", 1))
+    rows.append(source_read("different", 1))
+    assert not edit_anchor_observed({"filepath": "core.py", "old_string": "unexpected"}, rows)
+
+
+def test_actual_tool_guard_denies_unread_edit_then_recovers_after_real_read(tmp_path: Path) -> None:
+    state = SimpleNamespace(calls=0, source="old", writes=[])
+
+    def budget() -> None:
+        state.calls += 1
+
+    def read(filepath: str) -> dict:
+        budget()
+        return {"status": "ok", "content": state.source, "start_line": 1}
+
+    def edit(filepath: str, old_string: str, new_string: str) -> dict:
+        budget()
+        state.writes.append(filepath)
+        state.source = state.source.replace(old_string, new_string)
+        return {"status": "ok"}
+
+    ctx = SimpleNamespace(
+        check_budget=budget,
+        create_tools=lambda: dict.fromkeys(TOOLS, edit) | {"read_file": read},
+    )
+    tools = instrument_tools(ctx, tmp_path, guarded_file_tools=True, guarded_source_edits=True)
+    args = {"filepath": "core.py", "old_string": "old", "new_string": "new"}
+    assert tools["edit_file"](**args)["error_type"] == "SourceNotObserved"
+    assert state.calls == 1
+    assert state.source == "old"
+    assert not state.writes
+    tools["read_file"](filepath="core.py")
+    assert tools["edit_file"](**args)["status"] == "ok"
+    assert state.calls == 3
+    assert state.source == "new"
+    assert state.writes == ["core.py"]
+    ledger = list(map(json.loads, (tmp_path / "tools.jsonl").read_text().splitlines()))
+    check_guard_ledger(ledger, guarded_source_edits=True)
+    assert ledger[0]["origin"] == "public_source_edit_guard"
+    assert "Public source guard" in tools["edit_file"].__doc__
+    ledger[0]["result"] = {"status": "ok"}
+    with pytest.raises(ValueError, match="declared public source guard"):
+        check_guard_ledger(ledger, guarded_source_edits=True)
+
+
+def test_source_guard_requires_file_contract_and_preserves_budget_error(tmp_path: Path) -> None:
+    def edit(filepath: str, old_string: str, new_string: str) -> dict:
+        raise AssertionError("Underlying edit must not execute")
+
+    ctx = SimpleNamespace(
+        check_budget=lambda: json.dumps({"status": "error", "error_type": "TimeoutExceeded"}),
+        create_tools=lambda: dict.fromkeys(TOOLS, edit),
+    )
+    with pytest.raises(ValueError, match="require the public"):
+        instrument_tools(ctx, tmp_path, guarded_source_edits=True)
+    tools = instrument_tools(ctx, tmp_path, guarded_file_tools=True, guarded_source_edits=True)
+    assert (
+        tools["edit_file"](filepath="core.py", old_string="old", new_string="new")["error_type"]
+        == "TimeoutExceeded"
+    )
+    check_guard_ledger(
+        list(map(json.loads, (tmp_path / "tools.jsonl").read_text().splitlines())),
+        guarded_source_edits=True,
+    )
+
+
+def test_initial_student_guidance_exposes_real_limits_without_lowering_teacher_caps() -> None:
+    config = CollectionConfig(docker_host="unused", gemma_tokenizer="unused")
+    text = student_budget_guidance(config)
+    assert '"sequence_tokens": 32768' in text
+    assert '"generated_tokens": 8192' in text
+    assert "26214" in text
+    assert "not a teacher cutoff" in text
+    assert config.teacher_tool_calls == 400
+    assert config.teacher_seconds == 3600

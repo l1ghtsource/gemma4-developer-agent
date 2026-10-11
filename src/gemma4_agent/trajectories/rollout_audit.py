@@ -112,6 +112,11 @@ def audit_rollout_record(
     for stage in (short_dir / "semantic-review",):
         check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
     solve = json.loads((long_dir / "solve.json").read_text())
+    if config.teacher_student_budget_guidance:
+        from gemma4_agent.trajectories.agent import student_budget_guidance
+
+        if student_budget_guidance(config) not in (long_dir / "private-teaching.txt").read_text():
+            raise ValueError("Initial teacher student-budget guidance changed or was absent")
     ledger = solve["rollout"]["executed_tools"]
     if config.guarded_file_tools:
         from gemma4_agent.trajectories.tool_guards import check_workspace_writes
@@ -141,6 +146,7 @@ def audit_rollout_record(
         allowed_probes=allowed_probes,
         require_localization=config.navigation_policy == "search_first",
         strict_writes=config.guarded_file_tools,
+        guarded_source_edits=config.guarded_source_edits,
     )
     plan, proposal = compile_evidence_selection(
         (short_dir / "plan.txt").read_text(),
@@ -201,6 +207,7 @@ def audit_rollout_record(
         allowed_probes=allowed_probes,
         require_localization=config.navigation_policy == "search_first",
         strict_writes=config.guarded_file_tools,
+        guarded_source_edits=config.guarded_source_edits,
     )
     expected_review = semantic_review_request(
         task["problem_statement"],

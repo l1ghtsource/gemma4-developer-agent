@@ -7,7 +7,13 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-from gemma4_agent.trajectories.agent import context, initial_prompt, instrument_tools, solve
+from gemma4_agent.trajectories.agent import (
+    context,
+    initial_prompt,
+    instrument_tools,
+    solve,
+    student_budget_guidance,
+)
 from gemma4_agent.trajectories.budgets import check_limits, gemma_messages, training_encoding
 from gemma4_agent.trajectories.compression import compression_request, parse_plan
 from gemma4_agent.trajectories.contracts import CollectionConfig, digest, write_json
@@ -120,6 +126,11 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
             alignment = AlignmentDecision.model_validate(judgment["decision"])
             private_teaching = (
                 (root / "policy/teaching/reference_rollout.md").read_text()
+                + (
+                    student_budget_guidance(config)
+                    if config.teacher_student_budget_guidance
+                    else ""
+                )
                 + "\n<private_reference>\n"
                 + evaluator["patch"]
                 + "\n</private_reference>\n"
@@ -221,6 +232,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             allowed_probes=allowed_probes,
                             require_localization=config.navigation_policy == "search_first",
                             strict_writes=config.guarded_file_tools,
+                            guarded_source_edits=config.guarded_source_edits,
                         )
                     except ValueError as exc:
                         if config.version == "teacher_factory_v6":
@@ -275,6 +287,39 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         long_dir / "compression-preflight.json", attempt["compression_preflight"]
                     )
                     continue
+                if config.compression_command_preflight:
+                    from gemma4_agent.trajectories.evidence_compression import (
+                        required_command_overruns,
+                    )
+
+                    overruns = required_command_overruns(
+                        long["rollout"]["executed_tools"], required, config.student.command_seconds
+                    )
+                    if overruns:
+                        public_feedback = (
+                            "Mandatory original commands exceeded the student command watchdog "
+                            f"({config.student.command_seconds}s) in their actual execution: "
+                            + json.dumps(overruns, ensure_ascii=False)
+                            + ". This observation does not prove identical future timing, but the "
+                            "factory will not repeatedly replay known overruns. In this fresh "
+                            "execution use an appropriate bounded targeted test or compact real "
+                            "behavior assertions instead of an excessive suite. Preserve real "
+                            "assertions and meaningful evidence; do not hide or crop failures."
+                        )
+                        attempt["compression_preflight"] = {
+                            "passed": False,
+                            "required_source_indices": required,
+                            "original_command_overruns": overruns,
+                            "command_seconds": config.student.command_seconds,
+                            "future_timing_guaranteed": False,
+                            "error": public_feedback,
+                            "compressor_calls": 0,
+                        }
+                        write_json(
+                            long_dir / "compression-preflight.json",
+                            attempt["compression_preflight"],
+                        )
+                        continue
             previous_error = ""
             for compression_attempt in range(config.compression_attempts):
                 short_dir = long_dir / f"compressed-{compression_attempt}"
@@ -382,7 +427,10 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         observations, seconds = execute_plan(
                             plan.steps,
                             instrument_tools(
-                                ctx, short_dir, guarded_file_tools=config.guarded_file_tools
+                                ctx,
+                                short_dir,
+                                guarded_file_tools=config.guarded_file_tools,
+                                guarded_source_edits=config.guarded_source_edits,
                             ),
                             messages,
                             expected_errors=expected_errors,
@@ -462,6 +510,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             allowed_probes=allowed_probes,
                             require_localization=config.navigation_policy == "search_first",
                             strict_writes=config.guarded_file_tools,
+                            guarded_source_edits=config.guarded_source_edits,
                         )
                         if proposal is None:
                             raise ValueError("Missing compression preservation map")

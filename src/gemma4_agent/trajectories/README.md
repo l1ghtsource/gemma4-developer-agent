@@ -117,6 +117,24 @@ sandbox: semantic action review and clean native verification remain required.
 The guarded public policy creates separate checks under /tmp with literal heredocs;
 older new-test permissions remain frozen in their original runs.
 
+`guarded_source_edits=true` additionally refuses an edit anchor absent from actual
+preceding same-file read_file observations. The counted SourceNotObserved result
+changes no file; recovery requires a real read and a new action. Adjacent observed
+line windows and actual successful replacements can establish visibility; private
+patches, summaries and nonadjacent gaps cannot. Teacher, replay and independent
+audit use the same declared guard. It requires guarded_file_tools. This contract
+does not automatically establish the semantics of a new whole-file write.
+`teacher_student_budget_guidance=true` supplies actual student limits at the start
+and an80% sequence planning target; teacher solve caps remain unchanged. Whole real
+observations cannot be cropped later to fit. Compressor input includes the actual
+final submission as an essential terminal index. These separately registered changes
+require fresh real gates; CPU tests alone do not establish collection yield.
+`compression_command_preflight=true` also records mandatory commands observed
+exceeding the student watchdog and requests a fresh bounded execution before any
+compressor call. It preserves the complete original and public timing evidence;
+past timing is not a guarantee of future replay or L4 timing. It does not rewrite
+commands, remove meaningful failed checks or raise the student watchdog.
+
 ## Historical human-approved export
 
 After the exact registered independent audit completes, manually inspect every

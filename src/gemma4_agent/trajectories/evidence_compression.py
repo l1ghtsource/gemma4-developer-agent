@@ -187,13 +187,14 @@ def evidence_request(
         "output_schema": EvidenceSelection.model_json_schema(),
         "full_evidence_required": True,
         "essential_source_indices": sorted(
-            essential_source_indices(
+            compression_lower_bound(
                 rollout["executed_tools"],
                 alignment,
                 preserve_reads=preserve_reads,
                 require_localization=require_localization,
             )
         ),
+        "terminal_source_index": len(rollout["executed_tools"]) - 1,
         "essential_action_rule": "Retain EVERY listed original index unchanged, even if its file is not edited. Investigation and checks are part of the demonstration, not dispensable decoration.",
         "source_edit_dependencies": [
             {
@@ -389,6 +390,19 @@ def compression_lower_bound(
         raise ValueError("Original successful execution must end with submit_patch")
     required.add(len(ledger) - 1)
     return sorted(required)
+
+
+def required_command_overruns(
+    ledger: list[dict[str, Any]], required: list[int], command_seconds: int
+) -> list[dict[str, Any]]:
+    """Identify mandatory original commands already observed exceeding the student watchdog."""
+    return [
+        {"source_index": index, "wall_s": row["wall_s"], "command": row["arguments"]["command"]}
+        for index in required
+        if (row := ledger[index])["tool"] == "run_command"
+        and isinstance(row.get("wall_s"), (int, float))
+        and row["wall_s"] > command_seconds
+    ]
 
 
 def command_failure_observed(row: dict[str, Any]) -> bool:
@@ -699,10 +713,13 @@ def check_causal_replay(
     allowed_probes: set[str] | None = None,
     require_localization: bool = True,
     strict_writes: bool = False,
+    guarded_source_edits: bool = False,
 ) -> None:
     """Require observed source, exact edits and actual checks under the declared navigation policy."""
     if len(plan.steps) != len(ledger):
         raise ValueError("Replay is missing actions")
+    if guarded_source_edits and not strict_writes:
+        raise ValueError("Source edit guards require the public file-write contract")
     changed = {f.path for f in PatchSet(patch)}
     probe_paths = {workspace_path(path) for path in allowed_probes or set()}
     sources = []
@@ -713,7 +730,7 @@ def check_causal_replay(
     if strict_writes:
         from gemma4_agent.trajectories.tool_guards import check_guard_ledger
 
-        check_guard_ledger(ledger)
+        check_guard_ledger(ledger, guarded_source_edits=guarded_source_edits)
     for i, (step, execution) in enumerate(zip(plan.steps, ledger, strict=True)):
         if step.tool_name != execution["tool"] or step.arguments != execution["arguments"]:
             raise ValueError("Causal plan differs from executed actions")
@@ -741,6 +758,12 @@ def check_causal_replay(
         elif step.tool_name in {"edit_file", "write_file"}:
             if strict_writes and execution["result"].get("error_type") == "FileWriteProtected":
                 # A real public denial changes no file. Preserve it and its recovery.
+                continue
+            if (
+                guarded_source_edits
+                and execution["result"].get("error_type") == "SourceNotObserved"
+            ):
+                # An audited actual source denial is a recoverable observation, not an edit.
                 continue
             if (isinstance(plan, CompactPlan) or strict_writes) and workspace_path(
                 step.arguments.get("filepath")

@@ -439,7 +439,8 @@ def test_private_reasoning_never_enters_compressor(
     assert "SECRET" not in json.dumps(request)
     indexed = json.loads(request[1]["content"])["successful_rollout"]["executed_tools"]
     assert indexed == [{"source_index": index, **row} for index, row in enumerate(ledger)]
-    assert json.loads(request[1]["content"])["essential_source_indices"] == [0, 2, 4]
+    assert json.loads(request[1]["content"])["essential_source_indices"] == [0, 2, 4, 5]
+    assert json.loads(request[1]["content"])["terminal_source_index"] == 5
     assert json.loads(request[1]["content"])["source_edit_dependencies"] == [
         {"source_index": 3, "filepath": "core.py", "candidate_prior_read_indices": [1]}
     ]

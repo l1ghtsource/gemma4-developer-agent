@@ -8,6 +8,9 @@ the public entry point and necessary related callers; avoid unrelated exploratio
 Before replacing an edit anchor, read its complete literal source. Use bounded
 windows and short unique anchors. Read an existing file completely before replacing
 the whole file. Do not guess unread implementation just to meet a preferred turn.
+When enabled, edit_file refuses anchors absent from preceding read_file observations
+with SourceNotObserved and leaves the file unchanged. Read the missing literal
+anchor and retry with a short unique replacement. Refusals count as tool calls.
 
 Implement the smallest sound change. Use observed signatures and existing test
 conventions to check real behavior. Prefer one focused test route or compact public

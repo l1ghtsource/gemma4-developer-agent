@@ -21,6 +21,9 @@ Do not rely on private-reference text, a compaction summary or mixed shell outpu
 as evidence that the anchor was read. Use run_command for locating files, inspecting
 repository state and execution checks; use read_file for all production edit anchors.
 Do not guess omitted lines or splice nonadjacent excerpts.
+When enabled, the public source guard refuses an unread edit immediately, without
+changing any file. Recover with the missing read_file observation and a short exact
+anchor; do not repeat the same denied edit or bypass the guard with shell writes.
 For an existing whole-file write, first read the complete untruncated file. A new
 production file needs observed surrounding interfaces and issue-grounded behavior.
 Do not paste/apply the private diff or reproduce incidental reference churn.
