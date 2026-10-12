@@ -1,3 +1,4 @@
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,30 @@ def training_memory(free_mib: dict[int, int], reserve_mib: int = RESERVE_MIB) ->
             )
         budget[logical] = f"{usable}MiB"
     return budget
+
+
+def memory_fractions(
+    gpus: dict[int, tuple[int, int]], reserve_mib: int = RESERVE_MIB
+) -> dict[int, float]:
+    """Per-process memory fraction for each logical CUDA index, leaving `reserve_mib` free.
+
+    `gpus` maps a physical GPU index to (free MiB, total MiB), in the order the GPUs are made
+    visible. Pass each fraction to `torch.cuda.set_per_process_memory_fraction`; it bounds
+    activations and optimizer state, which `max_memory` does not.
+    """
+    return {
+        logical: math.floor((free - reserve_mib) / total * 1000) / 1000
+        for logical, (free, total) in enumerate(gpus.values())
+    }
+
+
+def gpu_placement(model: Any) -> list[str]:
+    """The distinct devices holding the model's layers; refuses CPU, disk and meta offload."""
+    devices = {str(device) for device in model.hf_device_map.values()}
+    offloaded = sorted(devices & {"cpu", "disk", "meta"})
+    if offloaded:
+        raise RuntimeError(f"layers placed off the GPUs: {', '.join(offloaded)}")
+    return sorted(devices)
 
 
 @dataclass(frozen=True)
