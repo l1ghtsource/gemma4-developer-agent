@@ -35,9 +35,9 @@ Decision rule, with `n` gate-passed tasks compared (`n` = 161 when every task fi
 
 ## Results from artifacts
 
-Both arms ran 2026-10-12 17:51–18:57 UTC on the same two LoRA-enabled servers; every
-request of the control arm named the base model and every request of the candidate arm
-named `compact-v1`. Report: [report.md](../../src/gemma4_agent/training/heldout-v1/report.md); observations:
+Both arms ran 2026-10-12 17:51–18:57 UTC on the same two LoRA-enabled servers. The
+request audits show all 2,895 control requests named the base model and all 2,913
+candidate requests named `compact-v1`. Report: [report.md](../../src/gemma4_agent/training/heldout-v1/report.md); observations:
 [per_task.jsonl](per_task.jsonl).
 
 | Metric | Control (exp331 package) | Candidate (+ compact-v1) | Paired |
@@ -52,18 +52,28 @@ named `compact-v1`. Report: [report.md](../../src/gemma4_agent/training/heldout-
 
 ## Failure analysis and decision
 
-Decision `reject` under the registered rule: net −2 of 161 is within ±5% of `n` and the
-interval includes zero, so the adapter has no detectable effect on resolved tasks. The
-interval rules out a gain larger than about 5 tasks (3%) at this sample size.
+Decision `inconclusive` under the registered rule: net −2 of 161 is within ±5% of `n` and
+the interval includes zero, so the adapter has no detectable effect on resolved tasks and
+is not a submission candidate. The interval rules out a gain larger than about 5 tasks
+(3%) at this sample size.
 
-Exploratory, not registered before the run: the candidate wrote fewer output tokens per
-task (95 of 161 tasks, sign test p = 0.027, median −219) and timed out less (11 vs 19
-discordant tasks, p = 0.20). Shorter trajectories are what the compact traces teach, but
-they did not turn into more resolved tasks. The 12 changed outcomes are spread over 11
-repositories with no common failure pattern; 9 of them finished without a timeout in
+Not registered before the run: the request audits show the adapter stopped thinking
+before text-only replies. With the adapter, 1 of 138 final replies and 6 of 144
+compaction summaries carried reasoning, against 131 of 131 and 116 of 130 without it;
+median summary length fell from 781 to 312 tokens. Tool-call turns kept their reasoning
+in both arms. This follows from the training objective: the chat template does not render
+the reasoning of summaries and text-only replies, so those spans were trained from their
+first visible token, where the model at inference opens its thought channel
+([audit](../../src/gemma4_agent/training/heldout-v1/reasoning-audit.json)). It explains
+much of the lower output-token count (fewer on 95 of 161 tasks, sign test p = 0.027,
+median −219) and possibly the fewer timeouts (11 against 19 discordant tasks, p = 0.20).
+These are four post-hoc sign tests on tasks clustered in repositories; 0.027 is not
+significant after a Bonferroni correction (0.11). The 12 changed outcomes are spread over
+11 repositories with no common failure pattern; 9 of them finished without a timeout in
 both arms.
 
 Limitations: one rollout per task and arm; held-out tasks come from the same dataset as
 the training data, so the result is not comparable with cv_v2; LoRA serving on L4 was
-not measured. Following the training README, more data or a stronger teacher comes
-before more training on these traces.
+not measured. Next: any further training on these traces must first exclude or render
+the thought of summary and final-reply spans; per the training README, more data or a
+stronger teacher comes before more training.

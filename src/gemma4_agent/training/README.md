@@ -1,6 +1,6 @@
 # LoRA signal check on compact traces
 
-Status: implemented and run on 2026-10-12; no detectable effect (see [Result](#result)).
+Status: implemented and run on 2026-10-12; no detectable effect, recorded as inconclusive (see [Result](#result)).
 
 This module fine-tunes a LoRA adapter for the scored Gemma model on the compact-trace
 dataset from [traces](../traces/README.md) and measures it against the untuned model on
@@ -65,7 +65,11 @@ otherwise it is skipped and counted. System and task text, tool results, summari
 as context and retained events before `loss_from` are never trained.
 
 The template does not render the reasoning of a text-only final reply or of a summary
-reply, so those are trained on their visible text only, as the template renders them.
+reply, so those spans are trained from their first visible token, as the template
+renders them. At inference the model opens its thought channel at that position, so
+these spans teach it to skip thinking before text replies; the evaluation measured this
+(see [Result](#result)). A next run must exclude or explicitly render the thought for
+such spans.
 
 ## Training
 
@@ -183,8 +187,9 @@ the pilot's defaults unchanged. `make check` passes before every commit.
   cv_v2 results.
 - LoRA serving on L4 is reported to shrink the KV cache; the virtual L4 clock does not
   model it, so a positive result still needs a hardware check.
-- Final-reply and summary reasoning are not trained, because the template does not
-  render them.
+- Summary and final-reply spans start at their first visible token while inference starts
+  with the thought channel, so training on them suppresses reasoning before text replies
+  (measured in experiment 356).
 
 ## Result
 
@@ -207,16 +212,61 @@ Held-out evaluation: 161 of the 200 selected tasks passed the gate and finished 
 | Candidate (+ compact-v1) | 49 | 26 | 189.3 | 5,336 |
 
 The candidate gained 5 tasks and lost 7 (net −2); the repository-cluster 95% interval is −10
-to +5. Under the decision rule this is no detectable effect: the adapter is not a submission
-candidate. Not registered before the run: the candidate wrote fewer output tokens on 95 of
-161 tasks (sign test p = 0.027) and timed out less often (11 against 19 discordant tasks,
-p = 0.20); shorter trajectories did not turn into more resolved tasks. Report:
-[heldout-v1/report.md](heldout-v1/report.md).
+to +5. Under the decision rule this is no detectable effect, recorded as `inconclusive`: the
+adapter is not a submission candidate. Report: [heldout-v1/report.md](heldout-v1/report.md).
+
+Not registered before the run: the adapter learned to skip thinking before text replies.
+With it, 1 of 138 final replies and 6 of 144 compaction summaries carried reasoning, against
+131 of 131 and 116 of 130 without it, and the median summary fell from 781 to 312 tokens;
+tool-call turns kept their reasoning ([audit](heldout-v1/reasoning-audit.json)). The cause is
+the mask described in [Rendering and loss mask](#rendering-and-loss-mask). It accounts for
+much of the lower output-token count (fewer on 95 of 161 tasks, sign test p = 0.027,
+uncorrected for four post-hoc tests) and possibly the fewer timeouts (11 against 19
+discordant tasks, p = 0.20).
 
 Deviations from the design: the vLLM side of the parity check asks one completion per
 compared position instead of `prompt_logprobs`, which allocated full-vocabulary logits for
 whole prompts and ran out of memory beside another process; the loss is computed in chunks
 of 1,024 positions with recomputed logits; PEFT is 0.20.0, the first release after
-transformers 5.13.1. Next, per the decision rule: more data or a stronger teacher before
-more training on these traces.
+transformers 5.13.1. Next: any further training on these traces must first fix the summary
+and final-reply spans; per the decision rule, more data or a stronger teacher comes before
+more training.
+
+Evidence files: [compact-v1/](compact-v1/) (training log, examples summary, parity,
+zero-adapter and format checks) and [heldout-v1/](heldout-v1/) (report, metrics, reasoning
+audit).
+
+## Reproduce
+
+Commands as run on the GPU server, from the repository root; `T` is a work directory and
+`M=models/gemma-4-31b-it-qat-w4a16-ct`. The plan's Tasks 10 and 11
+([lora-plan.md](lora-plan.md)) list the full sequence with expected outputs.
+
+```bash
+uv venv .venv-train --python 3.12
+uv pip sync runtime/training.lock --python .venv-train/bin/python --torch-backend cu128
+TR="env PYTHONPATH=src:. .venv-train/bin/python -m scripts.training.run"
+EV="env PYTHONPATH=src:. .venv-eval/bin/python -m scripts.traces.run"
+$TR examples --dataset DATASET.jsonl --model-dir $M --output $T/examples.jsonl
+$TR parity-reference --model-dir $M --examples $T/examples.jsonl --gpus 6,7 --output $T/parity-reference.json
+$EV serve --campaign $T/serve-base --gpus 6,7 --base-port 8610   # stop with SIGTERM after the next command
+$TR parity-served --examples $T/examples.jsonl --port 8610 --output $T/parity-served.json
+$TR parity-compare --reference $T/parity-reference.json --served $T/parity-served.json --output $T/parity.json
+$TR train --model-dir $M --examples $T/examples.jsonl --output $T/run --gpus 6,7
+$TR check-adapter --adapter $T/run/epoch-3
+$TR zero-adapter --source $T/run/epoch-3 --target $T/zero
+$TR package --control CONTROL_PACKAGE --adapter $T/zero --output $T/pkg-zero
+$EV serve --campaign $T/serve-zero --gpus 6,7 --base-port 8600 --adapters-from $T/pkg-zero
+$TR same-completions --examples $T/examples.jsonl --port 8600 --prompts 8 --tokens 64 --models gemma-4-31b-it-qat-w4a16-ct,compact-v1 --output $T/zero-check.json
+$TR package --control CONTROL_PACKAGE --adapter $T/run/epoch-3 --output $T/pkg-candidate
+$EV serve --campaign $T/serve-candidate --gpus 6,7 --base-port 8600 --adapters-from $T/pkg-candidate
+$EV rollout --campaign CONTROL_CAMPAIGN --submission CONTROL_PACKAGE --unbounded-samples 0 --workers 12
+$EV rollout --campaign ADAPTER_CAMPAIGN --submission $T/pkg-candidate --unbounded-samples 0 --workers 12
+$TR compare --control CONTROL_CAMPAIGN --candidate ADAPTER_CAMPAIGN --output $T/heldout-report
+```
+
+Both rollouts run at the same time against the candidate servers; the held-out campaigns
+come from `$EV select` with `--per-repo 2 --salt lora-signal-heldout-v1
+--exclude-campaign PILOT_CAMPAIGN`, then `pull` and `gate`, with the gate results copied to
+the adapter campaign.
 

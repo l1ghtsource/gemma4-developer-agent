@@ -37,10 +37,10 @@ the training README (commit 6aa0374) before execution.
 | Metric | Value |
 |---|---|
 | Steps / wall time | 84 optimizer steps, 3 × 88 min (86 trained tokens/s, 2.08 M sequence tokens per epoch) |
-| Mean step loss by epoch | 0.230, 0.156, 0.125 (first step 0.175, last 0.068) |
-| GPU memory in training | 59.5 / 69.7 GB used on GPUs 6 / 7 |
+| Mean step loss by epoch | 0.230, 0.156, 0.125; first step 0.175, last 0.143 (a one-row step) |
+| GPU memory in training | 59,470 / 69,660 MiB (58.1 / 68.0 GiB) used on GPUs 6 / 7 |
 | Adapter | epoch 3, 489,840,816 bytes (fp32), rank 16, 410 modules; competition checks pass ([config](config/adapter_config.json)) |
-| Zero adapter | Greedy completions identical to the base model on 8 of 8 prompts |
+| Zero adapter | The zeroed copy (`adapter_model.safetensors` SHA-256 `3d5df94e…`), served as `compact-v1`, gives greedy completions identical to the base model on 8 of 8 prompts |
 | vLLM KV cache per H100 at fraction 0.90 | 54,416 tokens without LoRA, 54,144 with LoRA (`max_loras` 8, `max_lora_rank` 128): −0.5% |
 | Format on 3 dataset tasks | Parsed tool calls of the reference kind, no raw markers, no empty turns ([format check](../../src/gemma4_agent/training/compact-v1/format-check.json)) |
 
@@ -50,4 +50,16 @@ The KV-cache cost on L4 hardware is not measured.
 
 ## Failure analysis and decision
 
-Training finished as planned. The decision is made in experiment 356.
+Training finished as planned. Two properties of the run matter for reuse:
+
+- The objective trains summaries and text-only final replies from their first visible
+  token, because the chat template does not render their reasoning. At inference the
+  model opens its thought channel at that position, so these spans teach it to skip
+  thinking. Experiment 356 measured the result: with the adapter, 1 of 138 final replies
+  and 6 of 144 summaries carried reasoning, against 131 of 131 and 116 of 130 without it.
+  Any next run should exclude or explicitly render the thought for these spans.
+- The cosine schedule starts warmup at learning rate 0, so step 1 changed nothing, and
+  each epoch's last step is a single row whose gradient is scaled by 1/8.
+
+Decision `inconclusive`, together with experiment 356: no detectable effect on resolved
+tasks; the adapter is not a submission candidate.

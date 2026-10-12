@@ -102,8 +102,8 @@
       "p90": 2.0
     }
   },
-  "decision": "reject",
-  "decision_reason": "Pre-registered rule: net -2 of 161 (5 gained, 7 lost) lies within \u00b15% of n (\u00b18.05) and the repository-cluster 95% interval -10 to +5 includes zero \u2014 no detectable effect on resolved tasks.",
+  "decision": "inconclusive",
+  "decision_reason": "Registered rule: net -2 of 161 (5 gained, 7 lost) is within \u00b15% of n and the repository-cluster 95% interval -10 to +5 includes zero \u2014 no detectable effect on resolved tasks; not a submission candidate.",
   "exploratory_not_preregistered": {
     "timeouts_discordant": {
       "control_only": 19,
@@ -123,6 +123,29 @@
       "candidate_more": 73,
       "sign_test_p": 0.2698
     },
-    "resolved_discordant_sign_test_p": 0.7744
+    "resolved_discordant_sign_test_p": 0.7744,
+    "reasoning_presence": {
+      "final_text_replies_with_reasoning": {
+        "control": "131/131",
+        "candidate": "1/138"
+      },
+      "compaction_summaries_with_reasoning": {
+        "control": "116/130",
+        "candidate": "6/144"
+      },
+      "summary_median_completion_tokens": {
+        "control": 781,
+        "candidate": 312
+      },
+      "tool_call_turns_with_reasoning": {
+        "control": "2631/2633",
+        "candidate": "2630/2631"
+      }
+    },
+    "multiplicity_note": "Four post-hoc sign tests on repository-clustered tasks; output-token p 0.027 is about 0.11 after Bonferroni."
+  },
+  "routing": {
+    "control_requests_base_model": 2895,
+    "candidate_requests_compact_v1": 2913
   }
 }

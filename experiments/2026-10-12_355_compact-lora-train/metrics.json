@@ -69,7 +69,11 @@
     "gpu_memory_used_mib_during_training": {
       "6": 59470,
       "7": 69660
-    }
+    },
+    "notes": [
+      "step 1 ran at learning rate 0 (warmup starts at zero)",
+      "each epoch's last step is one row with gradient scaled by 1/8"
+    ]
   },
   "adapter": {
     "path": "~/gemma4-train/compact-v1/adapter (epoch 3)",
@@ -81,7 +85,7 @@
     "check_adapter": "ok"
   },
   "serving": {
-    "zero_adapter_identical_greedy_completions": "8 of 8",
+    "zero_adapter_identical_greedy_completions": "8 of 8 (zeroed copy served as compact-v1)",
     "kv_cache_tokens_per_gpu": {
       "without_lora": 54416,
       "with_lora": 54144
@@ -92,8 +96,9 @@
     },
     "memory_fraction": 0.9,
     "hardware_note": "H100 80GB; L4 not measured",
-    "format_check": "3 of 3 tasks: parsed tool calls, no raw markers, no empty turns"
+    "format_check": "3 of 3 tasks: parsed tool calls, no raw markers, no empty turns",
+    "zero_adapter_sha256": "3d5df94e672afae743c031e60795db89ecb7f352ae957f8f9c84e28f527583f0"
   },
-  "decision": "pending",
-  "decision_reason": "Decided by experiment 356"
+  "decision": "inconclusive",
+  "decision_reason": "With experiment 356: no detectable effect on resolved tasks. The objective trained summaries and text-only final replies without their thought, and the adapter learned to skip thinking there."
 }
