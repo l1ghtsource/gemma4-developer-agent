@@ -1,0 +1,28 @@
+{
+  "completed": 100,
+  "accepted": 76,
+  "previous_accepted": 63,
+  "gains": [
+    "Bachmann1234__diff_cover-617",
+    "OWASP__DockSec-151",
+    "Taxuspt__garmin_mcp-314",
+    "UCSBarchlab__PyRTL-466",
+    "aerleon__aerleon-377",
+    "django-commons__django-cookie-consent-122",
+    "igrek51__wat-21",
+    "karpetrosyan__hishel-445",
+    "lemon24__reader-415",
+    "netboxlabs__netbox-mcp-server-144",
+    "nhairs__python-json-logger-54",
+    "oasis-open__cti-python-stix2-605",
+    "pygae__galgebra-580"
+  ],
+  "losses": [],
+  "parent_dataset_preserved": true,
+  "approved_dataset": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-11_353_glm-automatic-shell-probe-sft100/registrations/audit-observed-guards-v4/output/sft-approved.jsonl",
+  "approved_sha256": "cb9dd53257081c230a05e73513d56430aa0d69a835060e97eb9118f935d541ef",
+  "automatic_selection": true,
+  "model_calls_added": 0,
+  "additional_rejections": [],
+  "complete_factory_cost": false
+}

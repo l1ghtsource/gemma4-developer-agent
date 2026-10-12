@@ -1,0 +1,39 @@
+{
+  "schema": "teacher_sft_audit_v2",
+  "mode": "reference_rollout",
+  "planned": 100,
+  "completed": 4,
+  "accepted": 3,
+  "additional_audit_rejections": [],
+  "complete": false,
+  "provider_cost": {
+    "observed_calls": 3650,
+    "calls_with_usage": 3650,
+    "prompt_tokens_known": 81692691,
+    "completion_tokens_known": 1780403,
+    "reasoning_tokens_known": 1151073,
+    "sum_call_wall_s": 38846.640294294804,
+    "interrupted_calls_possible": [
+      {
+        "stage": "artifacts/JWock82__Pynite-340/teacher-1",
+        "error": "PublicWriteViolation: protected workspace changed: Testing/test_dist_load_zero_length.py",
+        "additional_usage": null
+      },
+      {
+        "stage": "artifacts/timvink__mkdocs-git-revision-date-localized-plugin-165/teacher-2",
+        "error": "PublicWriteViolation: raw workspace diff is unavailable",
+        "additional_usage": null
+      }
+    ],
+    "unfinished_requests": [],
+    "complete_cost": false,
+    "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+  },
+  "estimated_student_mean_l4_s": 157.87044161729477,
+  "estimated_student_120_task_s_with_reserve": 26144.45299407537,
+  "estimated_runtime_reserve_passed": true,
+  "real_l4_qualified": false,
+  "sft_sha256": "53372234cfa8a5a688a00b20f6f1b822532cab646cf295f86e3c4376a556148b",
+  "source_cohort": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261012/compression-refinement/capability-enum-v1",
+  "lineage_contract": "declared_recomputed_guards_or_native_v1"
+}

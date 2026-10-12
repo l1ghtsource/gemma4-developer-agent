@@ -1,0 +1,15 @@
+{
+  "schema": "indexed_capability_read_only_analysis_v1",
+  "source_sha256": "71c76b93c376bd33bc0f031747f855a383037bc5f4509abe0a54e489f3a67fb2",
+  "registered_at_utc": "2026-10-12T11:09:30.550244+00:00",
+  "inputs": {
+    "v2": {
+      "audit_sha256": "2ee29c1e2b7798dbfbfc476040021fcfbc29bdcb5352d22bbe256299238a63df",
+      "input_registration_sha256": "0f9ada36fdaab12bb90db0540e4faf75be26060d6d61fd3bdb26c4a33b55d4c2"
+    },
+    "v3": {
+      "audit_sha256": "d92b7a508d30aef79fb75c9e01ea914422ac3ddb5c5a899ae8028c3c97213b3d",
+      "input_registration_sha256": "37ac26070c4d5aa96d6c73e4a49d96180bc407b4ace5a95cad1ac4255921e308"
+    }
+  }
+}

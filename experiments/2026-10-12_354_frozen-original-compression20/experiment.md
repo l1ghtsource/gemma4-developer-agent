@@ -44,6 +44,35 @@ parent353 factory has two interrupted sessions with unknown additional usage;
 its total cost cannot be called complete. Technical capability cases are not
 included in any arm's score or SFT export.
 
-Results pending. The registered source, policies, IDs and arm roots are pinned in
-`run.json`; each result will retain its own original, omissions, attempts and
-failed replays.
+All four arms completed20/20 outcomes and independent audits with no additional
+audit rejection. The matched result is:
+
+| Arm | Audited/20 | First compression attempt | Gains vs A | Losses vs A | Fresh GLM calls | Fresh prompt/output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 10 | 5 | 0 | 0 | 94 | 2,788,427 / 73,986 |
+| B | 10 | 6 | 0 | 0 | 92 | 2,738,389 / 51,322 |
+| C | 15 | 7 | 5 | 0 | 96 | 2,941,225 / 69,484 |
+| D | 7 | 1 | 3 | 6 | 149 | 4,423,847 / 143,742 |
+
+Omissions-only encoding B preserved A's ten successes and saved output tokens,
+but did not improve yield. C saved googlecolab65, mkdocs165, Stone-Soup1312,
+camelot789 and jsonpath-ng241 while retaining all ten controls. The last is a
+confirmed false positive: its fresh public check still prints the issue-reported
+wrong `['A','C']` result and reasserts that behavior. Two GLM reviews accepted it.
+Therefore C's15/20 is not a trustworthy SFT-quality gain and is not promoted.
+
+D rejected that known false positive and accepted mkdocs165, Stone-Soup1312 and
+schemachange355, but lost six A controls: aws-sdk-pandas3488,
+knowledge-rag178, SWE-agent1446, gkeepapi153, nanobot5940 and fakesnow388.
+The stricter proof copied punctuation or stale check output inaccurately in
+several cases; knowledge-rag also lacks sufficient post-edit behavioral evidence.
+Its model-call and review cost increased sharply. D is rejected as a dataset
+policy. All four arms have complete fresh request/response journals; inherited
+parent teacher/judgment costs and two possible interrupted parent calls remain
+separate. The full ID-level gains, losses, budgets, rejection reasons and cost
+are in `analysis.json`, produced by the separately registered read-only analysis.
+
+This fixed20 was adaptively selected for compression losses and retention
+controls, so none of these fractions estimates yield on all100. The next technical
+gate will test issue-quote typography equivalence and indexed references to the
+real replay output; it is not a fifth arm or a quality result.

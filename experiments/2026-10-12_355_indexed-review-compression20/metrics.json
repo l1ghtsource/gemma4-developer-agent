@@ -1,0 +1,180 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-12_355_indexed-review-compression20",
+  "status": "done",
+  "incomplete": false,
+  "planned_outcomes": 40,
+  "completed_outcomes": 40,
+  "analysis_sha256": "97375ac3b2ee592b475899864be0278b7d29de87f88ec9afdf4324d56e9b9310",
+  "arms": {
+    "A": {
+      "planned": 20,
+      "completed": 20,
+      "pending_ids": [],
+      "producer_accepted": 11,
+      "audit_accepted": 11,
+      "accepted_ids": [
+        "aws__aws-sdk-pandas-3488",
+        "pyglet__pyglet-1506",
+        "inertiajs__inertia-django-89",
+        "fgmacedo__python-statemachine-605",
+        "lyonzin__knowledge-rag-178",
+        "jsonpath-ng__jsonpath-ng-241",
+        "SWE-agent__SWE-agent-1446",
+        "kiwiz__gkeepapi-153",
+        "darrenburns__posting-392",
+        "HKUDS__nanobot-5940",
+        "tekumara__fakesnow-388"
+      ],
+      "first_compression_attempt_accepted": 9,
+      "any_compression_attempt_accepted": 11,
+      "additional_audit_rejections": [],
+      "rejected_ids_and_reasons": {
+        "googlecolab__google-colab-cli-65": [
+          "budget",
+          "selection_or_coverage"
+        ],
+        "timvink__mkdocs-git-revision-date-localized-plugin-165": [
+          "budget"
+        ],
+        "MyreMylar__pygame_gui-566": [
+          "preflight"
+        ],
+        "dstl__Stone-Soup-1312": [
+          "budget",
+          "selection_or_coverage"
+        ],
+        "Snowflake-Labs__schemachange-355": [
+          "replay_or_tool",
+          "semantic_review"
+        ],
+        "teng-lin__notebooklm-py-2262": [
+          "budget",
+          "selection_or_coverage"
+        ],
+        "camelot-dev__camelot-789": [
+          "budget",
+          "preflight"
+        ],
+        "samuelcolvin__dirty-equals-92": [
+          "selection_or_coverage",
+          "semantic_review"
+        ],
+        "dj-stripe__dj-stripe-2234": [
+          "preflight"
+        ]
+      },
+      "accepted_sequence_tokens_median": 9679,
+      "accepted_virtual_l4_seconds_median": 96.18214737085611,
+      "fresh_provider_usage": {
+        "requests": 94,
+        "responses": 94,
+        "usage_entries": 94,
+        "calls_with_complete_usage": 94,
+        "prompt_tokens": 2767803,
+        "completion_tokens": 64995,
+        "sum_call_wall_s": 751.5616143858642,
+        "unknown": [],
+        "complete_fresh_cost": true,
+        "inherited_teacher_judgment_excluded": true,
+        "wall_scope": "Sum of request latencies including queue time, not GPU-hours or API price"
+      },
+      "audit_sha256": "bba89ced452a7433fe535c64e63155453f2c6cd9513e14bd657fb62feac6d76d",
+      "export_sha256": "25e619e1b5fb6b08f9745714d5e03f104b6b07a42bf63e71ee22ec54bfcd3618",
+      "manifest_full_cohort_complete": false,
+      "gains_vs_control": [],
+      "losses_vs_control": []
+    },
+    "E": {
+      "planned": 20,
+      "completed": 20,
+      "pending_ids": [],
+      "producer_accepted": 12,
+      "audit_accepted": 12,
+      "accepted_ids": [
+        "googlecolab__google-colab-cli-65",
+        "aws__aws-sdk-pandas-3488",
+        "pyglet__pyglet-1506",
+        "inertiajs__inertia-django-89",
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "fgmacedo__python-statemachine-605",
+        "dstl__Stone-Soup-1312",
+        "Snowflake-Labs__schemachange-355",
+        "lyonzin__knowledge-rag-178",
+        "camelot-dev__camelot-789",
+        "darrenburns__posting-392",
+        "HKUDS__nanobot-5940"
+      ],
+      "first_compression_attempt_accepted": 6,
+      "any_compression_attempt_accepted": 12,
+      "additional_audit_rejections": [],
+      "rejected_ids_and_reasons": {
+        "MyreMylar__pygame_gui-566": [
+          "preflight"
+        ],
+        "teng-lin__notebooklm-py-2262": [
+          "budget"
+        ],
+        "jsonpath-ng__jsonpath-ng-241": [
+          "semantic_review"
+        ],
+        "SWE-agent__SWE-agent-1446": [
+          "semantic_review"
+        ],
+        "samuelcolvin__dirty-equals-92": [
+          "semantic_review"
+        ],
+        "kiwiz__gkeepapi-153": [
+          "semantic_review"
+        ],
+        "dj-stripe__dj-stripe-2234": [
+          "budget",
+          "preflight"
+        ],
+        "tekumara__fakesnow-388": [
+          "semantic_review"
+        ]
+      },
+      "accepted_sequence_tokens_median": 8453.0,
+      "accepted_virtual_l4_seconds_median": 87.87386466997106,
+      "fresh_provider_usage": {
+        "requests": 122,
+        "responses": 122,
+        "usage_entries": 122,
+        "calls_with_complete_usage": 122,
+        "prompt_tokens": 3564720,
+        "completion_tokens": 106152,
+        "sum_call_wall_s": 1300.432135761599,
+        "unknown": [],
+        "complete_fresh_cost": true,
+        "inherited_teacher_judgment_excluded": true,
+        "wall_scope": "Sum of request latencies including queue time, not GPU-hours or API price"
+      },
+      "audit_sha256": "3f42990bc5de1c9787878826da9f096f9a2d3f94866c894d3ce3ba844ec12a10",
+      "export_sha256": "7298d2da7c604f062369e385f23e4a6adecf300ccd97d741e1a80a00c2434f6e",
+      "manifest_full_cohort_complete": false,
+      "gains_vs_control": [
+        "googlecolab__google-colab-cli-65",
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "dstl__Stone-Soup-1312",
+        "Snowflake-Labs__schemachange-355",
+        "camelot-dev__camelot-789"
+      ],
+      "losses_vs_control": [
+        "jsonpath-ng__jsonpath-ng-241",
+        "SWE-agent__SWE-agent-1446",
+        "kiwiz__gkeepapi-153",
+        "tekumara__fakesnow-388"
+      ]
+    }
+  },
+  "known_semantic_counterexample": {
+    "instance_id": "jsonpath-ng__jsonpath-ng-241",
+    "A_accepted": true,
+    "E_accepted": false
+  },
+  "decision": "No promotion under the initial mutually incompatible retention rule; preserve all automatic outcomes and test a newly declared full-cohort quality objective",
+  "manual_record_selection": false,
+  "full100_yield_estimated": null,
+  "inherited_cost_unknown": "Two possible interrupted parent353 requests remain outside complete fresh cost"
+}

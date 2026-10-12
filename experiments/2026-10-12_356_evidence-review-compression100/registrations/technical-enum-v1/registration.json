@@ -1,0 +1,18 @@
+{
+  "schema": "enum_capability_read_only_summary_v1",
+  "source_sha256": "d157fdf31249eeb4e66671b950a08f67c9f260c7da5b9ba1e9d32833721437ba",
+  "inputs": {
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261012/compression-refinement/enum-capability-registration.json": "d9f4ec4bc10f07c8ea960d1f9e1726e557967d74a96557f7534af5c636b9b06b",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261012/compression-refinement/capability-enum-v1/sft-audit.json": "f03364776222313700ef47b909ab75331ae77dc26d7bcfdd516f61337ae6d9c0",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261012/compression-refinement/enum-schema-v1/registration.json": "e5a0ab66bff35d9e686e9cf6028559c4fb4f30af21619cff90e89209f4804842",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261012/compression-refinement/enum-schema-v1/grammar-result.json": "8d5e61a10de262e487c81163e0d2c2ffb6f5b5716adbcba4c29c14d130d5fa6e"
+  },
+  "outcome_hashes": {
+    "googlecolab__google-colab-cli-65": "977f7b897ba6a0d1bc74d6c302411e90632c65aaf8109441f86c6a65c9d6969e",
+    "aws__aws-sdk-pandas-3488": "92a661ff89c668d2890ac79a0009e205b4e05a76e61f4200686fb821b9ffc29e",
+    "jsonpath-ng__jsonpath-ng-241": "8a5e7baeac1fac4c37bc59806c31bf495df8c5e582bb127ebe2ee277045ba780",
+    "SWE-agent__SWE-agent-1446": "70198ce06f94eb97d6cd77d215b93375f403713da7c507308d7767d82b532fcb"
+  },
+  "analysis_implementation": "Pinned comparison/contracts modules in the full356 source snapshot",
+  "diagnostic_only": true
+}

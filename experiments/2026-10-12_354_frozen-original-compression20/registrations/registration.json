@@ -1,0 +1,7 @@
+{
+  "schema": "compression20_read_only_analysis_registration_v1",
+  "registered_at_utc": "2026-10-12T10:43:15.181772+00:00",
+  "source_sha256": "8ce3be629c393f7a7a71a9b7d0764bbd0730e4664ae99771bdeb5b29fdf52005",
+  "run_sha256": "ee49ad7fc663663308009d03137cbce798cf1b9d6c86fbe7a5d788a0241f723b",
+  "controller_state_sha256": "2a1d8f211368817989c0263b71ecbce35c79cc628cc079f2c4698bfaf2d6de90"
+}

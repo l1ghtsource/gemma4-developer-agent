@@ -1,0 +1,7 @@
+{
+  "mode": "reference_guided",
+  "privileged_production_patch": true,
+  "hidden_tests": false,
+  "student_change": "Replace mandatory import check with optional single bounded check; actual read grounding remains mandatory",
+  "parent_policy_sha256": "64f2cfbf28564e7ea661eda939036f2db4500fbea4dab624f952f331f08a8a86"
+}

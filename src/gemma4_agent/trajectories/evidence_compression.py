@@ -948,8 +948,10 @@ def semantic_review_request(
     policy: str,
     *,
     require_evidence: bool = False,
+    index_observations: bool = False,
+    exact_quotes: bool = False,
 ) -> list[dict[str, str]]:
-    payload = {
+    payload: dict[str, Any] = {
         "original_issue": issue,
         "requirements": [r.model_dump() for r in alignment.requirements],
         "original_executed_ledger": original_ledger,
@@ -968,6 +970,46 @@ def semantic_review_request(
             "If the final observed result reproduces a reported wrong output for the "
             "same input, mark satisfied=false and reject. A broad suite summary alone "
             "does not prove an untested requirement."
+        )
+    if index_observations:
+        if not require_evidence:
+            raise ValueError("Indexed observations require per-requirement evidence")
+        observed = [row for row in messages if row.get("role") == "tool"]
+        if len(observed) != len(proposal.steps):
+            raise ValueError("Indexed review requires every replay observation")
+        catalog = []
+        for index, (step, row) in enumerate(zip(proposal.steps, observed, strict=True)):
+            if step.tool_name != "run_command":
+                continue
+            result = json.loads(row["content"])
+            catalog.append(
+                {
+                    "final_check_step": index,
+                    "observed_lines": visible_result_lines(result),
+                }
+            )
+        payload["actual_replay_check_lines"] = catalog
+        payload["requirement_evidence_contract"] = (
+            "For every requirement use its exact identifier and an actual post-edit "
+            "run_command final_check_step. Set command_excerpt to step_index:N "
+            "with N equal to final_check_step; the controller binds the real command. "
+            "In observed_excerpt return only "
+            "line_index:N, where N is a listed actual line_index for that step. "
+            "The controller obtains the line bytes from the real tool result; never "
+            "copy or approximate timing, counts or output text. Issue quotes may use "
+            "curly/straight quotation marks but must otherwise match the original. "
+            "A line saying tests passed is not enough when assertions encode the "
+            "reported wrong behavior. Report exact wrong outputs from the issue; "
+            "reject if the post-edit output still includes that wrong result."
+        )
+    if exact_quotes:
+        if not require_evidence:
+            raise ValueError("Exact requirement quotes require per-requirement evidence")
+        payload["requirement_evidence_contract"] += (
+            " The output schema fixes each identifier and its complete original "
+            "issue_quote as a pair. Select that pair exactly; do not shorten, reflow, "
+            "paraphrase or add headings. Citation encoding does not establish "
+            "satisfaction: still inspect the actual assertions and observed behavior."
         )
     return [
         {"role": "system", "content": policy},
@@ -991,12 +1033,26 @@ def require_semantic_acceptance(verdict: TraceVerdict) -> None:
         raise ValueError("Semantic SFT review rejected replay: " + "; ".join(verdict.problems))
 
 
+def visible_result_lines(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """Offer bounded verbatim output lines with stable original indices."""
+    lines = (str(result.get("stdout", "")) + "\n" + str(result.get("stderr", ""))).splitlines()
+    visible = [i for i, line in enumerate(lines) if line.strip()]
+    if len(visible) > 80:
+        visible = visible[:40] + visible[-40:]
+    return [{"line_index": i, "text": lines[i]} for i in visible]
+
+
 def require_semantic_evidence(
     verdict: EvidenceTraceVerdict,
     alignment: AlignmentDecision,
     plan: CompactPlan,
     messages: list[dict[str, Any]],
     issue: str,
+    *,
+    normalize_quote_typography: bool = False,
+    normalize_quote_layout: bool = False,
+    observation_line_index: bool = False,
+    exact_requirement_quote: bool = False,
 ) -> None:
     """Bind each claimed requirement check to an executed post-edit observation."""
     require_semantic_acceptance(verdict)
@@ -1018,7 +1074,17 @@ def require_semantic_evidence(
     )
     for proof in proofs:
         requirement = expected[proof.identifier]
-        if proof.issue_quote not in requirement.quote or not proof.satisfied:
+        quote = proof.issue_quote
+        original = requirement.quote
+        if normalize_quote_typography or normalize_quote_layout:
+            typography = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
+            quote = quote.translate(typography)
+            original = original.translate(typography)
+        if normalize_quote_layout:
+            quote = " ".join(quote.split())
+            original = " ".join(original.split())
+        quote_bound = quote == original if exact_requirement_quote else quote in original
+        if not quote_bound or not proof.satisfied:
             raise ValueError("Semantic requirement proof contradicts the original issue")
         if proof.reported_wrong_output and proof.reported_wrong_output not in issue:
             raise ValueError("Semantic requirement proof invents a reported wrong output")
@@ -1034,15 +1100,27 @@ def require_semantic_evidence(
         if index <= last_edit or index >= len(plan.steps):
             raise ValueError("Semantic requirement proof does not cite a final post-edit check")
         step = plan.steps[index]
-        if step.tool_name != "run_command" or proof.command_excerpt not in step.arguments.get(
-            "command", ""
-        ):
+        command_bound = (
+            proof.command_excerpt == f"step_index:{index}"
+            if observation_line_index
+            else proof.command_excerpt in step.arguments.get("command", "")
+        )
+        if step.tool_name != "run_command" or not command_bound:
             raise ValueError("Semantic requirement proof cites an unexecuted check command")
         result = results[index]
         if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
             raise ValueError("Semantic requirement proof cites a failed final check")
         output = str(result.get("stdout", "")) + "\n" + str(result.get("stderr", ""))
-        if proof.observed_excerpt not in output:
+        observed_excerpt = proof.observed_excerpt
+        if observation_line_index:
+            selected = re.fullmatch(r"line_index:([0-9]+)", observed_excerpt)
+            candidates = {row["line_index"]: row["text"] for row in visible_result_lines(result)}
+            if selected is None or int(selected.group(1)) not in candidates:
+                raise ValueError("Semantic requirement proof selects an unavailable output line")
+            observed_excerpt = candidates[int(selected.group(1))]
+        elif observed_excerpt not in output:
             raise ValueError("Semantic requirement proof invents a check observation")
-        if proof.reported_wrong_output and proof.reported_wrong_output in proof.observed_excerpt:
+        if proof.reported_wrong_output and proof.reported_wrong_output in (
+            output if observation_line_index else observed_excerpt
+        ):
             raise ValueError("Final check still shows an issue-reported wrong output")

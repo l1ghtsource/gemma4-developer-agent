@@ -1,0 +1,31 @@
+{
+  "schema": "actual_xgrammar_enum_cpu_capability_v1",
+  "diagnostic_only": true,
+  "model_calls": 0,
+  "versions": {
+    "vllm": "0.31.0",
+    "xgrammar": "0.2.7"
+  },
+  "cases": [
+    {
+      "instance_id": "googlecolab__google-colab-cli-65",
+      "grammar_sha256": "683d2c9888b4b04e4c1feb0f8c32fa96cce059e37af317ea5e4e347559c4f5b1",
+      "grammar_chars": 14882
+    },
+    {
+      "instance_id": "aws__aws-sdk-pandas-3488",
+      "grammar_sha256": "8f86c936580aa23c75253a8a8906045f013835e24ab9848f9df48f9738d2a5ed",
+      "grammar_chars": 8744
+    },
+    {
+      "instance_id": "jsonpath-ng__jsonpath-ng-241",
+      "grammar_sha256": "0e5e9eef32a97d717db207f7cd536c907d5342ea6ed2ea2dfeffc3b11a0ecee7",
+      "grammar_chars": 8253
+    },
+    {
+      "instance_id": "SWE-agent__SWE-agent-1446",
+      "grammar_sha256": "01aefb1d32b24d74a7d1571e0404c646fe5d502a777c93aafd6156d057a379ca",
+      "grammar_chars": 12505
+    }
+  ]
+}

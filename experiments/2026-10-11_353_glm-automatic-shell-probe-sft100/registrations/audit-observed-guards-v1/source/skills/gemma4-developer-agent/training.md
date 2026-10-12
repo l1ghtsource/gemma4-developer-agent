@@ -1,0 +1,105 @@
+# Gemma post-training — after A+B and teacher factory C
+
+**No early SFT.** This is the stage D research queue, not permission to train now.
+Data contract: [mining.md](mining.md). Checkpoints use [cv_v1](validation.md):
+selection/external_selection, never repeated final evaluation. Primary sources:
+[reference.md](reference.md). Published scores are not our results.
+
+## Compatibility and export gate
+
+Test the allowed base lineage, tokenizer/chat template, tool serialization, tensor names
+and competition adapter application before expensive training. A float/NF4 checkpoint
+is not automatically identical to the scored QAT weights; record lineage and parity.
+Probe tokenizer masks, optimizer step/reload, vLLM logits and actual tool calls.
+
+An untrained sentinel is a compatibility probe: nonzero A and B on a supported projection,
+deterministic multi-prompt base/adapter logits, load/drop and routing. B alone with A=0
+has no effect. The organizer reported wipe fixed from wheelhouse v23; verify the exact pin.
+
+Rank ≤128, max_loras=8, unpacked archive <3 GiB. Start with one main adapter; add an
+analyzer adapter only after measured value/parity. Discover PEFT targets but export only
+loader-supported modules. Do not default to lm_head/embed_tokens modules_to_save or
+full fine-tuned weights. QLoRA/NF4 is a quantization-gap experiment; compare BF16/FSDP
+LoRA according to measured H200 capacity and throughput.
+
+Choose training lengths from real traces and measured serving context. README's 32768
+context is not proof of L4 adapter headroom; 64k is not the default. Compare segmentation,
+compaction and shorter student-compatible traces. Packed tasks need attention isolation.
+Apply loss to student assistant/actions, not tool observations, gold text or reward strings.
+Verify token-level masks and truncation boundaries before training.
+
+## Controlled method queue
+
+Each branch has reproduction→compatible Gemma variant→paired downstream execution
+evaluation→keep/reject. Combine branches only after establishing their component value.
+
+| Method | Data/purpose | Gate or limit |
+|---|---|---|
+| Verified trajectory SFT | Successful observable actions and source-consistent explanations | Assistant/action masks, valid tools, no withheld labels |
+| Skill/action SFT, Kimi-Dev | Localize, edit, diagnose tests and reflect | Short episodes must transfer to the full loop |
+| Long-horizon SFT, SWE-Master | Whole verified trajectories | Student context and policy gap |
+| Rejection sampling/iterative SFT | Student rollouts→verifier→accepted winners | Equal rollout cost; avoid only easy-task selection |
+| DPO | Comparable-context verified chosen/rejected pairs | Divergent contexts and long failures create noisy credit |
+| KTO | Reliable binary labels without pairs | Failure does not label every action wrong; censor env failures |
+| GRPO/RLVR | Student on-policy groups with terminal execution reward | Stable environments, reward variance and tool masks |
+| RLOO/PPO | Policy-gradient controls | Reference/value/memory costs; PPO is on-policy |
+| DAPO/GSPO | Dynamic sampling/clipping or sequence importance | Different source tasks/architectures; local benefit unproven |
+| Student-on-policy distillation | Teacher guidance at actual student states | Observable-state consistency; API logprobs may be unavailable |
+| PivotOPD | Pivotal-error prevention and short recovery continuations | Exact reverse/forward KL requires distributions; avoid recovery forgetting |
+| Privileged Self-Practice | Privileged hints in sampler, ordinary outcome GRPO | Hints absent at inference; compare naive imitation |
+| SWE-MILE | Navigation/verification milestones and shadow probes | Isolated training-only verifier access |
+| One-to-More/More-to-One | Category experts, RRE and MOPD consolidation | Consolidate one compatible student; category regression/cost controls |
+| Hindsight Hint Distillation | Scaffold failed-rollout repair | Compare PSP; hinted learning is method-dependent |
+| Socratic-SWE | Trace-derived skills and targeted curriculum | Executable task quality, diversity and repo separation |
+| Self-Play SWE-RL/SWE-smith | Verified synthetic bugs/tasks | Real-task controls and held-out repo families |
+| SWE-World surrogate | Cheaper rollout ranking/filtering | Real execution still assigns labels/rewards |
+| SWE-RL patch similarity | Auxiliary research control | Never replaces execution; implementation license review |
+
+P0 after gates: verified SFT baseline, iterative student-rollout/recovery data, then
+recovery distillation versus outcome RL. Preferences/process credit are controlled
+alternatives. Expert consolidation, surrogates and self-play enter when evidence and
+remaining budget justify them. Comprehensive research does not mean blindly composing
+every expensive algorithm.
+
+## Student-on-policy recovery
+
+Perfect teacher paths underrepresent student mistakes. Preserve student version,
+prefix, repository state and visible observations. Teacher repair starts from a clone
+of that state, not a solved checkout. Targets must be justified by observable evidence.
+Explicitly separate privileged sampling hints from the unhinted student policy.
+
+PivotOPD uses preventive reverse-KL, recovery forward-KL and subsequent RL.
+API-only recovery SFT approximates part of the mechanism; it is not exact OPD without
+distributions. PSP reports harm from naive privileged imitation in its setups; compare
+hint-sampler versus hint-stripped imitation rather than generalize to all distillation.
+Measure corrected errors, coverage, unseen-task resolution, regressions and cost.
+Compare recovery-aware SFT to equal-token ordinary SFT.
+
+## Reward and credit
+
+Terminal reward is required test success in a fresh verifier sandbox. Agent-controlled
+tests/config, fake PASS, skipped tests, diff similarity, short patches and near-success
+cannot earn positive solve reward. Prefer hard caps/Pareto analysis to unconditional
+time/tool penalties that can encourage premature submission.
+
+Audit optional process shaping for farming and hacking: file exposure alone is weak;
+redundant actions cannot earn unlimited reward. Shadow probes stay isolated from agent
+observations. Terminal success remains the anchor. Censor environment failures for
+preference/RL learning with explicit rates, while primary evaluation still includes them.
+
+## Infrastructure, budgets and stop rules
+
+Candidates: TRL/PEFT for SFT/preferences; rllm/DeepSWE, SWE-Master, verl/SkyRL for
+execution RL. Exact Gemma 4 templates/FSDP/LoRA support is unverified in the pinned
+versions. Measure H200 topology, tokens/s, batch/memory, rollout throughput, accepted
+success/hour, queue/GPU utilization and checkpoint cost.
+
+Preregister learning-rate/rank/length/group-size budgets on development pools.
+Choose checkpoints using selection/external_selection; retain the baseline adapter.
+Do not prescribe length/rank ladders or a compulsory SFT→DPO→KTO→RL chain.
+If RL infrastructure misses its resource/time stop rule, retain verified iterative SFT
+or justified preferences. Troubleshooting never consumes final.
+
+Last gate: exact QAT+LoRA L4 replay versus the best validated prompt-only configuration, identical tasks/seeds/caps,
+paired external_selection, reserve and artifact size. Freeze finalists, then one final
+audit. Training reward improvement alone does not pass.

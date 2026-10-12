@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "actual_sdk": true,
+  "actual_guard_denials_and_read_edit_recovery": true,
+  "five_ledger_actions_four_sdk_counted_actions": true,
+  "forged_and_undeclared_origins_rejected": true,
+  "fixture_not_training_data": true,
+  "model_calls": 0
+}

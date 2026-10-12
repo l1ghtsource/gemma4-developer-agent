@@ -1,0 +1,319 @@
+# Historical GitHub task pipeline
+
+The Mac controller collects historical Python issue/PR tasks and builds Linux amd64
+Python 3.12 Docker environments. Reusable logic lives here; the
+[CLI](../../../scripts/data_pipeline/run.py) provides stage commands. Task, verifier
+and trajectory requirements are owned by [mining.md](../../../skills/gemma4-developer-agent/mining.md).
+Tool adoption and source audits are in [data-tools.md](../../../skills/gemma4-developer-agent/data-tools.md).
+
+## Run the pilot
+
+Use GitHub CLI authentication and Docker Desktop from the repository root:
+
+```bash
+uv sync --locked --extra mining
+uv run --locked --extra mining python -m scripts.data_pipeline.run collect --limit 40
+uv run --locked --extra mining python -m scripts.data_pipeline.run verify --limit 6
+uv run --locked --extra mining python -m scripts.data_pipeline.run review \
+  --task-id owner__repo-123 --decision accepted \
+  --note 'The original issue specifies the behavior exercised by the withheld tests.'
+uv run --locked --extra mining python -m scripts.data_pipeline.run export
+```
+
+The [pilot configuration](../../../configs/data_pipeline/pilot.json) defines repository
+families and environment profiles. Default storage is ignored `data/pipelines/pilot-v2/`;
+`--output` selects another run. Configuration is frozen on first use. Reuse the same
+output to resume; use a new output for changed methods or environments. Cached GitHub
+responses and exact-commit repositories can be shared explicitly between runs.
+
+## Broad discovery and collection
+
+[discovery.json](../../../configs/data_pipeline/discovery.json) owns repository filters,
+owner reservations, dates and split policy. Discovery partitions star/date ranges
+around GitHub's search cap and retains queries, source hashes and count mismatches.
+This is a dated API-visible inventory, not proof of complete GitHub coverage.
+Selection/blind receive repository metadata only; task collection excludes their owners.
+
+```bash
+uv run --locked --extra mining python -m scripts.data_pipeline.launch \
+  --output data/pipelines/github-scale-v1 --pr-limit 100 --max-tasks 2000 --workers 128
+```
+
+The persistent launcher runs discovery, development PR indexing and bounded historical
+normalization. It freezes inputs under `.runtime/diagnostics/data-pipeline/`, records
+PID/log paths in `active-launch.json`, and prevents duplicate active launches for an
+output. Rate limits and transient errors have recorded retry policies; stopped runs
+resume from caches/checkpoints. Increasing only the normalization budget is supported;
+changed selection methods require a new output.
+
+With more than one worker, normalization uses pooled authenticated HTTP connections and
+an SQLite WAL queue. Up to `--workers` repositories run concurrently (default 128); only one task
+per repository owns its Git cache at a time. Task status files remain the terminal
+checkpoints. Interrupted claims return to pending on restart. Network and quota
+failures are deferred with persisted backoff, never counted as invalid tasks. Quota
+cooldowns apply to every worker sharing the token. Unexpected implementation or
+permission errors park individual tasks in `blocked` for diagnosis, rather than
+silently rejecting them or stopping unrelated work. The launcher supervises worker
+processes and restarts nonzero exits with backoff; SIGTERM stops supervisor and worker.
+
+`tasks/miner-status.json` reports the heartbeat, active workers, durable queue states,
+HTTP request/cache counts and the acceptance funnel. `supervisor-status.json` records
+process restarts. `blocked` jobs require an operator repair; inspect their `error`
+column in `tasks/work.sqlite3`, repair the cause, then reset only those jobs to
+`pending`. No successful task or source artifact should be deleted to resume.
+The task budget is a total terminal-candidate target, not a promised accepted count.
+Use `mine --config <frozen-pipeline-config> --output <tasks-directory> --max-tasks N`
+for an existing index. Snapshot tar/gzip creation streams to disk with fast compression;
+base-only history, license and leakage checks stay mandatory.
+
+For an existing index on a worker host, use the supervised launcher from an
+isolated copy of the controller source and the uv-managed Python 3.13 environment:
+
+```bash
+uv run --locked python -m scripts.data_pipeline.launch_existing \
+  --config data/pipelines/github-scale-v1/pipeline-config.json \
+  --output data/pipelines/github-scale-v1/tasks --workers 128 --max-tasks 21550
+```
+
+`--token-file` loads credentials into the worker environment without writing them
+to launch records. `--https-proxy` configures both API and Git transport. On hosts
+without GitHub egress, `scripts.data_pipeline.proxy` provides a loopback-only
+CONNECT relay restricted to GitHub HTTPS endpoints; an SSH reverse forward connects
+the worker to this relay. Run both relay and tunnel through the supervisor so
+connection loss recovers automatically. Transport failures impose a shared cooldown
+instead of hammering every queued task. The relay still needs its controller host
+awake and connected. A migrated run's ignored `controller.json` records its active
+host/output, source code location, and archive-copy process; status on that host is
+the live source of truth.
+
+Individual stages are available through `scripts.data_pipeline.run discover`, `queue`
+and `collect --queued`. See CLI help for their configuration/output arguments.
+Broad collection does not automatically build Docker images, call models, generate
+teacher trajectories or mark tasks training-eligible.
+
+### Curate collected candidates
+
+Run corpus deduplication before preparing a separate verification output:
+
+```bash
+uv run --locked python -m scripts.data_pipeline.curate dedup \
+  --source data/pipelines/github-scale-v1/tasks --output data/pipelines/github-scale-v1/curation-v1
+uv run --locked python -m scripts.data_pipeline.curate prepare \
+  --source data/pipelines/github-scale-v1/tasks --dedup-output data/pipelines/github-scale-v1/curation-v1 \
+  --config data/pipelines/verification-profiles.json --output data/pipelines/verification-v1
+```
+
+Verification profiles must contain development repositories only. Freeze reviewed
+installation/test profiles and the requested Python image before preparation.
+Prepared outputs copy small source records and hard-link immutable snapshots on the
+same filesystem. Corpus input hashes, exclusion hashes and task bindings are retained.
+The indexed duplicate search retains all pairs passing the existing MinHash screen
+and confirms exact shingle similarity; patch/test hashes, issue chains and same-base
+families remain connected. Semantic code and benchmark overlap audits remain separate.
+
+The verifier reuses an available local base image and pins its digest on first use.
+On worker hosts with a loopback build proxy, `GEMMA4_BUILD_HOST_PROXY=1` enables host
+networking for image builds and passes proxy environment names through Docker's
+predefined build arguments. Proxy credentials are not included in command arguments.
+Test stages still run with `--network=none`. Verification produces execution acceptance;
+hash-bound issue/test alignment and leakage review remain required before export.
+For offline builds, set both `GEMMA4_BUILD_WHEELHOUSE` and `GEMMA4_BUILD_DEBIAN` to
+prepared worker directories. The Debian directory contains `Packages` and its local
+`.deb` files. Named BuildKit contexts mount these assets read-only; apt uses only the
+local index and pip uses `--no-index`. Builds run with `--network=none`, and asset
+hashes are frozen in `build-assets.json` and included in each image recipe hash.
+The local Debian closure must include both `git` and `less`. Repository profiles
+can declare `prepare_commands` as argument vectors to generate base-derived build
+assets, such as gettext catalogs, before patches and tests in each fresh stage.
+The exported verifier repeats those commands in its reconstructed workspace.
+Use `verify --verification-workers N` for 1–8 independent task workers; the default
+is one. Each task retains all three stages and both repetitions. An exclusive output
+lease prevents duplicate verifier processes, and completed task records are reused
+only when candidate/config hashes match. Dependency layers precede snapshot copies
+so repositories with the same frozen profile can reuse installation layers.
+
+## Reports and exported inputs
+
+| Artifact | Meaning |
+|---|---|
+| `discovery-report.json` | Repository inventory and discovery completeness diagnostics |
+| `tasks/queue-report.json` | Indexed development repositories and PR candidates |
+| `tasks/collection-report.json` | Full reconciliation at startup/completion; live counts are in `miner-status.json` |
+| `tasks/miner-status.json`, `supervisor-status.json` | Worker heartbeat, retries and queue progress |
+| `build-status.json`, `build-report.json` | Controller stage/progress and completion |
+| `export/solver/` | Sanitized tasks, base-only snapshots and AST symbols |
+| `export/evaluator/` | Gold, withheld tests, required F2P/P2P and verifier metadata |
+| `export/harbor/` | Separate instruction, environment, oracle and verifier artifacts |
+
+Keep evaluator exports outside solver/training mounts. Execution acceptance and a
+hash-bound issue/test-alignment and leakage review are both required before export.
+Candidate counts, native validity, competition compatibility and training eligibility
+are separate states.
+
+## Measured pilot and remaining work
+
+The 2026-10-06 technical pilot used Click, more-itertools and Lark:
+
+| Stage | Count |
+|---|---:|
+| Listed PRs | 120 |
+| Normalized candidates | 16 |
+| Considered for verification | 6 |
+| Executed after excluding one duplicate | 5 |
+| Native execution PASS | 4 |
+| Reviewed and exported after one solution-leak rejection | 3 |
+
+The exports are more-itertools PRs 1193/1248 and Click PR 3769, with F2P counts
+1/2/6 and P2P counts 726/737/1957. Both verification repetitions and full-suite
+reference runs are retained in ignored pilot storage. This is construction evidence;
+no builder comparison or completed external validation set is claimed.
+
+Current limits: Lark's test submodule is unsupported; near-duplicate detection does
+not provide code-semantic deduplication; related-owner/mirror and benchmark-component
+audits are unfinished. New repository environment profiles and competition protected-file
+restoration need validation. Harbor export was smoke-tested, but full orchestration,
+solver egress control and process isolation remain gates before teacher collection.
+
+### Collection throughput
+
+The scheduler prioritizes smaller discovery `diskUsage` values while preserving the
+complete frozen development queue. Reserved selection/blind metadata and tasks are
+not read. Four archive slots bound CPU and disk activity independently of network
+workers; HTTP connections are limited to 16. Pool waiting does not count as a network
+outage. Heartbeat counters update incrementally rather than rescanning every status
+file. Existing SQLite queues migrate automatically and preserve terminal records.
+
+Source hydration batches up to eight PRs per GraphQL query across four request
+workers. It retrieves repository license/fork metadata, PR fields, changed paths,
+commit timestamps, linked issue bodies and title-edit history together. Truncated
+connections fall back to complete pagination. Batch errors trigger independent reads
+so one unavailable reference cannot reject unrelated tasks. Partial responses are
+never accepted. API envelopes preserve the actual query and fetch time.
+
+`miner-status.json` includes `active_phases`, cumulative `phase_seconds`,
+`phase_completed`, `oldest_phase_seconds` and the last live `graphql_quota`. A short
+small-repository window is a diagnostic measurement, not a whole-corpus ETA or an
+execution acceptance rate. Normalized candidates still require leakage/dedup review
+and independent FAIL-to-PASS verification.
+
+API requests can use a separate relay with `launch_existing --api-proxy URL`
+(`GEMMA4_GITHUB_API_PROXY` for direct CLI runs). Use a separate SSH connection
+from bulk Git downloads so channel congestion does not delay API requests.
+`api_errors` records transport exception types, HTTP failures and GraphQL errors.
+Shared network/quota failures defer a whole source batch without sequential
+per-PR retries. Only reference/query failures trigger individual reads to isolate
+an unavailable member. The relay accepts a burst of 256 pending connections and
+bounds blocked writes while preserving opaque TLS traffic and half-close behavior.
+
+Git downloads share eight slots by default, independently of API workers. Configure
+the limit with `launch_existing --git-downloads N` or `GEMMA4_GIT_DOWNLOADS` for direct
+CLI runs (1–128). `git_download_limit` records the effective limit. `git_wait` reports
+workers waiting for a slot; `git_fetch` reports active downloads. Git aborts transfers
+below 1 KiB/s for 30 seconds. Command timeouts kill descendants before reaping the
+parent, so Git helpers cannot retain output pipes and strand a worker after timeout.
+The initial fetch deadline is 600 seconds. A growing temporary pack extends it in
+60-second intervals, capped at 1800 seconds; stalled transfers retain the low-speed
+abort. A per-cache file lease prevents concurrent fetches. After a failed fetch is
+reaped, only locks and temporary packs created by that attempt are removed. Existing
+files are preserved, and ordinary object/tree validation still gates cache reuse.
+`phase_errors` distinguishes fetch timeouts, slow transfers, cache locks and other
+Git failures. The durable queue prioritizes 10 MiB repository-history size bands,
+then attempt count and exact size within each band. Fresh work takes precedence
+over retries of similarly sized repositories; large fresh repositories cannot
+displace smaller retryable work. No size band is dropped from the queue.
+Repeat `launch_existing --git-proxy URL` to distribute repository downloads across
+independent relay connections. Direct runs accept `GEMMA4_GIT_PROXIES` as a JSON list
+of URLs. Repository names select a stable route; overrides apply only to Git child
+processes and leave API routing unchanged. Each route must use its own SSH connection;
+several forwards on one SSH connection still share its TCP flow.
+Fetched fixes retain `refs/miner/fixes/<sha>` in the private bare cache so subsequent
+PR fetches can negotiate already downloaded objects. Existing `FETCH_HEAD` commits
+are pinned when a cache is reused. Candidate snapshots still contain only the base
+commit and pass the existing object-isolation checks.
+Cache reuse checks the fix and parent trees before fetching, including caches with
+shallow boundary markers. Missing objects first use ordinary depth-two negotiation;
+only trees still missing after that fetch trigger `--refetch`. Valid cached objects
+therefore avoid redundant network transfers while corrupted caches remain repairable.
+Complete cached fixes bypass the download semaphore. Only remote fetches wait for
+a download slot, so slow transfers do not block local cache reuse. Completed
+`git_cache_hit` phases count fixes served entirely from the private Git cache.
+
+### Whole-corpus executable verification
+
+`python -m scripts.data_pipeline.verify_corpus` processes every candidate retained
+by a frozen corpus deduplication run. It requires the dedicated miner Docker daemon,
+an immutable Python image digest, a local Debian package context and a package-only
+HTTPS relay. Declare `DOCKER_HOST` explicitly; this command rejects the shared host
+Docker daemon. `--prior` accepts verified run directories with matching candidate
+hashes, preserving existing execution evidence instead of repeating healthy runs.
+
+The SQLite queue atomically claims jobs, recovers interrupted workers and prioritizes
+smaller snapshots without dropping larger candidates. Static snapshot metadata
+produces dependency plans; setup.py is parsed rather than executed by the controller.
+The resolver prefers binary Linux Python 3.12 wheels, freezes exact versions and
+validates CDN hashes. Source-only distributions use a pinned Python 3.12 Docker
+builder with resource limits and no host credentials or source repository mounts.
+Its package download phase uses the package relay; task verification remains offline.
+URL/path dependencies and unsupported compiled builds remain explicit environment
+blockers. A package-network outage pauses scheduling.
+
+Each attempt has its own frozen configuration, dependency assets and execution
+logs. The verifier predeclares affected Python test files and their existing baseline
+cases from the base snapshot, then runs clean base, test-only and gold twice.
+New test files receive existing neighboring baseline files selected before applying
+either patch. Both patched stages retain those baseline files for PASS_TO_PASS.
+This is a focused file verifier, not an assertion that every repository's full suite passed. Missing known third-party modules trigger bounded environment
+retries. Unhealthy base environments and collection errors never become functional
+FAIL_TO_PASS successes.
+
+Successful images are backed up as hashed compressed archives before removing
+only the current task's image tag. Failed task images are removed without force.
+Cache maintenance targets the dedicated miner daemon only. A free-space floor
+stops new work with the queue intact. Source snapshots and patches remain unchanged.
+
+`status.json` distinguishes completed attempts, native acceptance, functional
+quarantine and unresolved environments. `complete_attempts` does not imply
+`complete_execution` while environment blockers remain. `outcomes.json` retains
+one row per candidate and references its actual execution evidence. Native dataset
+export uses automated execution and provenance checks without mandatory manual
+approval. Known negative quality decisions remain exclusions. Benchmark overlap,
+official harness compatibility and teacher rollout gates are unchanged.
+Concurrent checkpoint writers use independent temporary files before atomic rename.
+Status reports active and failed worker loops; an unexpected worker exception stops
+new claims and preserves its diagnostic instead of silently reducing concurrency.
+
+`python -m scripts.data_pipeline.export_corpus --run RUN --output RELEASE`
+assembles an immutable release with separate solver snapshots and evaluator patches,
+per-task frozen environment configurations, attribution, verification evidence and
+SHA256 bindings. `--review-root` reuses matching quality decisions from earlier
+curation runs. Every queue candidate appears in evaluator `all-outcomes.json`.
+Final export refuses unfinished work or unresolved environments. `--allow-partial`
+produces a ready verified subset with `is_final=false` while the full queue remains
+unfinished. Manual approval is not required. Each selected task must have stable
+test transitions, unchanged source assets, its frozen environment and matching
+historical issue provenance; existing negative decisions are preserved.
+
+`python -m scripts.data_pipeline.sync_corpus --run RUN --output LIVE --review-root REVIEW`
+checks accepted membership every 60 seconds and publishes a fresh verified subset
+when it changes. LIVE becomes a symlink to a complete immutable generation, swapped
+atomically after export succeeds. Consumers loading several files should resolve
+LIVE once and read that generation. Existing releases are preserved under the
+adjacent publisher directory as `initial-release`; only the last three publisher
+managed generations are retained. Snapshot hardlinks avoid duplicating source data
+on the same filesystem. Failed exports preserve the previous publication and retry.
+`status.json` and `publication.json` in `.LIVE-publisher` record health and counts.
+Queue progress continues in the verification run's status file; publication progress
+changes only when accepted membership or quality exclusions change. Run this CLI
+as a supervised server service alongside the verifier.
+
+Wheelhouse preparation limits concurrent dependency resolution and downloads to
+eight jobs per verifier process. Offline test workers retain their separate worker
+limit. CPU PyTorch resolution pins only torch, torchvision and torchaudio to an explicit
+CPU index; other dependencies use PyPI directly, following the
+[uv index contract](https://docs.astral.sh/uv/concepts/indexes/#pinning-a-package-to-an-index).
+Downloaded wheels remain hash checked. Deterministic resolver conflicts are retained
+as environment blockers immediately; network failures remain eligible for retry.
+
+The native resolver targets manylinux 2.40, supported by the pinned Debian trixie
+image (glibc 2.41). This permits compatible 2.35 wheels that a 2.28 target rejected;
+it does not establish official evaluator compatibility.

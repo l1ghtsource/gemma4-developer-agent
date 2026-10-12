@@ -1,1 +1,115 @@
-null
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-12_354_frozen-original-compression20",
+  "status": "done",
+  "planned_outcomes": 80,
+  "completed_outcomes": 80,
+  "matched_tasks_per_arm": 20,
+  "analysis_sha256": "114e484cdefd35140d0a96d56631b676f2a341ef343ea69f674677e588ad2521",
+  "arms": {
+    "A": {
+      "planned": 20,
+      "completed": 20,
+      "producer_accepted": 10,
+      "audit_accepted": 10,
+      "first_compression_attempt_accepted": 5,
+      "gains_vs_A": [],
+      "losses_vs_A": [],
+      "fresh_provider_usage": {
+        "requests": 94,
+        "responses": 94,
+        "prompt_tokens": 2788427,
+        "completion_tokens": 73986,
+        "wall_s": 851.9531896371627,
+        "unknown_requests": [],
+        "inherited_judge_teacher_cost_excluded": true
+      },
+      "accepted_sequence_tokens_median": 10462.0,
+      "accepted_virtual_l4_seconds_median": 104.20595186153648
+    },
+    "B": {
+      "planned": 20,
+      "completed": 20,
+      "producer_accepted": 10,
+      "audit_accepted": 10,
+      "first_compression_attempt_accepted": 6,
+      "gains_vs_A": [],
+      "losses_vs_A": [],
+      "fresh_provider_usage": {
+        "requests": 92,
+        "responses": 92,
+        "prompt_tokens": 2738389,
+        "completion_tokens": 51322,
+        "wall_s": 600.2913308520801,
+        "unknown_requests": [],
+        "inherited_judge_teacher_cost_excluded": true
+      },
+      "accepted_sequence_tokens_median": 10300.5,
+      "accepted_virtual_l4_seconds_median": 112.60120812308148
+    },
+    "C": {
+      "planned": 20,
+      "completed": 20,
+      "producer_accepted": 15,
+      "audit_accepted": 15,
+      "first_compression_attempt_accepted": 7,
+      "gains_vs_A": [
+        "googlecolab__google-colab-cli-65",
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "dstl__Stone-Soup-1312",
+        "camelot-dev__camelot-789",
+        "jsonpath-ng__jsonpath-ng-241"
+      ],
+      "losses_vs_A": [],
+      "fresh_provider_usage": {
+        "requests": 96,
+        "responses": 96,
+        "prompt_tokens": 2941225,
+        "completion_tokens": 69484,
+        "wall_s": 829.1061516222544,
+        "unknown_requests": [],
+        "inherited_judge_teacher_cost_excluded": true
+      },
+      "accepted_sequence_tokens_median": 7828,
+      "accepted_virtual_l4_seconds_median": 85.88034079200455
+    },
+    "D": {
+      "planned": 20,
+      "completed": 20,
+      "producer_accepted": 7,
+      "audit_accepted": 7,
+      "first_compression_attempt_accepted": 1,
+      "gains_vs_A": [
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "dstl__Stone-Soup-1312",
+        "Snowflake-Labs__schemachange-355"
+      ],
+      "losses_vs_A": [
+        "aws__aws-sdk-pandas-3488",
+        "lyonzin__knowledge-rag-178",
+        "SWE-agent__SWE-agent-1446",
+        "kiwiz__gkeepapi-153",
+        "HKUDS__nanobot-5940",
+        "tekumara__fakesnow-388"
+      ],
+      "fresh_provider_usage": {
+        "requests": 149,
+        "responses": 149,
+        "prompt_tokens": 4423847,
+        "completion_tokens": 143742,
+        "wall_s": 1694.7955031660385,
+        "unknown_requests": [],
+        "inherited_judge_teacher_cost_excluded": true
+      },
+      "accepted_sequence_tokens_median": 8572,
+      "accepted_virtual_l4_seconds_median": 91.64466231298861
+    }
+  },
+  "known_semantic_false_positive": {
+    "arm": "C",
+    "instance_id": "jsonpath-ng__jsonpath-ng-241",
+    "reason": "Fresh public check still endorses the issue-reported wrong result"
+  },
+  "decision": "reject C and D; no full100 promotion from this campaign",
+  "inherited_teacher_judge_cost": "Excluded from fresh costs; parent353 retains two unknown interrupted calls"
+}

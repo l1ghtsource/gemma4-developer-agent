@@ -1,0 +1,39 @@
+{
+  "schema": "automatic_sft_approval_v1",
+  "approval_policy": "automated_v6_no_manual_selection",
+  "planned": 100,
+  "completed": 100,
+  "accepted": 76,
+  "complete": true,
+  "dataset_sha256": "cb9dd53257081c230a05e73513d56430aa0d69a835060e97eb9118f935d541ef",
+  "cohort_sha256": "29fc38c8413e5c5602df8a469c4a1a9937eba5feafc7ab32278e47b3dbfebd0d",
+  "audit_sha256": "781bce683322795ecda749cf89597fb9dc09a1bbf4b7135403d0f73a85db2c67",
+  "lineage_contract": "declared_recomputed_guards_or_native_v1",
+  "source_cohort": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-automatic-guarded-action-100-v3",
+  "provider_cost": {
+    "observed_calls": 3991,
+    "calls_with_usage": 3991,
+    "prompt_tokens_known": 92200756,
+    "completion_tokens_known": 1957745,
+    "reasoning_tokens_known": 1224081,
+    "sum_call_wall_s": 43163.868856426096,
+    "interrupted_calls_possible": [
+      {
+        "stage": "artifacts/JWock82__Pynite-340/teacher-1",
+        "error": "PublicWriteViolation: protected workspace changed: Testing/test_dist_load_zero_length.py",
+        "additional_usage": null
+      },
+      {
+        "stage": "artifacts/timvink__mkdocs-git-revision-date-localized-plugin-165/teacher-2",
+        "error": "PublicWriteViolation: raw workspace diff is unavailable",
+        "additional_usage": null
+      }
+    ],
+    "unfinished_requests": [],
+    "complete_cost": false,
+    "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+  },
+  "manual_selection": false,
+  "reasoning_targets": false,
+  "quality_scope": "Native-verified causal action training; automatic semantic reviewers are fallible. No student quality claim."
+}

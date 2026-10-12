@@ -44,7 +44,19 @@ def validate_inputs(root: Path) -> tuple[CollectionConfig, dict[str, Any]]:
                 raise ValueError("Frozen judgment or original changed: " + name)
     elif json.loads((root / "config.json").read_text()).get("frozen_teacher_reuse"):
         raise ValueError("Frozen teacher reuse requires registered original hashes")
-    return CollectionConfig.model_validate_json((root / "config.json").read_text()), manifest
+    config = CollectionConfig.model_validate_json((root / "config.json").read_text())
+    if config.review_observation_line_index and not config.review_requirement_evidence:
+        raise ValueError("Indexed observation review requires per-requirement evidence")
+    if config.review_quote_encoding == "schema_enum" and (
+        not config.review_requirement_evidence
+        or config.structured_output != "json_schema"
+        or config.review_quote_layout_normalization
+        or config.review_quote_typography_normalization
+    ):
+        raise ValueError(
+            "Enumerated review quotes require exact schema/evidence without normalization"
+        )
+    return config, manifest
 
 
 async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
@@ -557,6 +569,8 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                                 proposal,
                                 (root / "policy/compression/review.md").read_text(),
                                 require_evidence=config.review_requirement_evidence,
+                                index_observations=config.review_observation_line_index,
+                                exact_quotes=config.review_quote_encoding == "schema_enum",
                             ),
                         )
                         verdict = (
@@ -570,7 +584,16 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             if not isinstance(verdict, EvidenceTraceVerdict):
                                 raise ValueError("Structured requirement proof was not returned")
                             require_semantic_evidence(
-                                verdict, alignment, plan, messages, task["problem_statement"]
+                                verdict,
+                                alignment,
+                                plan,
+                                messages,
+                                task["problem_statement"],
+                                normalize_quote_typography=config.review_quote_typography_normalization,
+                                normalize_quote_layout=config.review_quote_layout_normalization,
+                                observation_line_index=config.review_observation_line_index,
+                                exact_requirement_quote=config.review_quote_encoding
+                                == "schema_enum",
                             )
                         if config.version == "teacher_factory_v6":
                             # Fresh independent view, without the first verdict or hidden labels.
@@ -583,6 +606,8 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                                 (root / "policy/compression/review.md").read_text()
                                 + "\nIndependent critical pass: inspect actual command arguments, false assertions, fabricated recovery, outside-workspace access, dropped caller/default context and omission dependencies. Do not require explanatory prose or judge-generated public checks. Accept only an educational, genuinely executed action sequence.",
                                 require_evidence=config.review_requirement_evidence,
+                                index_observations=config.review_observation_line_index,
+                                exact_quotes=config.review_quote_encoding == "schema_enum",
                             )
                             second_text, _ = await structured_call(
                                 config, short_dir / "semantic-review-second", second_request
@@ -601,7 +626,16 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                                 if not isinstance(second, EvidenceTraceVerdict):
                                     raise ValueError("Second requirement proof was not returned")
                                 require_semantic_evidence(
-                                    second, alignment, plan, messages, task["problem_statement"]
+                                    second,
+                                    alignment,
+                                    plan,
+                                    messages,
+                                    task["problem_statement"],
+                                    normalize_quote_typography=config.review_quote_typography_normalization,
+                                    normalize_quote_layout=config.review_quote_layout_normalization,
+                                    observation_line_index=config.review_observation_line_index,
+                                    exact_requirement_quote=config.review_quote_encoding
+                                    == "schema_enum",
                                 )
                         from gemma4_agent.trajectories.evidence_compression import (
                             PrefixVerdict,

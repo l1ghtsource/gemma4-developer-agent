@@ -171,9 +171,10 @@ completed all100 outcomes:88 eligible,86 native/causal-qualified teacher solutio
 76 producer-accepted replays and63 independently audited automatic SFT records.
 Eligibility excluded11 disclosed solutions and one unsupported patch, with no
 format failures. Thirteen additional audit rejections hit the legacy native-origin
-requirement on actual public file/source guard denials; they remain excluded until
-a separately registered analysis correction independently verifies that lineage.
-Do not count them as accepted or as proven semantic failures. Compared with351,
+requirement on actual public file/source guard denials. A separately registered
+[guard-origin audit](../../experiments/2026-10-11_353_glm-automatic-shell-probe-sft100/experiment.md#derived-guard-origin-audit)
+recomputed their actual lineage and produced76 automatic records, preserving the
+original63-record export and adding no model calls or manual selection. Compared with351,
 the bundled system exports27 more records on the same100 cohort; budgets/tools
 also changed, so no isolated prompt effect or student benefit is established.
 No diagnostic outcomes were reused. The controller, server and owned native daemon
@@ -181,6 +182,22 @@ exited; GPUs4–7 were released. Two interrupted teacher sessions retain unknown
 additional usage;3991 recorded calls have complete usage, but total factory cost
 is not fully known. No training was started. Preserve351–353 inputs and outcomes;
 never restart completed controllers or silently rewrite rejected audit results.
+The current user-authorized gate freezes judging and teacher originals and improves
+compression plus automatic semantic review. [Experiment354](../../experiments/2026-10-12_354_frozen-original-compression20/experiment.md)
+completed four fixed20 arms; its causal arm exposed a confirmed semantic false
+positive and its stricter reviewer lost valid controls through copied citations.
+Neither descendant was promoted. [Experiment355](../../experiments/2026-10-12_355_indexed-review-compression20/experiment.md)
+completed indexed actual-output review against a contemporaneous control on the
+same20 IDs. It recovered five short replays but retained mechanical citation
+failures; the control also accepted the known false example, making its original
+raw-retention decision contradictory. No winner was promoted under that rule.
+The current [experiment356](../../experiments/2026-10-12_356_evidence-review-compression100/experiment.md)
+measures both indexed-layout and schema-quoted review on the complete unchanged100
+originals. Its actual enum/replay gate retained three positive cases and rejected
+the known false example. Both full arms use a newly declared common eight-worker
+protocol, identical student limits and automatic selection. Diagnostic records
+remain outside research yield. Complete matched100 outcomes, native/semantic audit,
+every gain/loss and all fresh/inherited costs precede any new dataset adoption.
 The completion statements below describe the prior factory, not the current gate.
 
 On2026-10-10 the user stopped harness search and authorized implementation of a

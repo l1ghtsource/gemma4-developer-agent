@@ -73,6 +73,14 @@ and unrun tasks remain in the denominator until a separately registered full-coh
 continuation or confirmation completes. Report inherited provider calls separately
 from fresh compression/review calls.
 
+`uv run --locked python -m scripts.trajectories.compare --experiment <registered-directory>
+--output <analysis.json>` reads every registered arm and fixed ID, refuses unfinished
+outcomes or unregistered exports, and records matched gains/losses, first/any
+compression attempts and new provider cost. It excludes copied teacher/judgment
+cost, retains missing response/usage observations and never selects or rewrites
+training records. Register the analysis source before interpreting a completed
+research campaign.
+
 `compression_selection=omissions` lets the model name only original optional indices
 to drop; the compiler retains the complement, copies exact original action arguments
 and verifies the full partition. `compression_retention=causal` keeps successful
@@ -91,6 +99,34 @@ review model understands every bug; technical positive and counterexample probes
 must pass before research registration. The independent audit is Python lineage,
 native, token, masking and provider checking plus two separate GLM semantic calls.
 It never performs per-record human selection.
+
+`review_quote_typography_normalization=true` permits only curly/straight quote
+normalization when binding a model-copied issue citation to the frozen requirement.
+It does not normalize words, numbers, commands or tool observations. Keep it disabled
+for frozen earlier runs; compare it separately when citation typography causes a
+false rejection.
+
+`review_quote_layout_normalization=true` additionally collapses whitespace in the
+model's issue citation and frozen requirement quote before comparison. It preserves
+all words, numbers, punctuation and their order, so an omitted condition or changed
+example still fails. This only avoids rejections when a model puts a Markdown
+paragraph on one line; it must be registered separately from previous reviews.
+
+`review_observation_line_index=true` asks the model to select a numbered real
+post-edit command and output line instead of retyping their bytes. The controller exposes at most
+the first and last40 nonblank lines per executed command, resolves the selected
+index against the actual replay and rejects missing lines. If the issue-reported
+wrong output remains anywhere in that final command's output, the proof fails.
+The full replay and both semantic verdicts remain independently auditable.
+
+`review_quote_encoding=schema_enum` is a separately gated alternative to copied
+excerpts. The actual response schema binds each requirement identifier to its full
+unmodified original quote, and producer/audit require exact equality. It requires
+schema-constrained output and per-requirement evidence, with quote normalization
+disabled. When indexed observations are enabled, command and line selectors are
+also bounded to real replay indices; their pairing and substantive meaning still
+need deterministic binding and semantic review. This encoding avoids citation
+copying without granting acceptance for an unsatisfied requirement.
 
 `eligibility_citations=line_ranges` is a separately registered citation encoding:
 the judge selects inclusive one-based issue/patch line ranges, and code extracts

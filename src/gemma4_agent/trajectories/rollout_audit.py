@@ -246,6 +246,8 @@ def audit_rollout_record(
         proposal,
         (root / "policy/compression/review.md").read_text(),
         require_evidence=config.review_requirement_evidence,
+        index_observations=config.review_observation_line_index,
+        exact_quotes=config.review_quote_encoding == "schema_enum",
     )
     if expected_review != json.loads(
         (short_dir / "semantic-review/effective_request.json").read_text()
@@ -266,7 +268,15 @@ def audit_rollout_record(
         if not isinstance(verdict, EvidenceTraceVerdict):
             raise ValueError("Audited requirement proof has the wrong schema")
         require_semantic_evidence(
-            verdict, alignment, plan, record["messages"], task["problem_statement"]
+            verdict,
+            alignment,
+            plan,
+            record["messages"],
+            task["problem_statement"],
+            normalize_quote_typography=config.review_quote_typography_normalization,
+            normalize_quote_layout=config.review_quote_layout_normalization,
+            observation_line_index=config.review_observation_line_index,
+            exact_requirement_quote=config.review_quote_encoding == "schema_enum",
         )
     if config.version == "teacher_factory_v6":
         second_stage = short_dir / "semantic-review-second"
@@ -281,6 +291,8 @@ def audit_rollout_record(
             (root / "policy/compression/review.md").read_text()
             + "\nIndependent critical pass: inspect actual command arguments, false assertions, fabricated recovery, outside-workspace access, dropped caller/default context and omission dependencies. Do not require explanatory prose or judge-generated public checks. Accept only an educational, genuinely executed action sequence.",
             require_evidence=config.review_requirement_evidence,
+            index_observations=config.review_observation_line_index,
+            exact_quotes=config.review_quote_encoding == "schema_enum",
         )
         if expected_second != json.loads((second_stage / "effective_request.json").read_text()):
             raise ValueError("Independent automatic reviewer input changed")
@@ -295,7 +307,15 @@ def audit_rollout_record(
             if not isinstance(second, EvidenceTraceVerdict):
                 raise ValueError("Audited second requirement proof has the wrong schema")
             require_semantic_evidence(
-                second, alignment, plan, record["messages"], task["problem_statement"]
+                second,
+                alignment,
+                plan,
+                record["messages"],
+                task["problem_statement"],
+                normalize_quote_typography=config.review_quote_typography_normalization,
+                normalize_quote_layout=config.review_quote_layout_normalization,
+                observation_line_index=config.review_observation_line_index,
+                exact_requirement_quote=config.review_quote_encoding == "schema_enum",
             )
     prefixes = json.loads((short_dir / "prefix-review/result.json").read_text())
     if len(prefixes) != (

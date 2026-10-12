@@ -82,6 +82,37 @@ def stage_response_format(
         if not checks:
             raise ValueError("Requirement evidence needs an actual executed command")
         evidence["final_check_step"] = {"type": "integer", "enum": checks}
+        if config.review_quote_encoding == "schema_enum":
+            if config.review_observation_line_index:
+                catalog = payload["actual_replay_check_lines"]
+                evidence["command_excerpt"] = {
+                    "type": "string",
+                    "enum": [f"step_index:{i}" for i in checks],
+                }
+                line_indices = sorted(
+                    {line["line_index"] for row in catalog for line in row["observed_lines"]}
+                )
+                if not line_indices:
+                    raise ValueError("Indexed evidence schema requires actual nonblank output")
+                evidence["observed_excerpt"] = {
+                    "type": "string",
+                    "enum": [f"line_index:{i}" for i in line_indices],
+                }
+            variants = []
+            for requirement in payload["requirements"]:
+                variant = deepcopy(definitions["RequirementEvidence"])
+                variant["properties"]["identifier"] = {
+                    "type": "string",
+                    "const": requirement["identifier"],
+                }
+                variant["properties"]["issue_quote"] = {
+                    "type": "string",
+                    "const": requirement["quote"],
+                }
+                variants.append(variant)
+            if not variants:
+                raise ValueError("Enumerated requirement evidence requires frozen requirements")
+            definitions["RequirementEvidence"] = {"anyOf": variants}
     return {
         "type": "json_schema",
         "json_schema": {"name": schema.get("title", "trajectory_stage"), "schema": schema},

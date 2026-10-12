@@ -1,0 +1,19 @@
+{
+  "schema": "matched_compression_completed_analysis_registration_v1",
+  "registered_at_utc": "2026-10-12T11:39:07.766479+00:00",
+  "run_sha256": "d8a5cbadcdd17df3dbbada8c80d808b68cfcfe9edb598f7cc4d645e8ad5142b1",
+  "expected_outcomes": 40,
+  "source_hashes": {
+    "run.py": "ddd75b0c9c3ad75263942628cd405f140f042ab7595bc4a6f684027e6492a91d",
+    "source/scripts/__init__.py": "390c367fbae0b18b195eb8c5f0f4d9347059edcf48d6eed5252a130435e2513a",
+    "source/src/gemma4_agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/src/gemma4_agent/trajectories/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/src/gemma4_agent/trajectories/contracts.py": "72c0e9da947d010c5bbcfbacf7acf0ba6e96d0a9524cedd69e505ff66a5270a3",
+    "source/src/gemma4_agent/trajectories/comparison.py": "8457733a3effa66a34b077f852dfcd544475f75534fec80d30084859511ddb4f",
+    "source/scripts/trajectories/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/scripts/trajectories/compare.py": "5e048a1ce00be771cc4503d0c4d4efa4768ee02730691186c21091165ec021bd"
+  },
+  "runtime_python": "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+  "pydantic_version": "2.12.5",
+  "record_selection": "None; read every registered ID and arm after completion"
+}

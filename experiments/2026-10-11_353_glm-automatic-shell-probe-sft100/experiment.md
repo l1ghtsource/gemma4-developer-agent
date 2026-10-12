@@ -10,7 +10,7 @@ Actual three-case fresh eligibility/replay/native/audit gates completed before r
 
 GLM-5.3-Flash TP4, only GPUs4–7,131072 context,8 workers, teacher3600s/400tools/300turns,16384 response,64K compaction. Up to3 teacher and4 compression attempts. Student32768 context/sequence,8192 generated,60tools,60turns,60s command,360 estimatedL4s. Preserve7200s global reserve. H200 replay does not certify L4 or Gemma solving. An owned Docker daemon on /data replaces the PID-exhausted private daemon and full system /var; native image IDs/archives are identical and fresh gates use the new socket. GLM CPU thread pools are bounded. No training/publishing/submission.
 
-Report all100 denominators, eligibility versus operational/check/generation/compression/native failures, first/any attempt yield, cost including unknown requests, accepted lengths and automatic audit lineage. Results pending. This separately frozen revision follows stopped352; new code binds literal shell-created assertion scripts and literal updates to prior observations, retains temporary setup and rejects newly introduced command failures in replay/independent audit. Fresh technical fixtures are not cohort outcomes.
+Report all100 denominators, eligibility versus operational/check/generation/compression/native failures, first/any attempt yield, cost including unknown requests, accepted lengths and automatic audit lineage. Actual outcomes are recorded below. This separately frozen revision follows stopped352; new code binds literal shell-created assertion scripts and literal updates to prior observations, retains temporary setup and rejects newly introduced command failures in replay/independent audit. Fresh technical fixtures are not cohort outcomes.
 
 ## Actual automatic result
 
@@ -76,3 +76,22 @@ Report all100 denominators, eligibility versus operational/check/generation/comp
   }
 }
 ```
+
+## Derived guard-origin audit
+
+The separately registered `registrations/audit-observed-guards-v4` analysis
+independently recomputed public guard denials and their real fresh-execution
+lineage. It accepted76/100, gaining the13 records rejected by the original audit
+without losing any original acceptance or adding model calls. This fixes an
+analysis contract that previously required every observed error to have a native
+tool origin, even when the packaged public file/source guard produced the actual
+denial. It does not remove errors, change the original actions or rewrite reviews.
+Failed analysis revisions v1–v3 are preserved alongside the successful registration.
+
+The original63-record dataset and original metrics remain unchanged. The derived
+automatic export has SHA256
+`cb9dd53257081c230a05e73513d56430aa0d69a835060e97eb9118f935d541ef`.
+Its complete fixed100 outcomes,13 gains, zero losses and analysis provenance are in
+`registrations/audit-observed-guards-v4/result.json`; full exports stay on the node.
+There is no manual record selection. The parent's two possible interrupted requests
+remain unknown, so this does not make the factory's total model cost complete.

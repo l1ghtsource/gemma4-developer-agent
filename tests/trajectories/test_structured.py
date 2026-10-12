@@ -159,6 +159,63 @@ def test_requirement_review_schema_binds_real_ids_and_command_indices(config, le
     assert proof["final_check_step"]["enum"] == [2]
 
 
+def test_enumerated_review_preserves_complete_quote_pairs_and_actual_indices(
+    config, ledger, alignment
+):
+    from gemma4_agent.trajectories.contracts import CompactAction
+
+    alignment.requirements[0].quote = 'Expected behavior:\nReturn "new" without a fallback.'
+    alignment.requirements.append(
+        alignment.requirements[0].model_copy(
+            update={"identifier": "R2", "quote": "Preserve the previous error message."}
+        )
+    )
+    plan = EvidencePlan(
+        steps=[CompactAction(tool_name=row["tool"], arguments=row["arguments"]) for row in ledger],
+        source_steps=[[i] for i in range(len(ledger))],
+        omissions=[],
+        requirement_coverage=[
+            {
+                "identifier": r.identifier,
+                "step_indices": [0, 1, 2],
+                "explanation": "Visible source and actual behavior check cover this requirement",
+            }
+            for r in alignment.requirements
+        ],
+    )
+    observations = [{"role": "tool", "content": json.dumps(row["result"])} for row in ledger]
+    messages = semantic_review_request(
+        "Original issue",
+        alignment,
+        ledger,
+        observations,
+        plan,
+        "Review policy",
+        require_evidence=True,
+        index_observations=True,
+        exact_quotes=True,
+    )
+    before = deepcopy(messages)
+    selected = config.model_copy(
+        update={
+            "review_requirement_evidence": True,
+            "review_observation_line_index": True,
+            "review_quote_encoding": "schema_enum",
+        }
+    )
+    wire = stage_response_format(selected, messages)["json_schema"]["schema"]
+    variants = wire["$defs"]["RequirementEvidence"]["anyOf"]
+    assert {
+        (row["properties"]["identifier"]["const"], row["properties"]["issue_quote"]["const"])
+        for row in variants
+    } == {(r.identifier, r.quote) for r in alignment.requirements}
+    for variant in variants:
+        props = variant["properties"]
+        assert props["command_excerpt"]["enum"] == ["step_index:2"]
+        assert props["observed_excerpt"]["enum"] == ["line_index:0"]
+    assert messages == before
+
+
 def test_preflight_includes_final_submit_and_preserves_actual_error_recovery(ledger, alignment):
     required = compression_lower_bound(
         ledger, alignment, preserve_reads=True, require_localization=False

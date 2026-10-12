@@ -1,0 +1,337 @@
+{
+  "schema": "compression20_matched_analysis_v1",
+  "run_sha256": "ee49ad7fc663663308009d03137cbce798cf1b9d6c86fbe7a5d788a0241f723b",
+  "source_tree_sha256": "d88a0ac4bcdda2cd7fec2454c758d1d4386e9c800a1bc669752a757a7983aafe",
+  "planned_outcomes": 80,
+  "completed_outcomes": 80,
+  "parent_audited_baseline_on_fixed20": 10,
+  "no_manual_selection": true,
+  "adaptive_search_not_full100_yield": true,
+  "arms": {
+    "A": {
+      "arm": "A",
+      "planned": 20,
+      "completed": 20,
+      "producer_accepted": 10,
+      "audit_accepted": 10,
+      "first_compression_attempt_accepted": 5,
+      "accepted_ids": [
+        "aws__aws-sdk-pandas-3488",
+        "pyglet__pyglet-1506",
+        "inertiajs__inertia-django-89",
+        "fgmacedo__python-statemachine-605",
+        "lyonzin__knowledge-rag-178",
+        "SWE-agent__SWE-agent-1446",
+        "kiwiz__gkeepapi-153",
+        "darrenburns__posting-392",
+        "HKUDS__nanobot-5940",
+        "tekumara__fakesnow-388"
+      ],
+      "saved_parent_losses": [],
+      "lost_parent_controls": [],
+      "additional_audit_rejections": [],
+      "rejected_ids_and_reasons": {
+        "googlecolab__google-colab-cli-65": [
+          "budget",
+          "selection_or_coverage"
+        ],
+        "timvink__mkdocs-git-revision-date-localized-plugin-165": [
+          "budget"
+        ],
+        "MyreMylar__pygame_gui-566": [
+          "preflight"
+        ],
+        "dstl__Stone-Soup-1312": [
+          "budget",
+          "selection_or_coverage"
+        ],
+        "Snowflake-Labs__schemachange-355": [
+          "semantic_review"
+        ],
+        "teng-lin__notebooklm-py-2262": [
+          "budget",
+          "selection_or_coverage"
+        ],
+        "camelot-dev__camelot-789": [
+          "budget",
+          "preflight"
+        ],
+        "jsonpath-ng__jsonpath-ng-241": [
+          "semantic_review"
+        ],
+        "samuelcolvin__dirty-equals-92": [
+          "selection_or_coverage",
+          "semantic_review"
+        ],
+        "dj-stripe__dj-stripe-2234": [
+          "preflight"
+        ]
+      },
+      "fresh_provider_usage": {
+        "requests": 94,
+        "responses": 94,
+        "prompt_tokens": 2788427,
+        "completion_tokens": 73986,
+        "wall_s": 851.9531896371627,
+        "unknown_requests": [],
+        "inherited_judge_teacher_cost_excluded": true
+      },
+      "accepted_sequence_tokens_median": 10462.0,
+      "accepted_virtual_l4_seconds_median": 104.20595186153648,
+      "full_cohort_complete": false,
+      "gains_vs_A": [],
+      "losses_vs_A": []
+    },
+    "B": {
+      "arm": "B",
+      "planned": 20,
+      "completed": 20,
+      "producer_accepted": 10,
+      "audit_accepted": 10,
+      "first_compression_attempt_accepted": 6,
+      "accepted_ids": [
+        "aws__aws-sdk-pandas-3488",
+        "pyglet__pyglet-1506",
+        "inertiajs__inertia-django-89",
+        "fgmacedo__python-statemachine-605",
+        "lyonzin__knowledge-rag-178",
+        "SWE-agent__SWE-agent-1446",
+        "kiwiz__gkeepapi-153",
+        "darrenburns__posting-392",
+        "HKUDS__nanobot-5940",
+        "tekumara__fakesnow-388"
+      ],
+      "saved_parent_losses": [],
+      "lost_parent_controls": [],
+      "additional_audit_rejections": [],
+      "rejected_ids_and_reasons": {
+        "googlecolab__google-colab-cli-65": [
+          "budget",
+          "replay_or_tool",
+          "selection_or_coverage"
+        ],
+        "timvink__mkdocs-git-revision-date-localized-plugin-165": [
+          "budget",
+          "replay_or_tool"
+        ],
+        "MyreMylar__pygame_gui-566": [
+          "preflight"
+        ],
+        "dstl__Stone-Soup-1312": [
+          "budget",
+          "selection_or_coverage"
+        ],
+        "Snowflake-Labs__schemachange-355": [
+          "replay_or_tool",
+          "semantic_review"
+        ],
+        "teng-lin__notebooklm-py-2262": [
+          "budget",
+          "other"
+        ],
+        "camelot-dev__camelot-789": [
+          "budget",
+          "preflight"
+        ],
+        "jsonpath-ng__jsonpath-ng-241": [
+          "semantic_review"
+        ],
+        "samuelcolvin__dirty-equals-92": [
+          "semantic_review"
+        ],
+        "dj-stripe__dj-stripe-2234": [
+          "preflight"
+        ]
+      },
+      "fresh_provider_usage": {
+        "requests": 92,
+        "responses": 92,
+        "prompt_tokens": 2738389,
+        "completion_tokens": 51322,
+        "wall_s": 600.2913308520801,
+        "unknown_requests": [],
+        "inherited_judge_teacher_cost_excluded": true
+      },
+      "accepted_sequence_tokens_median": 10300.5,
+      "accepted_virtual_l4_seconds_median": 112.60120812308148,
+      "full_cohort_complete": false,
+      "gains_vs_A": [],
+      "losses_vs_A": []
+    },
+    "C": {
+      "arm": "C",
+      "planned": 20,
+      "completed": 20,
+      "producer_accepted": 15,
+      "audit_accepted": 15,
+      "first_compression_attempt_accepted": 7,
+      "accepted_ids": [
+        "googlecolab__google-colab-cli-65",
+        "aws__aws-sdk-pandas-3488",
+        "pyglet__pyglet-1506",
+        "inertiajs__inertia-django-89",
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "fgmacedo__python-statemachine-605",
+        "dstl__Stone-Soup-1312",
+        "lyonzin__knowledge-rag-178",
+        "camelot-dev__camelot-789",
+        "jsonpath-ng__jsonpath-ng-241",
+        "SWE-agent__SWE-agent-1446",
+        "kiwiz__gkeepapi-153",
+        "darrenburns__posting-392",
+        "HKUDS__nanobot-5940",
+        "tekumara__fakesnow-388"
+      ],
+      "saved_parent_losses": [
+        "googlecolab__google-colab-cli-65",
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "dstl__Stone-Soup-1312",
+        "camelot-dev__camelot-789",
+        "jsonpath-ng__jsonpath-ng-241"
+      ],
+      "lost_parent_controls": [],
+      "additional_audit_rejections": [],
+      "rejected_ids_and_reasons": {
+        "MyreMylar__pygame_gui-566": [
+          "preflight"
+        ],
+        "Snowflake-Labs__schemachange-355": [
+          "semantic_review"
+        ],
+        "teng-lin__notebooklm-py-2262": [
+          "budget",
+          "other"
+        ],
+        "samuelcolvin__dirty-equals-92": [
+          "semantic_review"
+        ],
+        "dj-stripe__dj-stripe-2234": [
+          "budget",
+          "preflight"
+        ]
+      },
+      "fresh_provider_usage": {
+        "requests": 96,
+        "responses": 96,
+        "prompt_tokens": 2941225,
+        "completion_tokens": 69484,
+        "wall_s": 829.1061516222544,
+        "unknown_requests": [],
+        "inherited_judge_teacher_cost_excluded": true
+      },
+      "accepted_sequence_tokens_median": 7828,
+      "accepted_virtual_l4_seconds_median": 85.88034079200455,
+      "full_cohort_complete": false,
+      "gains_vs_A": [
+        "googlecolab__google-colab-cli-65",
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "dstl__Stone-Soup-1312",
+        "camelot-dev__camelot-789",
+        "jsonpath-ng__jsonpath-ng-241"
+      ],
+      "losses_vs_A": []
+    },
+    "D": {
+      "arm": "D",
+      "planned": 20,
+      "completed": 20,
+      "producer_accepted": 7,
+      "audit_accepted": 7,
+      "first_compression_attempt_accepted": 1,
+      "accepted_ids": [
+        "pyglet__pyglet-1506",
+        "inertiajs__inertia-django-89",
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "fgmacedo__python-statemachine-605",
+        "dstl__Stone-Soup-1312",
+        "Snowflake-Labs__schemachange-355",
+        "darrenburns__posting-392"
+      ],
+      "saved_parent_losses": [
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "dstl__Stone-Soup-1312",
+        "Snowflake-Labs__schemachange-355"
+      ],
+      "lost_parent_controls": [
+        "aws__aws-sdk-pandas-3488",
+        "lyonzin__knowledge-rag-178",
+        "SWE-agent__SWE-agent-1446",
+        "kiwiz__gkeepapi-153",
+        "HKUDS__nanobot-5940",
+        "tekumara__fakesnow-388"
+      ],
+      "additional_audit_rejections": [],
+      "rejected_ids_and_reasons": {
+        "googlecolab__google-colab-cli-65": [
+          "budget",
+          "semantic_review"
+        ],
+        "aws__aws-sdk-pandas-3488": [
+          "preflight",
+          "semantic_review"
+        ],
+        "MyreMylar__pygame_gui-566": [
+          "preflight"
+        ],
+        "teng-lin__notebooklm-py-2262": [
+          "budget"
+        ],
+        "lyonzin__knowledge-rag-178": [
+          "other",
+          "semantic_review"
+        ],
+        "camelot-dev__camelot-789": [
+          "semantic_review"
+        ],
+        "jsonpath-ng__jsonpath-ng-241": [
+          "semantic_review"
+        ],
+        "SWE-agent__SWE-agent-1446": [
+          "other",
+          "semantic_review"
+        ],
+        "samuelcolvin__dirty-equals-92": [
+          "semantic_review"
+        ],
+        "kiwiz__gkeepapi-153": [
+          "semantic_review"
+        ],
+        "dj-stripe__dj-stripe-2234": [
+          "budget",
+          "preflight"
+        ],
+        "HKUDS__nanobot-5940": [
+          "semantic_review"
+        ],
+        "tekumara__fakesnow-388": [
+          "semantic_review"
+        ]
+      },
+      "fresh_provider_usage": {
+        "requests": 149,
+        "responses": 149,
+        "prompt_tokens": 4423847,
+        "completion_tokens": 143742,
+        "wall_s": 1694.7955031660385,
+        "unknown_requests": [],
+        "inherited_judge_teacher_cost_excluded": true
+      },
+      "accepted_sequence_tokens_median": 8572,
+      "accepted_virtual_l4_seconds_median": 91.64466231298861,
+      "full_cohort_complete": false,
+      "gains_vs_A": [
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "dstl__Stone-Soup-1312",
+        "Snowflake-Labs__schemachange-355"
+      ],
+      "losses_vs_A": [
+        "aws__aws-sdk-pandas-3488",
+        "lyonzin__knowledge-rag-178",
+        "SWE-agent__SWE-agent-1446",
+        "kiwiz__gkeepapi-153",
+        "HKUDS__nanobot-5940",
+        "tekumara__fakesnow-388"
+      ]
+    }
+  }
+}

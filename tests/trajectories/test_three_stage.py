@@ -535,6 +535,222 @@ def test_per_requirement_review_proof_binds_to_real_final_check(
         require_semantic_evidence(verdict, alignment, plan, messages, issue)
 
 
+def test_requirement_quote_normalization_changes_typography_only(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    alignment.requirements[0].quote = 'return "new"'
+    plan = CompactPlan(
+        steps=[CompactAction(tool_name=row["tool"], arguments=row["arguments"]) for row in ledger]
+    )
+    messages = [{"role": "tool", "content": json.dumps(row["result"])} for row in ledger]
+    verdict = EvidenceTraceVerdict(
+        decision="accept",
+        evidence_grounded=True,
+        preserves_requirements=True,
+        no_privileged_hindsight=True,
+        checks_meaningful=True,
+        problems=[],
+        requirement_evidence=[
+            {
+                "identifier": "fix",
+                "issue_quote": "return \u201cnew\u201d",
+                "final_check_step": 4,
+                "command_excerpt": "json.dumps",
+                "observed_excerpt": '{"fix":true}',
+                "reported_wrong_output": "",
+                "interpretation": "The executed check reports the required new behavior.",
+                "satisfied": True,
+            }
+        ],
+    )
+    with pytest.raises(ValueError, match="contradicts"):
+        require_semantic_evidence(verdict, alignment, plan, messages, 'return "new"')
+    require_semantic_evidence(
+        verdict, alignment, plan, messages, 'return "new"', normalize_quote_typography=True
+    )
+    verdict.requirement_evidence[0].issue_quote = "return \u2018old\u2019"
+    with pytest.raises(ValueError, match="contradicts"):
+        require_semantic_evidence(
+            verdict, alignment, plan, messages, 'return "new"', normalize_quote_typography=True
+        )
+
+
+def test_requirement_quote_layout_normalization_preserves_content(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    alignment.requirements[0].quote = "### Expected behavior\n\nReturn the new value.\n"
+    plan = CompactPlan(
+        steps=[CompactAction(tool_name=row["tool"], arguments=row["arguments"]) for row in ledger]
+    )
+    messages = [{"role": "tool", "content": json.dumps(row["result"])} for row in ledger]
+    verdict = EvidenceTraceVerdict(
+        decision="accept",
+        evidence_grounded=True,
+        preserves_requirements=True,
+        no_privileged_hindsight=True,
+        checks_meaningful=True,
+        problems=[],
+        requirement_evidence=[
+            {
+                "identifier": "fix",
+                "issue_quote": "### Expected behavior Return the new value.",
+                "final_check_step": 4,
+                "command_excerpt": "json.dumps",
+                "observed_excerpt": '{"fix":true}',
+                "reported_wrong_output": "",
+                "interpretation": "The executed check reports the requested new value.",
+                "satisfied": True,
+            }
+        ],
+    )
+    with pytest.raises(ValueError, match="contradicts"):
+        require_semantic_evidence(
+            verdict, alignment, plan, messages, alignment.requirements[0].quote
+        )
+    require_semantic_evidence(
+        verdict,
+        alignment,
+        plan,
+        messages,
+        alignment.requirements[0].quote,
+        normalize_quote_layout=True,
+    )
+    verdict.requirement_evidence[0].issue_quote = "### Expected behavior Return the old value."
+    with pytest.raises(ValueError, match="contradicts"):
+        require_semantic_evidence(
+            verdict,
+            alignment,
+            plan,
+            messages,
+            alignment.requirements[0].quote,
+            normalize_quote_layout=True,
+        )
+
+
+def test_exact_requirement_quote_rejects_shortened_citation(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    alignment.requirements[0].quote = "The API must return new and preserve the fallback."
+    plan = CompactPlan(
+        steps=[CompactAction(tool_name=row["tool"], arguments=row["arguments"]) for row in ledger]
+    )
+    messages = [{"role": "tool", "content": json.dumps(row["result"])} for row in ledger]
+    verdict = EvidenceTraceVerdict(
+        decision="accept",
+        evidence_grounded=True,
+        preserves_requirements=True,
+        no_privileged_hindsight=True,
+        checks_meaningful=True,
+        problems=[],
+        requirement_evidence=[
+            {
+                "identifier": "fix",
+                "issue_quote": "return new",
+                "final_check_step": 4,
+                "command_excerpt": "json.dumps",
+                "observed_excerpt": '{"fix":true}',
+                "reported_wrong_output": "",
+                "interpretation": "The actual public check returns the expected value.",
+                "satisfied": True,
+            }
+        ],
+    )
+    require_semantic_evidence(verdict, alignment, plan, messages, alignment.requirements[0].quote)
+    with pytest.raises(ValueError, match="contradicts"):
+        require_semantic_evidence(
+            verdict,
+            alignment,
+            plan,
+            messages,
+            alignment.requirements[0].quote,
+            exact_requirement_quote=True,
+        )
+    verdict.requirement_evidence[0].issue_quote = alignment.requirements[0].quote
+    require_semantic_evidence(
+        verdict,
+        alignment,
+        plan,
+        messages,
+        alignment.requirements[0].quote,
+        exact_requirement_quote=True,
+    )
+
+
+def test_indexed_requirement_observation_uses_actual_replay_line(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    from gemma4_agent.trajectories.evidence_compression import EvidencePlan
+
+    plan = EvidencePlan.model_validate(proposal(ledger))
+    compact = CompactPlan(steps=plan.steps, final=plan.final)
+    messages = [{"role": "tool", "content": json.dumps(row["result"])} for row in ledger]
+    request = semantic_review_request(
+        "return new",
+        alignment,
+        ledger,
+        messages,
+        plan,
+        "review policy",
+        require_evidence=True,
+        index_observations=True,
+    )
+    catalog = json.loads(request[1]["content"])["actual_replay_check_lines"]
+    assert {row["final_check_step"] for row in catalog} == {0, 2, 4}
+    assert catalog[-1]["observed_lines"] == [{"line_index": 0, "text": '{"fix":true}'}]
+    with pytest.raises(ValueError, match="require per-requirement evidence"):
+        semantic_review_request(
+            "return new",
+            alignment,
+            ledger,
+            messages,
+            plan,
+            "review policy",
+            index_observations=True,
+        )
+    verdict = EvidenceTraceVerdict(
+        decision="accept",
+        evidence_grounded=True,
+        preserves_requirements=True,
+        no_privileged_hindsight=True,
+        checks_meaningful=True,
+        problems=[],
+        requirement_evidence=[
+            {
+                "identifier": "fix",
+                "issue_quote": "return new",
+                "final_check_step": 4,
+                "command_excerpt": "step_index:4",
+                "observed_excerpt": "line_index:0",
+                "reported_wrong_output": "",
+                "interpretation": "The selected actual line reports the requested return value.",
+                "satisfied": True,
+            }
+        ],
+    )
+    require_semantic_evidence(
+        verdict, alignment, compact, messages, "return new", observation_line_index=True
+    )
+    verdict.requirement_evidence[0].observed_excerpt = "line_index:2"
+    with pytest.raises(ValueError, match="unavailable"):
+        require_semantic_evidence(
+            verdict, alignment, compact, messages, "return new", observation_line_index=True
+        )
+    verdict.requirement_evidence[0].observed_excerpt = "line_index:0"
+    messages[4]["content"] = json.dumps(
+        {"status": "ok", "stdout": '{"fix":true}\nwrong', "exit_code": 0}
+    )
+    verdict.requirement_evidence[0].reported_wrong_output = "wrong"
+    with pytest.raises(ValueError, match="still shows"):
+        require_semantic_evidence(
+            verdict,
+            alignment,
+            compact,
+            messages,
+            "return new; wrong",
+            observation_line_index=True,
+        )
+
+
 def test_semantic_review_observes_every_original_action(
     ledger: list[dict[str, Any]], alignment: AlignmentDecision
 ) -> None:

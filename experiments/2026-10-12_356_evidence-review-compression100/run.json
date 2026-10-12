@@ -1,0 +1,244 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-12_356_evidence-review-compression100",
+  "parent_exp": "2026-10-12_355_indexed-review-compression20",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "hypothesis": "Exact schema-quoted issue evidence and indexed actual replay observations retain useful compressed demonstrations and reduce false proof-format rejections on all100 fixed originals.",
+  "single_change": "Bundled F enum/guidance candidate versus E under a common eight-worker complete100 protocol; unchanged judging/teacher originals and student limits.",
+  "split_id": "training100_v1",
+  "eval_protocol": "external_dev",
+  "dataset_sha256": "015a755bdd683ec99e548e20e853b8afbe233957e168e8b46bc2297b71dc7185",
+  "split_manifest_sha256": "29fc38c8413e5c5602df8a469c4a1a9937eba5feafc7ab32278e47b3dbfebd0d",
+  "task_ids_sha256": "89aead9dfb395325f20cbc7d64e3c913ba0428a13b0db2cab5226f94a6652cbd",
+  "health_manifest_sha256": "29fc38c8413e5c5602df8a469c4a1a9937eba5feafc7ab32278e47b3dbfebd0d",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "arm_and_instance_id",
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": "eb9eb208eb0d988989d07a6a12d0fdeb5f52574a",
+  "git_commit": "59ea5bc4c027114a8c9c6050e48311c6768434c8",
+  "git_commit_scope": "Authoring checkout differs; exact source snapshot tree hash governs this experiment.",
+  "candidate_sha256": "cedcc7f16e95b459975b9db3e57709fc7a27bb93186214881cf9a28f3d03c1b3",
+  "research_context": [
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-12_356_evidence-review-compression100/experiment.md",
+      "sha256": "80fec80d17d67054c873252a2e36a8e21351425f27eabbdf92e6ef28ecc99571",
+      "purpose": "New explicit complete100 quality decision"
+    },
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-12_355_indexed-review-compression20/analysis.json",
+      "sha256": "97375ac3b2ee592b475899864be0278b7d29de87f88ec9afdf4324d56e9b9310",
+      "purpose": "All matched predecessor successes, losses and fresh costs"
+    },
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-12_356_evidence-review-compression100/splits/parent-manifest.json",
+      "sha256": "29fc38c8413e5c5602df8a469c4a1a9937eba5feafc7ab32278e47b3dbfebd0d",
+      "purpose": "Unchanged fixed100 identity/environment bindings"
+    }
+  ],
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Teacher-data compression study; no new Kaggle solver package",
+  "harness": {
+    "swegemma": "0.2.11",
+    "adk-submission": "0.2.13",
+    "adk-eval-core": "0.1.0",
+    "google-adk": "1.36.1",
+    "litellm": "1.83.14",
+    "transformers": "5.13.1",
+    "httpx": "0.28.1",
+    "pydantic": "2.12.5",
+    "unidiff": "0.7.5",
+    "vllm": "0.31.0",
+    "python": "3.12 official evaluator; authoring/checks Python3.13",
+    "docker_digest": "Per-task immutable image IDs and archives in frozen manifest"
+  },
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "tp": 4,
+    "cuda_visible_devices": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "effective_config": {
+    "common_student": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "virtual_l4_seconds": 360.0,
+      "command_seconds": 60
+    },
+    "arms": {
+      "E": {
+        "root": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-evidence-compression100-e",
+        "manifest_sha256": "0fcc3b9470d4063c356b238952def17c0fe9dcf54e81a8bab460b45542465bc6",
+        "reused_inputs_sha256": "4deadee3320ec7afe2f589a7a60b692a04136ee5309fae90f64d63791a956678",
+        "config_sha256": "2a89cac01c26c7c567f0b75583dbd3f5e8ec5258d775ef4bf26c36e6b7b0f7ee",
+        "policy_hashes": {
+          "provenance.json": "d3006fc009c7c0e0db526ef361b97c199b77e8e4e8b105982cea9e66dfdc3e3b",
+          "original/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+          "original/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+          "teacher/agent.yaml": "4bbb06718a6b69681fe3655bb5861325c4998903185f25a1af08be6068e539ca",
+          "teacher/eval_config.yaml": "224c03b2a34240c08855f2d81005b070119bbfa01e58be9c3ec63a37fd149fb0",
+          "student/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+          "student/eval_config.yaml": "58d53ea194eef4698ae4bd88460b3648da56a625ae0acc7b0479150bf3fcb36d",
+          "guided/planner.md": "cf14df7a94fc0099c5ba50a28678ce699df7179d67262c23cba9550d6656f5d5",
+          "guided/adaptation.json": "cd73c6b07e1c529f4f2a5031c3ea87b9507a33d86243db2668de6ae77ad8bd5b",
+          "judging/alignment.md": "567c12989ef48fa3423cbab37f2062878a30e4e67ba42b1600de2aacfc7d2498",
+          "teaching/reference_rollout.md": "b76f0be6049d61b651f3785e5fb8b4f8d615497f1b1133f1155c47ecee04bc95",
+          "compression/evidence.md": "412938ebe037b26ca9e0575363300c10bfe6d5f09dfbbeb3a2b4524ddb2b87e7",
+          "compression/review.md": "977684297a9efd84f4e455ce7d3c77123a20485444a1fa829c34bb86394df58c",
+          "compression/causal.md": "76b1547837d4b432d5159e40a48a2eccb79109217d9490e72c3be081ef162806",
+          "original/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+          "original/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a",
+          "teacher/configs/sampling.yaml": "a4f681d57475e69dd0231aba64a4b40da73befaa3af4388683710e6eab7cf87b",
+          "teacher/prompts/system.md": "63a3b1efccbd24faf2da1885faa798e511fc0d4429d60757232f5cced02244a8",
+          "student/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+          "student/prompts/system.md": "98a11b6c7caef31836448803876882570b5358e60d43ac2fb60ab68c55d54f35"
+        },
+        "review_quote_encoding": "excerpt",
+        "quote_layout": true,
+        "workers": 8
+      },
+      "F": {
+        "root": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-evidence-compression100-f",
+        "manifest_sha256": "b07321be89b3d7da90cf656f3dc7a1a30087988ab8367cd23d6b2f8936c25910",
+        "reused_inputs_sha256": "4deadee3320ec7afe2f589a7a60b692a04136ee5309fae90f64d63791a956678",
+        "config_sha256": "f60ef73b29a1508398bb7a8fda78d7334b05cf049784bc149c7ad1da2836ce5c",
+        "policy_hashes": {
+          "provenance.json": "d3006fc009c7c0e0db526ef361b97c199b77e8e4e8b105982cea9e66dfdc3e3b",
+          "original/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+          "original/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+          "teacher/agent.yaml": "4bbb06718a6b69681fe3655bb5861325c4998903185f25a1af08be6068e539ca",
+          "teacher/eval_config.yaml": "224c03b2a34240c08855f2d81005b070119bbfa01e58be9c3ec63a37fd149fb0",
+          "student/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+          "student/eval_config.yaml": "58d53ea194eef4698ae4bd88460b3648da56a625ae0acc7b0479150bf3fcb36d",
+          "guided/planner.md": "cf14df7a94fc0099c5ba50a28678ce699df7179d67262c23cba9550d6656f5d5",
+          "guided/adaptation.json": "cd73c6b07e1c529f4f2a5031c3ea87b9507a33d86243db2668de6ae77ad8bd5b",
+          "judging/alignment.md": "567c12989ef48fa3423cbab37f2062878a30e4e67ba42b1600de2aacfc7d2498",
+          "teaching/reference_rollout.md": "b76f0be6049d61b651f3785e5fb8b4f8d615497f1b1133f1155c47ecee04bc95",
+          "compression/evidence.md": "412938ebe037b26ca9e0575363300c10bfe6d5f09dfbbeb3a2b4524ddb2b87e7",
+          "compression/review.md": "48ab1d4c544c7758ab8c98ff67eae032a21fb79dfa4d5318e36a1394be45d58b",
+          "compression/causal.md": "76b1547837d4b432d5159e40a48a2eccb79109217d9490e72c3be081ef162806",
+          "original/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+          "original/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a",
+          "teacher/configs/sampling.yaml": "a4f681d57475e69dd0231aba64a4b40da73befaa3af4388683710e6eab7cf87b",
+          "teacher/prompts/system.md": "63a3b1efccbd24faf2da1885faa798e511fc0d4429d60757232f5cced02244a8",
+          "student/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+          "student/prompts/system.md": "98a11b6c7caef31836448803876882570b5358e60d43ac2fb60ab68c55d54f35"
+        },
+        "review_quote_encoding": "schema_enum",
+        "quote_layout": false,
+        "workers": 8
+      }
+    },
+    "frozen_teacher_reuse": true,
+    "n_tasks_per_arm": 100,
+    "workers_per_arm": 8
+  },
+  "search_budget": {
+    "arms": 2,
+    "tasks_per_arm": 100,
+    "planned_outcomes": 200,
+    "same_source_order_ids": true
+  },
+  "selection_rule": "Complete fresh usage/audit, known negative rejected, highest audited100 yield then fewer fresh output tokens; one global policy, no per-record union or manual removals.",
+  "technical_gate": {
+    "positive_ids": [
+      "googlecolab__google-colab-cli-65",
+      "aws__aws-sdk-pandas-3488",
+      "SWE-agent__SWE-agent-1446"
+    ],
+    "semantic_counterexample_rejected": "jsonpath-ng__jsonpath-ng-241",
+    "audit_sha256": "f03364776222313700ef47b909ab75331ae77dc26d7bcfdd516f61337ae6d9c0",
+    "registration_sha256": "d9f4ec4bc10f07c8ea960d1f9e1726e557967d74a96557f7534af5c636b9b06b",
+    "source_tree_sha256": "cedcc7f16e95b459975b9db3e57709fc7a27bb93186214881cf9a28f3d03c1b3",
+    "diagnostic_only": true
+  },
+  "parent_source": {
+    "run_sha256": "caaa70598ec9cbd19652d47cad92a1c81aa875dd0757fbe3e4b873f21974c992",
+    "cohort_manifest_sha256": "29fc38c8413e5c5602df8a469c4a1a9937eba5feafc7ab32278e47b3dbfebd0d",
+    "derived_guard_audit_sha256": "ff84a90e4198fb2f02ed7ed87eef0b539496caa327c90f751df4ed95585271bd",
+    "unknown_interrupted_usage_inherited": true
+  },
+  "source_tree_sha256": "cedcc7f16e95b459975b9db3e57709fc7a27bb93186214881cf9a28f3d03c1b3",
+  "official_sdk_tree_sha256": "ad8325408f0e15f26bcd19bbb468f29481c24b1b8df8acacb175825eb6a5f90b",
+  "arms": {
+    "E": {
+      "root": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-evidence-compression100-e",
+      "manifest_sha256": "0fcc3b9470d4063c356b238952def17c0fe9dcf54e81a8bab460b45542465bc6",
+      "reused_inputs_sha256": "4deadee3320ec7afe2f589a7a60b692a04136ee5309fae90f64d63791a956678",
+      "config_sha256": "2a89cac01c26c7c567f0b75583dbd3f5e8ec5258d775ef4bf26c36e6b7b0f7ee",
+      "policy_hashes": {
+        "provenance.json": "d3006fc009c7c0e0db526ef361b97c199b77e8e4e8b105982cea9e66dfdc3e3b",
+        "original/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "original/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+        "teacher/agent.yaml": "4bbb06718a6b69681fe3655bb5861325c4998903185f25a1af08be6068e539ca",
+        "teacher/eval_config.yaml": "224c03b2a34240c08855f2d81005b070119bbfa01e58be9c3ec63a37fd149fb0",
+        "student/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "student/eval_config.yaml": "58d53ea194eef4698ae4bd88460b3648da56a625ae0acc7b0479150bf3fcb36d",
+        "guided/planner.md": "cf14df7a94fc0099c5ba50a28678ce699df7179d67262c23cba9550d6656f5d5",
+        "guided/adaptation.json": "cd73c6b07e1c529f4f2a5031c3ea87b9507a33d86243db2668de6ae77ad8bd5b",
+        "judging/alignment.md": "567c12989ef48fa3423cbab37f2062878a30e4e67ba42b1600de2aacfc7d2498",
+        "teaching/reference_rollout.md": "b76f0be6049d61b651f3785e5fb8b4f8d615497f1b1133f1155c47ecee04bc95",
+        "compression/evidence.md": "412938ebe037b26ca9e0575363300c10bfe6d5f09dfbbeb3a2b4524ddb2b87e7",
+        "compression/review.md": "977684297a9efd84f4e455ce7d3c77123a20485444a1fa829c34bb86394df58c",
+        "compression/causal.md": "76b1547837d4b432d5159e40a48a2eccb79109217d9490e72c3be081ef162806",
+        "original/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "original/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a",
+        "teacher/configs/sampling.yaml": "a4f681d57475e69dd0231aba64a4b40da73befaa3af4388683710e6eab7cf87b",
+        "teacher/prompts/system.md": "63a3b1efccbd24faf2da1885faa798e511fc0d4429d60757232f5cced02244a8",
+        "student/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "student/prompts/system.md": "98a11b6c7caef31836448803876882570b5358e60d43ac2fb60ab68c55d54f35"
+      },
+      "review_quote_encoding": "excerpt",
+      "quote_layout": true,
+      "workers": 8
+    },
+    "F": {
+      "root": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-evidence-compression100-f",
+      "manifest_sha256": "b07321be89b3d7da90cf656f3dc7a1a30087988ab8367cd23d6b2f8936c25910",
+      "reused_inputs_sha256": "4deadee3320ec7afe2f589a7a60b692a04136ee5309fae90f64d63791a956678",
+      "config_sha256": "f60ef73b29a1508398bb7a8fda78d7334b05cf049784bc149c7ad1da2836ce5c",
+      "policy_hashes": {
+        "provenance.json": "d3006fc009c7c0e0db526ef361b97c199b77e8e4e8b105982cea9e66dfdc3e3b",
+        "original/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "original/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+        "teacher/agent.yaml": "4bbb06718a6b69681fe3655bb5861325c4998903185f25a1af08be6068e539ca",
+        "teacher/eval_config.yaml": "224c03b2a34240c08855f2d81005b070119bbfa01e58be9c3ec63a37fd149fb0",
+        "student/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "student/eval_config.yaml": "58d53ea194eef4698ae4bd88460b3648da56a625ae0acc7b0479150bf3fcb36d",
+        "guided/planner.md": "cf14df7a94fc0099c5ba50a28678ce699df7179d67262c23cba9550d6656f5d5",
+        "guided/adaptation.json": "cd73c6b07e1c529f4f2a5031c3ea87b9507a33d86243db2668de6ae77ad8bd5b",
+        "judging/alignment.md": "567c12989ef48fa3423cbab37f2062878a30e4e67ba42b1600de2aacfc7d2498",
+        "teaching/reference_rollout.md": "b76f0be6049d61b651f3785e5fb8b4f8d615497f1b1133f1155c47ecee04bc95",
+        "compression/evidence.md": "412938ebe037b26ca9e0575363300c10bfe6d5f09dfbbeb3a2b4524ddb2b87e7",
+        "compression/review.md": "48ab1d4c544c7758ab8c98ff67eae032a21fb79dfa4d5318e36a1394be45d58b",
+        "compression/causal.md": "76b1547837d4b432d5159e40a48a2eccb79109217d9490e72c3be081ef162806",
+        "original/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "original/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a",
+        "teacher/configs/sampling.yaml": "a4f681d57475e69dd0231aba64a4b40da73befaa3af4388683710e6eab7cf87b",
+        "teacher/prompts/system.md": "63a3b1efccbd24faf2da1885faa798e511fc0d4429d60757232f5cced02244a8",
+        "student/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "student/prompts/system.md": "98a11b6c7caef31836448803876882570b5358e60d43ac2fb60ab68c55d54f35"
+      },
+      "review_quote_encoding": "schema_enum",
+      "quote_layout": false,
+      "workers": 8
+    }
+  },
+  "registered_at_utc": "2026-10-12T12:09:44.065282+00:00",
+  "tree_hash_scope": "Frozen input files; generated bytecode and AppleDouble metadata excluded before snapshot and disabled during execution",
+  "controller_sha256": "f834d1ab891439baad5f4cd35e210a12a93ec02a90a6cbb72c156374f10970d1",
+  "server_pid": 650294,
+  "quality_negative_instance_id": "jsonpath-ng__jsonpath-ng-241"
+}

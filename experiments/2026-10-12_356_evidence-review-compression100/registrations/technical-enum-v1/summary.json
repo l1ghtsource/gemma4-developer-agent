@@ -1,0 +1,52 @@
+{
+  "schema": "enum_real_replay_capability_summary_v1",
+  "planned": 4,
+  "completed": 4,
+  "accepted": 3,
+  "outcomes": {
+    "googlecolab__google-colab-cli-65": {
+      "accepted": true,
+      "compression_attempts": 5,
+      "first_compression_accepted": false,
+      "errors": []
+    },
+    "aws__aws-sdk-pandas-3488": {
+      "accepted": true,
+      "compression_attempts": 1,
+      "first_compression_accepted": true,
+      "errors": []
+    },
+    "jsonpath-ng__jsonpath-ng-241": {
+      "accepted": false,
+      "compression_attempts": 4,
+      "first_compression_accepted": false,
+      "errors": [
+        "ValueError: Semantic requirement proof omits an issue-reported wrong output",
+        "ValueError: Semantic requirement proof omits an issue-reported wrong output",
+        "ValueError: Semantic requirement proof omits an issue-reported wrong output",
+        "ValueError: Semantic requirement proof omits an issue-reported wrong output"
+      ]
+    },
+    "SWE-agent__SWE-agent-1446": {
+      "accepted": true,
+      "compression_attempts": 1,
+      "first_compression_accepted": true,
+      "errors": []
+    }
+  },
+  "fresh_provider_usage": {
+    "requests": 21,
+    "responses": 21,
+    "usage_entries": 21,
+    "calls_with_complete_usage": 21,
+    "prompt_tokens": 533569,
+    "completion_tokens": 14587,
+    "sum_call_wall_s": 152.28656142420368,
+    "unknown": [],
+    "complete_fresh_cost": true,
+    "inherited_teacher_judgment_excluded": true,
+    "wall_scope": "Sum of request latencies including queue time, not GPU-hours or API price"
+  },
+  "training_records_from_fixture": 0,
+  "inherited_unknown_cost": "Parent353 two interrupted requests remain separate"
+}

@@ -42,6 +42,10 @@ class CollectionConfig(StrictRecord):
     compression_retention: Literal["all_distinct", "causal"] = "all_distinct"
     frozen_teacher_reuse: bool = False
     review_requirement_evidence: bool = False
+    review_quote_typography_normalization: bool = False
+    review_quote_layout_normalization: bool = False
+    review_observation_line_index: bool = False
+    review_quote_encoding: Literal["excerpt", "schema_enum"] = "excerpt"
     guarded_file_tools: bool = False
     guarded_source_edits: bool = False
     teacher_student_budget_guidance: bool = False

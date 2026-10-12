@@ -1,0 +1,107 @@
+{
+  "schema": "indexed_capability_comparison_v1",
+  "reports": {
+    "v2": {
+      "diagnostic_only": true,
+      "planned": 4,
+      "completed": 4,
+      "audit_accepted": 2,
+      "additional_audit_rejections": [],
+      "outcomes": {
+        "googlecolab__google-colab-cli-65": {
+          "accepted": true,
+          "result_sha256": "b821d40cac2d5a3c0f6dbbc2358baff18ea391e34a900ea1358d0b6c1f23d86e",
+          "compression_errors": []
+        },
+        "aws__aws-sdk-pandas-3488": {
+          "accepted": true,
+          "result_sha256": "2a8f4e1f6e42d1f68a384be2f2827d2978b9ada480e89dce854c5837df2ece59",
+          "compression_errors": [
+            "ValueError: Semantic SFT review rejected replay: "
+          ]
+        },
+        "jsonpath-ng__jsonpath-ng-241": {
+          "accepted": false,
+          "result_sha256": "da82b7b7e73caa85cbea4542fbf01d6e8acb214e7089122bf255403a25bdecf8",
+          "compression_errors": [
+            "ValueError: Semantic requirement proof omits an issue-reported wrong output",
+            "ValueError: Semantic requirement proof omits an issue-reported wrong output",
+            "ValueError: Semantic requirement proof omits an issue-reported wrong output",
+            "ValueError: Semantic requirement proof omits an issue-reported wrong output"
+          ]
+        },
+        "SWE-agent__SWE-agent-1446": {
+          "accepted": false,
+          "result_sha256": "2f19d4c9c7c034f4765ea9eb8e016ab5be4ca4e866dd2b16d47870fdeb5097c4",
+          "compression_errors": [
+            "ValueError: Semantic requirement proof contradicts the original issue",
+            "ValueError: Semantic requirement proof contradicts the original issue",
+            "ValueError: Semantic requirement proof contradicts the original issue",
+            "ValueError: Semantic requirement proof contradicts the original issue"
+          ]
+        }
+      },
+      "fresh_provider_cost": {
+        "requests": 29,
+        "responses": 29,
+        "calls_with_usage": 29,
+        "prompt_tokens": 645179,
+        "completion_tokens": 18763,
+        "sum_call_wall_s": 209.26514514168957,
+        "unknown": [],
+        "inherited_judging_teacher_excluded": true
+      }
+    },
+    "v3": {
+      "diagnostic_only": true,
+      "planned": 4,
+      "completed": 4,
+      "audit_accepted": 3,
+      "additional_audit_rejections": [],
+      "outcomes": {
+        "googlecolab__google-colab-cli-65": {
+          "accepted": true,
+          "result_sha256": "3569232274a97ae2342802f69267832385f6288844acaaa4d08ce0bd6af47915",
+          "compression_errors": []
+        },
+        "aws__aws-sdk-pandas-3488": {
+          "accepted": true,
+          "result_sha256": "1e0e0fd08e6d749846ea8738b0f116fd4ea4bffa10df62f9cae5044157e8b513",
+          "compression_errors": []
+        },
+        "jsonpath-ng__jsonpath-ng-241": {
+          "accepted": false,
+          "result_sha256": "62f4593e8c2f4b8ba0161a993295cd93b183907e6ba885da2ed9dc1b2064a141",
+          "compression_errors": [
+            "ValueError: Semantic SFT review rejected replay: Requirement float_filter_matches_floats is not satisfied: its meaning states that C (integer 0) should not match `= 0.0`, but the final post-edit check (step 5) still prints `= 0.0 -> ['A', 'C']`, i.e. C still matches the float literal. The check script even asserts r_float == ['A', 'C'], endorsing the very behavior the requirement says is wrong; the passing pytest run does not override this. The edit only restricted int coercion to string values and left float-literal vs int-value equality (0 == 0.0) untouched.",
+            "ValueError: Semantic SFT review rejected replay: ",
+            "ValueError: Semantic SFT review rejected replay: Requirement float_filter_matches_floats is not satisfied: the post-edit check at step 5 still shows '= 0.0 -> ['A', 'C']', meaning C (integer 0) still matches the float literal '= 0.0'. The requirement's meaning explicitly states C with integer 0 should not match '= 0.0', and the issue's reported wrong output for that path remains in the final check output. The edit at step 3 only restricted int-literal coercion to string values; it does nothing to stop int 0 from equaling float 0.0 via operator.eq.; The final check script (step 5) asserts r_float == ['A', 'C'], which encodes the very wrong output the issue reports for '= 0.0'; a passing assertion endorses the bug's own wrong value for the float requirement.",
+            "ValueError: Semantic SFT review rejected replay: Requirement float_filter_matches_floats is not satisfied: the issue's reproduce output for `$[?(@.meta.hits['__PASS__'] = 0.0)].keyword` is ['A', 'C'], and the requirement meaning states C (integer 0) should not match the float literal 0.0. The post-edit check at step 5 still prints '= 0.0 -> ['A', 'C']' (line_index:0), so the reported wrong output for the float literal remains in the final check output. The edit at step 3 only restricted int-literal coercion to string values; it does not change float-literal matching of integer 0.; The final check script's assertion `assert r_float == ['A', 'C']` encodes the very wrong float-literal output the issue reports, so the green suite and OK line cannot endorse the float requirement."
+          ]
+        },
+        "SWE-agent__SWE-agent-1446": {
+          "accepted": true,
+          "result_sha256": "4f3c76ca5c392d08302df380fb83dbf0b77cb3e1192f5d328a9000fa67f35369",
+          "compression_errors": [
+            "ValueError: Semantic requirement proof contradicts the original issue",
+            "ValueError: Semantic requirement proof contradicts the original issue"
+          ]
+        }
+      },
+      "fresh_provider_cost": {
+        "requests": 27,
+        "responses": 27,
+        "calls_with_usage": 27,
+        "prompt_tokens": 606428,
+        "completion_tokens": 21622,
+        "sum_call_wall_s": 240.72838144015986,
+        "unknown": [],
+        "inherited_judging_teacher_excluded": true
+      }
+    }
+  },
+  "training_records_exported_from_fixtures": 0,
+  "inherited_parent_unknown_usage": "Two interrupted parent353 sessions; excluded from fresh diagnostic cost",
+  "v1_preparation_failure": "Missing unidiff import before registration/inference; source/policy partial artifacts preserved",
+  "source_scope": "Original registered input files unchanged; generated Python bytecode is excluded and disabled in355"
+}
