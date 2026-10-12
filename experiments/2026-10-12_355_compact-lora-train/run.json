@@ -1,0 +1,47 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-12_355_compact-lora-train",
+  "parent_exp": null,
+  "phase": "D",
+  "run_type": "training",
+  "registered_at_utc": "2026-10-12T12:35:00+00:00",
+  "registration_note": "Registered after the run started at 2026-10-12T12:11Z; the plan, data, hyperparameters and decision rule were fixed in src/gemma4_agent/training/README.md (commit 6aa0374) before execution.",
+  "hypothesis": "A LoRA adapter trained on the pilot-v2 compact Gemma traces changes what Gemma solves under the 360-second virtual L4 budget; measured in 2026-10-12_356_compact-lora-heldout.",
+  "single_change": "One LoRA adapter (compact-v1) on the language-model projections of the scored model; harness, prompts and budgets unchanged.",
+  "split_id": null,
+  "eval_protocol": "none",
+  "linked_evaluation": "2026-10-12_356_compact-lora-heldout",
+  "git_commit": "55ea042310584355abe03785a9e74c5287b1a7bb",
+  "dataset": {
+    "path": "~/gemma4-traces/pilot-v1/dataset.jsonl (pilot-v2 export)",
+    "dataset_sha256": "613157000a77688741f08100fc30f920a53241627cf92bca045cc545dce6b2ae",
+    "rows": 217,
+    "row_kinds": {"agent": 163, "summary": 54},
+    "accepted_trajectories": 109,
+    "repositories": 83,
+    "examples_sha256": "725efb4c0d59a7bd6a7c5f6be6cb1e58c84f39ef0fd55c01c8a2014f83fc00da",
+    "excluded": "cv_v2 repositories and the four public competition repositories by name"
+  },
+  "model": "gemma-4-31b-it-qat-w4a16-ct",
+  "model_manifest_sha256": "13eba09e3051f078dc9d41b196b67c0ba19aacbe898c9b65f8b1281ddf18b109",
+  "training_base": "QAT W4A16 checkpoint dequantized to bfloat16 at load (transformers CompressedTensorsConfig(run_compressed=False)); parity-checked against vLLM",
+  "objective": "Cross-entropy on generated tokens only (assistant spans at index >= loss_from, from the model's chat template with enable_thinking=true), final logit soft-cap 30, per-row token mean, chunked 1,024 positions",
+  "train_config": {
+    "lora_rank": 16, "lora_alpha": 32, "lora_dropout": 0.05,
+    "target_modules": ".*\\.language_model\\..*\\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)",
+    "epochs": 3, "learning_rate": 1e-4, "schedule": "cosine, 5% warmup",
+    "accumulation": 8, "optimizer_steps": 84, "max_grad_norm": 1.0,
+    "precision": "bfloat16 weights, fp32 loss", "gradient_checkpointing": true,
+    "seed": 20261012, "max_tokens": 32768
+  },
+  "environment": {
+    "venv": ".venv-train from runtime/training.lock",
+    "training_lock_sha256": "cb0b8839e00a53d59b0687e0fd2849523dc244abc068b3390d128397751e3f40",
+    "training_in_sha256": "7787789ba49f24d07c6115a23dcaa1beb76d1f97d0608e755c2871532f67b48a",
+    "versions": {"torch": "2.10.0+cu128", "transformers": "5.13.1", "peft": "0.20.0", "accelerate": "1.15.0", "compressed-tensors": "0.15.0.1"},
+    "serving_for_checks": "vLLM 0.19.1 in .venv-eval"
+  },
+  "hardware": {"gpu": "H100 80GB", "physical_gpus": [6, 7], "placement": "device_map=auto, balanced; per-process memory fraction keeps 6 GB free per GPU"},
+  "checks": ["parity >= 0.99 greedy agreement on the last 64 positions of 8 prompts and mean |dlogprob| <= 0.05", "zero adapter equals base on 8 greedy completions", "adapter loads in vLLM with max_loras=8, max_lora_rank=128", "format inspection on 3 dataset tasks"],
+  "seeds": [20261012]
+}

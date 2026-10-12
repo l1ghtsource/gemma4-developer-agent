@@ -1,0 +1,14 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-12_356_compact-lora-heldout",
+  "status": "planned",
+  "incomplete": true,
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "gate": null,
+  "paired_comparison": null,
+  "control": null,
+  "candidate": null,
+  "decision": "pending",
+  "decision_reason": null
+}

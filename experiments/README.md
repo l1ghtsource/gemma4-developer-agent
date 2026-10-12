@@ -385,3 +385,5 @@ Local-final blindness remains qualified; independent external_blind confirmation
 | [2026-10-10_336_baseline-staged-analyze-deep-single360-cv2](2026-10-10_336_baseline-staged-analyze-deep-single360-cv2/experiment.md) | cv_v2 full_comparison, 360s | 55/317 = 17.35% | Complete outcomes; usage unknown in 5 | done; reject |
 | [2026-10-10_337_baseline-staged-repair-medium-single360-cv2](2026-10-10_337_baseline-staged-repair-medium-single360-cv2/experiment.md) | cv_v2 full_comparison, 360s | 95/317 = 29.97% | Complete outcomes; usage unknown in 2 | done; reject |
 | [2026-10-10_338_baseline-staged-repair-deep-single360-cv2](2026-10-10_338_baseline-staged-repair-deep-single360-cv2/experiment.md) | cv_v2 full_comparison, 360s | 86/317 = 27.13% | Complete outcomes; usage unknown in 2 | done; reject |
+| [2026-10-12_355_compact-lora-train](2026-10-12_355_compact-lora-train/experiment.md) | none (training; evaluated in 356) | 217 pilot-v2 rows | running | pending |
+| [2026-10-12_356_compact-lora-heldout](2026-10-12_356_compact-lora-heldout/experiment.md) | dev, held-out SWE-rebench-V2, 360s | — | planned | pending |

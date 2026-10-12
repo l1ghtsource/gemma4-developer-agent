@@ -1,0 +1,16 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-12_355_compact-lora-train",
+  "status": "running",
+  "incomplete": true,
+  "started_at_utc": "2026-10-12T12:11:00+00:00",
+  "finished_at_utc": null,
+  "examples": {"rows": 217, "used": 217, "skipped": {}, "trained_tokens": 455858, "sequence_tokens": {"median": 9256, "p90": 15573, "max": 18007}, "trained_tokens_per_row": {"median": 1573, "p90": 5272, "max": 8810}},
+  "parity": {"positions": 512, "agreement": 0.9941, "mean_abs_diff": 0.006014746621210091, "passed": true},
+  "smoke": {"trainable_params": 122429440, "lora_tensors": 820, "sliced_loss": 0.5415084958076477, "model_loss": 0.5436616539955139, "longest_row_reserved_gib": [50.47, 67.27], "longest_row_seconds": 86.1},
+  "training": null,
+  "adapter": null,
+  "serving": null,
+  "decision": "pending",
+  "decision_reason": null
+}
