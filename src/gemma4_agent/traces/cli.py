@@ -35,6 +35,8 @@ from gemma4_agent.traces.report import (
     scale_decision,
 )
 from gemma4_agent.traces.tasks import (
+    SAMPLE_SALT,
+    campaign_repositories,
     excluded_repositories,
     load_rows,
     read_tasks,
@@ -110,16 +112,28 @@ def _dispatch(args: argparse.Namespace, kind: str, targets: list[tuple[str, str]
 
 def command_select(args: argparse.Namespace) -> None:
     rows = load_rows(args.rows)
+    earlier = [path.resolve() for path in args.exclude_campaign]
+    names = frozenset().union(*(campaign_repositories(path / "tasks.jsonl") for path in earlier))
     tasks, counts = select_tasks(
         rows,
         excluded_repositories(args.cv2_manifest),
         size=args.size,
+        per_repo=args.per_repo,
         only=frozenset(args.instance_id),
+        salt=args.salt,
+        excluded_names=names,
     )
     args.campaign.mkdir(parents=True, exist_ok=True)
     write_tasks(args.campaign / "tasks.jsonl", tasks)
     _write_json(args.campaign / "selection_funnel.json", counts)
-    source = {"dataset": SOURCE_DATASET, "revision": args.revision, "rows": str(args.rows)}
+    source = {
+        "dataset": SOURCE_DATASET,
+        "revision": args.revision,
+        "rows": str(args.rows),
+        "salt": args.salt,
+        "per_repo": args.per_repo,
+        "excluded_campaigns": [str(path) for path in earlier],
+    }
     _write_json(args.campaign / "source.json", source)
     print(json.dumps(counts), flush=True)
 
@@ -454,6 +468,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--cv2-manifest", type=Path, default=DEFAULT_MANIFEST, help="cv_v2 manifest"
     )
     select.add_argument("--size", type=int, default=300, help="Number of tasks to sample")
+    select.add_argument("--per-repo", type=int, default=3, help="Maximum tasks per repository")
+    select.add_argument("--salt", default=SAMPLE_SALT, help="Sampling salt")
+    select.add_argument(
+        "--exclude-campaign",
+        type=Path,
+        action="append",
+        default=[],
+        help="Exclude every repository of this campaign's tasks",
+    )
     select.add_argument("--instance-id", action="append", default=[], help="Restrict to these IDs")
     stage("pull", command_pull, "Pull task images and record digests")
     serve = stage("serve", command_serve, "Serve Gemma replicas until interrupted")

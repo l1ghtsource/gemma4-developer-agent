@@ -94,6 +94,60 @@ def test_select_writes_tasks_and_funnel(tmp_path: Path) -> None:
     assert json.loads((campaign / "source.json").read_text())["revision"] == "abc"
 
 
+def test_select_excludes_an_earlier_campaign_and_records_the_salt(tmp_path: Path) -> None:
+    (tmp_path / "earlier").mkdir()
+    earlier = select_campaign(tmp_path / "earlier", 2)  # repositories r0/r and r1/r
+    rows = tmp_path / "rows.jsonl"
+    heldout_rows = [
+        row("o__r-1", "other-owner/r"),
+        row("f__f-0", "fresh/f"),
+        row("f__f-1", "fresh/f"),
+        row("f__f-2", "fresh/f"),
+        row("g__g-0", "g/g"),
+    ]
+    rows.write_text("".join(json.dumps(item) + "\n" for item in heldout_rows))
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"metadata": []}))
+    campaign = tmp_path / "heldout"
+    main(
+        [
+            "select",
+            "--rows",
+            str(rows),
+            "--campaign",
+            str(campaign),
+            "--cv2-manifest",
+            str(manifest),
+            "--revision",
+            "abc",
+            "--salt",
+            "lora-signal-heldout-v1",
+            "--per-repo",
+            "2",
+            "--exclude-campaign",
+            str(earlier),
+        ]
+    )
+    selected = [
+        json.loads(line)["repo"] for line in (campaign / "tasks.jsonl").read_text().splitlines()
+    ]
+    assert sorted(selected) == ["fresh/f", "fresh/f", "g/g"]
+    funnel = json.loads((campaign / "selection_funnel.json").read_text())
+    assert funnel["seen_repository"] == 1
+    source = json.loads((campaign / "source.json").read_text())
+    assert source["salt"] == "lora-signal-heldout-v1"
+    assert source["per_repo"] == 2
+    assert source["excluded_campaigns"] == [str(earlier.resolve())]
+
+
+def test_select_keeps_the_pilot_defaults(tmp_path: Path) -> None:
+    campaign = select_campaign(tmp_path)
+    source = json.loads((campaign / "source.json").read_text())
+    assert source["salt"] == "compact-traces-pilot-v1"
+    assert source["per_repo"] == 3
+    assert source["excluded_campaigns"] == []
+
+
 def test_report_summarizes_statuses(tmp_path: Path) -> None:
     campaign = select_campaign(tmp_path)
     cost = asdict(trace_cost([(1000, 100)], 1, 5.0))

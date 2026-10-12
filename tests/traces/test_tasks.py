@@ -6,17 +6,21 @@ from typing import Any
 import pytest
 
 from gemma4_agent.traces.tasks import (
+    SAMPLE_SALT,
     TaskRecord,
+    campaign_repositories,
     excluded_repositories,
     new_definitions,
     node_ids,
     organizer_row,
     read_tasks,
     rejection_reason,
+    sample_rank,
     select_tasks,
     unguessable_names,
     write_tasks,
 )
+from tests.traces.conftest import build_task
 
 
 def make_row(**overrides: Any) -> dict[str, Any]:
@@ -198,3 +202,39 @@ def test_held_out_repositories_are_excluded_under_any_owner(repo: str, excluded:
 
 def test_repositories_with_other_names_stay_eligible() -> None:
     assert rejection_reason(make_row(repo="vega/altair-tiles"), {"vega/altair"}) is None
+
+
+def test_a_salt_changes_the_sample_order() -> None:
+    assert sample_rank("a") != sample_rank("a", "lora-signal-heldout-v1")
+    assert sample_rank("a") == sample_rank("a", SAMPLE_SALT)
+
+
+def test_the_salt_decides_which_tasks_are_sampled() -> None:
+    rows = [make_row(instance_id=f"a__a-{i}", repo=f"o{i}/a{i}") for i in range(20)]
+    pilot, _ = select_tasks(rows, set(), size=5)
+    heldout, _ = select_tasks(rows, set(), size=5, salt="lora-signal-heldout-v1")
+    assert [task.instance_id for task in pilot] != [task.instance_id for task in heldout]
+    expected = sorted(
+        (row["instance_id"] for row in rows),
+        key=lambda item: sample_rank(item, "lora-signal-heldout-v1"),
+    )[:5]
+    assert [task.instance_id for task in heldout] == expected
+
+
+def test_repositories_of_an_earlier_campaign_are_excluded_by_name() -> None:
+    rows = [
+        make_row(instance_id="x__lib-1", repo="x/lib"),
+        make_row(instance_id="y__other-1", repo="new-owner/other"),
+        make_row(instance_id="z__keep-1", repo="z/keep"),
+    ]
+    tasks, funnel = select_tasks(rows, set(), size=10, excluded_names=frozenset({"lib", "other"}))
+    assert [task.instance_id for task in tasks] == ["z__keep-1"]
+    assert funnel["seen_repository"] == 2
+
+
+def test_campaign_repositories_are_owner_insensitive_names(tmp_path: Path) -> None:
+    write_tasks(
+        tmp_path / "tasks.jsonl",
+        [build_task(repo="Owner/Lib"), build_task(instance_id="b__c-1", repo="b/c")],
+    )
+    assert campaign_repositories(tmp_path / "tasks.jsonl") == frozenset({"lib", "c"})

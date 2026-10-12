@@ -112,8 +112,8 @@ def rejection_reason(row: dict[str, Any], excluded_repos: set[str]) -> str | Non
     return None
 
 
-def sample_rank(instance_id: str) -> str:
-    return hashlib.sha256(f"{SAMPLE_SALT}:{instance_id}".encode()).hexdigest()
+def sample_rank(instance_id: str, salt: str = SAMPLE_SALT) -> str:
+    return hashlib.sha256(f"{salt}:{instance_id}".encode()).hexdigest()
 
 
 def select_tasks(
@@ -123,6 +123,8 @@ def select_tasks(
     size: int = 300,
     per_repo: int = 3,
     only: frozenset[str] = frozenset(),
+    salt: str = SAMPLE_SALT,
+    excluded_names: frozenset[str] = frozenset(),
 ) -> tuple[list[TaskRecord], dict[str, int]]:
     funnel: dict[str, int] = {"input": 0}
     eligible: list[TaskRecord] = []
@@ -131,6 +133,8 @@ def select_tasks(
             continue
         funnel["input"] += 1
         reason = rejection_reason(row, excluded_repos)
+        if reason is None and repository_name(row["repo"]) in excluded_names:
+            reason = "seen_repository"
         if reason is None:
             eligible.append(from_row(row))
         else:
@@ -138,7 +142,7 @@ def select_tasks(
     funnel["eligible"] = len(eligible)
     selected: list[TaskRecord] = []
     per: dict[str, int] = {}
-    for task in sorted(eligible, key=lambda item: sample_rank(item.instance_id)):
+    for task in sorted(eligible, key=lambda item: sample_rank(item.instance_id, salt)):
         if len(selected) == size:
             break
         if per.get(task.repo, 0) < per_repo:
@@ -146,6 +150,11 @@ def select_tasks(
             selected.append(task)
     funnel["selected"] = len(selected)
     return selected, funnel
+
+
+def campaign_repositories(tasks_file: Path) -> frozenset[str]:
+    """Repository names of a campaign's tasks, owner-insensitive, for excluding them later."""
+    return frozenset(repository_name(task.repo) for task in read_tasks(tasks_file).values())
 
 
 def excluded_repositories(manifest: Path) -> set[str]:
