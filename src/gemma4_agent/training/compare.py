@@ -71,7 +71,8 @@ def arm_metrics(statuses: list[dict[str, Any]]) -> dict[str, Any]:
         "tasks": len(statuses),
         "resolved": sum(bool(status["resolved"]) for status in statuses),
         "timeouts": sum(
-            "timeout" in str(status["phase1"].get("error") or "").lower() for status in statuses
+            "exceeded session timeout" in str(status["phase1"].get("error") or "").lower()
+            for status in statuses
         ),
         **{
             metric: distribution([float(cost.get(metric, 0)) for cost in costs])
@@ -91,6 +92,14 @@ def report(control_campaign: Path, candidate_campaign: Path) -> dict[str, Any]:
         outcome_control, outcome_candidate, {t: tasks[t].repo for t in shared}
     )
     return {
+        "coverage": {
+            "selected": len(tasks),
+            "control_done": len(control),
+            "candidate_done": len(candidate),
+            "shared": len(shared),
+            "only_control": sorted(set(control) - set(candidate)),
+            "only_candidate": sorted(set(candidate) - set(control)),
+        },
         "paired": pair,
         "interval": interval,
         "decision": decision(pair["net"], pair["tasks"], interval),
@@ -100,7 +109,7 @@ def report(control_campaign: Path, candidate_campaign: Path) -> dict[str, Any]:
 
 
 def render(result: dict[str, Any]) -> str:
-    pair, low_high = result["paired"], result["interval"]
+    pair, low_high, coverage = result["paired"], result["interval"], result["coverage"]
     lines = [
         "# LoRA signal check",
         "",
@@ -108,6 +117,18 @@ def render(result: dict[str, Any]) -> str:
         f"gained {len(pair['gained'])}, lost {len(pair['lost'])}, net {pair['net']:+d}; "
         f"95% repository-cluster interval {low_high[0]:+.0f} to {low_high[1]:+.0f}; decision: {result['decision']}.",
         "",
+        f"Coverage: {coverage['selected']} selected; done control {coverage['control_done']}, "
+        f"candidate {coverage['candidate_done']}; compared {coverage['shared']}.",
+        "",
+    ]
+    if coverage["only_control"] or coverage["only_candidate"]:
+        lines += [
+            "Finished in one arm only: "
+            f"control-only {', '.join(coverage['only_control']) or 'none'}; "
+            f"candidate-only {', '.join(coverage['only_candidate']) or 'none'}.",
+            "",
+        ]
+    lines += [
         "| Arm | Resolved | Timeouts | L4 s median / p90 | Tool calls median | Output tokens median | Summaries median |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
@@ -119,9 +140,9 @@ def render(result: dict[str, Any]) -> str:
         )
     lines += [
         "",
-        "Gained: " + ", ".join(pair["gained"]),
+        "Gained: " + (", ".join(pair["gained"]) or "none"),
         "",
-        "Lost: " + ", ".join(pair["lost"]),
+        "Lost: " + (", ".join(pair["lost"]) or "none"),
         "",
     ]
     return "\n".join(lines)
