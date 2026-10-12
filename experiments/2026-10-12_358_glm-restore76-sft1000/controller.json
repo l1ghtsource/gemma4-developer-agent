@@ -1,0 +1,15 @@
+{
+  "pid": 2077801,
+  "registered_source": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-12_358_glm-restore76-sft1000/config/controller.py",
+  "run_sha256": "981412c55543bcb4f3787f1fc58fe9087ad40990d808bdcc5885eed1e9990fe3",
+  "launched_at_utc": "2026-10-12T17:47:03.094324+00:00",
+  "registration_pushed_commit": "6cbb5170",
+  "root": "data/trajectories/glm-w4-automatic-guarded-action-1000-v1",
+  "planned": 1000,
+  "gpus": [
+    4,
+    5,
+    6,
+    7
+  ]
+}
