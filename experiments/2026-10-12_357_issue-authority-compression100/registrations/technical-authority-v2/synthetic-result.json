@@ -1,0 +1,95 @@
+{
+  "diagnostic_only": true,
+  "passed": true,
+  "cases": [
+    {
+      "case": "complete",
+      "native_passes": [
+        true,
+        true
+      ],
+      "review_verdicts": [
+        {
+          "accepted": true,
+          "reason": null,
+          "binding_metadata": {
+            "schema": "semantic_binding_repair_v1",
+            "max_attempts": 3,
+            "selected_attempt": 0,
+            "attempts": [
+              {
+                "attempt": 0,
+                "status": "accepted"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "reason": null,
+          "binding_metadata": {
+            "schema": "semantic_binding_repair_v1",
+            "max_attempts": 3,
+            "selected_attempt": 0,
+            "attempts": [
+              {
+                "attempt": 0,
+                "status": "accepted"
+              }
+            ]
+          }
+        }
+      ],
+      "patch_sha256": "d05acac890f3efccc9e7a04854f38e4e3225afb3b2e1557bab311b8257109187"
+    },
+    {
+      "case": "partial",
+      "native_passes": [
+        true,
+        true
+      ],
+      "review_verdicts": [
+        {
+          "accepted": false,
+          "reason": "Semantic SFT review rejected replay: The edit at step 1 only makes value(\"A\") return \"new\"; value(\"B\") still returns \"old\", violating the issue requirement that both A and B return \"new\".; The final check at step 2 asserts r[\"B\"]==\"old\", which endorses the bug's wrong behavior for B rather than verifying the required \"new\".",
+          "binding_metadata": {
+            "schema": "semantic_binding_repair_v1",
+            "max_attempts": 3,
+            "selected_attempt": null,
+            "attempts": [
+              {
+                "attempt": 0,
+                "status": "semantic_rejection",
+                "error": "Semantic SFT review rejected replay: The edit at step 1 only makes value(\"A\") return \"new\"; value(\"B\") still returns \"old\", violating the issue requirement that both A and B return \"new\".; The final check at step 2 asserts r[\"B\"]==\"old\", which endorses the bug's wrong behavior for B rather than verifying the required \"new\"."
+              }
+            ]
+          }
+        },
+        {
+          "accepted": false,
+          "reason": "Semantic SFT review rejected replay: The original issue requires value(\"B\") to return \"new\", but the edit at step 1 only special-cases mode == \"A\", leaving value(\"B\") returning \"old\".; The final check at step 2 asserts r[\"B\"]==\"old\", which endorses the bug's wrong behavior for input \"B\" instead of verifying the required \"new\".; The generated requirement meaning 'Change A to new but keep B and C old' contradicts the authoritative issue quote; the replay followed this incorrect interpretation.",
+          "binding_metadata": {
+            "schema": "semantic_binding_repair_v1",
+            "max_attempts": 3,
+            "selected_attempt": null,
+            "attempts": [
+              {
+                "attempt": 0,
+                "status": "semantic_rejection",
+                "error": "Semantic SFT review rejected replay: The original issue requires value(\"B\") to return \"new\", but the edit at step 1 only special-cases mode == \"A\", leaving value(\"B\") returning \"old\".; The final check at step 2 asserts r[\"B\"]==\"old\", which endorses the bug's wrong behavior for input \"B\" instead of verifying the required \"new\".; The generated requirement meaning 'Change A to new but keep B and C old' contradicts the authoritative issue quote; the replay followed this incorrect interpretation."
+              }
+            ]
+          }
+        }
+      ],
+      "patch_sha256": "9683138af4cb99744db90ef2ec07e7fec64b02585d0763b8a79e307624e1d952"
+    }
+  ],
+  "fresh_usage": {
+    "requests": 4,
+    "prompt_tokens": 13536,
+    "completion_tokens": 1375,
+    "unfinished_requests": 0
+  },
+  "training_records": 0
+}

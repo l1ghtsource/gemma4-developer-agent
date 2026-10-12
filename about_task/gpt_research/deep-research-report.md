@@ -193,7 +193,7 @@ completed indexed actual-output review against a contemporaneous control on the
 same20 IDs. It recovered five short replays but retained mechanical citation
 failures; its original raw-retention decision also used that unsupported negative
 label. No winner was promoted under that rule.
-The current [experiment356](../../experiments/2026-10-12_356_evidence-review-compression100/experiment.md)
+The completed [experiment356](../../experiments/2026-10-12_356_evidence-review-compression100/experiment.md)
 completed both indexed-layout and schema-quoted review on the complete unchanged100
 originals: E55/100 and F66/100, with13 gains and2 losses for F. Its enum/replay gate proves positive capability and exact quote binding,
 but its disputed negative cannot establish semantic quality. Both full arms use a newly declared common eight-worker
@@ -204,12 +204,17 @@ gate must additionally prove original-issue authority, working-contrast handling
 and genuine negative cases with actual execution. Generated requirement meanings
 are hypotheses, not acceptance ground truth. Current356 inputs remain unchanged;
 its automatic selection under the old label is not a semantically qualified winner.
-A separately frozen technical gate now tests original-issue authority and bounded
-mechanical review repair through five real replays and deliberately incomplete
-green-but-wrong executable contract fixtures. No fixture enters training; genuine
-negative rejection and positive replay/native/independent audit remain required
-before registering the next fixed100 comparison. Judging and teacher originals stay
-unchanged, and no human selects individual export records.
+A separately frozen technical gate passed5/5 real replay/native/independent audits,
+both genuinely wrong-contract reviews and one actual mechanical citation repair.
+Its deliberately incomplete native fixture passes both candidate patches; semantic
+review rejects the wrong public assertion. No fixture enters training. The current
+[experiment357](../../experiments/2026-10-12_357_issue-authority-compression100/experiment.md)
+compares unchanged schema-quoted F against original-issue authority and bounded
+binding repair G on all100 fixed originals, with fresh paired compression/replays.
+One sequential controller owns F then G,200 planned outcomes and complete audits.
+Keep G only after contemporaneous gain, complete usage and shared-mechanism quality
+analysis; no old negative identity criterion applies. Judging and teacher originals
+stay unchanged, and no human selects individual export records.
 The completion statements below describe the prior factory, not the current gate.
 
 On2026-10-10 the user stopped harness search and authorized implementation of a

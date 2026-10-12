@@ -1,0 +1,10 @@
+{
+  "pid": 2984199,
+  "status": "complete",
+  "diagnostic_only": true,
+  "steps": {
+    "synthetic": 0,
+    "replay": 0,
+    "audit": 0
+  }
+}

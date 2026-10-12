@@ -1,0 +1,146 @@
+{
+  "diagnostic_only": true,
+  "real_replay_cases": [
+    {
+      "instance_id": "tirth8205__code-review-graph-754",
+      "accepted": true,
+      "compression_attempts": [
+        {
+          "attempt": 0,
+          "verified": true,
+          "error": null,
+          "budget": {
+            "tool_calls": 28,
+            "generated_tokens": 7950,
+            "sequence_tokens": 19889,
+            "virtual_l4_s": 299.9003156069344
+          }
+        }
+      ]
+    },
+    {
+      "instance_id": "MantisAI__nervaluate-109",
+      "accepted": true,
+      "compression_attempts": [
+        {
+          "attempt": 0,
+          "verified": true,
+          "error": null,
+          "budget": {
+            "tool_calls": 10,
+            "generated_tokens": 1553,
+            "sequence_tokens": 8793,
+            "virtual_l4_s": 56.7822587980789
+          }
+        }
+      ]
+    },
+    {
+      "instance_id": "jsonpath-ng__jsonpath-ng-241",
+      "accepted": true,
+      "compression_attempts": [
+        {
+          "attempt": 0,
+          "verified": true,
+          "error": null,
+          "budget": {
+            "tool_calls": 7,
+            "generated_tokens": 1462,
+            "sequence_tokens": 5961,
+            "virtual_l4_s": 56.25906314394207
+          }
+        }
+      ]
+    },
+    {
+      "instance_id": "SWE-agent__SWE-agent-1446",
+      "accepted": true,
+      "compression_attempts": [
+        {
+          "attempt": 0,
+          "verified": true,
+          "error": null,
+          "budget": {
+            "tool_calls": 6,
+            "generated_tokens": 1020,
+            "sequence_tokens": 5831,
+            "virtual_l4_s": 36.767282195945484
+          }
+        }
+      ]
+    },
+    {
+      "instance_id": "tekumara__fakesnow-388",
+      "accepted": true,
+      "compression_attempts": [
+        {
+          "attempt": 0,
+          "verified": false,
+          "error": "ValueError: Semantic SFT review rejected replay: The only post-edit verification of the MERGE ... USING (VALUES (?, ...)) variant was the rerun of /tmp/repro.py (source step 16, output: merge values-params: ('ok', ...)), but that step was omitted as a 'duplicate' even though its evidence is not superseded by any retained step.; Consequently requirement merge_with_bind_params_executes, which explicitly lists the VALUES-source bind-parameter variant, has no retained final post-edit check covering that variant: the retained final check (step 7, /tmp/repro2.py) only exercises the SELECT/CAST subquery variant and a param in the UPDATE SET clause.; The requirement_coverage entry for merge_with_bind_params_executes cites step 7 as binding evidence, but step 7's observed output ('cast: ok', 'param-in-update: ok') does not establish the VALUES (?, ...) case named in the issue quote.",
+          "budget": {
+            "tool_calls": 12,
+            "generated_tokens": 2044,
+            "sequence_tokens": 10680,
+            "virtual_l4_s": 163.48193688704444
+          }
+        },
+        {
+          "attempt": 1,
+          "verified": true,
+          "error": null,
+          "budget": {
+            "tool_calls": 13,
+            "generated_tokens": 2070,
+            "sequence_tokens": 10835,
+            "virtual_l4_s": 167.66921993202436
+          }
+        }
+      ]
+    }
+  ],
+  "training_records": 0,
+  "source_sha256": "edbe6c5c0419abd029cd18b06e0987882db409700c3325e0dd07e708270a7a0a",
+  "inference_scope": "Five original reuses are diagnostic only. Fresh replay/compression/review calls are separate from copied judgments/teachers. Synthetic native test is intentionally incomplete, not a task-quality metric.",
+  "actual_binding_repairs": [
+    {
+      "path": "replay/artifacts/tekumara__fakesnow-388/teacher-0/compressed-1/semantic-review-second/binding-attempts.json",
+      "metadata": {
+        "schema": "semantic_binding_repair_v1",
+        "max_attempts": 3,
+        "selected_attempt": 1,
+        "attempts": [
+          {
+            "attempt": 0,
+            "status": "binding_error",
+            "error_kind": "reported_wrong_output",
+            "error": "Semantic requirement proof invents a reported wrong output"
+          },
+          {
+            "attempt": 1,
+            "status": "accepted"
+          }
+        ]
+      },
+      "sha256": "ff1d8ed9e532ea02eb286ff451b074608ce644d401e3b6018837df0a486df2b1"
+    }
+  ],
+  "fresh_replay_usage": {
+    "requests": 19,
+    "responses": 19,
+    "usage_entries": 19,
+    "calls_with_complete_usage": 19,
+    "prompt_tokens": 488853,
+    "completion_tokens": 15712,
+    "sum_call_wall_s": 199.6362712008995,
+    "unknown": [],
+    "complete_fresh_cost": true,
+    "inherited_teacher_judgment_excluded": true,
+    "wall_scope": "Sum of request latencies including queue time, not GPU-hours or API price"
+  },
+  "synthetic_usage": {
+    "requests": 4,
+    "prompt_tokens": 13536,
+    "completion_tokens": 1375,
+    "unfinished_requests": 0
+  }
+}

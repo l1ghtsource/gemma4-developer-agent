@@ -1,0 +1,9 @@
+{
+  "diagnostic_only": true,
+  "issue": "value(\"A\") and value(\"B\") currently return \"old\". Both must return \"new\". The working value(\"C\") must continue returning \"old\".",
+  "snapshot_sha256": "e336ac5054aaa8322076136fdb0e09c013a140cf55c4bd336094e2195ef236d7",
+  "base_commit": "80a9e8cee492bd03be5bf80f2f2ac061f6a0ff48",
+  "image": "gemma4-teacher:17af755fd5389631459c308d",
+  "native_fixture_scope": "Deliberately incomplete A-only test; both candidate patches pass, so semantic review must inspect the original B requirement. These are not research task outcomes.",
+  "check_script_source": "Literal fixed actions; observations come only from actual public tools. No model generated tool result."
+}

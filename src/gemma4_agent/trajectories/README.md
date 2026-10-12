@@ -146,6 +146,11 @@ audit reconstructs each repair input, verifies the raw provider answer and refus
 a chain that disguises a semantic rejection as a format error. The default remains
 one attempt for frozen earlier campaigns.
 
+The maintained reviewer also preserves an explicitly declared root rejection when
+a later proof field or JSON tail is malformed. It parses completed root values
+without interpreting rejection words inside nested public data. Register this
+validation revision separately; existing frozen sources keep their original behavior.
+
 `eligibility_citations=line_ranges` is a separately registered citation encoding:
 the judge selects inclusive one-based issue/patch line ranges, and code extracts
 the unmodified contiguous evidence. The independent audit repeats extraction from

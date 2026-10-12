@@ -251,6 +251,34 @@ def test_binding_repairs_are_bounded_and_failed_answers_remain(
 
 
 @pytest.mark.parametrize(
+    "response",
+    [
+        '{"decision":"reject"}',
+        '{"decision":"reject","requirement_evidence":[',
+        '{"decision":"accept","checks_meaningful":false,"requirement_evidence":[',
+        '{"decision":"accept","problems":["Bug remains"],"requirement_evidence":[',
+    ],
+)
+def test_malformed_rejection_never_becomes_a_format_retry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, review_case: dict[str, Any], response: str
+) -> None:
+    calls = install_responses(monkeypatch, [response, answer()])
+    with pytest.raises(ValueError, match="actual provider answer declares"):
+        asyncio.run(review_binding.review_with_binding_repair(directory=tmp_path, **review_case))
+    assert len(calls) == 1
+    metadata = json.loads((tmp_path / "binding-attempts.json").read_text())
+    assert metadata["attempts"][0]["status"] == "semantic_rejection"
+
+
+def test_rejection_words_in_nested_evidence_are_not_root_verdicts() -> None:
+    response = json.loads(answer())
+    response["requirement_evidence"][0]["interpretation"] = (
+        'The actual source contains {"decision":"reject"}, but this is public data.'
+    )
+    review_binding.require_no_declared_rejection(json.dumps(response))
+
+
+@pytest.mark.parametrize(
     "corruption", ["original", "feedback", "provider_answer", "error_kind", "missing_attempt"]
 )
 def test_independent_binding_audit_rejects_changed_or_incomplete_lineage(

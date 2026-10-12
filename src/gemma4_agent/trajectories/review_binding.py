@@ -15,6 +15,54 @@ from gemma4_agent.trajectories.evidence_compression import (
 from gemma4_agent.trajectories.provider import structured_call
 
 
+def require_no_declared_rejection(answer: str) -> None:
+    """Preserve a root rejection even when a later citation or JSON tail is malformed."""
+    decoder = json.JSONDecoder()
+    text = answer.lstrip()
+    if not text.startswith("{"):
+        return
+    index = 1
+    while index < len(text):
+        while index < len(text) and text[index].isspace():
+            index += 1
+        try:
+            key, index = decoder.raw_decode(text, index)
+            if not isinstance(key, str):
+                return
+            while index < len(text) and text[index].isspace():
+                index += 1
+            if index >= len(text) or text[index] != ":":
+                return
+            index += 1
+            while index < len(text) and text[index].isspace():
+                index += 1
+            value, index = decoder.raw_decode(text, index)
+        except json.JSONDecodeError:
+            return
+        if (
+            (key == "decision" and value == "reject")
+            or (
+                key
+                in {
+                    "evidence_grounded",
+                    "preserves_requirements",
+                    "no_privileged_hindsight",
+                    "checks_meaningful",
+                }
+                and value is False
+            )
+            or (key == "problems" and isinstance(value, list) and bool(value))
+        ):
+            raise ValueError(
+                "Semantic SFT review rejected replay: actual provider answer declares " + key
+            )
+        while index < len(text) and text[index].isspace():
+            index += 1
+        if index >= len(text) or text[index] != ",":
+            return
+        index += 1
+
+
 def repair_review_request(
     original: list[dict[str, str]], answer: str, kind: str, error: str
 ) -> list[dict[str, str]]:
@@ -39,6 +87,7 @@ def validate_review_binding(
     messages: list[dict[str, Any]],
     issue: str,
 ) -> EvidenceTraceVerdict:
+    require_no_declared_rejection(answer)
     verdict = EvidenceTraceVerdict.model_validate_json(answer)
     require_semantic_evidence(
         verdict,
@@ -129,6 +178,7 @@ async def review_with_binding_repair(
             write_json(directory / "binding-attempts.json", metadata)
             raise
         try:
+            require_no_declared_rejection(answer)
             parsed = EvidenceTraceVerdict.model_validate_json(answer)
             write_json(stage / "result.json", parsed.model_dump())
             verdict = validate_review_binding(config, answer, alignment, plan, messages, issue)
@@ -202,6 +252,7 @@ def audit_binding_review(
         check_structured_answer_lineage(stage)
         answer = (stage / "answer.txt").read_bytes().decode("utf-8")
         try:
+            require_no_declared_rejection(answer)
             parsed = EvidenceTraceVerdict.model_validate_json(answer)
             if json.loads((stage / "result.json").read_text()) != parsed.model_dump():
                 raise ValueError("Binding verdict differs from its actual provider answer")
