@@ -10,7 +10,9 @@ import subprocess
 import threading
 import time
 import urllib.request
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -151,10 +153,15 @@ class VerificationQueue:
             if "priority" not in {row["name"] for row in db.execute("PRAGMA table_info(jobs)")}:
                 db.execute("ALTER TABLE jobs ADD COLUMN priority INTEGER NOT NULL DEFAULT 0")
 
-    def connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def connect(self) -> Iterator[sqlite3.Connection]:
         db = sqlite3.connect(self.path, timeout=60)
-        db.row_factory = sqlite3.Row
-        return db
+        try:
+            db.row_factory = sqlite3.Row
+            with db:
+                yield db
+        finally:
+            db.close()
 
     def add(self, candidate: Candidate, *, priority: int = 0) -> None:
         if not re.fullmatch(r"[\w.-]+__[\w.-]+-\d+", candidate.task_id):
@@ -554,7 +561,7 @@ def run_mass(
             raise ValueError(
                 "Mining remains paused until every unfinished dependency profile is ready"
             )
-        with sqlite3.connect(output / "queue.sqlite3") as connection:
+        with closing(sqlite3.connect(output / "queue.sqlite3")) as connection:
             unfinished = connection.execute(
                 "SELECT task_id,candidate_hash FROM jobs WHERE state NOT IN "
                 "('native_accepted','functional_quarantine') ORDER BY task_id"

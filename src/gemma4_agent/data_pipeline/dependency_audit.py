@@ -7,6 +7,7 @@ import subprocess
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +32,7 @@ def audit_dependencies(
     audit.mkdir(parents=True, exist_ok=True)
     with (output / "runner.lock").open("a") as lease:
         fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        with sqlite3.connect(output / "queue.sqlite3") as connection:
+        with closing(sqlite3.connect(output / "queue.sqlite3")) as connection:
             rows = connection.execute(
                 "SELECT task_id,candidate_hash FROM jobs "
                 "WHERE state NOT IN ('native_accepted','functional_quarantine') ORDER BY task_id"

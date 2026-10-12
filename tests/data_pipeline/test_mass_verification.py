@@ -1,5 +1,6 @@
 import io
 import json
+import sqlite3
 import tarfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -131,6 +132,48 @@ def test_queue_claims_are_atomic_and_resume_preserves_outcomes(
                 update={"task_id": "owner__repo-000", "problem_statement": "changed"}
             )
         )
+
+
+@pytest.mark.parametrize("abort", [False, True])
+def test_queue_connections_close_and_preserve_transaction_semantics(
+    tmp_path: Path, candidate: Candidate, abort: bool
+) -> None:
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    queue.add(candidate)
+    with queue.connect() as connection:
+        connection.execute("SELECT 1")
+    with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+        connection.execute("SELECT 1")
+    try:
+        with queue.connect() as transaction:
+            transaction.execute("UPDATE jobs SET state='environment_blocked'")
+            if abort:
+                raise ValueError("abort transaction")
+    except ValueError:
+        pass
+    with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+        transaction.execute("SELECT 1")
+    assert queue.rows()[0]["state"] == ("pending" if abort else "environment_blocked")
+
+
+def test_queue_polling_does_not_retain_open_connections(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = sqlite3.connect
+    connections: list[sqlite3.Connection] = []
+
+    def connect(path: Path, *, timeout: int) -> sqlite3.Connection:
+        connection = original(path, timeout=timeout, check_same_thread=False)
+        connections.append(connection)
+        return connection
+
+    monkeypatch.setattr(sqlite3, "connect", connect)
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(lambda _: queue.report(), range(256)))
+    for connection in connections:
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            connection.execute("SELECT 1")
 
 
 def test_wheel_selection_uses_python312_linux_not_controller_platform() -> None:
