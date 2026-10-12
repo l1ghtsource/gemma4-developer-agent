@@ -3,6 +3,7 @@ import re
 from gemma4_agent.training.train import (
     TARGET_MODULES,
     TrainConfig,
+    chunk_bounds,
     epoch_orders,
     lora_settings,
     optimizer_steps,
@@ -32,3 +33,9 @@ def test_epochs_reshuffle_deterministically() -> None:
 
 def test_optimizer_steps_count_partial_windows() -> None:
     assert optimizer_steps(217, 3, 8) == 3 * 28
+
+
+def test_loss_chunks_cover_every_trained_position_once() -> None:
+    assert chunk_bounds(2500, 1024) == [(0, 1024), (1024, 2048), (2048, 2500)]
+    assert chunk_bounds(1024, 1024) == [(0, 1024)]
+    assert chunk_bounds(0, 1024) == []

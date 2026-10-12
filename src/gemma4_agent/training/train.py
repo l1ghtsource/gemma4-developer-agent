@@ -3,6 +3,7 @@ import random
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,7 @@ from gemma4_agent.training.weights import gpu_placement, load_dequantized
 TARGET_MODULES = (
     r".*\.language_model\..*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)"
 )
+LOSS_CHUNK = 1024
 
 
 @dataclass(frozen=True)
@@ -51,9 +53,28 @@ def optimizer_steps(count: int, epochs: int, accumulation: int) -> int:
     return epochs * math.ceil(count / accumulation)
 
 
-def sliced_loss(model: Any, input_ids: tuple[int, ...], labels: tuple[int, ...]) -> Any:
-    """Cross-entropy at trained positions only, with the model's final logit soft-capping."""
+def chunk_bounds(count: int, size: int) -> list[tuple[int, int]]:
+    return [(start, min(start + size, count)) for start in range(0, count, size)]
+
+
+def chunk_nll(lm_head: Any, cap: float | None, hidden: Any, goal: Any) -> Any:
+    """Summed negative log-likelihood of one chunk, with the final logit soft-capping."""
     import torch  # ty: ignore[unresolved-import]
+
+    logits = lm_head(hidden).float()
+    if cap:
+        logits = torch.tanh(logits / cap) * cap
+    return torch.nn.functional.cross_entropy(logits, goal, reduction="sum")
+
+
+def sliced_loss(model: Any, input_ids: tuple[int, ...], labels: tuple[int, ...]) -> Any:
+    """Mean cross-entropy at trained positions only.
+
+    The vocabulary projection runs over `LOSS_CHUNK` positions at a time and each chunk's
+    logits are recomputed in backward, so memory does not grow with the number of trained tokens.
+    """
+    import torch  # ty: ignore[unresolved-import]
+    from torch.utils.checkpoint import checkpoint  # ty: ignore[unresolved-import]
 
     inner = model.base_model.model
     text = inner.model.language_model
@@ -62,11 +83,20 @@ def sliced_loss(model: Any, input_ids: tuple[int, ...], labels: tuple[int, ...])
     target = torch.tensor(labels[1:], device=hidden.device)
     keep = (target != IGNORE).nonzero().squeeze(-1)
     picked = hidden[:-1][keep].to(inner.lm_head.weight.device)
-    logits = inner.lm_head(picked).float()
+    goal = target[keep].to(picked.device)
+    if len(keep) == 0:
+        raise ValueError("no trained positions")
     cap = inner.config.get_text_config().final_logit_softcapping
-    if cap:
-        logits = torch.tanh(logits / cap) * cap
-    return torch.nn.functional.cross_entropy(logits, target[keep].to(logits.device))
+    parts = [
+        checkpoint(
+            partial(chunk_nll, inner.lm_head, cap),
+            picked[start:stop],
+            goal[start:stop],
+            use_reentrant=False,
+        )
+        for start, stop in chunk_bounds(len(keep), LOSS_CHUNK)
+    ]
+    return sum(parts) / len(keep)
 
 
 def train(
@@ -103,12 +133,16 @@ def train(
         for position, index in enumerate(order, start=1):
             example = examples[index]
             loss = sliced_loss(model, example.input_ids, example.labels)
+            value = float(loss)
+            if not math.isfinite(value):
+                raise RuntimeError(f"non-finite loss {value} on {example.key}")
             (loss / config.accumulation).backward()
             pending += 1
-            loss_sum += float(loss)
+            loss_sum += value
             tokens += sum(label != IGNORE for label in example.labels)
             if pending == config.accumulation or position == len(order):
                 torch.nn.utils.clip_grad_norm_(params, config.max_grad_norm)
+                rate = scheduler.get_last_lr()[0]
                 optimizer.step()
                 scheduler.step()
                 optimizer.zero_grad(set_to_none=True)
@@ -120,7 +154,7 @@ def train(
                         "loss": loss_sum / pending,
                         "trained_tokens": tokens,
                         "seconds": time.monotonic() - started,
-                        "learning_rate": scheduler.get_last_lr()[0],
+                        "learning_rate": rate,
                     }
                 )
                 pending, loss_sum, tokens, started = 0, 0.0, 0, time.monotonic()
