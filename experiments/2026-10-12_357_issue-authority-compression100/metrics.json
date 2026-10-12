@@ -1,1 +1,442 @@
-null
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-12_357_issue-authority-compression100",
+  "status": "done",
+  "planned_outcomes": 200,
+  "completed_outcomes": 200,
+  "arms": {
+    "F": {
+      "planned": 100,
+      "completed": 100,
+      "pending_ids": [],
+      "producer_accepted": 63,
+      "audit_accepted": 63,
+      "accepted_ids": [
+        "django-commons__django-cookie-consent-122",
+        "tirth8205__code-review-graph-754",
+        "websocket-client__websocket-client-1063",
+        "guardrails-ai__guardrails-1403",
+        "Python-roborock__python-roborock-968",
+        "aerleon__aerleon-377",
+        "dbt-checkpoint__dbt-checkpoint-354",
+        "googlecolab__google-colab-cli-65",
+        "bwhmather__ssort-108",
+        "yanyongyu__githubkit-247",
+        "hunyadi__md2conf-287",
+        "aws__aws-sdk-pandas-3488",
+        "mrexodia__ida-pro-mcp-478",
+        "roboflow__roboflow-python-502",
+        "habit-hooks__habit-hooks-195",
+        "django-treebeard__django-treebeard-330",
+        "pyglet__pyglet-1506",
+        "nhairs__python-json-logger-54",
+        "pygae__galgebra-580",
+        "cactus-compute__needle-123",
+        "inertiajs__inertia-django-89",
+        "ollama__ollama-python-444",
+        "rai-opensource__spatialmath-python-207",
+        "palewire__django-bakery-317",
+        "docling-project__docling-mcp-104",
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "The-PR-Agent__pr-agent-3950",
+        "fgmacedo__python-statemachine-605",
+        "lemon24__reader-415",
+        "MerrimanInd__drawpyo-141",
+        "JWock82__Pynite-340",
+        "maldoinc__wireup-107",
+        "SeraphimSerapis__tool-eval-bench-73",
+        "tkem__cachetools-408",
+        "tqec__tqec-1069",
+        "dstl__Stone-Soup-1312",
+        "Snowflake-Labs__schemachange-355",
+        "stephenhillier__starlette_exporter-89",
+        "sooperset__mcp-atlassian-1603",
+        "lyonzin__knowledge-rag-178",
+        "fabriziosalmi__proxmox-lxc-autoscale-73",
+        "camelot-dev__camelot-789",
+        "django-extensions__django-extensions-1997",
+        "gouline__dbt-metabase-384",
+        "OWASP__DockSec-151",
+        "wyfo__apischema-597",
+        "scrapy-plugins__scrapy-zyte-smartproxy-116",
+        "intake__intake-888",
+        "termcolor__termcolor-128",
+        "Taxuspt__garmin_mcp-314",
+        "opensearch-project__opensearch-py-932",
+        "SWE-agent__SWE-agent-1446",
+        "kiwiz__gkeepapi-153",
+        "Bachmann1234__diff_cover-617",
+        "darrenburns__posting-392",
+        "pallets-eco__croniter-202",
+        "Taxel__PlexTraktSync-2559",
+        "python-validators__validators-411",
+        "netboxlabs__netbox-mcp-server-144",
+        "HKUDS__nanobot-5940",
+        "jordan-gibbs__hyperresearch-145",
+        "StuffAnThings__qbit_manage-1359",
+        "atom2ueki__mcp-server-synology-37"
+      ],
+      "first_compression_attempt_accepted": 48,
+      "any_compression_attempt_accepted": 63,
+      "additional_audit_rejections": [],
+      "rejected_ids_and_reasons": {
+        "sgl-project__genai-bench-163": [
+          "other"
+        ],
+        "google-deepmind__mujoco_warp-1663": [
+          "semantic_review"
+        ],
+        "MantisAI__nervaluate-109": [
+          "other"
+        ],
+        "jordantete__OddsHarvester-90": [
+          "other"
+        ],
+        "vutran1710__PyrateLimiter-285": [
+          "other"
+        ],
+        "dnplus__streamlit-oauth-88": [
+          "other"
+        ],
+        "pnuckowski__aioresponses-232": [
+          "other"
+        ],
+        "igrek51__wat-21": [
+          "other"
+        ],
+        "CTFd__ctfcli-148": [
+          "semantic_review"
+        ],
+        "NVIDIA__SkillEvaluator-99": [
+          "selection_or_coverage",
+          "semantic_review"
+        ],
+        "lfnovo__esperanto-157": [
+          "other"
+        ],
+        "django-cas-ng__django-cas-ng-397": [
+          "other"
+        ],
+        "owasp-dep-scan__dep-scan-514": [
+          "other"
+        ],
+        "UCSBarchlab__PyRTL-466": [
+          "semantic_review"
+        ],
+        "MyreMylar__pygame_gui-566": [
+          "preflight"
+        ],
+        "oasis-open__cti-python-stix2-605": [
+          "semantic_review"
+        ],
+        "teng-lin__notebooklm-py-2262": [
+          "budget"
+        ],
+        "EmilStenstrom__conllu-99": [
+          "other"
+        ],
+        "Parquery__icontract-297": [
+          "semantic_review"
+        ],
+        "cogeotiff__rio-tiler-999": [
+          "other"
+        ],
+        "fuhrysteve__marshmallow-jsonschema-202": [
+          "other"
+        ],
+        "SFDO-Tooling__CumulusCI-3991": [
+          "budget",
+          "semantic_review"
+        ],
+        "jsonpath-ng__jsonpath-ng-241": [
+          "semantic_review"
+        ],
+        "karpetrosyan__hishel-445": [
+          "other"
+        ],
+        "Bouni__kicad-jlcpcb-tools-852": [
+          "other"
+        ],
+        "thespianpy__Thespian-87": [
+          "other",
+          "semantic_review"
+        ],
+        "samuelcolvin__dirty-equals-92": [
+          "semantic_review"
+        ],
+        "swansonk14__typed-argument-parser-175": [
+          "other",
+          "semantic_review"
+        ],
+        "amplify-education__python-hcl2-318": [
+          "other",
+          "selection_or_coverage",
+          "semantic_review"
+        ],
+        "srinivasr__nirimod-47": [
+          "other"
+        ],
+        "beartype__beartype-654": [
+          "semantic_review"
+        ],
+        "Erotemic__xdoctest-198": [
+          "other"
+        ],
+        "saintslab__carbontracker-76": [
+          "other"
+        ],
+        "dj-stripe__dj-stripe-2234": [
+          "budget",
+          "preflight"
+        ],
+        "EmpiricaAI__empirica-375": [
+          "other"
+        ],
+        "tekumara__fakesnow-388": [
+          "selection_or_coverage"
+        ],
+        "schireson__pytest-alembic-171": [
+          "semantic_review"
+        ]
+      },
+      "accepted_sequence_tokens_median": 9646,
+      "accepted_virtual_l4_seconds_median": 110.69206893420838,
+      "fresh_provider_usage": {
+        "requests": 445,
+        "responses": 445,
+        "usage_entries": 445,
+        "calls_with_complete_usage": 445,
+        "prompt_tokens": 12543326,
+        "completion_tokens": 439663,
+        "sum_call_wall_s": 9310.056525844266,
+        "unknown": [],
+        "complete_fresh_cost": true,
+        "inherited_teacher_judgment_excluded": true,
+        "wall_scope": "Sum of request latencies including queue time, not GPU-hours or API price"
+      },
+      "audit_sha256": "61aba87a1f559fd1941f2c6e9bee248c9779d792e78648ca4da96acdc6fd5bd6",
+      "export_sha256": "c35d170d95b79ecccb117a9f7e14121e07d9b383ad51ebfc6bfc6d962ec956cc",
+      "manifest_full_cohort_complete": true,
+      "gains_vs_control": [],
+      "losses_vs_control": []
+    },
+    "G": {
+      "planned": 100,
+      "completed": 100,
+      "pending_ids": [],
+      "producer_accepted": 75,
+      "audit_accepted": 75,
+      "accepted_ids": [
+        "tirth8205__code-review-graph-754",
+        "websocket-client__websocket-client-1063",
+        "guardrails-ai__guardrails-1403",
+        "Python-roborock__python-roborock-968",
+        "aerleon__aerleon-377",
+        "dbt-checkpoint__dbt-checkpoint-354",
+        "googlecolab__google-colab-cli-65",
+        "bwhmather__ssort-108",
+        "yanyongyu__githubkit-247",
+        "hunyadi__md2conf-287",
+        "aws__aws-sdk-pandas-3488",
+        "mrexodia__ida-pro-mcp-478",
+        "google-deepmind__mujoco_warp-1663",
+        "roboflow__roboflow-python-502",
+        "MantisAI__nervaluate-109",
+        "habit-hooks__habit-hooks-195",
+        "django-treebeard__django-treebeard-330",
+        "pyglet__pyglet-1506",
+        "nhairs__python-json-logger-54",
+        "pygae__galgebra-580",
+        "cactus-compute__needle-123",
+        "inertiajs__inertia-django-89",
+        "ollama__ollama-python-444",
+        "rai-opensource__spatialmath-python-207",
+        "igrek51__wat-21",
+        "palewire__django-bakery-317",
+        "CTFd__ctfcli-148",
+        "docling-project__docling-mcp-104",
+        "NVIDIA__SkillEvaluator-99",
+        "timvink__mkdocs-git-revision-date-localized-plugin-165",
+        "The-PR-Agent__pr-agent-3950",
+        "fgmacedo__python-statemachine-605",
+        "lemon24__reader-415",
+        "MerrimanInd__drawpyo-141",
+        "JWock82__Pynite-340",
+        "maldoinc__wireup-107",
+        "SeraphimSerapis__tool-eval-bench-73",
+        "tkem__cachetools-408",
+        "tqec__tqec-1069",
+        "oasis-open__cti-python-stix2-605",
+        "dstl__Stone-Soup-1312",
+        "Snowflake-Labs__schemachange-355",
+        "stephenhillier__starlette_exporter-89",
+        "sooperset__mcp-atlassian-1603",
+        "lyonzin__knowledge-rag-178",
+        "fabriziosalmi__proxmox-lxc-autoscale-73",
+        "django-extensions__django-extensions-1997",
+        "gouline__dbt-metabase-384",
+        "OWASP__DockSec-151",
+        "wyfo__apischema-597",
+        "scrapy-plugins__scrapy-zyte-smartproxy-116",
+        "fuhrysteve__marshmallow-jsonschema-202",
+        "intake__intake-888",
+        "jsonpath-ng__jsonpath-ng-241",
+        "termcolor__termcolor-128",
+        "karpetrosyan__hishel-445",
+        "opensearch-project__opensearch-py-932",
+        "thespianpy__Thespian-87",
+        "SWE-agent__SWE-agent-1446",
+        "swansonk14__typed-argument-parser-175",
+        "kiwiz__gkeepapi-153",
+        "amplify-education__python-hcl2-318",
+        "Bachmann1234__diff_cover-617",
+        "srinivasr__nirimod-47",
+        "beartype__beartype-654",
+        "darrenburns__posting-392",
+        "pallets-eco__croniter-202",
+        "Taxel__PlexTraktSync-2559",
+        "python-validators__validators-411",
+        "HKUDS__nanobot-5940",
+        "tekumara__fakesnow-388",
+        "jordan-gibbs__hyperresearch-145",
+        "StuffAnThings__qbit_manage-1359",
+        "atom2ueki__mcp-server-synology-37",
+        "schireson__pytest-alembic-171"
+      ],
+      "first_compression_attempt_accepted": 59,
+      "any_compression_attempt_accepted": 75,
+      "additional_audit_rejections": [],
+      "rejected_ids_and_reasons": {
+        "django-commons__django-cookie-consent-122": [
+          "replay_or_tool"
+        ],
+        "sgl-project__genai-bench-163": [
+          "other"
+        ],
+        "jordantete__OddsHarvester-90": [
+          "other"
+        ],
+        "vutran1710__PyrateLimiter-285": [
+          "other"
+        ],
+        "dnplus__streamlit-oauth-88": [
+          "other"
+        ],
+        "pnuckowski__aioresponses-232": [
+          "other"
+        ],
+        "lfnovo__esperanto-157": [
+          "other"
+        ],
+        "django-cas-ng__django-cas-ng-397": [
+          "other"
+        ],
+        "owasp-dep-scan__dep-scan-514": [
+          "other"
+        ],
+        "UCSBarchlab__PyRTL-466": [
+          "semantic_review"
+        ],
+        "MyreMylar__pygame_gui-566": [
+          "preflight"
+        ],
+        "teng-lin__notebooklm-py-2262": [
+          "budget",
+          "other",
+          "selection_or_coverage"
+        ],
+        "EmilStenstrom__conllu-99": [
+          "other"
+        ],
+        "camelot-dev__camelot-789": [
+          "semantic_review"
+        ],
+        "Parquery__icontract-297": [
+          "semantic_review"
+        ],
+        "cogeotiff__rio-tiler-999": [
+          "other"
+        ],
+        "SFDO-Tooling__CumulusCI-3991": [
+          "budget",
+          "semantic_review"
+        ],
+        "Taxuspt__garmin_mcp-314": [
+          "other",
+          "semantic_review"
+        ],
+        "Bouni__kicad-jlcpcb-tools-852": [
+          "other"
+        ],
+        "samuelcolvin__dirty-equals-92": [
+          "semantic_review"
+        ],
+        "Erotemic__xdoctest-198": [
+          "other"
+        ],
+        "saintslab__carbontracker-76": [
+          "other"
+        ],
+        "dj-stripe__dj-stripe-2234": [
+          "budget",
+          "preflight"
+        ],
+        "EmpiricaAI__empirica-375": [
+          "other"
+        ],
+        "netboxlabs__netbox-mcp-server-144": [
+          "semantic_review"
+        ]
+      },
+      "accepted_sequence_tokens_median": 9249,
+      "accepted_virtual_l4_seconds_median": 107.69220678494794,
+      "fresh_provider_usage": {
+        "requests": 417,
+        "responses": 417,
+        "usage_entries": 417,
+        "calls_with_complete_usage": 417,
+        "prompt_tokens": 12815028,
+        "completion_tokens": 426147,
+        "sum_call_wall_s": 8992.730630068108,
+        "unknown": [],
+        "complete_fresh_cost": true,
+        "inherited_teacher_judgment_excluded": true,
+        "wall_scope": "Sum of request latencies including queue time, not GPU-hours or API price"
+      },
+      "audit_sha256": "2381bda8806500f1aea5b407f66cd6e74ec1a648226aed7e0967dbb98cb87798",
+      "export_sha256": "891b61aada67b9aa174a7c2973eb04a12a71223a51deedd07e0c77a4aadb58a5",
+      "manifest_full_cohort_complete": true,
+      "gains_vs_control": [
+        "google-deepmind__mujoco_warp-1663",
+        "MantisAI__nervaluate-109",
+        "igrek51__wat-21",
+        "CTFd__ctfcli-148",
+        "NVIDIA__SkillEvaluator-99",
+        "oasis-open__cti-python-stix2-605",
+        "fuhrysteve__marshmallow-jsonschema-202",
+        "jsonpath-ng__jsonpath-ng-241",
+        "karpetrosyan__hishel-445",
+        "thespianpy__Thespian-87",
+        "swansonk14__typed-argument-parser-175",
+        "amplify-education__python-hcl2-318",
+        "srinivasr__nirimod-47",
+        "beartype__beartype-654",
+        "tekumara__fakesnow-388",
+        "schireson__pytest-alembic-171"
+      ],
+      "losses_vs_control": [
+        "django-commons__django-cookie-consent-122",
+        "camelot-dev__camelot-789",
+        "Taxuspt__garmin_mcp-314",
+        "netboxlabs__netbox-mcp-server-144"
+      ]
+    }
+  },
+  "analysis_sha256": "cba4b61f3a724adbf343b6f83dcb6705b010a1e7780e522f65de67f4c89bf3d5",
+  "selected_arm": "G",
+  "selection_scope": "Provisional one global policy by complete yield/usage; shared-mechanism quality analysis remains required. No manual record union.",
+  "manual_record_selection": false,
+  "historical_parent_audited": 76,
+  "historical_comparison_scope": "Adaptive older compression/serving protocol, not a contemporaneous isolated gain",
+  "inherited_cost": "Parent353 has two unknown interrupted requests; fresh costs exclude all copied judging/teacher calls"
+}

@@ -182,39 +182,24 @@ exited; GPUs4–7 were released. Two interrupted teacher sessions retain unknown
 additional usage;3991 recorded calls have complete usage, but total factory cost
 is not fully known. No training was started. Preserve351–353 inputs and outcomes;
 never restart completed controllers or silently rewrite rejected audit results.
-The current user-authorized gate freezes judging and teacher originals and improves
-compression plus automatic semantic review. [Experiment354](../../experiments/2026-10-12_354_frozen-original-compression20/experiment.md)
-completed four fixed20 arms; its stricter reviewer lost controls through copied
-citations and an overinterpreted requirement. Full original-issue inspection
-withdrew the claimed jsonpath negative control; the float/int restriction was not
-supported by the issue. Original counts and immutable inputs remain preserved.
-Neither descendant was promoted. [Experiment355](../../experiments/2026-10-12_355_indexed-review-compression20/experiment.md)
-completed indexed actual-output review against a contemporaneous control on the
-same20 IDs. It recovered five short replays but retained mechanical citation
-failures; its original raw-retention decision also used that unsupported negative
-label. No winner was promoted under that rule.
-The completed [experiment356](../../experiments/2026-10-12_356_evidence-review-compression100/experiment.md)
-completed both indexed-layout and schema-quoted review on the complete unchanged100
-originals: E55/100 and F66/100, with13 gains and2 losses for F. Its enum/replay gate proves positive capability and exact quote binding,
-but its disputed negative cannot establish semantic quality. Both full arms use a newly declared common eight-worker
-protocol, identical student limits and automatic selection. Diagnostic records
-remain outside research yield. Complete matched100 outcomes, native/semantic audit,
-every gain/loss and all fresh/inherited costs remain required. The next adoption
-gate must additionally prove original-issue authority, working-contrast handling
-and genuine negative cases with actual execution. Generated requirement meanings
-are hypotheses, not acceptance ground truth. Current356 inputs remain unchanged;
-its automatic selection under the old label is not a semantically qualified winner.
-A separately frozen technical gate passed5/5 real replay/native/independent audits,
-both genuinely wrong-contract reviews and one actual mechanical citation repair.
-Its deliberately incomplete native fixture passes both candidate patches; semantic
-review rejects the wrong public assertion. No fixture enters training. The current
-[experiment357](../../experiments/2026-10-12_357_issue-authority-compression100/experiment.md)
-compares unchanged schema-quoted F against original-issue authority and bounded
-binding repair G on all100 fixed originals, with fresh paired compression/replays.
-One sequential controller owns F then G,200 planned outcomes and complete audits.
-Keep G only after contemporaneous gain, complete usage and shared-mechanism quality
-analysis; no old negative identity criterion applies. Judging and teacher originals
-stay unchanged, and no human selects individual export records.
+The user on2026-10-12 stopped compression refinement and selected the earlier
+76/100 automated factory for1000-task collection. Restore only the trajectory
+implementation, CLI and matching tests from353's separately registered
+`audit-observed-guards-v4/source`; its guard-origin audit approved76 originals with
+SHA256 `cb9dd53257081c230a05e73513d56430aa0d69a835060e97eb9118f935d541ef`.
+Preserve all353–357 inputs, outcomes and rejected branches. Completed357 produced
+F63/100 and G75/100; it does not replace the user-selected factory. No subsequent
+compression candidate or queued analysis should start from the abandoned plan.
+
+The active gate is to reproduce the restored76/100 audit, push the restored reusable
+code, freeze1000 distinct eligible native-verified external-development tasks with
+actual environment/provenance pins and register one fresh full three-stage collection
+on GPUs4–7. Keep the original judging, teacher, compression and automatic audit
+policies and budgets; only cohort size changes to1000. There is no manual record
+selection, training, publishing or submission. Exact source/dependency compatibility,
+complete fresh costs, every outcome and final automatic approved SFT export remain
+required. Preserve old incomplete provider usage separately and do not predict1000-task
+yield from the earlier100-task count.
 The completion statements below describe the prior factory, not the current gate.
 
 On2026-10-10 the user stopped harness search and authorized implementation of a

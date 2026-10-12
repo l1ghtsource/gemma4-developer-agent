@@ -40,3 +40,17 @@ reject or mark inconclusive and improve the shared method. Never manually remove
 accept or union individual records. Historical76/100 is adaptive older evidence;
 fresh costs exclude copied judgments/teachers and do not resolve two old unknown
 interrupted requests. Results pending.
+
+## Completed results and user decision
+
+All200 outcomes completed. F accepted63/100 (48 on the first compression attempt);
+G accepted75/100 (59 on the first attempt), with16 gains and4 losses versus F.
+Fresh cost is complete: F445 calls,12,543,326 prompt and439,663 completion tokens;
+G417 calls,12,815,028 prompt and426,147 completion tokens. Both final independent
+audits recorded no additional rejection. Earlier inherited unknown usage remains
+separate. These are reference-guided automatic data yields, not blind solver scores.
+
+The user selected the earlier353 guard-audited76/100 pipeline for1000-task collection
+and requested code restoration. Preserve both automatic outputs and the controller's
+provisional selection, but do not advance G or start the planned later refinements.
+No current outcome was manually removed or rewritten.

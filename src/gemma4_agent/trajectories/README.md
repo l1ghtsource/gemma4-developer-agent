@@ -1,5 +1,10 @@
 # Verified teacher trajectory factory
 
+The active factory is restored from experiment353's `audit-observed-guards-v4`
+source and its76/100 automatic audit. The user selected this version for the next
+1000-task collection. Research alternatives353–357 remain frozen in experiments;
+no per-record manual selection applies. Maintain the pinned policies and budgets.
+
 This component freezes a diverse mined development cohort and exports verified
 Gemma SFT demonstrations. It supports blind teacher solving followed by compact
 replay, legacy reference-guided reconstruction, and a separately frozen three-stage
@@ -62,94 +67,6 @@ inspection calibrates diagnostics and improves shared code/policies; it does not
 change research outcomes or select export IDs. Actual positive/negative model and
 replay gates precede a separately frozen identical100-task comparison. Preserve
 historical exports/holds and unsuccessful retries; count all fixed IDs and costs.
-
-A compression-only revision can use `collect reuse` with a new output root, unchanged
-parent tasks/environments and copied original judging/teacher evidence. Its
-`reused-inputs.json` hashes every copied file; `frozen_teacher_reuse=true` refuses
-new judge and teacher calls. Each compression attempt still gets a new model answer,
-fresh base replay, native verification and independent audit. A registered search
-subset is passed with `--ids-file`; task execution stays in parent source order,
-and unrun tasks remain in the denominator until a separately registered full-cohort
-continuation or confirmation completes. Report inherited provider calls separately
-from fresh compression/review calls.
-
-`uv run --locked python -m scripts.trajectories.compare --experiment <registered-directory>
---output <analysis.json>` reads every registered arm and fixed ID, refuses unfinished
-outcomes or unregistered exports, and records matched gains/losses, first/any
-compression attempts and new provider cost. It excludes copied teacher/judgment
-cost, retains missing response/usage observations and never selects or rewrites
-training records. Register the analysis source before interpreting a completed
-research campaign.
-
-`compression_selection=omissions` lets the model name only original optional indices
-to drop; the compiler retains the complement, copies exact original action arguments
-and verifies the full partition. `compression_retention=causal` keeps successful
-production writes, their observed edit anchors, executable checks, check-script
-dependencies, setup and meaningful failure/recovery, while permitting irrelevant
-reads and command detours to be removed. Fresh replay and audit still decide whether
-the shorter sequence is valid. The default retained-index/all-distinct policy stays
-available for paired controls.
-
-`review_requirement_evidence=true` adds one structured proof per issue requirement.
-The automatic audit binds every claim to an actual post-edit command and a verbatim
-fragment of its real output. It rejects missing requirements, fabricated excerpts,
-failed checks and an explicitly reported wrong output that remains in the cited
-result. This is a stricter experimental review contract, not a guarantee that the
-review model understands every bug; technical positive and counterexample probes
-must pass before research registration. The independent audit is Python lineage,
-native, token, masking and provider checking plus two separate GLM semantic calls.
-It never performs per-record human selection.
-
-`review_quote_typography_normalization=true` permits only curly/straight quote
-normalization when binding a model-copied issue citation to the frozen requirement.
-It does not normalize words, numbers, commands or tool observations. Keep it disabled
-for frozen earlier runs; compare it separately when citation typography causes a
-false rejection.
-
-`review_quote_layout_normalization=true` additionally collapses whitespace in the
-model's issue citation and frozen requirement quote before comparison. It preserves
-all words, numbers, punctuation and their order, so an omitted condition or changed
-example still fails. This only avoids rejections when a model puts a Markdown
-paragraph on one line; it must be registered separately from previous reviews.
-
-`review_observation_line_index=true` asks the model to select a numbered real
-post-edit command and output line instead of retyping their bytes. The controller exposes at most
-the first and last40 nonblank lines per executed command, resolves the selected
-index against the actual replay and rejects missing lines. If the issue-reported
-wrong output remains anywhere in that final command's output, the proof fails.
-The full replay and both semantic verdicts remain independently auditable.
-
-`review_quote_encoding=schema_enum` is a separately gated alternative to copied
-excerpts. The actual response schema binds each requirement identifier to its full
-unmodified original quote, and producer/audit require exact equality. It requires
-schema-constrained output and per-requirement evidence, with quote normalization
-disabled. When indexed observations are enabled, command and line selectors are
-also bounded to real replay indices; their pairing and substantive meaning still
-need deterministic binding and semantic review. This encoding avoids citation
-copying without granting acceptance for an unsatisfied requirement.
-
-`review_issue_authority=true` treats the complete original issue as authoritative
-and generated requirement meanings as fallible interpretations. Reviewers must
-distinguish failing inputs from working contrasts and inspect actual assertions
-for every original condition. The deterministic wrong-value guard only rejects
-an exact selected-line match; a substring in a multi-input report cannot establish
-which input is wrong. The two model reviews remain responsible for semantic
-comparison. This is a separately gated protocol, not retrospective approval of an
-earlier record or a guarantee of perfect model judgments.
-
-`review_binding_attempts=2|3` permits bounded repair of JSON, requirement identity
-or citation errors on identical replay evidence. The reviewer receives its own
-actual prior answer and binding error; it cannot change actions or observations.
-A substantive semantic rejection is never retried by this mechanism. Every
-attempt, including failed answers and provider cost, is retained. Independent
-audit reconstructs each repair input, verifies the raw provider answer and refuses
-a chain that disguises a semantic rejection as a format error. The default remains
-one attempt for frozen earlier campaigns.
-
-The maintained reviewer also preserves an explicitly declared root rejection when
-a later proof field or JSON tail is malformed. It parses completed root values
-without interpreting rejection words inside nested public data. Register this
-validation revision separately; existing frozen sources keep their original behavior.
 
 `eligibility_citations=line_ranges` is a separately registered citation encoding:
 the judge selects inclusive one-based issue/patch line ranges, and code extracts

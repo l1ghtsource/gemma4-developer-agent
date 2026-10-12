@@ -56,63 +56,6 @@ def stage_response_format(
         identifiers = [row["identifier"] for row in payload["requirements"]]
         if identifiers:
             coverage["identifier"] = {"type": "string", "enum": identifiers}
-    elif "OmittedAction" in definitions and payload.get("selection_encoding") == "omissions_only":
-        maximum = len(payload["successful_rollout"]["executed_tools"]) - 1
-        if maximum < 0:
-            raise ValueError("Compression schema requires a real nonempty ledger")
-        required = set(payload["essential_source_indices"])
-        optional = [i for i in range(maximum + 1) if i not in required]
-        definitions["OmittedAction"]["properties"]["source_index"] = {
-            "type": "integer",
-            "enum": optional or list(range(maximum + 1)),
-        }
-        schema["properties"]["omissions"]["maxItems"] = len(optional)
-        coverage = definitions["SelectedCoverage"]["properties"]
-        coverage["source_indices"]["items"]["maximum"] = maximum
-        identifiers = [row["identifier"] for row in payload["requirements"]]
-        if identifiers:
-            coverage["identifier"] = {"type": "string", "enum": identifiers}
-    if "RequirementEvidence" in definitions:
-        evidence = definitions["RequirementEvidence"]["properties"]
-        identifiers = [row["identifier"] for row in payload["requirements"]]
-        if identifiers:
-            evidence["identifier"] = {"type": "string", "enum": identifiers}
-        steps = payload["preservation_map"]["steps"]
-        checks = [i for i, step in enumerate(steps) if step["tool_name"] == "run_command"]
-        if not checks:
-            raise ValueError("Requirement evidence needs an actual executed command")
-        evidence["final_check_step"] = {"type": "integer", "enum": checks}
-        if config.review_quote_encoding == "schema_enum":
-            if config.review_observation_line_index:
-                catalog = payload["actual_replay_check_lines"]
-                evidence["command_excerpt"] = {
-                    "type": "string",
-                    "enum": [f"step_index:{i}" for i in checks],
-                }
-                line_indices = sorted(
-                    {line["line_index"] for row in catalog for line in row["observed_lines"]}
-                )
-                if not line_indices:
-                    raise ValueError("Indexed evidence schema requires actual nonblank output")
-                evidence["observed_excerpt"] = {
-                    "type": "string",
-                    "enum": [f"line_index:{i}" for i in line_indices],
-                }
-            variants = []
-            for requirement in payload["requirements"]:
-                variant = deepcopy(definitions["RequirementEvidence"])
-                variant["properties"]["identifier"] = {
-                    "type": "string",
-                    "const": requirement["identifier"],
-                }
-                variant["properties"]["issue_quote"] = {
-                    "type": "string",
-                    "const": requirement["quote"],
-                }
-                variants.append(variant)
-            if not variants:
-                raise ValueError("Enumerated requirement evidence requires frozen requirements")
-            definitions["RequirementEvidence"] = {"anyOf": variants}
     return {
         "type": "json_schema",
         "json_schema": {"name": schema.get("title", "trajectory_stage"), "schema": schema},
@@ -142,19 +85,3 @@ def check_structured_request(directory: Path, config: CollectionConfig) -> None:
         for row in requests
     ):
         raise ValueError("Stage wire schema or effective messages differ from frozen inputs")
-
-
-def check_structured_answer_lineage(directory: Path) -> None:
-    """Bind a saved structured answer to the actual single provider response content."""
-    with gzip.open(directory / "provider.jsonl.gz", "rt") as stream:
-        responses = [json.loads(line)["response"] for line in stream]
-    if len(responses) != 1:
-        raise ValueError("Structured stage lacks exactly one actual provider response")
-    try:
-        content = responses[0]["choices"][0]["message"]["content"]
-    except (KeyError, IndexError, TypeError) as error:
-        raise ValueError("Structured provider response has no answer content") from error
-    if not isinstance(content, str) or (directory / "answer.txt").read_bytes() != content.encode(
-        "utf-8"
-    ):
-        raise ValueError("Saved structured answer differs from actual provider content")
