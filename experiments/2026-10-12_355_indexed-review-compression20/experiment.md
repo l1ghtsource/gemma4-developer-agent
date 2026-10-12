@@ -35,7 +35,7 @@ Technical fixtures establish capability only. The unchanged registration text is
 preserved in registrations/predeclared-experiment.md.
 
 Control A completed20/20 and independently accepted11, preserving the preceding
-control's ten acceptances and adding the known jsonpath241 false positive. The
+control's ten acceptances and adding jsonpath241, which was initially mislabeled a negative. The
 registered selection rule requires both retaining every A acceptance and rejecting
 that known false example; those requirements are now mutually incompatible. No
 candidate can be promoted under that original rule. The E comparison continues
@@ -50,8 +50,11 @@ Both arms completed20/20 and independent audit with no additional rejection.
 | E | 12 | 6 | 122 | 3,564,720 / 106,152 | 8,453 | 87.9 |
 
 E gains googlecolab65, mkdocs165, Stone-Soup1312, schemachange355 and camelot789.
-It loses jsonpath241, SWE-agent1446, gkeepapi153 and fakesnow388. jsonpath is the
-correct rejection of the known wrong-output assertion. All four attempts in each
+It loses jsonpath241, SWE-agent1446, gkeepapi153 and fakesnow388. The claim that
+jsonpath was a correctly rejected wrong-output assertion is withdrawn: the strict
+numeric-type requirement was inferred by the judge and is not supported by the
+original issue. See354's separately registered semantic-control-review-v1.
+All four attempts in each
 SWE-agent/gkeepapi loss fail the bound issue citation, despite quote-layout
 normalization. These are mechanical reviewer failures, not native patch failures.
 The first fakesnow compression omits the sole final check for two MERGE variants
@@ -69,7 +72,7 @@ and checks; every original argument and fresh observation is preserved. No recor
 was removed manually. ID-level gains/losses, failure classes, audit/export hashes
 and cost are in analysis.json from registrations/completed-analysis-v1.
 
-The original promotion rule was not met and cannot be met after the control's
-known false acceptance. E shows useful quality and compression mechanisms but is
+The original promotion rule was not met and used an unsupported negative control.
+E shows useful compression and binding mechanisms but is
 not declared a promoted winner or a full100 yield. Subsequent research must use a
 new explicit quality rule and complete fixed100 measurement before adoption.

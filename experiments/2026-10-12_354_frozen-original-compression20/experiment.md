@@ -56,18 +56,25 @@ audit rejection. The matched result is:
 
 Omissions-only encoding B preserved A's ten successes and saved output tokens,
 but did not improve yield. C saved googlecolab65, mkdocs165, Stone-Soup1312,
-camelot789 and jsonpath-ng241 while retaining all ten controls. The last is a
-confirmed false positive: its fresh public check still prints the issue-reported
-wrong `['A','C']` result and reasserts that behavior. Two GLM reviews accepted it.
-Therefore C's15/20 is not a trustworthy SFT-quality gain and is not promoted.
+camelot789 and jsonpath-ng241 while retaining all ten controls. The last was
+initially classified as a false positive because a derived judge requirement
+demanded that integer zero must not match float zero. That diagnosis was withdrawn
+after reading the full original issue and actual reference behavior. The issue
+contrasts different `=0`/`=0.0` results; it does not require strict type exclusion.
+The reference fix retains `['A','C']` for the float query and removes B from the
+integer query. The positive float result alone is not a valid negative control.
+The registered source-context correction is preserved in
+`registrations/semantic-control-review-v1/record.json`. No outcome or export changed.
 
-D rejected that known false positive and accepted mkdocs165, Stone-Soup1312 and
+D rejected jsonpath under that overinterpreted requirement and accepted mkdocs165, Stone-Soup1312 and
 schemachange355, but lost six A controls: aws-sdk-pandas3488,
 knowledge-rag178, SWE-agent1446, gkeepapi153, nanobot5940 and fakesnow388.
 The stricter proof copied punctuation or stale check output inaccurately in
 several cases; knowledge-rag also lacks sufficient post-edit behavioral evidence.
-Its model-call and review cost increased sharply. D is rejected as a dataset
-policy. All four arms have complete fresh request/response journals; inherited
+Its model-call and review cost increased sharply. Neither C nor D was promoted
+under the initial interpretation; C's unchanged15/20 automatic count remains preserved,
+and no semantic superiority is established from the withdrawn control. All four
+arms have complete fresh request/response journals; inherited
 parent teacher/judgment costs and two possible interrupted parent calls remain
 separate. The full ID-level gains, losses, budgets, rejection reasons and cost
 are in `analysis.json`, produced by the separately registered read-only analysis.

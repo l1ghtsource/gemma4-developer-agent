@@ -105,11 +105,17 @@
       "accepted_virtual_l4_seconds_median": 91.64466231298861
     }
   },
-  "known_semantic_false_positive": {
+  "decision": "reject C and D; no full100 promotion from this campaign",
+  "inherited_teacher_judge_cost": "Excluded from fresh costs; parent353 retains two unknown interrupted calls",
+  "withdrawn_initial_semantic_claim": {
     "arm": "C",
     "instance_id": "jsonpath-ng__jsonpath-ng-241",
     "reason": "Fresh public check still endorses the issue-reported wrong result"
   },
-  "decision": "reject C and D; no full100 promotion from this campaign",
-  "inherited_teacher_judge_cost": "Excluded from fresh costs; parent353 retains two unknown interrupted calls"
+  "semantic_claim_correction": {
+    "status": "withdrawn_unsupported_negative_control",
+    "reason": "The full original issue does not require strict float/integer exclusion. Its float query is a working contrast; the generated requirement added an unsupported constraint. Automatic counts, frozen inputs and exports are unchanged.",
+    "evidence_registration": "experiments/2026-10-12_354_frozen-original-compression20/registrations/semantic-control-review-v1/record.json",
+    "manual_record_selection": false
+  }
 }

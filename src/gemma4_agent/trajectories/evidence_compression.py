@@ -3,7 +3,7 @@ import re
 import shlex
 import tarfile
 from pathlib import Path, PurePosixPath
-from typing import Any, Literal
+from typing import Any, Literal, NoReturn
 
 from pydantic import Field
 from unidiff import PatchSet
@@ -950,6 +950,7 @@ def semantic_review_request(
     require_evidence: bool = False,
     index_observations: bool = False,
     exact_quotes: bool = False,
+    issue_authority: bool = False,
 ) -> list[dict[str, str]]:
     payload: dict[str, Any] = {
         "original_issue": issue,
@@ -1002,6 +1003,26 @@ def semantic_review_request(
             "reported wrong behavior. Report exact wrong outputs from the issue; "
             "reject if the post-edit output still includes that wrong result."
         )
+    if issue_authority:
+        if not require_evidence:
+            raise ValueError("Issue-authoritative review requires per-requirement evidence")
+        payload["original_issue_is_authoritative"] = True
+        payload["requirement_evidence_contract"] = (
+            "The complete original issue controls the task. Automatically derived "
+            "requirement identifiers and meanings are advisory hypotheses, not ground "
+            "truth. Interpret each exact quote in the full issue and observed public "
+            "source; never invent a type restriction or treat every reproduced output "
+            "as wrong. It may be a working contrast. For each identifier explain the "
+            "actually supported expectation in interpretation, then bind a real final "
+            "post-edit check and its actual observation. Report a literal wrong output "
+            "only when the original issue identifies it as wrong for this same input; "
+            "otherwise leave reported_wrong_output empty. Another input may correctly "
+            "produce the same value. Choose the line for the relevant input, not an "
+            "unrelated result or generic success marker. Inspect the actual assertions "
+            "and reject an uncorrected bug even when the script asserts its wrong value. "
+            "No original issue condition may be removed; no inferred condition may be "
+            "added. Command/line indices bind provenance, not semantic satisfaction."
+        )
     if exact_quotes:
         if not require_evidence:
             raise ValueError("Exact requirement quotes require per-requirement evidence")
@@ -1042,6 +1063,12 @@ def visible_result_lines(result: dict[str, Any]) -> list[dict[str, Any]]:
     return [{"line_index": i, "text": lines[i]} for i in visible]
 
 
+class ReviewBindingError(ValueError):
+    def __init__(self, kind: str, message: str) -> None:
+        super().__init__(message)
+        self.kind = kind
+
+
 def require_semantic_evidence(
     verdict: EvidenceTraceVerdict,
     alignment: AlignmentDecision,
@@ -1053,16 +1080,27 @@ def require_semantic_evidence(
     normalize_quote_layout: bool = False,
     observation_line_index: bool = False,
     exact_requirement_quote: bool = False,
+    distinguish_binding_errors: bool = False,
+    issue_authority: bool = False,
 ) -> None:
     """Bind each claimed requirement check to an executed post-edit observation."""
     require_semantic_acceptance(verdict)
+
+    def binding_error(kind: str, message: str) -> NoReturn:
+        if distinguish_binding_errors:
+            raise ReviewBindingError(kind, message)
+        raise ValueError(message)
+
     expected = {row.identifier: row for row in alignment.requirements}
     observed = [row for row in messages if row.get("role") == "tool"]
     if len(observed) != len(plan.steps):
         raise ValueError("Semantic requirement proof lacks the complete replay")
     proofs = verdict.requirement_evidence
     if len(proofs) != len(expected) or {row.identifier for row in proofs} != set(expected):
-        raise ValueError("Semantic requirement proof omits or duplicates an issue requirement")
+        binding_error(
+            "requirement_identity",
+            "Semantic requirement proof omits or duplicates an issue requirement",
+        )
     results = [json.loads(row["content"]) for row in observed]
     last_edit = max(
         (
@@ -1084,21 +1122,34 @@ def require_semantic_evidence(
             quote = " ".join(quote.split())
             original = " ".join(original.split())
         quote_bound = quote == original if exact_requirement_quote else quote in original
-        if not quote_bound or not proof.satisfied:
+        if not proof.satisfied:
             raise ValueError("Semantic requirement proof contradicts the original issue")
+        if not quote_bound:
+            binding_error(
+                "issue_quote", "Semantic requirement proof contradicts the original issue"
+            )
         if proof.reported_wrong_output and proof.reported_wrong_output not in issue:
-            raise ValueError("Semantic requirement proof invents a reported wrong output")
+            binding_error(
+                "reported_wrong_output",
+                "Semantic requirement proof invents a reported wrong output",
+            )
         if (
-            not proof.reported_wrong_output
+            not issue_authority
+            and not proof.reported_wrong_output
             and "produces" in requirement.quote.lower()
             and re.search(
                 r"\bshould not match\b|\bwrong\b|\bincorrect\b", requirement.meaning, re.I
             )
         ):
-            raise ValueError("Semantic requirement proof omits an issue-reported wrong output")
+            binding_error(
+                "reported_wrong_output",
+                "Semantic requirement proof omits an issue-reported wrong output",
+            )
         index = proof.final_check_step
         if index <= last_edit or index >= len(plan.steps):
-            raise ValueError("Semantic requirement proof does not cite a final post-edit check")
+            binding_error(
+                "check_index", "Semantic requirement proof does not cite a final post-edit check"
+            )
         step = plan.steps[index]
         command_bound = (
             proof.command_excerpt == f"step_index:{index}"
@@ -1106,21 +1157,32 @@ def require_semantic_evidence(
             else proof.command_excerpt in step.arguments.get("command", "")
         )
         if step.tool_name != "run_command" or not command_bound:
-            raise ValueError("Semantic requirement proof cites an unexecuted check command")
+            binding_error(
+                "command_citation", "Semantic requirement proof cites an unexecuted check command"
+            )
         result = results[index]
         if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
-            raise ValueError("Semantic requirement proof cites a failed final check")
+            binding_error("check_index", "Semantic requirement proof cites a failed final check")
         output = str(result.get("stdout", "")) + "\n" + str(result.get("stderr", ""))
         observed_excerpt = proof.observed_excerpt
         if observation_line_index:
             selected = re.fullmatch(r"line_index:([0-9]+)", observed_excerpt)
             candidates = {row["line_index"]: row["text"] for row in visible_result_lines(result)}
             if selected is None or int(selected.group(1)) not in candidates:
-                raise ValueError("Semantic requirement proof selects an unavailable output line")
+                binding_error(
+                    "observation_citation",
+                    "Semantic requirement proof selects an unavailable output line",
+                )
             observed_excerpt = candidates[int(selected.group(1))]
         elif observed_excerpt not in output:
-            raise ValueError("Semantic requirement proof invents a check observation")
-        if proof.reported_wrong_output and proof.reported_wrong_output in (
-            output if observation_line_index else observed_excerpt
-        ):
+            binding_error(
+                "observation_citation", "Semantic requirement proof invents a check observation"
+            )
+        wrong_value_remains = (
+            proof.reported_wrong_output.strip() == observed_excerpt.strip()
+            if issue_authority
+            else proof.reported_wrong_output
+            in (output if observation_line_index else observed_excerpt)
+        )
+        if proof.reported_wrong_output and wrong_value_remains:
             raise ValueError("Final check still shows an issue-reported wrong output")

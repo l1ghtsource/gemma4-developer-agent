@@ -56,6 +56,22 @@ def validate_inputs(root: Path) -> tuple[CollectionConfig, dict[str, Any]]:
         raise ValueError(
             "Enumerated review quotes require exact schema/evidence without normalization"
         )
+    if config.review_binding_attempts > 1 and (
+        config.mode != "reference_rollout"
+        or config.version != "teacher_factory_v6"
+        or config.rationale_mode != "actions_only"
+        or not config.review_requirement_evidence
+        or config.structured_output != "json_schema"
+    ):
+        raise ValueError("Binding repair requires the v6 actions-only structured evidence profile")
+    if config.review_issue_authority and (
+        not config.review_requirement_evidence
+        or not config.review_observation_line_index
+        or config.structured_output != "json_schema"
+    ):
+        raise ValueError(
+            "Issue-authoritative review requires structured indexed requirement evidence"
+        )
     return config, manifest
 
 
@@ -558,43 +574,76 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         )
                         if proposal is None:
                             raise ValueError("Missing compression preservation map")
-                        text_review, _ = await structured_call(
-                            config,
-                            short_dir / "semantic-review",
-                            semantic_review_request(
+                        if config.review_binding_attempts > 1:
+                            from gemma4_agent.trajectories.review_binding import (
+                                review_with_binding_repair,
+                            )
+
+                            binding_request = semantic_review_request(
                                 task["problem_statement"],
                                 alignment,
                                 long["rollout"]["executed_tools"],
                                 gemma_messages(messages),
                                 proposal,
                                 (root / "policy/compression/review.md").read_text(),
-                                require_evidence=config.review_requirement_evidence,
+                                require_evidence=True,
                                 index_observations=config.review_observation_line_index,
                                 exact_quotes=config.review_quote_encoding == "schema_enum",
-                            ),
-                        )
-                        verdict = (
-                            EvidenceTraceVerdict
-                            if config.review_requirement_evidence
-                            else TraceVerdict
-                        ).model_validate_json(text_review)
-                        write_json(short_dir / "semantic-review/result.json", verdict.model_dump())
-                        require_semantic_acceptance(verdict)
-                        if config.review_requirement_evidence:
-                            if not isinstance(verdict, EvidenceTraceVerdict):
-                                raise ValueError("Structured requirement proof was not returned")
-                            require_semantic_evidence(
-                                verdict,
+                                issue_authority=config.review_issue_authority,
+                            )
+                            verdict = await review_with_binding_repair(
+                                config,
+                                short_dir / "semantic-review",
+                                binding_request,
                                 alignment,
                                 plan,
                                 messages,
                                 task["problem_statement"],
-                                normalize_quote_typography=config.review_quote_typography_normalization,
-                                normalize_quote_layout=config.review_quote_layout_normalization,
-                                observation_line_index=config.review_observation_line_index,
-                                exact_requirement_quote=config.review_quote_encoding
-                                == "schema_enum",
                             )
+                        else:
+                            text_review, _ = await structured_call(
+                                config,
+                                short_dir / "semantic-review",
+                                semantic_review_request(
+                                    task["problem_statement"],
+                                    alignment,
+                                    long["rollout"]["executed_tools"],
+                                    gemma_messages(messages),
+                                    proposal,
+                                    (root / "policy/compression/review.md").read_text(),
+                                    require_evidence=config.review_requirement_evidence,
+                                    index_observations=config.review_observation_line_index,
+                                    exact_quotes=config.review_quote_encoding == "schema_enum",
+                                    issue_authority=config.review_issue_authority,
+                                ),
+                            )
+                            verdict = (
+                                EvidenceTraceVerdict
+                                if config.review_requirement_evidence
+                                else TraceVerdict
+                            ).model_validate_json(text_review)
+                            write_json(
+                                short_dir / "semantic-review/result.json", verdict.model_dump()
+                            )
+                            require_semantic_acceptance(verdict)
+                            if config.review_requirement_evidence:
+                                if not isinstance(verdict, EvidenceTraceVerdict):
+                                    raise ValueError(
+                                        "Structured requirement proof was not returned"
+                                    )
+                                require_semantic_evidence(
+                                    verdict,
+                                    alignment,
+                                    plan,
+                                    messages,
+                                    task["problem_statement"],
+                                    normalize_quote_typography=config.review_quote_typography_normalization,
+                                    normalize_quote_layout=config.review_quote_layout_normalization,
+                                    observation_line_index=config.review_observation_line_index,
+                                    exact_requirement_quote=config.review_quote_encoding
+                                    == "schema_enum",
+                                    issue_authority=config.review_issue_authority,
+                                )
                         if config.version == "teacher_factory_v6":
                             # Fresh independent view, without the first verdict or hidden labels.
                             second_request = semantic_review_request(
@@ -608,35 +657,54 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                                 require_evidence=config.review_requirement_evidence,
                                 index_observations=config.review_observation_line_index,
                                 exact_quotes=config.review_quote_encoding == "schema_enum",
+                                issue_authority=config.review_issue_authority,
                             )
-                            second_text, _ = await structured_call(
-                                config, short_dir / "semantic-review-second", second_request
-                            )
-                            second = (
-                                EvidenceTraceVerdict
-                                if config.review_requirement_evidence
-                                else TraceVerdict
-                            ).model_validate_json(second_text)
-                            write_json(
-                                short_dir / "semantic-review-second/result.json",
-                                second.model_dump(),
-                            )
-                            require_semantic_acceptance(second)
-                            if config.review_requirement_evidence:
-                                if not isinstance(second, EvidenceTraceVerdict):
-                                    raise ValueError("Second requirement proof was not returned")
-                                require_semantic_evidence(
-                                    second,
+                            if config.review_binding_attempts > 1:
+                                from gemma4_agent.trajectories.review_binding import (
+                                    review_with_binding_repair,
+                                )
+
+                                second = await review_with_binding_repair(
+                                    config,
+                                    short_dir / "semantic-review-second",
+                                    second_request,
                                     alignment,
                                     plan,
                                     messages,
                                     task["problem_statement"],
-                                    normalize_quote_typography=config.review_quote_typography_normalization,
-                                    normalize_quote_layout=config.review_quote_layout_normalization,
-                                    observation_line_index=config.review_observation_line_index,
-                                    exact_requirement_quote=config.review_quote_encoding
-                                    == "schema_enum",
                                 )
+                            else:
+                                second_text, _ = await structured_call(
+                                    config, short_dir / "semantic-review-second", second_request
+                                )
+                                second = (
+                                    EvidenceTraceVerdict
+                                    if config.review_requirement_evidence
+                                    else TraceVerdict
+                                ).model_validate_json(second_text)
+                                write_json(
+                                    short_dir / "semantic-review-second/result.json",
+                                    second.model_dump(),
+                                )
+                                require_semantic_acceptance(second)
+                                if config.review_requirement_evidence:
+                                    if not isinstance(second, EvidenceTraceVerdict):
+                                        raise ValueError(
+                                            "Second requirement proof was not returned"
+                                        )
+                                    require_semantic_evidence(
+                                        second,
+                                        alignment,
+                                        plan,
+                                        messages,
+                                        task["problem_statement"],
+                                        normalize_quote_typography=config.review_quote_typography_normalization,
+                                        normalize_quote_layout=config.review_quote_layout_normalization,
+                                        observation_line_index=config.review_observation_line_index,
+                                        exact_requirement_quote=config.review_quote_encoding
+                                        == "schema_enum",
+                                        issue_authority=config.review_issue_authority,
+                                    )
                         from gemma4_agent.trajectories.evidence_compression import (
                             PrefixVerdict,
                             prefix_review_request,
@@ -738,6 +806,13 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                                     short_dir / "semantic-review-second/result.json"
                                 ),
                             )
+                    if config.review_binding_attempts > 1:
+                        record["semantic_review_binding_sha256"] = digest(
+                            short_dir / "semantic-review/binding-attempts.json"
+                        )
+                        record["semantic_review_second_binding_sha256"] = digest(
+                            short_dir / "semantic-review-second/binding-attempts.json"
+                        )
                     write_json(short_dir / "sft.json", record)
                     result.update(accepted=True, sft=str(short_dir / "sft.json"))
                     break

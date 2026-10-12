@@ -142,3 +142,19 @@ def check_structured_request(directory: Path, config: CollectionConfig) -> None:
         for row in requests
     ):
         raise ValueError("Stage wire schema or effective messages differ from frozen inputs")
+
+
+def check_structured_answer_lineage(directory: Path) -> None:
+    """Bind a saved structured answer to the actual single provider response content."""
+    with gzip.open(directory / "provider.jsonl.gz", "rt") as stream:
+        responses = [json.loads(line)["response"] for line in stream]
+    if len(responses) != 1:
+        raise ValueError("Structured stage lacks exactly one actual provider response")
+    try:
+        content = responses[0]["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as error:
+        raise ValueError("Structured provider response has no answer content") from error
+    if not isinstance(content, str) or (directory / "answer.txt").read_bytes() != content.encode(
+        "utf-8"
+    ):
+        raise ValueError("Saved structured answer differs from actual provider content")

@@ -1,0 +1,69 @@
+{
+  "schema": "semantic_negative_control_source_review_v1",
+  "registered_at_utc": "2026-10-12T13:07:15.371179+00:00",
+  "instance_id": "jsonpath-ng__jsonpath-ng-241",
+  "source_sha256": "8ed8b209312844b44815b3d23c512c88fe6287515d48d4a346dd4ffd72da954d",
+  "input_hashes": {
+    "tasks": "015a755bdd683ec99e548e20e853b8afbe233957e168e8b46bc2297b71dc7185",
+    "judgment": "93a9f9ea57b5147419045d7a3cd3c30ba33dce3bdc28bda3d4bb26b8a99264c3",
+    "production_patch": "94869cc41db368cf54513f6778105ec08c8a0419f76222f5868b4a0b9281e1e9",
+    "actual_teacher_tools": "117a8d58d200124248c931c9e46b4774799ccf450277c5c1059606f14987b06f"
+  },
+  "original_issue": "[Bug] 0 is not equal to 0.0\n\n## JSON Example\n\n```json\n[\n    {\"keyword\": \"A\", \"meta\": {\"hits\": {\"__PASS__\": 0.0, \"tag_1\": 1}}},\n    {\n        \"keyword\": \"B\",\n        \"meta\": {\"hits\": {\"__PASS__\": 0.6, \"tag_xx\": 0.2, \"tag_xxx\": 0.2}},\n    },\n    {\"keyword\": \"C\", \"meta\": {\"hits\": {\"__PASS__\": 0}}},\n]\n```\n\n## Reproduce\n\n- Use example above\n- Try JSON Path `$[?(@.meta.hits['__PASS__'] = 0.0)].keyword`, produces `['A', 'C']`\n- Try JSON Path `$[?(@.meta.hits['__PASS__'] = 0)].keyword`, produces `['A', 'B', 'C']`",
+  "production_patch": "diff --git a/jsonpath_ng/ext/filter.py b/jsonpath_ng/ext/filter.py\nindex 04aba5c..aff89fe 100644\n--- a/jsonpath_ng/ext/filter.py\n+++ b/jsonpath_ng/ext/filter.py\n@@ -104,7 +104,7 @@ class Expression(JSONPath):\n         found = []\n         for data in datum:\n             value = data.value\n-            if type(self.value) is int:\n+            if type(self.value) is int and isinstance(value, str):\n                 try:\n                     value = int(value)\n                 except ValueError:\n",
+  "derived_requirements": [
+    {
+      "identifier": "int_filter_matches_only_ints",
+      "quote": "- Try JSON Path `$[?(@.meta.hits['__PASS__'] = 0.0)].keyword`, produces `['A', 'C']`\n- Try JSON Path `$[?(@.meta.hits['__PASS__'] = 0)].keyword`, produces `['A', 'B', 'C']`",
+      "meaning": "Filtering with an integer literal (e.g. = 0) should not match numeric values of other types such as floats (0.6, 0.2); currently `= 0` incorrectly matches B.",
+      "patch_paths": [
+        "jsonpath_ng/ext/filter.py"
+      ]
+    },
+    {
+      "identifier": "float_filter_matches_floats",
+      "quote": "- Try JSON Path `$[?(@.meta.hits['__PASS__'] = 0.0)].keyword`, produces `['A', 'C']`\n",
+      "meaning": "Filtering with a float literal (e.g. = 0.0) should match only values equal to that float, so C with integer 0 should not match `= 0.0`.",
+      "patch_paths": [
+        "jsonpath_ng/ext/filter.py"
+      ]
+    }
+  ],
+  "observed_comparisons": [
+    {
+      "source_index": 2,
+      "actual_output_lines": [
+        "= 0.0 -> ['A', 'C']",
+        "= 0   -> ['A', 'B', 'C']"
+      ],
+      "status": "error"
+    },
+    {
+      "source_index": 4,
+      "actual_output_lines": [
+        "= 0.0 -> ['A', 'C']",
+        "= 0   -> ['A', 'C']"
+      ],
+      "status": "error"
+    },
+    {
+      "source_index": 5,
+      "actual_output_lines": [
+        "= 0.0 -> ['A', 'C']",
+        "= 0   -> ['A', 'C']"
+      ],
+      "status": "ok"
+    }
+  ],
+  "prior_claim": "The float-filter result ['A', 'C'] was treated as a confirmed wrong result and as a required negative control in354\u2013356.",
+  "status": "withdrawn_unsupported_negative_control",
+  "finding": "The issue contrasts =0 and =0.0 results under the title '[Bug] 0 is not equal to 0.0'. It does not require strict numeric-type exclusion. The reference production change stops truncating non-string floats for an integer filter; its intended contrast retains ['A', 'C'] for the float filter and removes B from the integer filter. The derived claim that integer zero C must not match a float zero filter is unsupported by the issue. An output listed in Reproduce is not automatically the bug; it may be the working contrast.",
+  "review_scope": "Manual diagnostic calibration of shared semantics, never a per-record export decision",
+  "record_changes": "None: all original judgments, model verdicts, run inputs, outcomes and exports remain immutable. No record is manually approved, removed or rewritten.",
+  "affected_claims": [
+    "354 C confirmed false-positive claim",
+    "355 A known-negative claim and retention decision",
+    "356 known-negative selection qualification"
+  ],
+  "required_shared_correction": "Use the complete original issue as authority; treat generated requirement meanings as hypotheses; distinguish wrong outputs from working contrasts for the same input; gate the revision on unambiguous positive/negative actual execution fixtures."
+}

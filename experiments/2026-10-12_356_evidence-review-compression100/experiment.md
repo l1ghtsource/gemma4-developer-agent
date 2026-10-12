@@ -42,3 +42,46 @@ compression protocol; it is not a contemporaneous isolated control. Its original
 export and two unknown interrupted teacher requests remain preserved. Fresh factory
 cost excludes copied judging/teacher calls and never makes inherited total cost
 complete. No training, publishing or submission occurs. Results pending.
+
+## Negative-control validity correction
+
+While this immutable run was active, full original-issue inspection withdrew the
+jsonpath241 negative label. The judge inferred a strict float/integer distinction
+that the issue does not require; the unchanged float-query output is a working
+contrast to the incorrectly truncated integer query. The source-context evidence
+and prior claim are preserved in354's semantic-control-review-v1 registration.
+Every frozen input, model verdict and automatic export remains unchanged. The
+controller's eventual selection is a result under its original rule and cannot
+qualify semantic quality from this control. No record is removed or approved by
+hand. A future globally applied issue-authoritative review and unambiguous actual
+positive/negative fixtures must pass before adopting a revised dataset policy.
+
+## Completed comparison
+
+All200 outcomes completed and both full audits returned no additional rejection.
+E accepted55/100,36 on the first compression attempt. F accepted66/100,49 on the
+first attempt. F gained13 and lost2 relative to E. Exact schema quotation reduced
+copying failures and fresh request count (430 versus524); this bundled comparison
+does not isolate schema from prompt wording. E took45m59s and F37m14s under the
+common eight-worker factory protocol. Summed call latency includes queueing and is
+not elapsed GPU time.
+
+E used14,509,980 prompt and494,340 completion tokens; F used12,388,956 prompt and
+390,284 completion tokens. Fresh request usage is complete in both arms. Copied
+judging/teacher calls and the parent's two unknown interrupted requests are separate.
+Median accepted sequence length was10,366 tokens for E and9,851 for F; virtual
+student replay time was121.6s and111.3s respectively. These are action replay
+estimates, not evidence of trained Gemma behavior or real L4 deployment.
+
+F's13 gains include mechanical quote/wrong-literal recoveries. Both losses concern
+retained behavior: cti-python-stix2 lacks the final BOM-specific check in some plans,
+and mcp-atlassian lacks the final Server/DC-specific check. Other retries expose
+missing-variant checks, invented wrong literals and disagreements between semantic
+reviews. A larger automatic count does not certify every trace's substantive meaning.
+The historical parent76/100 remains higher and is not a contemporaneous control.
+
+The unchanged controller selected F using the original disputed jsonpath label.
+That label was withdrawn after inspecting the complete issue, so the selected_arm
+is not semantic qualification. No export row was removed or accepted by hand. The
+next shared protocol must use the full original issue, actual input-specific checks
+and genuine executable negative fixtures before any new full100 registration.

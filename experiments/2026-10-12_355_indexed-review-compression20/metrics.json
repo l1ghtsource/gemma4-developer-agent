@@ -168,13 +168,19 @@
       ]
     }
   },
-  "known_semantic_counterexample": {
+  "decision": "No promotion under the initial mutually incompatible retention rule; preserve all automatic outcomes and test a newly declared full-cohort quality objective",
+  "manual_record_selection": false,
+  "full100_yield_estimated": null,
+  "inherited_cost_unknown": "Two possible interrupted parent353 requests remain outside complete fresh cost",
+  "withdrawn_initial_semantic_claim": {
     "instance_id": "jsonpath-ng__jsonpath-ng-241",
     "A_accepted": true,
     "E_accepted": false
   },
-  "decision": "No promotion under the initial mutually incompatible retention rule; preserve all automatic outcomes and test a newly declared full-cohort quality objective",
-  "manual_record_selection": false,
-  "full100_yield_estimated": null,
-  "inherited_cost_unknown": "Two possible interrupted parent353 requests remain outside complete fresh cost"
+  "semantic_claim_correction": {
+    "status": "withdrawn_unsupported_negative_control",
+    "reason": "The full original issue does not require strict float/integer exclusion. Its float query is a working contrast; the generated requirement added an unsupported constraint. Automatic counts, frozen inputs and exports are unchanged.",
+    "evidence_registration": "experiments/2026-10-12_354_frozen-original-compression20/registrations/semantic-control-review-v1/record.json",
+    "manual_record_selection": false
+  }
 }

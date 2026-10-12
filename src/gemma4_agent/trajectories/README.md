@@ -128,6 +128,24 @@ also bounded to real replay indices; their pairing and substantive meaning still
 need deterministic binding and semantic review. This encoding avoids citation
 copying without granting acceptance for an unsatisfied requirement.
 
+`review_issue_authority=true` treats the complete original issue as authoritative
+and generated requirement meanings as fallible interpretations. Reviewers must
+distinguish failing inputs from working contrasts and inspect actual assertions
+for every original condition. The deterministic wrong-value guard only rejects
+an exact selected-line match; a substring in a multi-input report cannot establish
+which input is wrong. The two model reviews remain responsible for semantic
+comparison. This is a separately gated protocol, not retrospective approval of an
+earlier record or a guarantee of perfect model judgments.
+
+`review_binding_attempts=2|3` permits bounded repair of JSON, requirement identity
+or citation errors on identical replay evidence. The reviewer receives its own
+actual prior answer and binding error; it cannot change actions or observations.
+A substantive semantic rejection is never retried by this mechanism. Every
+attempt, including failed answers and provider cost, is retained. Independent
+audit reconstructs each repair input, verifies the raw provider answer and refuses
+a chain that disguises a semantic rejection as a format error. The default remains
+one attempt for frozen earlier campaigns.
+
 `eligibility_citations=line_ranges` is a separately registered citation encoding:
 the judge selects inclusive one-based issue/patch line ranges, and code extracts
 the unmodified contiguous evidence. The independent audit repeats extraction from

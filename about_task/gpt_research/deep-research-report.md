@@ -184,20 +184,32 @@ is not fully known. No training was started. Preserve351–353 inputs and outcom
 never restart completed controllers or silently rewrite rejected audit results.
 The current user-authorized gate freezes judging and teacher originals and improves
 compression plus automatic semantic review. [Experiment354](../../experiments/2026-10-12_354_frozen-original-compression20/experiment.md)
-completed four fixed20 arms; its causal arm exposed a confirmed semantic false
-positive and its stricter reviewer lost valid controls through copied citations.
+completed four fixed20 arms; its stricter reviewer lost controls through copied
+citations and an overinterpreted requirement. Full original-issue inspection
+withdrew the claimed jsonpath negative control; the float/int restriction was not
+supported by the issue. Original counts and immutable inputs remain preserved.
 Neither descendant was promoted. [Experiment355](../../experiments/2026-10-12_355_indexed-review-compression20/experiment.md)
 completed indexed actual-output review against a contemporaneous control on the
 same20 IDs. It recovered five short replays but retained mechanical citation
-failures; the control also accepted the known false example, making its original
-raw-retention decision contradictory. No winner was promoted under that rule.
+failures; its original raw-retention decision also used that unsupported negative
+label. No winner was promoted under that rule.
 The current [experiment356](../../experiments/2026-10-12_356_evidence-review-compression100/experiment.md)
-measures both indexed-layout and schema-quoted review on the complete unchanged100
-originals. Its actual enum/replay gate retained three positive cases and rejected
-the known false example. Both full arms use a newly declared common eight-worker
+completed both indexed-layout and schema-quoted review on the complete unchanged100
+originals: E55/100 and F66/100, with13 gains and2 losses for F. Its enum/replay gate proves positive capability and exact quote binding,
+but its disputed negative cannot establish semantic quality. Both full arms use a newly declared common eight-worker
 protocol, identical student limits and automatic selection. Diagnostic records
 remain outside research yield. Complete matched100 outcomes, native/semantic audit,
-every gain/loss and all fresh/inherited costs precede any new dataset adoption.
+every gain/loss and all fresh/inherited costs remain required. The next adoption
+gate must additionally prove original-issue authority, working-contrast handling
+and genuine negative cases with actual execution. Generated requirement meanings
+are hypotheses, not acceptance ground truth. Current356 inputs remain unchanged;
+its automatic selection under the old label is not a semantically qualified winner.
+A separately frozen technical gate now tests original-issue authority and bounded
+mechanical review repair through five real replays and deliberately incomplete
+green-but-wrong executable contract fixtures. No fixture enters training; genuine
+negative rejection and positive replay/native/independent audit remain required
+before registering the next fixed100 comparison. Judging and teacher originals stay
+unchanged, and no human selects individual export records.
 The completion statements below describe the prior factory, not the current gate.
 
 On2026-10-10 the user stopped harness search and authorized implementation of a
