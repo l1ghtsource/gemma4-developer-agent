@@ -1,8 +1,18 @@
+import sys
+import types
 from pathlib import Path
 
+import pytest
 import yaml
 
-from gemma4_agent.traces.harness import BOUNDED, UNBOUNDED, Phase1Result, write_submission
+from gemma4_agent.traces.harness import (
+    BOUNDED,
+    UNBOUNDED,
+    Phase1Result,
+    adapter_manifest,
+    register_models,
+    write_submission,
+)
 
 
 def make_package(root: Path) -> Path:
@@ -50,3 +60,52 @@ def test_write_submission_changes_only_budget_and_temperature(tmp_path: Path) ->
 def test_command_seconds_excludes_model_time() -> None:
     result = Phase1Result("", None, 3, 4, 100.0, 70.0, True, ((1, 1),), ())
     assert result.command_seconds == 30.0
+
+
+class FakeRegistry:
+    def __init__(self) -> None:
+        self.models: dict[str, str] = {}
+
+    def register(self, name: str, model: str) -> None:
+        self.models[name] = model
+
+
+def test_the_base_model_and_every_adapter_are_registered() -> None:
+    registry = FakeRegistry()
+    register_models(registry, ["compact-v1"], lambda name: "openai/" + name)
+    assert registry.models == {
+        "gemma-4-31b-it-qat-w4a16-ct": "openai/gemma-4-31b-it-qat-w4a16-ct",
+        "compact-v1": "openai/compact-v1",
+    }
+
+
+def test_adapters_are_discovered_with_the_official_extensions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[str, object]] = []
+
+    def discover(path: str, adapter_extensions: object = None) -> object:
+        calls.append((path, adapter_extensions))
+        return types.SimpleNamespace(adapters={"compact-v1": object()})
+
+    monkeypatch.setitem(
+        sys.modules, "adk_submission", types.SimpleNamespace(discover_adapters=discover)
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "swegemma.config",
+        types.SimpleNamespace(ALLOWED_ADAPTER_EXTENSIONS=frozenset({".safetensors"})),
+    )
+    manifest = adapter_manifest(tmp_path)
+    assert sorted(manifest.adapters) == ["compact-v1"]
+    assert calls == [(str(tmp_path), frozenset({".safetensors"}))]
+
+
+def test_write_submission_keeps_the_adapters(tmp_path: Path) -> None:
+    source = tmp_path / "package"
+    (source / "configs").mkdir(parents=True)
+    (source / "configs/sampling.yaml").write_text("temperature: 0.2\n")
+    (source / "adapters/compact-v1").mkdir(parents=True)
+    (source / "adapters/compact-v1/adapter_config.json").write_text("{}")
+    write_submission(source, tmp_path / "out", BOUNDED)
+    assert (tmp_path / "out/adapters/compact-v1/adapter_config.json").is_file()

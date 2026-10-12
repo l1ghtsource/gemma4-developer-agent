@@ -1,5 +1,6 @@
 import json
 import shutil
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -72,6 +73,21 @@ def compaction_prefix() -> str:
     return LlmEventSummarizer._DEFAULT_PROMPT_TEMPLATE.split("{conversation_history}")[0]
 
 
+def adapter_manifest(submission: Path) -> Any:
+    """The package's adapters as the official harness discovers them."""
+    from adk_submission import discover_adapters  # ty: ignore[unresolved-import]
+    from swegemma.config import ALLOWED_ADAPTER_EXTENSIONS  # ty: ignore[unresolved-import]
+
+    return discover_adapters(str(submission), adapter_extensions=ALLOWED_ADAPTER_EXTENSIONS)
+
+
+def register_models(models: Any, names: list[str], make_model: Callable[[str], Any]) -> None:
+    """Register the base model and each adapter; vLLM serves an adapter under its own name."""
+    models.register(MODEL_ALIAS, make_model(MODEL_ALIAS))
+    for name in names:
+        models.register(name, make_model(name))
+
+
 async def run_phase1(
     task: TaskRecord,
     submission: Path,
@@ -126,18 +142,20 @@ async def run_phase1(
     provider = SharedProviderClient(
         api_key="EMPTY", base_url=base_url, http_client=http_client, timeout=1900, max_retries=0
     )
-    models = ModelRegistry()
-    models.register(
-        MODEL_ALIAS,
-        LiteLlm(
-            model="openai/" + MODEL_ALIAS,
+
+    def make_model(name: str) -> Any:
+        return LiteLlm(
+            model="openai/" + name,
             api_base=base_url,
             api_key="EMPTY",
             client=provider,
             timeout=1900,
             num_retries=0,
-        ),
-    )
+        )
+
+    adapters = adapter_manifest(submission)
+    models = ModelRegistry()
+    register_models(models, sorted(adapters.adapters), make_model)
     clock = L4Clock()
     install_pacing(clock)
     install_task_setup(task.repo_dir)
@@ -164,6 +182,7 @@ async def run_phase1(
         events_compaction_config=EventsCompactionConfig(
             compaction_interval=5, overlap_size=2, token_threshold=14336, event_retention_size=5
         ),
+        **({"adapter_manifest": adapters} if adapters.adapters else {}),
     )
     evaluator = Evaluator(config)
     context = SwegemmaContext(
