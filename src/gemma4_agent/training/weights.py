@@ -108,23 +108,32 @@ def hf_top1(model: Any, prompt_ids: list[int], last: int = 64) -> list[tuple[int
 
 
 def vllm_top1(port: int, prompt_ids: list[int], last: int = 64) -> list[tuple[int, float]]:
-    """The served model's greedy token and log-probability at the same positions."""
-    response = httpx.post(
-        f"http://127.0.0.1:{port}/v1/completions",
-        json={
-            "model": MODEL_ALIAS,
-            "prompt": prompt_ids,
-            "max_tokens": 1,
-            "temperature": 0,
-            "prompt_logprobs": 1,
-        },
-        timeout=600,
-        trust_env=False,
-    )
-    response.raise_for_status()
-    positions = response.json()["choices"][0]["prompt_logprobs"][-last:]
+    """The served model's greedy token and log-probability at the same positions.
+
+    One request per compared position: `prompt_logprobs` would materialize full-vocabulary
+    logits for every token of the prompt at once, which does not fit next to another process.
+    """
+    if len(prompt_ids) <= last:
+        raise ValueError(
+            f"no prefix before the first of the last {last} of {len(prompt_ids)} tokens"
+        )
     result = []
-    for entry in positions:
-        token, info = min(entry.items(), key=lambda item: item[1]["rank"])
-        result.append((int(token), float(info["logprob"])))
+    for position in range(len(prompt_ids) - last, len(prompt_ids)):
+        response = httpx.post(
+            f"http://127.0.0.1:{port}/v1/completions",
+            json={
+                "model": MODEL_ALIAS,
+                "prompt": prompt_ids[:position],
+                "max_tokens": 1,
+                "temperature": 0,
+                "logprobs": 1,
+                "return_tokens_as_token_ids": True,
+            },
+            timeout=600,
+            trust_env=False,
+        )
+        response.raise_for_status()
+        logprobs = response.json()["choices"][0]["logprobs"]
+        token = int(logprobs["tokens"][0].removeprefix("token_id:"))
+        result.append((token, float(logprobs["token_logprobs"][0])))
     return result

@@ -2,7 +2,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from gemma4_agent.training.weights import gpu_placement, memory_fractions, parity, training_memory
+from gemma4_agent.traces.harness import MODEL_ALIAS
+from gemma4_agent.training.weights import (
+    gpu_placement,
+    memory_fractions,
+    parity,
+    training_memory,
+    vllm_top1,
+)
 
 
 def test_training_memory_keeps_a_reserve_on_every_gpu() -> None:
@@ -41,3 +48,44 @@ def test_gpu_placement_rejects_offloaded_layers() -> None:
     model = SimpleNamespace(hf_device_map={"a": 0, "b": "cpu", "c": 1})
     with pytest.raises(RuntimeError, match="cpu"):
         gpu_placement(model)
+
+
+def test_vllm_top1_asks_one_position_at_a_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    payloads: list[dict] = []
+
+    def fake_post(url: str, *, json: dict, **kwargs: object) -> SimpleNamespace:
+        payloads.append(json)
+        size = len(json["prompt"])
+        body = {
+            "choices": [
+                {
+                    "logprobs": {
+                        "tokens": [f"token_id:{100 + size}"],
+                        "token_logprobs": [-0.01 * size],
+                    }
+                }
+            ]
+        }
+        return SimpleNamespace(raise_for_status=lambda: None, json=lambda: body)
+
+    monkeypatch.setattr("gemma4_agent.training.weights.httpx.post", fake_post)
+    result = vllm_top1(8610, list(range(10)), last=3)
+    assert [token for token, _ in result] == [107, 108, 109]
+    assert [logprob for _, logprob in result] == pytest.approx([-0.07, -0.08, -0.09])
+    assert [payload["prompt"] for payload in payloads] == [
+        list(range(7)),
+        list(range(8)),
+        list(range(9)),
+    ]
+    for payload in payloads:
+        assert payload["model"] == MODEL_ALIAS
+        assert payload["max_tokens"] == 1
+        assert payload["temperature"] == 0
+        assert payload["logprobs"] == 1
+        assert payload["return_tokens_as_token_ids"] is True
+        assert "prompt_logprobs" not in payload
+
+
+def test_vllm_top1_needs_a_prefix_for_the_first_position() -> None:
+    with pytest.raises(ValueError, match="prefix"):
+        vllm_top1(8610, [1, 2, 3], last=3)
