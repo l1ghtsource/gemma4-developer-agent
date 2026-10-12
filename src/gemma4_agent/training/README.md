@@ -68,7 +68,8 @@ reply, so those are trained on their visible text only, as the template renders 
   non-language modules are untouched.
 - 3 epochs, learning rate 1e-4 with cosine decay and 5% warmup, effective batch of 8
   rows by gradient accumulation, bfloat16, gradient checkpointing, seed 20261012.
-- The model is split across GPUs 6 and 7; the loss is computed only at trained positions
+- The model is split across GPUs 6 and 7 (see the memory rule below); the loss is
+  computed only at trained positions
   so the 262k-token vocabulary never materializes logits for a whole sequence.
 - A separate virtual environment holds PEFT and the training dependencies; the
   evaluation environment `.venv-eval` is never modified.
@@ -121,9 +122,12 @@ Decision rule, fixed before the run:
 
 The training run and the evaluation study are registered as two
 [experiment_v2](../../../skills/gemma4-developer-agent/experiments.md) runs on branch
-`msm1rnov/compact-traces`. Only GPUs 6 and 7 are used, and a stage starts only when no
-other user's process runs on them. Expected use: about one hour of training and two to
-four hours of evaluation.
+`msm1rnov/compact-traces`. Only GPUs 6 and 7 are used. Another user's process on them is
+never stopped; memory limits leave room for it instead. Each stage reads the free memory
+of both GPUs before it starts: training splits the layers unevenly so each GPU keeps at
+least 6 GB free, and vLLM uses at most the free memory minus 4 GB as its memory fraction
+(0.90 when the GPU is empty). A stage that cannot fit stops with the measured numbers.
+Expected use: about one hour of training and two to four hours of evaluation.
 
 ## Code layout
 
