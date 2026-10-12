@@ -161,6 +161,7 @@ the held-out images runs before, without GPUs.
 | `src/gemma4_agent/traces/harness.py` | Adapter model registration in a rollout |
 | `scripts/training/run.py` | CLI entry point |
 | `tests/training/` | Offline behavioral tests |
+| `src/gemma4_agent/training/compact-v1/` | Training log, examples summary, parity, zero-adapter and format checks |
 | `src/gemma4_agent/training/heldout-v1/` | Report and metrics of the held-out comparison |
 
 ## Testing

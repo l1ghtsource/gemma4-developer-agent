@@ -1,0 +1,40 @@
+{
+  "positions": 512,
+  "agreement": 0.9941,
+  "mean_abs_diff": 0.006014746621210091,
+  "passed": true,
+  "prompts": [
+    {
+      "key": "martinfleis__momepy-235:agent:0",
+      "agreement": 1.0
+    },
+    {
+      "key": "martinfleis__momepy-235:summary:0",
+      "agreement": 0.9844
+    },
+    {
+      "key": "martinfleis__momepy-235:agent:1",
+      "agreement": 1.0
+    },
+    {
+      "key": "samuelcolvin__pydantic-2366:agent:0",
+      "agreement": 1.0
+    },
+    {
+      "key": "samuelcolvin__pydantic-2366:summary:0",
+      "agreement": 0.9844
+    },
+    {
+      "key": "samuelcolvin__pydantic-2366:agent:1",
+      "agreement": 1.0
+    },
+    {
+      "key": "edgi-govdata-archiving__wayback-140:agent:0",
+      "agreement": 1.0
+    },
+    {
+      "key": "pallets__werkzeug-2771:agent:0",
+      "agreement": 0.9844
+    }
+  ]
+}

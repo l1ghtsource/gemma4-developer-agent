@@ -37,7 +37,7 @@ Decision rule, with `n` gate-passed tasks compared (`n` = 161 when every task fi
 
 Both arms ran 2026-10-12 17:51–18:57 UTC on the same two LoRA-enabled servers; every
 request of the control arm named the base model and every request of the candidate arm
-named `compact-v1`. Report: [report.md](artifacts/report.md); observations:
+named `compact-v1`. Report: [report.md](../../src/gemma4_agent/training/heldout-v1/report.md); observations:
 [per_task.jsonl](per_task.jsonl).
 
 | Metric | Control (exp331 package) | Candidate (+ compact-v1) | Paired |
