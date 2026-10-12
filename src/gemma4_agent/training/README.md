@@ -1,6 +1,6 @@
 # LoRA signal check on compact traces
 
-Status: design approved on 2026-10-12; not implemented.
+Status: implemented and run on 2026-10-12; no detectable effect (see [Result](#result)).
 
 This module fine-tunes a LoRA adapter for the scored Gemma model on the compact-trace
 dataset from [traces](../traces/README.md) and measures it against the untuned model on
@@ -161,6 +161,7 @@ the held-out images runs before, without GPUs.
 | `src/gemma4_agent/traces/harness.py` | Adapter model registration in a rollout |
 | `scripts/training/run.py` | CLI entry point |
 | `tests/training/` | Offline behavioral tests |
+| `src/gemma4_agent/training/heldout-v1/` | Report and metrics of the held-out comparison |
 
 ## Testing
 
@@ -183,3 +184,38 @@ the pilot's defaults unchanged. `make check` passes before every commit.
   model it, so a positive result still needs a hardware check.
 - Final-reply and summary reasoning are not trained, because the template does not
   render them.
+
+## Result
+
+Experiments [355](../../../experiments/2026-10-12_355_compact-lora-train/experiment.md)
+(training) and [356](../../../experiments/2026-10-12_356_compact-lora-heldout/experiment.md)
+(evaluation), run on 2026-10-12.
+
+Training used all 217 rows (455,858 trained tokens). The dequantized model agreed with the
+served QAT model on 509 of 512 greedy tokens (mean log-probability difference 0.006), so no
+fallback checkpoint was needed. Three epochs took 4.4 hours on GPUs 6 and 7 and lowered the
+mean step loss from 0.230 to 0.125. The adapter (rank 16, 490 MB) passes the competition
+checks, a zeroed copy reproduces the base model's greedy completions on 8 of 8 prompts, and
+LoRA serving costs 0.5% of the KV cache on an H100 (54,416 to 54,144 tokens).
+
+Held-out evaluation: 161 of the 200 selected tasks passed the gate and finished in both arms.
+
+| Arm | Resolved | Timeouts | L4 s median | Output tokens median |
+|---|---:|---:|---:|---:|
+| Control (exp331 package) | 51 | 34 | 194.1 | 5,956 |
+| Candidate (+ compact-v1) | 49 | 26 | 189.3 | 5,336 |
+
+The candidate gained 5 tasks and lost 7 (net −2); the repository-cluster 95% interval is −10
+to +5. Under the decision rule this is no detectable effect: the adapter is not a submission
+candidate. Not registered before the run: the candidate wrote fewer output tokens on 95 of
+161 tasks (sign test p = 0.027) and timed out less often (11 against 19 discordant tasks,
+p = 0.20); shorter trajectories did not turn into more resolved tasks. Report:
+[heldout-v1/report.md](heldout-v1/report.md).
+
+Deviations from the design: the vLLM side of the parity check asks one completion per
+compared position instead of `prompt_logprobs`, which allocated full-vocabulary logits for
+whole prompts and ran out of memory beside another process; the loss is computed in chunks
+of 1,024 positions with recomputed logits; PEFT is 0.20.0, the first release after
+transformers 5.13.1. Next, per the decision rule: more data or a stronger teacher before
+more training on these traces.
+

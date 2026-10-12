@@ -1,0 +1,87 @@
+{
+  "coverage": {
+    "selected": 200,
+    "control_done": 161,
+    "candidate_done": 161,
+    "shared": 161,
+    "only_control": [],
+    "only_candidate": []
+  },
+  "paired": {
+    "tasks": 161,
+    "control_resolved": 51,
+    "candidate_resolved": 49,
+    "gained": [
+      "executablebooks__myst-parser-925",
+      "github__issue-metrics-313",
+      "jupyter__jupyter_client-1060",
+      "quansight__ragna-456",
+      "sanic-org__sanic-ext-154"
+    ],
+    "lost": [
+      "boto__botocore-866",
+      "microsoft__azuretre-2576",
+      "microsoft__botbuilder-python-1957",
+      "opensearch-project__opensearch-py-470",
+      "parquery__icontract-236",
+      "parquery__icontract-297",
+      "qiskit-extensions__circuit-knitting-toolbox-507"
+    ],
+    "net": -2
+  },
+  "interval": [
+    -10.0,
+    5.0
+  ],
+  "decision": "no_effect",
+  "control": {
+    "tasks": 161,
+    "resolved": 51,
+    "timeouts": 34,
+    "l4_seconds": {
+      "count": 161,
+      "median": 194.13778714740036,
+      "p90": 368.530977707293
+    },
+    "tool_calls": {
+      "count": 161,
+      "median": 12.0,
+      "p90": 28.0
+    },
+    "output_tokens": {
+      "count": 161,
+      "median": 5956.0,
+      "p90": 11248.0
+    },
+    "summaries": {
+      "count": 161,
+      "median": 1.0,
+      "p90": 2.0
+    }
+  },
+  "candidate": {
+    "tasks": 161,
+    "resolved": 49,
+    "timeouts": 26,
+    "l4_seconds": {
+      "count": 161,
+      "median": 189.34099657565352,
+      "p90": 361.79989706771374
+    },
+    "tool_calls": {
+      "count": 161,
+      "median": 13.0,
+      "p90": 29.0
+    },
+    "output_tokens": {
+      "count": 161,
+      "median": 5336.0,
+      "p90": 10932.0
+    },
+    "summaries": {
+      "count": 161,
+      "median": 1.0,
+      "p90": 2.0
+    }
+  }
+}

@@ -1,19 +1,128 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-12_356_compact-lora-heldout",
-  "status": "planned",
-  "incomplete": true,
-  "started_at_utc": null,
-  "finished_at_utc": null,
+  "status": "done",
+  "incomplete": false,
+  "started_at_utc": "2026-10-12T17:51:00+00:00",
+  "finished_at_utc": "2026-10-12T18:57:00+00:00",
   "gate": {
     "selected": 200,
     "gate_passed": 161,
     "gate_failed": 39,
     "signal_threshold_net": 9
   },
-  "paired_comparison": null,
-  "control": null,
-  "candidate": null,
-  "decision": "pending",
-  "decision_reason": null
+  "paired_comparison": {
+    "paired": {
+      "tasks": 161,
+      "control_resolved": 51,
+      "candidate_resolved": 49,
+      "gained": [
+        "executablebooks__myst-parser-925",
+        "github__issue-metrics-313",
+        "jupyter__jupyter_client-1060",
+        "quansight__ragna-456",
+        "sanic-org__sanic-ext-154"
+      ],
+      "lost": [
+        "boto__botocore-866",
+        "microsoft__azuretre-2576",
+        "microsoft__botbuilder-python-1957",
+        "opensearch-project__opensearch-py-470",
+        "parquery__icontract-236",
+        "parquery__icontract-297",
+        "qiskit-extensions__circuit-knitting-toolbox-507"
+      ],
+      "net": -2
+    },
+    "interval_95": [
+      -10.0,
+      5.0
+    ],
+    "coverage": {
+      "selected": 200,
+      "control_done": 161,
+      "candidate_done": 161,
+      "shared": 161,
+      "only_control": [],
+      "only_candidate": []
+    },
+    "bootstrap": {
+      "unit": "repository",
+      "replicates": 2000,
+      "seed": 548
+    }
+  },
+  "control": {
+    "tasks": 161,
+    "resolved": 51,
+    "timeouts": 34,
+    "l4_seconds": {
+      "count": 161,
+      "median": 194.13778714740036,
+      "p90": 368.530977707293
+    },
+    "tool_calls": {
+      "count": 161,
+      "median": 12.0,
+      "p90": 28.0
+    },
+    "output_tokens": {
+      "count": 161,
+      "median": 5956.0,
+      "p90": 11248.0
+    },
+    "summaries": {
+      "count": 161,
+      "median": 1.0,
+      "p90": 2.0
+    }
+  },
+  "candidate": {
+    "tasks": 161,
+    "resolved": 49,
+    "timeouts": 26,
+    "l4_seconds": {
+      "count": 161,
+      "median": 189.34099657565352,
+      "p90": 361.79989706771374
+    },
+    "tool_calls": {
+      "count": 161,
+      "median": 13.0,
+      "p90": 29.0
+    },
+    "output_tokens": {
+      "count": 161,
+      "median": 5336.0,
+      "p90": 10932.0
+    },
+    "summaries": {
+      "count": 161,
+      "median": 1.0,
+      "p90": 2.0
+    }
+  },
+  "decision": "reject",
+  "decision_reason": "Pre-registered rule: net -2 of 161 (5 gained, 7 lost) lies within \u00b15% of n (\u00b18.05) and the repository-cluster 95% interval -10 to +5 includes zero \u2014 no detectable effect on resolved tasks.",
+  "exploratory_not_preregistered": {
+    "timeouts_discordant": {
+      "control_only": 19,
+      "candidate_only": 11,
+      "both": 15,
+      "sign_test_p": 0.2005
+    },
+    "output_tokens_per_task": {
+      "candidate_fewer": 95,
+      "candidate_more": 66,
+      "median_difference": -219,
+      "mean_difference": -356,
+      "sign_test_p": 0.027
+    },
+    "l4_seconds_per_task": {
+      "candidate_less": 88,
+      "candidate_more": 73,
+      "sign_test_p": 0.2698
+    },
+    "resolved_discordant_sign_test_p": 0.7744
+  }
 }
