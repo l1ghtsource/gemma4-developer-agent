@@ -1,13 +1,162 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-11_353_glm-automatic-shell-probe-sft100",
-  "status": "running",
-  "incomplete": true,
+  "status": "done",
+  "incomplete": false,
   "planned": 100,
-  "completed": 0,
-  "accepted": null,
+  "completed": 100,
+  "accepted": 63,
   "started_at_utc": "2026-10-11T22:48:24.239799+00:00",
-  "finished_at_utc": null,
-  "decision": "pending",
-  "derived": null
+  "finished_at_utc": "2026-10-12T01:09:48.074065+00:00",
+  "decision": "keep",
+  "derived": {
+    "schema": "verified_teacher_collection_report_v1",
+    "complete": true,
+    "planned": 100,
+    "completed": 100,
+    "pending": 0,
+    "teacher_attempts_completed": 137,
+    "teacher_success_first_attempt": 84,
+    "teacher_success_any_attempt": 86,
+    "teacher_any_attempt_yield_all_planned": 0.86,
+    "compression_attempts_completed": 185,
+    "compression_budget_rejections": 60,
+    "compression_errors": 49,
+    "verified_replay_attempts": 76,
+    "accepted_by_producer": 76,
+    "accepted_by_audit": 63,
+    "sft_yield_all_planned": 0.63,
+    "sft_retention_of_teacher_solved_tasks": 0.7325581395348837,
+    "n_families": 100,
+    "license_counts": {
+      "BSD-2-Clause": 3,
+      "MIT": 66,
+      "Apache-2.0": 22,
+      "BSD-3-Clause": 9
+    },
+    "provider_cost": {
+      "observed_calls": 3991,
+      "calls_with_usage": 3991,
+      "prompt_tokens_known": 92200756,
+      "completion_tokens_known": 1957745,
+      "reasoning_tokens_known": 1224081,
+      "sum_call_wall_s": 43163.868856426096,
+      "interrupted_calls_possible": [
+        {
+          "stage": "artifacts/JWock82__Pynite-340/teacher-1",
+          "error": "PublicWriteViolation: protected workspace changed: Testing/test_dist_load_zero_length.py",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/timvink__mkdocs-git-revision-date-localized-plugin-165/teacher-2",
+          "error": "PublicWriteViolation: raw workspace diff is unavailable",
+          "additional_usage": null
+        }
+      ],
+      "unfinished_requests": [],
+      "complete_cost": false,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "audit": {
+      "schema": "teacher_sft_audit_v2",
+      "mode": "reference_rollout",
+      "planned": 100,
+      "completed": 100,
+      "accepted": 63,
+      "additional_audit_rejections": [
+        {
+          "instance_id": "django-commons__django-cookie-consent-122",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "aerleon__aerleon-377",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "nhairs__python-json-logger-54",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "pygae__galgebra-580",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "igrek51__wat-21",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "lemon24__reader-415",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "UCSBarchlab__PyRTL-466",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "oasis-open__cti-python-stix2-605",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "OWASP__DockSec-151",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "karpetrosyan__hishel-445",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "Taxuspt__garmin_mcp-314",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "Bachmann1234__diff_cover-617",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        },
+        {
+          "instance_id": "netboxlabs__netbox-mcp-server-144",
+          "reason": "Compact plan differs from the fresh execution ledger"
+        }
+      ],
+      "complete": true,
+      "provider_cost": {
+        "observed_calls": 3991,
+        "calls_with_usage": 3991,
+        "prompt_tokens_known": 92200756,
+        "completion_tokens_known": 1957745,
+        "reasoning_tokens_known": 1224081,
+        "sum_call_wall_s": 43163.868856426096,
+        "interrupted_calls_possible": [
+          {
+            "stage": "artifacts/JWock82__Pynite-340/teacher-1",
+            "error": "PublicWriteViolation: protected workspace changed: Testing/test_dist_load_zero_length.py",
+            "additional_usage": null
+          },
+          {
+            "stage": "artifacts/timvink__mkdocs-git-revision-date-localized-plugin-165/teacher-2",
+            "error": "PublicWriteViolation: raw workspace diff is unavailable",
+            "additional_usage": null
+          }
+        ],
+        "unfinished_requests": [],
+        "complete_cost": false,
+        "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+      },
+      "estimated_student_mean_l4_s": 138.4824154167198,
+      "estimated_student_120_task_s_with_reserve": 23817.889850006373,
+      "estimated_runtime_reserve_passed": true,
+      "real_l4_qualified": false,
+      "sft_sha256": "a4eb4bd311263d18f0be3182a4a7655284f52d21d465c501eeffa55b8f319dae"
+    },
+    "scope": "Privileged actual teacher rollouts after issue/patch judgment, dependency-closed compression and causal replay; not blind teacher pass@1. All100 IDs, costs and skips retained. No Gemma training/deployment quality claim.",
+    "mode": "reference_rollout",
+    "alignment_accepted": 88,
+    "alignment_skipped": 12,
+    "teacher_causal_qualified_tasks": 86,
+    "teacher_causal_qualified_attempts": 109,
+    "eligibility_funnel": {
+      "eligible": 88,
+      "excluded_solution_disclosed": 11,
+      "excluded_unsupported_patch": 1
+    }
+  }
 }

@@ -1,0 +1,6 @@
+{
+  "dataset_completed_before_cleanup": true,
+  "server_released": true,
+  "daemon_stopped": true,
+  "gpu_snapshot": "4, 0 %, 0 MiB\n5, 0 %, 0 MiB\n6, 0 %, 0 MiB\n7, 0 %, 0 MiB\n"
+}

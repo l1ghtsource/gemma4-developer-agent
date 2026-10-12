@@ -1,0 +1,66 @@
+{
+  "completed": 100,
+  "accepted": 63,
+  "source_input_hashes_verified": 331,
+  "require_complete": true,
+  "approved_sha256": "a4eb4bd311263d18f0be3182a4a7655284f52d21d465c501eeffa55b8f319dae",
+  "unchanged_dataset": true,
+  "original_registered_audit_used": true,
+  "provider_calls_added": 0,
+  "manual_selection": false,
+  "additional_audit_rejections": [
+    {
+      "instance_id": "django-commons__django-cookie-consent-122",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "aerleon__aerleon-377",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "nhairs__python-json-logger-54",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "pygae__galgebra-580",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "igrek51__wat-21",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "lemon24__reader-415",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "UCSBarchlab__PyRTL-466",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "oasis-open__cti-python-stix2-605",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "OWASP__DockSec-151",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "karpetrosyan__hishel-445",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "Taxuspt__garmin_mcp-314",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "Bachmann1234__diff_cover-617",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    },
+    {
+      "instance_id": "netboxlabs__netbox-mcp-server-144",
+      "reason": "Compact plan differs from the fresh execution ledger"
+    }
+  ],
+  "complete_provider_cost": false
+}

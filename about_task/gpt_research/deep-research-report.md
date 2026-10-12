@@ -167,12 +167,20 @@ retains creation/update/setup dependencies and rejects new replay command failur
 Actual SDK execution and captured causal regression passed. The fresh three-case
 full pipeline accepted3/3 with complete provider cost, and all17 eligibility/schema
 fixtures passed. [Experiment353](../../experiments/2026-10-11_353_glm-automatic-shell-probe-sft100/experiment.md)
-is now running the same100 IDs with fresh judgments/generation, eight workers and
-one controller. Its registered shell-probe dependency tracking and command-failure
-comparison apply in both producer and independent audit. No diagnostic outcome is
-reused and no full-cohort yield is yet known.
-Preserve351 and352 outcomes; never duplicate controllers or alter frozen inputs.
-No full-cohort gain is measured yet.
+completed all100 outcomes:88 eligible,86 native/causal-qualified teacher solutions,
+76 producer-accepted replays and63 independently audited automatic SFT records.
+Eligibility excluded11 disclosed solutions and one unsupported patch, with no
+format failures. Thirteen additional audit rejections hit the legacy native-origin
+requirement on actual public file/source guard denials; they remain excluded until
+a separately registered analysis correction independently verifies that lineage.
+Do not count them as accepted or as proven semantic failures. Compared with351,
+the bundled system exports27 more records on the same100 cohort; budgets/tools
+also changed, so no isolated prompt effect or student benefit is established.
+No diagnostic outcomes were reused. The controller, server and owned native daemon
+exited; GPUs4–7 were released. Two interrupted teacher sessions retain unknown
+additional usage;3991 recorded calls have complete usage, but total factory cost
+is not fully known. No training was started. Preserve351–353 inputs and outcomes;
+never restart completed controllers or silently rewrite rejected audit results.
 The completion statements below describe the prior factory, not the current gate.
 
 On2026-10-10 the user stopped harness search and authorized implementation of a

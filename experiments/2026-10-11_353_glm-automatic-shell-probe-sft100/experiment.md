@@ -11,3 +11,68 @@ Actual three-case fresh eligibility/replay/native/audit gates completed before r
 GLM-5.3-Flash TP4, only GPUs4–7,131072 context,8 workers, teacher3600s/400tools/300turns,16384 response,64K compaction. Up to3 teacher and4 compression attempts. Student32768 context/sequence,8192 generated,60tools,60turns,60s command,360 estimatedL4s. Preserve7200s global reserve. H200 replay does not certify L4 or Gemma solving. An owned Docker daemon on /data replaces the PID-exhausted private daemon and full system /var; native image IDs/archives are identical and fresh gates use the new socket. GLM CPU thread pools are bounded. No training/publishing/submission.
 
 Report all100 denominators, eligibility versus operational/check/generation/compression/native failures, first/any attempt yield, cost including unknown requests, accepted lengths and automatic audit lineage. Results pending. This separately frozen revision follows stopped352; new code binds literal shell-created assertion scripts and literal updates to prior observations, retains temporary setup and rejects newly introduced command failures in replay/independent audit. Fresh technical fixtures are not cohort outcomes.
+
+## Actual automatic result
+
+```json
+{
+  "schema": "verified_teacher_collection_report_v1",
+  "complete": true,
+  "planned": 100,
+  "completed": 100,
+  "pending": 0,
+  "teacher_attempts_completed": 137,
+  "teacher_success_first_attempt": 84,
+  "teacher_success_any_attempt": 86,
+  "teacher_any_attempt_yield_all_planned": 0.86,
+  "compression_attempts_completed": 185,
+  "compression_budget_rejections": 60,
+  "compression_errors": 49,
+  "verified_replay_attempts": 76,
+  "accepted_by_producer": 76,
+  "accepted_by_audit": 63,
+  "sft_yield_all_planned": 0.63,
+  "sft_retention_of_teacher_solved_tasks": 0.7325581395348837,
+  "n_families": 100,
+  "license_counts": {
+    "BSD-2-Clause": 3,
+    "MIT": 66,
+    "Apache-2.0": 22,
+    "BSD-3-Clause": 9
+  },
+  "provider_cost": {
+    "observed_calls": 3991,
+    "calls_with_usage": 3991,
+    "prompt_tokens_known": 92200756,
+    "completion_tokens_known": 1957745,
+    "reasoning_tokens_known": 1224081,
+    "sum_call_wall_s": 43163.868856426096,
+    "interrupted_calls_possible": [
+      {
+        "stage": "artifacts/JWock82__Pynite-340/teacher-1",
+        "error": "PublicWriteViolation: protected workspace changed: Testing/test_dist_load_zero_length.py",
+        "additional_usage": null
+      },
+      {
+        "stage": "artifacts/timvink__mkdocs-git-revision-date-localized-plugin-165/teacher-2",
+        "error": "PublicWriteViolation: raw workspace diff is unavailable",
+        "additional_usage": null
+      }
+    ],
+    "unfinished_requests": [],
+    "complete_cost": false,
+    "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+  },
+  "scope": "Privileged actual teacher rollouts after issue/patch judgment, dependency-closed compression and causal replay; not blind teacher pass@1. All100 IDs, costs and skips retained. No Gemma training/deployment quality claim.",
+  "mode": "reference_rollout",
+  "alignment_accepted": 88,
+  "alignment_skipped": 12,
+  "teacher_causal_qualified_tasks": 86,
+  "teacher_causal_qualified_attempts": 109,
+  "eligibility_funnel": {
+    "eligible": 88,
+    "excluded_solution_disclosed": 11,
+    "excluded_unsupported_patch": 1
+  }
+}
+```

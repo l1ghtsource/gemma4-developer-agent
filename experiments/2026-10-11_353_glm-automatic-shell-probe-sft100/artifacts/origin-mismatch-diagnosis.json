@@ -1,0 +1,176 @@
+{
+  "schema": "completed_campaign_origin_diagnosis_v1",
+  "run_sha256": "caaa70598ec9cbd19652d47cad92a1c81aa875dd0757fbe3e4b873f21974c992",
+  "additional_audit_rejections": 13,
+  "details": [
+    {
+      "instance_id": "django-commons__django-cookie-consent-122",
+      "record_sha256": "622eb77167fe0feb5043a7c4e7680d75a46840c67b4e9459f7edc55e9f5850bd",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 17,
+          "origin": "public_file_write_guard",
+          "error_type": "FileWriteProtected"
+        },
+        {
+          "index": 24,
+          "origin": "public_source_edit_guard",
+          "error_type": "SourceNotObserved"
+        }
+      ]
+    },
+    {
+      "instance_id": "aerleon__aerleon-377",
+      "record_sha256": "4cb271304f7f979c797cd3f251928800d216f1cfda29e1d0023a081b460eb36c",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 13,
+          "origin": "public_file_write_guard",
+          "error_type": "FileWriteProtected"
+        }
+      ]
+    },
+    {
+      "instance_id": "nhairs__python-json-logger-54",
+      "record_sha256": "9efcb62638f4bed42f0324860cb92af78d8ed9a7d059400608e724dbd8b4b88a",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 13,
+          "origin": "public_file_write_guard",
+          "error_type": "FileWriteProtected"
+        }
+      ]
+    },
+    {
+      "instance_id": "pygae__galgebra-580",
+      "record_sha256": "067de5a8811d44d84973d71a70ba5b4e4b7f2a5b96ac160e2eee18f6ff6f72e5",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 7,
+          "origin": "public_file_write_guard",
+          "error_type": "FileWriteProtected"
+        }
+      ]
+    },
+    {
+      "instance_id": "igrek51__wat-21",
+      "record_sha256": "d529fe60daa8cfb4f3fce5b2408d0b582dcd43d0370057b4fb9c35ec9dce3fe0",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 27,
+          "origin": "public_source_edit_guard",
+          "error_type": "SourceNotObserved"
+        }
+      ]
+    },
+    {
+      "instance_id": "lemon24__reader-415",
+      "record_sha256": "8b750d010952edd6c17e8374a77474ec241defc930ca844c967408dc2695fb87",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 45,
+          "origin": "public_file_write_guard",
+          "error_type": "FileWriteProtected"
+        }
+      ]
+    },
+    {
+      "instance_id": "UCSBarchlab__PyRTL-466",
+      "record_sha256": "21b49c85d08d58cff4c4c5f19c0463c88f35f4766bc7200627cbf364d421caaa",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 14,
+          "origin": "public_source_edit_guard",
+          "error_type": "SourceNotObserved"
+        }
+      ]
+    },
+    {
+      "instance_id": "oasis-open__cti-python-stix2-605",
+      "record_sha256": "ed9cc8ba7b0817d771dd0ad426982c914e7b09cf932413f999bd84633ae075d9",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 5,
+          "origin": "public_file_write_guard",
+          "error_type": "FileWriteProtected"
+        }
+      ]
+    },
+    {
+      "instance_id": "OWASP__DockSec-151",
+      "record_sha256": "f1c1eb55a25dcf31424ed863955c9612369dadb071444dcd22738729dfb048d6",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 12,
+          "origin": "public_file_write_guard",
+          "error_type": "FileWriteProtected"
+        }
+      ]
+    },
+    {
+      "instance_id": "karpetrosyan__hishel-445",
+      "record_sha256": "32e0d017ae7b989032b363c3c7ea9e94e5dd84c944007fcc3780306fd75072b6",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 12,
+          "origin": "public_file_write_guard",
+          "error_type": "FileWriteProtected"
+        }
+      ]
+    },
+    {
+      "instance_id": "Taxuspt__garmin_mcp-314",
+      "record_sha256": "b15c1dbb496547b4b4b52628657643ad67020e80484fa9195237038947c31df7",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 12,
+          "origin": "public_file_write_guard",
+          "error_type": "FileWriteProtected"
+        }
+      ]
+    },
+    {
+      "instance_id": "Bachmann1234__diff_cover-617",
+      "record_sha256": "c43d048d9a23e72e37e20df631a2ea8d9ed6037f081e42aeaaf206c184506e75",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 11,
+          "origin": "public_source_edit_guard",
+          "error_type": "SourceNotObserved"
+        },
+        {
+          "index": 15,
+          "origin": "public_source_edit_guard",
+          "error_type": "SourceNotObserved"
+        }
+      ]
+    },
+    {
+      "instance_id": "netboxlabs__netbox-mcp-server-144",
+      "record_sha256": "99b0d2ab72d13bfa4dcef63550b9d252a387578463f5d4225c879cffed31ce9c",
+      "only_first_gate_origin_mismatch": true,
+      "guard_observations": [
+        {
+          "index": 12,
+          "origin": "public_file_write_guard",
+          "error_type": "FileWriteProtected"
+        }
+      ]
+    }
+  ],
+  "no_source_or_record_mutation": true,
+  "approved_count_unchanged": 63,
+  "scope": "First failed lineage comparison only. No altered audit, promotion, claim of remaining-gate acceptance or research rerun."
+}
