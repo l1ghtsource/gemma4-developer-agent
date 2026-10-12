@@ -10,7 +10,7 @@ import pytest
 from gemma4_agent.data_pipeline import dependency_budget as budgets
 from gemma4_agent.data_pipeline import native_environment, package_builder, wheelhouse
 from gemma4_agent.data_pipeline.environment import EnvironmentPlan
-from gemma4_agent.data_pipeline.mass_verification import VerificationQueue
+from gemma4_agent.data_pipeline.mass_verification import PackageNetwork, VerificationQueue
 from gemma4_agent.data_pipeline.models import Candidate, sha256, write_json
 
 
@@ -117,7 +117,7 @@ def test_completed_wheelhouse_bypasses_busy_network_slots_and_checks_hashes(
             pytest.fail("No download slot was reserved")
 
     monkeypatch.setattr(wheelhouse, "_PACKAGE_SLOTS", UnavailableSlots())
-    with budgets.dependency_budget(300):
+    with budgets.dependency_budget(300, network_available=False):
         assert wheelhouse.prepare_wheelhouse(requirements, tmp_path, "proxy") == (
             root,
             requirements,
@@ -125,6 +125,31 @@ def test_completed_wheelhouse_bypasses_busy_network_slots_and_checks_hashes(
     wheel.write_bytes(b"changed package")
     with pytest.raises(ValueError, match="Frozen wheel changed"):
         wheelhouse.prepare_wheelhouse(requirements, tmp_path, "proxy")
+
+
+def test_package_outage_preserves_incomplete_cache_and_yields(
+    tmp_path: Path,
+) -> None:
+    key = sha256(json.dumps({"requirements": ["pkg==1"], "pytorch_cpu": False, "policy": 2}))
+    root = tmp_path / key
+    root.mkdir()
+    partial = root / "pkg.whl"
+    partial.write_bytes(b"partial staging")
+    with (
+        pytest.raises(budgets.DependencyDeferred, match="package_network_unavailable"),
+        budgets.dependency_budget(300, network_available=False),
+    ):
+        wheelhouse.prepare_wheelhouse(["pkg==1"], tmp_path, "proxy")
+    assert partial.read_bytes() == b"partial staging"
+
+
+def test_busy_health_probe_does_not_block_other_workers() -> None:
+    network = PackageNetwork("proxy")
+    network.available = True
+    with network.lock:
+        assert network.healthy()
+        network.available = False
+        assert not network.healthy()
 
 
 def test_package_deadline_reaps_container_and_keeps_timeout_evidence(

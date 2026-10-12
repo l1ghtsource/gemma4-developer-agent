@@ -130,7 +130,9 @@ class PackageNetwork:
         self.available = False
 
     def healthy(self) -> bool:
-        with self.lock:
+        if not self.lock.acquire(blocking=False):
+            return self.available
+        try:
             if time.monotonic() - self.checked < 60:
                 return self.available
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({"https": self.proxy}))
@@ -141,6 +143,8 @@ class PackageNetwork:
                 self.available = False
             self.checked = time.monotonic()
             return self.available
+        finally:
+            self.lock.release()
 
 
 class VerificationQueue:
@@ -453,14 +457,15 @@ def process_job(
     max_attempts: int,
     code_hash: str,
     dependency_seconds: float = 300,
+    network_available: bool = True,
 ) -> tuple[str, Path, str]:
     root = output / "attempts" / candidate.task_id / str(job["attempts"])
     root.mkdir(parents=True, exist_ok=True)
-    prepare_candidate(source, root, candidate)
     extras_path = output / "extra-dependencies" / (candidate.task_id + ".json")
     extras = json.loads(extras_path.read_text()) if extras_path.exists() else []
     with dependency_budget(
-        min(1800, dependency_seconds * 2 ** min(job.get("budget_deferrals", 0), 3))
+        min(1800, dependency_seconds * 2 ** min(job.get("budget_deferrals", 0), 3)),
+        network_available=network_available,
     ):
         plan, wheels, pins, native_image, python_version = prepare_native_environment(
             source / "candidates" / candidate.task_id / "snapshot.tgz",
@@ -472,6 +477,7 @@ def process_job(
             receipt=root / "dependency-profile.json",
             progress_key=environment_inputs_hash(output, candidate.task_id, code_hash),
         )
+    prepare_candidate(source, root, candidate)
     requirements = sorted(set(plan.requirements + extras))
     write_json(
         root / "environment-plan.json",
@@ -714,13 +720,12 @@ def run_mass(
             while True:
                 if stop_workers.is_set() or (output / "stop-after-active-jobs").exists():
                     return
-                if not network.healthy():
+                network_available = network.healthy()
+                if not network_available:
                     write_json(
                         output / "package-network.json",
                         {"status": "waiting_for_package_network", "queue_preserved": True},
                     )
-                    time.sleep(10)
-                    continue
                 if shutil.disk_usage(output).free < minimum_free_gib * 1024**3:
                     write_json(
                         output / "capacity-stop.json",
@@ -756,6 +761,7 @@ def run_mass(
                         max_attempts=attempt_limits[job["task_id"]],
                         code_hash=code_hash,
                         dependency_seconds=dependency_seconds,
+                        network_available=network_available,
                     )
                 except DependencyDeferred as error:
                     path = root / "dependency-deferred.json"

@@ -273,6 +273,9 @@ jobs when no slow job is eligible. Ready wheelhouses bypass package download slo
 `--dependency-seconds` and `--slow-workers` configure this scheduling policy.
 `status.json` reports cooling-down pending jobs as `deferred_pending`; they are
 included in the pending total and never count as accepted or rejected outcomes.
+Package-network outages defer only unfinished environments; ready cached environments
+continue offline verification. A single health probe runs at a time, while other
+workers use its last result without waiting for the network probe lock.
 The resolver defaults to Linux Python 3.12 wheels, freezes exact versions and
 validates CDN hashes. An optional `native-python-images.json` in the verification
 run declares ordered `{version, image}` profiles with exact interpreter versions

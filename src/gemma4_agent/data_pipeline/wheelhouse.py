@@ -18,6 +18,7 @@ from gemma4_agent.data_pipeline.dependency_budget import (
     dependency_file_lock,
     dependency_slot,
     remaining_timeout,
+    require_package_network,
 )
 from gemma4_agent.data_pipeline.models import sha256, write_json
 from gemma4_agent.data_pipeline.package_builder import isolated_package_command
@@ -207,6 +208,7 @@ def _prepare_wheelhouse(
                 if sha256((root / filename).read_bytes()) != digest:
                     raise ValueError("Frozen wheel changed")
             return root, record["install"]
+        require_package_network()
         with dependency_slot(_PACKAGE_SLOTS):
             # Interrupted resolutions may leave wheels for a previous set of pins.
             # Completed wheelhouses are immutable; only incomplete staging links are removed.

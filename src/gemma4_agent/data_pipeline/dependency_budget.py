@@ -14,6 +14,7 @@ class DependencyDeferred(RuntimeError):
 
 
 _DEADLINE: ContextVar[float | None] = ContextVar("dependency_deadline", default=None)
+_NETWORK_AVAILABLE: ContextVar[bool] = ContextVar("dependency_network_available", default=True)
 
 
 def remaining_timeout(default: float) -> float:
@@ -30,11 +31,17 @@ def check_dependency_budget() -> None:
     remaining_timeout(1)
 
 
+def require_package_network() -> None:
+    if not _NETWORK_AVAILABLE.get():
+        raise DependencyDeferred("package_network_unavailable")
+
+
 @contextmanager
-def dependency_budget(seconds: float) -> Iterator[None]:
+def dependency_budget(seconds: float, *, network_available: bool = True) -> Iterator[None]:
     if seconds <= 0:
         raise ValueError("Dependency time budget must be positive")
     token = _DEADLINE.set(time.monotonic() + seconds)
+    network_token = _NETWORK_AVAILABLE.set(network_available)
     try:
         try:
             yield
@@ -45,6 +52,7 @@ def dependency_budget(seconds: float) -> Iterator[None]:
         check_dependency_budget()
     finally:
         _DEADLINE.reset(token)
+        _NETWORK_AVAILABLE.reset(network_token)
 
 
 @contextmanager
