@@ -12,7 +12,7 @@ import httpx
 
 from gemma4_agent.traces.harness import MODEL_ALIAS
 from gemma4_agent.traces.serving import gpu_memory
-from gemma4_agent.training.adapter import ADAPTER_NAME, adapter_problems, zero_lora_b
+from gemma4_agent.training.adapter import ADAPTER_NAME, FILES, adapter_problems, zero_lora_b
 from gemma4_agent.training.compare import render as render_report
 from gemma4_agent.training.compare import report as compare_report
 from gemma4_agent.training.data import (
@@ -106,11 +106,13 @@ def export_examples(
 
 
 def limit_gpus(gpus: list[int]) -> dict[int, str]:
-    """Show this process only `gpus` and keep each of them at least the reserve free.
+    """Show this process only `gpus`, numbered as nvidia-smi does, and keep each at least the
+    reserve free.
 
     Returns `max_memory` for weight placement; the per-process memory fraction bounds
     activations and optimizer state too.
     """
+    os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
     os.environ["CUDA_VISIBLE_DEVICES"] = ",".join(str(gpu) for gpu in gpus)
     memory = gpu_memory(gpus)
     max_memory = training_memory({gpu: free for gpu, (free, _total) in memory.items()})
@@ -124,13 +126,21 @@ def limit_gpus(gpus: list[int]) -> dict[int, str]:
 
 
 def package_candidate(control: Path, adapter: Path, output: Path, name: str = ADAPTER_NAME) -> Path:
-    """The control package plus the adapter, selected by `adapter:` after the model line."""
+    """The control package plus the adapter's two competition files, selected by `adapter:`.
+
+    The adapter is checked first; one with problems is refused before anything is created.
+    """
     text = (control / "agent.yaml").read_text()
     line = f"model: {MODEL_ALIAS}\n"
     if line not in text:
         raise ValueError(f"{control / 'agent.yaml'} does not declare model {MODEL_ALIAS}")
+    if problems := adapter_problems(adapter):
+        raise ValueError(f"{adapter} cannot ship: {'; '.join(problems)}")
     shutil.copytree(control, output)
-    shutil.copytree(adapter, output / "adapters" / name)
+    shipped = output / "adapters" / name
+    shipped.mkdir(parents=True)
+    for file in FILES:
+        shutil.copy2(adapter / file, shipped / file)
     (output / "agent.yaml").write_text(text.replace(line, line + f"adapter: {name}\n", 1))
     return output
 
@@ -217,10 +227,12 @@ def command_same_completions(args: argparse.Namespace) -> int:
 
 
 def command_train(args: argparse.Namespace) -> int:
+    log_path = args.output / "train_log.jsonl"
+    if log_path.exists():
+        raise ValueError(f"{log_path} exists; use a new output directory")
     examples = read_examples(args.examples)
     max_memory = limit_gpus(args.gpus)
     args.output.mkdir(parents=True, exist_ok=True)
-    log_path = args.output / "train_log.jsonl"
 
     def log(record: dict[str, Any]) -> None:
         with log_path.open("a") as handle:

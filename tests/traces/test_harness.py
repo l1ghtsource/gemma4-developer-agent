@@ -1,3 +1,4 @@
+import os
 import sys
 import types
 from pathlib import Path
@@ -109,3 +110,54 @@ def test_write_submission_keeps_the_adapters(tmp_path: Path) -> None:
     (source / "adapters/compact-v1/adapter_config.json").write_text("{}")
     write_submission(source, tmp_path / "out", BOUNDED)
     assert (tmp_path / "out/adapters/compact-v1/adapter_config.json").is_file()
+
+
+def make_package_with_adapter(root: Path) -> Path:
+    package = make_package(root)
+    adapter = package / "adapters/compact-v1"
+    adapter.mkdir(parents=True)
+    (adapter / "adapter_config.json").write_text("{}")
+    (adapter / "adapter_model.safetensors").write_bytes(b"weights")
+    return package
+
+
+def inode(path: Path) -> int:
+    return path.stat().st_ino
+
+
+def test_write_submission_links_the_adapter_weights_and_copies_the_rest(tmp_path: Path) -> None:
+    source = make_package_with_adapter(tmp_path)
+    target = tmp_path / "out"
+    write_submission(source, target, UNBOUNDED)
+    weights = "adapters/compact-v1/adapter_model.safetensors"
+    assert inode(target / weights) == inode(source / weights)
+    assert (target / weights).read_bytes() == b"weights"
+    for name in ["adapters/compact-v1/adapter_config.json", "agent.yaml", "prompts/system.md"]:
+        assert inode(target / name) != inode(source / name)
+    assert "max_time_minutes: 30.0" in (target / "eval_config.yaml").read_text()
+    assert "max_time_minutes: 6.0" in (source / "eval_config.yaml").read_text()
+
+
+def test_write_submission_links_only_safetensors_under_adapters(tmp_path: Path) -> None:
+    source = make_package_with_adapter(tmp_path)
+    (source / "prompts/notes.safetensors").write_bytes(b"not an adapter")
+    (source / "adapters/compact-v1/README.txt").write_text("notes")
+    target = tmp_path / "out"
+    write_submission(source, target, BOUNDED)
+    for name in ["prompts/notes.safetensors", "adapters/compact-v1/README.txt"]:
+        assert inode(target / name) != inode(source / name)
+
+
+def test_write_submission_copies_the_weights_when_linking_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(source: str, target: str) -> None:
+        raise OSError("cross-device link")
+
+    monkeypatch.setattr(os, "link", refuse)
+    source = make_package_with_adapter(tmp_path)
+    target = tmp_path / "out"
+    write_submission(source, target, BOUNDED)
+    weights = "adapters/compact-v1/adapter_model.safetensors"
+    assert (target / weights).read_bytes() == b"weights"
+    assert inode(target / weights) != inode(source / weights)

@@ -45,9 +45,10 @@ def memory_fraction(
 
 
 def replica_environment(base: dict[str, str], gpu: int, cuda_compat: Path | None) -> dict[str, str]:
-    """Pin one replica to its GPU, keep it offline and put the CUDA compat libraries first."""
+    """Pin one replica to its nvidia-smi-numbered GPU, keep it offline, compat libraries first."""
     environment = base | {
         "CUDA_VISIBLE_DEVICES": str(gpu),
+        "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
         "GLOO_SOCKET_IFNAME": "lo",
         "NCCL_SOCKET_IFNAME": "lo",
         "VLLM_HOST_IP": "127.0.0.1",

@@ -129,3 +129,27 @@ def test_build_examples_counts_what_it_skips() -> None:
     assert [example.key for example in examples] == ["t:agent:0"]
     assert skipped == {"too_long": 1}
     assert sum(label != IGNORE for label in examples[0].labels) > 0
+
+
+def test_build_examples_counts_rows_whose_rendering_is_not_prefix_stable() -> None:
+    def unstable_for_bad_tasks(
+        messages: list[dict[str, Any]], tools: list[dict[str, Any]], generation: bool
+    ) -> str:
+        text = render(messages, tools, generation)
+        return text + f"[{len(messages)}]" if messages[1]["content"] == "bad" else text
+
+    good = {
+        "task_id": "t",
+        "row_kind": "agent",
+        "segment": 0,
+        "loss_from": 2,
+        "messages": EPISODE,
+        "tools": [],
+    }
+    bad = good | {
+        "task_id": "bad",
+        "messages": [EPISODE[0], {"role": "user", "content": "bad"}, *EPISODE[2:]],
+    }
+    examples, skipped = build_examples([bad, good], unstable_for_bad_tasks, characters)
+    assert [example.key for example in examples] == ["t:agent:0"]
+    assert skipped == {"prefix_mismatch": 1}

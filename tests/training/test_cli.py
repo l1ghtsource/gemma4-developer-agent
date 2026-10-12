@@ -58,15 +58,42 @@ def strict_json(path: Path) -> Any:
 
 
 def test_package_adds_the_adapter_and_selects_it(tmp_path: Path) -> None:
-    adapter = tmp_path / "adapter"
-    adapter.mkdir()
-    (adapter / "adapter_config.json").write_text("{}")
-    (adapter / "adapter_model.safetensors").write_bytes(b"x")
+    adapter = write_adapter(tmp_path / "adapter", GOOD)
     out = package_candidate(control_package(tmp_path), adapter, tmp_path / "candidate")
     text = (out / "agent.yaml").read_text()
     assert "model: gemma-4-31b-it-qat-w4a16-ct\nadapter: compact-v1\n" in text
     assert "!include prompts/system.md" in text
-    assert (out / "adapters/compact-v1/adapter_model.safetensors").read_bytes() == b"x"
+    shipped = out / "adapters/compact-v1/adapter_model.safetensors"
+    assert shipped.read_bytes() == (adapter / "adapter_model.safetensors").read_bytes()
+
+
+def test_package_ships_only_the_two_competition_files(tmp_path: Path) -> None:
+    adapter = write_adapter(tmp_path / "adapter", GOOD)
+    (adapter / "README.md").write_text("model card")
+    (adapter / "checkpoint").mkdir()
+    (adapter / "checkpoint/optimizer.pt").write_bytes(b"state")
+    out = package_candidate(control_package(tmp_path), adapter, tmp_path / "candidate")
+    assert sorted(path.name for path in (out / "adapters/compact-v1").iterdir()) == [
+        "adapter_config.json",
+        "adapter_model.safetensors",
+    ]
+
+
+def test_package_refuses_an_adapter_with_problems_before_creating_anything(
+    tmp_path: Path,
+) -> None:
+    vision = GOOD | {
+        "base_model.model.model.vision_tower.encoder.layers.0.q_proj.lora_A.weight": b"\x00" * 4
+    }
+    control = control_package(tmp_path)
+    adapter = write_adapter(tmp_path / "adapter", vision)
+    with pytest.raises(ValueError, match="vision_tower"):
+        package_candidate(control, adapter, tmp_path / "candidate")
+    assert not (tmp_path / "candidate").exists()
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(ValueError, match=r"missing adapter_config\.json"):
+        package_candidate(control, tmp_path / "empty", tmp_path / "candidate")
+    assert not (tmp_path / "candidate").exists()
 
 
 def test_package_rejects_a_control_for_another_model(tmp_path: Path) -> None:
@@ -224,15 +251,20 @@ def test_limit_gpus_pins_the_devices_and_caps_every_process_fraction(
 
     def fake_memory(gpus: list[int]) -> dict[int, tuple[int, int]]:
         seen.append(os.environ["CUDA_VISIBLE_DEVICES"])
+        order.append(os.environ["CUDA_DEVICE_ORDER"])
         assert gpus == [7, 6]
         return {7: (60000, 81559), 6: (64000, 81559)}
 
+    order: list[str] = []
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
+    monkeypatch.setenv("CUDA_DEVICE_ORDER", "FASTEST_FIRST")
     monkeypatch.setitem(sys.modules, "torch", fake_torch(calls))
     monkeypatch.setattr(cli, "gpu_memory", fake_memory)
     assert limit_gpus([7, 6]) == {0: "53856MiB", 1: "57856MiB"}
     assert os.environ["CUDA_VISIBLE_DEVICES"] == "7,6"
+    assert os.environ["CUDA_DEVICE_ORDER"] == "PCI_BUS_ID"
     assert seen == ["7,6"]
+    assert order == ["PCI_BUS_ID"]
     assert calls == [(0.66, 0), (0.709, 1)]
     budget = json.loads(capsys.readouterr().err)
     assert budget == {
@@ -301,6 +333,30 @@ def test_train_logs_every_record_and_prints_the_final_adapter(
     assert given["max_memory"] == {0: "20000MiB", 1: "30000MiB"}
     records = [json.loads(line) for line in (output / "train_log.jsonl").read_text().splitlines()]
     assert records == [{"devices": ["0", "1"]}, {"epoch": 1, "step": 1, "loss": 2.5}]
+
+
+def test_train_refuses_an_output_directory_that_already_has_a_log(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr(cli, "limit_gpus", lambda gpus: calls.append("limit_gpus") or {})
+    monkeypatch.setattr(cli, "train", lambda *args: calls.append("train"))
+    output = tmp_path / "run"
+    output.mkdir()
+    (output / "train_log.jsonl").write_text('{"epoch": 1}\n')
+    arguments = [
+        "train",
+        "--model-dir",
+        "model",
+        "--examples",
+        str(write_examples(tmp_path / "e.jsonl", [example(2, 5)])),
+        "--output",
+        str(output),
+    ]
+    with pytest.raises(ValueError, match=r"train_log\.jsonl exists; use a new output directory"):
+        main(arguments)
+    assert calls == []
+    assert (output / "train_log.jsonl").read_text() == '{"epoch": 1}\n'
 
 
 def parity_examples(tmp_path: Path, count: int = 9) -> Path:

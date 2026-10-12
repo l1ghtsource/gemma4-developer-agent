@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -30,9 +31,30 @@ BOUNDED = Profile("bounded", 6.0, 40, 60, 60, 0.2)
 UNBOUNDED = Profile("unbounded", 30.0, 150, 200, 300, 0.6)
 
 
+def link_adapter_weights(root: Path) -> Callable[[str, str], str]:
+    """A `copytree` copy function that hard-links adapter weights under `root` and copies the rest."""
+
+    def copy(source: str, target: str) -> str:
+        parts = Path(source).relative_to(root).parts
+        if parts[0] == "adapters" and parts[-1].endswith(".safetensors"):
+            try:
+                os.link(source, target)
+            except OSError:
+                pass
+            else:
+                return target
+        return shutil.copy2(source, target)
+
+    return copy
+
+
 def write_submission(source: Path, target: Path, profile: Profile) -> None:
-    """Copy a packaged agent and change only its budget and root temperature."""
-    shutil.copytree(source, target)
+    """Copy a packaged agent and change only its budget and root temperature.
+
+    Adapter weights are hard-linked, not copied: each job would otherwise hold its own
+    copy of up to 3 GiB. The files rewritten below are copies, never links.
+    """
+    shutil.copytree(source, target, copy_function=link_adapter_weights(source))
     budget = {
         "evaluation": {
             "max_time_minutes": profile.max_time_minutes,

@@ -87,6 +87,7 @@ def test_replica_environment_prepends_the_compat_libraries() -> None:
     environment = replica_environment({"LD_LIBRARY_PATH": "/x"}, 7, Path("/c"))
     assert environment["LD_LIBRARY_PATH"] == "/c:/x"
     assert environment["CUDA_VISIBLE_DEVICES"] == "7"
+    assert environment["CUDA_DEVICE_ORDER"] == "PCI_BUS_ID"
     assert environment["HF_HUB_OFFLINE"] == "1"
     assert environment["VLLM_HOST_IP"] == "127.0.0.1"
 
@@ -130,6 +131,7 @@ def test_start_servers_logs_into_a_fresh_run_directory(
         second_log.parent,
     ]
     assert first[0].build_env()["CUDA_VISIBLE_DEVICES"] == "6"
+    assert first[0].build_env()["CUDA_DEVICE_ORDER"] == "PCI_BUS_ID"
 
 
 def test_start_servers_stops_every_replica_when_one_fails(
