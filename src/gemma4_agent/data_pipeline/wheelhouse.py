@@ -1,4 +1,3 @@
-import fcntl
 import json
 import os
 import shutil
@@ -14,6 +13,12 @@ from packaging.requirements import Requirement
 from packaging.tags import compatible_tags, cpython_tags
 from packaging.utils import parse_wheel_filename
 
+from gemma4_agent.data_pipeline.dependency_budget import (
+    check_dependency_budget,
+    dependency_file_lock,
+    dependency_slot,
+    remaining_timeout,
+)
 from gemma4_agent.data_pipeline.models import sha256, write_json
 from gemma4_agent.data_pipeline.package_builder import isolated_package_command
 from gemma4_agent.data_pipeline.package_cache import retain_source_wheels
@@ -75,7 +80,7 @@ def download_package(
     if offset and sha256(partial.read_bytes()) == digest:
         return
     request = urllib.request.Request(url, headers={"Range": f"bytes={offset}-"} if offset else {})
-    with opener.open(request, timeout=30) as response:
+    with opener.open(request, timeout=remaining_timeout(30)) as response:
         resume = response.status == 206 and offset > 0
         if resume and not str(response.headers.get("Content-Range", "")).startswith(
             f"bytes {offset}-"
@@ -87,6 +92,7 @@ def download_package(
         received = 0
         with partial.open("ab" if resume else "wb") as out:
             while chunk := response.read1(1024 * 1024):
+                check_dependency_budget()
                 received += len(chunk)
                 if offset + received > maximum_bytes:
                     raise ValueError("Environment wheel download exceeds 2 GiB")
@@ -146,7 +152,7 @@ def prepare_wheelhouse(
     with _PREPARATION_LOCK:
         preparation = _PREPARATION_LOCKS.setdefault(key, threading.Lock())
     # Followers of an in-flight environment wait before reserving network slots.
-    with preparation, _PACKAGE_SLOTS:
+    with dependency_slot(preparation):
         return _prepare_wheelhouse(
             requirements,
             cache,
@@ -188,7 +194,7 @@ def _prepare_wheelhouse(
     root = cache / key
     root.mkdir(parents=True, exist_ok=True)
     with (root / "lease.lock").open("a") as lease:
-        fcntl.flock(lease, fcntl.LOCK_EX)
+        dependency_file_lock(lease)
         complete = root / "complete.json"
         if complete.exists():
             record = json.loads(complete.read_text())
@@ -201,240 +207,252 @@ def _prepare_wheelhouse(
                 if sha256((root / filename).read_bytes()) != digest:
                     raise ValueError("Frozen wheel changed")
             return root, record["install"]
-        # Interrupted resolutions may leave wheels for a previous set of pins.
-        # Completed wheelhouses are immutable; only incomplete staging links are removed.
-        for staged in root.glob("*.whl"):
-            staged.unlink()
-        if sources:
-            retain_source_wheels(root)
-        shutil.rmtree(root / "built", ignore_errors=True)
-        if sources:
-            if source_builder_image is None:
-                raise ValueError("Source dependencies require a pinned package builder")
-            return build_source_wheelhouse(
-                root,
-                requirements,
-                snapshot=source_snapshot,
-                image=source_builder_image,
-                proxy=proxy,
-                python_version=python_version,
-            )
-        request = root / "requirements.in"
-        request.write_text("\n".join(requirements) + "\n")
-        if cpu:
-            request = root / "pyproject.toml"
-            request.write_text(
-                '[project]\nname = "miner-environment"\nversion = "0.0.0"\n'
-                'requires-python = ">='
-                + python_version
-                + '"\ndependencies = '
-                + json.dumps(requirements)
-                + "\n[tool.uv.sources]\n"
-                + "".join(
-                    f'{name} = {{ index = "pytorch-cpu" }}\n' for name in sorted(PYTORCH_PACKAGES)
+        with dependency_slot(_PACKAGE_SLOTS):
+            # Interrupted resolutions may leave wheels for a previous set of pins.
+            # Completed wheelhouses are immutable; only incomplete staging links are removed.
+            for staged in root.glob("*.whl"):
+                staged.unlink()
+            if sources:
+                retain_source_wheels(root)
+            shutil.rmtree(root / "built", ignore_errors=True)
+            if sources:
+                if source_builder_image is None:
+                    raise ValueError("Source dependencies require a pinned package builder")
+                return build_source_wheelhouse(
+                    root,
+                    requirements,
+                    snapshot=source_snapshot,
+                    image=source_builder_image,
+                    proxy=proxy,
+                    python_version=python_version,
                 )
-                + '\n[[tool.uv.index]]\nname = "pytorch-cpu"\n'
-                'url = "https://download.pytorch.org/whl/cpu"\nexplicit = true\n'
-            )
-        environment = {
-            **os.environ,
-            "HTTPS_PROXY": proxy,
-            "HTTP_PROXY": proxy,
-            "NO_PROXY": "localhost,127.0.0.1",
-            "UV_CACHE_DIR": str(cache / "resolver-cache"),
-            "UV_CONCURRENT_BUILDS": "2",
-            "UV_CONCURRENT_DOWNLOADS": "4",
-            "RAYON_NUM_THREADS": "2",
-            "GOMAXPROCS": "2",
-        }
-        result = subprocess.run(
-            [
-                "uv",
-                "pip",
-                "compile",
-                "--no-config",
-                "--no-build",
-                "--no-header",
-                "--no-annotate",
-                "--python-version",
-                python_version,
-                "--python-platform",
-                f"x86_64-manylinux_2_{min(glibc_minor, 40)}",
-                "--index-url",
-                "https://pypi.org/simple",
-                str(request),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=180,
-            env=environment,
-        )
-        (root / "resolve.log").write_text(result.stdout + result.stderr)
-        if result.returncode:
-            if source_builder_image is None or "no usable wheels" not in " ".join(
-                result.stderr.split()
-            ):
-                raise RuntimeError("dependency_resolution_failed:" + result.stderr[-1400:])
-            result = isolated_package_command(
-                source_builder_image,
-                proxy,
-                root,
+            request = root / "requirements.in"
+            request.write_text("\n".join(requirements) + "\n")
+            if cpu:
+                request = root / "pyproject.toml"
+                request.write_text(
+                    '[project]\nname = "miner-environment"\nversion = "0.0.0"\n'
+                    'requires-python = ">='
+                    + python_version
+                    + '"\ndependencies = '
+                    + json.dumps(requirements)
+                    + "\n[tool.uv.sources]\n"
+                    + "".join(
+                        f'{name} = {{ index = "pytorch-cpu" }}\n'
+                        for name in sorted(PYTORCH_PACKAGES)
+                    )
+                    + '\n[[tool.uv.index]]\nname = "pytorch-cpu"\n'
+                    'url = "https://download.pytorch.org/whl/cpu"\nexplicit = true\n'
+                )
+            environment = {
+                **os.environ,
+                "HTTPS_PROXY": proxy,
+                "HTTP_PROXY": proxy,
+                "NO_PROXY": "localhost,127.0.0.1",
+                "UV_CACHE_DIR": str(cache / "resolver-cache"),
+                "UV_CONCURRENT_BUILDS": "2",
+                "UV_CONCURRENT_DOWNLOADS": "4",
+                "RAYON_NUM_THREADS": "2",
+                "GOMAXPROCS": "2",
+            }
+            result = subprocess.run(
                 [
+                    "uv",
                     "pip",
                     "compile",
                     "--no-config",
+                    "--no-build",
                     "--no-header",
                     "--no-annotate",
                     "--python-version",
                     python_version,
+                    "--python-platform",
+                    f"x86_64-manylinux_2_{min(glibc_minor, 40)}",
                     "--index-url",
                     "https://pypi.org/simple",
-                    "--output-file",
-                    "/job/isolated.lock",
-                    "/job/" + request.name,
+                    str(request),
                 ],
+                capture_output=True,
+                text=True,
+                timeout=remaining_timeout(180),
+                env=environment,
             )
-            (root / "isolated-resolve.log").write_text(result.stdout + result.stderr)
+            (root / "resolve.log").write_text(result.stdout + result.stderr)
             if result.returncode:
-                raise RuntimeError("isolated_dependency_resolution_failed:" + result.stderr[-1400:])
-            result.stdout = (root / "isolated.lock").read_text()
-        (root / "requirements.lock").write_text(result.stdout)
-        packages = locked_packages(result.stdout)
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({"https": proxy}))
-        files = {}
-        environment_bytes = 0
-        for name, version in packages:
-            metadata_cache = cache / "metadata" / (name + "-" + version + ".json")
-            metadata_cache.parent.mkdir(exist_ok=True)
-            with metadata_cache.with_suffix(".lock").open("a") as metadata_lease:
-                fcntl.flock(metadata_lease, fcntl.LOCK_EX)
-                if metadata_cache.exists():
-                    metadata = json.loads(metadata_cache.read_text())
-                else:
-                    if cpu and name.lower() in PYTORCH_PACKAGES:
-                        with opener.open(
-                            f"https://download.pytorch.org/whl/cpu/{name}/", timeout=60
-                        ) as response:
-                            metadata = {
-                                "urls": cpu_index_wheels(response.read().decode(), name, version)
-                            }
-                    else:
-                        with opener.open(
-                            f"https://pypi.org/pypi/{name}/{version}/json", timeout=60
-                        ) as response:
-                            metadata = json.load(response)
-                    write_json(metadata_cache, metadata)
-            try:
-                wheel = choose_wheel(metadata["urls"], python_version, glibc_minor)
-            except ValueError:
-                if source_builder_image is None:
-                    raise
-                wheel = next(
-                    (
-                        item
-                        for item in metadata["urls"]
-                        if item["packagetype"] == "sdist" and not item["yanked"]
-                    ),
-                    None,
-                )
-                if wheel is None:
-                    raise ValueError("No compatible wheel or source distribution") from None
-            url = str(wheel["url"])
-            if (
-                cpu
-                and name.lower() in PYTORCH_PACKAGES
-                and urlparse(url).hostname == "download-r2.pytorch.org"
-            ):
-                url = url.replace(
-                    "https://download-r2.pytorch.org/", "https://download.pytorch.org/", 1
-                )
-            if urlparse(url).hostname not in PACKAGE_CDN_HOSTS or urlparse(url).scheme != "https":
-                raise ValueError("Wheel download is outside the package CDN")
-            if environment_bytes + int(wheel.get("size", 0)) > 8 * 1024**3:
-                raise ValueError(
-                    "Environment dependencies exceed 8 GiB; a specific profile is required"
-                )
-            filename = str(wheel["filename"])
-            if Path(filename).name != filename:
-                raise ValueError("Invalid wheel filename")
-            digest = str(wheel["digests"]["sha256"])
-            package_cache = cache / "files" / digest
-            package_cache.parent.mkdir(exist_ok=True)
-            with package_cache.with_suffix(".lock").open("a") as wheel_lease:
-                fcntl.flock(wheel_lease, fcntl.LOCK_EX)
-                if not package_cache.exists():
-                    partial = package_cache.with_suffix(".partial")
-                    download_package(opener, url.split("#", 1)[0], partial, digest)
-                    partial.replace(package_cache)
-                if sha256(package_cache.read_bytes()) != digest:
-                    raise ValueError("Cached wheel hash mismatch")
-                environment_bytes += package_cache.stat().st_size
-                if environment_bytes > 8 * 1024**3:
-                    raise ValueError(
-                        "Environment dependencies exceed 8 GiB; a specific profile is required"
-                    )
-                destination = root / filename
-                if not destination.exists():
-                    os.link(package_cache, destination)
-            if filename.endswith(".whl"):
-                files[filename] = digest
-            else:
-                built = isolated_package_command(
-                    source_builder_image or "",
+                if source_builder_image is None or "no usable wheels" not in " ".join(
+                    result.stderr.split()
+                ):
+                    raise RuntimeError("dependency_resolution_failed:" + result.stderr[-1400:])
+                result = isolated_package_command(
+                    source_builder_image,
                     proxy,
                     root,
                     [
-                        "build",
+                        "pip",
+                        "compile",
                         "--no-config",
-                        "--wheel",
-                        "--out-dir",
-                        "/job/built",
-                        "/job/" + filename,
+                        "--no-header",
+                        "--no-annotate",
+                        "--python-version",
+                        python_version,
+                        "--index-url",
+                        "https://pypi.org/simple",
+                        "--output-file",
+                        "/job/isolated.lock",
+                        "/job/" + request.name,
                     ],
                 )
-                (root / (filename + ".build.log")).write_text(built.stdout + built.stderr)
-                if built.returncode:
-                    raise RuntimeError("isolated_package_build_failed:" + built.stderr[-1400:])
-                expected_name = name.lower().replace("-", "_")
-                outputs = [
-                    file
-                    for file in (root / "built").glob("*.whl")
-                    if file.name.lower().startswith(expected_name + "-")
-                ]
-                if len(outputs) != 1:
-                    raise ValueError(
-                        "Isolated source build did not produce exactly one matching wheel"
+                (root / "isolated-resolve.log").write_text(result.stdout + result.stderr)
+                if result.returncode:
+                    raise RuntimeError(
+                        "isolated_dependency_resolution_failed:" + result.stderr[-1400:]
                     )
-                output = outputs[0]
-                built_hash = sha256(output.read_bytes())
-                if not (root / output.name).exists():
-                    shutil.copyfile(output, root / output.name)
-                files[output.name] = built_hash
-                write_json(
-                    root / (filename + ".provenance.json"),
-                    {
-                        "source_sha256": digest,
-                        "source_url": url,
-                        "wheel_sha256": built_hash,
-                        "builder_image": source_builder_image,
-                    },
-                )
-        install = [f"{name}=={version}" for name, version in packages]
-        if set(files) != {p.name for p in root.glob("*.whl")} or any(
-            sha256((root / name).read_bytes()) != digest for name, digest in files.items()
-        ):
-            raise ValueError("Wheelhouse has changed or contains unrecorded wheels")
-        write_json(
-            complete,
-            {
-                "requirements": requirements,
-                "install": install,
-                "files": files,
-                "target": "python" + "".join(python_version.split(".")[:2]) + "_linux_x86_64",
-                "python_version": python_version,
-                "glibc_minor": glibc_minor,
-                "pytorch_cpu": cpu,
-            },
-        )
-        shutil.rmtree(root / "built", ignore_errors=True)
-        return root, install
+                result.stdout = (root / "isolated.lock").read_text()
+            (root / "requirements.lock").write_text(result.stdout)
+            packages = locked_packages(result.stdout)
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({"https": proxy}))
+            files = {}
+            environment_bytes = 0
+            for name, version in packages:
+                check_dependency_budget()
+                metadata_cache = cache / "metadata" / (name + "-" + version + ".json")
+                metadata_cache.parent.mkdir(exist_ok=True)
+                with metadata_cache.with_suffix(".lock").open("a") as metadata_lease:
+                    dependency_file_lock(metadata_lease)
+                    if metadata_cache.exists():
+                        metadata = json.loads(metadata_cache.read_text())
+                    else:
+                        if cpu and name.lower() in PYTORCH_PACKAGES:
+                            with opener.open(
+                                f"https://download.pytorch.org/whl/cpu/{name}/",
+                                timeout=remaining_timeout(60),
+                            ) as response:
+                                metadata = {
+                                    "urls": cpu_index_wheels(
+                                        response.read().decode(), name, version
+                                    )
+                                }
+                        else:
+                            with opener.open(
+                                f"https://pypi.org/pypi/{name}/{version}/json",
+                                timeout=remaining_timeout(60),
+                            ) as response:
+                                metadata = json.load(response)
+                        write_json(metadata_cache, metadata)
+                try:
+                    wheel = choose_wheel(metadata["urls"], python_version, glibc_minor)
+                except ValueError:
+                    if source_builder_image is None:
+                        raise
+                    wheel = next(
+                        (
+                            item
+                            for item in metadata["urls"]
+                            if item["packagetype"] == "sdist" and not item["yanked"]
+                        ),
+                        None,
+                    )
+                    if wheel is None:
+                        raise ValueError("No compatible wheel or source distribution") from None
+                url = str(wheel["url"])
+                if (
+                    cpu
+                    and name.lower() in PYTORCH_PACKAGES
+                    and urlparse(url).hostname == "download-r2.pytorch.org"
+                ):
+                    url = url.replace(
+                        "https://download-r2.pytorch.org/", "https://download.pytorch.org/", 1
+                    )
+                if (
+                    urlparse(url).hostname not in PACKAGE_CDN_HOSTS
+                    or urlparse(url).scheme != "https"
+                ):
+                    raise ValueError("Wheel download is outside the package CDN")
+                if environment_bytes + int(wheel.get("size", 0)) > 8 * 1024**3:
+                    raise ValueError(
+                        "Environment dependencies exceed 8 GiB; a specific profile is required"
+                    )
+                filename = str(wheel["filename"])
+                if Path(filename).name != filename:
+                    raise ValueError("Invalid wheel filename")
+                digest = str(wheel["digests"]["sha256"])
+                package_cache = cache / "files" / digest
+                package_cache.parent.mkdir(exist_ok=True)
+                with package_cache.with_suffix(".lock").open("a") as wheel_lease:
+                    dependency_file_lock(wheel_lease)
+                    if not package_cache.exists():
+                        partial = package_cache.with_suffix(".partial")
+                        download_package(opener, url.split("#", 1)[0], partial, digest)
+                        partial.replace(package_cache)
+                    if sha256(package_cache.read_bytes()) != digest:
+                        raise ValueError("Cached wheel hash mismatch")
+                    environment_bytes += package_cache.stat().st_size
+                    if environment_bytes > 8 * 1024**3:
+                        raise ValueError(
+                            "Environment dependencies exceed 8 GiB; a specific profile is required"
+                        )
+                    destination = root / filename
+                    if not destination.exists():
+                        os.link(package_cache, destination)
+                if filename.endswith(".whl"):
+                    files[filename] = digest
+                else:
+                    built = isolated_package_command(
+                        source_builder_image or "",
+                        proxy,
+                        root,
+                        [
+                            "build",
+                            "--no-config",
+                            "--wheel",
+                            "--out-dir",
+                            "/job/built",
+                            "/job/" + filename,
+                        ],
+                    )
+                    (root / (filename + ".build.log")).write_text(built.stdout + built.stderr)
+                    if built.returncode:
+                        raise RuntimeError("isolated_package_build_failed:" + built.stderr[-1400:])
+                    expected_name = name.lower().replace("-", "_")
+                    outputs = [
+                        file
+                        for file in (root / "built").glob("*.whl")
+                        if file.name.lower().startswith(expected_name + "-")
+                    ]
+                    if len(outputs) != 1:
+                        raise ValueError(
+                            "Isolated source build did not produce exactly one matching wheel"
+                        )
+                    output = outputs[0]
+                    built_hash = sha256(output.read_bytes())
+                    if not (root / output.name).exists():
+                        shutil.copyfile(output, root / output.name)
+                    files[output.name] = built_hash
+                    write_json(
+                        root / (filename + ".provenance.json"),
+                        {
+                            "source_sha256": digest,
+                            "source_url": url,
+                            "wheel_sha256": built_hash,
+                            "builder_image": source_builder_image,
+                        },
+                    )
+            install = [f"{name}=={version}" for name, version in packages]
+            if set(files) != {p.name for p in root.glob("*.whl")} or any(
+                sha256((root / name).read_bytes()) != digest for name, digest in files.items()
+            ):
+                raise ValueError("Wheelhouse has changed or contains unrecorded wheels")
+            write_json(
+                complete,
+                {
+                    "requirements": requirements,
+                    "install": install,
+                    "files": files,
+                    "target": "python" + "".join(python_version.split(".")[:2]) + "_linux_x86_64",
+                    "python_version": python_version,
+                    "glibc_minor": glibc_minor,
+                    "pytorch_cpu": cpu,
+                },
+            )
+            shutil.rmtree(root / "built", ignore_errors=True)
+            return root, install

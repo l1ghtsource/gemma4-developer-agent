@@ -49,17 +49,15 @@ def test_package_budget_limits_downloads_without_losing_waiting_jobs(
     second_entered = threading.Event()
     monkeypatch.setattr(wheelhouse, "_PACKAGE_SLOTS", threading.BoundedSemaphore(1))
 
-    def prepare(
-        requirements: list[str], *_args: object, **_kwargs: object
-    ) -> tuple[Path, list[str]]:
-        if requirements == ["first"]:
+    def resolve(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        if Path(command[-1]).read_text().strip() == "first":
             entered.set()
             assert release.wait(5)
         else:
             second_entered.set()
-        return tmp_path, requirements
+        return subprocess.CompletedProcess(command, 1, "", "resolver stopped")
 
-    monkeypatch.setattr(wheelhouse, "_prepare_wheelhouse", prepare)
+    monkeypatch.setattr(wheelhouse.subprocess, "run", resolve)
     with ThreadPoolExecutor(max_workers=2) as pool:
         first = pool.submit(wheelhouse.prepare_wheelhouse, ["first"], tmp_path, "proxy")
         assert entered.wait(5)
@@ -68,8 +66,10 @@ def test_package_budget_limits_downloads_without_losing_waiting_jobs(
             assert not second_entered.wait(0.1)
         finally:
             release.set()
-        assert first.result() == (tmp_path, ["first"])
-        assert second.result() == (tmp_path, ["second"])
+        with pytest.raises(RuntimeError, match="resolver stopped"):
+            first.result()
+        with pytest.raises(RuntimeError, match="resolver stopped"):
+            second.result()
 
 
 def test_retry_clears_only_incomplete_staging_wheels(

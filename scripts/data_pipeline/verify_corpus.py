@@ -20,6 +20,8 @@ def main() -> None:
     parser.add_argument("--max-attempts", type=int, default=3)
     parser.add_argument("--minimum-free-gib", type=int, default=200)
     parser.add_argument("--retry-environments", action="store_true")
+    parser.add_argument("--dependency-seconds", type=float, default=300)
+    parser.add_argument("--slow-workers", type=int)
     args = parser.parse_args()
     print(
         json.dumps(
@@ -35,6 +37,8 @@ def main() -> None:
                 max_attempts=args.max_attempts,
                 minimum_free_gib=args.minimum_free_gib,
                 retry_environments=args.retry_environments,
+                dependency_seconds=args.dependency_seconds,
+                slow_workers=args.slow_workers,
             ),
             indent=2,
         )

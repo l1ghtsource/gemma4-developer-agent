@@ -9,6 +9,11 @@ from packaging.specifiers import SpecifierSet
 from packaging.utils import canonicalize_name
 from packaging.version import Version
 
+from gemma4_agent.data_pipeline.dependency_budget import (
+    DependencyDeferred,
+    check_dependency_budget,
+    remaining_timeout,
+)
 from gemma4_agent.data_pipeline.dependency_errors import transient_dependency_failure
 from gemma4_agent.data_pipeline.environment import EnvironmentPlan, infer_environment
 from gemma4_agent.data_pipeline.models import Candidate, sha256, write_json
@@ -63,7 +68,23 @@ def prepare_native_environment(
     proxy: str,
     extras: list[str],
     receipt: Path,
+    progress_key: str | None = None,
 ) -> tuple[EnvironmentPlan, Path, list[str], str, str]:
+    progress_path = output / "dependency-progress" / (candidate.task_id + ".json")
+    progress = (
+        json.loads(progress_path.read_text()) if progress_key and progress_path.exists() else {}
+    )
+    if progress.get("input_sha256") != progress_key:
+        progress = {}
+    images = native_images(output, default_image)
+    start = next(
+        (
+            index
+            for index, image in enumerate(images)
+            if image["version"] == progress.get("version")
+        ),
+        0,
+    )
     runtime_constraints = []
     packages = []
     for value in extras:
@@ -73,7 +94,8 @@ def prepare_native_environment(
         else:
             packages.append(value)
     failures: list[dict[str, Any]] = []
-    for image in native_images(output, default_image):
+    for image in images[start:]:
+        check_dependency_budget()
         version = image["version"]
         minor = ".".join(version.split(".")[:2])
         plan = infer_environment(
@@ -90,6 +112,9 @@ def prepare_native_environment(
             continue
         first_plan = plan
         for branch in range(first_plan.dependency_branches):
+            if image["version"] == progress.get("version") and branch < progress.get("branch", 0):
+                continue
+            check_dependency_budget()
             plan = (
                 first_plan
                 if branch == 0
@@ -111,8 +136,14 @@ def prepare_native_environment(
                 {value for value in plan.requirements if value not in overridden_fallbacks}
                 | set(packages)
             )
+            if progress_key:
+                write_json(
+                    progress_path,
+                    {"input_sha256": progress_key, "version": version, "branch": branch},
+                )
             try:
                 for retry in range(3):
+                    check_dependency_budget()
                     try:
                         wheels, pins = prepare_wheelhouse(
                             requirements,
@@ -124,7 +155,10 @@ def prepare_native_environment(
                             snapshot=snapshot,
                         )
                         break
+                    except DependencyDeferred:
+                        raise
                     except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
+                        check_dependency_budget()
                         if not transient_dependency_failure(error) or retry == 2:
                             raise
                         failures.append(
@@ -138,7 +172,9 @@ def prepare_native_environment(
                         write_json(
                             receipt, {"state": "retrying_dependencies", "attempts": failures}
                         )
-                        time.sleep(retry + 1)
+                        time.sleep(remaining_timeout(retry + 1))
+            except DependencyDeferred:
+                raise
             except (RuntimeError, ValueError) as error:
                 failures.append({"version": version, "branch": branch, "reason": str(error)})
                 write_json(receipt, {"state": "unresolved", "attempts": failures})
@@ -169,6 +205,8 @@ def prepare_native_environment(
                 },
             )
             return plan, wheels, pins, image["image"], version
+    if progress_key:
+        progress_path.unlink(missing_ok=True)
     raise ValueError(
         "No prepared native Python profile satisfies dependencies: " + json.dumps(failures)
     )

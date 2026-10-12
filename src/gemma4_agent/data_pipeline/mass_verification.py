@@ -18,6 +18,7 @@ from typing import Any
 
 from gemma4_agent.data_pipeline.collection import assert_no_competition_overlap, freeze
 from gemma4_agent.data_pipeline.curation import development_candidates
+from gemma4_agent.data_pipeline.dependency_budget import DependencyDeferred, dependency_budget
 from gemma4_agent.data_pipeline.dependency_errors import transient_dependency_failure
 from gemma4_agent.data_pipeline.dependency_gate import (
     environment_inputs_hash,
@@ -152,6 +153,14 @@ class VerificationQueue:
             )
             if "priority" not in {row["name"] for row in db.execute("PRAGMA table_info(jobs)")}:
                 db.execute("ALTER TABLE jobs ADD COLUMN priority INTEGER NOT NULL DEFAULT 0")
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(jobs)")}
+            for name, kind in {
+                "ready_after": "REAL",
+                "deferrals": "INTEGER",
+                "budget_deferrals": "INTEGER",
+            }.items():
+                if name not in columns:
+                    db.execute(f"ALTER TABLE jobs ADD COLUMN {name} {kind} NOT NULL DEFAULT 0")
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -191,7 +200,11 @@ class VerificationQueue:
                 "UPDATE jobs SET state='pending' WHERE state IN ('environment_blocked','internal_error')"
             )
 
-    def claim(self, excluded_task_ids: set[str] | None = None) -> dict[str, Any] | None:
+    def claim(
+        self, excluded_task_ids: set[str] | None = None, *, lane: str = "all"
+    ) -> dict[str, Any] | None:
+        if lane not in {"all", "normal", "slow"}:
+            raise ValueError("Invalid verification queue lane")
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             excluded = sorted(excluded_task_ids or set())
@@ -201,10 +214,12 @@ class VerificationQueue:
                 else ""
             )
             row = db.execute(
-                "SELECT * FROM jobs WHERE state='pending'"
+                "SELECT * FROM jobs WHERE state='pending' AND ready_after<=?"
+                + (" AND budget_deferrals=0" if lane == "normal" else "")
                 + restriction
-                + " ORDER BY attempts,priority,task_id LIMIT 1",
-                excluded,
+                + (" ORDER BY (budget_deferrals>0) DESC," if lane == "slow" else " ORDER BY ")
+                + "attempts,priority,task_id LIMIT 1",
+                [time.time(), *excluded],
             ).fetchone()
             if row is None:
                 return None
@@ -213,6 +228,28 @@ class VerificationQueue:
                 (time.time(), row["task_id"]),
             )
             return dict(row, attempts=row["attempts"] + 1)
+
+    def defer(self, task_id: str, reason: str, result_path: Path) -> None:
+        with self.connect() as db:
+            row = db.execute("SELECT deferrals FROM jobs WHERE task_id=?", (task_id,)).fetchone()
+            if row is None:
+                raise ValueError("Unknown deferred task")
+            delay = min(
+                3600 if reason == "time_budget" else 300,
+                (300 if reason == "time_budget" else 30) * 2 ** min(row["deferrals"], 4),
+            )
+            db.execute(
+                "UPDATE jobs SET state='pending',ready_after=?,deferrals=deferrals+1,"
+                "budget_deferrals=budget_deferrals+?,result_path=?,detail=?,updated=? WHERE task_id=?",
+                (
+                    time.time() + delay,
+                    int(reason == "time_budget"),
+                    str(result_path),
+                    "Deferred dependency preparation: " + reason,
+                    time.time(),
+                    task_id,
+                ),
+            )
 
     def finish(self, task_id: str, state: str, result_path: Path | None, detail: str) -> None:
         if state not in TERMINAL | {"pending"}:
@@ -233,6 +270,10 @@ class VerificationQueue:
                 r["state"]: r["n"]
                 for r in db.execute("SELECT state,COUNT(*) n FROM jobs GROUP BY state")
             }
+            deferred = db.execute(
+                "SELECT COUNT(*) FROM jobs WHERE state='pending' AND ready_after>?",
+                (time.time(),),
+            ).fetchone()[0]
         total = sum(counts.values())
         unresolved = sum(counts.get(s, 0) for s in {"environment_blocked", "internal_error"})
         return {
@@ -240,6 +281,7 @@ class VerificationQueue:
             "states": counts,
             "accounted": sum(counts.get(s, 0) for s in TERMINAL),
             "pending": counts.get("pending", 0),
+            "deferred_pending": deferred,
             "running": counts.get("running", 0),
             "complete_attempts": counts.get("pending", 0) == counts.get("running", 0) == 0,
             "complete_execution": counts.get("pending", 0)
@@ -264,7 +306,7 @@ def retry_changed_environments(queue: VerificationQueue, output: Path, code_hash
         if not receipt.exists() or json.loads(receipt.read_text()).get("sha256") != current:
             with queue.connect() as db:
                 changed = db.execute(
-                    "UPDATE jobs SET state='pending',detail='Retry after dependency or runtime inputs changed',updated=? WHERE task_id=? AND state IN ('environment_blocked','internal_error')",
+                    "UPDATE jobs SET state='pending',ready_after=0,detail='Retry after dependency or runtime inputs changed',updated=? WHERE task_id=? AND state IN ('environment_blocked','internal_error')",
                     (time.time(), job["task_id"]),
                 )
                 retried += changed.rowcount
@@ -410,21 +452,26 @@ def process_job(
     debian: Path,
     max_attempts: int,
     code_hash: str,
+    dependency_seconds: float = 300,
 ) -> tuple[str, Path, str]:
     root = output / "attempts" / candidate.task_id / str(job["attempts"])
     root.mkdir(parents=True, exist_ok=True)
     prepare_candidate(source, root, candidate)
     extras_path = output / "extra-dependencies" / (candidate.task_id + ".json")
     extras = json.loads(extras_path.read_text()) if extras_path.exists() else []
-    plan, wheels, pins, native_image, python_version = prepare_native_environment(
-        source / "candidates" / candidate.task_id / "snapshot.tgz",
-        candidate,
-        output=output,
-        default_image=template.python_image,
-        proxy=proxy,
-        extras=extras,
-        receipt=root / "dependency-profile.json",
-    )
+    with dependency_budget(
+        min(1800, dependency_seconds * 2 ** min(job.get("budget_deferrals", 0), 3))
+    ):
+        plan, wheels, pins, native_image, python_version = prepare_native_environment(
+            source / "candidates" / candidate.task_id / "snapshot.tgz",
+            candidate,
+            output=output,
+            default_image=template.python_image,
+            proxy=proxy,
+            extras=extras,
+            receipt=root / "dependency-profile.json",
+            progress_key=environment_inputs_hash(output, candidate.task_id, code_hash),
+        )
     requirements = sorted(set(plan.requirements + extras))
     write_json(
         root / "environment-plan.json",
@@ -536,9 +583,16 @@ def run_mass(
     max_attempts: int = 3,
     minimum_free_gib: int = 200,
     retry_environments: bool = False,
+    dependency_seconds: float = 300,
+    slow_workers: int | None = None,
 ) -> dict[str, Any]:
     if not 1 <= workers <= 64:
         raise ValueError("Mass verification requires 1..64 workers")
+    if not 30 <= dependency_seconds <= 1800:
+        raise ValueError("Dependency time budget must be 30..1800 seconds")
+    slow_workers = min(4, workers - 1) if slow_workers is None else slow_workers
+    if not 0 <= slow_workers < workers:
+        raise ValueError("Slow workers must leave at least one normal worker")
     if "@sha256:" not in python_image:
         raise ValueError("Mass verification requires an immutable Python image digest")
     if not os.environ.get("DOCKER_HOST", "").endswith("/gemma4-miner/private-docker/docker.sock"):
@@ -641,6 +695,8 @@ def run_mass(
                 if (output / "native-python-images.json").exists()
                 else None,
                 "pid": os.getpid(),
+                "dependency_seconds": dependency_seconds,
+                "slow_workers": slow_workers,
                 "attempt_limits": attempt_limits,
             },
         )
@@ -654,7 +710,7 @@ def run_mass(
 
         stop_workers = threading.Event()
 
-        def worker() -> None:
+        def worker(lane: str) -> None:
             while True:
                 if stop_workers.is_set() or (output / "stop-after-active-jobs").exists():
                     return
@@ -672,9 +728,14 @@ def run_mass(
                     )
                     return
                 held = held_runtime_tasks(output) if rolling_dependencies else set()
-                job = queue.claim(held)
+                job = queue.claim(held, lane=lane)
                 if job is None:
-                    if rolling_dependencies and not queue.report()["complete_execution"]:
+                    report = queue.report()
+                    if (
+                        report["pending"]
+                        or report["running"]
+                        or (rolling_dependencies and not report["complete_execution"])
+                    ):
                         time.sleep(10)
                         continue
                     return
@@ -694,7 +755,19 @@ def run_mass(
                         debian=debian,
                         max_attempts=attempt_limits[job["task_id"]],
                         code_hash=code_hash,
+                        dependency_seconds=dependency_seconds,
                     )
+                except DependencyDeferred as error:
+                    path = root / "dependency-deferred.json"
+                    write_json(path, {"reason": error.reason, "cache_preserved": True})
+                    queue.defer(job["task_id"], error.reason, path)
+                    print(
+                        json.dumps(
+                            {"task_id": job["task_id"], "state": "deferred", "reason": error.reason}
+                        ),
+                        flush=True,
+                    )
+                    continue
                 except (RuntimeError, subprocess.TimeoutExpired, OSError) as error:
                     state = environment_failure_state(
                         error, job["attempts"], attempt_limits[job["task_id"]]
@@ -743,7 +816,12 @@ def run_mass(
                 )
 
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            futures = [pool.submit(worker) for _ in range(workers)]
+            futures = [
+                pool.submit(
+                    worker, "slow" if index < slow_workers else "normal" if slow_workers else "all"
+                )
+                for index in range(workers)
+            ]
             last_maintenance = time.monotonic()
             while any(not f.done() for f in futures):
                 failures = [
@@ -756,6 +834,8 @@ def run_mass(
                     stop_workers.set()
                 report = queue.report()
                 report["workers"] = workers
+                report["slow_workers"] = slow_workers
+                report["dependency_seconds"] = dependency_seconds
                 report["active_worker_loops"] = sum(not future.done() for future in futures)
                 report["failed_worker_loops"] = len(failures)
                 report["miner_paused"] = (output / "stop-after-active-jobs").exists()

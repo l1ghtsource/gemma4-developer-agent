@@ -72,7 +72,6 @@ def build_source_wheelhouse(
         "pip",
         "wheel",
         "--no-deps",
-        "--no-cache-dir",
         "--wheel-dir",
         "/job/built",
         "--requirement",
@@ -118,6 +117,7 @@ def build_source_wheelhouse(
         + "if partition_source_lock(root):\n subprocess.run("
         + repr(wheel_command)
         + ",check=True)\n"
+        + "import shutil\nfor cache in ('pip-cache','uv-cache'): shutil.rmtree(root/cache,ignore_errors=True)\n"
     )
     result = isolated_package_command(
         image, proxy, root, ["-c", script], python=True, snapshot=snapshot

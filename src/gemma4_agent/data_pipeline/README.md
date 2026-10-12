@@ -259,6 +259,20 @@ hashes, preserving existing execution evidence instead of repeating healthy runs
 The SQLite queue atomically claims jobs, recovers interrupted workers and prioritizes
 smaller snapshots without dropping larger candidates. Static snapshot metadata
 produces dependency plans; setup.py is parsed rather than executed by the controller.
+Dependency preparation has a wall-clock budget of 300 seconds by default, including
+cache and package-slot waits. Shared locks yield after five seconds. Expired jobs
+remain pending with durable cooldowns; saved wheels, download fragments and source
+locks survive. Matching environment inputs resume the selected Python profile and
+dependency branch. Input changes restart profile selection. Later budget-expired
+attempts receive longer budgets, capped at 1800 seconds. Package subprocess timeouts
+remove only their own builder container; cleanup and socket reads can add a short
+bounded interval beyond the preparation budget. Offline test limits remain separate.
+Four of the 32 workers handle budget-expired jobs; the other 28 handle normal jobs.
+Busy-cache deferrals remain in the normal lane. Slow workers can help with normal
+jobs when no slow job is eligible. Ready wheelhouses bypass package download slots.
+`--dependency-seconds` and `--slow-workers` configure this scheduling policy.
+`status.json` reports cooling-down pending jobs as `deferred_pending`; they are
+included in the pending total and never count as accepted or rejected outcomes.
 The resolver defaults to Linux Python 3.12 wheels, freezes exact versions and
 validates CDN hashes. An optional `native-python-images.json` in the verification
 run declares ordered `{version, image}` profiles with exact interpreter versions
