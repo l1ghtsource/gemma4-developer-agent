@@ -38,6 +38,10 @@ class CollectionConfig(StrictRecord):
     compression_preflight: bool = False
     compression_command_preflight: bool = False
     compression_command_errors: bool = False
+    compression_selection: Literal["retained", "omissions"] = "retained"
+    compression_retention: Literal["all_distinct", "causal"] = "all_distinct"
+    frozen_teacher_reuse: bool = False
+    review_requirement_evidence: bool = False
     guarded_file_tools: bool = False
     guarded_source_edits: bool = False
     teacher_student_budget_guidance: bool = False

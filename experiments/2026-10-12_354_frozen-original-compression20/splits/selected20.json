@@ -1,0 +1,52 @@
+{
+  "schema": "frozen_teacher_compression_search20_v1",
+  "parent_exp": "2026-10-11_353_glm-automatic-shell-probe-sft100",
+  "selection_seed": "compression-saved-originals-search20-v1",
+  "selection_rule": "All ten eligible parent compression losses, plus the ten SHA-256-lowest producer-accepted parent tasks under selection_seed + ':' + instance_id; execute in parent source order",
+  "compression_loss_ids": [
+    "googlecolab__google-colab-cli-65",
+    "timvink__mkdocs-git-revision-date-localized-plugin-165",
+    "MyreMylar__pygame_gui-566",
+    "dstl__Stone-Soup-1312",
+    "Snowflake-Labs__schemachange-355",
+    "teng-lin__notebooklm-py-2262",
+    "camelot-dev__camelot-789",
+    "jsonpath-ng__jsonpath-ng-241",
+    "samuelcolvin__dirty-equals-92",
+    "dj-stripe__dj-stripe-2234"
+  ],
+  "retention_control_ids": [
+    "aws__aws-sdk-pandas-3488",
+    "pyglet__pyglet-1506",
+    "inertiajs__inertia-django-89",
+    "fgmacedo__python-statemachine-605",
+    "lyonzin__knowledge-rag-178",
+    "SWE-agent__SWE-agent-1446",
+    "kiwiz__gkeepapi-153",
+    "darrenburns__posting-392",
+    "HKUDS__nanobot-5940",
+    "tekumara__fakesnow-388"
+  ],
+  "source_order_ids": [
+    "googlecolab__google-colab-cli-65",
+    "aws__aws-sdk-pandas-3488",
+    "pyglet__pyglet-1506",
+    "inertiajs__inertia-django-89",
+    "timvink__mkdocs-git-revision-date-localized-plugin-165",
+    "fgmacedo__python-statemachine-605",
+    "MyreMylar__pygame_gui-566",
+    "dstl__Stone-Soup-1312",
+    "Snowflake-Labs__schemachange-355",
+    "teng-lin__notebooklm-py-2262",
+    "lyonzin__knowledge-rag-178",
+    "camelot-dev__camelot-789",
+    "jsonpath-ng__jsonpath-ng-241",
+    "SWE-agent__SWE-agent-1446",
+    "samuelcolvin__dirty-equals-92",
+    "kiwiz__gkeepapi-153",
+    "darrenburns__posting-392",
+    "dj-stripe__dj-stripe-2234",
+    "HKUDS__nanobot-5940",
+    "tekumara__fakesnow-388"
+  ]
+}

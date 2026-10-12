@@ -281,3 +281,63 @@ def revise_cohort(
         raise ValueError("A revision changed the fixed tasks")
     write_json(output / "manifest.json", revised)
     return revised
+
+
+def copy_frozen_originals(parent: Path, output: Path) -> dict[str, Any]:
+    """Pin prior judgments and actual teacher executions for a compression-only study."""
+    if (output / "reused-inputs.json").exists():
+        raise ValueError("Frozen original inputs are already registered")
+    source = json.loads((parent / "status.json").read_text())
+    ids = [
+        json.loads(line)["instance_id"]
+        for line in (parent / "tasks.jsonl").read_text().splitlines()
+    ]
+    if source["planned"] != len(ids) or source["completed"] != len(ids):
+        raise ValueError("Every parent task must have a terminal outcome before reuse")
+    hashes: dict[str, str] = {}
+    for iid in ids:
+        original = parent / "artifacts" / iid
+        if not (original / "result.json").is_file():
+            raise ValueError("Parent task lacks terminal evidence: " + iid)
+        destination = output / "artifacts" / iid
+        destination.mkdir(parents=True)
+        if not (original / "judging/result.json").is_file():
+            raise ValueError("Parent task lacks frozen judgment: " + iid)
+        shutil.copytree(original / "judging", destination / "judging")
+        for directory in sorted(original.glob("teacher-[0-9]*")):
+            if not directory.is_dir():
+                continue
+            shutil.copytree(
+                directory,
+                destination / directory.name,
+                ignore=shutil.ignore_patterns("compressed-*", "compression-preflight.json"),
+            )
+        for file in destination.rglob("*"):
+            if file.is_file():
+                hashes[str(file.relative_to(output))] = digest(file)
+    registry = {
+        "schema": "frozen_teacher_reuse_v1",
+        "parent": str(parent),
+        "parent_manifest_sha256": digest(parent / "manifest.json"),
+        "parent_status_sha256": digest(parent / "status.json"),
+        "task_ids": ids,
+        "judging_and_originals_only": True,
+        "input_hashes": dict(sorted(hashes.items())),
+    }
+    write_json(output / "reused-inputs.json", registry)
+    return registry
+
+
+def prepare_reused_originals(
+    parent: Path, output: Path, config: CollectionConfig, policy: Path
+) -> dict[str, Any]:
+    """Register unchanged tasks and actual originals under new compression policies."""
+    if not config.frozen_teacher_reuse or config.version != "teacher_factory_v6":
+        raise ValueError("Original reuse requires the declared automatic version6 mode")
+    parent, output = parent.resolve(), output.resolve()
+    manifest = revise_cohort(parent, output, config, policy)
+    registry = copy_frozen_originals(parent, output)
+    manifest["reused_inputs_sha256"] = digest(output / "reused-inputs.json")
+    manifest["reused_original_count"] = len(registry["task_ids"])
+    write_json(output / "manifest.json", manifest)
+    return manifest

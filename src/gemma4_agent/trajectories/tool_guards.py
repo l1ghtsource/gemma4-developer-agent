@@ -140,3 +140,33 @@ def check_workspace_writes(patch: str) -> None:
     for file in PatchSet(patch):
         if protected_write_path(file.path):
             raise ValueError("PublicWriteViolation: protected workspace changed: " + file.path)
+
+
+def replay_origin_observed(
+    row: dict[str, Any],
+    prefix: list[dict[str, Any]],
+    *,
+    guarded_file_tools: bool,
+    guarded_source_edits: bool,
+) -> bool:
+    """Accept a declared, recomputable guard denial rather than an invented execution."""
+    origin = row.get("origin")
+    if origin == "executed_in_fresh_native_container":
+        return True
+    if not guarded_file_tools or row["result"].get("status") != "error":
+        return False
+    if origin == "public_file_write_guard":
+        return (
+            row["tool"] in {"edit_file", "write_file"}
+            and protected_write_path(row["arguments"].get("filepath"))
+            and row["result"].get("error_type") == "FileWriteProtected"
+        )
+    if origin == "public_source_edit_guard":
+        return (
+            guarded_source_edits
+            and row["tool"] == "edit_file"
+            and not protected_write_path(row["arguments"].get("filepath"))
+            and not edit_anchor_observed(row["arguments"], prefix)
+            and row["result"].get("error_type") == "SourceNotObserved"
+        )
+    return False

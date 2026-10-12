@@ -25,6 +25,9 @@ def check_replay_lineage(
     plan: CompactPlan,
     ledger: list[dict[str, Any]],
     observations: list[dict[str, Any]],
+    *,
+    guarded_file_tools: bool = False,
+    guarded_source_edits: bool = False,
 ) -> None:
     """Bind SFT actions and observations to the executed compact plan."""
     if any(record[key] != task[key] for key in ("instance_id", "repo", "base_commit")):
@@ -42,13 +45,24 @@ def check_replay_lineage(
         raise ValueError("SFT tool declarations differ from the teacher contract")
     if len(plan.steps) != len(ledger) or len(ledger) != len(observations):
         raise ValueError("Replay is not one real observation per proposed action")
+    from gemma4_agent.trajectories.tool_guards import check_guard_ledger, replay_origin_observed
+
+    if guarded_source_edits and not guarded_file_tools:
+        raise ValueError("Source edit guards require the public file-write contract")
+    if guarded_file_tools:
+        check_guard_ledger(ledger, guarded_source_edits=guarded_source_edits)
     expected = messages[:2].copy()
     for index, (step, execution, observation) in enumerate(
         zip(plan.steps, ledger, observations, strict=True)
     ):
         identifier = "replay_" + str(index)
         if (
-            execution["origin"] != "executed_in_fresh_native_container"
+            not replay_origin_observed(
+                execution,
+                ledger[:index],
+                guarded_file_tools=guarded_file_tools,
+                guarded_source_edits=guarded_source_edits,
+            )
             or execution["tool"] != step.tool_name
             or execution["arguments"] != step.arguments
             or execution["positional"]
@@ -214,7 +228,9 @@ def usage_cost(root: Path) -> dict[str, Any]:
     }
 
 
-def audit_export(root: Path, *, require_complete: bool = False) -> dict[str, Any]:
+def audit_export(
+    root: Path, *, require_complete: bool = False, destination: Path | None = None
+) -> dict[str, Any]:
     from transformers import AutoTokenizer
 
     config = CollectionConfig.model_validate_json((root / "config.json").read_text())
@@ -308,6 +324,8 @@ def audit_export(root: Path, *, require_complete: bool = False) -> dict[str, Any
                 CompactPlan.model_validate_json((short_dir / "plan.json").read_text()),
                 ledger,
                 observations,
+                guarded_file_tools=config.guarded_file_tools,
+                guarded_source_edits=config.guarded_source_edits,
             )
             seconds = sum(row["wall_s"] for row in observations)
             budget = check_limits(
@@ -338,17 +356,21 @@ def audit_export(root: Path, *, require_complete: bool = False) -> dict[str, Any
         "estimated_runtime_reserve_passed": bool(costs) and 120 * mean(costs) + 7200 <= 43200,
         "real_l4_qualified": False,
     }
-    destination = root / "sft-audited.jsonl"
-    temporary = destination.with_suffix(".tmp")
+    output = destination or root
+    output.mkdir(parents=True, exist_ok=True)
+    dataset = output / "sft-audited.jsonl"
+    temporary = dataset.with_suffix(".tmp")
     temporary.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in accepted))
-    temporary.replace(destination)
-    report["sft_sha256"] = digest(destination)
-    write_json(root / "sft-audit.json", report)
+    temporary.replace(dataset)
+    report["sft_sha256"] = digest(dataset)
+    report["source_cohort"] = str(root)
+    report["lineage_contract"] = "declared_recomputed_guards_or_native_v1"
+    write_json(output / "sft-audit.json", report)
     if config.version == "teacher_factory_v6":
-        approved = root / "sft-approved.jsonl"
-        approved.write_bytes(destination.read_bytes())
+        approved = output / "sft-approved.jsonl"
+        approved.write_bytes(dataset.read_bytes())
         write_json(
-            root / "automatic-approval.json",
+            output / "automatic-approval.json",
             {
                 "schema": "automatic_sft_approval_v1",
                 "approval_policy": "automated_v6_no_manual_selection",
@@ -358,7 +380,9 @@ def audit_export(root: Path, *, require_complete: bool = False) -> dict[str, Any
                 "complete": report["complete"],
                 "dataset_sha256": digest(approved),
                 "cohort_sha256": digest(root / "manifest.json"),
-                "audit_sha256": digest(root / "sft-audit.json"),
+                "audit_sha256": digest(output / "sft-audit.json"),
+                "lineage_contract": report["lineage_contract"],
+                "source_cohort": str(root),
                 "provider_cost": report["provider_cost"],
                 "manual_selection": False,
                 "reasoning_targets": False,

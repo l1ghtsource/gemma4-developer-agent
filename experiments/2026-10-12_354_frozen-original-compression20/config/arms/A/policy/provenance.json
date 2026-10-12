@@ -1,0 +1,38 @@
+{
+  "w4_source": "/data/projects/a_akifev/gemma4-agent/agents/w4/w4-nvg",
+  "w4_original_hashes": {
+    "agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+    "eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+    "configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+    "prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a"
+  },
+  "teacher_changes": [
+    "GLM model substitution",
+    "128K provider context",
+    "60m/400 tools/300 turns",
+    "32768 output tokens",
+    "targeted behavior checks allowed",
+    "stock ADK tools in native offline Docker environment",
+    "stop after successful submit response",
+    "missing graph/embedding assets; original prompt explicitly avoids graph tools",
+    "16K output reservation; bounded observed-event compaction at64K",
+    "Original issue retained in root context after compaction",
+    "Explicit existing helper/caller contract preservation",
+    "Compressor receives execution ledger, reasoning and final teacher production patch without duplicate ADK history",
+    "Student allows one issue-grounded behavioral check",
+    "Request journal prevents missing interrupted usage from qualifying"
+  ],
+  "model_revision": "eb9eb208eb0d988989d07a6a12d0fdeb5f52574a",
+  "model_config_sha256": "bb8f01c42cb92a52ca72e65afb4d5bd8d11aef083cd210e8de25dfb904f23e9f",
+  "model_index_sha256": "3c3f40366a53c3fd7974b4eab7881a365a98c2a4329150befebab99fe7c18b05",
+  "reasoning_effort": "max",
+  "kv_cache_dtype": "bfloat16",
+  "served_gpus": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "vllm": "0.31.0",
+  "tokenizer_path": "/data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct"
+}

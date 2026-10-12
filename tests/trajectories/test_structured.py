@@ -8,9 +8,11 @@ from gemma4_agent.trajectories.alignment import AlignmentDecision
 from gemma4_agent.trajectories.contracts import CollectionConfig, StudentLimits
 from gemma4_agent.trajectories.eligibility import eligibility_request
 from gemma4_agent.trajectories.evidence_compression import (
+    EvidencePlan,
     compression_lower_bound,
     evidence_request,
     required_command_overruns,
+    semantic_review_request,
 )
 from gemma4_agent.trajectories.structured import check_structured_request, stage_response_format
 
@@ -108,6 +110,53 @@ def test_compression_schema_bounds_indices_actions_and_empty_rationale(config, l
     assert wire["properties"]["final"]["maxLength"] == 0
     assert wire["properties"]["retained_actions"]["maxItems"] == 60
     assert definitions["OmittedAction"]["additionalProperties"] is False
+
+
+def test_omissions_schema_only_allows_optional_real_indices(config, ledger, alignment):
+    ledger.insert(1, deepcopy(ledger[0]))
+    messages = evidence_request(
+        "Return new.",
+        {"executed_tools": ledger, "final_production_patch": PATCH},
+        [],
+        config.student,
+        alignment,
+        "policy",
+        "",
+        preserve_reads=True,
+        require_localization=False,
+        retention="causal",
+        selection="omissions",
+    )
+    wire = stage_response_format(config, messages)["json_schema"]["schema"]
+    assert "retained_actions" not in wire["properties"]
+    mandatory = set(json.loads(messages[1]["content"])["essential_source_indices"])
+    optional = set(wire["$defs"]["OmittedAction"]["properties"]["source_index"]["enum"])
+    assert mandatory.isdisjoint(optional)
+    assert mandatory | optional == set(range(len(ledger)))
+
+
+def test_requirement_review_schema_binds_real_ids_and_command_indices(config, ledger, alignment):
+    from gemma4_agent.trajectories.contracts import CompactAction
+
+    plan = EvidencePlan(
+        steps=[CompactAction(tool_name=row["tool"], arguments=row["arguments"]) for row in ledger],
+        source_steps=[[i] for i in range(len(ledger))],
+        omissions=[],
+        requirement_coverage=[
+            {
+                "identifier": "R1",
+                "step_indices": [0, 1, 2],
+                "explanation": "Visible source, edit and check support the change",
+            }
+        ],
+    )
+    messages = semantic_review_request(
+        "Return new.", alignment, ledger, [], plan, "policy", require_evidence=True
+    )
+    wire = stage_response_format(config, messages)["json_schema"]["schema"]
+    proof = wire["$defs"]["RequirementEvidence"]["properties"]
+    assert proof["identifier"]["enum"] == ["R1"]
+    assert proof["final_check_step"]["enum"] == [2]
 
 
 def test_preflight_includes_final_submit_and_preserves_actual_error_recovery(ledger, alignment):

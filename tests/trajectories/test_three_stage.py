@@ -19,6 +19,7 @@ from gemma4_agent.trajectories.alignment import (
 )
 from gemma4_agent.trajectories.contracts import CompactAction, CompactPlan, StudentLimits
 from gemma4_agent.trajectories.evidence_compression import (
+    EvidenceTraceVerdict,
     PrefixVerdict,
     TraceVerdict,
     behavioral_test_failed,
@@ -32,6 +33,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     prefix_review_request,
     require_prefix_acceptance,
     require_semantic_acceptance,
+    require_semantic_evidence,
     semantic_review_request,
 )
 from gemma4_agent.trajectories.sandbox import NativeSandbox
@@ -481,6 +483,58 @@ def test_semantic_acceptance_needs_all_gates() -> None:
         require_semantic_acceptance(broken)
 
 
+@pytest.mark.parametrize(
+    ("change", "error"),
+    [
+        ("wrong_output", "still shows"),
+        ("invented_output", "invents"),
+        ("old_check", "post-edit"),
+        ("missing_requirement", "omits or duplicates"),
+    ],
+)
+def test_per_requirement_review_proof_binds_to_real_final_check(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision, change: str, error: str
+) -> None:
+    plan = CompactPlan(
+        steps=[CompactAction(tool_name=row["tool"], arguments=row["arguments"]) for row in ledger]
+    )
+    messages = [{"role": "tool", "content": json.dumps(row["result"])} for row in ledger]
+    proof = {
+        "identifier": "fix",
+        "issue_quote": "return new",
+        "final_check_step": 4,
+        "command_excerpt": "json.dumps",
+        "observed_excerpt": '{"fix":true}',
+        "reported_wrong_output": "",
+        "interpretation": "The final actual public check reports the requested new behavior.",
+        "satisfied": True,
+    }
+    verdict = EvidenceTraceVerdict(
+        decision="accept",
+        evidence_grounded=True,
+        preserves_requirements=True,
+        no_privileged_hindsight=True,
+        checks_meaningful=True,
+        problems=[],
+        requirement_evidence=[proof],
+    )
+    issue = "return new"
+    require_semantic_evidence(verdict, alignment, plan, messages, issue)
+    if change == "wrong_output":
+        alignment.requirements[0].quote += '\nObserved wrong output: {"fix":true}'
+        issue += '\nObserved wrong output: {"fix":true}'
+        verdict.requirement_evidence[0].reported_wrong_output = "true"
+    elif change == "invented_output":
+        verdict.requirement_evidence[0].observed_excerpt = "invented result"
+    elif change == "old_check":
+        verdict.requirement_evidence[0].final_check_step = 2
+        verdict.requirement_evidence[0].observed_excerpt = '{"fix":false}'
+    else:
+        verdict.requirement_evidence = []
+    with pytest.raises(ValueError, match=error):
+        require_semantic_evidence(verdict, alignment, plan, messages, issue)
+
+
 def test_semantic_review_observes_every_original_action(
     ledger: list[dict[str, Any]], alignment: AlignmentDecision
 ) -> None:
@@ -567,6 +621,57 @@ def test_selection_compiler_preserves_actual_actions_and_lineage(
     with pytest.raises(ValueError, match="Extra inputs"):
         compile_evidence_selection(
             json.dumps(invalid), ledger, {r["tool"] for r in ledger}, StudentLimits(), alignment
+        )
+
+
+def test_omissions_only_keeps_actual_actions_and_rejects_lost_edit_evidence(
+    ledger: list[dict[str, Any]], alignment: AlignmentDecision
+) -> None:
+    ledger.insert(2, deepcopy(ledger[1]))
+    coverage = [
+        {
+            "identifier": "fix",
+            "source_indices": [2, 3, 4, 5],
+            "explanation": "The retained source view, unchanged checks and edit establish the fix",
+        }
+    ]
+    selection = {
+        "omissions": [
+            {
+                "source_index": 1,
+                "category": "duplicate",
+                "reason": "The later identical source observation supports the same edit",
+            }
+        ],
+        "requirement_coverage": coverage,
+        "final": "",
+    }
+    plan, mapping = compile_evidence_selection(
+        json.dumps(selection),
+        ledger,
+        {row["tool"] for row in ledger},
+        StudentLimits(),
+        alignment,
+        preserve_reads=True,
+        retention="causal",
+        selection="omissions",
+    )
+    assert mapping.source_steps == [[0], [2], [3], [4], [5], [6]]
+    assert [step.arguments for step in plan.steps] == [
+        ledger[i]["arguments"] for i in [0, 2, 3, 4, 5, 6]
+    ]
+    selection["omissions"][0]["source_index"] = 2
+    selection["requirement_coverage"][0]["source_indices"] = [1, 3, 4, 5]
+    with pytest.raises(ValueError, match="essential original source indices"):
+        compile_evidence_selection(
+            json.dumps(selection),
+            ledger,
+            {row["tool"] for row in ledger},
+            StudentLimits(),
+            alignment,
+            preserve_reads=True,
+            retention="causal",
+            selection="omissions",
         )
 
 

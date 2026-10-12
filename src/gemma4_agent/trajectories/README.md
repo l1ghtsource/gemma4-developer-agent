@@ -63,6 +63,35 @@ change research outcomes or select export IDs. Actual positive/negative model an
 replay gates precede a separately frozen identical100-task comparison. Preserve
 historical exports/holds and unsuccessful retries; count all fixed IDs and costs.
 
+A compression-only revision can use `collect reuse` with a new output root, unchanged
+parent tasks/environments and copied original judging/teacher evidence. Its
+`reused-inputs.json` hashes every copied file; `frozen_teacher_reuse=true` refuses
+new judge and teacher calls. Each compression attempt still gets a new model answer,
+fresh base replay, native verification and independent audit. A registered search
+subset is passed with `--ids-file`; task execution stays in parent source order,
+and unrun tasks remain in the denominator until a separately registered full-cohort
+continuation or confirmation completes. Report inherited provider calls separately
+from fresh compression/review calls.
+
+`compression_selection=omissions` lets the model name only original optional indices
+to drop; the compiler retains the complement, copies exact original action arguments
+and verifies the full partition. `compression_retention=causal` keeps successful
+production writes, their observed edit anchors, executable checks, check-script
+dependencies, setup and meaningful failure/recovery, while permitting irrelevant
+reads and command detours to be removed. Fresh replay and audit still decide whether
+the shorter sequence is valid. The default retained-index/all-distinct policy stays
+available for paired controls.
+
+`review_requirement_evidence=true` adds one structured proof per issue requirement.
+The automatic audit binds every claim to an actual post-edit command and a verbatim
+fragment of its real output. It rejects missing requirements, fabricated excerpts,
+failed checks and an explicitly reported wrong output that remains in the cited
+result. This is a stricter experimental review contract, not a guarantee that the
+review model understands every bug; technical positive and counterexample probes
+must pass before research registration. The independent audit is Python lineage,
+native, token, masking and provider checking plus two separate GLM semantic calls.
+It never performs per-record human selection.
+
 `eligibility_citations=line_ranges` is a separately registered citation encoding:
 the judge selects inclusive one-based issue/patch line ranges, and code extracts
 the unmodified contiguous evidence. The independent audit repeats extraction from

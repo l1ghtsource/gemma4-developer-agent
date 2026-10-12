@@ -1,0 +1,248 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-12_354_frozen-original-compression20",
+  "parent_exp": "2026-10-11_353_glm-automatic-shell-probe-sft100",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "hypothesis": "Exact omission encoding, causal retention and requirement-bound semantic review improve verified short-trace yield on identical frozen originals without new judge or teacher calls.",
+  "single_change": "Four predeclared compression/review arms A–D on the same saved teacher executions; no judgment or teacher generation.",
+  "split_id": "training100_v1/search20_v1",
+  "eval_protocol": "external_dev",
+  "dataset_sha256": "015a755bdd683ec99e548e20e853b8afbe233957e168e8b46bc2297b71dc7185",
+  "split_manifest_sha256": "ecb96be06bce392170cfaa5721f7f2ac045f1dc14e2350f0f2183c97279ccb3d",
+  "task_ids_sha256": "cf84198929702dac6c60b869a67c40f17a72dea8d2f729a4f6912a97b404796e",
+  "health_manifest_sha256": "29fc38c8413e5c5602df8a469c4a1a9937eba5feafc7ab32278e47b3dbfebd0d",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "arm_and_instance_id",
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": "eb9eb208eb0d988989d07a6a12d0fdeb5f52574a",
+  "git_commit": "59ea5bc4c027114a8c9c6050e48311c6768434c8",
+  "git_commit_scope": "Authoring checkout differs; exact source snapshot tree hash governs this experiment.",
+  "candidate_sha256": "d88a0ac4bcdda2cd7fec2454c758d1d4386e9c800a1bc669752a757a7983aafe",
+  "research_context": [
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-12_354_frozen-original-compression20/experiment.md",
+      "sha256": "03e841c768d430ac1351a2dd979e6dfaad00e01361e7a4f67d666feb8f753341",
+      "purpose": "Predeclared comparison and decision rule"
+    },
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-12_354_frozen-original-compression20/splits/selected20.json",
+      "sha256": "ecb96be06bce392170cfaa5721f7f2ac045f1dc14e2350f0f2183c97279ccb3d",
+      "purpose": "Fixed source-order search cohort"
+    }
+  ],
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Teacher-data compression study; no new Kaggle solver package",
+  "harness": {
+    "swegemma": "0.2.11",
+    "adk-submission": "0.2.13",
+    "adk-eval-core": "0.1.0",
+    "google-adk": "1.36.1",
+    "litellm": "1.83.14",
+    "transformers": "5.13.1",
+    "httpx": "0.28.1",
+    "pydantic": "2.12.5",
+    "unidiff": "0.7.5",
+    "vllm": "0.31.0",
+    "python": "3.12 official evaluator; authoring/checks Python3.13",
+    "docker_digest": "Per-task immutable image IDs and archives in frozen manifest"
+  },
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "tp": 4,
+    "cuda_visible_devices": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "effective_config": {
+    "common_student": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "virtual_l4_seconds": 360.0,
+      "command_seconds": 60
+    },
+    "arms": {
+      "A": {
+        "selection": "retained",
+        "retention": "all_distinct",
+        "review_proof": false
+      },
+      "B": {
+        "selection": "omissions",
+        "retention": "all_distinct",
+        "review_proof": false
+      },
+      "C": {
+        "selection": "omissions",
+        "retention": "causal",
+        "review_proof": false
+      },
+      "D": {
+        "selection": "omissions",
+        "retention": "causal",
+        "review_proof": true
+      }
+    },
+    "frozen_teacher_reuse": true,
+    "n_tasks_per_arm": 20
+  },
+  "search_budget": {
+    "arms": 4,
+    "tasks_per_arm": 20,
+    "planned_outcomes": 80,
+    "same_source_order_ids": true
+  },
+  "selection_rule": "Compare matched automatic independent-audited accepts, gains/losses and fresh usage; promote only a retention-safe unchanged arm to full100 confirmation.",
+  "technical_gate": {
+    "positive_native_and_audit": "aerleon__aerleon-377",
+    "semantic_counterexample_rejected": "jsonpath-ng__jsonpath-ng-241",
+    "audit_sha256": "9dc69927636e5d33a898dcb57bea7010cc508996b6ec09095bc74e148f26929e",
+    "root_manifest_sha256": "9e69ba05093052c61d8cb757857b5b5927b411cddd4fae34abe81440ecdcf178"
+  },
+  "parent_source": {
+    "run_sha256": "caaa70598ec9cbd19652d47cad92a1c81aa875dd0757fbe3e4b873f21974c992",
+    "cohort_manifest_sha256": "29fc38c8413e5c5602df8a469c4a1a9937eba5feafc7ab32278e47b3dbfebd0d",
+    "derived_guard_audit_sha256": "ff84a90e4198fb2f02ed7ed87eef0b539496caa327c90f751df4ed95585271bd",
+    "unknown_interrupted_usage_inherited": true
+  },
+  "source_tree_sha256": "d88a0ac4bcdda2cd7fec2454c758d1d4386e9c800a1bc669752a757a7983aafe",
+  "official_sdk_tree_sha256": "ad8325408f0e15f26bcd19bbb468f29481c24b1b8df8acacb175825eb6a5f90b",
+  "arms": {
+    "A": {
+      "selection": "retained",
+      "retention": "all_distinct",
+      "review_proof": false,
+      "root": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-frozen-compression20-a",
+      "manifest_sha256": "3bbd950efe1b8887b29e329e9951353969f221f47582316a0376a6b0d76dbcb3",
+      "reused_inputs_sha256": "4deadee3320ec7afe2f589a7a60b692a04136ee5309fae90f64d63791a956678",
+      "config_sha256": "e312b992fae23ec8c33aab87c5147d2d5e90a6fef9516a346e71daa16afca3af",
+      "policy_hashes": {
+        "provenance.json": "d3006fc009c7c0e0db526ef361b97c199b77e8e4e8b105982cea9e66dfdc3e3b",
+        "original/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "original/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+        "teacher/agent.yaml": "4bbb06718a6b69681fe3655bb5861325c4998903185f25a1af08be6068e539ca",
+        "teacher/eval_config.yaml": "224c03b2a34240c08855f2d81005b070119bbfa01e58be9c3ec63a37fd149fb0",
+        "student/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "student/eval_config.yaml": "58d53ea194eef4698ae4bd88460b3648da56a625ae0acc7b0479150bf3fcb36d",
+        "guided/planner.md": "cf14df7a94fc0099c5ba50a28678ce699df7179d67262c23cba9550d6656f5d5",
+        "guided/adaptation.json": "cd73c6b07e1c529f4f2a5031c3ea87b9507a33d86243db2668de6ae77ad8bd5b",
+        "judging/alignment.md": "567c12989ef48fa3423cbab37f2062878a30e4e67ba42b1600de2aacfc7d2498",
+        "teaching/reference_rollout.md": "b76f0be6049d61b651f3785e5fb8b4f8d615497f1b1133f1155c47ecee04bc95",
+        "compression/evidence.md": "443bb6a46eeb88a17b8ad07a65caf8864cacea6f8cde6d2f82d4ac081e39819c",
+        "compression/review.md": "f0735d413b6287765ae161cc2ddd278a91672fdf7c80c91462f19846186cc1ee",
+        "compression/causal.md": "76b1547837d4b432d5159e40a48a2eccb79109217d9490e72c3be081ef162806",
+        "original/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "original/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a",
+        "teacher/configs/sampling.yaml": "a4f681d57475e69dd0231aba64a4b40da73befaa3af4388683710e6eab7cf87b",
+        "teacher/prompts/system.md": "63a3b1efccbd24faf2da1885faa798e511fc0d4429d60757232f5cced02244a8",
+        "student/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "student/prompts/system.md": "98a11b6c7caef31836448803876882570b5358e60d43ac2fb60ab68c55d54f35"
+      }
+    },
+    "B": {
+      "selection": "omissions",
+      "retention": "all_distinct",
+      "review_proof": false,
+      "root": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-frozen-compression20-b",
+      "manifest_sha256": "274c36c895339c356fd37e1bdc24646aeaa3f4ad0d35aa3a028536af1aab7aed",
+      "reused_inputs_sha256": "4deadee3320ec7afe2f589a7a60b692a04136ee5309fae90f64d63791a956678",
+      "config_sha256": "c96ed2f76ee4c8726359ee089fd76bba7ce84351a5e6d5b44a74fdee939c9aab",
+      "policy_hashes": {
+        "provenance.json": "d3006fc009c7c0e0db526ef361b97c199b77e8e4e8b105982cea9e66dfdc3e3b",
+        "original/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "original/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+        "teacher/agent.yaml": "4bbb06718a6b69681fe3655bb5861325c4998903185f25a1af08be6068e539ca",
+        "teacher/eval_config.yaml": "224c03b2a34240c08855f2d81005b070119bbfa01e58be9c3ec63a37fd149fb0",
+        "student/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "student/eval_config.yaml": "58d53ea194eef4698ae4bd88460b3648da56a625ae0acc7b0479150bf3fcb36d",
+        "guided/planner.md": "cf14df7a94fc0099c5ba50a28678ce699df7179d67262c23cba9550d6656f5d5",
+        "guided/adaptation.json": "cd73c6b07e1c529f4f2a5031c3ea87b9507a33d86243db2668de6ae77ad8bd5b",
+        "judging/alignment.md": "567c12989ef48fa3423cbab37f2062878a30e4e67ba42b1600de2aacfc7d2498",
+        "teaching/reference_rollout.md": "b76f0be6049d61b651f3785e5fb8b4f8d615497f1b1133f1155c47ecee04bc95",
+        "compression/evidence.md": "8a13c3fd414efa7ef7856c1530a967e1801e37ece0e3abb18e9a9e4395e3ba0b",
+        "compression/review.md": "f0735d413b6287765ae161cc2ddd278a91672fdf7c80c91462f19846186cc1ee",
+        "compression/causal.md": "76b1547837d4b432d5159e40a48a2eccb79109217d9490e72c3be081ef162806",
+        "original/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "original/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a",
+        "teacher/configs/sampling.yaml": "a4f681d57475e69dd0231aba64a4b40da73befaa3af4388683710e6eab7cf87b",
+        "teacher/prompts/system.md": "63a3b1efccbd24faf2da1885faa798e511fc0d4429d60757232f5cced02244a8",
+        "student/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "student/prompts/system.md": "98a11b6c7caef31836448803876882570b5358e60d43ac2fb60ab68c55d54f35"
+      }
+    },
+    "C": {
+      "selection": "omissions",
+      "retention": "causal",
+      "review_proof": false,
+      "root": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-frozen-compression20-c",
+      "manifest_sha256": "d25fd8d8dd1aa698024477c8064725dea2bba0ce4b5aa6b179247d59a019ce01",
+      "reused_inputs_sha256": "4deadee3320ec7afe2f589a7a60b692a04136ee5309fae90f64d63791a956678",
+      "config_sha256": "85930afd50c62845780647a07da6a24de25858ca44ee5df2e565d9ce660a79b4",
+      "policy_hashes": {
+        "provenance.json": "d3006fc009c7c0e0db526ef361b97c199b77e8e4e8b105982cea9e66dfdc3e3b",
+        "original/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "original/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+        "teacher/agent.yaml": "4bbb06718a6b69681fe3655bb5861325c4998903185f25a1af08be6068e539ca",
+        "teacher/eval_config.yaml": "224c03b2a34240c08855f2d81005b070119bbfa01e58be9c3ec63a37fd149fb0",
+        "student/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "student/eval_config.yaml": "58d53ea194eef4698ae4bd88460b3648da56a625ae0acc7b0479150bf3fcb36d",
+        "guided/planner.md": "cf14df7a94fc0099c5ba50a28678ce699df7179d67262c23cba9550d6656f5d5",
+        "guided/adaptation.json": "cd73c6b07e1c529f4f2a5031c3ea87b9507a33d86243db2668de6ae77ad8bd5b",
+        "judging/alignment.md": "567c12989ef48fa3423cbab37f2062878a30e4e67ba42b1600de2aacfc7d2498",
+        "teaching/reference_rollout.md": "b76f0be6049d61b651f3785e5fb8b4f8d615497f1b1133f1155c47ecee04bc95",
+        "compression/evidence.md": "412938ebe037b26ca9e0575363300c10bfe6d5f09dfbbeb3a2b4524ddb2b87e7",
+        "compression/review.md": "f0735d413b6287765ae161cc2ddd278a91672fdf7c80c91462f19846186cc1ee",
+        "compression/causal.md": "76b1547837d4b432d5159e40a48a2eccb79109217d9490e72c3be081ef162806",
+        "original/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "original/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a",
+        "teacher/configs/sampling.yaml": "a4f681d57475e69dd0231aba64a4b40da73befaa3af4388683710e6eab7cf87b",
+        "teacher/prompts/system.md": "63a3b1efccbd24faf2da1885faa798e511fc0d4429d60757232f5cced02244a8",
+        "student/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "student/prompts/system.md": "98a11b6c7caef31836448803876882570b5358e60d43ac2fb60ab68c55d54f35"
+      }
+    },
+    "D": {
+      "selection": "omissions",
+      "retention": "causal",
+      "review_proof": true,
+      "root": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-frozen-compression20-d",
+      "manifest_sha256": "8134db39e03aae4a54d3915d7abe388d2fa27215797ed790e2ab7c5c3aed1956",
+      "reused_inputs_sha256": "4deadee3320ec7afe2f589a7a60b692a04136ee5309fae90f64d63791a956678",
+      "config_sha256": "73cd758e0d786b24725ace6e8e537f225fe09666fc0cd160a4adb6c5f3aed191",
+      "policy_hashes": {
+        "provenance.json": "d3006fc009c7c0e0db526ef361b97c199b77e8e4e8b105982cea9e66dfdc3e3b",
+        "original/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "original/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+        "teacher/agent.yaml": "4bbb06718a6b69681fe3655bb5861325c4998903185f25a1af08be6068e539ca",
+        "teacher/eval_config.yaml": "224c03b2a34240c08855f2d81005b070119bbfa01e58be9c3ec63a37fd149fb0",
+        "student/agent.yaml": "5173004afbd656a35a686a7c3132d3bf797d43d3b43f46a762bb35195b8103dc",
+        "student/eval_config.yaml": "58d53ea194eef4698ae4bd88460b3648da56a625ae0acc7b0479150bf3fcb36d",
+        "guided/planner.md": "cf14df7a94fc0099c5ba50a28678ce699df7179d67262c23cba9550d6656f5d5",
+        "guided/adaptation.json": "cd73c6b07e1c529f4f2a5031c3ea87b9507a33d86243db2668de6ae77ad8bd5b",
+        "judging/alignment.md": "567c12989ef48fa3423cbab37f2062878a30e4e67ba42b1600de2aacfc7d2498",
+        "teaching/reference_rollout.md": "b76f0be6049d61b651f3785e5fb8b4f8d615497f1b1133f1155c47ecee04bc95",
+        "compression/evidence.md": "412938ebe037b26ca9e0575363300c10bfe6d5f09dfbbeb3a2b4524ddb2b87e7",
+        "compression/review.md": "9688a101c86c2dbd9a5e277c9a07b3823e75a7d803f72844de8d345bd4a2e52a",
+        "compression/causal.md": "76b1547837d4b432d5159e40a48a2eccb79109217d9490e72c3be081ef162806",
+        "original/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "original/prompts/system.md": "6e07f7ba2d031f52adb095deccc65221f26e45caa14b5e6f3ad4c8faa74ce04a",
+        "teacher/configs/sampling.yaml": "a4f681d57475e69dd0231aba64a4b40da73befaa3af4388683710e6eab7cf87b",
+        "teacher/prompts/system.md": "63a3b1efccbd24faf2da1885faa798e511fc0d4429d60757232f5cced02244a8",
+        "student/configs/sampling.yaml": "571a934e89911734927533f1d36cbcc7b8d493592febe63b217e911cf7ed4926",
+        "student/prompts/system.md": "98a11b6c7caef31836448803876882570b5358e60d43ac2fb60ab68c55d54f35"
+      }
+    }
+  },
+  "registered_at_utc": "2026-10-12T08:51:12.695503+00:00"
+}

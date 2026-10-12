@@ -35,6 +35,15 @@ def validate_inputs(root: Path) -> tuple[CollectionConfig, dict[str, Any]]:
     for name, expected in manifest.get("policy_hashes", {}).items():
         if digest(root / "policy" / name) != expected:
             raise ValueError("Frozen policy changed: " + name)
+    if (root / "reused-inputs.json").exists():
+        reuse = json.loads((root / "reused-inputs.json").read_text())
+        if digest(root / "reused-inputs.json") != manifest.get("reused_inputs_sha256"):
+            raise ValueError("Frozen reused-input registry changed")
+        for name, expected in reuse["input_hashes"].items():
+            if digest(root / name) != expected:
+                raise ValueError("Frozen judgment or original changed: " + name)
+    elif json.loads((root / "config.json").read_text()).get("frozen_teacher_reuse"):
+        raise ValueError("Frozen teacher reuse requires registered original hashes")
     return CollectionConfig.model_validate_json((root / "config.json").read_text()), manifest
 
 
@@ -84,16 +93,22 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
             if config.version == "teacher_factory_v6":
                 from gemma4_agent.trajectories.eligibility import judge_eligibility
 
-                judgment = await judge_eligibility(
-                    config,
-                    sandbox,
-                    image,
-                    snapshot,
-                    task,
-                    evaluator["patch"],
-                    judging,
-                    root / "policy/judging/alignment.md",
-                )
+                if config.frozen_teacher_reuse:
+                    result_file = judging / "result.json"
+                    if not result_file.exists():
+                        raise ValueError("Frozen teacher reuse requires the original judgment")
+                    judgment = json.loads(result_file.read_text())
+                else:
+                    judgment = await judge_eligibility(
+                        config,
+                        sandbox,
+                        image,
+                        snapshot,
+                        task,
+                        evaluator["patch"],
+                        judging,
+                        root / "policy/judging/alignment.md",
+                    )
             else:
                 judgment = (
                     json.loads((judging / "result.json").read_text())
@@ -145,6 +160,9 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
         allowed_probes: set[str] = set()
         for teacher_attempt in range(config.teacher_attempts):
             long_dir = output / f"teacher-{teacher_attempt}"
+            if config.frozen_teacher_reuse and not (long_dir / "solve.json").exists():
+                # This study changes compression/review only; never generate new originals.
+                continue
             long_dir.mkdir(exist_ok=True)
             solve_file = long_dir / "solve.json"
             if solve_file.exists():
@@ -253,6 +271,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         preserve_reads=config.version
                         in {"teacher_factory_v5", "teacher_factory_v6"},
                         require_localization=config.navigation_policy == "search_first",
+                        retention=config.compression_retention,
                     )
                 except ValueError as exc:
                     public_feedback = str(exc)
@@ -350,6 +369,8 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             in {"teacher_factory_v5", "teacher_factory_v6"},
                             allowed_probes=allowed_probes,
                             require_localization=config.navigation_policy == "search_first",
+                            retention=config.compression_retention,
+                            selection=config.compression_selection,
                         )
                     (short_dir / "compression_request.json").write_text(
                         json.dumps(request, ensure_ascii=False)
@@ -381,6 +402,8 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             preserve_reads=config.version
                             in {"teacher_factory_v5", "teacher_factory_v6"},
                             require_localization=config.navigation_policy == "search_first",
+                            retention=config.compression_retention,
+                            selection=config.compression_selection,
                         )
                         write_json(short_dir / "evidence-plan.json", proposal.model_dump())
                     else:
@@ -498,9 +521,11 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         continue
                     if alignment is not None:
                         from gemma4_agent.trajectories.evidence_compression import (
+                            EvidenceTraceVerdict,
                             TraceVerdict,
                             check_causal_replay,
                             require_semantic_acceptance,
+                            require_semantic_evidence,
                             semantic_review_request,
                         )
                         from gemma4_agent.trajectories.provider import structured_call
@@ -531,11 +556,22 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                                 gemma_messages(messages),
                                 proposal,
                                 (root / "policy/compression/review.md").read_text(),
+                                require_evidence=config.review_requirement_evidence,
                             ),
                         )
-                        verdict = TraceVerdict.model_validate_json(text_review)
+                        verdict = (
+                            EvidenceTraceVerdict
+                            if config.review_requirement_evidence
+                            else TraceVerdict
+                        ).model_validate_json(text_review)
                         write_json(short_dir / "semantic-review/result.json", verdict.model_dump())
                         require_semantic_acceptance(verdict)
+                        if config.review_requirement_evidence:
+                            if not isinstance(verdict, EvidenceTraceVerdict):
+                                raise ValueError("Structured requirement proof was not returned")
+                            require_semantic_evidence(
+                                verdict, alignment, plan, messages, task["problem_statement"]
+                            )
                         if config.version == "teacher_factory_v6":
                             # Fresh independent view, without the first verdict or hidden labels.
                             second_request = semantic_review_request(
@@ -546,16 +582,27 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                                 proposal,
                                 (root / "policy/compression/review.md").read_text()
                                 + "\nIndependent critical pass: inspect actual command arguments, false assertions, fabricated recovery, outside-workspace access, dropped caller/default context and omission dependencies. Do not require explanatory prose or judge-generated public checks. Accept only an educational, genuinely executed action sequence.",
+                                require_evidence=config.review_requirement_evidence,
                             )
                             second_text, _ = await structured_call(
                                 config, short_dir / "semantic-review-second", second_request
                             )
-                            second = TraceVerdict.model_validate_json(second_text)
+                            second = (
+                                EvidenceTraceVerdict
+                                if config.review_requirement_evidence
+                                else TraceVerdict
+                            ).model_validate_json(second_text)
                             write_json(
                                 short_dir / "semantic-review-second/result.json",
                                 second.model_dump(),
                             )
                             require_semantic_acceptance(second)
+                            if config.review_requirement_evidence:
+                                if not isinstance(second, EvidenceTraceVerdict):
+                                    raise ValueError("Second requirement proof was not returned")
+                                require_semantic_evidence(
+                                    second, alignment, plan, messages, task["problem_statement"]
+                                )
                         from gemma4_agent.trajectories.evidence_compression import (
                             PrefixVerdict,
                             prefix_review_request,
@@ -743,12 +790,25 @@ def export(root: Path) -> dict[str, Any]:
     return summary
 
 
-def run_collection(root: Path, limit: int | None = None) -> dict[str, Any]:
+def selected_tasks(tasks: list[dict[str, Any]], selected_ids: list[str]) -> list[dict[str, Any]]:
+    """Keep a registered search subset in the frozen source order."""
+    available = {task["instance_id"] for task in tasks}
+    if len(selected_ids) != len(set(selected_ids)) or set(selected_ids) - available:
+        raise ValueError("Selected task IDs must be unique members of the frozen cohort")
+    chosen = set(selected_ids)
+    return [task for task in tasks if task["instance_id"] in chosen]
+
+
+def run_collection(
+    root: Path, limit: int | None = None, selected_ids: list[str] | None = None
+) -> dict[str, Any]:
     config, _ = validate_inputs(root)
     lock = (root / "controller.lock").open("w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         tasks = list(map(json.loads, (root / "tasks.jsonl").read_text().splitlines()))
+        if selected_ids is not None:
+            tasks = selected_tasks(tasks, selected_ids)
         if limit is not None:
             tasks = tasks[:limit]
         pending = [

@@ -2,10 +2,12 @@ import io
 import json
 import tarfile
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 
 from gemma4_agent.trajectories.alignment import AlignmentDecision
+from gemma4_agent.trajectories.cohort import copy_frozen_originals
 from gemma4_agent.trajectories.contracts import CompactAction, CompactPlan
 from gemma4_agent.trajectories.eligibility import (
     EligibilityVerdict,
@@ -25,9 +27,44 @@ from gemma4_agent.trajectories.evidence_compression import (
     new_check_paths,
     observed_check_indices,
 )
+from gemma4_agent.trajectories.pipeline import selected_tasks
 
 PATCH = "diff --git a/core.py b/core.py\n--- a/core.py\n+++ b/core.py\n@@ -1 +1 @@\n-old\n+new\n"
 ISSUE = "The public function should return new."
+
+
+def test_frozen_reuse_copies_judgment_and_original_but_no_old_compression(tmp_path: Path) -> None:
+    parent, output = tmp_path / "parent", tmp_path / "derived"
+    original = parent / "artifacts/task-1"
+    (original / "judging").mkdir(parents=True)
+    (original / "teacher-0/verification").mkdir(parents=True)
+    (original / "teacher-0/compressed-0").mkdir()
+    (parent / "tasks.jsonl").write_text('{"instance_id":"task-1"}\n')
+    (parent / "status.json").write_text('{"planned":1,"completed":1}\n')
+    (parent / "manifest.json").write_text('{"fixed":true}\n')
+    (original / "result.json").write_text('{"accepted":true}\n')
+    (original / "judging/result.json").write_text('{"accepted":true}\n')
+    (original / "teacher-0/solve.json").write_text('{"submitted":true}\n')
+    (original / "teacher-0/verification/result.json").write_text('{"passed":true}\n')
+    (original / "teacher-0/compressed-0/plan.json").write_text('{"old":true}\n')
+    (original / "teacher-0/compression-preflight.json").write_text('{"old":true}\n')
+    registry = copy_frozen_originals(parent, output)
+    assert registry["task_ids"] == ["task-1"]
+    assert (output / "artifacts/task-1/teacher-0/solve.json").is_file()
+    assert (output / "artifacts/task-1/judging/result.json").is_file()
+    assert not (output / "artifacts/task-1/teacher-0/compressed-0").exists()
+    assert not (output / "artifacts/task-1/teacher-0/compression-preflight.json").exists()
+    assert len(registry["input_hashes"]) == 3
+    with pytest.raises(ValueError, match="already registered"):
+        copy_frozen_originals(parent, output)
+
+
+def test_fixed_search_ids_run_in_source_order_and_reject_foreign_or_duplicate_ids() -> None:
+    tasks = [{"instance_id": iid} for iid in ["a", "b", "c", "d"]]
+    assert selected_tasks(tasks, ["d", "a"]) == [tasks[0], tasks[3]]
+    for ids in [["a", "a"], ["a", "missing"]]:
+        with pytest.raises(ValueError, match="unique members"):
+            selected_tasks(tasks, ids)
 
 
 @pytest.fixture

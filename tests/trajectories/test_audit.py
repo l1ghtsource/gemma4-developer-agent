@@ -103,6 +103,77 @@ def test_audit_rejects_unexecuted_plan(replay: dict[str, Any], corruption: str) 
         check_replay_lineage(**replay)
 
 
+@pytest.fixture(params=["file", "source"])
+def guarded_replay(replay, request):
+    source = request.param == "source"
+    arguments = (
+        {"filepath": "source.py", "old_string": "unseen", "new_string": "replacement"}
+        if source
+        else {"filepath": "tests/test_existing.py", "content": "changed"}
+    )
+    tool = "edit_file" if source else "write_file"
+    result = {
+        "status": "error",
+        "error_type": "SourceNotObserved" if source else "FileWriteProtected",
+    }
+    plan = CompactPlan.model_validate(
+        {"steps": [{"tool_name": tool, "arguments": arguments}], "final": ""}
+    )
+    messages = replay["record"]["messages"][:2]
+    observations, _ = execute_plan(
+        plan.steps,
+        {tool: lambda **kwargs: result},
+        messages,
+        expected_errors={0: result["error_type"]},
+    )
+    replay.update(
+        plan=plan,
+        observations=observations,
+        ledger=[
+            {
+                "tool": tool,
+                "arguments": arguments,
+                "positional": [],
+                "result": result,
+                "origin": "public_source_edit_guard" if source else "public_file_write_guard",
+            }
+        ],
+        guarded_file_tools=True,
+        guarded_source_edits=source,
+    )
+    replay["record"]["messages"] = gemma_messages(messages)
+    return replay
+
+
+def test_audit_accepts_actual_declared_guard_denials(guarded_replay):
+    check_replay_lineage(**guarded_replay)
+
+
+@pytest.mark.parametrize(
+    "corruption",
+    ["undeclared", "wrong_path", "wrong_origin", "fake_success", "wrong_error", "wrong_tool"],
+)
+def test_audit_rejects_forged_or_undeclared_guard_origins(guarded_replay, corruption):
+    data = deepcopy(guarded_replay)
+    row = data["ledger"][0]
+    if corruption == "undeclared":
+        data["guarded_file_tools"] = data["guarded_source_edits"] = False
+    elif corruption == "wrong_path":
+        row["arguments"]["filepath"] = (
+            "tests/test_existing.py" if data["guarded_source_edits"] else "source.py"
+        )
+    elif corruption == "wrong_origin":
+        row["origin"] = "invented_guard"
+    elif corruption == "fake_success":
+        row["result"]["status"] = "ok"
+    elif corruption == "wrong_error":
+        row["result"]["error_type"] = "different"
+    else:
+        row["tool"] = "read_file"
+    with pytest.raises(ValueError, match=r"guard|ledger"):
+        check_replay_lineage(**data)
+
+
 @pytest.fixture
 def native_verification(tmp_path: Path) -> tuple[Path, Path, Path]:
     evidence = tmp_path / "evidence"

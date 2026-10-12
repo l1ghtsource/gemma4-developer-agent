@@ -70,6 +70,12 @@ class EvidenceSelection(StrictRecord):
     final: str = Field(default="", max_length=2000)
 
 
+class OmissionSelection(StrictRecord):
+    omissions: list[OmittedAction]
+    requirement_coverage: list[SelectedCoverage]
+    final: str = Field(default="", max_length=0)
+
+
 class TraceVerdict(StrictRecord):
     decision: Literal["accept", "reject"]
     evidence_grounded: bool
@@ -77,6 +83,21 @@ class TraceVerdict(StrictRecord):
     no_privileged_hindsight: bool
     checks_meaningful: bool
     problems: list[str]
+
+
+class RequirementEvidence(StrictRecord):
+    identifier: str
+    issue_quote: str = Field(min_length=3)
+    final_check_step: int = Field(ge=0)
+    command_excerpt: str = Field(min_length=3, max_length=500)
+    observed_excerpt: str = Field(min_length=3, max_length=500)
+    reported_wrong_output: str = Field(max_length=250)
+    interpretation: str = Field(min_length=20, max_length=1000)
+    satisfied: bool
+
+
+class EvidenceTraceVerdict(TraceVerdict):
+    requirement_evidence: list[RequirementEvidence] = Field(min_length=1)
 
 
 class PrefixVerdict(StrictRecord):
@@ -166,6 +187,8 @@ def evidence_request(
     preserve_reads: bool = False,
     allowed_probes: set[str] | None = None,
     require_localization: bool = True,
+    retention: Literal["all_distinct", "causal"] = "all_distinct",
+    selection: Literal["retained", "omissions"] = "retained",
 ) -> list[dict[str, str]]:
     # Private teacher reasoning can mention the answer. It is not a student rationale source.
     payload = {
@@ -185,7 +208,9 @@ def evidence_request(
         "allowed_new_check_files": sorted(allowed_probes or set()),
         "student_limits": limits.model_dump(),
         "previous_public_executor_or_budget_error": error,
-        "output_schema": EvidenceSelection.model_json_schema(),
+        "output_schema": (
+            OmissionSelection if selection == "omissions" else EvidenceSelection
+        ).model_json_schema(),
         "full_evidence_required": True,
         "essential_source_indices": sorted(
             compression_lower_bound(
@@ -193,6 +218,7 @@ def evidence_request(
                 alignment,
                 preserve_reads=preserve_reads,
                 require_localization=require_localization,
+                retention=retention,
             )
         ),
         "terminal_source_index": len(rollout["executed_tools"]) - 1,
@@ -221,6 +247,28 @@ def evidence_request(
             "the same path and displayed range may be omitted as duplicates. A passing "
             "after-only check does not replace observed source or documentation context."
         )
+    if selection == "omissions":
+        payload["selection_encoding"] = "omissions_only"
+        payload["selection_rule"] = (
+            "Only list optional original indices to omit. The compiler retains every other index in original order and supplies empty reasoning. Never enumerate retained_actions. Cover each issue requirement with retained original indices."
+        )
+    if retention == "causal":
+        payload["read_retention_rule"] = (
+            "Mandatory reads ground every original successful production edit. Other original "
+            "reads are optional only when irrelevant or redundant: preserve actual caller, "
+            "API, default and fallback evidence needed by retained edits/checks. Meaningful "
+            "failed behavior checks and public denials remain, with their actual recovery. "
+            "Do not hide failures or remove setup/script/production-state dependencies."
+        )
+        payload["action_cost_hints"] = [
+            {
+                "source_index": i,
+                "argument_characters": len(json.dumps(row["arguments"], ensure_ascii=False)),
+                "observation_characters": len(json.dumps(row["result"], ensure_ascii=False)),
+                "required": i in payload["essential_source_indices"],
+            }
+            for i, row in enumerate(rollout["executed_tools"])
+        ]
     return [
         {"role": "system", "content": policy},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
@@ -301,6 +349,7 @@ def essential_source_indices(
     *,
     preserve_reads: bool = False,
     require_localization: bool = True,
+    retention: Literal["all_distinct", "causal"] = "all_distinct",
 ) -> set[int]:
     checks = [
         index
@@ -326,13 +375,15 @@ def essential_source_indices(
     # Temporary state can be shared by later CLI checks. Preserve its actual setup,
     # even when an earlier shell wrapper masked the initial failure's exit status.
     essential.update(i for i, row in enumerate(ledger) if shell_setup_observed(row))
-    if preserve_reads:
+    if preserve_reads and retention == "all_distinct":
         seen = set()
         for index, row in enumerate(ledger):
             key = successful_read_key(row)
             if key is not None and key not in seen:
                 essential.add(index)
                 seen.add(key)
+    if retention == "causal":
+        essential.update(required_edit_reads(ledger))
     for index in checks[1:-1]:
         result = ledger[index]["result"]
         try:
@@ -351,7 +402,7 @@ def essential_source_indices(
             essential.add(index)
     test_results = [(i, behavioral_test_failed(row)) for i, row in enumerate(ledger)]
     failed_tests = [i for i, failed in test_results if failed is True]
-    if failed_tests:
+    if failed_tests and retention == "all_distinct":
         last_test = max(i for i, failed in test_results if failed is not None)
         # Preserve actual investigation/rechecks, not only the eventual green summary.
         essential.update(range(failed_tests[0], last_test + 1))
@@ -360,9 +411,55 @@ def essential_source_indices(
         for i, row in enumerate(ledger)
         if row["result"].get("status") == "error" or command_failure_observed(row)
     ]
-    if original_errors:
+    if original_errors and retention == "all_distinct":
         essential.update(range(original_errors[0], len(ledger)))
+    if retention == "causal":
+        # A failed behavior check and its script/production dependencies remain real.
+        # Unrelated command mistakes do not force every later read into the trace.
+        essential.update(failed_tests)
+        essential.update(
+            i
+            for i in original_errors
+            if i in observed_check_indices(ledger)
+            or ledger[i].get("origin") in {"public_file_write_guard", "public_source_edit_guard"}
+        )
     return essential
+
+
+def required_edit_reads(ledger: list[dict[str, Any]]) -> set[int]:
+    """Retain all actual successful writes and minimal real read support for their anchors."""
+    from gemma4_agent.trajectories.tool_guards import edit_anchor_observed
+
+    required = set()
+    for index, row in enumerate(ledger):
+        if row["tool"] not in {"edit_file", "write_file"} or row["result"].get("status") != "ok":
+            continue
+        required.add(index)
+        path = workspace_path(row["arguments"].get("filepath"))
+        candidates = [
+            i
+            for i, r in enumerate(ledger[:index])
+            if r["tool"] == "read_file"
+            and r["result"].get("status") == "ok"
+            and workspace_path(r["arguments"].get("filepath")) == path
+        ]
+        if row["tool"] == "write_file":
+            # Whole-file writes retain all preceding views; never infer complete coverage.
+            required.update(candidates)
+            continue
+        context = [
+            i for i, r in enumerate(ledger[:index]) if r["tool"] in {"edit_file", "write_file"}
+        ]
+        if not edit_anchor_observed(
+            row["arguments"], [ledger[i] for i in sorted(candidates + context)]
+        ):
+            raise ValueError("Original successful edit lacks direct observed anchor support")
+        for candidate in candidates.copy():
+            trial = [i for i in candidates if i != candidate]
+            if edit_anchor_observed(row["arguments"], [ledger[i] for i in sorted(trial + context)]):
+                candidates = trial
+        required.update(candidates)
+    return required
 
 
 def compression_lower_bound(
@@ -371,6 +468,7 @@ def compression_lower_bound(
     *,
     preserve_reads: bool,
     require_localization: bool,
+    retention: Literal["all_distinct", "causal"] = "all_distinct",
 ) -> list[int]:
     """Prove an impossible action fit before spending model calls; never drop required evidence."""
     required = essential_source_indices(
@@ -378,6 +476,7 @@ def compression_lower_bound(
         alignment,
         preserve_reads=preserve_reads,
         require_localization=require_localization,
+        retention=retention,
     )
     if not ledger or ledger[-1]["tool"] != "submit_patch":
         raise ValueError("Original successful execution must end with submit_patch")
@@ -598,16 +697,32 @@ def compile_evidence_selection(
     *,
     preserve_reads: bool = False,
     require_localization: bool = True,
+    retention: Literal["all_distinct", "causal"] = "all_distinct",
+    selection: Literal["retained", "omissions"] = "retained",
 ) -> tuple[CompactPlan, EvidencePlan]:
     """Select real teacher actions; the model cannot rewrite tool arguments or lineage."""
-    selection = EvidenceSelection.model_validate_json(text)
-    indices = [row.source_index for row in selection.retained_actions]
+    if selection == "omissions":
+        omitted = OmissionSelection.model_validate_json(text)
+        omitted_indices = {row.source_index for row in omitted.omissions}
+        selected = EvidenceSelection(
+            retained_actions=[
+                RetainedAction(source_index=i, analysis="")
+                for i in range(len(ledger))
+                if i not in omitted_indices
+            ],
+            omissions=omitted.omissions,
+            requirement_coverage=omitted.requirement_coverage,
+            final=omitted.final,
+        )
+    else:
+        selected = EvidenceSelection.model_validate_json(text)
+    indices = [row.source_index for row in selected.retained_actions]
     if indices != sorted(set(indices)) or any(index >= len(ledger) for index in indices):
         raise ValueError("Selected original actions must be unique, in range and in causal order")
     positions = {index: position for position, index in enumerate(indices)}
     if any(
         source not in positions
-        for coverage in selection.requirement_coverage
+        for coverage in selected.requirement_coverage
         for source in coverage.source_indices
     ):
         raise ValueError("Every coverage source_index must refer to an actually retained action")
@@ -618,19 +733,19 @@ def compile_evidence_selection(
                 arguments=ledger[row.source_index]["arguments"],
                 analysis=row.analysis,
             )
-            for row in selection.retained_actions
+            for row in selected.retained_actions
         ],
         source_steps=[[index] for index in indices],
-        omissions=selection.omissions,
+        omissions=selected.omissions,
         requirement_coverage=[
             RequirementCoverage(
                 identifier=coverage.identifier,
                 step_indices=[positions[index] for index in coverage.source_indices],
                 explanation=coverage.explanation,
             )
-            for coverage in selection.requirement_coverage
+            for coverage in selected.requirement_coverage
         ],
-        final=selection.final,
+        final=selected.final,
     )
     return parse_evidence_plan(
         proposal.model_dump_json(),
@@ -640,6 +755,7 @@ def compile_evidence_selection(
         alignment,
         preserve_reads=preserve_reads,
         require_localization=require_localization,
+        retention=retention,
     )
 
 
@@ -652,6 +768,7 @@ def parse_evidence_plan(
     *,
     preserve_reads: bool = False,
     require_localization: bool = True,
+    retention: Literal["all_distinct", "causal"] = "all_distinct",
 ) -> tuple[CompactPlan, EvidencePlan]:
     proposal = EvidencePlan.model_validate_json(text)
     plan = parse_plan(
@@ -675,7 +792,11 @@ def parse_evidence_plan(
             "Every original action must be retained exactly once or explicitly classified as omitted"
         )
     protected = essential_source_indices(
-        ledger, alignment, preserve_reads=preserve_reads, require_localization=require_localization
+        ledger,
+        alignment,
+        preserve_reads=preserve_reads,
+        require_localization=require_localization,
+        retention=retention,
     )
     if not protected <= set(retained):
         raise ValueError(
@@ -825,6 +946,8 @@ def semantic_review_request(
     messages: list[dict[str, Any]],
     proposal: EvidencePlan,
     policy: str,
+    *,
+    require_evidence: bool = False,
 ) -> list[dict[str, str]]:
     payload = {
         "original_issue": issue,
@@ -832,8 +955,20 @@ def semantic_review_request(
         "original_executed_ledger": original_ledger,
         "executed_student_messages": messages,
         "preservation_map": proposal.model_dump(),
-        "output_schema": TraceVerdict.model_json_schema(),
+        "output_schema": (
+            EvidenceTraceVerdict if require_evidence else TraceVerdict
+        ).model_json_schema(),
     }
+    if require_evidence:
+        payload["requirement_evidence_contract"] = (
+            "For each issue requirement, copy an exact issue quote, cite one actual final "
+            "post-edit run_command step and ONE contiguous byte-exact command/stdout or "
+            "stderr substring each; never join text or use ellipses. State the "
+            "wrong output reported by the issue if any, otherwise use an empty string. "
+            "If the final observed result reproduces a reported wrong output for the "
+            "same input, mark satisfied=false and reject. A broad suite summary alone "
+            "does not prove an untested requirement."
+        )
     return [
         {"role": "system", "content": policy},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
@@ -854,3 +989,60 @@ def require_semantic_acceptance(verdict: TraceVerdict) -> None:
         )
     ):
         raise ValueError("Semantic SFT review rejected replay: " + "; ".join(verdict.problems))
+
+
+def require_semantic_evidence(
+    verdict: EvidenceTraceVerdict,
+    alignment: AlignmentDecision,
+    plan: CompactPlan,
+    messages: list[dict[str, Any]],
+    issue: str,
+) -> None:
+    """Bind each claimed requirement check to an executed post-edit observation."""
+    require_semantic_acceptance(verdict)
+    expected = {row.identifier: row for row in alignment.requirements}
+    observed = [row for row in messages if row.get("role") == "tool"]
+    if len(observed) != len(plan.steps):
+        raise ValueError("Semantic requirement proof lacks the complete replay")
+    proofs = verdict.requirement_evidence
+    if len(proofs) != len(expected) or {row.identifier for row in proofs} != set(expected):
+        raise ValueError("Semantic requirement proof omits or duplicates an issue requirement")
+    results = [json.loads(row["content"]) for row in observed]
+    last_edit = max(
+        (
+            i
+            for i, step in enumerate(plan.steps)
+            if step.tool_name in {"edit_file", "write_file"} and results[i].get("status") == "ok"
+        ),
+        default=-1,
+    )
+    for proof in proofs:
+        requirement = expected[proof.identifier]
+        if proof.issue_quote not in requirement.quote or not proof.satisfied:
+            raise ValueError("Semantic requirement proof contradicts the original issue")
+        if proof.reported_wrong_output and proof.reported_wrong_output not in issue:
+            raise ValueError("Semantic requirement proof invents a reported wrong output")
+        if (
+            not proof.reported_wrong_output
+            and "produces" in requirement.quote.lower()
+            and re.search(
+                r"\bshould not match\b|\bwrong\b|\bincorrect\b", requirement.meaning, re.I
+            )
+        ):
+            raise ValueError("Semantic requirement proof omits an issue-reported wrong output")
+        index = proof.final_check_step
+        if index <= last_edit or index >= len(plan.steps):
+            raise ValueError("Semantic requirement proof does not cite a final post-edit check")
+        step = plan.steps[index]
+        if step.tool_name != "run_command" or proof.command_excerpt not in step.arguments.get(
+            "command", ""
+        ):
+            raise ValueError("Semantic requirement proof cites an unexecuted check command")
+        result = results[index]
+        if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
+            raise ValueError("Semantic requirement proof cites a failed final check")
+        output = str(result.get("stdout", "")) + "\n" + str(result.get("stderr", ""))
+        if proof.observed_excerpt not in output:
+            raise ValueError("Semantic requirement proof invents a check observation")
+        if proof.reported_wrong_output and proof.reported_wrong_output in proof.observed_excerpt:
+            raise ValueError("Final check still shows an issue-reported wrong output")

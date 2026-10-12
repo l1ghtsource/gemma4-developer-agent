@@ -15,6 +15,7 @@ from gemma4_agent.trajectories.contracts import (
     digest,
 )
 from gemma4_agent.trajectories.evidence_compression import (
+    EvidenceTraceVerdict,
     PrefixVerdict,
     TraceVerdict,
     check_causal_replay,
@@ -25,6 +26,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     prefix_review_request,
     require_prefix_acceptance,
     require_semantic_acceptance,
+    require_semantic_evidence,
     semantic_review_request,
 )
 
@@ -130,6 +132,7 @@ def audit_rollout_record(
             alignment,
             preserve_reads=config.version in {"teacher_factory_v5", "teacher_factory_v6"},
             require_localization=config.navigation_policy == "search_first",
+            retention=config.compression_retention,
         )
         if required_command_overruns(ledger, required, config.student.command_seconds):
             raise ValueError(
@@ -173,6 +176,8 @@ def audit_rollout_record(
         alignment,
         preserve_reads=config.version in {"teacher_factory_v5", "teacher_factory_v6"},
         require_localization=config.navigation_policy == "search_first",
+        retention=config.compression_retention,
+        selection=config.compression_selection,
     )
     replay = [json.loads(line) for line in (short_dir / "tools.jsonl").read_text().splitlines()]
     if config.rationale_mode == "prefix_only":
@@ -240,22 +245,29 @@ def audit_rollout_record(
         record["messages"],
         proposal,
         (root / "policy/compression/review.md").read_text(),
+        require_evidence=config.review_requirement_evidence,
     )
     if expected_review != json.loads(
         (short_dir / "semantic-review/effective_request.json").read_text()
     ):
         raise ValueError("Semantic review omitted or changed original/replayed evidence")
-    verdict = TraceVerdict.model_validate_json(
-        (short_dir / "semantic-review/result.json").read_text()
-    )
+    verdict = (
+        EvidenceTraceVerdict if config.review_requirement_evidence else TraceVerdict
+    ).model_validate_json((short_dir / "semantic-review/result.json").read_text())
     if (
         verdict.model_dump()
-        != TraceVerdict.model_validate_json(
-            (short_dir / "semantic-review/answer.txt").read_text()
-        ).model_dump()
+        != (EvidenceTraceVerdict if config.review_requirement_evidence else TraceVerdict)
+        .model_validate_json((short_dir / "semantic-review/answer.txt").read_text())
+        .model_dump()
     ):
         raise ValueError("Semantic verdict differs from provider answer")
     require_semantic_acceptance(verdict)
+    if config.review_requirement_evidence:
+        if not isinstance(verdict, EvidenceTraceVerdict):
+            raise ValueError("Audited requirement proof has the wrong schema")
+        require_semantic_evidence(
+            verdict, alignment, plan, record["messages"], task["problem_statement"]
+        )
     if config.version == "teacher_factory_v6":
         second_stage = short_dir / "semantic-review-second"
         if digest(second_stage / "result.json") != record["semantic_review_second_sha256"]:
@@ -268,14 +280,23 @@ def audit_rollout_record(
             proposal,
             (root / "policy/compression/review.md").read_text()
             + "\nIndependent critical pass: inspect actual command arguments, false assertions, fabricated recovery, outside-workspace access, dropped caller/default context and omission dependencies. Do not require explanatory prose or judge-generated public checks. Accept only an educational, genuinely executed action sequence.",
+            require_evidence=config.review_requirement_evidence,
         )
         if expected_second != json.loads((second_stage / "effective_request.json").read_text()):
             raise ValueError("Independent automatic reviewer input changed")
         check_provider_lineage(second_stage, json.loads((second_stage / "usage.json").read_text()))
-        second = TraceVerdict.model_validate_json((second_stage / "answer.txt").read_text())
+        second = (
+            EvidenceTraceVerdict if config.review_requirement_evidence else TraceVerdict
+        ).model_validate_json((second_stage / "answer.txt").read_text())
         if second.model_dump() != json.loads((second_stage / "result.json").read_text()):
             raise ValueError("Second automatic verdict differs from provider answer")
         require_semantic_acceptance(second)
+        if config.review_requirement_evidence:
+            if not isinstance(second, EvidenceTraceVerdict):
+                raise ValueError("Audited second requirement proof has the wrong schema")
+            require_semantic_evidence(
+                second, alignment, plan, record["messages"], task["problem_statement"]
+            )
     prefixes = json.loads((short_dir / "prefix-review/result.json").read_text())
     if len(prefixes) != (
         0 if config.rationale_mode == "actions_only" else len(plan.steps) + bool(plan.final)
