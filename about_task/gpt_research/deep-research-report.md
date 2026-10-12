@@ -191,15 +191,25 @@ Preserve all353–357 inputs, outcomes and rejected branches. Completed357 produ
 F63/100 and G75/100; it does not replace the user-selected factory. No subsequent
 compression candidate or queued analysis should start from the abandoned plan.
 
-The active gate is to reproduce the restored76/100 audit, push the restored reusable
-code, freeze1000 distinct eligible native-verified external-development tasks with
-actual environment/provenance pins and register one fresh full three-stage collection
-on GPUs4–7. Keep the original judging, teacher, compression and automatic audit
-policies and budgets; only cohort size changes to1000. There is no manual record
-selection, training, publishing or submission. Exact source/dependency compatibility,
-complete fresh costs, every outcome and final automatic approved SFT export remain
-required. Preserve old incomplete provider usage separately and do not predict1000-task
-yield from the earlier100-task count.
+The restored implementation reproduced76/100 and the same approved export bytes;
+restoration commit71a6cb75 is pushed. The registered scale collection is
+[358](../../experiments/2026-10-12_358_glm-restore76-sft1000/experiment.md):1000 tasks
+from591 owner families, with fresh judging, teacher execution and compression for
+every ID. Its frozen source pool contains2226 native-accepted records;29 lack pinned
+environment archives before research, leaving2197 materializable records. Unchanged
+evaluation-family exclusions remove368 more, and the original seeded family round
+robin selects1000. These availability exclusions are not teacher failures or judging
+rejections. The prior100 overlap is99, but no prior outcomes or traces are reused.
+
+The active gate is complete automatic collection, fresh-base replay/native verification
+and independent audit of all1000 outcomes using358's exact source/SDK. Preserve the
+original judging, teacher, compression and audit-v4 policies and budgets; only cohort
+size changes. Its one controller and progress are recorded at
+`.runtime/diagnostics/teacher-factory/20261012/restore76/scale1000/state.json`.
+There is no manual record selection, training, publishing or submission. Complete
+fresh costs, every outcome and final automatic approved SFT export remain required.
+Preserve old incomplete provider usage separately and do not predict1000-task yield
+from the earlier100-task count. Never relaunch the abandoned refinement controllers.
 The completion statements below describe the prior factory, not the current gate.
 
 On2026-10-10 the user stopped harness search and authorized implementation of a

@@ -1,0 +1,11 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-12_358_glm-restore76-sft1000",
+  "status": "registered",
+  "incomplete": true,
+  "planned": 1000,
+  "completed": 0,
+  "accepted": null,
+  "derived": null,
+  "decision": "pending"
+}

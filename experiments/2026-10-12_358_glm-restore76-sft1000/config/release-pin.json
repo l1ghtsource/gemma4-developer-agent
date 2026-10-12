@@ -1,0 +1,8 @@
+{
+  "source_generation": "/data/projects/ryzhichkin/gemma4-miner/github-scale-v1/.native-dataset-v2-publisher/release-94bc20927d1449c5befe176e13f5a72f",
+  "frozen_release": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/releases/native-v2-0cd78b3f1e7868a5",
+  "manifest_sha256": "0cd78b3f1e7868a57832676d317acd5d2727cd1a7ebfcc3e144fa38d7ae5a07a",
+  "snapshot_materialization": "Immutable source snapshots hard-linked; metadata copied unchanged",
+  "source_rows": 2226,
+  "created_at_utc": "2026-10-12T17:31:34.154959+00:00"
+}
