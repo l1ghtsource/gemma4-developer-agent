@@ -216,13 +216,14 @@ to +5. Under the decision rule this is no detectable effect, recorded as `inconc
 adapter is not a submission candidate. Report: [heldout-v1/report.md](heldout-v1/report.md).
 
 Not registered before the run: the adapter learned to skip thinking before text replies.
-With it, 1 of 138 final replies and 6 of 144 compaction summaries carried reasoning, against
-131 of 131 and 116 of 130 without it, and the median summary fell from 781 to 312 tokens;
-tool-call turns kept their reasoning ([audit](heldout-v1/reasoning-audit.json)). The cause is
-the mask described in [Rendering and loss mask](#rendering-and-loss-mask). It accounts for
-much of the lower output-token count (fewer on 95 of 161 tasks, sign test p = 0.027,
-uncorrected for four post-hoc tests) and possibly the fewer timeouts (11 against 19
-discordant tasks, p = 0.20).
+With it, 1 of 138 final replies and 6 of 144 compaction summaries carried reasoning,
+against 131 of 131 and 116 of 130 without it, and the median summary fell from 781 to 312
+tokens; tool-call turns kept their reasoning ([audit](heldout-v1/reasoning-audit.json):
+responses with a non-empty `reasoning` field, by request kind and finish reason). This is
+consistent with the mask described in [Rendering and loss mask](#rendering-and-loss-mask),
+though no ablation separates it from other effects. It likely explains much of the lower
+output-token count (fewer on 95 of 161 tasks, sign test p = 0.027, uncorrected for four
+post-hoc tests) and possibly the fewer timeouts (11 against 19 discordant tasks, p = 0.20).
 
 Deviations from the design: the vLLM side of the parity check asks one completion per
 compared position instead of `prompt_logprobs`, which allocated full-vocabulary logits for
@@ -238,7 +239,8 @@ audit).
 
 ## Reproduce
 
-Commands as run on the GPU server, from the repository root; `T` is a work directory and
+Commands of the run on the GPU server, from the repository root (the run copied the epoch-3
+adapter's two files to a separate directory first); `T` is a work directory and
 `M=models/gemma-4-31b-it-qat-w4a16-ct`. The plan's Tasks 10 and 11
 ([lora-plan.md](lora-plan.md)) list the full sequence with expected outputs.
 
@@ -266,7 +268,9 @@ $TR compare --control CONTROL_CAMPAIGN --candidate ADAPTER_CAMPAIGN --output $T/
 ```
 
 Both rollouts run at the same time against the candidate servers; the held-out campaigns
-come from `$EV select` with `--per-repo 2 --salt lora-signal-heldout-v1
---exclude-campaign PILOT_CAMPAIGN`, then `pull` and `gate`, with the gate results copied to
-the adapter campaign.
+come from `$EV select --rows data/swe-rebench-v2/train.parquet --revision
+10483de0f50fe5da545942705a76c6150171af7f --campaign CONTROL_CAMPAIGN --size 200 --per-repo 2
+--salt lora-signal-heldout-v1 --exclude-campaign PILOT_CAMPAIGN`, then `pull` and `gate`, with
+the campaign files and gate results copied to the adapter campaign. The comparison tool
+labels the registered no-effect band `no_effect`; the experiment records it as `inconclusive`.
 

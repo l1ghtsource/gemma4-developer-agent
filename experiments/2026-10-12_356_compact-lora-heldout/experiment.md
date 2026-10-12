@@ -61,16 +61,17 @@ Not registered before the run: the request audits show the adapter stopped think
 before text-only replies. With the adapter, 1 of 138 final replies and 6 of 144
 compaction summaries carried reasoning, against 131 of 131 and 116 of 130 without it;
 median summary length fell from 781 to 312 tokens. Tool-call turns kept their reasoning
-in both arms. This follows from the training objective: the chat template does not render
-the reasoning of summaries and text-only replies, so those spans were trained from their
-first visible token, where the model at inference opens its thought channel
-([audit](../../src/gemma4_agent/training/heldout-v1/reasoning-audit.json)). It explains
-much of the lower output-token count (fewer on 95 of 161 tasks, sign test p = 0.027,
-median −219) and possibly the fewer timeouts (11 against 19 discordant tasks, p = 0.20).
-These are four post-hoc sign tests on tasks clustered in repositories; 0.027 is not
-significant after a Bonferroni correction (0.11). The 12 changed outcomes are spread over
-11 repositories with no common failure pattern; 9 of them finished without a timeout in
-both arms.
+in both arms. This is consistent with the training objective, though no ablation
+isolates it: the chat template does not render the reasoning of summaries and text-only
+replies, so those spans were trained from their first visible token, where the model at
+inference opens its thought channel
+([audit](../../src/gemma4_agent/training/heldout-v1/reasoning-audit.json)). It likely
+explains much of the lower output-token count (fewer on 95 of 161 tasks, sign test p =
+0.027, median −219) and possibly the fewer timeouts (11 against 19 discordant tasks, p =
+0.20). These are four post-hoc sign tests on tasks clustered in repositories; 0.027 is
+not significant after a Bonferroni correction (0.11). The 12 changed outcomes are spread
+over 11 repositories with no common failure pattern; 9 of them finished without a
+timeout in both arms.
 
 Limitations: one rollout per task and arm; held-out tasks come from the same dataset as
 the training data, so the result is not comparable with cv_v2; LoRA serving on L4 was
