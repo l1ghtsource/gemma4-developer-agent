@@ -5,7 +5,12 @@
   "incomplete": true,
   "started_at_utc": null,
   "finished_at_utc": null,
-  "gate": null,
+  "gate": {
+    "selected": 200,
+    "gate_passed": 161,
+    "gate_failed": 39,
+    "signal_threshold_net": 9
+  },
   "paired_comparison": null,
   "control": null,
   "candidate": null,

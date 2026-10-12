@@ -1,0 +1,9 @@
+{
+  "split_id": "swe_rebench_v2_heldout_v1",
+  "selected": 200,
+  "gate_passed": 161,
+  "gate_failed": 39,
+  "selected_ids_sha256": "bc417479639e32a083e83be7ab77ce1c63e11295b85b6f559f669d81e97d1d5a",
+  "eval_ids_sha256": "d87fc112f3bc54b628532e71cfb04ea8f7aad1476c50b13faf71613b76c09f06",
+  "tasks_jsonl_sha256": "be96218272a77c673ac339664f7de3d93ce77e4c51e5e922f7154cfb6070bbe3"
+}

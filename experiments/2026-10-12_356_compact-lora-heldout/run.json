@@ -17,7 +17,17 @@
     "salt": "lora-signal-heldout-v1",
     "per_repo": 2,
     "excluded": "cv_v2 and public competition repositories by name; every repository of the 300 pilot-v1 tasks (seen_repository)",
-    "funnel": {"input": 32079, "not_python_pytest": 24836, "seen_repository": 1620, "license": 1748, "unguessable_names": 386, "excluded_repository": 1839, "quality": 1228, "eligible": 422, "selected": 200},
+    "funnel": {
+      "input": 32079,
+      "not_python_pytest": 24836,
+      "seen_repository": 1620,
+      "license": 1748,
+      "unguessable_names": 386,
+      "excluded_repository": 1839,
+      "quality": 1228,
+      "eligible": 422,
+      "selected": 200
+    },
     "selected_repositories": 129,
     "tasks_sha256": "be96218272a77c673ac339664f7de3d93ce77e4c51e5e922f7154cfb6070bbe3",
     "gate": "Gold patch must pass the hidden fail-to-pass and pass-to-pass tests in the task image; every gate-passed task is evaluated"
@@ -28,17 +38,29 @@
   "harness": "official ADK harness via the traces pipeline bounded profile: Docker task containers, 360-second virtual L4 budget, 40 tools, 60 turns, 60-second commands, context 32768; patches verified with hidden tests",
   "serving": "Two TP1 vLLM 0.19.1 servers on GPUs 6 and 7, LoRA enabled with max_loras=8 and max_lora_rank=128 for both arms; control requests use the base model name, candidate requests the adapter name; both arms run at the same time",
   "seeds": [],
-  "replicates": [0],
+  "replicates": [
+    0
+  ],
   "observation_key": "instance_id",
-  "planned_observations": "one per gate-passed task per arm",
+  "planned_observations": "161 per arm (one per gate-passed task)",
   "analysis": {
     "paired": "tasks gained and lost on tasks finished in both arms; unfinished tasks are rerun before comparing, and arm coverage is reported",
     "interval": "repository-cluster bootstrap of the difference in resolved tasks, 2000 replicates, seed 548, 95%",
     "decision_rule": {
       "signal": "candidate - control >= +5% of n and the interval excludes zero",
-      "no_effect": "difference within ±5% of n",
+      "no_effect": "difference within \u00b15% of n",
       "hurts": "candidate - control <= -5% of n"
     }
   },
-  "hardware": {"gpu": "H100 80GB", "physical_gpus": [6, 7], "servers": 2, "tensor_parallel_size_per_server": 1}
+  "hardware": {
+    "gpu": "H100 80GB",
+    "physical_gpus": [
+      6,
+      7
+    ],
+    "servers": 2,
+    "tensor_parallel_size_per_server": 1
+  },
+  "split_manifest_sha256": "032bad0c99ad2ca7f80571b92bbf35962c16dc5dfcaa5b4939ffa647befbaa90",
+  "task_ids_sha256": "d87fc112f3bc54b628532e71cfb04ea8f7aad1476c50b13faf71613b76c09f06"
 }
