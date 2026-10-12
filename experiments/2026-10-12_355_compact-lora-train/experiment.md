@@ -34,9 +34,20 @@ the training README (commit 6aa0374) before execution.
 
 ## Results from artifacts
 
-Pending: loss per step, throughput, adapter size, zero-adapter check and vLLM
-KV-cache size with and without LoRA. Loss is not evidence of a solve-rate gain.
+| Metric | Value |
+|---|---|
+| Steps / wall time | 84 optimizer steps, 3 × 88 min (86 trained tokens/s, 2.08 M sequence tokens per epoch) |
+| Mean step loss by epoch | 0.230, 0.156, 0.125 (first step 0.175, last 0.068) |
+| GPU memory in training | 59.5 / 69.7 GB used on GPUs 6 / 7 |
+| Adapter | epoch 3, 489,840,816 bytes (fp32), rank 16, 410 modules; competition checks pass ([config](config/adapter_config.json)) |
+| Zero adapter | Greedy completions identical to the base model on 8 of 8 prompts |
+| vLLM KV cache per H100 at fraction 0.90 | 54,416 tokens without LoRA, 54,144 with LoRA (`max_loras` 8, `max_lora_rank` 128): −0.5% |
+| Format on 3 dataset tasks | Parsed tool calls of the reference kind, no raw markers, no empty turns ([format check](artifacts/format-check.json)) |
+
+Logs: [train_log.jsonl](logs/train_log.jsonl); checks: [parity](artifacts/parity.json),
+[zero adapter](artifacts/zero-check.json). Loss is not evidence of a solve-rate gain.
+The KV-cache cost on L4 hardware is not measured.
 
 ## Failure analysis and decision
 
-Pending. The decision is made in experiment 356.
+Training finished as planned. The decision is made in experiment 356.
