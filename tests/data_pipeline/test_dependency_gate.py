@@ -1,7 +1,11 @@
 import json
 from pathlib import Path
 
-from gemma4_agent.data_pipeline.dependency_gate import environment_inputs_hash, held_runtime_tasks
+from gemma4_agent.data_pipeline.dependency_gate import (
+    environment_implementation_hash,
+    environment_inputs_hash,
+    held_runtime_tasks,
+)
 from gemma4_agent.data_pipeline.mass_verification import (
     VerificationQueue,
     retry_changed_environments,
@@ -41,6 +45,51 @@ def test_environment_failure_retries_only_after_inputs_change(
     assert queue.rows()[0]["attempts"] == 1
     assert queue.rows()[0]["state"] == "pending"
     assert retry_changed_environments(queue, tmp_path, "code") == 0
+
+
+def test_reporting_and_cleanup_changes_do_not_change_environment_fingerprint(
+    tmp_path: Path,
+) -> None:
+    module = tmp_path / "mass_verification.py"
+    module.write_text("MODULE_PACKAGES={'pkg':'package'}\ndef missing_packages(): return ['pkg']\n")
+    original = environment_implementation_hash(tmp_path)
+    module.write_text(module.read_text() + "\ndef cleanup(): return 'new behavior'\n")
+    assert environment_implementation_hash(tmp_path) == original
+    (tmp_path / "environment.py").write_text("REQUIREMENTS=['corrected-package']\n")
+    assert environment_implementation_hash(tmp_path) != original
+
+
+def test_legacy_full_code_receipt_does_not_replay_unchanged_dependency_failure(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    queue.add(candidate)
+    job = queue.claim()
+    assert job is not None
+    receipt = (
+        tmp_path / "attempts" / candidate.task_id / str(job["attempts"]) / "environment-inputs.json"
+    )
+    write_json(
+        receipt, {"sha256": environment_inputs_hash(tmp_path, candidate.task_id, "old-full-code")}
+    )
+    before = receipt.read_bytes()
+    queue.finish(candidate.task_id, "environment_blocked", None, "missing dependency")
+    assert (
+        retry_changed_environments(
+            queue, tmp_path, "environment-code", legacy_hashes=("old-full-code",)
+        )
+        == 0
+    )
+    assert receipt.read_bytes() == before
+    write_json(
+        tmp_path / "extra-dependencies" / (candidate.task_id + ".json"), ["required-package"]
+    )
+    assert (
+        retry_changed_environments(
+            queue, tmp_path, "environment-code", legacy_hashes=("old-full-code",)
+        )
+        == 1
+    )
 
 
 def test_conda_completion_changes_environment_inputs_and_holds_are_explicit(tmp_path: Path) -> None:

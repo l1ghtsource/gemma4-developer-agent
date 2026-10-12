@@ -438,7 +438,14 @@ Dependency repair can run in `per_task` mode, declared in
 environment before verification. Named runtime holds stay pending while other
 tasks continue. Dependency failures remain in `environment_blocked`; changing
 dependency, runtime, interpreter or implementation inputs automatically requeues
-them without resetting attempts or deleting evidence. Newly observed missing
+them without resetting attempts or deleting evidence. The environment implementation
+fingerprint covers preparation, test execution and missing-package inference;
+reporting and image cleanup changes do not trigger dependency retries. Older full-code
+receipts are compared with their saved implementation snapshots without rewriting
+attempt evidence. Routine restarts omit `--retry-environments` unless an explicit
+retry of every environment failure is intended. Failed image deletion is recorded
+for bounded background retries and cannot replace a verification outcome. Accepted
+image backups must still succeed before the task is published. Newly observed missing
 modules can extend a task's dependency profile without an arbitrary retry cutoff.
 Workers remain available while unresolved tasks exist. Batch mode still requires
 a complete matching dependency audit before launch. The exclusive bulk audit

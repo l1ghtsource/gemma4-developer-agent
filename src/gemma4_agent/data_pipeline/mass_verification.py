@@ -21,6 +21,7 @@ from gemma4_agent.data_pipeline.curation import development_candidates
 from gemma4_agent.data_pipeline.dependency_budget import DependencyDeferred, dependency_budget
 from gemma4_agent.data_pipeline.dependency_errors import transient_dependency_failure
 from gemma4_agent.data_pipeline.dependency_gate import (
+    environment_implementation_hash,
     environment_inputs_hash,
     held_runtime_tasks,
     per_task_dependencies,
@@ -124,6 +125,7 @@ def environment_failure_state(error: Exception, attempts: int, limit: int) -> st
 
 def maintain_builder_cache(output: Path) -> None:
     started = time.time()
+    retry_image_cleanup(output)
     try:
         result = subprocess.run(
             ["docker", "builder", "prune", "--force", "--keep-storage", "80GB"],
@@ -321,7 +323,9 @@ class VerificationQueue:
         }
 
 
-def retry_changed_environments(queue: VerificationQueue, output: Path, code_hash: str) -> int:
+def retry_changed_environments(
+    queue: VerificationQueue, output: Path, code_hash: str, *, legacy_hashes: tuple[str, ...] = ()
+) -> int:
     retried = 0
     for job in queue.rows():
         if job["state"] not in {"environment_blocked", "internal_error"}:
@@ -330,7 +334,13 @@ def retry_changed_environments(queue: VerificationQueue, output: Path, code_hash
             output / "attempts" / job["task_id"] / str(job["attempts"]) / "environment-inputs.json"
         )
         current = environment_inputs_hash(output, job["task_id"], code_hash)
-        if not receipt.exists() or json.loads(receipt.read_text()).get("sha256") != current:
+        recorded = json.loads(receipt.read_text()).get("sha256") if receipt.exists() else None
+        if recorded == current or any(
+            recorded == environment_inputs_hash(output, job["task_id"], legacy)
+            for legacy in legacy_hashes
+        ):
+            continue
+        if recorded != current:
             with queue.connect() as db:
                 changed = db.execute(
                     "UPDATE jobs SET state='pending',ready_after=0,detail='Retry after dependency or runtime inputs changed',updated=? WHERE task_id=? AND state IN ('environment_blocked','internal_error')",
@@ -417,9 +427,70 @@ def retire_image(root: Path, candidate: Candidate, output: Path, *, accepted: bo
                 "bytes": archive.stat().st_size,
             },
         )
-    subprocess.run(
-        ["docker", "image", "rm", tag], check=True, capture_output=True, text=True, timeout=120
-    )
+    cleanup = output / "image-cleanup" / (sha256(tag) + ".json")
+    try:
+        subprocess.run(
+            ["docker", "image", "rm", tag], check=True, capture_output=True, text=True, timeout=30
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        write_json(
+            cleanup,
+            {
+                "task_id": candidate.task_id,
+                "tag": tag,
+                "image_id": image["image_id"],
+                "state": "pending",
+                "error": str(error),
+                "updated": time.time(),
+            },
+        )
+    else:
+        cleanup.unlink(missing_ok=True)
+
+
+def retry_image_cleanup(output: Path) -> None:
+    deadline = time.monotonic() + 60
+    for receipt in sorted(
+        (output / "image-cleanup").glob("*.json"), key=lambda p: p.stat().st_mtime
+    ):
+        if time.monotonic() >= deadline:
+            break
+        record = json.loads(receipt.read_text())
+        tag, image_id = record["tag"], record["image_id"]
+        if not tag.startswith("gemma4-data:" + record["task_id"].lower() + "-") or not re.fullmatch(
+            r"sha256:[a-f0-9]{64}", image_id
+        ):
+            raise ValueError("Invalid miner image cleanup receipt")
+        try:
+            inspected = subprocess.run(
+                ["docker", "image", "inspect", "--format", "{{.Id}}", tag],
+                capture_output=True,
+                text=True,
+                timeout=min(10, max(0.1, deadline - time.monotonic())),
+            )
+            if inspected.returncode:
+                if (
+                    "no such image" in inspected.stderr.lower()
+                    or "no such object" in inspected.stderr.lower()
+                ):
+                    receipt.unlink(missing_ok=True)
+                    continue
+                raise RuntimeError(inspected.stderr)
+            if inspected.stdout.strip() != image_id:
+                # A later recipe may reuse the tag. Never remove the replacement image.
+                receipt.unlink(missing_ok=True)
+                continue
+            subprocess.run(
+                ["docker", "image", "rm", tag],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=min(10, max(0.1, deadline - time.monotonic())),
+            )
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            write_json(receipt, {**record, "error": str(error), "updated": time.time()})
+        else:
+            receipt.unlink(missing_ok=True)
 
 
 def prepare_candidate(source: Path, root: Path, candidate: Candidate) -> None:
@@ -481,6 +552,7 @@ def process_job(
     code_hash: str,
     dependency_seconds: float = 300,
     network_available: bool = True,
+    environment_code_hash: str | None = None,
 ) -> tuple[str, Path, str]:
     root = output / "attempts" / candidate.task_id / str(job["attempts"])
     root.mkdir(parents=True, exist_ok=True)
@@ -498,7 +570,9 @@ def process_job(
             proxy=proxy,
             extras=extras,
             receipt=root / "dependency-profile.json",
-            progress_key=environment_inputs_hash(output, candidate.task_id, code_hash),
+            progress_key=environment_inputs_hash(
+                output, candidate.task_id, environment_code_hash or code_hash
+            ),
         )
     prepare_candidate(source, root, candidate)
     requirements = sorted(set(plan.requirements + extras))
@@ -711,10 +785,21 @@ def run_mass(
             write_json(frozen, launch)
         network = PackageNetwork(proxy)
         code_hash = implementation_hash()
+        environment_code_hash = environment_implementation_hash()
+        legacy_hashes = []
+        for directory in (output / "implementation").glob("*"):
+            if not directory.is_dir():
+                continue
+            try:
+                if environment_implementation_hash(directory) == environment_code_hash:
+                    legacy_hashes.append(directory.name)
+            except (OSError, ValueError, SyntaxError, StopIteration):
+                continue
         write_json(
             output / "invocations" / (str(time.time_ns()) + ".json"),
             {
                 "implementation_sha256": code_hash,
+                "environment_implementation_sha256": environment_code_hash,
                 "workers": workers,
                 "retry_environments": retry_environments,
                 "package_proxy": proxy,
@@ -770,7 +855,11 @@ def run_mass(
                 root = output / "attempts" / job["task_id"] / str(job["attempts"])
                 write_json(
                     root / "environment-inputs.json",
-                    {"sha256": environment_inputs_hash(output, job["task_id"], code_hash)},
+                    {
+                        "sha256": environment_inputs_hash(
+                            output, job["task_id"], environment_code_hash
+                        )
+                    },
                 )
                 try:
                     state, path, detail = process_job(
@@ -785,6 +874,7 @@ def run_mass(
                         code_hash=code_hash,
                         dependency_seconds=dependency_seconds,
                         network_available=network_available,
+                        environment_code_hash=environment_code_hash,
                     )
                 except DependencyDeferred as error:
                     path = root / "dependency-deferred.json"
@@ -879,7 +969,9 @@ def run_mass(
                     )
                     if rolling_dependencies:
                         report["held_runtime_tasks"] = len(held_runtime_tasks(output))
-                        retry_changed_environments(queue, output, code_hash)
+                        retry_changed_environments(
+                            queue, output, environment_code_hash, legacy_hashes=tuple(legacy_hashes)
+                        )
                     write_json(output / "status.json", report)
                     if maintenance is not None and maintenance.done():
                         if maintenance.exception() is not None:

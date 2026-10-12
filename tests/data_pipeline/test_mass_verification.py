@@ -11,7 +11,12 @@ from typing import Literal
 import pytest
 
 from gemma4_agent.data_pipeline.environment import infer_environment, setup_requirements
-from gemma4_agent.data_pipeline.mass_verification import VerificationQueue, maintain_builder_cache
+from gemma4_agent.data_pipeline.mass_verification import (
+    VerificationQueue,
+    maintain_builder_cache,
+    retire_image,
+    retry_image_cleanup,
+)
 from gemma4_agent.data_pipeline.models import (
     Candidate,
     PipelineConfig,
@@ -198,6 +203,54 @@ def test_cache_maintenance_failure_is_recorded_without_changing_queue(
     assert type(error).__name__ in record["error"]
     assert queue.rows() == before
     assert queue.claim() is not None
+
+
+def test_image_removal_failure_is_deferred_after_preserving_accepted_archive(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "attempt"
+    tag = "gemma4-data:" + candidate.task_id + "-abcd"
+    image_id = "sha256:" + "a" * 64
+    write_json(
+        root / "candidates" / candidate.task_id / "build/image.json",
+        {"tag": tag, "image_id": image_id},
+    )
+    archive = tmp_path / "image-archives" / (candidate.task_id + "-" + "a" * 12 + ".tar.gz")
+    archive.parent.mkdir()
+    archive.write_bytes(b"retained archive")
+
+    def fail(command: list[str], **_kwargs: object) -> None:
+        raise subprocess.CalledProcessError(1, command, stderr="image is in use")
+
+    monkeypatch.setattr(subprocess, "run", fail)
+    retire_image(root, candidate, tmp_path, accepted=True)
+    assert json.loads((root / "image-archive.json").read_text())["image_id"] == image_id
+    receipts = list((tmp_path / "image-cleanup").glob("*.json"))
+    assert len(receipts) == 1
+    assert json.loads(receipts[0].read_text())["state"] == "pending"
+
+
+@pytest.mark.parametrize("replacement", [False, True])
+def test_cleanup_removes_only_the_recorded_image(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: bool
+) -> None:
+    image_id = "sha256:" + "a" * 64
+    tag = "gemma4-data:owner__repo-1-abcd"
+    receipt = tmp_path / "image-cleanup/pending.json"
+    write_json(receipt, {"task_id": "owner__repo-1", "tag": tag, "image_id": image_id})
+    commands = []
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        value = "sha256:" + "b" * 64 if replacement else image_id
+        return subprocess.CompletedProcess(command, 0, value + "\n", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    retry_image_cleanup(tmp_path)
+    assert not receipt.exists()
+    assert len(commands) == (1 if replacement else 2)
+    if not replacement:
+        assert commands[1] == ["docker", "image", "rm", tag]
 
 
 def test_wheel_selection_uses_python312_linux_not_controller_platform() -> None:
