@@ -177,14 +177,20 @@ def command_pull(args: argparse.Namespace) -> None:
 
 
 def command_serve(args: argparse.Namespace) -> None:
-    from gemma4_agent.traces.serving import serve_forever
+    from gemma4_agent.traces import serving
 
-    serve_forever(
+    gpus = [int(gpu) for gpu in args.gpus.split(",")]
+    memory = {
+        gpu: serving.memory_fraction(*values) for gpu, values in serving.gpu_memory(gpus).items()
+    }
+    serving.serve_forever(
         ROOT,
         args.campaign / "serving",
-        [int(gpu) for gpu in args.gpus.split(",")],
+        gpus,
         args.base_port,
         Path(args.cuda_compat).expanduser() if args.cuda_compat else None,
+        adapters_from=args.adapters_from,
+        memory=memory,
     )
 
 
@@ -486,6 +492,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--cuda-compat",
         default=DEFAULT_CUDA_COMPAT,
         help="CUDA forward-compat library directory; empty string disables",
+    )
+    serve.add_argument(
+        "--adapters-from",
+        type=Path,
+        default=None,
+        help="Submission package whose adapters vLLM serves",
     )
     for name, handler in (
         ("gate", command_gate),

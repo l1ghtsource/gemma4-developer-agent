@@ -8,20 +8,31 @@ from typing import Any, ClassVar
 import pytest
 
 from gemma4_agent.traces import serving
-from gemma4_agent.traces.serving import replica_environment, serve_forever, start_servers
+from gemma4_agent.traces.harness import MODEL_ALIAS
+from gemma4_agent.traces.serving import (
+    gpu_memory,
+    memory_fraction,
+    replica_environment,
+    serve_forever,
+    start_servers,
+)
 
 
 class FakeConfig:
     def __init__(self, **fields: Any) -> None:
+        self.fields = fields
         self.port = fields["port"]
 
 
 class FakeServer:
+    models: ClassVar[list[str]] = [MODEL_ALIAS]
     started: ClassVar[list["FakeServer"]] = []
     failing_ports: ClassVar[set[int]] = set()
     parser_directories: ClassVar[list[Path]] = []
 
-    def __init__(self, config: FakeConfig) -> None:
+    def __init__(self, config: FakeConfig, adapter_manifest: Any = None) -> None:
+        self.config = config
+        self.adapter_manifest = adapter_manifest
         self.port = config.port
         self.log_path = ""
         self.stopped = False
@@ -39,6 +50,7 @@ class FakeServer:
 
 @pytest.fixture
 def fake_vllm(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> type[FakeServer]:
+    FakeServer.models = [MODEL_ALIAS]
     FakeServer.started = []
     FakeServer.failing_ports = set()
     FakeServer.parser_directories = []
@@ -55,11 +67,12 @@ def fake_vllm(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> type[FakeServe
     monkeypatch.setattr(serving, "build_parser_overlay", fake_parser_overlay)
     monkeypatch.setattr(serving, "apply_serving_overlay", lambda server, wheel: None)
     monkeypatch.setattr(serving, "apply_parser_overlay", lambda server, directory: None)
-    monkeypatch.setattr(
-        serving.httpx,
-        "get",
-        lambda *args, **kwargs: types.SimpleNamespace(raise_for_status=lambda: None),
-    )
+
+    def fake_get(url: str, **kwargs: Any) -> types.SimpleNamespace:
+        body = {"data": [{"id": name} for name in FakeServer.models]}
+        return types.SimpleNamespace(raise_for_status=lambda: None, json=lambda: body)
+
+    monkeypatch.setattr(serving.httpx, "get", fake_get)
     return FakeServer
 
 
@@ -139,3 +152,70 @@ def test_serve_forever_stops_replicas_on_sigterm(
         serve_forever(tmp_path, tmp_path / "diag", [6, 7], 8600)
     assert stopped.value.code == 0
     assert [server.stopped for server in fake_vllm.started] == [True, True]
+
+
+@pytest.mark.parametrize(
+    ("free", "total", "expected"),
+    [(81000, 81559, 0.90), (64000, 81559, 0.734), (30000, 81559, None)],
+)
+def test_memory_fraction_leaves_room_for_other_processes(
+    free: int, total: int, expected: float | None
+) -> None:
+    if expected is None:
+        with pytest.raises(RuntimeError, match="30000 MiB free"):
+            memory_fraction(free, total)
+    else:
+        assert memory_fraction(free, total) == expected
+
+
+def test_defaults_serve_without_lora(fake_vllm: Any, tmp_path: Path) -> None:
+    start_servers(tmp_path, tmp_path / "diag", [6, 7], 8600)
+    configs = [server.config.fields for server in FakeServer.started]
+    assert all(c["enable_lora"] is False and c["gpu_memory_utilization"] == 0.90 for c in configs)
+    assert all(server.adapter_manifest is None for server in FakeServer.started)
+
+
+def test_an_adapter_package_enables_lora_with_competition_settings(
+    fake_vllm: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest = types.SimpleNamespace(adapters={"compact-v1": object()})
+    monkeypatch.setattr(serving, "adapter_manifest", lambda path: manifest)
+    fake_vllm.models = ["gemma-4-31b-it-qat-w4a16-ct", "compact-v1"]
+    start_servers(
+        tmp_path, tmp_path / "diag", [6, 7], 8600, adapters_from=tmp_path, memory={6: 0.734}
+    )
+    fields = [server.config.fields for server in FakeServer.started]
+    assert [(f["enable_lora"], f["max_loras"], f["max_lora_rank"]) for f in fields] == [
+        (True, 8, 128)
+    ] * 2
+    assert [f["gpu_memory_utilization"] for f in fields] == [0.734, 0.90]
+    assert all(server.adapter_manifest is manifest for server in FakeServer.started)
+
+
+def test_a_missing_adapter_stops_serving(
+    fake_vllm: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest = types.SimpleNamespace(adapters={"compact-v1": object()})
+    monkeypatch.setattr(serving, "adapter_manifest", lambda path: manifest)
+    fake_vllm.models = ["gemma-4-31b-it-qat-w4a16-ct"]
+    with pytest.raises(RuntimeError, match="compact-v1"):
+        start_servers(tmp_path, tmp_path / "diag", [6], 8600, adapters_from=tmp_path)
+    assert all(server.stopped for server in FakeServer.started)
+
+
+def test_a_package_without_adapters_is_refused(
+    fake_vllm: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        serving, "adapter_manifest", lambda path: types.SimpleNamespace(adapters={})
+    )
+    with pytest.raises(ValueError, match="no adapters"):
+        start_servers(tmp_path, tmp_path / "diag", [6], 8600, adapters_from=tmp_path)
+
+
+def test_gpu_memory_reads_free_and_total(monkeypatch: pytest.MonkeyPatch) -> None:
+    output = "6, 64000, 81559\n7, 81000, 81559\n"
+    monkeypatch.setattr(
+        serving.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout=output)
+    )
+    assert gpu_memory([7]) == {7: (81000, 81559)}

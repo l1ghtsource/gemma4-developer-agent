@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 import yaml
 
+from gemma4_agent.traces import serving
 from gemma4_agent.traces.cli import build_parser, build_report, main
 from gemma4_agent.traces.cost import trace_cost
 from gemma4_agent.traces.export import package_digest
@@ -739,3 +740,40 @@ def test_main_resolves_the_campaign_path(tmp_path: Path, monkeypatch: pytest.Mon
 def test_inspect_does_not_require_a_campaign() -> None:
     args: argparse.Namespace = build_parser().parse_args(["inspect", "--run", "audit"])
     assert args.campaign is None
+
+
+def test_serve_passes_adapters_and_free_memory_fractions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    served: dict[str, Any] = {}
+
+    def fake_serve(*args: Any, **kwargs: Any) -> None:
+        served["args"] = args
+        served["kwargs"] = kwargs
+
+    monkeypatch.setattr(serving, "serve_forever", fake_serve)
+    monkeypatch.setattr(serving, "gpu_memory", lambda gpus: {6: (64000, 81559), 7: (81000, 81559)})
+    package = tmp_path / "package"
+    main(
+        [
+            "serve",
+            "--campaign",
+            str(tmp_path / "campaign"),
+            "--gpus",
+            "6,7",
+            "--adapters-from",
+            str(package),
+        ]
+    )
+    assert served["args"][2:4] == ([6, 7], 8600)
+    assert served["kwargs"] == {"adapters_from": package, "memory": {6: 0.734, 7: 0.9}}
+
+
+def test_serve_defaults_to_no_adapters_at_the_ceiling_on_an_empty_gpu(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    served: dict[str, Any] = {}
+    monkeypatch.setattr(serving, "serve_forever", lambda *args, **kwargs: served.update(kwargs))
+    monkeypatch.setattr(serving, "gpu_memory", lambda gpus: {6: (81000, 81559), 7: (81000, 81559)})
+    main(["serve", "--campaign", str(tmp_path / "campaign")])
+    assert served == {"adapters_from": None, "memory": {6: 0.9, 7: 0.9}}
