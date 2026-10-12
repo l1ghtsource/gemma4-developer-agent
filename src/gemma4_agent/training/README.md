@@ -3,14 +3,17 @@
 Status: design approved on 2026-10-12; not implemented.
 
 This module fine-tunes a LoRA adapter for the scored Gemma model on the compact-trace
-dataset from [traces](../traces/README.md) and measures it against the untuned model
-on cv_v2 under the competition harness. It answers one question: do the pilot-v2
-trajectories change what Gemma solves under the 360-second budget? It is a development
-signal check, not a submission candidate.
+dataset from [traces](../traces/README.md) and measures it against the untuned model on
+held-out SWE-rebench-V2 tasks under the competition harness and budget. It answers one
+question: do the pilot-v2 trajectories change what Gemma solves under the 360-second
+budget? It is a development signal check, not a submission candidate.
 
 The [research plan](../../../about_task/gpt_research/deep-research-report.md) puts
 training after harness, prompt and teacher work ("No early SFT"). This run is early by
-that order and is reported as development evidence only.
+that order and is reported as development evidence only. It does not use cv_v2: the
+complete cv_v2 kit (tasks with hidden tests, dependency locks and the validation
+backend) is not on this server, so the comparison uses tasks the traces pipeline can
+build and verify itself.
 
 ## Scope
 
@@ -19,7 +22,7 @@ that order and is reported as development evidence only.
 | One LoRA adapter trained on the pilot-v2 dataset | Hyperparameter search, several adapters, RL |
 | Dequantized QAT weights as the training base, with a parity check | Training on float or NF4 checkpoints, except the fallback below |
 | Adapter export in the competition format and vLLM loading checks | Measuring LoRA latency or KV cache on L4 hardware |
-| One paired comparison on cv_v2 `search_half_v1` (159 tasks) | Full 317-task confirmation and repeats; they follow only a positive signal |
+| One paired comparison on held-out SWE-rebench-V2 tasks | cv_v2 evaluation, full confirmations and repeats; they follow only a positive signal |
 
 ## Data
 
@@ -28,35 +31,38 @@ The pilot-v2 export on the server, `~/gemma4-traces/pilot-v1/dataset.jsonl`, SHA
 `agent`, 54 `summary`) from 109 accepted trajectories in 83 repositories. Every row is
 one context the model saw, with `messages`, `tools` and `loss_from` as described in
 [Export and storage](../traces/README.md#export-and-storage). Task selection excluded
-every cv_v2 repository by name, so no evaluation repository contributes training data.
-The longest row has a peak prompt of 17,548 tokens.
+every cv_v2 repository by name. The longest row has a peak prompt of 17,548 tokens.
 
 ## Training base
 
 The scored model is `gemma-4-31b-it-qat-w4a16-ct` (compressed-tensors, pack-quantized
 W4A16). Training uses its weights dequantized to bfloat16, so the adapter learns on the
-exact values vLLM serves. Parity check before training: on 8 prompts built from dataset
-rows, the dequantized model in transformers and the QAT model in vLLM must agree on the
-greedy next token at every one of the last 64 positions of each prompt, and their
-log-probabilities of those tokens must differ by at most 0.05 on average. If
-dequantization fails or the check does not pass, the fallback is the official
-unquantized QAT checkpoint (about 63 GB), downloaded through a signed URL, with the same
-parity check reported but not required.
+exact values vLLM serves; transformers dequantizes the checkpoint at load time
+(measured: 155 s on CPU, 32.19 B parameters). Parity check before training: on 8 prompts
+built from dataset rows, the dequantized model in transformers and the QAT model in vLLM
+must agree on the greedy next token at no fewer than 99% of the last 64 positions of the
+prompts, and the log-probabilities of agreeing tokens must differ by at most 0.05 on
+average; different kernels may swap near-tied tokens, so exact agreement is not required.
+If the check does not pass, the fallback is the official unquantized QAT checkpoint
+(about 63 GB), downloaded through a signed URL, with the same parity check reported but
+not required.
 
 ## Rendering and loss mask
 
-Rows are rendered with the model's own `chat_template.jinja`, the template vLLM uses
-for scoring, with the row's `tools`. Within one context the template keeps earlier
-thoughts of tool-calling assistant turns and renders the whole agent episode after the
-task message as one model turn, so a row is one training sequence.
+Rows are rendered with the model's own `chat_template.jinja`, the template vLLM uses for
+scoring, with the row's `tools` and the request's template argument `enable_thinking:
+true`. Assistant tool-call arguments are parsed from JSON strings into objects before
+rendering, as vLLM does. Within one context the template keeps earlier thoughts of
+tool-calling assistant turns and renders the whole agent episode after the task message
+as one model turn, so a row is one training sequence.
 
 The trained tokens of an assistant message at index `i ≥ loss_from` are exactly the text
-the model generated at that step: the rendering of `messages[:i + 1]` minus the
-rendering of `messages[:i]` with the generation prompt. That span includes thoughts,
-tool calls, final text and the end marker that stops generation. A row is used only if
-each such rendering is a prefix of the full rendering and the sequence fits 32,768
-tokens; otherwise it is skipped and counted. System and task text, tool results,
-summaries given as context and retained events before `loss_from` are never trained.
+the model generated at that step: the rendering of `messages[:i + 1]` minus the rendering
+of `messages[:i]` with the generation prompt. That span includes thoughts, tool calls,
+final text and the end marker that stops generation. A row is used only if each such
+rendering is a prefix of the full rendering and the sequence fits 32,768 tokens;
+otherwise it is skipped and counted. System and task text, tool results, summaries given
+as context and retained events before `loss_from` are never trained.
 
 The template does not render the reasoning of a text-only final reply or of a summary
 reply, so those are trained on their visible text only, as the template renders them.
@@ -64,15 +70,16 @@ reply, so those are trained on their visible text only, as the template renders 
 ## Training
 
 - LoRA rank 16, alpha 32, dropout 0.05, on the `q_proj`, `k_proj`, `v_proj`, `o_proj`,
-  `gate_proj`, `up_proj` and `down_proj` modules of the language model; the vision tower and other
-  non-language modules are untouched.
-- 3 epochs, learning rate 1e-4 with cosine decay and 5% warmup, effective batch of 8
-  rows by gradient accumulation, bfloat16, gradient checkpointing, seed 20261012.
-- The model is split across GPUs 6 and 7 (see the memory rule below); the loss is
-  computed only at trained positions
-  so the 262k-token vocabulary never materializes logits for a whole sequence.
-- A separate virtual environment holds PEFT and the training dependencies; the
-  evaluation environment `.venv-eval` is never modified.
+  `gate_proj`, `up_proj` and `down_proj` modules of the language model only; the vision
+  tower, which has modules of the same names, and other non-language modules are
+  untouched.
+- 3 epochs, learning rate 1e-4 with cosine decay and 5% warmup, effective batch of 8 rows
+  by gradient accumulation, bfloat16, gradient checkpointing, seed 20261012.
+- The model is split across GPUs 6 and 7 (see the memory rule below). The loss is
+  computed only at trained positions, with the model's final logit soft-capping (30), so
+  the 262,144-token vocabulary never materializes logits for a whole sequence.
+- A separate virtual environment holds PEFT and the training dependencies, pinned like
+  `runtime/eval.lock`; the evaluation environment `.venv-eval` is never modified.
 - The run logs loss per step, trained tokens, skipped rows and throughput, and keeps the
   adapter after every epoch. The adapter after the last epoch is the candidate; no
   checkpoint is chosen by an evaluation result.
@@ -93,52 +100,65 @@ competition requires. Before evaluation:
 
 ## Evaluation
 
+Held-out tasks come from the same SWE-rebench-V2 revision through the traces selection
+(same filters, cv_v2 and public repositories excluded), with three further rules: every
+repository of the 300 pilot tasks is excluded, so no evaluated repository was ever seen
+in training or sampled for it; at most two tasks per repository; and the sample rank uses
+the salt `lora-signal-heldout-v1`. 200 tasks are selected, pulled and gated exactly like
+the pilot; every gate-passed task is evaluated.
+
 Two submission packages differ only in the adapter: the control is the exp331 package
 unchanged; the candidate adds `adapters/compact-v1/` and `adapter: compact-v1` in
-`agent.yaml`. Both run once on the frozen cv_v2 `search_half_v1` cohort (159 tasks) with
-the team's `kaggle_pool` path: official ADK harness, external317 snapshots, 360-second
-virtual L4 budget, 40 tools, 60 turns, 60-second commands and context 32,768.
+`agent.yaml`. Each arm runs once per task with the bounded profile of the traces pipeline:
+official ADK harness, Docker task containers, 360-second virtual L4 budget, 40 tools,
+60 turns, 60-second commands and context 32,768. Patches are verified with the hidden
+tests as in the pilot.
 
-Both arms run in the same pool at the same time on two TP1 vLLM servers on GPUs 6 and 7,
-with tasks interleaved. Every server has LoRA enabled with the competition settings
-(`max_loras=8`, `max_lora_rank=128`); control requests use the base model name and
-candidate requests the adapter name. `kaggle_pool` gains a GPU list and an adapter option
-for this; their defaults keep the team's current behaviour (GPUs 4–7, LoRA off).
+Both arms run at the same time on the same two TP1 vLLM servers on GPUs 6 and 7. Every
+server has LoRA enabled with the competition settings (`max_loras=8`,
+`max_lora_rank=128`); control requests use the base model name and candidate requests
+the adapter name. The traces pipeline gains this: `serve` can load the adapters of a
+submission package, and a rollout registers the package's adapters as models so
+`adapter: <name>` resolves to them.
 
-Reported per arm: resolved tasks, timeouts, virtual L4 seconds, tool calls, output
-tokens and summarization requests per task. Reported between arms: tasks gained and
-lost, and the team's repository-cluster bootstrap from `scripts/validation/compare_study`.
+Reported per arm: resolved tasks, timeouts, virtual L4 seconds, tool calls, output tokens
+and summarization requests per task. Reported between arms: tasks gained and lost, and a
+repository-cluster bootstrap of the difference in resolved tasks (2,000 replicates, seed
+548, as in the team's study analysis).
 
-Decision rule, fixed before the run:
+Decision rule, fixed before the run, with `n` gate-passed tasks:
 
-- candidate − control ≥ +8 tasks and the bootstrap interval excludes zero: signal; next
-  are the full 317 tasks with repeats and a LoRA serving check on L4 hardware;
-- difference within ±7 tasks: no detectable effect; more data or a stronger teacher
+- candidate − control ≥ +5% of `n` and the bootstrap 95% interval excludes zero: signal;
+  next are cv_v2 with the full kit, repeats and a LoRA serving check on L4 hardware;
+- difference within ±5% of `n`: no detectable effect; more data or a stronger teacher
   comes before more training;
-- candidate − control ≤ −8 tasks: the adapter hurts; the cause is analysed before any
+- candidate − control ≤ −5% of `n`: the adapter hurts; the cause is analysed before any
   further training.
 
 ## Experiments and resources
 
-The training run and the evaluation study are registered as two
+The training run and the evaluation are registered as two
 [experiment_v2](../../../skills/gemma4-developer-agent/experiments.md) runs on branch
 `msm1rnov/compact-traces`. Only GPUs 6 and 7 are used. Another user's process on them is
 never stopped; memory limits leave room for it instead. Each stage reads the free memory
 of both GPUs before it starts: training splits the layers unevenly so each GPU keeps at
 least 6 GB free, and vLLM uses at most the free memory minus 4 GB as its memory fraction
 (0.90 when the GPU is empty). A stage that cannot fit stops with the measured numbers.
-Expected use: about one hour of training and two to four hours of evaluation.
+Expected use: about one hour of training and two to three hours of evaluation; pulling
+the held-out images runs before, without GPUs.
 
 ## Code layout
 
 | Path | Responsibility |
 |---|---|
 | `src/gemma4_agent/training/data.py` | Row rendering, trained spans and token masks |
-| `src/gemma4_agent/training/weights.py` | Dequantization and the parity check |
+| `src/gemma4_agent/training/weights.py` | Dequantization, GPU memory budget and the parity check |
 | `src/gemma4_agent/training/train.py` | LoRA training loop with sliced loss |
-| `src/gemma4_agent/training/adapter.py` | Adapter export and format checks |
-| `src/gemma4_agent/evaluation/kaggle_pool.py` | GPU list and LoRA serving options |
-| `src/gemma4_agent/evaluation/kaggle_worker.py` | Adapter model registration |
+| `src/gemma4_agent/training/adapter.py` | Adapter format checks and the zero adapter |
+| `src/gemma4_agent/training/compare.py` | Paired comparison and bootstrap |
+| `src/gemma4_agent/traces/tasks.py` | Held-out selection rules |
+| `src/gemma4_agent/traces/serving.py` | LoRA serving and per-GPU memory fractions |
+| `src/gemma4_agent/traces/harness.py` | Adapter model registration in a rollout |
 | `scripts/training/run.py` | CLI entry point |
 | `tests/training/` | Offline behavioral tests |
 
@@ -147,19 +167,19 @@ Expected use: about one hour of training and two to four hours of evaluation.
 Tests are written before the code they cover and run offline. Rendering and masks are
 tested with a small template that reproduces the real template's model-turn, thinking
 and tool-call structure; the real template is exercised in the server checks above.
-Adapter export is tested for file names, module names, rank and size. The `kaggle_pool`
-options are tested for unchanged defaults and for the server and model configuration
-they produce. `make check` passes before every commit.
+Adapter checks are tested on small safetensors files. Held-out selection, LoRA serving
+options, adapter registration and the paired comparison are tested with fakes, keeping
+the pilot's defaults unchanged. `make check` passes before every commit.
 
 ## Risks
 
 - The data is small and mostly bounded runs that already fit (79 of 109 accepted
-  trajectories are native), so the effect may be smaller than the cohort noise; the
-  untuned baseline varied between 10 and 15 of 40 tasks across repeats.
-- One replicate per arm cannot separate a small effect from noise; only a large
-  difference counts under the decision rule.
+  trajectories are native), so the effect may be smaller than the noise of one run per
+  arm.
+- Held-out tasks come from the same dataset and environment as the training data, so a
+  gain may be larger here than on cv_v2; the numbers are not comparable with the team's
+  cv_v2 results.
 - LoRA serving on L4 is reported to shrink the KV cache; the virtual L4 clock does not
   model it, so a positive result still needs a hardware check.
 - Final-reply and summary reasoning are not trained, because the template does not
   render them.
-- cv_v2 is a development split; no result here is blind evidence.
