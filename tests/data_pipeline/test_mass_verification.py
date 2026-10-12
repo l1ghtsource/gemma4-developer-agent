@@ -1,6 +1,7 @@
 import io
 import json
 import sqlite3
+import subprocess
 import tarfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -10,7 +11,7 @@ from typing import Literal
 import pytest
 
 from gemma4_agent.data_pipeline.environment import infer_environment, setup_requirements
-from gemma4_agent.data_pipeline.mass_verification import VerificationQueue
+from gemma4_agent.data_pipeline.mass_verification import VerificationQueue, maintain_builder_cache
 from gemma4_agent.data_pipeline.models import (
     Candidate,
     PipelineConfig,
@@ -174,6 +175,29 @@ def test_queue_polling_does_not_retain_open_connections(
     for connection in connections:
         with pytest.raises(sqlite3.ProgrammingError, match="closed"):
             connection.execute("SELECT 1")
+
+
+@pytest.mark.parametrize(
+    "error", [OSError("daemon unavailable"), subprocess.TimeoutExpired("docker", 180)]
+)
+def test_cache_maintenance_failure_is_recorded_without_changing_queue(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    queue.add(candidate)
+    before = queue.rows()
+    monkeypatch.setenv("DOCKER_HOST", "unix:///miner/private-docker/docker.sock")
+
+    def fail(*_args: object, **_kwargs: object) -> None:
+        raise error
+
+    monkeypatch.setattr(subprocess, "run", fail)
+    maintain_builder_cache(tmp_path)
+    record = json.loads((tmp_path / "last-cache-maintenance.json").read_text())
+    assert record["returncode"] is None
+    assert type(error).__name__ in record["error"]
+    assert queue.rows() == before
+    assert queue.claim() is not None
 
 
 def test_wheel_selection_uses_python312_linux_not_controller_platform() -> None:

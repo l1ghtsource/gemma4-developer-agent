@@ -122,6 +122,29 @@ def environment_failure_state(error: Exception, attempts: int, limit: int) -> st
     return "pending"
 
 
+def maintain_builder_cache(output: Path) -> None:
+    started = time.time()
+    try:
+        result = subprocess.run(
+            ["docker", "builder", "prune", "--force", "--keep-storage", "80GB"],
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        record = {"returncode": result.returncode, "log": result.stdout + result.stderr}
+    except (OSError, subprocess.TimeoutExpired) as error:
+        record = {"returncode": None, "error": f"{type(error).__name__}: {error}"}
+    write_json(
+        output / "last-cache-maintenance.json",
+        {
+            **record,
+            "docker_host": os.environ["DOCKER_HOST"],
+            "started": started,
+            "finished": time.time(),
+        },
+    )
+
+
 class PackageNetwork:
     def __init__(self, proxy: str) -> None:
         self.proxy = proxy
@@ -821,7 +844,10 @@ def run_mass(
                     flush=True,
                 )
 
-        with ThreadPoolExecutor(max_workers=workers) as pool:
+        with (
+            ThreadPoolExecutor(max_workers=workers) as pool,
+            ThreadPoolExecutor(max_workers=1) as housekeeping,
+        ):
             futures = [
                 pool.submit(
                     worker, "slow" if index < slow_workers else "normal" if slow_workers else "all"
@@ -829,44 +855,51 @@ def run_mass(
                 for index in range(workers)
             ]
             last_maintenance = time.monotonic()
-            while any(not f.done() for f in futures):
-                failures = [
-                    {"worker": index, "error": str(future.exception())}
-                    for index, future in enumerate(futures)
-                    if future.done() and future.exception() is not None
-                ]
-                if failures:
-                    write_json(output / "worker-errors.json", {"failures": failures})
-                    stop_workers.set()
-                report = queue.report()
-                report["workers"] = workers
-                report["slow_workers"] = slow_workers
-                report["dependency_seconds"] = dependency_seconds
-                report["active_worker_loops"] = sum(not future.done() for future in futures)
-                report["failed_worker_loops"] = len(failures)
-                report["miner_paused"] = (output / "stop-after-active-jobs").exists()
-                report["dependency_mode"] = "per_task" if rolling_dependencies else "audited_batch"
-                if rolling_dependencies:
-                    report["held_runtime_tasks"] = len(held_runtime_tasks(output))
-                    retry_changed_environments(queue, output, code_hash)
-                write_json(output / "status.json", report)
-                if time.monotonic() - last_maintenance > 300:
-                    maintenance = subprocess.run(
-                        ["docker", "builder", "prune", "--force", "--keep-storage", "80GB"],
-                        capture_output=True,
-                        text=True,
-                        timeout=180,
+            maintenance = None
+            try:
+                while any(not f.done() for f in futures):
+                    failures = [
+                        {"worker": index, "error": str(future.exception())}
+                        for index, future in enumerate(futures)
+                        if future.done() and future.exception() is not None
+                    ]
+                    if failures:
+                        write_json(output / "worker-errors.json", {"failures": failures})
+                        stop_workers.set()
+                    report = queue.report()
+                    report["workers"] = workers
+                    report["updated"] = time.time()
+                    report["slow_workers"] = slow_workers
+                    report["dependency_seconds"] = dependency_seconds
+                    report["active_worker_loops"] = sum(not future.done() for future in futures)
+                    report["failed_worker_loops"] = len(failures)
+                    report["miner_paused"] = (output / "stop-after-active-jobs").exists()
+                    report["dependency_mode"] = (
+                        "per_task" if rolling_dependencies else "audited_batch"
                     )
-                    write_json(
-                        output / "last-cache-maintenance.json",
-                        {
-                            "returncode": maintenance.returncode,
-                            "log": maintenance.stdout + maintenance.stderr,
-                            "docker_host": os.environ["DOCKER_HOST"],
-                        },
-                    )
-                    last_maintenance = time.monotonic()
-                time.sleep(10)
+                    if rolling_dependencies:
+                        report["held_runtime_tasks"] = len(held_runtime_tasks(output))
+                        retry_changed_environments(queue, output, code_hash)
+                    write_json(output / "status.json", report)
+                    if maintenance is not None and maintenance.done():
+                        if maintenance.exception() is not None:
+                            write_json(
+                                output / "cache-maintenance-error.json",
+                                {"error": str(maintenance.exception())},
+                            )
+                        maintenance = None
+                    if maintenance is None and time.monotonic() - last_maintenance > 300:
+                        maintenance = housekeeping.submit(maintain_builder_cache, output)
+                        last_maintenance = time.monotonic()
+                    time.sleep(10)
+            except BaseException as error:
+                write_json(
+                    output / "controller-error.json",
+                    {"type": type(error).__name__, "error": str(error)},
+                )
+                raise
+            finally:
+                stop_workers.set()
             for future in futures:
                 future.result()
         report = queue.report()
