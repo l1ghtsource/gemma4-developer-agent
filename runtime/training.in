@@ -1,0 +1,12 @@
+# Resolve on Linux CPython 3.12. The training environment (.venv-train) uses the evaluator's torch, transformers and compressed-tensors versions.
+torch==2.10.0
+transformers==5.13.1
+accelerate==1.15.0
+compressed-tensors==0.15.0.1
+peft==0.20.0
+safetensors
+jinja2
+httpx==0.28.1
+pyyaml==6.0.3
+unidiff==0.7.5
+packaging==26.3
