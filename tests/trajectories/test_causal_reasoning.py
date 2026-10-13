@@ -15,6 +15,7 @@ from gemma4_agent.trajectories.causal_reasoning import (
     citation_anchors,
     generate_reasoning,
     reasoning_request,
+    repair_feedback,
     resolve_draft,
     validate_evidence,
 )
@@ -273,3 +274,13 @@ def test_reasoning_tokens_are_actual_loss_targets() -> None:
     assert reasoning_mask_errors(record, tokenizer) == []
     record["encoding"]["loss_mask"][-1] = 0
     assert reasoning_mask_errors(record, tokenizer) == ["reasoning_not_loss_target:2"]
+
+
+def test_length_repair_does_not_forget_the_previous_factual_correction() -> None:
+    first = repair_feedback("", 0, "The selected argument is arg1, not arg0", "wrong arg0 note")
+    second = repair_feedback(
+        first, 1, "Too long; rewrite a complete shorter thought", "correct arg1 note"
+    )
+    failures = json.loads(second)
+    assert failures[0]["error"] == "The selected argument is arg1, not arg0"
+    assert failures[1]["actual_failed_writer_answer"] == "correct arg1 note"

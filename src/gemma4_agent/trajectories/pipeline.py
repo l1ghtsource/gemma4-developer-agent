@@ -553,8 +553,15 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         )
                         if proposal is None:
                             raise ValueError("Missing compression preservation map")
+                        review_config = config
+                        if config.rationale_mode == "causal_reasoning":
+                            from gemma4_agent.trajectories.causal_reasoning import (
+                                reasoning_review_config,
+                            )
+
+                            review_config = reasoning_review_config(config)
                         text_review, _ = await structured_call(
-                            config,
+                            review_config,
                             short_dir / "semantic-review",
                             semantic_review_request(
                                 task["problem_statement"],
@@ -584,7 +591,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                                 ),
                             )
                             second_text, _ = await structured_call(
-                                config, short_dir / "semantic-review-second", second_request
+                                review_config, short_dir / "semantic-review-second", second_request
                             )
                             second = TraceVerdict.model_validate_json(second_text)
                             write_json(

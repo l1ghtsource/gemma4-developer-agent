@@ -62,7 +62,15 @@ def audit_rollout_record(
         if config.version in {"teacher_factory_v6", "teacher_factory_v7"}:
             stages.append(short_dir / "semantic-review-second")
         for stage in stages:
-            check_structured_request(stage, config)
+            review_config = config
+            if config.rationale_mode == "causal_reasoning" and stage.name in {
+                "semantic-review",
+                "semantic-review-second",
+            }:
+                from gemma4_agent.trajectories.causal_reasoning import reasoning_review_config
+
+                review_config = reasoning_review_config(config)
+            check_structured_request(stage, review_config)
     patch = (judging / "production.diff").read_text()
     inputs = json.loads((judging / "inputs.json").read_text())
     evaluator = next(

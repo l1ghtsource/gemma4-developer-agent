@@ -229,6 +229,22 @@ def reasoning_plan(plan: CompactPlan, answers: list[dict[str, Any]]) -> CompactP
     )
 
 
+def reasoning_review_config(config: CollectionConfig) -> CollectionConfig:
+    return config.model_copy(
+        update={
+            "planner_output_tokens": config.reasoning_review_tokens,
+            "reasoning_output_tokens": config.reasoning_review_tokens,
+            "planner_reasoning_effort": config.reasoning_reviewer_effort,
+        }
+    )
+
+
+def repair_feedback(previous: str, retry: int, error: str, candidate: str) -> str:
+    failures = json.loads(previous) if previous else []
+    failures.append({"attempt": retry, "error": error, "actual_failed_writer_answer": candidate})
+    return json.dumps(failures, ensure_ascii=False)
+
+
 async def generate_reasoning(
     config: CollectionConfig,
     directory: Path,
@@ -242,13 +258,7 @@ async def generate_reasoning(
     from gemma4_agent.trajectories.provider import structured_call
 
     local = config.model_copy(update={"planner_output_tokens": config.reasoning_output_tokens})
-    critic = config.model_copy(
-        update={
-            "planner_output_tokens": config.reasoning_review_tokens,
-            "reasoning_output_tokens": config.reasoning_review_tokens,
-            "planner_reasoning_effort": config.reasoning_reviewer_effort,
-        }
-    )
+    critic = reasoning_review_config(config)
     answers: list[dict[str, Any]] = []
     outcomes: list[dict[str, Any]] = []
     verdicts: list[dict[str, Any]] = []
@@ -294,8 +304,11 @@ async def generate_reasoning(
                 )
                 break
             except ValueError as exc:
-                feedback = str(exc)
-                entry["error"] = feedback
+                error = str(exc)
+                candidate_file = stage / "writer/answer.txt"
+                candidate = candidate_file.read_text() if candidate_file.exists() else ""
+                feedback = repair_feedback(feedback, retry, error, candidate)
+                entry["error"] = error
                 write_json(stage / "failure.json", entry)
         else:
             raise ValueError(f"Reasoning step {index} failed all local revisions: {feedback}")
@@ -321,13 +334,7 @@ def audit_reasoning(
     notes: list[dict[str, Any]] = []
     verdicts: list[dict[str, Any]] = []
     local = config.model_copy(update={"planner_output_tokens": config.reasoning_output_tokens})
-    critic = config.model_copy(
-        update={
-            "planner_output_tokens": config.reasoning_review_tokens,
-            "reasoning_output_tokens": config.reasoning_review_tokens,
-            "planner_reasoning_effort": config.reasoning_reviewer_effort,
-        }
-    )
+    critic = reasoning_review_config(config)
     for index, outcome in enumerate(result["outcomes"]):
         if outcome["index"] != index or len(outcome["attempts"]) > config.reasoning_attempts:
             raise ValueError("Reasoning revision indices or attempt ceiling changed")
@@ -366,11 +373,12 @@ def audit_reasoning(
                     raise ValueError("Reasoning verdict changed from actual provider response")
                 require_prefix_acceptance(verdict)
             except ValueError as exc:
-                feedback = str(exc)
-                if entry.get("accepted") or entry.get("error") != feedback:
+                error = str(exc)
+                if entry.get("accepted") or entry.get("error") != error:
                     raise ValueError(
                         "Rejected reasoning revision was rewritten as acceptance"
                     ) from exc
+                feedback = repair_feedback(feedback, retry, error, text)
                 continue
             if (
                 not entry["accepted"]
