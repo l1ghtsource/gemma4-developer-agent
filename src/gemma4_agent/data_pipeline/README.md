@@ -455,6 +455,18 @@ Build-cache maintenance reserves 80 GB normally and 20 GB when free space is bel
 350 GiB. The worker capacity floor remains unchanged; frozen datasets, image archives
 and verification evidence are outside cache pruning.
 
+Shared image archive storage is available as a non-destructive pack/restore tool:
+`python -m scripts.data_pipeline.image_archive_store pack --source IMAGE.tar.gz --store STORE`
+and `python -m scripts.data_pipeline.image_archive_store restore --reference REFERENCE.json --output IMAGE.tar.gz`.
+It compresses each distinct Docker/OCI blob once, preserves raw tar headers, padding,
+gzip header and trailer, and verifies blob digests and the original complete archive
+SHA256 on restoration. It supports the miner's level-1 gzip archives and records the
+zlib encoder version. Restoration fails if the active encoder cannot reproduce the
+original compressed bytes. Source archives remain intact. The live verifier and
+frozen trajectory consumers still use the legacy archive files; bulk replacement
+requires integration with those readers. Shared layers preserve separate exact
+dependency environments rather than combining conflicting packages in one venv.
+
 Editable installation may generate version modules or compiled files absent from
 the source archive. The builder records original filenames and preserves only
 new derived files. Each stage restores them before preparation and patches,

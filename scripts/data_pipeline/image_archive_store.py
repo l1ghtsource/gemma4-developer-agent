@@ -1,0 +1,31 @@
+import argparse
+import json
+from pathlib import Path
+
+from gemma4_agent.data_pipeline.image_archive_store import pack_image_archive, restore_image_archive
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Store identical image archive blobs once and restore the exact original archive"
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    pack = commands.add_parser("pack")
+    pack.add_argument("--source", type=Path, required=True)
+    pack.add_argument("--store", type=Path, required=True)
+    restore = commands.add_parser("restore")
+    restore.add_argument("--reference", type=Path, required=True)
+    restore.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.command == "pack":
+        reference = pack_image_archive(args.source.resolve(), args.store.resolve())
+        print(json.dumps({"reference": str(reference), "source_preserved": True}))
+    else:
+        restore_image_archive(args.reference.resolve(), args.output.resolve())
+        print(
+            json.dumps({"restored": str(args.output.resolve()), "original_sha256_verified": True})
+        )
+
+
+if __name__ == "__main__":
+    main()
