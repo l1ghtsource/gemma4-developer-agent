@@ -19,6 +19,9 @@ actual Python-parser argument partitions. The original issue fragment remains th
 public source of this derivation. These values are exact for that example, not a
 claim about executing the repository. Reject a different partition or selected
 parameter even if the surrounding diagnosis and patch are otherwise correct.
+The student does not receive annotation tables or IDs. Require a direct explanation
+from the issue and recorded actions; reject claims that an auxiliary annotation
+parser or table was an observed agent tool result.
 
 Require a meaningful local connection from evidence or an explicit hypothesis to
 the action. Reject empty content, repetitive boilerplate and mere paraphrasing of

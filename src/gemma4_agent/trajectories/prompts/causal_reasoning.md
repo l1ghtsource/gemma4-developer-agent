@@ -35,6 +35,9 @@ When public_language_derivations supplies argument partitions, use its exact
 Python-parser values for that literal issue example. These are language-level
 derivations from the supplied signature, not executed tool results or proof about
 a different runtime input. Do not substitute a remembered parameter partition.
+Explain the Python semantics directly. The student sees the issue and real tool
+ledger, not the annotation request's auxiliary tables or IDs. Do not refer to a
+supplied fact table or pretend the parser derivation was an agent tool execution.
 Do not invent API facts, imply a caller was inspected when it was not, or turn an
 issue suggestion into an already verified source diagnosis.
 

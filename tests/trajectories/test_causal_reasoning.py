@@ -104,7 +104,9 @@ def test_reasoning_cannot_cite_future_or_rewrite_observation(
         validate_evidence(note, "original issue", ledger, 1)
 
 
+@pytest.mark.parametrize("first_failure", ["citation", "missing_answer"])
 def test_actual_reasoning_revision_and_independent_audit(
+    first_failure: str,
     configuration: CollectionConfig,
     execution: tuple[CompactPlan, list[dict[str, Any]]],
     tmp_path: Path,
@@ -119,6 +121,16 @@ def test_actual_reasoning_revision_and_independent_audit(
         (directory / "effective_request.json").write_text(json.dumps(request))
         (directory / "usage.json").write_text('{"fixture":true}')
         payload = json.loads(request[-1]["content"])
+        if (
+            directory.name == "writer"
+            and counters["writer"] == 1
+            and first_failure == "missing_answer"
+        ):
+            with gzip.open(directory / "provider.jsonl.gz", "wt") as stream:
+                stream.write(
+                    json.dumps({"response": {"choices": [{"message": {"content": None}}]}}) + "\n"
+                )
+            raise ValueError("Stage has no completed costed answer")
         if directory.name == "writer":
             key = (
                 "final" if payload["pending_action"].get("kind") == "final_summary" else "analysis"

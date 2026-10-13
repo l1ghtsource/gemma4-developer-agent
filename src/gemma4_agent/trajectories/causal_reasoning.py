@@ -408,6 +408,7 @@ def audit_reasoning(
             )
             if expected != json.loads((writer / "effective_request.json").read_text()):
                 raise ValueError("Reasoning writer received future or changed context")
+            text = ""
             try:
                 text = actual_answer(writer)
                 draft = (
