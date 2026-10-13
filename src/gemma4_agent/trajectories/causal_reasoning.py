@@ -1,7 +1,7 @@
 import gzip
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field
 
@@ -21,6 +21,7 @@ from gemma4_agent.trajectories.prefix_generation import rationale_request
 
 class ReasoningEvidence(StrictRecord):
     source_index: int = Field(ge=-1)
+    source_kind: Literal["issue", "result", "arguments"] = "result"
     quote: str = Field(min_length=1, max_length=300)
 
 
@@ -32,6 +33,64 @@ class CausalReasoning(StrictRecord):
 class CausalSummary(StrictRecord):
     final: str = Field(min_length=40, max_length=1000)
     evidence: list[ReasoningEvidence] = Field(max_length=4)
+
+
+class ReasoningDraft(StrictRecord):
+    analysis: str = Field(min_length=40, max_length=1000)
+    evidence_anchor_ids: list[int] = Field(max_length=4)
+
+
+class SummaryDraft(StrictRecord):
+    final: str = Field(min_length=40, max_length=1000)
+    evidence_anchor_ids: list[int] = Field(max_length=4)
+
+
+def citation_anchors(issue: str, ledger: list[dict[str, Any]], index: int) -> list[dict[str, Any]]:
+    """Offer actual public substrings; the model selects IDs rather than retyping code."""
+    sources: list[tuple[int, str, Any]] = [(-1, "issue", issue)]
+    for source_index, row in enumerate(ledger[:index]):
+        sources.extend(
+            [
+                (source_index, "result", row["result"]),
+                (source_index, "arguments", row["arguments"]),
+            ]
+        )
+    anchors: list[dict[str, Any]] = []
+    for source_index, kind, value in sources:
+        seen: set[str] = set()
+        # The full public prefix remains available. Restrict only the auxiliary
+        # citation list, preserving actual line substrings and source identity.
+        strings = observation_strings(value)
+        lines = [line.strip() for text in strings for line in text.splitlines() if line.strip()]
+        lines = [line for line in lines if len(line) <= 300] or [text[:160] for text in strings]
+        for line in lines[:256]:
+            if line in seen:
+                continue
+            seen.add(line)
+            anchors.append(
+                {
+                    "anchor_id": len(anchors),
+                    "source_index": source_index,
+                    "source_kind": kind,
+                    "quote": line[:160],
+                }
+            )
+    return anchors
+
+
+def resolve_draft(
+    draft: ReasoningDraft | SummaryDraft, anchors: list[dict[str, Any]]
+) -> CausalReasoning | CausalSummary:
+    evidence = []
+    for anchor_id in draft.evidence_anchor_ids:
+        if not 0 <= anchor_id < len(anchors):
+            raise ValueError("Reasoning cites an unavailable public evidence anchor")
+        evidence.append(
+            {key: value for key, value in anchors[anchor_id].items() if key != "anchor_id"}
+        )
+    if isinstance(draft, ReasoningDraft):
+        return CausalReasoning(analysis=draft.analysis, evidence=evidence)
+    return CausalSummary(final=draft.final, evidence=evidence)
 
 
 def observation_strings(value: Any) -> list[str]:
@@ -67,7 +126,7 @@ def validate_evidence(
         sources = (
             [issue]
             if citation.source_index == -1
-            else observation_strings(ledger[citation.source_index]["result"])
+            else observation_strings(ledger[citation.source_index][citation.source_kind])
         )
         if not any(citation.quote in text for text in sources):
             raise ValueError(
@@ -94,14 +153,16 @@ def reasoning_request(
         {"source_index": source_index, **row}
         for source_index, row in enumerate(payload["prior_executed_actions_and_observations"])
     ]
-    schema = (CausalSummary if index == len(plan.steps) else CausalReasoning).model_json_schema()
+    anchors = citation_anchors(issue, ledger, index)
+    schema = (SummaryDraft if index == len(plan.steps) else ReasoningDraft).model_json_schema()
     if index < len(plan.steps):
         schema["properties"]["analysis"]["maxLength"] = config.reasoning_step_characters
-    schema["$defs"]["ReasoningEvidence"]["properties"]["source_index"]["maximum"] = index - 1
+    schema["properties"]["evidence_anchor_ids"]["items"].update(minimum=0, maximum=len(anchors) - 1)
     payload.update(
         output_schema=schema,
+        citation_anchors=anchors,
         prior_student_reasoning=previous,
-        citation_contract="-1 is the original issue; nonnegative indices are preceding fresh observations. Copy exact decoded source text, never the pending result.",
+        citation_contract="Select evidence_anchor_ids from citation_anchors. The executor copies exact actual public substrings. Arguments describe an executed action, not proof of its success. No pending or future evidence has an anchor.",
         public_revision_feedback=feedback,
         reasoning_scope="Observed evidence -> interpretation or explicit hypothesis -> why this action advances the issue. Do not merely paraphrase tool arguments.",
     )
@@ -185,11 +246,12 @@ async def generate_reasoning(
                         config, issue, ledger, plan, index, answers, feedback, writer_policy
                     ),
                 )
-                note = (
-                    CausalSummary.model_validate_json(text)
+                draft = (
+                    SummaryDraft.model_validate_json(text)
                     if index == len(plan.steps)
-                    else CausalReasoning.model_validate_json(text)
+                    else ReasoningDraft.model_validate_json(text)
                 )
+                note = resolve_draft(draft, citation_anchors(issue, ledger, index))
                 validate_evidence(note, issue, ledger, index, config)
                 text_review, _ = await structured_call(
                     local,
@@ -257,9 +319,10 @@ def audit_reasoning(
                 raise ValueError("Reasoning writer received future or changed context")
             try:
                 text = (writer / "answer.txt").read_text()
-                note = (
-                    CausalSummary if index == len(plan.steps) else CausalReasoning
+                draft = (
+                    SummaryDraft if index == len(plan.steps) else ReasoningDraft
                 ).model_validate_json(text)
+                note = resolve_draft(draft, citation_anchors(issue, ledger, index))
                 validate_evidence(note, issue, ledger, index, config)
                 reviewer = stage / "reviewer"
                 check_provider_lineage(reviewer, json.loads((reviewer / "usage.json").read_text()))

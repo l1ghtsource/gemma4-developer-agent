@@ -19,6 +19,10 @@ Annotations are causal reconstruction, not a claim that these exact words were t
 original privileged teacher's thoughts. Whole original journals remain available.
 
 Literal evidence citations bind to the issue or preceding actual observations.
+Evidence is selected by IDs from actual prefix fragments; the executor copies exact
+quotes instead of asking the model to retype source. Unavailable IDs reject. An
+executed argument is not proof of its result.
+
 The [local reviewer](prompts/causal_reasoning_review.md) checks factual consistency,
 useful reasoning and absence of future claims. An invalid note has up to the frozen
 reasoning_attempts local revisions, retaining every request/answer/cost; it cannot

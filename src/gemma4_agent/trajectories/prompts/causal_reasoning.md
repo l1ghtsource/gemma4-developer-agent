@@ -1,7 +1,7 @@
 Write genuine, compact software-engineering reasoning for the next action, using
 only this original issue and the already executed public observations. The pending
 result, future actions, hidden checks and private reference solution are unavailable.
-Return the supplied JSON schema, including analysis (or final) and exact evidence.
+Return the supplied JSON schema, including analysis (or final) and evidence_anchor_ids.
 
 Reason about the issue instead of narrating the tool call. Connect a relevant fact
 or explicit hypothesis to the decision. A useful local note explains why a source
@@ -24,16 +24,18 @@ Preserve exact names, types, comparisons and error messages when they matter.
 Do not invent API facts, imply a caller was inspected when it was not, or turn an
 issue suggestion into an already verified source diagnosis.
 
-For concrete observed facts, cite short verbatim quotes from the original issue
-(source_index=-1) or preceding fresh observations (zero-based source_index). Quotes
-must be actual decoded source text. Empty evidence is allowed for a purely tentative
+For concrete facts, select the IDs of relevant supplied citation_anchors. These are
+actual substrings of the original issue or preceding executed observations/arguments;
+the executor copies them exactly. Never retype or beautify code as evidence. Select
+an anchor whose content supports the fact, not merely a nearby unrelated line.
+Empty evidence is allowed for a purely tentative
 hypothesis or straightforward proposed navigation. Evidence cannot cite a pending
 result. Citing a real quote does not license a different conclusion. Never claim a
 command has passed from its arguments, an import, a printed success message or
 mocked-away behavior. Native/private verifier results are not available.
-Every preceding observation has an explicit source_index. Use that index, not a
-tool-call count, message index or an index remembered from a different prefix. On a
-quote failure, repair the indicated index/substring against this actual payload.
+Anchor IDs belong to this request only. Do not reuse IDs remembered from a different
+prefix. An arguments anchor shows what was executed, not whether it succeeded; only
+actual results can establish that. Future observations cannot be cited.
 
 For the final answer, explain the implemented behavior and the strongest actual
 public checks. Name a test subset as a subset. Do not claim unchanged behavior from

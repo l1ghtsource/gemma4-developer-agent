@@ -1,0 +1,9 @@
+{
+  "schema": "stopped358_report_v1",
+  "registered_at_utc": "2026-10-13T20:41:50.873355+00:00",
+  "run_sha256": "981412c55543bcb4f3787f1fc58fe9087ad40990d808bdcc5885eed1e9990fe3",
+  "source_report_sha256": "6bb35757b4cd71d0e1200f755bef7d90a6dd5976c64e90d15ba7186439e5dacc",
+  "source_audit_sha256": "e168069985d860838bb3d64bc6ff5edd9794ee1edf2c6f0eb9fd0bb6bbf1c112",
+  "stop_record_sha256": "8d34eb323799407bf5ac021d1d91837cfae0b460c83b822ffe01ab4c399e571e",
+  "analysis_scope": "Original frozen report; no inference or change to worker outcomes; incomplete native/action-only collection"
+}

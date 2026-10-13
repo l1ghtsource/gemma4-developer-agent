@@ -1,13 +1,237 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-12_358_glm-restore76-sft1000",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "planned": 1000,
-  "completed": 0,
+  "completed": 977,
   "accepted": null,
-  "derived": null,
-  "decision": "pending",
+  "derived": {
+    "schema": "verified_teacher_collection_report_v1",
+    "complete": false,
+    "planned": 1000,
+    "completed": 977,
+    "pending": 23,
+    "teacher_attempts_completed": 1441,
+    "teacher_success_first_attempt": 751,
+    "teacher_success_any_attempt": 777,
+    "teacher_any_attempt_yield_all_planned": 0.777,
+    "compression_attempts_completed": 1720,
+    "compression_budget_rejections": 446,
+    "compression_errors": 621,
+    "verified_replay_attempts": 643,
+    "accepted_by_producer": 643,
+    "accepted_by_audit": null,
+    "sft_yield_all_planned": null,
+    "sft_retention_of_teacher_solved_tasks": null,
+    "n_families": 591,
+    "license_counts": {
+      "BSD-2-Clause": 18,
+      "MIT": 610,
+      "Apache-2.0": 241,
+      "BSD-3-Clause": 131
+    },
+    "provider_cost": {
+      "observed_calls": 46246,
+      "calls_with_usage": 46246,
+      "prompt_tokens_known": 1146894953,
+      "completion_tokens_known": 22398715,
+      "reasoning_tokens_known": 14106949,
+      "sum_call_wall_s": 471931.76277588744,
+      "interrupted_calls_possible": [
+        {
+          "stage": "artifacts/AliAkhtari78__SpotifyScraper-147/teacher-1",
+          "error": "PublicWriteViolation: protected workspace changed: tests/unit/cli/test_cli_no_hint.py",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/OWASP__DockSec-151/teacher-1",
+          "error": "PublicWriteViolation: protected workspace changed: tests/test_cli.py",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/THUDM__slime-2264/teacher-0",
+          "error": "LlmCallsLimitExceededError: Max number of llm calls limit of `300` exceeded",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/UXARRAY__uxarray-1729/teacher-0",
+          "error": "TimeoutError: ",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/UXARRAY__uxarray-1729/teacher-1",
+          "error": "TimeoutError: ",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/asottile__all-repos-351/teacher-2",
+          "error": "LlmCallsLimitExceededError: Max number of llm calls limit of `300` exceeded",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/firstbatchxyz__watchmen-118/teacher-0",
+          "error": "InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - Connection error.",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/nbQA-dev__nbQA-870/teacher-0",
+          "error": "LlmCallsLimitExceededError: Max number of llm calls limit of `300` exceeded",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/nbQA-dev__nbQA-870/teacher-1",
+          "error": "LlmCallsLimitExceededError: Max number of llm calls limit of `300` exceeded",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/nbQA-dev__nbQA-870/teacher-2",
+          "error": "LlmCallsLimitExceededError: Max number of llm calls limit of `300` exceeded",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/pre-commit__pre-commit-hooks-1014/teacher-0",
+          "error": "PublicWriteViolation: protected workspace changed: pre_commit_hooks/requirements_txt_fixer.py",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/pre-commit__pre-commit-hooks-1014/teacher-1",
+          "error": "PublicWriteViolation: protected workspace changed: pre_commit_hooks/requirements_txt_fixer.py",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/pre-commit__pre-commit-hooks-1014/teacher-2",
+          "error": "PublicWriteViolation: protected workspace changed: pre_commit_hooks/requirements_txt_fixer.py",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/reata__sqllineage-790/teacher-0",
+          "error": "PublicWriteViolation: raw workspace diff is unavailable",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/reata__sqllineage-790/teacher-1",
+          "error": "TimeoutError: ",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/reata__sqllineage-790/teacher-2",
+          "error": "LlmCallsLimitExceededError: Max number of llm calls limit of `300` exceeded",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/reata__sqllineage-839/teacher-0",
+          "error": "LlmCallsLimitExceededError: Max number of llm calls limit of `300` exceeded",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/reata__sqllineage-839/teacher-1",
+          "error": "LlmCallsLimitExceededError: Max number of llm calls limit of `300` exceeded",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/reata__sqllineage-839/teacher-2",
+          "error": "LlmCallsLimitExceededError: Max number of llm calls limit of `300` exceeded",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/rodrigo-arenas__Sklearn-genetic-opt-269/teacher-1",
+          "error": "PublicWriteViolation: protected workspace changed: sklearn_genetic/schedules/tests/test_schedules.py",
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/syrupy-project__syrupy-1188/teacher-2",
+          "error": "TimeoutError: ",
+          "additional_usage": null
+        }
+      ],
+      "unfinished_requests": [
+        {
+          "stage": "artifacts/UXARRAY__uxarray-1729/teacher-1",
+          "requests": 77,
+          "responses": 76,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/alexgolec__schwab-py-113/teacher-2",
+          "requests": 1,
+          "responses": 0,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/blazickjp__arxiv-mcp-server-265/teacher-1",
+          "requests": 9,
+          "responses": 8,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/firstbatchxyz__watchmen-118/teacher-0",
+          "requests": 4,
+          "responses": 3,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/jd__tenacity-597/teacher-0",
+          "requests": 7,
+          "responses": 6,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/open-jarvis__OpenJarvis-889/teacher-0",
+          "requests": 11,
+          "responses": 10,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/realiti4__claude-swap-160/teacher-1",
+          "requests": 37,
+          "responses": 36,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/reata__sqllineage-790/teacher-1",
+          "requests": 245,
+          "responses": 244,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/smokin-salmon__smoked-salmon-477/teacher-0",
+          "requests": 40,
+          "responses": 39,
+          "additional_usage": null
+        },
+        {
+          "stage": "artifacts/syrupy-project__syrupy-1188/teacher-2",
+          "requests": 165,
+          "responses": 164,
+          "additional_usage": null
+        }
+      ],
+      "complete_cost": false,
+      "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown."
+    },
+    "audit": null,
+    "scope": "Privileged actual teacher rollouts after issue/patch judgment, dependency-closed compression and causal replay; not blind teacher pass@1. All100 IDs, costs and skips retained. No Gemma training/deployment quality claim.",
+    "mode": "reference_rollout",
+    "alignment_accepted": 865,
+    "alignment_skipped": 105,
+    "teacher_causal_qualified_tasks": 769,
+    "teacher_causal_qualified_attempts": 1011,
+    "eligibility_funnel": {
+      "eligible": 872,
+      "excluded_solution_disclosed": 79,
+      "excluded_unsupported_patch": 11,
+      "before_judgment_failure": 7,
+      "operational_judging_failure": 15,
+      "pending": 16
+    }
+  },
+  "decision": "inconclusive",
   "started_at_utc": "2026-10-12T17:47:03.094324+00:00",
-  "controller_pid": 2077801
+  "controller_pid": 2077801,
+  "decision_reason": "User requested reasoning targets; original action-only factory stopped and preserved before completion",
+  "finished_at_utc": "2026-10-13T20:07:48.608905+00:00",
+  "provisional_accepted": 643,
+  "reasoning_targets": false,
+  "final_independent_audit_complete": false
 }

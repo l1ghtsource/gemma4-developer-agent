@@ -9,10 +9,13 @@ import pytest
 
 from gemma4_agent.trajectories.causal_reasoning import (
     CausalReasoning,
+    ReasoningDraft,
     audit_reasoning,
     check_reasoning_cap,
+    citation_anchors,
     generate_reasoning,
     reasoning_request,
+    resolve_draft,
     validate_evidence,
 )
 from gemma4_agent.trajectories.cohort import validate_policy
@@ -69,12 +72,7 @@ def test_reasoning_writer_has_only_public_prefix(
     assert "PRIVATE_" not in text
     assert "FUTURE_RESULT" not in text
     payload = json.loads(request[-1]["content"])
-    assert (
-        payload["output_schema"]["$defs"]["ReasoningEvidence"]["properties"]["source_index"][
-            "maximum"
-        ]
-        == 0
-    )
+    assert all(anchor["source_index"] < 1 for anchor in payload["citation_anchors"])
     assert "analysis" not in payload["pending_action"]
     assert payload["prior_executed_actions_and_observations"][0]["source_index"] == 0
 
@@ -121,8 +119,8 @@ def test_actual_reasoning_revision_and_independent_audit(
             note = "The issue needs source context before choosing the smallest appropriate correction."
             evidence = []
             if counters["writer"] == 1:
-                evidence = [{"source_index": 0, "quote": "not yet visible"}]
-            answer = {key: note, "evidence": evidence}
+                evidence = [len(payload["citation_anchors"])]
+            answer = {key: note, "evidence_anchor_ids": evidence}
         else:
             answer = {
                 "decision": "accept",
@@ -186,6 +184,32 @@ def test_reasoning_character_ceiling_is_independently_checked(
     note = CausalReasoning(analysis="x" * 701, evidence=[])
     with pytest.raises(ValueError, match="character ceiling"):
         validate_evidence(note, "issue", [], 0, configuration)
+
+
+def test_anchor_selection_preserves_exact_source_bytes_and_excludes_future(
+    execution: tuple[CompactPlan, list[dict[str, Any]]],
+) -> None:
+    _, ledger = execution
+    ledger[0]["result"]["stdout"] = 'kind="CALLS" and defaults["enabled"] = False'
+    anchors = citation_anchors("issue", ledger, 1)
+    assert "FUTURE_RESULT" not in json.dumps(anchors)
+    selected = next(
+        anchor for anchor in anchors if anchor["quote"] == ledger[0]["result"]["stdout"]
+    )
+    note = resolve_draft(
+        ReasoningDraft(
+            analysis="The observed default is disabled, so the caller needs the explicit option.",
+            evidence_anchor_ids=[selected["anchor_id"]],
+        ),
+        anchors,
+    )
+    assert isinstance(note, CausalReasoning)
+    assert note.evidence[0].quote == ledger[0]["result"]["stdout"]
+    validate_evidence(note, "issue", ledger, 1)
+    with pytest.raises(ValueError, match="unavailable"):
+        resolve_draft(
+            ReasoningDraft(analysis=note.analysis, evidence_anchor_ids=[len(anchors)]), anchors
+        )
 
 
 @pytest.mark.parametrize("changed", [{}, {"max_tokens": 32768}, {"model": "other"}])
