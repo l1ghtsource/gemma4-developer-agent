@@ -60,6 +60,7 @@ class NativeSandbox:
     """Run only pinned base source in owned offline Docker containers."""
 
     _image_lock = threading.Lock()
+    shared_archive_storage = True
 
     def __init__(self, docker_host: str, owner: str) -> None:
         if not docker_host.startswith("unix://"):

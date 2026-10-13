@@ -481,6 +481,19 @@ remain available to already running and older frozen consumers. Current readers
 accept both representations. Per-archive locks coordinate current readers with
 compaction, and shared blobs and references are flushed before unlinking originals.
 
+To compact legacy hard-linked backups as well, inventory every alias by inode and
+pass `--aliases ALIASES.json --allow-linked`. `archive_paths` lists the aliases.
+The migrator verifies each inode group once, requires all hard links to be covered,
+and publishes durable references for every alias before removing original links.
+Frozen evidence JSON and original archive SHA256 remain unchanged. Collectors frozen
+before shared storage must start through the current repository's
+`scripts/runtime/legacy_archive_collect.py`, retaining their original frozen-source
+working directory, interpreter, PYTHONPATH, configuration and arguments. This
+bootstrap changes only archive transport: it temporarily exposes byte-exact original
+paths to the unchanged frozen image loader and removes restored views after loading.
+Current collectors already support shared storage. Storage rollout receipts and any
+preserved interrupted task artifacts belong in `.runtime/diagnostics/`.
+
 Existing identical files can share blocks on Linux filesystems supporting
 `FIDEDUPERANGE`, including the node's XFS filesystem:
 `python -m scripts.data_pipeline.block_dedup --root ROOT --report REPORT.json`.

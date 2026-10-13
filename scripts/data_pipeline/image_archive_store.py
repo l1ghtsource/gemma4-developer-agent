@@ -27,6 +27,8 @@ def main() -> None:
     migrate.add_argument("--protected", type=Path, required=True)
     migrate.add_argument("--workers", type=int, default=4)
     migrate.add_argument("--report", type=Path, required=True)
+    migrate.add_argument("--aliases", type=Path)
+    migrate.add_argument("--allow-linked", action="store_true")
     restore = commands.add_parser("restore")
     restore.add_argument("--reference", type=Path, required=True)
     restore.add_argument("--output", type=Path, required=True)
@@ -47,6 +49,10 @@ def main() -> None:
                     protected=protected,
                     workers=args.workers,
                     report_path=args.report.resolve(),
+                    aliases=[Path(p) for p in json.loads(args.aliases.read_text())["archive_paths"]]
+                    if args.aliases
+                    else None,
+                    allow_linked=args.allow_linked,
                 )
             )
         )

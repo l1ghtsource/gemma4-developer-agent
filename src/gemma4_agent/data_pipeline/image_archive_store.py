@@ -11,7 +11,7 @@ import time
 import zlib
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from contextlib import contextmanager, suppress
+from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory, gettempdir
 from typing import Any, BinaryIO
@@ -100,6 +100,37 @@ def pin_image_archive(source: Path, target: Path, expected_sha256: str) -> None:
             shutil.copyfile(shared_pointer(source), shared_pointer(target))
 
 
+@contextmanager
+def legacy_archive_view(path: Path, expected_sha256: str) -> Iterator[Path]:
+    """Expose exact original bytes at the legacy path only while an old loader uses them."""
+    with materialized_archive(path, expected_sha256) as restored:
+        if path.exists():
+            yield path
+            return
+        path.symlink_to(restored)
+        try:
+            yield path
+        finally:
+            if path.is_symlink() and os.readlink(path) == str(restored):
+                path.unlink()
+
+
+def install_legacy_image_reader(sandbox_class: type[Any]) -> None:
+    if getattr(sandbox_class, "shared_archive_storage", False):
+        return
+    original = sandbox_class.image
+
+    def image(self: Any, evidence: Path) -> str:
+        record = json.loads((evidence / "image-archive.json").read_text())
+        if self.docker("image", "inspect", record["image_id"]).returncode == 0:
+            return original(self, evidence)
+        with legacy_archive_view(Path(record["path"]), record["sha256"]):
+            return original(self, evidence)
+
+    sandbox_class.image = image
+    sandbox_class.shared_archive_storage = True
+
+
 def compact_image_archive(source: Path, store: Path, *, require_single_link: bool = True) -> Path:
     """Replace an archive with a shared reference only after byte-exact restoration."""
     with archive_lock(source):
@@ -153,19 +184,80 @@ def compact_image_archive(source: Path, store: Path, *, require_single_link: boo
         return reference
 
 
+def compact_archive_group(paths: list[Path], store: Path) -> int:
+    """Verify one shared inode once, then compact every known hard-link alias."""
+    with ExitStack() as locks:
+        for path in sorted(paths):
+            locks.enter_context(archive_lock(path))
+        existing = [path for path in paths if path.exists()]
+        if not existing:
+            return 0
+        source = existing[0]
+        original = source.stat()
+        if any(path.is_symlink() for path in existing) or original.st_nlink != len(existing):
+            raise ValueError("Archive alias group does not cover all legacy hard links")
+        for path in existing:
+            value = path.stat()
+            if (value.st_dev, value.st_ino) != (original.st_dev, original.st_ino):
+                raise ValueError("Archive alias group contains different inodes")
+        reference = pack_image_archive(source, store)
+        record = json.loads(reference.read_text())
+        cache = store / "temporary-restores"
+        cache.mkdir(exist_ok=True)
+        with TemporaryDirectory(prefix="verify-", dir=cache) as temporary:
+            restore_image_archive(reference, Path(temporary) / source.name)
+        value = source.stat()
+        if (value.st_ino, value.st_size, value.st_mtime_ns, value.st_nlink) != (
+            original.st_ino,
+            original.st_size,
+            original.st_mtime_ns,
+            len(existing),
+        ):
+            raise ValueError("Archive alias group changed during compaction")
+        payload = {
+            "format": FORMAT,
+            "reference": str(reference.resolve()),
+            "sha256": record["source_sha256"],
+            "bytes": record["source_bytes"],
+        }
+        for path in existing:
+            durable_json(shared_pointer(path), payload)
+        for path in existing:
+            path.unlink()
+            sync_directory(path.parent)
+        return original.st_size
+
+
 def migrate_image_archives(
-    directory: Path, store: Path, *, protected: set[str], workers: int, report_path: Path
+    directory: Path,
+    store: Path,
+    *,
+    protected: set[str],
+    workers: int,
+    report_path: Path,
+    aliases: list[Path] | None = None,
+    allow_linked: bool = False,
 ) -> dict[str, Any]:
     if not 1 <= workers <= 8:
         raise ValueError("Archive migration requires 1..8 workers")
     started = time.time()
-    paths = sorted(directory.glob("*.tar.gz"))
+    paths = sorted(set(directory.glob("*.tar.gz")) | set(aliases or []))
+    groups: dict[tuple[int, int] | Path, list[Path]] = {}
+    for path in paths:
+        if allow_linked and path.exists() and not path.is_symlink():
+            value = path.stat()
+            key: tuple[int, int] | Path = (value.st_dev, value.st_ino)
+        else:
+            key = path
+        groups.setdefault(key, []).append(path)
     result: dict[str, Any] = {
         "phase": "running",
         "total": len(paths),
         "compacted": 0,
+        "compacted_inode_groups": 0,
         "protected": 0,
         "linked": 0,
+        "already_compact": 0,
         "failed": 0,
         "original_bytes_removed": 0,
         "errors": [],
@@ -173,24 +265,33 @@ def migrate_image_archives(
         "started": started,
     }
 
-    def compact(path: Path) -> tuple[str, int, str | None]:
+    def compact(group: list[Path]) -> tuple[str, int, int, str | None]:
+        path = group[0]
         try:
-            if str(path.resolve()) in protected:
-                return "protected", 0, None
+            if any(str(p.resolve()) in protected for p in group):
+                return "protected", len(group), 0, None
+            if not path.exists() and shared_pointer(path).exists():
+                return "already_compact", len(group), 0, None
             value = path.stat()
-            if value.st_nlink != 1:
-                return "linked", 0, None
-            compact_image_archive(path, store)
-            return "compacted", value.st_size, None
+            if value.st_nlink != 1 and not allow_linked:
+                return "linked", len(group), 0, None
+            if allow_linked:
+                removed = compact_archive_group(group, store)
+            else:
+                compact_image_archive(path, store)
+                removed = value.st_size
+            return "compacted", len(group), removed, None
         except (OSError, ValueError, RuntimeError) as error:
-            return "failed", 0, f"{path.name}: {type(error).__name__}: {error}"
+            return "failed", len(group), 0, f"{path.name}: {type(error).__name__}: {error}"
 
     durable_json(report_path, result)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(compact, path): path for path in paths}
+        futures = [pool.submit(compact, group) for group in groups.values()]
         for future in as_completed(futures):
-            state, size, error = future.result()
-            result[state] += 1
+            state, count, size, error = future.result()
+            result[state] += count
+            if state == "compacted":
+                result["compacted_inode_groups"] += 1
             result["original_bytes_removed"] += size
             if error:
                 result["errors"].append(error)

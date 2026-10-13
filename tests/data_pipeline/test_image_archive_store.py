@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 import random
+import subprocess
 import tarfile
 from pathlib import Path
 
@@ -10,6 +11,8 @@ import pytest
 
 from gemma4_agent.data_pipeline.image_archive_store import (
     compact_image_archive,
+    install_legacy_image_reader,
+    legacy_archive_view,
     materialized_archive,
     migrate_image_archives,
     pack_image_archive,
@@ -133,3 +136,66 @@ def test_migration_preserves_protected_legacy_archives(tmp_path: Path) -> None:
     assert paths[0].exists()
     assert paths[1].exists()
     assert not paths[2].exists()
+
+
+def test_legacy_loader_sees_original_path_without_permanent_restore(tmp_path: Path) -> None:
+    path = tmp_path / "legacy.tar.gz"
+    create_archive(path, {"manifest.json": b"original legacy image"})
+    original = path.read_bytes()
+    expected = hashlib.sha256(original).hexdigest()
+    compact_image_archive(path, tmp_path / "store")
+    with legacy_archive_view(path, expected):
+        assert path.is_symlink()
+        assert path.read_bytes() == original
+    assert not path.exists()
+    assert not path.is_symlink()
+
+    class LegacySandbox:
+        def docker(self, *args):
+            return subprocess.CompletedProcess(args, 1)
+
+        def image(self, evidence):
+            archive = json.loads((evidence / "image-archive.json").read_text())
+            assert Path(archive["path"]).read_bytes() == original
+            return "unchanged original loader"
+
+    (tmp_path / "image-archive.json").write_text(
+        json.dumps(
+            {
+                "path": str(path),
+                "sha256": expected,
+                "image_id": "sha256:" + "a" * 64,
+            }
+        )
+    )
+    install_legacy_image_reader(LegacySandbox)
+    install_legacy_image_reader(LegacySandbox)
+    assert LegacySandbox().image(tmp_path) == "unchanged original loader"
+    assert not path.exists()
+
+
+def test_all_aliases_can_be_compacted_without_changing_archive_bytes(tmp_path: Path) -> None:
+    directory = tmp_path / "images"
+    directory.mkdir()
+    path = directory / "original.tar.gz"
+    create_archive(path, {"manifest.json": b"original legacy image"})
+    original = path.read_bytes()
+    expected = hashlib.sha256(original).hexdigest()
+    alias = tmp_path / "frozen/image-archives/original.tar.gz"
+    alias.parent.mkdir(parents=True)
+    alias.hardlink_to(path)
+    result = migrate_image_archives(
+        directory,
+        tmp_path / "store",
+        protected=set(),
+        workers=2,
+        report_path=tmp_path / "progress.json",
+        aliases=[alias],
+        allow_linked=True,
+    )
+    assert result["compacted"] == 2
+    assert result["failed"] == 0
+    for source in [path, alias]:
+        assert not source.exists()
+        with materialized_archive(source, expected) as restored:
+            assert restored.read_bytes() == original
