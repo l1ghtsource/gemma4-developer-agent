@@ -10,6 +10,7 @@ import subprocess
 import threading
 import time
 import urllib.request
+import zlib
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
@@ -26,6 +27,7 @@ from gemma4_agent.data_pipeline.dependency_gate import (
     held_runtime_tasks,
     per_task_dependencies,
 )
+from gemma4_agent.data_pipeline.image_archive_store import compact_image_archive, shared_pointer
 from gemma4_agent.data_pipeline.models import (
     Candidate,
     PipelineConfig,
@@ -404,7 +406,7 @@ def retire_image(root: Path, candidate: Candidate, output: Path, *, accepted: bo
             / (candidate.task_id + "-" + image["image_id"][7:19] + ".tar.gz")
         )
         archive.parent.mkdir(exist_ok=True)
-        if not archive.exists():
+        if not archive.exists() and not shared_pointer(archive).exists():
             partial = archive.with_suffix(".partial")
             with (
                 partial.open("wb") as target,
@@ -419,8 +421,23 @@ def retire_image(root: Path, candidate: Candidate, output: Path, *, accepted: bo
                 if process.returncode:
                     raise RuntimeError("Image backup failed: " + stderr.decode()[-500:])
             partial.replace(archive)
-        with archive.open("rb") as file:
-            digest = hashlib.file_digest(file, "sha256").hexdigest()
+        storage_file = output / "shared-image-storage.json"
+        storage = json.loads(storage_file.read_text()) if storage_file.exists() else {}
+        if storage.get("enabled") and archive.exists() and archive.stat().st_nlink == 1:
+            try:
+                compact_image_archive(archive, output / "image-store-v1")
+            except (OSError, ValueError, RuntimeError, zlib.error) as error:
+                write_json(
+                    output / "image-compaction-errors" / (candidate.task_id + ".json"),
+                    {"archive": str(archive), "error": str(error), "updated": time.time()},
+                )
+        if archive.exists():
+            with archive.open("rb") as file:
+                digest = hashlib.file_digest(file, "sha256").hexdigest()
+            archive_bytes = archive.stat().st_size
+        else:
+            pointer = json.loads(shared_pointer(archive).read_text())
+            digest, archive_bytes = pointer["sha256"], pointer["bytes"]
         write_json(
             root / "image-archive.json",
             {
@@ -428,7 +445,7 @@ def retire_image(root: Path, candidate: Candidate, output: Path, *, accepted: bo
                 "sha256": digest,
                 "image_id": image["image_id"],
                 "tag": tag,
-                "bytes": archive.stat().st_size,
+                "bytes": archive_bytes,
             },
         )
     cleanup = output / "image-cleanup" / (sha256(tag) + ".json")

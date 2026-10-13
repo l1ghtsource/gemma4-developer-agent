@@ -8,7 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from gemma4_agent.data_pipeline.image_archive_store import pack_image_archive, restore_image_archive
+from gemma4_agent.data_pipeline.image_archive_store import (
+    compact_image_archive,
+    materialized_archive,
+    migrate_image_archives,
+    pack_image_archive,
+    pin_image_archive,
+    restore_image_archive,
+    shared_pointer,
+)
 
 
 def create_archive(path: Path, files: dict[str, bytes]) -> None:
@@ -54,3 +62,74 @@ def test_corrupt_shared_layer_cannot_replace_existing_archive(tmp_path: Path) ->
         restore_image_archive(reference, target)
     assert target.read_bytes() == b"preserve existing output"
     assert list(tmp_path.glob("*.partial")) == []
+
+
+def test_compaction_keeps_digest_and_removes_temporary_restores(tmp_path: Path) -> None:
+    path = tmp_path / "original.tar.gz"
+    create_archive(path, {"manifest.json": b"retained image"})
+    original = path.read_bytes()
+    expected = hashlib.sha256(original).hexdigest()
+    reference = compact_image_archive(path, tmp_path / "store")
+    assert not path.exists()
+    assert shared_pointer(path).exists()
+    with materialized_archive(path, expected) as restored:
+        assert restored.read_bytes() == original
+    assert not restored.exists()
+    assert list((tmp_path / "store/temporary-restores").iterdir()) == []
+    assert compact_image_archive(path, tmp_path / "store") == reference
+
+
+def test_legacy_hardlinks_and_corrupt_restore_keep_original(tmp_path: Path) -> None:
+    path = tmp_path / "original.tar.gz"
+    create_archive(path, {"manifest.json": b"retained image"})
+    original = path.read_bytes()
+    alias = tmp_path / "frozen.tar.gz"
+    alias.hardlink_to(path)
+    with pytest.raises(ValueError, match="legacy hard links"):
+        compact_image_archive(path, tmp_path / "store")
+    alias.unlink()
+    pack_image_archive(path, tmp_path / "store")
+    next((tmp_path / "store/blobs").glob("*.gz")).write_bytes(gzip.compress(b"invalid blob"))
+    with pytest.raises(ValueError, match=r"Truncated image archive|Shared image blob changed"):
+        compact_image_archive(path, tmp_path / "store")
+    assert path.read_bytes() == original
+    assert not shared_pointer(path).exists()
+
+
+def test_frozen_shared_archive_keeps_reference_and_parent_unchanged(tmp_path: Path) -> None:
+    source = tmp_path / "source.tar.gz"
+    create_archive(source, {"manifest.json": b"retained image"})
+    original = source.read_bytes()
+    expected = hashlib.sha256(original).hexdigest()
+    compact_image_archive(source, tmp_path / "store")
+    pointer = shared_pointer(source).read_bytes()
+    target = tmp_path / "child/image-archives/source.tar.gz"
+    pin_image_archive(source, target, expected)
+    assert not target.exists()
+    assert shared_pointer(target).read_bytes() == pointer
+    assert shared_pointer(source).read_bytes() == pointer
+    with materialized_archive(target, expected) as restored:
+        assert restored.read_bytes() == original
+    with pytest.raises(ValueError, match="archive changed"), materialized_archive(target, "0" * 64):
+        pass
+
+
+def test_migration_preserves_protected_legacy_archives(tmp_path: Path) -> None:
+    directory = tmp_path / "images"
+    directory.mkdir()
+    paths = [directory / f"image-{i}.tar.gz" for i in range(3)]
+    for path in paths:
+        create_archive(path, {"manifest.json": b"retained image"})
+    (tmp_path / "frozen.tar.gz").hardlink_to(paths[1])
+    result = migrate_image_archives(
+        directory,
+        tmp_path / "store",
+        protected={str(paths[0])},
+        workers=2,
+        report_path=tmp_path / "progress.json",
+    )
+    assert result["phase"] == "complete"
+    assert [result[k] for k in ["protected", "linked", "compacted", "failed"]] == [1, 1, 1, 0]
+    assert paths[0].exists()
+    assert paths[1].exists()
+    assert not paths[2].exists()

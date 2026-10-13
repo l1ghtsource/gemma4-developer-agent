@@ -6,6 +6,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from gemma4_agent.data_pipeline.image_archive_store import pin_image_archive, shared_pointer
 from gemma4_agent.trajectories.contracts import CollectionConfig, digest, json_digest, write_json
 
 SOLVER_FIELDS = {
@@ -248,15 +249,12 @@ def revise_cohort(
         archive = json.loads((pinned_evidence / "image-archive.json").read_text())
         original_archive = Path(archive["path"])
         backup = parent / "evaluator/image-archives" / original_archive.name
-        source_archive = backup if backup.exists() else original_archive
-        if digest(source_archive) != archive["sha256"]:
-            raise ValueError("Parent environment archive changed")
+        source_archive = (
+            backup if backup.exists() or shared_pointer(backup).exists() else original_archive
+        )
         target_archive = output / "evaluator/image-archives" / original_archive.name
         target_archive.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            os.link(source_archive, target_archive)
-        except OSError:
-            shutil.copyfile(source_archive, target_archive)
+        pin_image_archive(source_archive, target_archive, archive["sha256"])
         archive["path"] = str(target_archive)
         write_json(pinned_evidence / "image-archive.json", archive)
         binding.update(

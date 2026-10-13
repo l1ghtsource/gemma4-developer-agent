@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from gemma4_agent.trajectories.contracts import digest, json_digest
+from gemma4_agent.data_pipeline.image_archive_store import materialized_archive
+from gemma4_agent.trajectories.contracts import json_digest
 
 
 @dataclass
@@ -83,17 +84,14 @@ class NativeSandbox:
         tag = "gemma4-teacher:" + identifier.split(":")[-1][:24]
         with self._image_lock:
             if self.docker("image", "inspect", identifier).returncode:
-                path = Path(archive["path"])
-                if digest(path) != archive["sha256"]:
-                    raise ValueError("Pinned environment archive changed")
-                # Docker's classic store addresses config digests; containerd addresses
-                # manifests. Both must derive from exactly the same immutable archive.
-                oci_identity = pinned_oci_identity(path, identifier)
-                candidate = oci_identity or identifier
-                if self.docker("image", "inspect", candidate).returncode:
-                    loaded = self.docker("load", "-i", str(path), timeout=1200)
-                    if loaded.returncode:
-                        raise RuntimeError(loaded.stderr)
+                with materialized_archive(Path(archive["path"]), archive["sha256"]) as path:
+                    # Bind classic config and containerd manifest identities to the same archive.
+                    oci_identity = pinned_oci_identity(path, identifier)
+                    candidate = oci_identity or identifier
+                    if self.docker("image", "inspect", candidate).returncode:
+                        loaded = self.docker("load", "-i", str(path), timeout=1200)
+                        if loaded.returncode:
+                            raise RuntimeError(loaded.stderr)
                 if self.docker("image", "inspect", identifier).returncode:
                     if not oci_identity or self.docker("image", "inspect", oci_identity).returncode:
                         raise ValueError("Loaded environment has neither pinned image identity")

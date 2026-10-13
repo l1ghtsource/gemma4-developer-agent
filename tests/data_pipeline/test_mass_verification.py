@@ -255,6 +255,36 @@ def test_image_removal_failure_is_deferred_after_preserving_accepted_archive(
     assert json.loads(receipts[0].read_text())["state"] == "pending"
 
 
+def test_compaction_failure_preserves_verified_archive_and_cleanup(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "attempt"
+    image_id = "sha256:" + "a" * 64
+    write_json(
+        root / "candidates" / candidate.task_id / "build/image.json",
+        {
+            "tag": "gemma4-data:" + candidate.task_id + "-abcd",
+            "image_id": image_id,
+        },
+    )
+    archive = tmp_path / "image-archives" / (candidate.task_id + "-" + "a" * 12 + ".tar.gz")
+    archive.parent.mkdir()
+    archive.write_bytes(b"verified original")
+    write_json(tmp_path / "shared-image-storage.json", {"enabled": True})
+
+    def fail(*args, **kwargs):
+        raise ValueError("Stored archive encoder cannot reproduce original bytes")
+
+    monkeypatch.setattr(mass_verification, "compact_image_archive", fail)
+    monkeypatch.setattr(
+        subprocess, "run", lambda *args, **kwargs: subprocess.CompletedProcess([], 0)
+    )
+    retire_image(root, candidate, tmp_path, accepted=True)
+    assert archive.read_bytes() == b"verified original"
+    assert json.loads((root / "image-archive.json").read_text())["image_id"] == image_id
+    assert (tmp_path / "image-compaction-errors" / (candidate.task_id + ".json")).exists()
+
+
 @pytest.mark.parametrize("replacement", [False, True])
 def test_cleanup_removes_only_the_recorded_image(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: bool

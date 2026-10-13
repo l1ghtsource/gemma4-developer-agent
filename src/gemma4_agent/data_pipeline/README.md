@@ -455,17 +455,31 @@ Build-cache maintenance reserves 80 GB normally and 20 GB when free space is bel
 350 GiB. The worker capacity floor remains unchanged; frozen datasets, image archives
 and verification evidence are outside cache pruning.
 
-Shared image archive storage is available as a non-destructive pack/restore tool:
+Shared image archive storage supports legacy archives and compact references:
 `python -m scripts.data_pipeline.image_archive_store pack --source IMAGE.tar.gz --store STORE`
 and `python -m scripts.data_pipeline.image_archive_store restore --reference REFERENCE.json --output IMAGE.tar.gz`.
 It compresses each distinct Docker/OCI blob once, preserves raw tar headers, padding,
 gzip header and trailer, and verifies blob digests and the original complete archive
 SHA256 on restoration. It supports the miner's level-1 gzip archives and records the
 zlib encoder version. Restoration fails if the active encoder cannot reproduce the
-original compressed bytes. Source archives remain intact. The live verifier and
-frozen trajectory consumers still use the legacy archive files; bulk replacement
-requires integration with those readers. Shared layers preserve separate exact
+original compressed bytes. `pack` preserves source archives. `compact --source IMAGE.tar.gz --store STORE`
+verifies a byte-exact restoration before publishing `IMAGE.tar.gz.shared.json` and
+removing the single-link source archive. Existing legacy hard links are preserved.
+The trajectory loader restores compact archives only during image loading; cohort
+revisions copy references instead of recreating full backups. Original archive SHA256,
+image config and OCI manifest identities remain enforced. Shared layers preserve separate exact
 dependency environments rather than combining conflicting packages in one venv.
+
+Enable compact storage for new miner environments with `shared-image-storage.json`
+containing `{"enabled": true}` in the verification output directory; shared blobs use
+its `image-store-v1`. Compaction failures preserve legacy storage and are recorded in
+`image-compaction-errors` without replacing an accepted verification outcome.
+Bulk migration uses `image_archive_store migrate` with `--directory`, `--store`,
+`--protected`, `--workers` and `--report`. The protected JSON declares `protected_paths`
+collected from frozen cohort bindings. Those paths and legacy hard-linked archives
+remain available to already running and older frozen consumers. Current readers
+accept both representations. Per-archive locks coordinate current readers with
+compaction, and shared blobs and references are flushed before unlinking originals.
 
 Existing identical files can share blocks on Linux filesystems supporting
 `FIDEDUPERANGE`, including the node's XFS filesystem:

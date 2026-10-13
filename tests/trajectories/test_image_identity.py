@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from gemma4_agent.data_pipeline.image_archive_store import compact_image_archive, shared_pointer
 from gemma4_agent.trajectories.contracts import digest
 from gemma4_agent.trajectories.sandbox import NativeSandbox, pinned_oci_identity
 
@@ -23,7 +24,7 @@ def image_archive(tmp_path: Path) -> tuple[Path, str, str]:
         "blobs/sha256/" + config_digest.removeprefix("sha256:"): config,
     }
     path = tmp_path / "image.tar.gz"
-    with tarfile.open(path, "w:gz") as archive:
+    with tarfile.open(path, "w:gz", compresslevel=1) as archive:
         for name, content in files.items():
             info = tarfile.TarInfo(name)
             info.size = len(content)
@@ -69,3 +70,30 @@ def test_wrong_archive_cannot_supply_a_fallback_identity(image_archive, tmp_path
     )
     with pytest.raises(ValueError, match="archive changed"):
         NativeSandbox("unix:///fake.sock", "test").image(tmp_path)
+
+
+def test_shared_archive_loads_original_image_and_releases_restore(
+    image_archive, tmp_path, monkeypatch
+):
+    path, config_digest, _manifest_digest = image_archive
+    expected = digest(path)
+    compact_image_archive(path, tmp_path / "store")
+    assert shared_pointer(path).exists()
+    (tmp_path / "image-archive.json").write_text(
+        json.dumps({"image_id": config_digest, "path": str(path), "sha256": expected})
+    )
+    loaded = []
+
+    def docker(self, *args, timeout=900):
+        if args[0] == "load":
+            restored = Path(args[2])
+            assert digest(restored) == expected
+            loaded.append(restored)
+        code = int(args[:2] == ("image", "inspect") and (args[2] == config_digest or not loaded))
+        return subprocess.CompletedProcess(args, code, "", "")
+
+    monkeypatch.setattr(NativeSandbox, "docker", docker)
+    assert NativeSandbox("unix:///fake.sock", "test").image(tmp_path).startswith("gemma4-teacher:")
+    assert len(loaded) == 1
+    assert not loaded[0].exists()
+    assert not path.exists()

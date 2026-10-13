@@ -1,20 +1,204 @@
 import base64
+import fcntl
 import gzip
 import hashlib
 import json
 import os
+import shutil
 import struct
 import tarfile
+import time
 import zlib
-from contextlib import suppress
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager, suppress
 from pathlib import Path, PurePosixPath
-from typing import BinaryIO
+from tempfile import TemporaryDirectory, gettempdir
+from typing import Any, BinaryIO
 from uuid import uuid4
-
-from gemma4_agent.data_pipeline.models import write_json
 
 FORMAT = "gemma4_shared_image_archive_v1"
 CHUNK = 1024 * 1024
+
+
+def sync_directory(directory: Path) -> None:
+    descriptor = os.open(directory, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def durable_json(path: Path, record: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + "." + uuid4().hex + ".partial")
+    try:
+        with temporary.open("x") as output:
+            json.dump(record, output)
+            output.write("\n")
+            output.flush()
+            os.fsync(output.fileno())
+        temporary.replace(path)
+        sync_directory(path.parent)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def shared_pointer(path: Path) -> Path:
+    return path.with_name(path.name + ".shared.json")
+
+
+@contextmanager
+def archive_lock(path: Path) -> Iterator[None]:
+    locks = Path(gettempdir()) / f"gemma4-image-locks-{os.getuid()}"
+    locks.mkdir(mode=0o700, exist_ok=True)
+    key = hashlib.sha256(str(path.absolute()).encode()).hexdigest()
+    with (locks / key).open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def shared_record(path: Path, expected_sha256: str) -> Path:
+    pointer = json.loads(shared_pointer(path).read_text())
+    if pointer.get("format") != FORMAT or pointer.get("sha256") != expected_sha256:
+        raise ValueError("Pinned environment archive changed")
+    reference = Path(pointer["reference"])
+    record = json.loads(reference.read_text())
+    if record.get("format") != FORMAT or record.get("source_sha256") != expected_sha256:
+        raise ValueError("Pinned environment archive changed")
+    return reference
+
+
+@contextmanager
+def materialized_archive(path: Path, expected_sha256: str) -> Iterator[Path]:
+    """Validate either storage representation and retain a full archive only during use."""
+    with archive_lock(path):
+        if path.exists():
+            if file_digest(path) != expected_sha256:
+                raise ValueError("Pinned environment archive changed")
+            yield path
+            return
+        reference = shared_record(path, expected_sha256)
+        cache = reference.parent.parent / "temporary-restores"
+        cache.mkdir(exist_ok=True)
+        with TemporaryDirectory(prefix="archive-", dir=cache) as temporary:
+            restored = Path(temporary) / path.name
+            restore_image_archive(reference, restored)
+            yield restored
+
+
+def pin_image_archive(source: Path, target: Path, expected_sha256: str) -> None:
+    """Keep shared references shared when freezing another evaluator cohort."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with materialized_archive(source, expected_sha256):
+        if source.exists():
+            try:
+                os.link(source, target)
+            except OSError:
+                shutil.copyfile(source, target)
+        else:
+            shutil.copyfile(shared_pointer(source), shared_pointer(target))
+
+
+def compact_image_archive(source: Path, store: Path, *, require_single_link: bool = True) -> Path:
+    """Replace an archive with a shared reference only after byte-exact restoration."""
+    with archive_lock(source):
+        if source.is_symlink():
+            raise ValueError("Archive compaction requires a regular source file")
+        pointer = shared_pointer(source)
+        if not source.exists():
+            record = json.loads(pointer.read_text())
+            return shared_record(source, record["sha256"])
+        original_stat = source.stat()
+        if require_single_link and original_stat.st_nlink != 1:
+            raise ValueError("Archive has pinned legacy hard links")
+        reference = pack_image_archive(source, store)
+        record = json.loads(reference.read_text())
+        cache = store / "temporary-restores"
+        cache.mkdir(exist_ok=True)
+        with TemporaryDirectory(prefix="verify-", dir=cache) as temporary:
+            restore_image_archive(reference, Path(temporary) / source.name)
+        current = source.stat()
+        if (
+            current.st_ino != original_stat.st_ino
+            or current.st_dev != original_stat.st_dev
+            or current.st_size != original_stat.st_size
+            or current.st_mtime_ns != original_stat.st_mtime_ns
+            or (require_single_link and current.st_nlink != 1)
+        ):
+            raise ValueError("Archive changed during compaction")
+        payload = {
+            "format": FORMAT,
+            "reference": str(reference.resolve()),
+            "sha256": record["source_sha256"],
+            "bytes": record["source_bytes"],
+        }
+        temporary_pointer = pointer.with_name(pointer.name + "." + uuid4().hex + ".partial")
+        try:
+            with temporary_pointer.open("x") as output:
+                json.dump(payload, output)
+                output.write("\n")
+                output.flush()
+                os.fsync(output.fileno())
+            temporary_pointer.replace(pointer)
+            descriptor = os.open(source.parent, os.O_RDONLY)
+            try:
+                os.fsync(descriptor)
+                source.unlink()
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+        finally:
+            temporary_pointer.unlink(missing_ok=True)
+        return reference
+
+
+def migrate_image_archives(
+    directory: Path, store: Path, *, protected: set[str], workers: int, report_path: Path
+) -> dict[str, Any]:
+    if not 1 <= workers <= 8:
+        raise ValueError("Archive migration requires 1..8 workers")
+    started = time.time()
+    paths = sorted(directory.glob("*.tar.gz"))
+    result: dict[str, Any] = {
+        "phase": "running",
+        "total": len(paths),
+        "compacted": 0,
+        "protected": 0,
+        "linked": 0,
+        "failed": 0,
+        "original_bytes_removed": 0,
+        "errors": [],
+        "store": str(store),
+        "started": started,
+    }
+
+    def compact(path: Path) -> tuple[str, int, str | None]:
+        try:
+            if str(path.resolve()) in protected:
+                return "protected", 0, None
+            value = path.stat()
+            if value.st_nlink != 1:
+                return "linked", 0, None
+            compact_image_archive(path, store)
+            return "compacted", value.st_size, None
+        except (OSError, ValueError, RuntimeError) as error:
+            return "failed", 0, f"{path.name}: {type(error).__name__}: {error}"
+
+    durable_json(report_path, result)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(compact, path): path for path in paths}
+        for future in as_completed(futures):
+            state, size, error = future.result()
+            result[state] += 1
+            result["original_bytes_removed"] += size
+            if error:
+                result["errors"].append(error)
+            result["updated"] = time.time()
+            durable_json(report_path, result)
+    result.update(phase="complete", finished=time.time())
+    durable_json(report_path, result)
+    return result
 
 
 def file_digest(path: Path) -> str:
@@ -125,7 +309,8 @@ def pack_image_archive(source: Path, store: Path) -> Path:
     with source.open("rb") as stream:
         stream.seek(-8, 2)
         trailer = stream.read(8)
-    write_json(
+    sync_directory(blobs)
+    durable_json(
         reference,
         {
             "format": FORMAT,
