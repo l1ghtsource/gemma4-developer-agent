@@ -31,6 +31,10 @@ method is necessary for another object's behavior, from a familiar-looking patte
 When the visible prefix does not establish that concrete detail, give the narrower
 observed diagnosis or label a plausible inference as a hypothesis to check. An edit
 can be justified without inventing an unobserved intermediate value or necessity.
+When public_language_derivations supplies argument partitions, use its exact
+Python-parser values for that literal issue example. These are language-level
+derivations from the supplied signature, not executed tool results or proof about
+a different runtime input. Do not substitute a remembered parameter partition.
 Do not invent API facts, imply a caller was inspected when it was not, or turn an
 issue suggestion into an already verified source diagnosis.
 

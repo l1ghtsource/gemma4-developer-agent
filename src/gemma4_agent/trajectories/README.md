@@ -34,6 +34,10 @@ to reduce repeated-error anchoring. This is an automatic model check, not a proo
 that all semantic errors are detectable. [Two complete semantic passes](prompts/reasoned_trace_review.md)
 and original/replay double native verification still gate export. The independent
 auditor reconstructs every prefix, revision, exact quote, provider answer and verdict.
+Literal function signatures in the public issue also receive bounded `ast.parse`
+argument-partition derivations for the writer and critic. Only syntax is parsed;
+defaults and repository code are never executed. These are public language facts,
+not invented tool observations or hidden verifier feedback.
 
 Every retained action has nonempty reasoning_content. The Gemma tokenizer counts
 reasoning, calls and final response together against32768 context/sequence,8192

@@ -14,6 +14,11 @@ repeating the same false statement is not corroboration. A later corrected sente
 does not make an earlier incorrect sentence acceptable. An observation, requirement
 or categorical inference needs public evidence. Only a genuinely tentative hypothesis
 can receive plausible_hypothesis; do not relabel a categorical falsehood as a hypothesis.
+For any supplied public_language_derivations, compare the literal claim against the
+actual Python-parser argument partitions. The original issue fragment remains the
+public source of this derivation. These values are exact for that example, not a
+claim about executing the repository. Reject a different partition or selected
+parameter even if the surrounding diagnosis and patch are otherwise correct.
 
 Require a meaningful local connection from evidence or an explicit hypothesis to
 the action. Reject empty content, repetitive boilerplate and mere paraphrasing of

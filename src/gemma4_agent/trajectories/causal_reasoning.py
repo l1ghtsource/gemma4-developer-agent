@@ -18,6 +18,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     require_prefix_acceptance,
 )
 from gemma4_agent.trajectories.prefix_generation import rationale_request
+from gemma4_agent.trajectories.public_derivations import issue_argument_partitions
 
 
 class ReasoningEvidence(StrictRecord):
@@ -227,6 +228,7 @@ def reasoning_request(
         citation_contract="Select evidence_anchor_ids from citation_anchors. The executor copies exact actual public substrings. Arguments describe an executed action, not proof of its success. No pending or future evidence has an anchor.",
         public_revision_feedback=feedback,
         reasoning_scope="Observed evidence -> interpretation or explicit hypothesis -> why this action advances the issue. Do not merely paraphrase tool arguments.",
+        public_language_derivations=issue_argument_partitions(issue),
     )
     request[-1]["content"] = json.dumps(payload, ensure_ascii=False)
     return request
@@ -264,6 +266,7 @@ def reasoning_review_request(
         ],
         citation_anchors=citation_anchors(issue, ledger, index),
         output_schema=CausalPrefixVerdict.model_json_schema(),
+        public_language_derivations=issue_argument_partitions(issue),
         review_contract="Check every unit in order against actual public evidence. Independently derive concrete values and API relations; other student explanations are withheld because they may repeat the same mistake. A later correct sentence does not repair an earlier false one. Report unsupported or contradicted categorical claims, not merely familiar names or plausible conclusions.",
     )
     request[-1]["content"] = json.dumps(payload, ensure_ascii=False)
