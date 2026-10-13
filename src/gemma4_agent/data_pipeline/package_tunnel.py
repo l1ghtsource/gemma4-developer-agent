@@ -20,12 +20,12 @@ def probe(host: str, remote_port: int) -> bool:
         "import urllib.request\n"
         f"p=urllib.request.ProxyHandler({{'https':'http://127.0.0.1:{remote_port}'}})\n"
         "o=urllib.request.build_opener(p)\n"
-        "with o.open('https://pypi.org/pypi/pip/25.3/json',timeout=8) as r:\n"
+        "with o.open('https://pypi.org/pypi/pip/25.3/json',timeout=20) as r:\n"
         " assert r.status==200\n"
         " assert b'25.3' in r.read()\n"
     )
     try:
-        result = subprocess.run(command, input=code, text=True, capture_output=True, timeout=20)
+        result = subprocess.run(command, input=code, text=True, capture_output=True, timeout=40)
     except (OSError, subprocess.TimeoutExpired):
         return False
     return result.returncode == 0

@@ -425,8 +425,9 @@ workers and can resume on a later attempt.
 
 The Mac package tunnel can be maintained with
 `uv run --locked python -m scripts.data_pipeline.package_tunnel --host stage-h200-node2 --local-port 18094 --remote-port 29199`.
-It checks PyPI through the remote forwarding endpoint every60 seconds and
-restarts its own SSH child after three consecutive failed checks. A healthy check
+It waits 60 seconds between PyPI checks through the remote forwarding endpoint.
+Checks use the miner's 20-second HTTP deadline and a 40-second total SSH deadline.
+The supervisor restarts its own SSH child after three consecutive failed checks. A healthy check
 resets the failure counter. The existing loopback relay keeps its package host
 allowlist. `verify_corpus --retry-environments` gives all blocked/internal-error
 tasks another attempt with preserved prior evidence; it does not guarantee that
