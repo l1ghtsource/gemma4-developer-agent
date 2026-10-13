@@ -228,6 +228,13 @@ async def generate_reasoning(
     from gemma4_agent.trajectories.provider import structured_call
 
     local = config.model_copy(update={"planner_output_tokens": config.reasoning_output_tokens})
+    critic = config.model_copy(
+        update={
+            "planner_output_tokens": config.reasoning_review_tokens,
+            "reasoning_output_tokens": config.reasoning_review_tokens,
+            "planner_reasoning_effort": config.reasoning_reviewer_effort,
+        }
+    )
     answers: list[dict[str, Any]] = []
     outcomes: list[dict[str, Any]] = []
     verdicts: list[dict[str, Any]] = []
@@ -254,7 +261,7 @@ async def generate_reasoning(
                 note = resolve_draft(draft, citation_anchors(issue, ledger, index))
                 validate_evidence(note, issue, ledger, index, config)
                 text_review, _ = await structured_call(
-                    local,
+                    critic,
                     stage / "reviewer",
                     reasoning_review_request(
                         issue, ledger, plan, index, answers, note, reviewer_policy
@@ -300,6 +307,13 @@ def audit_reasoning(
     notes: list[dict[str, Any]] = []
     verdicts: list[dict[str, Any]] = []
     local = config.model_copy(update={"planner_output_tokens": config.reasoning_output_tokens})
+    critic = config.model_copy(
+        update={
+            "planner_output_tokens": config.reasoning_review_tokens,
+            "reasoning_output_tokens": config.reasoning_review_tokens,
+            "planner_reasoning_effort": config.reasoning_reviewer_effort,
+        }
+    )
     for index, outcome in enumerate(result["outcomes"]):
         if outcome["index"] != index or len(outcome["attempts"]) > config.reasoning_attempts:
             raise ValueError("Reasoning revision indices or attempt ceiling changed")
@@ -326,8 +340,8 @@ def audit_reasoning(
                 validate_evidence(note, issue, ledger, index, config)
                 reviewer = stage / "reviewer"
                 check_provider_lineage(reviewer, json.loads((reviewer / "usage.json").read_text()))
-                check_structured_request(reviewer, local)
-                check_reasoning_cap(reviewer, local)
+                check_structured_request(reviewer, critic)
+                check_reasoning_cap(reviewer, critic)
                 expected_review = reasoning_review_request(
                     issue, ledger, plan, index, notes, note, reviewer_policy
                 )

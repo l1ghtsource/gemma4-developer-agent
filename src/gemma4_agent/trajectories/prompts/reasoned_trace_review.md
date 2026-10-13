@@ -11,6 +11,11 @@ requirements absent from the original issue. Annotation words are reconstructed
 from public prefixes, not a claim about the original teacher's private thoughts.
 Reject truncated, unfinished reasoning. Concise complete decision-specific notes
 are preferable to repeating the whole diagnosis at each action.
+Check exact argument partitions/indices and causal API dependencies independently;
+a quote containing a method or expression is not proof of the asserted selected
+value or necessity. Distinguish an object's own representation from a relation to
+another object. Reject confident concrete claims not established by the visible
+implementation or actual public observation; an explicit hypothesis is different.
 
 Preserve the investigation: actual source and relevant caller/default/fallback/API
 context, grounded edits, meaningful checks and submit. Direct issue-directed reads

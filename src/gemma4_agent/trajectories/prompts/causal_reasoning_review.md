@@ -25,6 +25,16 @@ check does not prove behavior was unchanged. Importing, printing, mocks or an ex
 that masks errors do not prove the assertions that never ran. Do not invent stricter
 typing or any acceptance condition absent from the issue and visible repository.
 
+Independently check the causal assertion, not just that names occur in quoted text.
+Recalculate which concrete parameter/value an index selects; do not accept a writer's
+claim about a positional-only argument partition by repetition. Distinguish an
+object's own identifier/serialization from a relation targeting another object:
+one method's absence does not prove an unrelated method or relation cannot work.
+Require a visible implementation route or actual public observation for categorical
+API-dependency claims. Without that support, request a narrower observed statement
+or explicit hypothesis. Identify the exact unsupported or contradicted claim in
+problems so the writer can repair it without discarding useful reasoning.
+
 For final_summary, the observations supplied are complete. Require only claims
 supported by this exact public execution; private/native verification and omitted
 teacher work are unavailable. Name limited test scopes honestly.

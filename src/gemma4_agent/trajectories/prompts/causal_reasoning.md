@@ -21,6 +21,13 @@ use the actual output and assertions, including failures or limited scope. Keep
 desired behavior, observed buggy behavior and hypotheses separate. A proposed new
 implementation is a decision, not evidence that the implementation already works.
 Preserve exact names, types, comparisons and error messages when they matter.
+An exact selected argument/value or a required dependency between two APIs needs
+evidence that establishes that detail, not merely a quote containing an expression
+or method name. Do not guess which parameter an index selects, or claim that one
+method is necessary for another object's behavior, from a familiar-looking pattern.
+When the visible prefix does not establish that concrete detail, give the narrower
+observed diagnosis or label a plausible inference as a hypothesis to check. An edit
+can be justified without inventing an unobserved intermediate value or necessity.
 Do not invent API facts, imply a caller was inspected when it was not, or turn an
 issue suggestion into an already verified source diagnosis.
 
