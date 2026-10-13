@@ -238,8 +238,8 @@ def migrate_image_archives(
     aliases: list[Path] | None = None,
     allow_linked: bool = False,
 ) -> dict[str, Any]:
-    if not 1 <= workers <= 8:
-        raise ValueError("Archive migration requires 1..8 workers")
+    if not 1 <= workers <= 32:
+        raise ValueError("Archive migration requires 1..32 workers")
     started = time.time()
     paths = sorted(set(directory.glob("*.tar.gz")) | set(aliases or []))
     groups: dict[tuple[int, int] | Path, list[Path]] = {}
@@ -281,7 +281,7 @@ def migrate_image_archives(
                 compact_image_archive(path, store)
                 removed = value.st_size
             return "compacted", len(group), removed, None
-        except (OSError, ValueError, RuntimeError) as error:
+        except (OSError, EOFError, ValueError, RuntimeError, tarfile.TarError, zlib.error) as error:
             return "failed", len(group), 0, f"{path.name}: {type(error).__name__}: {error}"
 
     durable_json(report_path, result)

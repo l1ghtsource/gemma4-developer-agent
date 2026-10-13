@@ -199,3 +199,33 @@ def test_all_aliases_can_be_compacted_without_changing_archive_bytes(tmp_path: P
         assert not source.exists()
         with materialized_archive(source, expected) as restored:
             assert restored.read_bytes() == original
+
+
+@pytest.mark.parametrize("corruption", ["truncated", "deflate", "tar"])
+def test_invalid_archive_does_not_stop_other_migrations(tmp_path: Path, corruption: str) -> None:
+    directory = tmp_path / "images"
+    directory.mkdir()
+    broken = directory / "broken.tar.gz"
+    if corruption == "truncated":
+        create_archive(broken, {"manifest.json": b"original image"})
+        broken.write_bytes(broken.read_bytes()[:-8])
+    elif corruption == "deflate":
+        broken.write_bytes(b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x04\xff\x07" + b"\0" * 8)
+    else:
+        broken.write_bytes(gzip.compress(b"invalid tar header" + b"X" * 512, compresslevel=1))
+    original = broken.read_bytes()
+    valid = directory / "valid.tar.gz"
+    create_archive(valid, {"manifest.json": b"retained image"})
+    result = migrate_image_archives(
+        directory,
+        tmp_path / "store",
+        protected=set(),
+        workers=32,
+        report_path=tmp_path / "progress.json",
+    )
+    assert result["phase"] == "complete"
+    assert result["failed"] == 1
+    assert result["compacted"] == 1
+    assert broken.read_bytes() == original
+    assert not shared_pointer(broken).exists()
+    assert not valid.exists()
