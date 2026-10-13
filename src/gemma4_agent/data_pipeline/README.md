@@ -451,6 +451,10 @@ Workers remain available while unresolved tasks exist. Batch mode still requires
 a complete matching dependency audit before launch. The exclusive bulk audit
 must stop before per-task mining takes the runner lock.
 
+Build-cache maintenance reserves 80 GB normally and 20 GB when free space is below
+350 GiB. The worker capacity floor remains unchanged; frozen datasets, image archives
+and verification evidence are outside cache pruning.
+
 Editable installation may generate version modules or compiled files absent from
 the source archive. The builder records original filenames and preserves only
 new derived files. Each stage restores them before preparation and patches,

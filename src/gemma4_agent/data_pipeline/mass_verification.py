@@ -126,9 +126,11 @@ def environment_failure_state(error: Exception, attempts: int, limit: int) -> st
 def maintain_builder_cache(output: Path) -> None:
     started = time.time()
     retry_image_cleanup(output)
+    available_gib = shutil.disk_usage(output).free / 1024**3
+    reserved_space = "20GB" if available_gib < 350 else "80GB"
     try:
         result = subprocess.run(
-            ["docker", "builder", "prune", "--force", "--keep-storage", "80GB"],
+            ["docker", "builder", "prune", "--force", "--keep-storage", reserved_space],
             capture_output=True,
             text=True,
             timeout=180,
@@ -143,6 +145,8 @@ def maintain_builder_cache(output: Path) -> None:
             "docker_host": os.environ["DOCKER_HOST"],
             "started": started,
             "finished": time.time(),
+            "available_gib": available_gib,
+            "reserved_space": reserved_space,
         },
     )
 

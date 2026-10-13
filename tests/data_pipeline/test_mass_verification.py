@@ -6,10 +6,12 @@ import tarfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Literal
 
 import pytest
 
+from gemma4_agent.data_pipeline import mass_verification
 from gemma4_agent.data_pipeline.environment import infer_environment, setup_requirements
 from gemma4_agent.data_pipeline.mass_verification import (
     VerificationQueue,
@@ -203,6 +205,29 @@ def test_cache_maintenance_failure_is_recorded_without_changing_queue(
     assert type(error).__name__ in record["error"]
     assert queue.rows() == before
     assert queue.claim() is not None
+
+
+@pytest.mark.parametrize(("free_gib", "reserve"), [(250, "20GB"), (600, "80GB")])
+def test_cache_maintenance_reserves_less_space_when_disk_is_low(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, free_gib: int, reserve: str
+) -> None:
+    monkeypatch.setenv("DOCKER_HOST", "unix:///miner/private-docker/docker.sock")
+    monkeypatch.setattr(
+        mass_verification.shutil, "disk_usage", lambda _: SimpleNamespace(free=free_gib * 1024**3)
+    )
+    calls = []
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 0, "pruned", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    maintain_builder_cache(tmp_path)
+    assert calls[0][-1] == reserve
+    assert (
+        json.loads((tmp_path / "last-cache-maintenance.json").read_text())["reserved_space"]
+        == reserve
+    )
 
 
 def test_image_removal_failure_is_deferred_after_preserving_accepted_archive(
