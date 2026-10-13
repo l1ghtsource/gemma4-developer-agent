@@ -119,7 +119,12 @@ def validate_evidence(
         and config is not None
         and len(note.analysis) > config.reasoning_step_characters
     ):
-        raise ValueError("Reasoning exceeds the registered per-action character ceiling")
+        raise ValueError(
+            "Reasoning exceeds the registered per-action character ceiling: "
+            f"{len(note.analysis)} > {config.reasoning_step_characters}. "
+            "Rewrite one shorter complete thought, usually15-25 words. "
+            "Keep the new evidence-to-decision link; do not crop a sentence or recap the whole task."
+        )
     for citation in note.evidence:
         if citation.source_index >= index:
             raise ValueError("Reasoning evidence cites a pending or future observation")
@@ -155,12 +160,21 @@ def reasoning_request(
     ]
     anchors = citation_anchors(issue, ledger, index)
     schema = (SummaryDraft if index == len(plan.steps) else ReasoningDraft).model_json_schema()
-    if index < len(plan.steps):
-        schema["properties"]["analysis"]["maxLength"] = config.reasoning_step_characters
+    # A decoder grammar ceiling can force-close a string in mid-sentence. Check
+    # length after a complete response and ask for an actual rewrite instead.
+    schema["properties"]["final" if index == len(plan.steps) else "analysis"].pop("maxLength")
     schema["properties"]["evidence_anchor_ids"]["items"].update(minimum=0, maximum=len(anchors) - 1)
     payload.update(
         output_schema=schema,
         citation_anchors=anchors,
+        prose_limits={
+            "maximum_characters": 1000
+            if index == len(plan.steps)
+            else config.reasoning_step_characters,
+            "preferred_action_words": "15-25",
+            "require_complete_sentences": True,
+            "length_repair": "The executor rejects overlength text and requests a shorter complete rewrite. It never truncates prose.",
+        },
         prior_student_reasoning=previous,
         citation_contract="Select evidence_anchor_ids from citation_anchors. The executor copies exact actual public substrings. Arguments describe an executed action, not proof of its success. No pending or future evidence has an anchor.",
         public_revision_feedback=feedback,

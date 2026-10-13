@@ -75,6 +75,8 @@ def test_reasoning_writer_has_only_public_prefix(
     assert all(anchor["source_index"] < 1 for anchor in payload["citation_anchors"])
     assert "analysis" not in payload["pending_action"]
     assert payload["prior_executed_actions_and_observations"][0]["source_index"] == 0
+    assert "maxLength" not in payload["output_schema"]["properties"]["analysis"]
+    assert payload["prose_limits"]["maximum_characters"] == configuration.reasoning_step_characters
 
 
 @pytest.mark.parametrize(

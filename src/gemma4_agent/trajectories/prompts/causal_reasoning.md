@@ -7,13 +7,16 @@ Reason about the issue instead of narrating the tool call. Connect a relevant fa
 or explicit hypothesis to the decision. A useful local note explains why a source
 location is relevant, which branch violates the contract, why an edit addresses it,
 which public behavior a check distinguishes, or how an observed error changes the
-next step. Use one to three concise sentences, usually100–350 characters. A complex
-edit can need more, up to the supplied schema ceiling. Do not repeat a whole diagnosis
+next step. Use one or two short complete sentences, usually15–25 words and80–180
+characters. A complex edit can need more, up to the supplied prose limit. Do not repeat a whole diagnosis
 at every action; preceding student reasoning is available but is not new evidence.
 State only the new interpretation needed for this next decision. In particular,
 submission needs the final readiness decision, not another full implementation and
 test report. Finish every sentence; never fill the character ceiling or truncate a
 clause to fit it. Prefer rewriting a shorter complete thought.
+Names already explicit in the pending action need not be repeated in every note.
+The complete response is length-checked after generation; overlength text needs an
+actual shorter rewrite, never a cropped string.
 
 Before any source observation, infer only from the issue or state a hypothesis.
 Before a test, describe what it will check; the result is not known. After a test,
