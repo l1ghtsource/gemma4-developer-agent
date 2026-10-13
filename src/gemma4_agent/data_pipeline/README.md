@@ -467,6 +467,21 @@ frozen trajectory consumers still use the legacy archive files; bulk replacement
 requires integration with those readers. Shared layers preserve separate exact
 dependency environments rather than combining conflicting packages in one venv.
 
+Existing identical files can share blocks on Linux filesystems supporting
+`FIDEDUPERANGE`, including the node's XFS filesystem:
+`python -m scripts.data_pipeline.block_dedup --root ROOT --report REPORT.json`.
+The default scan covers wheels, snapshots and image archives; `--all-files` also
+compares other regular files, and `--apply` enables kernel block sharing. Repeated
+`--root` arguments compare across roots on the same filesystem. The tool excludes
+symlinks, other filesystems, Docker merged/work directories and existing hard links.
+It groups by size and sampled bytes before checking full SHA256; the kernel also
+compares each range atomically with concurrent writes. Paths, contents, independent
+inodes, permissions and modification times are retained, and subsequent writes
+remain private through copy-on-write. Errors are recorded without unlinking files.
+`kernel_shared_bytes` measures successfully shared logical ranges, not newly freed
+space: files can already share blocks. `du` counts reflinked blocks repeatedly;
+compare filesystem free space and account for concurrent writers instead.
+
 Editable installation may generate version modules or compiled files absent from
 the source archive. The builder records original filenames and preserves only
 new derived files. Each stage restores them before preparation and patches,
