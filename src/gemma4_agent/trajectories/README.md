@@ -26,7 +26,12 @@ executed argument is not proof of its result.
 The [local reviewer](prompts/causal_reasoning_review.md) checks factual consistency,
 useful reasoning and absence of future claims. An invalid note has up to the frozen
 reasoning_attempts local revisions, retaining every request/answer/cost; it cannot
-be replaced by empty reasoning. [Two complete semantic passes](prompts/reasoned_trace_review.md)
+be replaced by empty reasoning. Each complete annotation is partitioned into units;
+the critic must return a public evidence derivation for every unit in order. Missing
+units, false or unsupported claims and unavailable citations reject even when the
+top-level flags say accept. Other student explanations are withheld from this critic
+to reduce repeated-error anchoring. This is an automatic model check, not a proof
+that all semantic errors are detectable. [Two complete semantic passes](prompts/reasoned_trace_review.md)
 and original/replay double native verification still gate export. The independent
 auditor reconstructs every prefix, revision, exact quote, provider answer and verdict.
 

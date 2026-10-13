@@ -1,5 +1,6 @@
 import gzip
 import json
+import re
 from pathlib import Path
 from typing import Any, Literal
 
@@ -43,6 +44,53 @@ class ReasoningDraft(StrictRecord):
 class SummaryDraft(StrictRecord):
     final: str = Field(min_length=40, max_length=1000)
     evidence_anchor_ids: list[int] = Field(max_length=4)
+
+
+class ReasoningClaimCheck(StrictRecord):
+    unit_index: int = Field(ge=0)
+    kind: Literal["requirement", "observation", "inference", "hypothesis", "decision"]
+    assessment: Literal["supported", "plausible_hypothesis", "unsupported", "contradicted"]
+    derivation: str = Field(min_length=12)
+    evidence_anchor_ids: list[int] = Field(max_length=8)
+
+
+class CausalPrefixVerdict(PrefixVerdict):
+    claim_checks: list[ReasoningClaimCheck] = Field(min_length=1)
+
+
+def reasoning_units(note: CausalReasoning | CausalSummary) -> list[str]:
+    """Partition all annotation text so a critic cannot omit an earlier false sentence."""
+    text = note.analysis if isinstance(note, CausalReasoning) else note.final
+    return re.split(r"(?<=[.!?])\s+(?=[A-Z])", text)
+
+
+def require_causal_acceptance(
+    verdict: CausalPrefixVerdict,
+    note: CausalReasoning | CausalSummary,
+    anchors: list[dict[str, Any]],
+) -> None:
+    """Require actual public derivations for every sentence, without accepting empty flags."""
+    if [check.unit_index for check in verdict.claim_checks] != list(
+        range(len(reasoning_units(note)))
+    ):
+        raise ValueError("Reasoning critic omitted, duplicated or reordered an annotation sentence")
+    for check in verdict.claim_checks:
+        if any(not 0 <= index < len(anchors) for index in check.evidence_anchor_ids):
+            raise ValueError("Reasoning critic cited unavailable public evidence")
+        if check.assessment in {"unsupported", "contradicted"}:
+            raise ValueError(
+                f"Reasoning claim {check.unit_index} {check.assessment}: {check.derivation}"
+            )
+        if check.assessment == "plausible_hypothesis" and check.kind != "hypothesis":
+            raise ValueError(
+                "Reasoning critic treated a categorical claim as a tentative hypothesis"
+            )
+        if (
+            check.kind in {"requirement", "observation", "inference"}
+            and not check.evidence_anchor_ids
+        ):
+            raise ValueError("Reasoning critic accepted a factual claim without public evidence")
+    require_prefix_acceptance(verdict)
 
 
 def citation_anchors(issue: str, ledger: list[dict[str, Any]], index: int) -> list[dict[str, Any]]:
@@ -209,7 +257,14 @@ def reasoning_review_request(
         for source_index, row in enumerate(ledger[:index])
     ]
     payload.update(
-        prior_student_reasoning=previous, cited_evidence=[x.model_dump() for x in note.evidence]
+        cited_evidence=[x.model_dump() for x in note.evidence],
+        annotation_units=[
+            {"unit_index": unit_index, "text": text}
+            for unit_index, text in enumerate(reasoning_units(note))
+        ],
+        citation_anchors=citation_anchors(issue, ledger, index),
+        output_schema=CausalPrefixVerdict.model_json_schema(),
+        review_contract="Check every unit in order against actual public evidence. Independently derive concrete values and API relations; other student explanations are withheld because they may repeat the same mistake. A later correct sentence does not repair an earlier false one. Report unsupported or contradicted categorical claims, not merely familiar names or plausible conclusions.",
     )
     request[-1]["content"] = json.dumps(payload, ensure_ascii=False)
     return request
@@ -291,9 +346,9 @@ async def generate_reasoning(
                         issue, ledger, plan, index, answers, note, reviewer_policy
                     ),
                 )
-                verdict = PrefixVerdict.model_validate_json(text_review)
+                verdict = CausalPrefixVerdict.model_validate_json(text_review)
                 write_json(stage / "reviewer/result.json", verdict.model_dump())
-                require_prefix_acceptance(verdict)
+                require_causal_acceptance(verdict, note, citation_anchors(issue, ledger, index))
                 answers.append(note.model_dump())
                 verdicts.append(verdict.model_dump())
                 entry["accepted"] = True
@@ -368,10 +423,12 @@ def audit_reasoning(
                 )
                 if expected_review != json.loads((reviewer / "effective_request.json").read_text()):
                     raise ValueError("Reasoning reviewer received future or changed context")
-                verdict = PrefixVerdict.model_validate_json((reviewer / "answer.txt").read_text())
+                verdict = CausalPrefixVerdict.model_validate_json(
+                    (reviewer / "answer.txt").read_text()
+                )
                 if verdict.model_dump() != json.loads((reviewer / "result.json").read_text()):
                     raise ValueError("Reasoning verdict changed from actual provider response")
-                require_prefix_acceptance(verdict)
+                require_causal_acceptance(verdict, note, citation_anchors(issue, ledger, index))
             except ValueError as exc:
                 error = str(exc)
                 if entry.get("accepted") or entry.get("error") != error:

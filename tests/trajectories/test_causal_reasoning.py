@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from gemma4_agent.trajectories.causal_reasoning import (
+    CausalPrefixVerdict,
     CausalReasoning,
     ReasoningDraft,
     audit_reasoning,
@@ -15,7 +16,10 @@ from gemma4_agent.trajectories.causal_reasoning import (
     citation_anchors,
     generate_reasoning,
     reasoning_request,
+    reasoning_review_request,
+    reasoning_units,
     repair_feedback,
+    require_causal_acceptance,
     resolve_draft,
     validate_evidence,
 )
@@ -130,6 +134,16 @@ def test_actual_reasoning_revision_and_independent_audit(
                 "uses_only_available_evidence": True,
                 "no_future_observation_claims": True,
                 "problems": [],
+                "claim_checks": [
+                    {
+                        "unit_index": unit["unit_index"],
+                        "kind": "decision",
+                        "assessment": "supported",
+                        "derivation": "Source inspection is an appropriate proposed navigation action.",
+                        "evidence_anchor_ids": [],
+                    }
+                    for unit in payload["annotation_units"]
+                ],
             }
         text = json.dumps(answer)
         (directory / "answer.txt").write_text(text)
@@ -179,6 +193,60 @@ def test_version7_requires_explicit_reasoning_policies(
 ) -> None:
     with pytest.raises(ValueError, match="frozen reasoning"):
         validate_policy(configuration, tmp_path)
+
+
+def test_causal_critic_cannot_echo_prior_student_errors(
+    execution: tuple[CompactPlan, list[dict[str, Any]]],
+) -> None:
+    plan, ledger = execution
+    note = CausalReasoning(
+        analysis="The flag defaults to False. I will check its public caller before editing.",
+        evidence=[],
+    )
+    request = reasoning_review_request(
+        "issue", ledger, plan, 1, [{"analysis": "PRIOR_STUDENT_MISTAKE"}], note, "policy"
+    )
+    payload = json.loads(request[-1]["content"])
+    assert "PRIOR_STUDENT_MISTAKE" not in json.dumps(request)
+    assert [unit["text"] for unit in payload["annotation_units"]] == reasoning_units(note)
+    assert "claim_checks" in payload["output_schema"]["required"]
+    assert "FUTURE_RESULT" not in json.dumps(request)
+
+
+@pytest.mark.parametrize(
+    ("change", "error"),
+    [
+        ({"claim_checks": []}, "validation"),
+        ({"unit_index": 1}, "omitted"),
+        ({"assessment": "contradicted"}, "contradicted"),
+        ({"assessment": "unsupported"}, "unsupported"),
+        ({"kind": "observation", "assessment": "plausible_hypothesis"}, "categorical"),
+        ({"kind": "inference", "evidence_anchor_ids": []}, "without public evidence"),
+        ({"evidence_anchor_ids": [9999]}, "unavailable"),
+    ],
+)
+def test_accept_flags_cannot_bypass_actual_sentence_claim_checks(
+    change: dict[str, Any], error: str
+) -> None:
+    note = CausalReasoning(
+        analysis="I will inspect the public caller before choosing an edit.", evidence=[]
+    )
+    check = {
+        "unit_index": 0,
+        "kind": "decision",
+        "assessment": "supported",
+        "derivation": "Public source inspection is the proposed next navigation action.",
+        "evidence_anchor_ids": [],
+    }
+    data = {
+        "decision": "accept",
+        "uses_only_available_evidence": True,
+        "no_future_observation_claims": True,
+        "problems": [],
+        "claim_checks": [check | change] if "claim_checks" not in change else [],
+    }
+    with pytest.raises(ValueError, match=None if error == "validation" else error):
+        require_causal_acceptance(CausalPrefixVerdict.model_validate(data), note, [])
 
 
 def test_reasoning_character_ceiling_is_independently_checked(
