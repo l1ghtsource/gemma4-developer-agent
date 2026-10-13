@@ -34,6 +34,14 @@ to reduce repeated-error anchoring. This is an automatic model check, not a proo
 that all semantic errors are detectable. [Two complete semantic passes](prompts/reasoned_trace_review.md)
 and original/replay double native verification still gate export. The independent
 auditor reconstructs every prefix, revision, exact quote, provider answer and verdict.
+Malformed or reasoning-exhausted critic responses have a separate bounded format
+retry: the same evidence, schema, reviewer effort and annotation use a larger
+response allocation. A valid semantic rejection immediately returns to the writer;
+it is never retried to obtain acceptance. An incomplete rejection also cannot be
+replaced by acceptance. Every failed call remains costed, and unknown usage blocks
+qualification. Writer text and selected critic text are bound to captured provider
+response bytes. Format failures do not consume several writer revisions before an
+actionable critique becomes available.
 Literal function signatures in the public issue also receive bounded `ast.parse`
 argument-partition derivations for the writer and critic. Only syntax is parsed;
 defaults and repository code are never executed. These are public language facts,

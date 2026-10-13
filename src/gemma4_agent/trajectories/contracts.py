@@ -38,6 +38,8 @@ class CollectionConfig(StrictRecord):
     reasoning_attempts: int = Field(default=3, ge=1, le=5)
     reasoning_output_tokens: int = Field(default=2048, ge=1024, le=8192)
     reasoning_review_tokens: int = Field(default=8192, ge=1024, le=16384)
+    reasoning_review_format_tokens: int = Field(default=16384, ge=1024, le=16384)
+    reasoning_review_format_attempts: int = Field(default=2, ge=1, le=3)
     reasoning_reviewer_effort: Literal["low", "high", "max"] = "high"
     reasoning_step_characters: int = Field(default=700, ge=120, le=1000)
     eligibility_citations: Literal["quotes", "line_ranges"] = "quotes"

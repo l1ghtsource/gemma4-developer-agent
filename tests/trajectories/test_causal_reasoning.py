@@ -147,6 +147,10 @@ def test_actual_reasoning_revision_and_independent_audit(
             }
         text = json.dumps(answer)
         (directory / "answer.txt").write_text(text)
+        with gzip.open(directory / "provider.jsonl.gz", "wt") as stream:
+            stream.write(
+                json.dumps({"response": {"choices": [{"message": {"content": text}}]}}) + "\n"
+            )
         return text, {"fixture": True}
 
     monkeypatch.setattr("gemma4_agent.trajectories.provider.structured_call", call)

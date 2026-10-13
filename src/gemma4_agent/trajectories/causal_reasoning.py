@@ -314,9 +314,9 @@ async def generate_reasoning(
 ) -> tuple[CompactPlan, list[dict[str, Any]]]:
     """Generate costed prefix-grounded reasoning, repairing only the failed local note."""
     from gemma4_agent.trajectories.provider import structured_call
+    from gemma4_agent.trajectories.reasoning_review import review_note
 
     local = config.model_copy(update={"planner_output_tokens": config.reasoning_output_tokens})
-    critic = reasoning_review_config(config)
     answers: list[dict[str, Any]] = []
     outcomes: list[dict[str, Any]] = []
     verdicts: list[dict[str, Any]] = []
@@ -342,15 +342,13 @@ async def generate_reasoning(
                 )
                 note = resolve_draft(draft, citation_anchors(issue, ledger, index))
                 validate_evidence(note, issue, ledger, index, config)
-                text_review, _ = await structured_call(
-                    critic,
-                    stage / "reviewer",
+                verdict = await review_note(
+                    config,
+                    stage,
                     reasoning_review_request(
                         issue, ledger, plan, index, answers, note, reviewer_policy
                     ),
                 )
-                verdict = CausalPrefixVerdict.model_validate_json(text_review)
-                write_json(stage / "reviewer/result.json", verdict.model_dump())
                 require_causal_acceptance(verdict, note, citation_anchors(issue, ledger, index))
                 answers.append(note.model_dump())
                 verdicts.append(verdict.model_dump())
@@ -384,6 +382,7 @@ def audit_reasoning(
 ) -> tuple[CompactPlan, list[dict[str, Any]]]:
     """Recompute every allowed prefix, revision, actual answer, verdict and wire schema."""
     from gemma4_agent.trajectories.audit import check_provider_lineage
+    from gemma4_agent.trajectories.reasoning_review import actual_answer, audit_note_review
     from gemma4_agent.trajectories.structured import check_structured_request
 
     result = json.loads((directory / "result.json").read_text())
@@ -392,7 +391,6 @@ def audit_reasoning(
     notes: list[dict[str, Any]] = []
     verdicts: list[dict[str, Any]] = []
     local = config.model_copy(update={"planner_output_tokens": config.reasoning_output_tokens})
-    critic = reasoning_review_config(config)
     for index, outcome in enumerate(result["outcomes"]):
         if outcome["index"] != index or len(outcome["attempts"]) > config.reasoning_attempts:
             raise ValueError("Reasoning revision indices or attempt ceiling changed")
@@ -411,26 +409,16 @@ def audit_reasoning(
             if expected != json.loads((writer / "effective_request.json").read_text()):
                 raise ValueError("Reasoning writer received future or changed context")
             try:
-                text = (writer / "answer.txt").read_text()
+                text = actual_answer(writer)
                 draft = (
                     SummaryDraft if index == len(plan.steps) else ReasoningDraft
                 ).model_validate_json(text)
                 note = resolve_draft(draft, citation_anchors(issue, ledger, index))
                 validate_evidence(note, issue, ledger, index, config)
-                reviewer = stage / "reviewer"
-                check_provider_lineage(reviewer, json.loads((reviewer / "usage.json").read_text()))
-                check_structured_request(reviewer, critic)
-                check_reasoning_cap(reviewer, critic)
                 expected_review = reasoning_review_request(
                     issue, ledger, plan, index, notes, note, reviewer_policy
                 )
-                if expected_review != json.loads((reviewer / "effective_request.json").read_text()):
-                    raise ValueError("Reasoning reviewer received future or changed context")
-                verdict = CausalPrefixVerdict.model_validate_json(
-                    (reviewer / "answer.txt").read_text()
-                )
-                if verdict.model_dump() != json.loads((reviewer / "result.json").read_text()):
-                    raise ValueError("Reasoning verdict changed from actual provider response")
+                verdict = audit_note_review(config, stage, expected_review)
                 require_causal_acceptance(verdict, note, citation_anchors(issue, ledger, index))
             except ValueError as exc:
                 error = str(exc)
