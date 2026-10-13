@@ -74,7 +74,9 @@ class TraceVerdict(StrictRecord):
     decision: Literal["accept", "reject"]
     evidence_grounded: bool
     preserves_requirements: bool
-    no_privileged_hindsight: bool
+    no_privileged_hindsight: bool = Field(
+        description="True when the exported student explanation contains no private-reference or future-observation claims. The original teacher may know the reference production patch; that alone is allowed and does not make this flag false. False requires a concrete forbidden student claim reported in problems."
+    )
     checks_meaningful: bool
     problems: list[str]
 

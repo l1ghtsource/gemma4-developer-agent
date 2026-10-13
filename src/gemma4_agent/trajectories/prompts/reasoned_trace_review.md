@@ -3,6 +3,15 @@ Return only TraceVerdict JSON. Inspect the original issue, full original ledger,
 selected causal spine, exact arguments, new public observations, reasoning and final
 answer. Accept only when every flag is true and problems=[].
 
+This is explicitly reference-aware teacher distillation. The original teacher may
+know the production reference patch. That permission does not give the student the
+patch, hidden tests or future observations. Evaluate no_privileged_hindsight on the
+exported student's actual explanations and action comments, not on whether the
+original teacher was privileged. A source-grounded proposed edit is a decision, not
+an already observed success. Set this flag true when no concrete forbidden student
+claim exists. If any flag is false, reject and state its concrete defect/index in
+problems; accept with a false flag or rejection without a problem is inconsistent.
+
 Require substantive prefix-grounded reasoning that connects observations or explicit
 hypotheses to decisions. The final answer must report only actual public outcomes.
 Reject unsupported diagnoses, incorrect expected/observed values, future-result
