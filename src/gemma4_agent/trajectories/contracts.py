@@ -29,9 +29,15 @@ class CollectionConfig(StrictRecord):
         "teacher_factory_v4",
         "teacher_factory_v5",
         "teacher_factory_v6",
+        "teacher_factory_v7",
     ] = "teacher_factory_v2"
     mode: Literal["blind", "reference_guided", "reference_rollout"] = "blind"
-    rationale_mode: Literal["selection", "prefix_only", "actions_only"] = "selection"
+    rationale_mode: Literal["selection", "prefix_only", "actions_only", "causal_reasoning"] = (
+        "selection"
+    )
+    reasoning_attempts: int = Field(default=3, ge=1, le=5)
+    reasoning_output_tokens: int = Field(default=2048, ge=1024, le=8192)
+    reasoning_step_characters: int = Field(default=700, ge=120, le=1000)
     eligibility_citations: Literal["quotes", "line_ranges"] = "quotes"
     navigation_policy: Literal["search_first", "source_grounded"] = "search_first"
     structured_output: Literal["json_object", "json_schema"] = "json_object"

@@ -81,7 +81,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
             )
 
             judging = output / "judging"
-            if config.version == "teacher_factory_v6":
+            if config.version in {"teacher_factory_v6", "teacher_factory_v7"}:
                 from gemma4_agent.trajectories.eligibility import judge_eligibility
 
                 judgment = await judge_eligibility(
@@ -214,7 +214,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                     ledger = long["rollout"]["executed_tools"]
                     allowed_probes = (
                         new_check_paths(snapshot, ledger)
-                        if config.version == "teacher_factory_v6"
+                        if config.version in {"teacher_factory_v6", "teacher_factory_v7"}
                         else set()
                     )
                     executed_plan = ObservedActions(
@@ -235,7 +235,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             guarded_source_edits=config.guarded_source_edits,
                         )
                     except ValueError as exc:
-                        if config.version == "teacher_factory_v6":
+                        if config.version in {"teacher_factory_v6", "teacher_factory_v7"}:
                             public_feedback = str(exc)
                             attempt["public_causal_error"] = public_feedback
                         raise
@@ -251,7 +251,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         long["rollout"]["executed_tools"],
                         alignment,
                         preserve_reads=config.version
-                        in {"teacher_factory_v5", "teacher_factory_v6"},
+                        in {"teacher_factory_v5", "teacher_factory_v6", "teacher_factory_v7"},
                         require_localization=config.navigation_policy == "search_first",
                     )
                 except ValueError as exc:
@@ -265,7 +265,11 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         long_dir / "compression-preflight.json", attempt["compression_preflight"]
                     )
                     continue
-                ceiling = min(config.student.tool_calls, config.student.turns, 60)
+                ceiling = min(
+                    config.student.tool_calls,
+                    config.student.turns - int(config.rationale_mode == "causal_reasoning"),
+                    60,
+                )
                 if len(required) > ceiling:
                     public_feedback = (
                         f"Your successful original needs at least {len(required)} unchanged "
@@ -347,7 +351,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             (root / "policy/compression/evidence.md").read_text(),
                             previous_error,
                             preserve_reads=config.version
-                            in {"teacher_factory_v5", "teacher_factory_v6"},
+                            in {"teacher_factory_v5", "teacher_factory_v6", "teacher_factory_v7"},
                             allowed_probes=allowed_probes,
                             require_localization=config.navigation_policy == "search_first",
                         )
@@ -379,7 +383,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             config.student,
                             alignment,
                             preserve_reads=config.version
-                            in {"teacher_factory_v5", "teacher_factory_v6"},
+                            in {"teacher_factory_v5", "teacher_factory_v6", "teacher_factory_v7"},
                             require_localization=config.navigation_policy == "search_first",
                         )
                         write_json(short_dir / "evidence-plan.json", proposal.model_dump())
@@ -389,7 +393,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             {tool["function"]["name"] for tool in long["tools"]},
                             config.student,
                         )
-                    if config.rationale_mode == "actions_only":
+                    if config.rationale_mode in {"actions_only", "causal_reasoning"}:
                         from gemma4_agent.trajectories.evidence_compression import action_targets
 
                         if proposal is None:
@@ -451,6 +455,34 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         (short_dir / "patch.diff").write_text(ctx.submitted_patch)
                     finally:
                         await asyncio.to_thread(sandbox.stop, container)
+                    if config.rationale_mode == "causal_reasoning":
+                        from gemma4_agent.trajectories.causal_reasoning import generate_reasoning
+                        from gemma4_agent.trajectories.prefix_generation import annotated_messages
+
+                        if proposal is None:
+                            raise ValueError("Reasoning requires original action lineage")
+                        write_json(short_dir / "selected-messages.json", messages)
+                        fresh_ledger = [
+                            json.loads(line)
+                            for line in (short_dir / "tools.jsonl").read_text().splitlines()
+                        ]
+                        plan, prefix_verdicts = await generate_reasoning(
+                            config,
+                            short_dir / "rationale-generation",
+                            task["problem_statement"],
+                            fresh_ledger,
+                            plan,
+                            (root / "policy/compression/reasoning.md").read_text(),
+                            (root / "policy/compression/reasoning-review.md").read_text(),
+                        )
+                        proposal = proposal.model_copy(
+                            update={"steps": plan.steps, "final": plan.final}
+                        )
+                        messages = annotated_messages(messages, plan)
+                        write_json(short_dir / "plan.json", plan.model_dump())
+                        write_json(short_dir / "evidence-plan.json", proposal.model_dump())
+                        write_json(short_dir / "messages.json", messages)
+                        write_json(short_dir / "prefix-review/result.json", prefix_verdicts)
                     if config.rationale_mode == "prefix_only":
                         from gemma4_agent.trajectories.prefix_generation import (
                             annotated_messages,
@@ -536,7 +568,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         verdict = TraceVerdict.model_validate_json(text_review)
                         write_json(short_dir / "semantic-review/result.json", verdict.model_dump())
                         require_semantic_acceptance(verdict)
-                        if config.version == "teacher_factory_v6":
+                        if config.version in {"teacher_factory_v6", "teacher_factory_v7"}:
                             # Fresh independent view, without the first verdict or hidden labels.
                             second_request = semantic_review_request(
                                 task["problem_statement"],
@@ -545,7 +577,11 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                                 gemma_messages(messages),
                                 proposal,
                                 (root / "policy/compression/review.md").read_text()
-                                + "\nIndependent critical pass: inspect actual command arguments, false assertions, fabricated recovery, outside-workspace access, dropped caller/default context and omission dependencies. Do not require explanatory prose or judge-generated public checks. Accept only an educational, genuinely executed action sequence.",
+                                + (
+                                    "\nIndependent critical pass: inspect the causal reasoning as well as commands and real observations. Reject future-result claims, unsupported diagnoses, wrong expected/observed values, superficial action narration and private-answer references. Require the reasoning to explain decisions from the visible prefix and preserve the issue's actual contract; do not invent extra requirements."
+                                    if config.rationale_mode == "causal_reasoning"
+                                    else "\nIndependent critical pass: inspect actual command arguments, false assertions, fabricated recovery, outside-workspace access, dropped caller/default context and omission dependencies. Do not require explanatory prose or judge-generated public checks. Accept only an educational, genuinely executed action sequence."
+                                ),
                             )
                             second_text, _ = await structured_call(
                                 config, short_dir / "semantic-review-second", second_request
@@ -565,7 +601,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         prefix_verdicts = []
                         for index in range(
                             0
-                            if config.rationale_mode == "actions_only"
+                            if config.rationale_mode in {"actions_only", "causal_reasoning"}
                             else len(plan.steps) + bool(plan.final)
                         ):
                             text_prefix, _ = await structured_call(
@@ -644,19 +680,32 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                             ),
                             prefix_review_sha256=digest(short_dir / "prefix-review/result.json"),
                         )
-                        if config.rationale_mode == "prefix_only":
+                        if config.rationale_mode in {"prefix_only", "causal_reasoning"}:
                             record["rationale_generation_sha256"] = digest(
                                 short_dir / "rationale-generation/result.json"
                             )
-                        if config.rationale_mode == "actions_only":
+                        if config.rationale_mode in {"actions_only", "causal_reasoning"}:
                             record.update(
-                                annotation_policy="actions_only_no_reconstructed_reasoning",
-                                acceptance_policy="automated_v6_no_manual_selection",
+                                annotation_policy="causal_prefix_reasoning_v7"
+                                if config.rationale_mode == "causal_reasoning"
+                                else "actions_only_no_reconstructed_reasoning",
+                                acceptance_policy="automated_v7_reasoning_no_manual_selection"
+                                if config.rationale_mode == "causal_reasoning"
+                                else "automated_v6_no_manual_selection",
                                 allowed_probe_paths=sorted(allowed_probes),
                                 semantic_review_second_sha256=digest(
                                     short_dir / "semantic-review-second/result.json"
                                 ),
                             )
+                        if config.rationale_mode == "causal_reasoning":
+                            from gemma4_agent.trajectories.quality import reasoning_mask_errors
+
+                            record["reasoning_targets"] = True
+                            errors = reasoning_mask_errors(record, tokenizer)
+                            if errors:
+                                raise ValueError(
+                                    "Reasoning SFT labels failed: " + "; ".join(errors)
+                                )
                     write_json(short_dir / "sft.json", record)
                     result.update(accepted=True, sft=str(short_dir / "sft.json"))
                     break
@@ -666,7 +715,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                     write_json(short_dir / "failure.json", {"error": previous_error})
             if result["accepted"]:
                 break
-            if config.version == "teacher_factory_v6" and previous_error:
+            if config.version in {"teacher_factory_v6", "teacher_factory_v7"} and previous_error:
                 public_feedback = previous_error
     except Exception as exc:
         result["error"] = type(exc).__name__ + ": " + str(exc)

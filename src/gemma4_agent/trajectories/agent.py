@@ -177,7 +177,7 @@ def initial_prompt(task: dict[str, Any], ctx: Any) -> str:
 
 def student_budget_guidance(config: CollectionConfig) -> str:
     """Expose real student budgets initially while preserving the larger teacher solve caps."""
-    return (
+    guidance = (
         "\nStudent export constraints (separate from the large teacher solve budget):\n"
         + json.dumps(config.student.model_dump(), sort_keys=True)
         + "\nPlan purposeful bounded source reads and checks from the start. Aim for at most "
@@ -189,6 +189,15 @@ def student_budget_guidance(config: CollectionConfig) -> str:
         "impossible to compress. Prefer short unique anchors, useful bounded excerpts and compact "
         "assertion output; avoid repeated whole-file reads and redundant checks.\n"
     )
+    if config.rationale_mode == "causal_reasoning":
+        guidance += (
+            "The exported student trace includes substantive reasoning before each action. "
+            f"Reasoning, tool arguments and final answer share the {config.student.generated_tokens} generated-token budget. "
+            f"Aim for at most {int(config.student.generated_tokens * 0.6)} tokens of action arguments, leaving roughly {int(config.student.generated_tokens * 0.3)} for reasoning "
+            "and a factual final answer. Preserve every necessary source/check dependency; "
+            "prefer focused paths of12 to24 actions and concise check output, never a patch-only recipe.\n"
+        )
+    return guidance
 
 
 async def solve(

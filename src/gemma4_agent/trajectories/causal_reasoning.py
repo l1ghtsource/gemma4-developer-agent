@@ -1,0 +1,309 @@
+import gzip
+import json
+from pathlib import Path
+from typing import Any
+
+from pydantic import Field
+
+from gemma4_agent.trajectories.contracts import (
+    CollectionConfig,
+    CompactPlan,
+    StrictRecord,
+    write_json,
+)
+from gemma4_agent.trajectories.evidence_compression import (
+    PrefixVerdict,
+    prefix_review_request,
+    require_prefix_acceptance,
+)
+from gemma4_agent.trajectories.prefix_generation import rationale_request
+
+
+class ReasoningEvidence(StrictRecord):
+    source_index: int = Field(ge=-1)
+    quote: str = Field(min_length=1, max_length=300)
+
+
+class CausalReasoning(StrictRecord):
+    analysis: str = Field(min_length=40, max_length=1000)
+    evidence: list[ReasoningEvidence] = Field(max_length=4)
+
+
+class CausalSummary(StrictRecord):
+    final: str = Field(min_length=40, max_length=1000)
+    evidence: list[ReasoningEvidence] = Field(max_length=4)
+
+
+def observation_strings(value: Any) -> list[str]:
+    """Expose only actual decoded observation strings and their canonical JSON."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [json.dumps(value, ensure_ascii=False)] + [
+            text for item in value.values() for text in observation_strings(item)
+        ]
+    if isinstance(value, list):
+        return [text for item in value for text in observation_strings(item)]
+    return [json.dumps(value)]
+
+
+def validate_evidence(
+    note: CausalReasoning | CausalSummary,
+    issue: str,
+    ledger: list[dict[str, Any]],
+    index: int,
+    config: CollectionConfig | None = None,
+) -> None:
+    """Reject future citations and paraphrased evidence before semantic review."""
+    if (
+        isinstance(note, CausalReasoning)
+        and config is not None
+        and len(note.analysis) > config.reasoning_step_characters
+    ):
+        raise ValueError("Reasoning exceeds the registered per-action character ceiling")
+    for citation in note.evidence:
+        if citation.source_index >= index:
+            raise ValueError("Reasoning evidence cites a pending or future observation")
+        sources = (
+            [issue]
+            if citation.source_index == -1
+            else observation_strings(ledger[citation.source_index]["result"])
+        )
+        if not any(citation.quote in text for text in sources):
+            raise ValueError(
+                "Reasoning evidence quote is absent from the declared visible source: "
+                f"source_index={citation.source_index}, quote={citation.quote!r}. "
+                "Use the explicit source_index of the actual preceding observation, "
+                "and copy a short exact decoded substring from that source."
+            )
+
+
+def reasoning_request(
+    config: CollectionConfig,
+    issue: str,
+    ledger: list[dict[str, Any]],
+    plan: CompactPlan,
+    index: int,
+    previous: list[dict[str, Any]],
+    feedback: str,
+    policy: str,
+) -> list[dict[str, str]]:
+    request = rationale_request(issue, ledger, plan, index, policy)
+    payload = json.loads(request[-1]["content"])
+    payload["prior_executed_actions_and_observations"] = [
+        {"source_index": source_index, **row}
+        for source_index, row in enumerate(payload["prior_executed_actions_and_observations"])
+    ]
+    schema = (CausalSummary if index == len(plan.steps) else CausalReasoning).model_json_schema()
+    if index < len(plan.steps):
+        schema["properties"]["analysis"]["maxLength"] = config.reasoning_step_characters
+    schema["$defs"]["ReasoningEvidence"]["properties"]["source_index"]["maximum"] = index - 1
+    payload.update(
+        output_schema=schema,
+        prior_student_reasoning=previous,
+        citation_contract="-1 is the original issue; nonnegative indices are preceding fresh observations. Copy exact decoded source text, never the pending result.",
+        public_revision_feedback=feedback,
+        reasoning_scope="Observed evidence -> interpretation or explicit hypothesis -> why this action advances the issue. Do not merely paraphrase tool arguments.",
+    )
+    request[-1]["content"] = json.dumps(payload, ensure_ascii=False)
+    return request
+
+
+def reasoning_review_request(
+    issue: str,
+    ledger: list[dict[str, Any]],
+    plan: CompactPlan,
+    index: int,
+    previous: list[dict[str, Any]],
+    note: CausalReasoning | CausalSummary,
+    policy: str,
+) -> list[dict[str, str]]:
+    proposed = plan.model_copy(deep=True)
+    if isinstance(note, CausalReasoning):
+        proposed.steps[index].analysis = note.analysis
+    else:
+        proposed.final = note.final
+    request = prefix_review_request(issue, ledger, proposed, index, policy)
+    payload = json.loads(request[-1]["content"])
+    # Runtime/timing metadata and private annotations are not evidence either.
+    payload["prior_executed_actions_and_observations"] = [
+        {
+            "source_index": source_index,
+            **{key: row[key] for key in ("tool", "arguments", "result")},
+        }
+        for source_index, row in enumerate(ledger[:index])
+    ]
+    payload.update(
+        prior_student_reasoning=previous, cited_evidence=[x.model_dump() for x in note.evidence]
+    )
+    request[-1]["content"] = json.dumps(payload, ensure_ascii=False)
+    return request
+
+
+def reasoning_plan(plan: CompactPlan, answers: list[dict[str, Any]]) -> CompactPlan:
+    if len(answers) != len(plan.steps) + 1:
+        raise ValueError("Every retained action and final summary needs actual reasoning")
+    return CompactPlan(
+        steps=[
+            step.model_copy(
+                deep=True, update={"analysis": CausalReasoning.model_validate(answer).analysis}
+            )
+            for step, answer in zip(plan.steps, answers[:-1], strict=True)
+        ],
+        final=CausalSummary.model_validate(answers[-1]).final,
+    )
+
+
+async def generate_reasoning(
+    config: CollectionConfig,
+    directory: Path,
+    issue: str,
+    ledger: list[dict[str, Any]],
+    plan: CompactPlan,
+    writer_policy: str,
+    reviewer_policy: str,
+) -> tuple[CompactPlan, list[dict[str, Any]]]:
+    """Generate costed prefix-grounded reasoning, repairing only the failed local note."""
+    from gemma4_agent.trajectories.provider import structured_call
+
+    local = config.model_copy(update={"planner_output_tokens": config.reasoning_output_tokens})
+    answers: list[dict[str, Any]] = []
+    outcomes: list[dict[str, Any]] = []
+    verdicts: list[dict[str, Any]] = []
+    for index in range(len(plan.steps) + 1):
+        feedback = ""
+        attempts: list[dict[str, Any]] = []
+        for retry in range(config.reasoning_attempts):
+            stage = directory / f"step-{index}" / f"attempt-{retry}"
+            entry: dict[str, Any] = {"attempt": retry, "feedback": feedback, "accepted": False}
+            attempts.append(entry)
+            try:
+                text, _ = await structured_call(
+                    local,
+                    stage / "writer",
+                    reasoning_request(
+                        config, issue, ledger, plan, index, answers, feedback, writer_policy
+                    ),
+                )
+                note = (
+                    CausalSummary.model_validate_json(text)
+                    if index == len(plan.steps)
+                    else CausalReasoning.model_validate_json(text)
+                )
+                validate_evidence(note, issue, ledger, index, config)
+                text_review, _ = await structured_call(
+                    local,
+                    stage / "reviewer",
+                    reasoning_review_request(
+                        issue, ledger, plan, index, answers, note, reviewer_policy
+                    ),
+                )
+                verdict = PrefixVerdict.model_validate_json(text_review)
+                write_json(stage / "reviewer/result.json", verdict.model_dump())
+                require_prefix_acceptance(verdict)
+                answers.append(note.model_dump())
+                verdicts.append(verdict.model_dump())
+                entry["accepted"] = True
+                outcomes.append({"index": index, "selected_attempt": retry, "attempts": attempts})
+                write_json(
+                    directory / "result.json",
+                    {"notes": answers, "outcomes": outcomes, "verdicts": verdicts},
+                )
+                break
+            except ValueError as exc:
+                feedback = str(exc)
+                entry["error"] = feedback
+                write_json(stage / "failure.json", entry)
+        else:
+            raise ValueError(f"Reasoning step {index} failed all local revisions: {feedback}")
+    return reasoning_plan(plan, answers), verdicts
+
+
+def audit_reasoning(
+    config: CollectionConfig,
+    directory: Path,
+    issue: str,
+    ledger: list[dict[str, Any]],
+    plan: CompactPlan,
+    writer_policy: str,
+    reviewer_policy: str,
+) -> tuple[CompactPlan, list[dict[str, Any]]]:
+    """Recompute every allowed prefix, revision, actual answer, verdict and wire schema."""
+    from gemma4_agent.trajectories.audit import check_provider_lineage
+    from gemma4_agent.trajectories.structured import check_structured_request
+
+    result = json.loads((directory / "result.json").read_text())
+    if len(result["outcomes"]) != len(plan.steps) + 1:
+        raise ValueError("Missing reasoned action provenance")
+    notes: list[dict[str, Any]] = []
+    verdicts: list[dict[str, Any]] = []
+    local = config.model_copy(update={"planner_output_tokens": config.reasoning_output_tokens})
+    for index, outcome in enumerate(result["outcomes"]):
+        if outcome["index"] != index or len(outcome["attempts"]) > config.reasoning_attempts:
+            raise ValueError("Reasoning revision indices or attempt ceiling changed")
+        feedback = ""
+        for retry, entry in enumerate(outcome["attempts"]):
+            if entry["attempt"] != retry or entry["feedback"] != feedback:
+                raise ValueError("Reasoning revision feedback changed")
+            stage = directory / f"step-{index}" / f"attempt-{retry}"
+            writer = stage / "writer"
+            check_provider_lineage(writer, json.loads((writer / "usage.json").read_text()))
+            check_structured_request(writer, local)
+            check_reasoning_cap(writer, local)
+            expected = reasoning_request(
+                config, issue, ledger, plan, index, notes, feedback, writer_policy
+            )
+            if expected != json.loads((writer / "effective_request.json").read_text()):
+                raise ValueError("Reasoning writer received future or changed context")
+            try:
+                text = (writer / "answer.txt").read_text()
+                note = (
+                    CausalSummary if index == len(plan.steps) else CausalReasoning
+                ).model_validate_json(text)
+                validate_evidence(note, issue, ledger, index, config)
+                reviewer = stage / "reviewer"
+                check_provider_lineage(reviewer, json.loads((reviewer / "usage.json").read_text()))
+                check_structured_request(reviewer, local)
+                check_reasoning_cap(reviewer, local)
+                expected_review = reasoning_review_request(
+                    issue, ledger, plan, index, notes, note, reviewer_policy
+                )
+                if expected_review != json.loads((reviewer / "effective_request.json").read_text()):
+                    raise ValueError("Reasoning reviewer received future or changed context")
+                verdict = PrefixVerdict.model_validate_json((reviewer / "answer.txt").read_text())
+                if verdict.model_dump() != json.loads((reviewer / "result.json").read_text()):
+                    raise ValueError("Reasoning verdict changed from actual provider response")
+                require_prefix_acceptance(verdict)
+            except ValueError as exc:
+                feedback = str(exc)
+                if entry.get("accepted") or entry.get("error") != feedback:
+                    raise ValueError(
+                        "Rejected reasoning revision was rewritten as acceptance"
+                    ) from exc
+                continue
+            if (
+                not entry["accepted"]
+                or outcome["selected_attempt"] != retry
+                or retry != len(outcome["attempts"]) - 1
+            ):
+                raise ValueError("Reasoning selection differs from actual accepted revision")
+            notes.append(note.model_dump())
+            verdicts.append(verdict.model_dump())
+        if len(notes) != index + 1:
+            raise ValueError("Reasoning step has no accepted actual revision")
+    if notes != result["notes"] or verdicts != result["verdicts"]:
+        raise ValueError("Stored reasoning or prefix verdicts changed")
+    return reasoning_plan(plan, notes), verdicts
+
+
+def check_reasoning_cap(directory: Path, config: CollectionConfig) -> None:
+    with gzip.open(directory / "requests.jsonl.gz", "rt") as stream:
+        requests = [json.loads(line)["request"] for line in stream]
+    if any(
+        request.get("max_tokens") != config.reasoning_output_tokens
+        or request.get("model") != config.model
+        or request.get("chat_template_kwargs")
+        != {"reasoning_effort": config.planner_reasoning_effort}
+        for request in requests
+    ):
+        raise ValueError("Reasoning stage output allocation or sampling contract changed")

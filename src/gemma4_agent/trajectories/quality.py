@@ -66,6 +66,57 @@ def observation_mask_errors(record: dict[str, Any], tokenizer: Any) -> list[str]
     return errors
 
 
+def reasoning_mask_errors(record: dict[str, Any], tokenizer: Any) -> list[str]:
+    """Require nonempty reasoning before every action and actual loss on its token spans."""
+    from gemma4_agent.trajectories.budgets import gemma_messages
+
+    messages = gemma_messages(record["messages"])
+    text = tokenizer.apply_chat_template(
+        messages,
+        tools=record["tools"],
+        tokenize=False,
+        add_generation_prompt=False,
+        enable_thinking=True,
+    )
+    encoded = tokenizer(text, add_special_tokens=False, return_offsets_mapping=True)
+    if list(encoded["input_ids"]) != record["encoding"]["input_ids"]:
+        return ["reasoning_encoding_mismatch"]
+    errors = []
+    for index, message in enumerate(messages):
+        if not message.get("tool_calls"):
+            continue
+        reasoning = message.get("reasoning_content", "")
+        if not isinstance(reasoning, str) or len(reasoning.strip()) < 40:
+            errors.append("missing_nontrivial_reasoning:" + str(index))
+            continue
+        prefix = tokenizer.apply_chat_template(
+            messages[:index],
+            tools=record["tools"],
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=True,
+        )
+        completion = tokenizer.apply_chat_template(
+            messages[: index + 1],
+            tools=record["tools"],
+            tokenize=False,
+            add_generation_prompt=False,
+            enable_thinking=True,
+        )
+        start = text.find(reasoning, len(prefix), len(completion))
+        if start < 0:
+            errors.append("reasoning_not_serialized:" + str(index))
+            continue
+        positions = [
+            i
+            for i, (left, right) in enumerate(encoded["offset_mapping"])
+            if start <= left < right <= start + len(reasoning)
+        ]
+        if not positions or any(record["encoding"]["loss_mask"][i] != 1 for i in positions):
+            errors.append("reasoning_not_loss_target:" + str(index))
+    return errors
+
+
 def trace_features(record: dict[str, Any], task: dict[str, Any], patch: str) -> dict[str, Any]:
     """Describe all replay turns; signals request human review, not automatic rejection."""
     messages = record["messages"]

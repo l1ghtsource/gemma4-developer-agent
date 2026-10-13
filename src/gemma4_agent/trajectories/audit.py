@@ -336,6 +336,12 @@ def audit_export(
                 raise ValueError(
                     "Stored Gemma budgets or assistant-only labels failed independent recomputation"
                 )
+            if config.rationale_mode == "causal_reasoning":
+                from gemma4_agent.trajectories.quality import reasoning_mask_errors
+
+                errors = reasoning_mask_errors(record, tokenizer)
+                if errors:
+                    raise ValueError("Reasoning target coverage failed: " + "; ".join(errors))
             accepted.append(record)
         except (ValueError, KeyError, OSError) as exc:
             rejections.append({"instance_id": task["instance_id"], "reason": str(exc)})
@@ -366,14 +372,16 @@ def audit_export(
     report["source_cohort"] = str(root)
     report["lineage_contract"] = "declared_recomputed_guards_or_native_v1"
     write_json(output / "sft-audit.json", report)
-    if config.version == "teacher_factory_v6":
+    if config.version in {"teacher_factory_v6", "teacher_factory_v7"}:
         approved = output / "sft-approved.jsonl"
         approved.write_bytes(dataset.read_bytes())
         write_json(
             output / "automatic-approval.json",
             {
                 "schema": "automatic_sft_approval_v1",
-                "approval_policy": "automated_v6_no_manual_selection",
+                "approval_policy": "automated_v7_reasoning_no_manual_selection"
+                if config.rationale_mode == "causal_reasoning"
+                else "automated_v6_no_manual_selection",
                 "planned": config.tasks,
                 "completed": completed,
                 "accepted": len(accepted),
@@ -385,8 +393,10 @@ def audit_export(
                 "source_cohort": str(root),
                 "provider_cost": report["provider_cost"],
                 "manual_selection": False,
-                "reasoning_targets": False,
-                "quality_scope": "Native-verified causal action training; automatic semantic reviewers are fallible. No student quality claim.",
+                "reasoning_targets": config.rationale_mode == "causal_reasoning",
+                "quality_scope": "Native-verified causal reasoning and action training; prefix-grounded annotations are reconstructed, reviewers remain fallible. No student quality claim."
+                if config.rationale_mode == "causal_reasoning"
+                else "Native-verified causal action training; automatic semantic reviewers are fallible. No student quality claim.",
             },
         )
     return report

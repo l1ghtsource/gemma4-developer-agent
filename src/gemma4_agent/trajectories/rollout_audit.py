@@ -59,7 +59,7 @@ def audit_rollout_record(
         stages = [selected / "proposal", short_dir, short_dir / "semantic-review"]
         if (selected / "confirmation").exists():
             stages.append(selected / "confirmation")
-        if config.version == "teacher_factory_v6":
+        if config.version in {"teacher_factory_v6", "teacher_factory_v7"}:
             stages.append(short_dir / "semantic-review-second")
         for stage in stages:
             check_structured_request(stage, config)
@@ -78,7 +78,7 @@ def audit_rollout_record(
         or digest(judging / "production.diff") != judgment["production_patch_sha256"]
     ):
         raise ValueError("Issue/patch judgment input or acceptance changed")
-    if config.version == "teacher_factory_v6":
+    if config.version in {"teacher_factory_v6", "teacher_factory_v7"}:
         from gemma4_agent.trajectories.eligibility import audit_eligibility
 
         audit_eligibility(
@@ -128,7 +128,8 @@ def audit_rollout_record(
         required = compression_lower_bound(
             ledger,
             alignment,
-            preserve_reads=config.version in {"teacher_factory_v5", "teacher_factory_v6"},
+            preserve_reads=config.version
+            in {"teacher_factory_v5", "teacher_factory_v6", "teacher_factory_v7"},
             require_localization=config.navigation_policy == "search_first",
         )
         if required_command_overruns(ledger, required, config.student.command_seconds):
@@ -147,11 +148,13 @@ def audit_rollout_record(
     manifest = json.loads((root / "manifest.json").read_text())
     snapshot = Path(manifest["bindings"][task["instance_id"]]["snapshot"])
     allowed_probes = (
-        new_check_paths(snapshot, ledger) if config.version == "teacher_factory_v6" else set()
+        new_check_paths(snapshot, ledger)
+        if config.version in {"teacher_factory_v6", "teacher_factory_v7"}
+        else set()
     )
-    if config.version == "teacher_factory_v6" and record["allowed_probe_paths"] != sorted(
-        allowed_probes
-    ):
+    if config.version in {"teacher_factory_v6", "teacher_factory_v7"} and record[
+        "allowed_probe_paths"
+    ] != sorted(allowed_probes):
         raise ValueError("Generated check permissions differ from the pinned clean base")
     check_causal_replay(
         ObservedActions(
@@ -171,10 +174,38 @@ def audit_rollout_record(
         {t["function"]["name"] for t in solve["tools"]},
         config.student,
         alignment,
-        preserve_reads=config.version in {"teacher_factory_v5", "teacher_factory_v6"},
+        preserve_reads=config.version
+        in {"teacher_factory_v5", "teacher_factory_v6", "teacher_factory_v7"},
         require_localization=config.navigation_policy == "search_first",
     )
     replay = [json.loads(line) for line in (short_dir / "tools.jsonl").read_text().splitlines()]
+    if config.rationale_mode == "causal_reasoning":
+        from gemma4_agent.trajectories.causal_reasoning import audit_reasoning
+        from gemma4_agent.trajectories.evidence_compression import action_targets
+
+        if (
+            plan.model_dump() != json.loads((short_dir / "selected-plan.json").read_text())
+            or proposal.model_dump()
+            != json.loads((short_dir / "selected-evidence-plan.json").read_text())
+            or digest(short_dir / "rationale-generation/result.json")
+            != record["rationale_generation_sha256"]
+            or record.get("annotation_policy") != "causal_prefix_reasoning_v7"
+            or record.get("acceptance_policy") != "automated_v7_reasoning_no_manual_selection"
+            or record.get("reasoning_targets") is not True
+        ):
+            raise ValueError("Reasoning selection, source or automatic policy changed")
+        plan, reason_verdicts = audit_reasoning(
+            config,
+            short_dir / "rationale-generation",
+            task["problem_statement"],
+            replay,
+            action_targets(plan),
+            (root / "policy/compression/reasoning.md").read_text(),
+            (root / "policy/compression/reasoning-review.md").read_text(),
+        )
+        if reason_verdicts != json.loads((short_dir / "prefix-review/result.json").read_text()):
+            raise ValueError("Reasoning prefix verdicts changed")
+        proposal = proposal.model_copy(update={"steps": plan.steps, "final": plan.final})
     if config.rationale_mode == "prefix_only":
         from gemma4_agent.trajectories.prefix_generation import audit_rationales
 
@@ -256,7 +287,7 @@ def audit_rollout_record(
     ):
         raise ValueError("Semantic verdict differs from provider answer")
     require_semantic_acceptance(verdict)
-    if config.version == "teacher_factory_v6":
+    if config.version in {"teacher_factory_v6", "teacher_factory_v7"}:
         second_stage = short_dir / "semantic-review-second"
         if digest(second_stage / "result.json") != record["semantic_review_second_sha256"]:
             raise ValueError("Independent automatic verdict changed")
@@ -267,7 +298,11 @@ def audit_rollout_record(
             record["messages"],
             proposal,
             (root / "policy/compression/review.md").read_text()
-            + "\nIndependent critical pass: inspect actual command arguments, false assertions, fabricated recovery, outside-workspace access, dropped caller/default context and omission dependencies. Do not require explanatory prose or judge-generated public checks. Accept only an educational, genuinely executed action sequence.",
+            + (
+                "\nIndependent critical pass: inspect the causal reasoning as well as commands and real observations. Reject future-result claims, unsupported diagnoses, wrong expected/observed values, superficial action narration and private-answer references. Require the reasoning to explain decisions from the visible prefix and preserve the issue's actual contract; do not invent extra requirements."
+                if config.rationale_mode == "causal_reasoning"
+                else "\nIndependent critical pass: inspect actual command arguments, false assertions, fabricated recovery, outside-workspace access, dropped caller/default context and omission dependencies. Do not require explanatory prose or judge-generated public checks. Accept only an educational, genuinely executed action sequence."
+            ),
         )
         if expected_second != json.loads((second_stage / "effective_request.json").read_text()):
             raise ValueError("Independent automatic reviewer input changed")
@@ -281,7 +316,7 @@ def audit_rollout_record(
         0 if config.rationale_mode == "actions_only" else len(plan.steps) + bool(plan.final)
     ):
         raise ValueError("Missing pre-action causal verdicts")
-    for index, row in enumerate(prefixes):
+    for index, row in enumerate(prefixes if config.rationale_mode != "causal_reasoning" else []):
         stage = short_dir / f"prefix-review/step-{index}"
         check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
         expected = prefix_review_request(

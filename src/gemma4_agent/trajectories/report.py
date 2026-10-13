@@ -163,7 +163,7 @@ def collection_report(root: Path, *, require_complete: bool = False) -> dict[str
             ),
             scope="Privileged actual teacher rollouts after issue/patch judgment, dependency-closed compression and causal replay; not blind teacher pass@1. All100 IDs, costs and skips retained. No Gemma training/deployment quality claim.",
         )
-        if config.version == "teacher_factory_v6":
+        if config.version in {"teacher_factory_v6", "teacher_factory_v7"}:
             report["eligibility_funnel"] = eligibility_funnel(root, tasks)
     return report
 

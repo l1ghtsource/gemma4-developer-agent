@@ -325,6 +325,44 @@ def test_revision_cannot_reselect_tasks(
         )
 
 
+def test_revision_pins_shared_archive_without_restoring_all_images(
+    frozen_cohort: tuple[Path, CollectionConfig, Path],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from gemma4_agent.data_pipeline.image_archive_store import shared_pointer
+
+    parent, config, policy = frozen_cohort
+    archive = parent / "evaluator/image-archives/env.tar.gz"
+    expected = digest(archive)
+    pointer = shared_pointer(archive)
+    pointer.write_text(json.dumps({"sha256": expected, "diagnostic": True}))
+    archive.unlink()
+    checked: list[tuple[Path, str]] = []
+
+    def validate(path: Path, sha256: str) -> None:
+        assert json.loads(shared_pointer(path).read_text())["sha256"] == sha256
+        checked.append((path, sha256))
+
+    def forbidden_restore(*_: object) -> None:
+        pytest.fail("Cohort freezing must not materialize every full native image")
+
+    monkeypatch.setattr("gemma4_agent.trajectories.cohort.shared_record", validate)
+    monkeypatch.setattr("gemma4_agent.trajectories.cohort.pin_image_archive", forbidden_restore)
+    child = tmp_path / "shared-child"
+    revised = revise_cohort(parent, child, config, policy)
+    target = child / "evaluator/image-archives/env.tar.gz"
+    assert checked == [(archive, expected)]
+    assert not archive.exists()
+    assert not target.exists()
+    assert shared_pointer(target).read_bytes() == pointer.read_bytes()
+    evidence = Path(revised["bindings"]["task"]["evidence"])
+    assert json.loads((evidence / "image-archive.json").read_text()) == {
+        "path": str(target),
+        "sha256": expected,
+    }
+
+
 def test_report_keeps_pending_denominator_and_requires_audit(
     frozen_cohort: tuple[Path, CollectionConfig, Path],
 ) -> None:

@@ -6,7 +6,11 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from gemma4_agent.data_pipeline.image_archive_store import pin_image_archive, shared_pointer
+from gemma4_agent.data_pipeline.image_archive_store import (
+    pin_image_archive,
+    shared_pointer,
+    shared_record,
+)
 from gemma4_agent.trajectories.contracts import CollectionConfig, digest, json_digest, write_json
 
 SOLVER_FIELDS = {
@@ -38,12 +42,21 @@ BENCHMARK_OWNERS = {
 
 
 def validate_policy(config: CollectionConfig, policy: Path) -> None:
-    if config.eligibility_citations == "line_ranges" and config.version != "teacher_factory_v6":
+    if config.eligibility_citations == "line_ranges" and config.version not in {
+        "teacher_factory_v6",
+        "teacher_factory_v7",
+    }:
         raise ValueError("Indexed eligibility evidence requires the automatic version6 factory")
     if config.version == "teacher_factory_v6":
         if config.mode != "reference_rollout" or config.rationale_mode != "actions_only":
             raise ValueError("Version6 requires reference rollout with actions-only targets")
-    elif config.rationale_mode == "actions_only":
+    elif config.version == "teacher_factory_v7":
+        if config.mode != "reference_rollout" or config.rationale_mode != "causal_reasoning":
+            raise ValueError("Version7 requires reference rollout with causal reasoning targets")
+        for name in ("compression/reasoning.md", "compression/reasoning-review.md"):
+            if not (policy / name).is_file():
+                raise ValueError("Version7 requires a frozen reasoning policy: " + name)
+    elif config.rationale_mode in {"actions_only", "causal_reasoning"}:
         raise ValueError("Actions-only targets require the separately registered version6")
     if config.rationale_mode == "prefix_only" and (
         config.mode != "reference_rollout" or config.version != "teacher_factory_v5"
@@ -61,7 +74,13 @@ def validate_policy(config: CollectionConfig, policy: Path) -> None:
         if not (policy / path).is_file():
             raise ValueError("Three-stage collection requires a frozen policy: " + path)
     if (
-        config.version not in {"teacher_factory_v4", "teacher_factory_v5", "teacher_factory_v6"}
+        config.version
+        not in {
+            "teacher_factory_v4",
+            "teacher_factory_v5",
+            "teacher_factory_v6",
+            "teacher_factory_v7",
+        }
         or not config.teacher_tokenizer
     ):
         raise ValueError("Three-stage collection requires version4/5/6 and exact teacher tokenizer")
@@ -254,7 +273,11 @@ def revise_cohort(
         )
         target_archive = output / "evaluator/image-archives" / original_archive.name
         target_archive.parent.mkdir(parents=True, exist_ok=True)
-        pin_image_archive(source_archive, target_archive, archive["sha256"])
+        if not source_archive.exists() and shared_pointer(source_archive).exists():
+            shared_record(source_archive, archive["sha256"])
+            shutil.copyfile(shared_pointer(source_archive), shared_pointer(target_archive))
+        else:
+            pin_image_archive(source_archive, target_archive, archive["sha256"])
         archive["path"] = str(target_archive)
         write_json(pinned_evidence / "image-archive.json", archive)
         binding.update(

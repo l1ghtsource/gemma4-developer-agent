@@ -48,7 +48,9 @@ def stage_response_format(
         definitions["RetainedAction"]["properties"]["analysis"]["maxLength"] = 0
         schema["properties"]["final"]["maxLength"] = 0
         schema["properties"]["retained_actions"]["maxItems"] = min(
-            config.student.tool_calls, config.student.turns, 60
+            config.student.tool_calls,
+            config.student.turns - int(config.rationale_mode == "causal_reasoning"),
+            60,
         )
         schema["properties"]["omissions"]["maxItems"] = len(ledger)
         coverage = definitions["SelectedCoverage"]["properties"]

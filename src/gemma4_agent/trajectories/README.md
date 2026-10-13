@@ -1,9 +1,38 @@
 # Verified teacher trajectory factory
 
-The active factory is restored from experiment353's `audit-observed-guards-v4`
-source and its76/100 automatic audit. The user selected this version for the next
-1000-task collection. Research alternatives353–357 remain frozen in experiments;
-no per-record manual selection applies. Maintain the pinned policies and budgets.
+The active revision is version7, `rationale_mode=causal_reasoning`, requested on
+2026-10-13. The actions-only353/358 factories and every raw teacher reasoning journal
+remain preserved. Version7 adds genuine prefix-grounded reasoning and a factual
+final answer to student targets. The1000-task cohort, native environments and chosen
+student limits stay fixed. No per-record manual selection applies.
+
+## Reasoning and action SFT
+
+The original reference-aware teacher still records complete private reasoning,
+actual tools, observations, patch and cost. The compressor selects an unchanged,
+dependency-closed action path and re-executes it on clean base. A separate
+[reasoning writer](prompts/causal_reasoning.md) receives the original issue, preceding
+fresh observations, already accepted student reasoning and the pending action.
+It receives no pending result, future action, native feedback or reference patch.
+It writes a concise evidence/hypothesis-to-decision argument, not merely tool narration.
+Annotations are causal reconstruction, not a claim that these exact words were the
+original privileged teacher's thoughts. Whole original journals remain available.
+
+Literal evidence citations bind to the issue or preceding actual observations.
+The [local reviewer](prompts/causal_reasoning_review.md) checks factual consistency,
+useful reasoning and absence of future claims. An invalid note has up to the frozen
+reasoning_attempts local revisions, retaining every request/answer/cost; it cannot
+be replaced by empty reasoning. [Two complete semantic passes](prompts/reasoned_trace_review.md)
+and original/replay double native verification still gate export. The independent
+auditor reconstructs every prefix, revision, exact quote, provider answer and verdict.
+
+Every retained action has nonempty reasoning_content. The Gemma tokenizer counts
+reasoning, calls and final response together against32768 context/sequence,8192
+generated tokens and360 estimated L4 seconds; real tools retain their watchdog.
+Both producer and independent audit require actual training loss on each reasoning
+span while real tool observations remain masked. Version7 automatically exports
+sft-approved.jsonl with reasoning_targets=true. This proves collection gates, not
+Gemma improvement or real L4 deployment timing. No training occurs in this component.
 
 This component freezes a diverse mined development cohort and exports verified
 Gemma SFT demonstrations. It supports blind teacher solving followed by compact
@@ -288,6 +317,16 @@ A complete actual manual compatibility gate and new immutable research registrat
 are required before full collection; the completed version4 campaign remains unchanged.
 
 ## Inputs and execution
+
+The [campaign controller](campaign.py) owns a separately frozen collection, checks
+its registration before inference and after workers finish, repeats the independent
+audit, and writes the final experiment report. Invoke
+`python -m scripts.trajectories.campaign --experiment <experiment> --diagnostics <state>`
+from its frozen source; `--preflight` verifies registration/service without inference.
+It prevents duplicate launches, retains interrupted usage, and evicts only completed
+owned-daemon image aliases not needed by a pending task. Shared archive pointers and
+native environment identities stay pinned. Final automatic approval precedes stopping
+the owned inference server.
 
 Use an accepted native release containing sanitized solver tasks, base-only
 snapshots and separately stored evaluator evidence. Freeze source/config hashes,

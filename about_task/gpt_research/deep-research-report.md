@@ -201,15 +201,22 @@ evaluation-family exclusions remove368 more, and the original seeded family roun
 robin selects1000. These availability exclusions are not teacher failures or judging
 rejections. The prior100 overlap is99, but no prior outcomes or traces are reused.
 
-The active gate is complete automatic collection, fresh-base replay/native verification
-and independent audit of all1000 outcomes using358's exact source/SDK. Preserve the
-original judging, teacher, compression and audit-v4 policies and budgets; only cohort
-size changes. Its one controller and progress are recorded at
-`.runtime/diagnostics/teacher-factory/20261012/restore76/scale1000/state.json`.
-There is no manual record selection, training, publishing or submission. Complete
-fresh costs, every outcome and final automatic approved SFT export remain required.
-Preserve old incomplete provider usage separately and do not predict1000-task yield
-from the earlier100-task count. Never relaunch the abandoned refinement controllers.
+On2026-10-13 the user required reasoning in SFT and a corrected restart. Collection358
+was stopped at977 terminal outcomes and643 producer acceptances, preserving originals,
+retries, its storage-adapter continuation and interrupted unknown usage. These are
+partial action-SFT outcomes, not a final approved reasoning dataset. Never resume358.
+
+The active gate is actual GLM/native compatibility for version7 causal_reasoning,
+then a separately frozen fresh1000-task collection retaining358's exact task order,
+snapshots and environment identities. Restore substantive reasoning and final answers
+to actual Gemma loss targets. Prefix writers and automatic critics see only original
+issues, prior public observations and the pending action, with no private reference
+or future results. Literal citations, bounded local revisions and two complete semantic
+checks supplement native verification, lineage, full cost and token/mask audits.
+No manual per-record selection, training, publishing or submission is authorized.
+Keep32768 context/sequence,8192 generated tokens INCLUDING reasoning,360 estimated
+L4 seconds and7200-second reserve. Preserve all earlier branches and unknown costs;
+do not weaken gates or silently rewrite the frozen action-only campaign.
 The completion statements below describe the prior factory, not the current gate.
 
 On2026-10-10 the user stopped harness search and authorized implementation of a

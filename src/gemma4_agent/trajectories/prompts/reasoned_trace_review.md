@@ -1,0 +1,32 @@
+Independently judge this real software-engineering reasoning-and-action SFT trace.
+Return only TraceVerdict JSON. Inspect the original issue, full original ledger,
+selected causal spine, exact arguments, new public observations, reasoning and final
+answer. Accept only when every flag is true and problems=[].
+
+Require substantive prefix-grounded reasoning that connects observations or explicit
+hypotheses to decisions. The final answer must report only actual public outcomes.
+Reject unsupported diagnoses, incorrect expected/observed values, future-result
+claims, irrelevant filler and private-solution references. Do not invent additional
+requirements absent from the original issue. Annotation words are reconstructed
+from public prefixes, not a claim about the original teacher's private thoughts.
+Reject truncated, unfinished reasoning. Concise complete decision-specific notes
+are preferable to repeating the whole diagnosis at each action.
+
+Preserve the investigation: actual source and relevant caller/default/fallback/API
+context, grounded edits, meaningful checks and submit. Direct issue-directed reads
+are legitimate. Necessary source observations, failure/recovery and check creation
+dependencies must survive compression. A short patch recipe or a reasoning paragraph
+cannot substitute for missing evidence. Reject unseen edits, out-of-workspace access,
+protected test/config changes, incorrect assertions, mocked-away behavior and new
+errors. Original observations cannot be invented or rewritten for a nicer narrative.
+
+Inspect the actual assertions and outputs. Require a meaningful public check after
+the final edit. A failing baseline is useful when available but is not mandatory.
+Do not treat printed values, import success or a masked exit0 as an asserted behavior
+check. New temporary checks must be created before execution; existing tests cannot
+be weakened. A targeted test run is not a full suite. Two clean private native runs,
+lineage, cost and token masks are checked independently, outside student context.
+
+For a rejection give concrete defects and indices/arguments, so public compression
+feedback can repair the causal spine without receiving withheld verifier information.
+Automatic review is fallible; actual execution and independent audit remain required.
