@@ -25,12 +25,18 @@ from gemma4_agent.evaluation.process_cleanup import cleanup_workers, remove_sand
 from gemma4_agent.evaluation.serving_health import HEALTH_POLICY, watch_health
 from gemma4_agent.harnesses.kaggle_candidates import METHODS, build_kaggle
 from scripts.runtime.research_state import tree_digest, tree_hashes, write_json
-from scripts.runtime.runtime_tools import MODEL
 from scripts.runtime.serving_overlay import apply_serving_overlay, verified_serving_overlay
 
 
 def timestamp() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def model_manifest_digest(root: Path) -> str:
+    """Locate model assets at the explicit workspace, including frozen-source launches."""
+    return hashlib.sha256(
+        (root / "models/gemma-4-31b-it-qat-w4a16-ct/download_manifest.json").read_bytes()
+    ).hexdigest()
 
 
 def metrics(rows: list[dict[str, Any]], ids: list[str], startup_s: float) -> dict[str, Any]:
@@ -257,9 +263,7 @@ def prepare(
             "tensor_parallel_size_per_server": 1,
         },
         "model": "gemma-4-31b-it-qat-w4a16-ct",
-        "model_manifest_sha256": hashlib.sha256(
-            (MODEL / "download_manifest.json").read_bytes()
-        ).hexdigest(),
+        "model_manifest_sha256": model_manifest_digest(root),
         "validation_backend": (
             "Byte-pinned Andrey swegemma_eval.py/isolate.sh; same external data, locks, "
             "snapshots and tests; the explicitly registered official SDK changes protected-file "

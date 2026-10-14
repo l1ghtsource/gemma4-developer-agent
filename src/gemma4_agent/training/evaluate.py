@@ -53,7 +53,7 @@ def candidate(
     }
 
 
-def run_benchmark(plan_path: Path) -> None:
+def _run_benchmark(plan_path: Path) -> None:
     plan = json.loads(plan_path.read_text())
     root, output = Path(plan["root"]), Path(plan["directory"])
     for path, expected in plan["source_hashes"].items():
@@ -124,3 +124,23 @@ def run_benchmark(plan_path: Path) -> None:
     )
     launch_study(root, output / "study.json", base_port=9620)
     write_json(status, {"stage": "benchmark_complete", "planned_observations": 120, "cohort_n": 60})
+
+
+def run_benchmark(plan_path: Path) -> None:
+    """Record controller failure without leaving a dead process marked as running."""
+    plan = json.loads(plan_path.read_text())
+    status = Path(plan["directory"]) / "status.json"
+    try:
+        _run_benchmark(plan_path)
+    except Exception as exc:
+        prior = json.loads(status.read_text()) if status.exists() else None
+        write_json(
+            status,
+            {
+                "stage": "failed",
+                "previous_state": prior,
+                "error": f"{type(exc).__name__}: {exc}",
+                "at": time.time(),
+            },
+        )
+        raise

@@ -6,7 +6,20 @@ from typing import Any
 
 import pytest
 
-from gemma4_agent.evaluation.kaggle_pool import jobs, metrics, reusable_probe
+from gemma4_agent.evaluation.kaggle_pool import jobs, metrics, model_manifest_digest, reusable_probe
+
+
+def test_model_manifest_uses_explicit_workspace_from_frozen_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "workspace"
+    manifest = root / "models/gemma-4-31b-it-qat-w4a16-ct/download_manifest.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text('{"revision":"actual-scored-QAT"}')
+    frozen = root / ".runtime/frozen-source"
+    frozen.mkdir(parents=True)
+    monkeypatch.chdir(frozen)
+    assert model_manifest_digest(root) == hashlib.sha256(manifest.read_bytes()).hexdigest()
 
 
 @pytest.fixture

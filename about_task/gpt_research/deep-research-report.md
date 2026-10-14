@@ -115,16 +115,19 @@ this comparison finishes. The independent unchanged358 audit confirms643/643 pro
 records from977/1000 completed tasks, with no added rejection. The training export has
 10,351,097 sequence tokens and2,081,190 target tokens, lengths3955–32744, no truncation,
 and no declared external317 ID/repo/owner overlap. It has no reasoning targets and is
-an old-data baseline, not the qualified new reasoning dataset. The current technical
-and conditional training controller is registered in
-`.runtime/diagnostics/training/20261014/action-sft-campaign-v6`; follow its actual status
-before any launch. Never duplicate it. Optimizer/export and actual adapter serving
-precede a four-GPU longest-sequence gate and one preregistered epoch of rank16 LoRA
-with Transformers/TRL on the exact QAT checkpoint dequantized to BF16. Benchmark both
-the final epoch and a contemporaneous no-LoRA control with the unchanged331 package
-and identical60 label-free selected external317 IDs, sampling and budgets. A60-task
-score is development evidence, not a full317 or independent quality score. Component
-usage is owned by [training](../../src/gemma4_agent/training/README.md).
+an old-data baseline, not the qualified new reasoning dataset. The optimizer/export,
+actual adapter serving and four-GPU longest-sequence gates passed. Experiment360
+completed its one preregistered rank16 epoch in4500.89 seconds, all41 optimizer steps,
+with mean training loss0.404351 and the final adapter preserved. No SWE gain follows
+from that loss. The first benchmark failed before task execution on a frozen-source
+model path; preserve its evidence and do not repeat training. The separately frozen
+`.runtime/diagnostics/training/20261014/sft-benchmark60-v3` controller passed fresh
+base/adapter compatibility and registered experiments361–362: the final epoch and a
+contemporaneous no-LoRA control with unchanged331 package, identical60 label-free
+selected external317 IDs, sampling and budgets. Follow its actual state before any
+launch; never duplicate it. A60-task score is development evidence, not a full317 or
+independent quality score. Component usage is owned by
+[training](../../src/gemma4_agent/training/README.md).
 
 The new reasoning factory is suspended. Real capability inspection found a false AST
 explanation and unsupported failure-identity claims despite two accepting text critics.

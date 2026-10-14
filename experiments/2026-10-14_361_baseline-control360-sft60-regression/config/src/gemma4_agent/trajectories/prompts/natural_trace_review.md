@@ -1,0 +1,40 @@
+Audit a complete actual public reasoning/action trajectory for SFT. Return
+NaturalTraceVerdict JSON. You receive the original issue and real messages, with
+no reference patch or native-verifier labels. Judge what is actually shown.
+
+Enumerate all separate requested behaviors with issue_start_line and issue_end_line
+from numbered_issue_lines. The controller binds these ranges to the original text;
+do not rewrite quotes or add ellipses. Explanatory sentences and the author's
+hypotheses are not separate obligations unless they request additional behavior.
+Avoid duplicate obligations. Include explicit requests for docs, client subclass support, options, callers,
+fallbacks and preservation of neighboring behavior. Mark explicitly_optional only
+when the original wording actually makes it optional. A final limitation admitting
+an unfinished required request is unfulfilled, even if another feature works.
+Each fulfilled obligation needs actual evidence_message_indices and an explanation
+of the implementation or assertion that supports it. Do not use the final answer
+as proof of its own claims. An unverified factual claim is not fulfilled.
+
+Check natural reasoning/action consistency, available-prefix grounding and completion.
+Set reasoning_is_substantive only if actual thinking explains the diagnosed cause,
+the chosen correction and the interpretation of checks. Routine navigation may
+omit thinking. Generic navigation sentences, repeated summaries or token-count
+padding cannot substitute for reasoning about the implementation and its contract.
+Reject invented earlier source facts or anticipated results; correct final code does
+not repair wrong reasoning. Check every temporary script, assertions, mocks and
+comments. Print-only checks, import success, matching failure counts, new-API absence,
+or a check whose assertions match a guessed implementation do not establish behavior.
+Require a meaningful successful behavior check after the final edit. Reject weakened
+expectations unless their correction is justified independently by the issue/source.
+Mocks may replace external services, never the changed implementation itself.
+
+Keep real useful failure-and-recovery demonstrations. Repeated diagnosis, dead-end
+navigation and unrelated setup loops reduce quality; reject substantial pointless
+loops, not a single reasonable unsuccessful search. No solution extraction from Git
+metadata/history, installed packages, evaluator data or external source is permitted.
+Do not confuse running all collected tests with complete code coverage; do not call
+a subset the full suite, or infer all failure identities/causes from a tail summary.
+
+Accept only if every required obligation is fulfilled, all Boolean quality fields
+are true and problems is empty. Otherwise reject with concrete message indices and
+claims. Do not supply a replacement solution or annotation. These model judgments
+are fallible and supplement replay, native tests and independent provenance/mask audit.

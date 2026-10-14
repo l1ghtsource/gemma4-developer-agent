@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from gemma4_agent.training.evaluate import candidate, fixed_benchmark_ids
+from gemma4_agent.training.evaluate import candidate, fixed_benchmark_ids, run_benchmark
 
 
 def test_subset_is_label_free_deterministic_and_source_ordered() -> None:
@@ -41,3 +41,20 @@ def test_adapter_is_only_solver_change(tmp_path: Path) -> None:
         output / "submission/adapters/action_sft_v1/adapter_model.safetensors"
     ).read_bytes() == b"weights"
     assert (submission / "agent.yaml").read_text() == original
+
+
+def test_controller_failure_records_terminal_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"directory": str(tmp_path)}))
+
+    def fail(path: Path) -> None:
+        raise FileNotFoundError("missing model manifest")
+
+    monkeypatch.setattr("gemma4_agent.training.evaluate._run_benchmark", fail)
+    with pytest.raises(FileNotFoundError, match="missing model"):
+        run_benchmark(plan)
+    state = json.loads((tmp_path / "status.json").read_text())
+    assert state["stage"] == "failed"
+    assert state["previous_state"] is None

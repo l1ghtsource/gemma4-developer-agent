@@ -1,0 +1,592 @@
+import asyncio
+import gzip
+import json
+import re
+from copy import deepcopy
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import Field
+
+from gemma4_agent.trajectories.agent import context, instrument_tools
+from gemma4_agent.trajectories.budgets import (
+    check_limits,
+    gemma_messages,
+    tokens,
+    training_encoding,
+)
+from gemma4_agent.trajectories.contracts import (
+    CollectionConfig,
+    CompactAction,
+    CompactPlan,
+    StrictRecord,
+    write_json,
+)
+from gemma4_agent.trajectories.provider import ProviderCapture, structured_call
+from gemma4_agent.trajectories.sandbox import NativeSandbox, check_replay_tool_error
+
+
+class NaturalSettings(StrictRecord):
+    schema_version: Literal["natural_reasoning_factory_v1"] = "natural_reasoning_factory_v1"
+    public_attempts: int = Field(default=3, ge=1, le=6)
+    response_tokens: int = Field(default=2048, ge=256, le=8192)
+    reasoning_effort: Literal["low", "high", "max"] = "high"
+    attempt_seconds: int = Field(default=3600, ge=60, le=7200)
+    minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
+    minimum_trajectory_reasoning_tokens: int = Field(default=64, ge=1, le=512)
+
+
+class ObligationVerdict(StrictRecord):
+    issue_start_line: int = Field(ge=1)
+    issue_end_line: int = Field(ge=1)
+    status: Literal["fulfilled", "explicitly_optional", "unfulfilled", "unverified"]
+    evidence_message_indices: list[int]
+    explanation: str = Field(min_length=10)
+
+
+class NaturalTraceVerdict(StrictRecord):
+    decision: Literal["accept", "reject"]
+    obligations: list[ObligationVerdict] = Field(min_length=1)
+    reasoning_matches_actions: bool
+    reasoning_is_substantive: bool
+    observed_claims_supported: bool
+    checks_meaningful: bool
+    checks_not_weakened_to_match_implementation: bool
+    no_solution_extraction: bool
+    problems: list[str]
+
+
+def public_prefix(task: dict[str, Any], policy: str) -> list[dict[str, Any]]:
+    """Construct the entire solver input without reference, hints or prior trajectories."""
+    return [
+        {"role": "system", "content": policy},
+        {
+            "role": "user",
+            "content": "Repository: "
+            + task["repo"]
+            + "\n\nOriginal issue:\n"
+            + task["problem_statement"],
+        },
+    ]
+
+
+def public_tool_declarations(functions: dict[str, Any]) -> list[dict[str, Any]]:
+    """Derive schemas from the actual public SDK tools, without reading an expert trace."""
+    from google.adk.models.lite_llm import (  # ty: ignore[unresolved-import]
+        _function_declaration_to_tool_param,
+    )
+    from google.adk.tools import FunctionTool  # ty: ignore[unresolved-import]
+
+    declarations = []
+    for function in functions.values():
+        declaration = FunctionTool(function)._get_declaration()
+        if declaration is None:
+            raise ValueError("Public SDK function has no declaration")
+        declarations.append(_function_declaration_to_tool_param(declaration))
+    return declarations
+
+
+def check_observation_claims(prefix: list[dict[str, Any]], message: dict[str, Any]) -> None:
+    """Reject narrow known false-proof patterns; this is not a complete semantic checker."""
+    available = "\n".join(
+        str(m.get("content", "")) for m in prefix if m["role"] in {"user", "tool"}
+    )
+    text = message.get("reasoning_content", "") + "\n" + message.get("content", "")
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        if not re.search(
+            r"\b(?:listing|grep|output|source|file|read|traceback)\b.{0,45}\b(?:shows?|confirms?|defines?|contains?|reveals?)\b",
+            sentence,
+            re.I,
+        ):
+            continue
+        if re.search(r"\b(?:likely|might|hypothes\w*|could|probably|suggest\w*)\b", sentence, re.I):
+            continue
+        names = re.findall(r"\b[A-Z][a-z]+(?:[A-Z][a-zA-Z0-9]*)+\b", sentence)
+        absent = [
+            name for name in names if not re.search(r"\b" + re.escape(name) + r"\b", available)
+        ]
+        if absent:
+            raise ValueError(
+                "Observed named source claim has no literal public evidence: " + ", ".join(absent)
+            )
+    commands: dict[str, str] = {}
+    lint_error = False
+    for prior in prefix:
+        for call in prior.get("tool_calls", []):
+            function = call["function"]
+            arguments = function["arguments"]
+            if isinstance(arguments, str):
+                arguments = json.loads(arguments)
+            if function["name"] == "run_command":
+                commands[call["id"]] = arguments.get("command", "")
+        if prior["role"] == "tool" and "pylint" in commands.get(prior.get("tool_call_id", ""), ""):
+            lint_error = bool(
+                re.search(r"\bE\d{4}:|No module named ['\"]?pylint", prior.get("content", ""))
+            )
+    if lint_error and re.search(r"\bpylint\b.{0,35}\b(?:passed|passes|green)\b", text, re.I):
+        raise ValueError("Pylint success claim contradicts the latest actual pylint error")
+
+
+def normalize_response(
+    payload: dict[str, Any], available_tools: set[str], *, final: bool, minimum_reasoning: int
+) -> dict[str, Any]:
+    """Preserve the actual generated reasoning and action; never synthesize missing text."""
+    choices = payload.get("choices", [])
+    if len(choices) != 1 or choices[0].get("finish_reason") == "length":
+        raise ValueError("Public solver response is missing or truncated")
+    raw = choices[0]["message"]
+    reasoning = raw.get("reasoning_content") or raw.get("reasoning") or ""
+    content = raw.get("content") or ""
+    calls = raw.get("tool_calls") or []
+    if not isinstance(reasoning, str) or not isinstance(content, str):
+        raise ValueError("Public solver text fields are not strings")
+    message: dict[str, Any] = {"role": "assistant", "content": content}
+    if reasoning:
+        message["reasoning_content"] = reasoning
+    if final:
+        if calls or not content.strip():
+            raise ValueError("Post-submission response must be a real final answer")
+        return message
+    if len(calls) != 1 or len(reasoning.strip()) < minimum_reasoning:
+        raise ValueError("Require one actual tool action with substantive original reasoning")
+    call = deepcopy(calls[0])
+    function = call["function"]
+    if call.get("type") != "function" or function["name"] not in available_tools:
+        raise ValueError("Unknown public tool contract")
+    arguments = function["arguments"]
+    if isinstance(arguments, str):
+        arguments = json.loads(arguments)
+    if not isinstance(arguments, dict) or not isinstance(call.get("id"), str):
+        raise ValueError("Tool arguments or identifier are invalid")
+    function["arguments"] = json.dumps(arguments, ensure_ascii=False)
+    message["tool_calls"] = [call]
+    return message
+
+
+def check_trajectory_reasoning(
+    tokenizer: Any, messages: list[dict[str, Any]], settings: NaturalSettings
+) -> int:
+    """Keep genuine reasoning without demanding filler for every navigation action."""
+    count = sum(
+        len(tokenizer.encode(message.get("reasoning_content", ""), add_special_tokens=False))
+        for message in messages
+        if message["role"] == "assistant"
+    )
+    if count < settings.minimum_trajectory_reasoning_tokens:
+        raise ValueError("Public trajectory has insufficient actual native reasoning")
+    return count
+
+
+def natural_student_messages(
+    messages: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Transcode actual pre-action text into Gemma without moving it after observations."""
+    serialized = gemma_messages(messages)
+    transformations = []
+    for index, message in enumerate(serialized):
+        if message["role"] != "assistant":
+            continue
+        reasoning = message.get("reasoning_content", "")
+        content = message.get("content", "")
+        if message.get("tool_calls") and content:
+            message["reasoning_content"] = "\n\n".join(t for t in [reasoning, content] if t)
+            message["content"] = ""
+            transformations.append(
+                {
+                    "message_index": index,
+                    "operation": "pre_action_commentary_to_thought",
+                    "native_reasoning_characters": len(reasoning),
+                    "pre_action_commentary_characters": len(content),
+                }
+            )
+        elif not message.get("tool_calls") and reasoning:
+            message["content"] = "<|channel>thought\n" + reasoning + "\n<channel|>" + content
+            transformations.append(
+                {
+                    "message_index": index,
+                    "operation": "final_native_reasoning_channel",
+                    "native_reasoning_characters": len(reasoning),
+                }
+            )
+    return serialized, transformations
+
+
+def check_pending_budget(
+    tokenizer: Any,
+    messages: list[dict[str, Any]],
+    message: dict[str, Any],
+    tools: list[dict[str, Any]],
+    config: CollectionConfig,
+    seconds: float,
+) -> None:
+    """Check an unexecuted action without fabricating a tool result for the tokenizer."""
+    prior, _ = natural_student_messages(messages)
+    pending, _ = natural_student_messages([*messages, message])
+    measured = check_limits(tokenizer, prior, tools, config.student, seconds)
+    prompt = tokens(tokenizer, prior, tools, prompt=True)
+    sequence = tokens(tokenizer, pending, tools)
+    completion = sequence - prompt
+    if completion <= 0:
+        raise ValueError("Pending completion has no serialized tokens")
+    previous = measured["per_request"][-1]["prompt_tokens"] if measured["per_request"] else 0
+    new_prompt = prompt - previous if prompt >= previous else prompt
+    virtual = (
+        measured["virtual_l4_s"] + 0.0289 * completion + 0.00069 * new_prompt + 0.000055 * prompt
+    )
+    values = {
+        "sequence_tokens": (sequence, config.student.sequence_tokens),
+        "context_tokens": (sequence, config.student.context_tokens),
+        "generated_tokens": (
+            measured["generated_tokens"] + completion,
+            config.student.generated_tokens,
+        ),
+        "virtual_l4_s": (virtual, config.student.virtual_l4_seconds),
+        "tool_calls": (
+            measured["tool_calls"] + len(message.get("tool_calls", [])),
+            config.student.tool_calls,
+        ),
+        "turns": (measured["turns"] + 1, config.student.turns),
+    }
+    violations = [
+        f"{key}: {actual} > {limit}" for key, (actual, limit) in values.items() if actual > limit
+    ]
+    if violations:
+        raise ValueError("Online student budget exceeded: " + "; ".join(violations))
+
+
+async def public_rollout(
+    config: CollectionConfig,
+    settings: NaturalSettings,
+    sandbox: NativeSandbox,
+    container: str,
+    task: dict[str, Any],
+    policy: str,
+    directory: Path,
+    tokenizer: Any,
+) -> dict[str, Any]:
+    """Generate reasoning jointly with actions online, before observing their results."""
+    directory.mkdir(parents=True, exist_ok=False)
+    execution_config = config.model_copy(
+        update={
+            "teacher_seconds": settings.attempt_seconds,
+            "teacher_tool_calls": config.student.tool_calls,
+            "teacher_turns": config.student.turns,
+            "teacher_command_seconds": config.student.command_seconds,
+        }
+    )
+    public_task = {
+        key: task[key] for key in ("instance_id", "repo", "base_commit", "problem_statement")
+    }
+    ctx = context(execution_config, sandbox, container, public_task, directory, teacher=True)
+    functions = instrument_tools(ctx, directory, guarded_file_tools=True, guarded_source_edits=True)
+    tools = public_tool_declarations(functions)
+    write_json(directory / "declared-tools.json", tools)
+    names = {tool["function"]["name"] for tool in tools}
+    if not names or not names <= functions.keys():
+        raise ValueError("Declared tools do not match the actual executor")
+    messages = public_prefix(public_task, policy)
+    capture = ProviderCapture(directory)
+    seconds = 0.0
+    error = None
+    identifiers: set[str] = set()
+    try:
+        async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
+            for _turn in range(config.student.turns):
+                final = bool(ctx.patch_submitted)
+                request = {
+                    "model": config.model,
+                    "messages": deepcopy(messages),
+                    "temperature": 0.2,
+                    "max_tokens": settings.response_tokens,
+                    "stream": False,
+                    "chat_template_kwargs": {"reasoning_effort": settings.reasoning_effort},
+                }
+                if not final:
+                    request.update(tools=tools, tool_choice="auto", parallel_tool_calls=False)
+                response = await client.post(config.endpoint + "/chat/completions", json=request)
+                response.raise_for_status()
+                message = normalize_response(
+                    response.json(),
+                    names,
+                    final=final,
+                    minimum_reasoning=settings.minimum_reasoning_characters,
+                )
+                if not capture.summary()["usage_complete"]:
+                    raise ValueError("Public solver usage is incomplete")
+                check_observation_claims(messages, message)
+                check_pending_budget(tokenizer, messages, message, tools, config, seconds)
+                messages.append(message)
+                if final:
+                    break
+                call = message["tool_calls"][0]
+                if call["id"] in identifiers:
+                    raise ValueError("Model reused a tool identifier")
+                identifiers.add(call["id"])
+                function = call["function"]
+                result = await asyncio.to_thread(
+                    functions[function["name"]], **json.loads(function["arguments"])
+                )
+                ledger = [
+                    json.loads(line)
+                    for line in (directory / "tools.jsonl").read_text().splitlines()
+                ]
+                seconds = sum(row["wall_s"] for row in ledger)
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": call["id"],
+                        "name": function["name"],
+                        "content": json.dumps(result, ensure_ascii=False),
+                    }
+                )
+                write_json(directory / "messages.json", messages)
+            else:
+                raise ValueError("Public solver turn ceiling reached without final answer")
+            if not ctx.patch_submitted or not ctx.submitted_patch:
+                raise ValueError("Public solver did not submit a production patch")
+            check_trajectory_reasoning(tokenizer, messages, settings)
+    except Exception as exc:
+        error = f"{type(exc).__name__}: {exc}"
+    finally:
+        ctx.stop_agent_session()
+        write_json(directory / "messages.json", messages)
+        (directory / "patch.diff").write_text(ctx.submitted_patch or "")
+        raw = sandbox.exec(container, "git add -N . && git diff --binary _swegemma_baseline")
+        (directory / "workspace.diff").write_text(raw.stdout)
+        from gemma4_agent.trajectories.tool_guards import check_workspace_writes
+
+        try:
+            if raw.exit_code:
+                raise ValueError("Unfiltered public workspace diff is unavailable")
+            check_workspace_writes(raw.stdout)
+        except ValueError as exc:
+            error = error or str(exc)
+        summary = {
+            "submitted": bool(ctx.patch_submitted),
+            "error": error,
+            "provider": capture.summary(),
+            "tool_wall_s": seconds,
+        }
+        write_json(directory / "solve.json", summary)
+    return summary
+
+
+def actions_plan(messages: list[dict[str, Any]]) -> CompactPlan:
+    return CompactPlan(
+        steps=[
+            CompactAction(
+                tool_name=call["function"]["name"],
+                arguments=json.loads(call["function"]["arguments"]),
+            )
+            for message in messages
+            for call in message.get("tool_calls", [])
+        ]
+    )
+
+
+def replay_generated(
+    messages: list[dict[str, Any]], functions: dict[str, Any], original_ledger: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], float]:
+    """Replay unchanged generated actions and thoughts; replace only observations by execution."""
+    output = deepcopy(messages[:2])
+    seconds = 0.0
+    index = 0
+    for message in messages[2:]:
+        if message["role"] != "assistant":
+            continue
+        output.append(deepcopy(message))
+        for call in message.get("tool_calls", []):
+            function = call["function"]
+            original = original_ledger[index]
+            arguments = json.loads(function["arguments"])
+            if original["tool"] != function["name"] or original["arguments"] != arguments:
+                raise ValueError("Original generated action differs from execution")
+            import time
+
+            started = time.monotonic()
+            result = functions[function["name"]](**arguments)
+            seconds += time.monotonic() - started
+            expected_error = (
+                original["result"].get("error_type")
+                if isinstance(original["result"], dict)
+                and original["result"].get("status") == "error"
+                else None
+            )
+            from gemma4_agent.trajectories.evidence_compression import command_failure_observed
+
+            check_replay_tool_error(
+                result, expected_error, expected_command_failure=command_failure_observed(original)
+            )
+            output.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": call["id"],
+                    "name": function["name"],
+                    "content": json.dumps(result, ensure_ascii=False),
+                }
+            )
+            index += 1
+    if index != len(original_ledger):
+        raise ValueError("Generated ledger has unaccounted actions")
+    return output, seconds
+
+
+def check_generation_lineage(
+    directory: Path,
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]],
+    policy: str,
+    task: dict[str, Any],
+    settings: NaturalSettings,
+) -> None:
+    """Bind every original thought/action to a response to exactly its public prefix."""
+    if messages[:2] != public_prefix(task, policy):
+        raise ValueError("Public issue or policy differs from registered inputs")
+    with gzip.open(directory / "provider.jsonl.gz", "rt") as stream:
+        calls = [json.loads(line) for line in stream]
+    assistant_indices = [i for i, m in enumerate(messages) if m["role"] == "assistant"]
+    if len(calls) != len(assistant_indices):
+        raise ValueError("Generated assistant/provider count differs")
+    names = {tool["function"]["name"] for tool in tools}
+    for index, call in zip(assistant_indices, calls, strict=True):
+        final = not messages[index].get("tool_calls")
+        if call["request"]["messages"] != messages[:index]:
+            raise ValueError("Solver request contains non-public or future context")
+        if not final and call["request"].get("tools") != tools:
+            raise ValueError("Public tool declarations changed")
+        actual = normalize_response(
+            call["response"],
+            names,
+            final=final,
+            minimum_reasoning=settings.minimum_reasoning_characters,
+        )
+        if actual != messages[index]:
+            raise ValueError("Exported reasoning/action differs from actual generated bytes")
+        check_observation_claims(messages[:index], actual)
+
+
+def review_request(
+    issue: str, messages: list[dict[str, Any]], policy: str, *, prefix_index: int | None = None
+) -> list[dict[str, str]]:
+    if prefix_index is None:
+        payload = {
+            "original_issue": issue,
+            "numbered_issue_lines": [
+                {"line": index, "text": line}
+                for index, line in enumerate(issue.splitlines(), start=1)
+            ],
+            "actual_messages": messages,
+            "output_schema": NaturalTraceVerdict.model_json_schema(),
+        }
+    else:
+        from gemma4_agent.trajectories.evidence_compression import PrefixVerdict
+
+        payload = {
+            "original_issue": issue,
+            "prior_actual_messages": messages[:prefix_index],
+            "pending_generated_message": messages[prefix_index],
+            "output_schema": PrefixVerdict.model_json_schema(),
+            "pending_results_and_future_messages": "UNAVAILABLE",
+        }
+    return [
+        {"role": "system", "content": policy},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
+
+
+def require_natural_acceptance(
+    verdict: NaturalTraceVerdict, issue: str, messages: list[dict[str, Any]]
+) -> None:
+    if (
+        verdict.decision != "accept"
+        or verdict.problems
+        or not all(
+            [
+                verdict.reasoning_matches_actions,
+                verdict.reasoning_is_substantive,
+                verdict.observed_claims_supported,
+                verdict.checks_meaningful,
+                verdict.checks_not_weakened_to_match_implementation,
+                verdict.no_solution_extraction,
+            ]
+        )
+    ):
+        raise ValueError("Public trajectory quality rejected: " + "; ".join(verdict.problems))
+    for obligation in verdict.obligations:
+        if not 1 <= obligation.issue_start_line <= obligation.issue_end_line <= len(
+            issue.splitlines()
+        ) or obligation.status not in {"fulfilled", "explicitly_optional"}:
+            raise ValueError("Issue obligation is invented, missing or unverified")
+        if obligation.status == "fulfilled" and not obligation.evidence_message_indices:
+            raise ValueError("Fulfilled obligation has no actual evidence")
+        if any(i < 2 or i >= len(messages) for i in obligation.evidence_message_indices):
+            raise ValueError("Obligation evidence index is outside actual messages")
+
+
+async def review_natural(
+    config: CollectionConfig,
+    task: dict[str, Any],
+    messages: list[dict[str, Any]],
+    directory: Path,
+    prefix_policy: str,
+    quality_policy: str,
+) -> None:
+    from gemma4_agent.trajectories.evidence_compression import (
+        PrefixVerdict,
+        require_prefix_acceptance,
+    )
+
+    for index, message in enumerate(messages):
+        if message["role"] != "assistant":
+            continue
+        check_observation_claims(messages[:index], message)
+        request = review_request(
+            task["problem_statement"], messages, prefix_policy, prefix_index=index
+        )
+        text, _ = await structured_call(config, directory / f"prefix-{index}", request)
+        require_prefix_acceptance(PrefixVerdict.model_validate_json(text))
+    for repeat in range(2):
+        text, _ = await structured_call(
+            config,
+            directory / f"complete-{repeat}",
+            review_request(task["problem_statement"], messages, quality_policy),
+        )
+        require_natural_acceptance(
+            NaturalTraceVerdict.model_validate_json(text), task["problem_statement"], messages
+        )
+
+
+def encode_natural(
+    tokenizer: Any,
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]],
+    config: CollectionConfig,
+    seconds: float,
+) -> dict[str, Any]:
+    from gemma4_agent.trajectories.quality import (
+        encoding_errors,
+        observation_mask_errors,
+        reasoning_mask_errors,
+    )
+
+    messages, transformations = natural_student_messages(messages)
+    budget = check_limits(tokenizer, messages, tools, config.student, seconds)
+    if not budget["passed"]:
+        raise ValueError("Natural replay exceeds student limits: " + "; ".join(budget["errors"]))
+    record = {
+        "messages": messages,
+        "tools": tools,
+        "budget": budget,
+        "encoding": training_encoding(tokenizer, messages, tools),
+        "reasoning_targets": True,
+        "annotation_policy": "actual_online_text_transcoded_to_gemma_channels",
+        "normalization": transformations,
+    }
+    errors = (
+        encoding_errors(record)
+        + observation_mask_errors(record, tokenizer)
+        + reasoning_mask_errors(record, tokenizer, require_each_action=False)
+    )
+    if errors:
+        raise ValueError("Natural target mask audit failed: " + "; ".join(errors))
+    return record

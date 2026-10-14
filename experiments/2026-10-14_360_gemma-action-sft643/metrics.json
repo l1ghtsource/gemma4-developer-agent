@@ -1,10 +1,33 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-14_360_gemma-action-sft643",
-  "status": "running",
-  "incomplete": true,
+  "status": "done",
+  "incomplete": false,
   "decision": "pending",
-  "derived": null,
+  "derived": {
+    "training": {
+      "train_runtime": 4500.8902,
+      "train_samples_per_second": 0.143,
+      "train_steps_per_second": 0.009,
+      "total_flos": 1.8662865792957153e+18,
+      "train_loss": 0.4043511508441553,
+      "epoch": 1.0
+    },
+    "optimizer_steps": 41,
+    "adapter_bytes": 242603656,
+    "adapter_sha256": "fff28c8a453844c6e37e6629df4815f4168e40a134f8ddb40957989ba6c29c26"
+  },
   "started_at_utc": "2026-10-14T14:49:27.071744+00:00",
-  "finished_at_utc": null
+  "finished_at_utc": "2026-10-14T16:05:04.427775+00:00",
+  "training_complete": true,
+  "downstream_evaluation": {
+    "status": "running",
+    "cohort_n": 60,
+    "arms": 2,
+    "experiments": [
+      "2026-10-14_361_baseline-control360-sft60-regression",
+      "2026-10-14_362_baseline-action-sft360-sft60-regression"
+    ]
+  },
+  "decision_reason": "Training and actual final-adapter serving completed; SWE gain awaits matched60 evaluation"
 }
