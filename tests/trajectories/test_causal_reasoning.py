@@ -10,6 +10,7 @@ import pytest
 from gemma4_agent.trajectories.causal_reasoning import (
     CausalPrefixVerdict,
     CausalReasoning,
+    CausalSummary,
     ReasoningClaimCheck,
     ReasoningDraft,
     audit_reasoning,
@@ -297,6 +298,17 @@ def test_reasoning_character_ceiling_is_independently_checked(
     note = CausalReasoning(analysis="x" * 701, evidence=[])
     with pytest.raises(ValueError, match="character ceiling"):
         validate_evidence(note, "issue", [], 0, configuration)
+
+
+def test_final_summary_uses_plan_limit_without_truncating_factual_text() -> None:
+    summary = "The source and actual public checks support this correction. " * 22
+    note = CausalSummary(final=summary, evidence=[])
+    plan = CompactPlan(
+        steps=[CompactAction(tool_name="read_file", arguments={"filepath": "core.py"})],
+        final=note.final,
+    )
+    assert len(summary) > 1000
+    assert plan.final == summary
 
 
 def test_anchor_selection_preserves_exact_source_bytes_and_excludes_future(

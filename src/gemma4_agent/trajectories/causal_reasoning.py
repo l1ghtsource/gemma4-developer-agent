@@ -33,7 +33,7 @@ class CausalReasoning(StrictRecord):
 
 
 class CausalSummary(StrictRecord):
-    final: str = Field(min_length=40, max_length=1000)
+    final: str = Field(min_length=40, max_length=2000)
     evidence: list[ReasoningEvidence] = Field(max_length=4)
 
 
@@ -43,7 +43,7 @@ class ReasoningDraft(StrictRecord):
 
 
 class SummaryDraft(StrictRecord):
-    final: str = Field(min_length=40, max_length=1000)
+    final: str = Field(min_length=40, max_length=2000)
     evidence_anchor_ids: list[int] = Field(max_length=4)
 
 
@@ -232,7 +232,7 @@ def reasoning_request(
         output_schema=schema,
         citation_anchors=anchors,
         prose_limits={
-            "maximum_characters": 1000
+            "maximum_characters": 2000
             if index == len(plan.steps)
             else config.reasoning_step_characters,
             "preferred_action_words": "15-25",
