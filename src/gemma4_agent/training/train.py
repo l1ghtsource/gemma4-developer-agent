@@ -53,6 +53,19 @@ def optimizer_steps(count: int, epochs: int, accumulation: int) -> int:
     return epochs * math.ceil(count / accumulation)
 
 
+def window_sizes(count: int, accumulation: int) -> list[int]:
+    """Rows per optimizer step in one epoch: full windows, then a shorter last one."""
+    full, rest = divmod(count, accumulation)
+    return [accumulation] * full + ([rest] if rest else [])
+
+
+def lr_factor(step: int, warmup: int, total: int) -> float:
+    """Learning-rate multiplier for the 0-based optimizer step about to be taken."""
+    if step < warmup:
+        return (step + 1) / warmup
+    return 0.5 * (1 + math.cos(math.pi * (step - warmup) / max(1, total - warmup)))
+
+
 def chunk_bounds(count: int, size: int) -> list[tuple[int, int]]:
     return [(start, min(start + size, count)) for start in range(0, count, size)]
 
@@ -110,7 +123,6 @@ def train(
     """Train the adapter and save it after every epoch; return the last epoch's directory."""
     import torch  # ty: ignore[unresolved-import]
     from peft import LoraConfig, get_peft_model  # ty: ignore[unresolved-import]
-    from transformers import get_cosine_schedule_with_warmup  # ty: ignore[unresolved-import]
 
     torch.manual_seed(config.seed)
     base = load_dequantized(model_dir, max_memory)
@@ -122,9 +134,9 @@ def train(
     params = [p for p in model.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW(params, lr=config.learning_rate, weight_decay=0.0)
     steps = optimizer_steps(len(examples), config.epochs, config.accumulation)
-    scheduler = get_cosine_schedule_with_warmup(
-        optimizer, max(1, round(steps * config.warmup_fraction)), steps
-    )
+    warmup = max(1, round(steps * config.warmup_fraction))
+    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda s: lr_factor(s, warmup, steps))
+    sizes = window_sizes(len(examples), config.accumulation)
     model.train()
     step = 0
     orders = epoch_orders(len(examples), config.epochs, config.seed)
@@ -136,11 +148,12 @@ def train(
             value = float(loss)
             if not math.isfinite(value):
                 raise RuntimeError(f"non-finite loss {value} on {example.key}")
-            (loss / config.accumulation).backward()
+            window = sizes[(position - 1) // config.accumulation]
+            (loss / window).backward()
             pending += 1
             loss_sum += value
             tokens += sum(label != IGNORE for label in example.labels)
-            if pending == config.accumulation or position == len(order):
+            if pending == window:
                 torch.nn.utils.clip_grad_norm_(params, config.max_grad_norm)
                 rate = scheduler.get_last_lr()[0]
                 optimizer.step()

@@ -5,6 +5,8 @@ import pytest
 
 from gemma4_agent.training.data import (
     IGNORE,
+    THOUGHT_CLOSE,
+    THOUGHT_OPEN,
     RowMismatch,
     build_examples,
     token_labels,
@@ -63,7 +65,7 @@ EPISODE: list[dict[str, Any]] = [
     {"role": "tool", "tool_call_id": "a", "content": "X"},
     {"role": "assistant", "reasoning_content": "t2", "tool_calls": [call("b", "edit", "")]},
     {"role": "tool", "tool_call_id": "b", "content": "ok"},
-    {"role": "assistant", "content": "Done."},
+    {"role": "assistant", "content": "Done.", "reasoning_content": "t3"},
 ]
 
 
@@ -80,7 +82,7 @@ def test_spans_are_exactly_what_the_model_generated() -> None:
     assert [text[a:b] for a, b in spans] == [
         '<|channel>thought\nt1\n<channel|><|tool_call>call:read{"p": "x"}<tool_call|><|tool_response>',
         "<|channel>thought\nt2\n<channel|><|tool_call>call:edit{}<tool_call|><|tool_response>",
-        "Done.<turn|>\n",
+        "<|channel>thought\nt3<channel|>Done.<turn|>\n",
     ]
     assert "tool:X" not in "".join(text[a:b] for a, b in spans)
 
@@ -88,6 +90,83 @@ def test_spans_are_exactly_what_the_model_generated() -> None:
 def test_messages_before_loss_from_are_context() -> None:
     _, spans = trained_spans(EPISODE, [], 4, render)
     assert len(spans) == 2
+
+
+@pytest.mark.parametrize("key", ["reasoning_content", "reasoning"])
+def test_a_final_text_reply_is_trained_with_the_thought_the_model_generated(key: str) -> None:
+    reply = {"role": "assistant", "content": "Done.", key: "r9"}
+    messages = [*EPISODE[:-1], reply]
+    plain, _ = trained_spans(EPISODE[:-1], [], 2, render)
+    text, spans = trained_spans(messages, [], 2, render)
+    thought = f"{THOUGHT_OPEN}r9{THOUGHT_CLOSE}"
+    assert thought == "<|channel>thought\nr9<channel|>"
+    start, end = spans[-1]
+    assert text[start:end] == thought + "Done.<turn|>\n"
+    assert text.endswith(text[start:end])
+    assert text == plain + thought + "Done.<turn|>\n"
+    assert spans[:-1] == trained_spans(EPISODE[:-1], [], 2, render)[1]
+    assert spans[:-1] == trained_spans(EPISODE, [], 2, render)[1][:-1]
+
+
+def test_the_stored_reasoning_is_inserted_exactly() -> None:
+    reasoning = "\n  r9 \n"
+    reply = {"role": "assistant", "content": "Done.", "reasoning_content": reasoning}
+    text, spans = trained_spans([*EPISODE[:-1], reply], [], 2, render)
+    start, end = spans[-1]
+    assert text[start:end] == f"<|channel>thought\n{reasoning}<channel|>Done.<turn|>\n"
+
+
+@pytest.mark.parametrize(
+    "silent",
+    [
+        {"role": "assistant", "content": "Done."},
+        {"role": "assistant", "content": "Done.", "reasoning_content": ""},
+        {"role": "assistant", "content": "Done.", "reasoning": " \n"},
+        {"role": "assistant", "content": "Done.", "reasoning_content": None, "reasoning": None},
+    ],
+)
+def test_a_final_text_reply_without_reasoning_is_not_trained(silent: dict[str, Any]) -> None:
+    messages = [*EPISODE[:-1], silent]
+    text, spans = trained_spans(messages, [], 2, render)
+    assert text == render(vllm_messages(messages), [], False)
+    assert len(spans) == 2
+    assert spans[-1][1] == text.index("tool:ok")
+
+
+def test_a_tool_call_without_reasoning_is_not_trained() -> None:
+    quiet = [*EPISODE[:4], {"role": "assistant", "tool_calls": [call("b", "edit", "")]}]
+    messages = [*quiet, EPISODE[5], EPISODE[6]]
+    text, spans = trained_spans(messages, [], 2, render)
+    assert [text[a:b] for a, b in spans] == [
+        '<|channel>thought\nt1\n<channel|><|tool_call>call:read{"p": "x"}<tool_call|><|tool_response>',
+        "<|channel>thought\nt3<channel|>Done.<turn|>\n",
+    ]
+
+
+def test_a_text_reply_followed_by_more_messages_is_not_trained() -> None:
+    messages = [
+        EPISODE[0],
+        EPISODE[1],
+        {"role": "assistant", "content": "Summary.", "reasoning_content": "r1"},
+        {"role": "user", "content": "go on"},
+    ]
+    text, spans = trained_spans(messages, [], 2, render)
+    assert spans == ()
+    assert text == render(messages, [], False)
+
+
+def test_a_later_final_reply_leaves_an_earlier_text_reply_as_context() -> None:
+    messages = [
+        EPISODE[0],
+        EPISODE[1],
+        {"role": "assistant", "content": "Summary.", "reasoning_content": "r1"},
+        {"role": "user", "content": "go on"},
+        {"role": "assistant", "content": "More.", "reasoning_content": "r2"},
+    ]
+    text, spans = trained_spans(messages, [], 2, render)
+    [(start, end)] = spans
+    assert text[start:end] == "<|channel>thought\nr2<channel|>More.<turn|>\n"
+    assert "r1" not in text
 
 
 def test_a_template_that_rewrites_history_is_refused() -> None:
@@ -123,12 +202,29 @@ def test_build_examples_counts_what_it_skips() -> None:
     }
     long = good | {
         "task_id": "long",
-        "messages": [*EPISODE[:2], {"role": "assistant", "content": "y" * 500}],
+        "messages": [
+            *EPISODE[:2],
+            {"role": "assistant", "content": "y" * 500, "reasoning_content": "r"},
+        ],
     }
-    examples, skipped = build_examples([good, long], render, characters, max_tokens=300)
+    examples, skipped = build_examples([good, long], render, characters, max_tokens=400)
     assert [example.key for example in examples] == ["t:agent:0"]
     assert skipped == {"too_long": 1}
     assert sum(label != IGNORE for label in examples[0].labels) > 0
+
+
+def test_build_examples_skips_a_row_whose_only_reply_has_no_reasoning() -> None:
+    row = {
+        "task_id": "quiet",
+        "row_kind": "agent",
+        "segment": 0,
+        "loss_from": 2,
+        "messages": [*EPISODE[:2], {"role": "assistant", "content": "Done."}],
+        "tools": [],
+    }
+    examples, skipped = build_examples([row], render, characters)
+    assert examples == []
+    assert skipped == {"no_trained_tokens": 1}
 
 
 def test_build_examples_counts_rows_whose_rendering_is_not_prefix_stable() -> None:

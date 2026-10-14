@@ -257,7 +257,7 @@ def command_zero_adapter(args: argparse.Namespace) -> int:
 
 
 def command_package(args: argparse.Namespace) -> int:
-    print(package_candidate(args.control, args.adapter, args.output))
+    print(package_candidate(args.control, args.adapter, args.output, name=args.name))
     return 0
 
 
@@ -392,13 +392,16 @@ def build_parser() -> argparse.ArgumentParser:
         source="Adapter directory",
         target="Directory of the zero adapter",
     )
-    command(
+    package = command(
         "package",
         command_package,
         "Add an adapter to a copy of the control package and select it",
         control="Control package",
         adapter="Adapter directory",
         output="Candidate package to create",
+    )
+    package.add_argument(
+        "--name", default=ADAPTER_NAME, help="Directory name of the adapter in the package"
     )
     command(
         "compare",

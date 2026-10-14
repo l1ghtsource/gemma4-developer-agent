@@ -9,6 +9,8 @@ from typing import Any
 IGNORE = -100
 MAX_TOKENS = 32768
 TEMPLATE_KWARGS = {"enable_thinking": True}
+THOUGHT_OPEN = "<|channel>thought\n"
+THOUGHT_CLOSE = "<channel|>"
 
 Render = Callable[[list[dict[str, Any]], list[dict[str, Any]], bool], str]
 Tokenize = Callable[[str], tuple[list[int], list[tuple[int, int]]]]
@@ -49,18 +51,34 @@ def vllm_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def trained_spans(
     messages: list[dict[str, Any]], tools: list[dict[str, Any]], loss_from: int, render: Render
 ) -> tuple[str, tuple[tuple[int, int], ...]]:
-    """The full rendering and the character spans the model generated from `loss_from` on."""
+    """The text to tokenize and the character spans the model generated from `loss_from` on.
+
+    Only assistant messages that carry reasoning are trained, so the model never learns to
+    skip its thought. The template renders the thought of tool-call turns but drops it from a
+    text-only reply; the last message of a row, if it is such a reply, gets its stored
+    reasoning inserted in the channel markers, so the text is the plain rendering extended
+    there. A text-only reply followed by more messages is context, not a span.
+    """
     prepared = vllm_messages(messages)
     full = render(prepared, tools, False)
     spans: list[tuple[int, int]] = []
     for index in range(loss_from, len(prepared)):
-        if prepared[index].get("role") != "assistant":
+        message = prepared[index]
+        if message.get("role") != "assistant":
+            continue
+        reasoning = message.get("reasoning") or message.get("reasoning_content") or ""
+        if not reasoning.strip():
             continue
         before = render(prepared[:index], tools, True)
         after = render(prepared[: index + 1], tools, False)
         if not after.startswith(before) or not full.startswith(after):
             raise RowMismatch(f"Rendering of message {index} is not prefix-stable")
-        spans.append((len(before), len(after)))
+        if after[len(before) :].startswith("<|channel>"):
+            spans.append((len(before), len(after)))
+        elif index == len(prepared) - 1:
+            thought = THOUGHT_OPEN + reasoning + THOUGHT_CLOSE
+            full = full[: len(before)] + thought + full[len(before) :]
+            spans.append((len(before), len(after) + len(thought)))
     return full, tuple(spans)
 
 

@@ -124,6 +124,29 @@ def test_package_command_prints_the_candidate(
     assert (tmp_path / "candidate/adapters/compact-v1/adapter_config.json").is_file()
 
 
+def test_package_command_names_the_shipped_adapter(tmp_path: Path) -> None:
+    source = write_adapter(tmp_path / "adapter", GOOD)
+    code = main(
+        [
+            "package",
+            "--control",
+            str(control_package(tmp_path)),
+            "--adapter",
+            str(source),
+            "--output",
+            str(tmp_path / "candidate"),
+            "--name",
+            "compact-v2",
+        ]
+    )
+    candidate = tmp_path / "candidate"
+    assert code == 0
+    assert (candidate / "adapters/compact-v2/adapter_config.json").is_file()
+    assert (candidate / "adapters/compact-v2/adapter_model.safetensors").is_file()
+    assert [path.name for path in (candidate / "adapters").iterdir()] == ["compact-v2"]
+    assert "adapter: compact-v2\n" in (candidate / "agent.yaml").read_text()
+
+
 def test_check_adapter_exits_with_the_problems(
     tmp_path: Path, capsys: pytest.CaptureFixture
 ) -> None:
@@ -202,7 +225,8 @@ def test_examples_command_writes_the_examples_and_their_summary(
 ) -> None:
     monkeypatch.setattr(cli, "template_renderer", lambda model_dir: chat_render)
     monkeypatch.setattr(cli, "template_tokenizer", lambda model_dir: characters)
-    messages = [{"role": "user", "content": "q"}, {"role": "assistant", "content": "a"}]
+    reply = {"role": "assistant", "content": "a", "reasoning_content": "r"}
+    messages = [{"role": "user", "content": "q"}, reply]
     row = {"task_id": "t", "row_kind": "agent", "messages": messages, "tools": []}
     rows = [{**row, "segment": 0, "loss_from": 1}, {**row, "segment": 1, "loss_from": 2}]
     dataset = tmp_path / "dataset.jsonl"
@@ -220,13 +244,14 @@ def test_examples_command_writes_the_examples_and_their_summary(
         ]
     )
     assert code == 0
-    summary = {"examples": 1, "skipped": {"no_trained_tokens": 1}, "trained_tokens": len("a<end>")}
+    trained = "<|channel>thought\nr<channel|>a<end>"
+    summary = {"examples": 1, "skipped": {"no_trained_tokens": 1}, "trained_tokens": len(trained)}
     assert json.loads(capsys.readouterr().out) == summary
     assert json.loads((tmp_path / "examples.jsonl.summary.json").read_text()) == summary
     [loaded] = read_examples(output)
     assert loaded.key == "t:agent:0"
-    assert loaded.input_ids == tuple(ord(c) for c in "<user>q<end><model>a<end>")
-    assert sum(label != IGNORE for label in loaded.labels) == len("a<end>")
+    assert loaded.input_ids == tuple(ord(c) for c in "<user>q<end><model>" + trained)
+    assert sum(label != IGNORE for label in loaded.labels) == len(trained)
 
 
 def test_read_examples_restores_the_tuples(tmp_path: Path) -> None:
