@@ -31,7 +31,10 @@ class FactualClaim(StrictRecord):
 
 class PublicFactQuote(StrictRecord):
     message_index: int = Field(ge=0)
-    quote: str = Field(min_length=4)
+    quote: str = ""
+    source_id: str = ""
+    first_line: int = Field(default=1, ge=1)
+    last_line: int | None = Field(default=None, ge=1)
 
 
 class SupportedPublicFact(StrictRecord):
@@ -240,6 +243,8 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
     # and independent audit repeat this deterministic metadata interpretation.
     claim = claim.model_copy(update={"claim_quote": claim_text, "source_quote": source_text})
     require_quote_fidelity(claim)
+    if claim.kind not in possible_probe_kinds([{"role": "assistant", "content": claim_text}]):
+        raise ValueError("Claim quote does not state the selected executable fact kind")
     if claim.kind == "python_signature":
         check_argument_aliases(claim, evidence)
         source = textwrap.dedent(claim.source_quote).strip()
@@ -319,12 +324,75 @@ def factual_request(
                         {"message_index": index, **message}
                         for index, message in enumerate(messages)
                     ],
+                    "indexed_public_evidence": indexed_public_evidence(messages),
                     "output_schema": FactualInventory.model_json_schema(),
                 },
                 ensure_ascii=False,
             ),
         },
     ]
+
+
+def indexed_public_evidence(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Number exact decoded observation lines for metadata selection; never rewrite student text."""
+    return [
+        {
+            "source_id": f"m{index}-s{part}",
+            "message_index": index,
+            "text_index": part,
+            "role": message["role"],
+            "lines": [
+                {"line": number, "text": line}
+                for number, line in enumerate(text.splitlines(), start=1)
+            ],
+        }
+        for index, message in enumerate(messages)
+        if message["role"] in {"system", "user", "tool"}
+        for part, text in enumerate(public_strings(message))
+        if text.strip()
+    ]
+
+
+def selected_fact_quote(evidence: PublicFactQuote, messages: list[dict[str, Any]]) -> str:
+    if not evidence.source_id:
+        return evidence.quote
+    if evidence.quote:
+        raise ValueError("Indexed evidence cannot also contain a model-retyped quote")
+    source = next(
+        (
+            row
+            for row in indexed_public_evidence(messages)
+            if row["source_id"] == evidence.source_id
+        ),
+        None,
+    )
+    last = evidence.last_line or evidence.first_line
+    if (
+        source is None
+        or source["message_index"] != evidence.message_index
+        or not evidence.first_line <= last <= len(source["lines"])
+    ):
+        raise ValueError("Indexed evidence source or range is unavailable")
+    text = public_strings(messages[source["message_index"]])[source["text_index"]]
+    return "".join(text.splitlines(keepends=True)[evidence.first_line - 1 : last])
+
+
+def probe_quote_options(messages: list[dict[str, Any]]) -> dict[tuple[int, str], list[str]]:
+    """Offer only actual assertion fragments with the cues for each executable mechanism."""
+    options: dict[tuple[int, str], list[str]] = {}
+    for index, row in enumerate(messages):
+        if row["role"] != "assistant":
+            continue
+        for field in ["reasoning_content", "content"]:
+            for fragment in re.split(r"(?<=[.!?])\s+|\n+", row.get(field, "")):
+                fragment = fragment.strip()
+                if len(fragment) < 8:
+                    continue
+                for kind in possible_probe_kinds([{"role": "assistant", "content": fragment}]):
+                    values = options.setdefault((index, kind), [])
+                    if fragment not in values:
+                        values.append(fragment)
+    return options
 
 
 def validate_supported_fact(fact: SupportedPublicFact, messages: list[dict[str, Any]]) -> None:
@@ -363,11 +431,10 @@ def validate_supported_fact(fact: SupportedPublicFact, messages: list[dict[str, 
         index = evidence.message_index
         if index >= fact.message_index or messages[index]["role"] not in {"system", "user", "tool"}:
             raise ValueError("Supported fact cites future or assistant evidence")
-        if len(evidence.quote.strip()) < 4 or not fact.derivation.strip():
+        text = selected_fact_quote(evidence, messages)
+        if len(text.strip()) < 4 or not fact.derivation.strip():
             raise ValueError("Supported fact needs substantive evidence and derivation")
-        literal_quote(
-            evidence.quote, public_strings(messages[index]), "Supported fact invented evidence"
-        )
+        literal_quote(text, public_strings(messages[index]), "Supported fact invented evidence")
 
 
 def inventory_observations(

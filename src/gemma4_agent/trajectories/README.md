@@ -99,7 +99,11 @@ responses add factory cost separately. Whole-attempt retries remain distinct.
 
 Factual coverage separates declared executable facts from supported assertions
 outside those mechanisms. Supported metadata binds exact earlier quotes and a
-limited semantic derivation; it cannot bypass an exit-code, pytest-count, exception,
+limited semantic derivation; indexed evidence selects exact source IDs and line
+ranges instead of retyping code. Original line separators remain unchanged. The
+wire schema pairs actual assistant assertion fragments with only their eligible
+probe kinds, preventing a base/fix claim from borrowing another sentence's pytest
+count. These bindings cannot bypass an exit-code, pytest-count, exception,
 AST-group/alias or identical-failure probe. Those derivations remain model judgments,
 not executable proof or student targets. Review requests number each actual message;
 fulfilled obligations cite actual tool observations within the supplied issue lines.

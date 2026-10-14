@@ -26,7 +26,7 @@ Return all supported probeable assertions in claims, even when you expect them t
 
 A supported fact outside these probe kinds is NOT an unsupported fact. Keep it out
 of claims and record it in supported_nonprobeable with its exact assistant quote,
-actual message index, literal earlier evidence quotes and a concrete derivation.
+actual message index, indexed earlier evidence ranges and a concrete derivation.
 The separate
 prefix/full critics still examine it. Never put a quote in unsupported_factual_quotes
 while also stating that the earlier observations support it. This field is for a
@@ -49,3 +49,12 @@ AST argument-group assertion or identical-failure assertion through supported_no
 Its executable mechanism remains mandatory. This category binds semantic evidence;
 it does not certify all statements or repair wrong facts. Keep every supporting quote
 strictly earlier than its assistant claim and never cite another assistant as proof.
+
+For supported_nonprobeable evidence, select source_id and inclusive first_line/last_line
+from indexed_public_evidence, with its actual message_index. Leave quote empty. The
+controller copies the exact original lines; do not retype, HTML-escape, flatten or
+paraphrase source code. Choose precise meaningful ranges. Evidence is not available
+before its own message index. The executable claims wire schema pairs each actual
+assistant assertion fragment with only its eligible check kinds. A base/fix claim
+without a numeric count cannot become pytest_summary because another sentence reports
+21 passed. Use supported_nonprobeable for that claim when the actual evidence supports it.

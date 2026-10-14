@@ -31,7 +31,7 @@ def stage_response_format(
     schema = deepcopy(payload["output_schema"])
     definitions = schema.get("$defs", {})
     if "FactualClaim" in definitions and "public_trajectory" in payload:
-        from gemma4_agent.trajectories.factual import possible_probe_kinds
+        from gemma4_agent.trajectories.factual import possible_probe_kinds, probe_quote_options
 
         properties = definitions["FactualClaim"]["properties"]
         kinds = possible_probe_kinds(payload["public_trajectory"])
@@ -58,6 +58,29 @@ def stage_response_format(
                 for message in payload["public_trajectory"]
                 if message["role"] in {"system", "user", "tool"}
             ]
+            sources = payload["indexed_public_evidence"]
+            proof = definitions["PublicFactQuote"]
+            proof["properties"]["quote"]["maxLength"] = 0
+            proof["properties"]["source_id"]["enum"] = [row["source_id"] for row in sources]
+            proof["required"] = ["message_index", "source_id", "first_line", "last_line"]
+        variants = []
+        for (index, kind), quotes in probe_quote_options(payload["public_trajectory"]).items():
+            variant = deepcopy(definitions["FactualClaim"])
+            fields = variant["properties"]
+            fields["message_index"] = {"type": "integer", "const": index}
+            fields["kind"] = {"type": "string", "const": kind}
+            fields["claim_quote"] = {"type": "string", "enum": quotes}
+            if kind == "pytest_summary":
+                fields["expected_test_counts"]["minProperties"] = 1
+            elif kind == "tool_exit":
+                fields["expected_exit_code"] = {"type": "integer"}
+            elif kind == "same_failed_ids":
+                fields["expected_failed_ids"]["minItems"] = 1
+            variants.append(variant)
+        if variants:
+            schema["properties"]["claims"]["items"] = {"anyOf": variants}
+        else:
+            schema["properties"]["claims"]["maxItems"] = 0
     if "ObligationVerdict" in definitions and "actual_messages" in payload:
         props = definitions["ObligationVerdict"]["properties"]
         for name in ["issue_start_line", "issue_end_line"]:

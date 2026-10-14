@@ -6,11 +6,14 @@ from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.factual import (
     FactualClaim,
     FactualInventory,
+    PublicFactQuote,
     SupportedPublicFact,
     factual_request,
+    indexed_public_evidence,
     inventory_observations,
     possible_probe_kinds,
     public_strings,
+    selected_fact_quote,
     validate_fact,
     validate_supported_fact,
 )
@@ -170,6 +173,72 @@ def test_nonprobeable_fact_cannot_hide_a_prior_literal_ast_alias() -> None:
     ]
     with pytest.raises(ValueError, match="cannot bypass"):
         validate_supported_fact(supported(text, rows[1]["content"]), rows)
+
+
+def test_indexed_evidence_copies_actual_quotes_and_line_endings_without_retyping() -> None:
+    text = 'if ready:\r\n    return "value"\r\n'
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "content": json.dumps({"content": text})},
+    ]
+    source = indexed_public_evidence(rows)[1]
+    assert source["source_id"] == "m1-s0"
+    proof = PublicFactQuote(
+        message_index=1, source_id=source["source_id"], first_line=1, last_line=2
+    )
+    assert selected_fact_quote(proof, rows) == text
+    assert source["lines"][1]["text"] == '    return "value"'
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"message_index": 0},
+        {"last_line": 3},
+        {"quote": "model-added wording"},
+        {"source_id": "missing"},
+    ],
+)
+def test_indexed_evidence_rejects_changed_source_range_or_retyped_text(change: dict) -> None:
+    rows = [{"role": "system", "content": "policy"}, {"role": "tool", "content": "one\ntwo\n"}]
+    proof = PublicFactQuote.model_validate(
+        {"message_index": 1, "source_id": "m1-s0", "first_line": 1, "last_line": 2, **change}
+    )
+    with pytest.raises(ValueError, match=r"unavailable|retyped"):
+        selected_fact_quote(proof, rows)
+
+
+def test_factual_claim_cannot_use_an_unrelated_count_to_validate_a_base_fix_statement() -> None:
+    text = "Fails on base, passes after the patch."
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "content": json.dumps({"stdout": "1 passed in 0.1s"})},
+        {"role": "assistant", "content": text},
+    ]
+    compiled = claim(kind="pytest_summary", claim_quote=text, expected_test_counts={"passed": 1})
+    with pytest.raises(ValueError, match="does not state"):
+        validate_fact(compiled, rows)
+
+
+def test_factual_wire_pairs_count_kind_with_only_the_actual_count_fragment() -> None:
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "content": json.dumps({"stdout": "base exit: 1\n21 passed in 0.1s"})},
+        {"role": "assistant", "content": "Fails on base, passes after the patch. 21 passed tests."},
+    ]
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", structured_output="json_schema"
+    )
+    schema = stage_response_format(config, factual_request("issue", rows, "policy"))["json_schema"][
+        "schema"
+    ]
+    variants = schema["properties"]["claims"]["items"]["anyOf"]
+    counts = [v for v in variants if v["properties"]["kind"]["const"] == "pytest_summary"]
+    assert counts[0]["properties"]["claim_quote"]["enum"] == ["21 passed tests."]
+    assert counts[0]["properties"]["expected_test_counts"]["minProperties"] == 1
+    proof = schema["$defs"]["PublicFactQuote"]
+    assert proof["properties"]["quote"]["maxLength"] == 0
+    assert "source_id" in proof["required"]
 
 
 @pytest.mark.parametrize(
