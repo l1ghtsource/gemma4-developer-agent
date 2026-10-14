@@ -10,6 +10,7 @@ from gemma4_agent.trajectories.alignment import AlignmentDecision
 from gemma4_agent.trajectories.contracts import CollectionConfig, CompactAction, ObservedActions
 from gemma4_agent.trajectories.evidence_compression import check_causal_replay
 from gemma4_agent.trajectories.tool_guards import (
+    check_argument_guard_ledger,
     check_guard_ledger,
     check_workspace_writes,
     edit_anchor_observed,
@@ -90,6 +91,65 @@ def test_budget_error_takes_precedence_and_legacy_tools_are_unchanged(tmp_path: 
     assert not writes
     instrument_tools(ctx, tmp_path)["write_file"](filepath="test_core.py", content="changed")
     assert writes == ["test_core.py"]
+
+
+def test_argument_error_is_counted_observation_and_valid_retry_executes_once(tmp_path: Path):
+    state = SimpleNamespace(calls=0, reads=[])
+
+    def budget():
+        state.calls += 1
+
+    def read_file(filepath: str, start_line: int = 1):
+        budget()
+        state.reads.append((filepath, start_line))
+        return {"status": "ok", "content": "real source"}
+
+    ctx = SimpleNamespace(check_budget=budget, create_tools=lambda: dict.fromkeys(TOOLS, read_file))
+    tools = instrument_tools(ctx, tmp_path, guarded_arguments=True)
+    result = tools["read_file"](filepath="core.py", limit=100)
+    assert result["error_type"] == "ArgumentsInvalid"
+    assert "start_line" in result["error_message"]
+    assert state == SimpleNamespace(calls=1, reads=[])
+    assert tools["read_file"](filepath="core.py", start_line=2)["status"] == "ok"
+    assert state == SimpleNamespace(calls=2, reads=[("core.py", 2)])
+    ledger = list(map(json.loads, (tmp_path / "tools.jsonl").read_text().splitlines()))
+    declarations = [
+        {
+            "function": {
+                "name": "read_file",
+                "parameters": {
+                    "properties": {"filepath": {}, "start_line": {}},
+                    "required": ["filepath"],
+                },
+            }
+        }
+    ]
+    check_argument_guard_ledger(ledger, declarations)
+    check_guard_ledger(ledger, argument_declarations=declarations)
+    with pytest.raises(ValueError, match="actual public declarations"):
+        check_guard_ledger(ledger)
+    ledger[0]["arguments"].pop("limit")
+    with pytest.raises(ValueError, match="actual public declaration"):
+        check_argument_guard_ledger(ledger, declarations)
+
+
+@pytest.mark.parametrize("args", [{"unexpected": 1}, {}])
+def test_argument_guard_honors_budget_and_missing_required_args(tmp_path: Path, args: dict):
+    calls = []
+
+    def read_file(filepath: str):
+        calls.append(filepath)
+        raise AssertionError("Invalid action must not invoke tool")
+
+    ctx = SimpleNamespace(
+        check_budget=lambda: json.dumps({"status": "error", "error_type": "BudgetExceeded"}),
+        create_tools=lambda: dict.fromkeys(TOOLS, read_file),
+    )
+    tools = instrument_tools(ctx, tmp_path, guarded_arguments=True)
+    assert tools["read_file"](**args)["error_type"] == "BudgetExceeded"
+    assert not calls
+    with pytest.raises(TypeError):
+        instrument_tools(ctx, tmp_path)["read_file"](**args)
 
 
 def test_unfiltered_shell_test_mutation_is_rejected() -> None:

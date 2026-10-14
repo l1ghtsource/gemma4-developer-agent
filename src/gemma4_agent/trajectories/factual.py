@@ -9,6 +9,7 @@ from pydantic import Field
 
 from gemma4_agent.trajectories.contracts import CollectionConfig, StrictRecord, write_json
 from gemma4_agent.trajectories.provider import structured_call
+from gemma4_agent.trajectories.structured import parse_stage_record
 
 
 class FactualClaim(StrictRecord):
@@ -53,12 +54,12 @@ def possible_probe_kinds(messages: list[dict[str, Any]]) -> list[str]:
 
 def public_strings(message: dict[str, Any]) -> list[str]:
     content = message.get("content", "")
-    values = [content]
+    values = []
     if message["role"] == "tool":
         try:
             result = json.loads(content)
         except ValueError:
-            return values
+            return [content]
 
         def strings(value: Any) -> None:
             if isinstance(value, str):
@@ -71,7 +72,21 @@ def public_strings(message: dict[str, Any]) -> list[str]:
                     strings(item)
 
         strings(result)
-    return values
+        return values
+    return [content]
+
+
+def literal_quote(quote: str, values: list[str], label: str) -> str:
+    """Interpret JSON-escaped metadata only when it identifies the exact actual string."""
+    if quote and any(quote in value for value in values):
+        return quote
+    try:
+        decoded = json.loads('"' + quote + '"')
+    except ValueError:
+        decoded = None
+    if isinstance(decoded, str) and decoded and any(decoded in value for value in values):
+        return decoded
+    raise ValueError(label)
 
 
 def require_quote_fidelity(claim: FactualClaim) -> None:
@@ -184,22 +199,33 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
     if claim.message_index >= len(messages):
         raise ValueError("Claim index is outside the real trajectory")
     model = messages[claim.message_index]
-    if model["role"] != "assistant" or claim.claim_quote not in (
-        model.get("reasoning_content", "") + "\n" + model.get("content", "")
-    ):
+    if model["role"] != "assistant":
         raise ValueError("Fact is not an exact actual model quote")
+    claim_text = literal_quote(
+        claim.claim_quote,
+        [model.get("reasoning_content", "") + "\n" + model.get("content", "")],
+        "Fact is not an exact actual model quote",
+    )
     if any(
         index < 1 or index >= claim.message_index or messages[index]["role"] not in {"user", "tool"}
         for index in claim.evidence_indices
     ):
         raise ValueError("Fact cites unavailable, future or assistant evidence")
-    require_quote_fidelity(claim)
     evidence = [messages[index] for index in claim.evidence_indices]
+    source_text = claim.source_quote
+    if claim.kind in {"python_signature", "tool_exception"}:
+        source_text = literal_quote(
+            source_text,
+            [value for row in evidence for value in public_strings(row)],
+            "Claimed exception is absent from the actual command output"
+            if claim.kind == "tool_exception"
+            else "Factual probe invented an unseen source fragment",
+        )
+    # Stored compiler/provider bytes and student text remain unchanged. Both producer
+    # and independent audit repeat this deterministic metadata interpretation.
+    claim = claim.model_copy(update={"claim_quote": claim_text, "source_quote": source_text})
+    require_quote_fidelity(claim)
     if claim.kind == "python_signature":
-        if not claim.source_quote or not any(
-            claim.source_quote in value for row in evidence for value in public_strings(row)
-        ):
-            raise ValueError("AST probe invented an unseen source fragment")
         check_argument_aliases(claim, evidence)
         source = textwrap.dedent(claim.source_quote).strip()
         if source.endswith(":"):
@@ -294,7 +320,7 @@ async def review_facts(
     directory: Path,
 ) -> None:
     text, _ = await structured_call(config, directory, factual_request(issue, messages, policy))
-    inventory = FactualInventory.model_validate_json(text)
+    inventory = parse_stage_record(FactualInventory, text)
     if inventory.unsupported_factual_quotes:
         raise ValueError(
             "Executable critic found unsupported factual claims: "

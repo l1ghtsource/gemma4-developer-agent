@@ -4,9 +4,21 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from pydantic import BaseModel
 from unidiff import PatchSet
 
 from gemma4_agent.trajectories.contracts import CollectionConfig
+
+
+def parse_stage_record[T: BaseModel](model: type[T], text: str) -> T:
+    """Validate unchanged model values, allowing literal control characters inside JSON strings."""
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError as exc:
+        if not exc.msg.startswith("Invalid control character"):
+            raise
+        value = json.loads(text, strict=False)
+    return model.model_validate(value)
 
 
 def stage_response_format(

@@ -86,6 +86,7 @@ def instrument_tools(
     *,
     guarded_file_tools: bool = False,
     guarded_source_edits: bool = False,
+    guarded_arguments: bool = False,
 ) -> dict[str, Any]:
     if guarded_source_edits and not guarded_file_tools:
         raise ValueError("Source edit guards require the public file-write contract")
@@ -100,15 +101,32 @@ def instrument_tools(
                 started = time.monotonic()
                 guarded = False
                 unread = False
+                binding_error = None
+                if guarded_arguments:
+                    try:
+                        inspect.signature(function).bind(*args, **kwargs)
+                    except TypeError as exc:
+                        binding_error = str(exc)
                 if guarded_file_tools and name in {"edit_file", "write_file"}:
                     from gemma4_agent.trajectories.tool_guards import (
                         denied_write,
                         protected_write_path,
                     )
 
-                    arguments = inspect.signature(function).bind(*args, **kwargs).arguments
-                    guarded = protected_write_path(arguments.get("filepath"))
-                    if guarded_source_edits and name == "edit_file" and not guarded:
+                    arguments = (
+                        inspect.signature(function).bind(*args, **kwargs).arguments
+                        if binding_error is None
+                        else {}
+                    )
+                    guarded = binding_error is None and protected_write_path(
+                        arguments.get("filepath")
+                    )
+                    if (
+                        binding_error is None
+                        and guarded_source_edits
+                        and name == "edit_file"
+                        and not guarded
+                    ):
                         from gemma4_agent.trajectories.tool_guards import edit_anchor_observed
 
                         ledger_path = directory / "tools.jsonl"
@@ -118,7 +136,23 @@ def instrument_tools(
                             else []
                         )
                         unread = not edit_anchor_observed(dict(arguments), prefix)
-                if unread:
+                if binding_error:
+                    budget_error = ctx.check_budget()
+                    result = (
+                        json.loads(budget_error)
+                        if budget_error
+                        else {
+                            "status": "error",
+                            "error_type": "ArgumentsInvalid",
+                            "error_message": (
+                                f"No tool function executed. Invalid arguments for {name}: "
+                                + binding_error
+                                + ". Declared parameters: "
+                                + ", ".join(inspect.signature(function).parameters)
+                            ),
+                        }
+                    )
+                elif unread:
                     from gemma4_agent.trajectories.tool_guards import denied_edit
 
                     result = denied_edit(ctx, dict(arguments))
@@ -136,7 +170,9 @@ def instrument_tools(
                         "positional": args,
                         "result": result,
                         "wall_s": time.monotonic() - started,
-                        "origin": "public_file_write_guard"
+                        "origin": "public_argument_guard"
+                        if binding_error
+                        else "public_file_write_guard"
                         if guarded
                         else "public_source_edit_guard"
                         if unread
@@ -145,6 +181,12 @@ def instrument_tools(
                 )
                 return result
 
+            if guarded_arguments:
+                invoke.__doc__ = (invoke.__doc__ or "") + (
+                    "\nPublic argument guard: unsupported or missing required arguments return "
+                    "ArgumentsInvalid without executing the function; refusals count as tool calls. "
+                    "Use the declared parameter names and retry after the actual error."
+                )
             if guarded_source_edits and name == "edit_file":
                 invoke.__doc__ = (invoke.__doc__ or "") + (
                     "\nPublic source guard: read_file must display the complete literal old_string "

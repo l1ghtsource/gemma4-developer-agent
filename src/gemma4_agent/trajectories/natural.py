@@ -24,6 +24,7 @@ from gemma4_agent.trajectories.contracts import (
 )
 from gemma4_agent.trajectories.provider import ProviderCapture, structured_call
 from gemma4_agent.trajectories.sandbox import NativeSandbox, check_replay_tool_error
+from gemma4_agent.trajectories.structured import parse_stage_record
 
 
 class NaturalSettings(StrictRecord):
@@ -89,10 +90,22 @@ def public_tool_declarations(functions: dict[str, Any]) -> list[dict[str, Any]]:
 
 def check_observation_claims(prefix: list[dict[str, Any]], message: dict[str, Any]) -> None:
     """Reject narrow known false-proof patterns; this is not a complete semantic checker."""
+    from gemma4_agent.trajectories.factual import public_strings
+
     available = "\n".join(
-        str(m.get("content", "")) for m in prefix if m["role"] in {"user", "tool"}
+        value for m in prefix if m["role"] in {"user", "tool"} for value in public_strings(m)
     )
     text = message.get("reasoning_content", "") + "\n" + message.get("content", "")
+    for block in re.finditer(r"```(?:python|py)?\s*\n(.*?)```", text, re.S):
+        introduction = text[: block.start()].rstrip().rsplit("\n\n", 1)[-1]
+        if not re.search(r"\b(?:CPython|stdlib|standard library)\b", introduction, re.I):
+            continue
+        if re.search(
+            r"\b(?:pseudocode|hypothetical|proposed implementation)\b", introduction, re.I
+        ):
+            continue
+        if block[1].strip() not in available:
+            raise ValueError("Quoted standard-library implementation has no actual public source")
     for sentence in re.split(r"(?<=[.!?])\s+", text):
         if not re.search(
             r"\b(?:listing|grep|output|source|file|read|traceback)\b.{0,45}\b(?:shows?|confirms?|defines?|contains?|reveals?)\b",
@@ -303,7 +316,9 @@ async def public_rollout(
         key: task[key] for key in ("instance_id", "repo", "base_commit", "problem_statement")
     }
     ctx = context(execution_config, sandbox, container, public_task, directory, teacher=True)
-    functions = instrument_tools(ctx, directory, guarded_file_tools=True, guarded_source_edits=True)
+    functions = instrument_tools(
+        ctx, directory, guarded_file_tools=True, guarded_source_edits=True, guarded_arguments=True
+    )
     tools = public_tool_declarations(functions)
     write_json(directory / "declared-tools.json", tools)
     names = {tool["function"]["name"] for tool in tools}
@@ -576,7 +591,7 @@ async def review_natural(
             task["problem_statement"], messages, prefix_policy, prefix_index=index
         )
         text, _ = await structured_call(config, directory / f"prefix-{index}", request)
-        require_prefix_acceptance(PrefixVerdict.model_validate_json(text))
+        require_prefix_acceptance(parse_stage_record(PrefixVerdict, text))
     for repeat in range(2):
         text, _ = await structured_call(
             config,
@@ -584,7 +599,7 @@ async def review_natural(
             review_request(task["problem_statement"], messages, quality_policy),
         )
         require_natural_acceptance(
-            NaturalTraceVerdict.model_validate_json(text), task["problem_statement"], messages
+            parse_stage_record(NaturalTraceVerdict, text), task["problem_statement"], messages
         )
 
 

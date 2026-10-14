@@ -26,6 +26,12 @@ or a check whose assertions match a guessed implementation do not establish beha
 Require a meaningful successful behavior check after the final edit. Reject weakened
 expectations unless their correction is justified independently by the issue/source.
 Mocks may replace external services, never the changed implementation itself.
+Inspect explanations of language/library internals too. A quoted CPython/stdlib
+implementation or an asserted internal property must be supported by earlier real
+evidence; correct final behavior cannot validate fabricated source. Public API
+probes can establish the behavior tested, but do not prove a guessed implementation.
+Keep genuine proposals and explicitly uncertain hypotheses distinct from source
+claims. Do not reject proposed replacement code merely because it is new.
 
 Keep real useful failure-and-recovery demonstrations. Repeated diagnosis, dead-end
 navigation and unrelated setup loops reduce quality; reject substantial pointless

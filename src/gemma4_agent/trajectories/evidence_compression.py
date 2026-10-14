@@ -723,6 +723,7 @@ def check_causal_replay(
     require_localization: bool = True,
     strict_writes: bool = False,
     guarded_source_edits: bool = False,
+    argument_declarations: list[dict[str, Any]] | None = None,
 ) -> None:
     """Require observed source, exact edits and actual checks under the declared navigation policy."""
     if len(plan.steps) != len(ledger):
@@ -741,7 +742,11 @@ def check_causal_replay(
         from gemma4_agent.trajectories.tool_guards import check_guard_ledger
 
         check_read_scope(ledger, allowed_probes or set())
-        check_guard_ledger(ledger, guarded_source_edits=guarded_source_edits)
+        check_guard_ledger(
+            ledger,
+            guarded_source_edits=guarded_source_edits,
+            argument_declarations=argument_declarations,
+        )
     for i, (step, execution) in enumerate(zip(plan.steps, ledger, strict=True)):
         if step.tool_name != execution["tool"] or step.arguments != execution["arguments"]:
             raise ValueError("Causal plan differs from executed actions")
@@ -767,6 +772,9 @@ def check_causal_replay(
                 )
                 check_indices.append(i)
         elif step.tool_name in {"edit_file", "write_file"}:
+            if execution.get("origin") == "public_argument_guard":
+                # A separately schema-audited refusal changes no source state.
+                continue
             if strict_writes and execution["result"].get("error_type") == "FileWriteProtected":
                 # A real public denial changes no file. Preserve it and its recovery.
                 continue

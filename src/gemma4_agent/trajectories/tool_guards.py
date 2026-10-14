@@ -106,9 +106,19 @@ def denied_write(ctx: Any, raw: Any) -> dict[str, Any]:
     }
 
 
-def check_guard_ledger(ledger: list[dict[str, Any]], *, guarded_source_edits: bool = False) -> None:
+def check_guard_ledger(
+    ledger: list[dict[str, Any]],
+    *,
+    guarded_source_edits: bool = False,
+    argument_declarations: list[dict[str, Any]] | None = None,
+) -> None:
     """Recompute declared write denials from public paths and actual saved outcomes."""
     for index, row in enumerate(ledger):
+        if row.get("origin") == "public_argument_guard":
+            if argument_declarations is None:
+                raise ValueError("Argument guard requires the actual public declarations")
+            check_argument_guard_ledger([row], argument_declarations)
+            continue
         if row["tool"] not in {"edit_file", "write_file"}:
             continue
         protected = protected_write_path(row["arguments"].get("filepath"))
@@ -133,6 +143,31 @@ def check_guard_ledger(ledger: list[dict[str, Any]], *, guarded_source_edits: bo
                 raise ValueError("Unread edit did not execute the declared public source guard")
             if observed and result.get("error_type") == "SourceNotObserved":
                 raise ValueError("Public source guard rejected an observed edit anchor")
+
+
+def check_argument_guard_ledger(
+    ledger: list[dict[str, Any]], declarations: list[dict[str, Any]]
+) -> None:
+    """Bind counted argument refusals to the actual public tool schema, not model prose."""
+    schemas = {tool["function"]["name"]: tool["function"]["parameters"] for tool in declarations}
+    for row in ledger:
+        if row.get("origin") != "public_argument_guard":
+            continue
+        schema = schemas[row["tool"]]
+        args = row["arguments"]
+        invalid = bool(
+            set(args) - set(schema.get("properties", {}))
+            or set(schema.get("required", [])) - set(args)
+            or row.get("positional")
+        )
+        result = row["result"]
+        if (
+            not invalid
+            or result.get("status") != "error"
+            or result.get("error_type")
+            not in {"ArgumentsInvalid", "BudgetExceeded", "TimeoutExceeded"}
+        ):
+            raise ValueError("Argument refusal is not grounded in the actual public declaration")
 
 
 def check_workspace_writes(patch: str) -> None:

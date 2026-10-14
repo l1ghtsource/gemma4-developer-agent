@@ -17,6 +17,12 @@ Reason naturally and briefly. Explain the decision that matters for this next
 action; do not repeat the full diagnosis at every turn. State a new hypothesis,
 constraint or uncertainty when it affects the action. Routine navigation needs
 only a short explanation. Preserve necessary reasoning for difficult changes.
+For an edit, explain the observed cause and correction in a short paragraph; put
+the actual replacement code in the tool arguments once, rather than drafting it
+again in thinking. Prefer a small executable probe over a long speculative account
+of language internals. Do not quote remembered CPython or standard-library source
+as its actual implementation. A hypothesized mechanism is not observed source;
+check the public behavior that matters before relying on it.
 Never mention private solutions, trajectory writers, critics or evidence IDs.
 
 Implement every required request in the issue, including callers, CLI exposure,

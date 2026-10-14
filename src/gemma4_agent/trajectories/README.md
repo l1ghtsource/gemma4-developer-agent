@@ -72,6 +72,20 @@ silent transport retry. Public temporary scripts created by an earlier literal
 action can be inspected; future scripts and installed-package source stay outside
 the declared read scope. Script ownership does not itself prove a behavioral check.
 
+The natural tool adapter returns a counted `ArgumentsInvalid` observation for a
+missing or unsupported parameter without invoking the underlying SDK function.
+The agent can recover using the actual declared schema. Original and replay guards
+are independently recomputed from that schema; a valid action cannot be relabeled
+as an argument refusal. The legacy collectors retain their original tool contract.
+Export and independent encoding use the same instrumented ledger execution time;
+the surrounding replay timer includes separate journal overhead. Structured critics
+may contain literal control characters inside JSON string values; parsing preserves
+those values and raw provider bytes, rejecting truncated or semantically invalid
+records. JSON-escaped citation metadata is accepted only if its decoded value is an
+exact substring of the actual earlier text. No student text is repaired or paraphrased.
+An additional narrow guard rejects unobserved quoted standard-library implementations;
+actual library behavior probes do not prove a guessed source implementation.
+
 This candidate draws an architectural distinction also relevant to
 [HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
 trajectory, while synthesizing explanation after action selection creates different

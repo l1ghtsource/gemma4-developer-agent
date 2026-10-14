@@ -104,6 +104,31 @@ def test_observed_names_need_tool_evidence_not_prior_assistant_claims(task: dict
     )
 
 
+def test_quoted_library_source_needs_real_prefix_not_a_passing_conclusion() -> None:
+    code = "def __eq__(self, other):\n    return self.func == other.func"
+    claim = {
+        "reasoning_content": "Actually CPython's WeakMethod.__eq__:\n\n```python\n"
+        + code
+        + "\n```\nSo equal methods compare equal."
+    }
+    prefix = [{"role": "user", "content": "Fix method removal."}]
+    with pytest.raises(ValueError, match="standard-library implementation"):
+        check_observation_claims(prefix, claim)
+    with pytest.raises(ValueError, match="standard-library implementation"):
+        check_observation_claims([*prefix, {"role": "assistant", "content": code}], claim)
+    check_observation_claims(
+        [*prefix, {"role": "tool", "content": json.dumps({"content": code})}], claim
+    )
+
+
+@pytest.mark.parametrize("introduction", ["Now implement:", "Hypothetical CPython pseudocode:"])
+def test_library_guard_preserves_proposed_code_and_explicit_pseudocode(introduction: str) -> None:
+    check_observation_claims(
+        [{"role": "user", "content": "Fix removal."}],
+        {"reasoning_content": introduction + "\n\n```python\ndef new():\n    pass\n```"},
+    )
+
+
 def test_lint_grade_does_not_hide_actual_error(task: dict[str, Any]) -> None:
     action = {
         "role": "assistant",

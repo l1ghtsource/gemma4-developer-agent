@@ -237,6 +237,9 @@ async def collect_natural_task(
                     json.loads(line)
                     for line in (directory / "tools.jsonl").read_text().splitlines()
                 ]
+                from gemma4_agent.trajectories.tool_guards import check_argument_guard_ledger
+
+                check_argument_guard_ledger(ledger, tools)
                 plan = actions_plan(messages)
                 if plan.steps[-1].tool_name != "submit_patch":
                     raise ValueError("Actual public path does not terminate in submit_patch")
@@ -252,6 +255,7 @@ async def collect_natural_task(
                     require_localization=False,
                     strict_writes=True,
                     guarded_source_edits=True,
+                    argument_declarations=tools,
                 )
                 native = await asyncio.to_thread(
                     verify,
@@ -283,7 +287,11 @@ async def collect_natural_task(
                         replay_generated,
                         messages,
                         instrument_tools(
-                            ctx, replay, guarded_file_tools=True, guarded_source_edits=True
+                            ctx,
+                            replay,
+                            guarded_file_tools=True,
+                            guarded_source_edits=True,
+                            guarded_arguments=True,
                         ),
                         ledger,
                     )
@@ -309,6 +317,10 @@ async def collect_natural_task(
                 fresh_ledger = [
                     json.loads(line) for line in (replay / "tools.jsonl").read_text().splitlines()
                 ]
+                check_argument_guard_ledger(fresh_ledger, tools)
+                # Export and independent audit share the actual instrumented execution clock.
+                # The enclosing replay timer also includes journal serialization overhead.
+                seconds = sum(row["wall_s"] for row in fresh_ledger)
                 check_causal_replay(
                     plan,
                     fresh_ledger,
@@ -317,6 +329,7 @@ async def collect_natural_task(
                     require_localization=False,
                     strict_writes=True,
                     guarded_source_edits=True,
+                    argument_declarations=tools,
                 )
                 await review_natural(
                     config,
@@ -411,7 +424,7 @@ def audit_natural_record(
         require_natural_acceptance,
         review_request,
     )
-    from gemma4_agent.trajectories.structured import check_structured_request
+    from gemma4_agent.trajectories.structured import check_structured_request, parse_stage_record
 
     config, manifest = validate_inputs(root)
     sft = json.loads((directory / "sft.json").read_text())
@@ -484,6 +497,10 @@ def audit_natural_record(
         citations=config.eligibility_citations,
     )
     alignment = AlignmentDecision.model_validate(judgment["decision"])
+    from gemma4_agent.trajectories.tool_guards import check_argument_guard_ledger
+
+    check_argument_guard_ledger(original_ledger, sft["tools"])
+    check_argument_guard_ledger(ledger, sft["tools"])
     plan = actions_plan(original)
     for stage, stage_ledger in [(directory, original_ledger), (replay, ledger)]:
         check_causal_replay(
@@ -494,6 +511,7 @@ def audit_natural_record(
             require_localization=False,
             strict_writes=True,
             guarded_source_edits=True,
+            argument_declarations=sft["tools"],
         )
         check_workspace_writes((stage / "workspace.diff").read_text())
     observations = [m for m in fresh if m["role"] == "tool"]
@@ -538,7 +556,7 @@ def audit_natural_record(
         raise ValueError("Executable critic saw different public evidence")
     check_structured_request(factual, config)
     check_provider_lineage(factual, json.loads((factual / "usage.json").read_text()))
-    inventory = FactualInventory.model_validate_json((factual / "answer.txt").read_text())
+    inventory = parse_stage_record(FactualInventory, (factual / "answer.txt").read_text())
     if inventory.unsupported_factual_quotes:
         raise ValueError("Unsupported factual claim survived the export gate")
     observations = [validate_fact(claim, fresh) for claim in inventory.claims]
@@ -568,7 +586,7 @@ def audit_natural_record(
         check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
         audit_review_answer(stage)
         require_prefix_acceptance(
-            PrefixVerdict.model_validate_json((stage / "answer.txt").read_text())
+            parse_stage_record(PrefixVerdict, (stage / "answer.txt").read_text())
         )
     for repeat in range(2):
         stage = directory / "quality" / f"complete-{repeat}"
@@ -581,7 +599,7 @@ def audit_natural_record(
         check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
         audit_review_answer(stage)
         require_natural_acceptance(
-            NaturalTraceVerdict.model_validate_json((stage / "answer.txt").read_text()),
+            parse_stage_record(NaturalTraceVerdict, (stage / "answer.txt").read_text()),
             task["problem_statement"],
             fresh,
         )

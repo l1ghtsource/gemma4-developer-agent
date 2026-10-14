@@ -7,6 +7,7 @@ from gemma4_agent.trajectories.factual import (
     FactualClaim,
     factual_request,
     possible_probe_kinds,
+    public_strings,
     validate_fact,
 )
 from gemma4_agent.trajectories.structured import stage_response_format
@@ -47,6 +48,33 @@ def test_actual_ast_checks_reasoning_instead_of_solution() -> None:
     )
     with pytest.raises(ValueError, match="AST contradicts"):
         validate_fact(wrong, messages(wrong.claim_quote))
+
+
+def test_escaped_factual_metadata_binds_real_values_without_changing_claim() -> None:
+    header = "def fun(self, arg0, /, arg1):\n    pass"
+    text = "The regular argument is arg1.\nThe positional-only group ends before it."
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "content": json.dumps({"content": header})},
+        {"role": "assistant", "content": text},
+    ]
+    compiled = claim(claim_quote=json.dumps(text)[1:-1], source_quote=json.dumps(header)[1:-1])
+    raw = compiled.model_dump()
+    assert validate_fact(compiled, rows)["regular"] == ["arg1"]
+    assert compiled.model_dump() == raw
+    assert public_strings(rows[1]) == [header]
+    wrong = compiled.model_copy(update={"expected_regular": ["arg0", "arg1"]})
+    with pytest.raises(ValueError, match="AST contradicts"):
+        validate_fact(wrong, rows)
+
+
+def test_escaped_metadata_does_not_allow_paraphrased_or_future_source() -> None:
+    rows = messages()
+    rows.append({"role": "tool", "content": "def unseen(a):\n    pass"})
+    with pytest.raises(ValueError, match="unseen"):
+        validate_fact(claim(source_quote="def unseen(a):\\n    pass"), rows)
+    with pytest.raises(ValueError, match="exact actual"):
+        validate_fact(claim(claim_quote="The argument is arg1."), rows)
 
 
 @pytest.mark.parametrize(

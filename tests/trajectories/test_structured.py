@@ -12,9 +12,40 @@ from gemma4_agent.trajectories.evidence_compression import (
     evidence_request,
     required_command_overruns,
 )
-from gemma4_agent.trajectories.structured import check_structured_request, stage_response_format
+from gemma4_agent.trajectories.structured import (
+    check_structured_request,
+    parse_stage_record,
+    stage_response_format,
+)
 
 PATCH = "--- a/core.py\n+++ b/core.py\n@@ -1 +1 @@\n-old\n+new\n"
+
+
+@pytest.mark.parametrize("control", ["\n", "\t", "\x1b"])
+def test_structured_parser_preserves_literal_string_controls_and_negative_verdict(control):
+    from gemma4_agent.trajectories.evidence_compression import PrefixVerdict
+
+    text = json.dumps(
+        {
+            "decision": "reject",
+            "uses_only_available_evidence": False,
+            "no_future_observation_claims": True,
+            "problems": ["Original" + control + "claim is unsupported"],
+        }
+    ).replace(json.dumps(control)[1:-1], control)
+    parsed = parse_stage_record(PrefixVerdict, text)
+    assert parsed.decision == "reject"
+    assert parsed.problems == ["Original" + control + "claim is unsupported"]
+
+
+@pytest.mark.parametrize(
+    "text", ['{"decision": "accept"', '{"decision": accept}', '{"decision": "invalid"}']
+)
+def test_structured_parser_never_repairs_truncation_or_semantic_fields(text):
+    from gemma4_agent.trajectories.evidence_compression import PrefixVerdict
+
+    with pytest.raises(ValueError, match=r"Expecting|validation error"):
+        parse_stage_record(PrefixVerdict, text)
 
 
 @pytest.fixture

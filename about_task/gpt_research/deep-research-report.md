@@ -166,6 +166,23 @@ separately registered fresh pilot with automated record selection. No mass colle
 or new qualified yield is claimed from calibration cases. Keep the incorrect ssort
 reasoning as a negative calibration case despite prior accepting text critics.
 
+Version15 completed all twelve outcomes with zero qualified records. Native-positive
+task families were4/6 fixed and3/6 adaptive across retries; no qualified quality winner
+exists. Preserve all36 public attempts, copied-expert costs separately and complete
+fresh provider usage. Technical failures included JSON control characters, escaped
+quote metadata, unsupported tool arguments and inconsistent export/audit execution
+clocks. They are distinct from wrong AST explanations, unsupported factual claims,
+missing required work, output overruns and unsuccessful patches. One native-passing
+pyglet trace fabricated CPython source despite accepting LLM reviews. That real
+negative control must reject after the clock fix; a code proposal must still pass.
+The separately frozen version16 corrects technical refusals and calibrates this source
+claim boundary, with unchanged six fixed/adaptive IDs and fresh public generation.
+One controller gates actual SDK recovery, real JSON/citation cases, seventeen factual
+controls and thirteen public critic controls before the twelve native outcomes.
+The unchanged transport implementation retains the prior48-call calibration as
+explicitly reused technical evidence, with its original cost separate from fresh work.
+No old path is manually promoted and no new research yield is claimed.
+
 [SWE-Master](https://arxiv.org/html/2602.03411v1) motivates complete real thought/action
 rollouts, executable feedback, successful-trace filtering and observation masking.
 [Open-SWE-Traces](https://arxiv.org/html/2606.16038v1) motivates explicit rejection of
