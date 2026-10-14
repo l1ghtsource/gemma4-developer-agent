@@ -1,0 +1,20 @@
+{
+  "raw_generation_probe": {
+    "server": "base vLLM 0.19.1, skip_special_tokens false, temperature 0",
+    "prompts": "2 final replies and 2 summaries of pilot-v2 rows",
+    "format": "<|channel>thought\\n + reasoning + <channel|> + text",
+    "stored_reasoning": "equals the text between the markers, including a trailing newline when present"
+  },
+  "spans_with_real_tokenizer": {
+    "total": 1842,
+    "starting_with_thought_channel": 1842,
+    "tool_call_turns_with_reasoning": 1714,
+    "restored_text_replies": 128,
+    "restored_final_replies": 79,
+    "restored_summaries": 49,
+    "untrained_turns_without_reasoning": 43,
+    "rows_extended": 128,
+    "spans_changed_inside_v1_common_prefix": 0
+  },
+  "template_trim": "the template trims reply content; 0 of 128 stored replies have edge whitespace"
+}

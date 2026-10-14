@@ -4,7 +4,7 @@
   "parent_exp": "2026-10-12_355_compact-lora-train",
   "phase": "D",
   "run_type": "training",
-  "registered_at_utc": "2026-10-14T11:25:00+00:00",
+  "registered_at_utc": "2026-10-14T11:20:52+00:00",
   "hypothesis": "Training text-only replies (final answers, summaries) with the thought the model generated, instead of from their first visible token, keeps Gemma reasoning before text replies; together with 361 this measures whether the pilot-v2 traces change what Gemma solves once the mask defect is removed.",
   "single_change": "Mask: a text-only reply that ends its row is trained as `<|channel>thought\\n` + stored reasoning + `<channel|>` + text; assistant turns without stored reasoning are not trained. Schedule ends: warmup starts at 1/4 of the peak rate instead of 0, and a short last accumulation window is scaled by its own size. Data, hyperparameters, seed and base unchanged.",
   "split_id": null,

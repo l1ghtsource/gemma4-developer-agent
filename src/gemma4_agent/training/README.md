@@ -255,13 +255,14 @@ lowered the mean step loss from 0.176 to 0.114 over three epochs.
 | Candidate (+ compact-v2) | 51 | 27 | 135 / 135 | 132 / 132 |
 
 The candidate gained 6 tasks and lost 9 (net −3; interval −11 to +5): no detectable effect,
-recorded as `inconclusive`. The two control runs, 356 and 361, differ by +3 tasks (interval
-−4 to +10), which is the run-to-run noise of one rollout per task. The registered reasoning
-check passed, so the fix removed the thought skipping of compact-v1. Not registered: the
-adapter still writes shorter thoughts on tool-call turns (median 114 against 153 characters)
-and fewer output tokens on 100 of 161 tasks (sign test p = 0.003). The pilot-v2 traces teach
-Gemma to think more briefly, not to solve more tasks; more data or a stronger teacher comes
-before more training. Evidence: [compact-v2/](compact-v2/) and [heldout-v2/](heldout-v2/).
+recorded as `inconclusive`; the interval does not exclude a gain of up to about 5 tasks. One
+pair of control runs, 356 and 361, differs by 3 tasks (interval −4 to +10), so a difference
+of this size is within the run-to-run variation of one rollout per task. The registered
+reasoning check passed: after the fix the adapter reasoned before text replies again. Not
+registered: it wrote shorter thoughts on tool-call turns (median 114 against 153 characters)
+and fewer output tokens on 100 of 161 tasks (sign test p = 0.003, uncorrected). After
+training on the pilot-v2 traces Gemma wrote more briefly, with no detectable gain in resolved
+tasks; more data or a stronger teacher comes before more training. Evidence: [compact-v2/](compact-v2/) and [heldout-v2/](heldout-v2/).
 
 ## Reproduce
 

@@ -17,6 +17,14 @@ Adapter: [360](../2026-10-14_360_compact-lora-v2-train/experiment.md). Parent ev
 | decision rule | As 356, with `n` = 161: net ≥ +9 and the 95% repository-cluster interval excluding zero is a signal; within ±5% of `n` no detectable effect; net ≤ −9 hurts |
 | registered secondary checks | (1) Share of text-only final replies and of compaction summaries that carry reasoning, per arm; the mask fix counts as effective if each candidate share is at least 80% of the control share. (2) This control against the 356 control on the same tasks, as run-to-run noise. (3) The candidate against the 356 compact-v1 arm, descriptive only |
 
+## Validity
+
+- [x] Concrete hypothesis and intended change stated before the rollouts.
+- [x] Development protocol; no cv_v2 or public repository is used.
+- [x] Solver cannot access gold patch, test patch or hidden tests.
+- [x] Both arms use identical tasks, gate, harness, budgets and servers, at the same time.
+- [x] Full planned observations available: 161 of 161 tasks finished in both arms.
+
 ## Results from artifacts
 
 Both arms ran 2026-10-14 16:38–17:45 UTC on the same two LoRA-enabled servers; the request
@@ -29,6 +37,7 @@ requests named `compact-v2`. Report:
 |---|---:|---:|---|
 | Resolved / n | 54 / 161 | 51 / 161 | 6 gained, 9 lost, net −3; 95% repository-cluster interval −11 to +5 |
 | Timeouts (6.0 min session) | 31 | 27 | 14 control-only, 10 candidate-only |
+| Other errors | 0 | 0 | |
 | L4 seconds median | 209.9 | 191.2 | |
 | Tool calls median | 14 | 12 | |
 | Output tokens median | 6,131 | 5,615 | fewer in 100 of 161 tasks |
@@ -45,14 +54,23 @@ Registered secondary checks:
 
 Decision `inconclusive` under the registered rule: net −3 of 161 is within ±5% of `n` and
 the interval includes zero, so compact-v2 has no detectable effect on resolved tasks and is
-not a submission candidate. The two control runs differ by 3 tasks in the other direction,
-so differences of this size are run-to-run noise with one rollout per task.
+not a submission candidate. The interval does not exclude a gain of up to about 5 tasks. One
+pair of control runs (356 and 361) differs by 3 tasks, with 13 tasks changing outcome between
+them against 15 between candidate and control, so a difference of this size is within the
+run-to-run variation of one rollout per task.
 
-The mask fix worked: the adapter now reasons before every final reply and summary. Not
-registered: it still writes shorter thoughts on tool-call turns (median 114 against 153
-characters) and fewer output tokens per task (100 of 161 tasks, sign test p = 0.003);
-timeouts do not differ (10 against 14 discordant tasks, p = 0.54). The pilot-v2 traces teach
-Gemma to think more briefly, not to solve more tasks.
+The registered reasoning check passed: the candidate reasoned before all 135 recorded final
+replies and 132 recorded compaction summaries (one compaction request has no recorded
+response and one agent reply hit the 8,192-token limit), against 1 of 138 and 6 of 144 for
+compact-v1. This is consistent with the mask fix; 360 also bundled the schedule-end fixes and
+trained 211 rows instead of 217, and no ablation separates them.
+
+Not registered: the candidate wrote shorter thoughts on tool-call turns (median 114 against
+153 characters; the two control runs themselves differ, 134 and 153) and fewer output tokens
+per task (100 of 161 tasks, sign test p = 0.003 uncorrected; 69 against 38 repositories,
+p = 0.004). Timeouts show no detectable difference (10 against 14 discordant tasks,
+p = 0.54). After training on the pilot-v2 traces Gemma wrote more briefly; no gain in
+resolved tasks was detected.
 
 Limitations: one rollout per task and arm; held-out tasks come from the same dataset as the
 training data, so the result is not comparable with cv_v2; LoRA serving on L4 was not

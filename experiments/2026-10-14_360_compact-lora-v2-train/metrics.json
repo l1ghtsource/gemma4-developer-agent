@@ -52,7 +52,7 @@
       "loss": 0.2479,
       "learning_rate": 4.161003277085573e-08
     },
-    "wall_seconds": 15906,
+    "wall_seconds": 15907,
     "gpu_memory_used_mib_at_step_2": {
       "6": 56520,
       "7": 74368
@@ -68,10 +68,11 @@
     "name": "compact-v2"
   },
   "serving": {
-    "zero_adapter_identical_greedy_completions": "8 of 8 (zeroed copy served as compact-v2)",
+    "zero_adapter_identical_greedy_completions": "first 64 greedy tokens identical on 8 of 8 prompts (zeroed copy served as compact-v2)",
     "kv_cache_tokens_per_gpu_with_lora": 54144,
-    "reply_check_not_registered": "compact-v2 reasoned before 4 of 4 summaries and 4 of 4 final replies of dataset prompts"
+    "reply_check_not_registered": "reasoning before 4 of 4 summaries and 3 of 3 final replies; the fourth final-reply prompt produced a tool call with reasoning; the base model gave no reasoning on these 4 final-reply prompts in this probe",
+    "parity": "not rerun; same base and loading code as 355"
   },
   "decision": "inconclusive",
-  "decision_reason": "With experiment 361: the mask fix restored reasoning before text replies, but there is no detectable effect on resolved tasks."
+  "decision_reason": "With experiment 361: the adapter reasoned before text replies again, but there is no detectable effect on resolved tasks."
 }

@@ -1,0 +1,9 @@
+{
+  "check_adapter": "ok",
+  "adapter_model_bytes": 489840816,
+  "adapter_model_sha256": "82c504691cec7a4dcde5258b6571cba7ce9cf7d50a0defcbed26d589010a0b22",
+  "adapter_config_sha256": "3c16a0795e7a66724950af188d9665439a7ffeaffcc14a171bfa72c58fe5a41e",
+  "zero_adapter_lora_b_tensors_zeroed": 410,
+  "kv_cache_tokens_per_gpu_with_lora": 54144,
+  "parity": "not rerun: same dequantized base and loading code as experiment 355 (509 of 512, mean |dlogprob| 0.006)"
+}

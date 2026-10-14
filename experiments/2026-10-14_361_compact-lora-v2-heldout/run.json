@@ -5,7 +5,7 @@
   "training_exp": "2026-10-14_360_compact-lora-v2-train",
   "phase": "D",
   "run_type": "evaluation",
-  "registered_at_utc": "2026-10-14T11:25:00+00:00",
+  "registered_at_utc": "2026-10-14T11:20:52+00:00",
   "hypothesis": "The compact-v2 adapter (mask fixed) changes the number of held-out SWE-rebench-V2 tasks Gemma resolves under the 360-second virtual L4 budget.",
   "single_change": "Candidate = exp331 submission package plus adapters/compact-v2 and `adapter: compact-v2`; control = exp331 package unchanged, run again at the same time.",
   "split_id": "swe_rebench_v2_heldout_v1",
