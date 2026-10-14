@@ -737,8 +737,10 @@ def check_causal_replay(
     check_indices = []
     checks = []
     if strict_writes:
+        from gemma4_agent.trajectories.read_scope import check_read_scope
         from gemma4_agent.trajectories.tool_guards import check_guard_ledger
 
+        check_read_scope(ledger, allowed_probes or set())
         check_guard_ledger(ledger, guarded_source_edits=guarded_source_edits)
     for i, (step, execution) in enumerate(zip(plan.steps, ledger, strict=True)):
         if step.tool_name != execution["tool"] or step.arguments != execution["arguments"]:

@@ -42,6 +42,12 @@ replaced by acceptance. Every failed call remains costed, and unknown usage bloc
 qualification. Writer text and selected critic text are bound to captured provider
 response bytes. Format failures do not consume several writer revisions before an
 actionable critique becomes available.
+The original causal qualifier also rejects recognized successful literal source
+lookups outside the declared workspace before compression. Owned temporary probes
+remain allowed. This is a conservative literal-reader check, not a full shell
+security boundary; complete semantic review and sandbox isolation remain required.
+An invalid original gives public policy feedback to a fresh teacher attempt instead
+of repeatedly compressing a forbidden action that causal retention must preserve.
 Literal function signatures in the public issue also receive bounded `ast.parse`
 argument-partition derivations for the writer and critic. Only syntax is parsed;
 defaults and repository code are never executed. These are public language facts,
