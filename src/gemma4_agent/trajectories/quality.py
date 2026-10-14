@@ -66,8 +66,10 @@ def observation_mask_errors(record: dict[str, Any], tokenizer: Any) -> list[str]
     return errors
 
 
-def reasoning_mask_errors(record: dict[str, Any], tokenizer: Any) -> list[str]:
-    """Require nonempty reasoning before every action and actual loss on its token spans."""
+def reasoning_mask_errors(
+    record: dict[str, Any], tokenizer: Any, *, require_each_action: bool = True
+) -> list[str]:
+    """Audit actual reasoning loss, retaining the legacy per-action requirement by default."""
     from gemma4_agent.trajectories.budgets import gemma_messages
 
     messages = gemma_messages(record["messages"])
@@ -83,11 +85,15 @@ def reasoning_mask_errors(record: dict[str, Any], tokenizer: Any) -> list[str]:
         return ["reasoning_encoding_mismatch"]
     errors = []
     for index, message in enumerate(messages):
-        if not message.get("tool_calls"):
+        if not message.get("tool_calls") and (
+            require_each_action or not message.get("reasoning_content")
+        ):
             continue
         reasoning = message.get("reasoning_content", "")
-        if not isinstance(reasoning, str) or len(reasoning.strip()) < 40:
+        if not isinstance(reasoning, str) or (require_each_action and len(reasoning.strip()) < 40):
             errors.append("missing_nontrivial_reasoning:" + str(index))
+            continue
+        if not reasoning:
             continue
         prefix = tokenizer.apply_chat_template(
             messages[:index],

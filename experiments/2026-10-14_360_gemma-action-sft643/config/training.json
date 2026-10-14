@@ -1,0 +1,13 @@
+{
+  "base": "/data/projects/ryzhichkin/gemma4-developer-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+  "rank": 16,
+  "alpha": 32,
+  "seed": 20261014,
+  "max_length": 32768,
+  "gradient_accumulation_steps": 4,
+  "epochs": 1,
+  "learning_rate": 0.0001,
+  "data": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/training/20261014/action-sft-campaign-v6/data/train.jsonl",
+  "data_sha256": "f1c0c4dc79bd529a545235a4ed575c75f68b1428065453747ef2865952c80103",
+  "output": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-14_360_gemma-action-sft643/artifacts/training"
+}

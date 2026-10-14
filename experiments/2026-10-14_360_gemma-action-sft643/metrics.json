@@ -1,0 +1,10 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-14_360_gemma-action-sft643",
+  "status": "running",
+  "incomplete": true,
+  "decision": "pending",
+  "derived": null,
+  "started_at_utc": "2026-10-14T14:49:27.071744+00:00",
+  "finished_at_utc": null
+}

@@ -400,7 +400,13 @@ def launch_study(root: Path, specification: Path, *, base_port: int = 8440) -> N
             evaluation_sdk=evaluation_sdk,
         )
         probes.append(probe)
-    servers, startup_s = start_servers(root, diagnostic, base_port, parser_overlay)
+    adapters = spec.get("serving_adapters")
+    if adapters:
+        for name, path in adapters.items():
+            adapter = Path(path)
+            if tree_digest(adapter) != spec["serving_adapter_hashes"][name]:
+                raise ValueError("Serving adapter differs from the frozen study specification")
+    servers, startup_s = start_servers(root, diagnostic, base_port, parser_overlay, adapters)
     ports = list(range(base_port, base_port + 4))
     state: dict[str, Any] = {
         "pid": os.getpid(),

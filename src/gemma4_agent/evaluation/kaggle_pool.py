@@ -147,6 +147,9 @@ def prepare(
     (run / "splits/eval_ids.txt").write_text("\n".join(ids) + "\n")
     source = json.loads((candidate.parent / "candidate_source.json").read_text())
     budgets = source["evaluation_budgets"]
+    from adk_submission import discover_adapters  # ty: ignore[unresolved-import]
+
+    declared_adapters = sorted(discover_adapters(str(candidate)).adapters)
     plan = {
         "schema_version": "runtime_diagnostic_v1" if diagnostic else "experiment_v2",
         "exp_id": run.name,
@@ -162,6 +165,7 @@ def prepare(
             "Bundled declarative ADK transfer, sandbox skill tools and common batched runner; substitutions recorded, no individual causal claim",
         ),
         "variant": source.get("variant", "original"),
+        "declared_adapters": declared_adapters,
         "development_cohort": source.get("development_cohort"),
         "common_runtime_change": source.get("common_runtime_change"),
         "evaluation_sdk_sha256": tree_digest(run / "config/evaluation-sdk")
@@ -538,7 +542,11 @@ def reusable_probe(old: Path, current: Path, fixture_id: str) -> bool:
 
 
 def start_servers(
-    root: Path, diagnostic: Path, base_port: int, parser_overlay: Path | None = None
+    root: Path,
+    diagnostic: Path,
+    base_port: int,
+    parser_overlay: Path | None = None,
+    adapters: dict[str, str] | None = None,
 ) -> tuple[list[Any], float]:
     """Start four identical TP1 servers on GPUs 4-7 for research or technical profiling."""
     from adk_submission import VllmConfig, VllmServer  # ty: ignore[unresolved-import]
@@ -550,14 +558,15 @@ def start_servers(
     for gpu, port in zip([4, 5, 6, 7], ports, strict=True):
         server = VllmServer(
             VllmConfig(
-                model=str(MODEL),
+                model=str(root / "models/gemma-4-31b-it-qat-w4a16-ct"),
                 port=port,
                 host="127.0.0.1",
                 tool_call_parser="gemma4",
                 reasoning_parser="gemma4",
                 max_model_len=32768,
                 dtype="bfloat16",
-                enable_lora=False,
+                enable_lora=bool(adapters),
+                max_lora_rank=128,
                 tensor_parallel_size=1,
                 gpu_memory_utilization=0.90,
                 startup_timeout=1200,
@@ -567,7 +576,8 @@ def start_servers(
                     "--served-model-name",
                     "gemma-4-31b-it-qat-w4a16-ct",
                 ],
-            )
+            ),
+            lora_modules=adapters,
         )
         server.log_path = str(diagnostic / f"vllm-gpu{gpu}.log")
         apply_serving_overlay(server, overlay)

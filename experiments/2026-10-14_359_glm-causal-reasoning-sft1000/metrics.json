@@ -1,14 +1,19 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-14_359_glm-causal-reasoning-sft1000",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "planned": 1000,
-  "completed": 0,
+  "completed": 63,
   "accepted": null,
   "decision": "pending",
   "derived": null,
   "reasoning_targets": true,
   "controller_pid": 2771819,
-  "started_at_utc": "2026-10-14T00:55:49.195674+00:00"
+  "started_at_utc": "2026-10-14T00:55:49.195674+00:00",
+  "provisional_accepted": 37,
+  "finished_at_utc": "2026-10-14T08:00:24.481051+00:00",
+  "stop_reason": "Stopped at the direct user request; preserve all collected evidence and unknown interrupted provider usage. No automatic restart.",
+  "final_independent_audit_complete": false,
+  "interrupted_usage_unknown": true
 }

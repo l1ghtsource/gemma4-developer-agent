@@ -244,6 +244,17 @@ class NativeSandbox:
 
     def stop(self, container: str) -> None:
         result = self.docker("rm", "-f", container, timeout=30)
+        if (
+            result.returncode
+            and "removal of container" in result.stderr
+            and "already in progress" in result.stderr
+        ):
+            for _ in range(30):
+                inspected = self.docker("inspect", container, timeout=10)
+                if inspected.returncode and "No such" in inspected.stderr:
+                    self.containers.discard(container)
+                    return
+                time.sleep(1)
         if result.returncode and "No such container" not in result.stderr:
             raise RuntimeError(result.stderr)
         self.containers.discard(container)

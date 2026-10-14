@@ -22,7 +22,11 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
     os.environ.pop("SWE_L4_PACE", None)
     namespace = runpy.run_path(str(backend), run_name="external_validation_backend")
     namespace["_execute"].__globals__["ISOLATE"] = backend.with_name("isolate-shared-locks.sh")
-    from adk_submission import ModelRegistry, validate_directory  # ty: ignore[unresolved-import]
+    from adk_submission import (  # ty: ignore[unresolved-import]
+        ModelRegistry,
+        discover_adapters,
+        validate_directory,
+    )
     from google.adk.agents.context_cache_config import (  # ty: ignore[unresolved-import]
         ContextCacheConfig,
     )
@@ -102,6 +106,22 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
             num_retries=0,
         ),
     )
+    adapters = discover_adapters(str(submission))
+    declared = plan.get("declared_adapters", [])
+    if sorted(adapters.adapters) != declared:
+        raise ValueError("Candidate adapters differ from the frozen registration")
+    for name in declared:
+        models.register(
+            name,
+            LiteLlm(
+                model="openai/" + name,
+                api_base=f"http://127.0.0.1:{port}/v1",
+                api_key="EMPTY",
+                client=provider_client,
+                timeout=1900,
+                num_retries=0,
+            ),
+        )
     clock = L4Clock()
     skill_clock = plan["effective_config"].get("skill_executor_clock", "stock_h200_wall")
     if skill_clock not in {"stock_h200_wall", "virtual_l4_task_origin_v1"}:
@@ -113,6 +133,7 @@ async def evaluate_job(root: Path, run: Path, iid: str, port: int, backend: Path
         results_dir=output / "evaluator",
         submission_dir=submission,
         models=models,
+        adapter_manifest=adapters,
         budget=EvaluationBudget(
             time_minutes=budgets["max_time_minutes"],
             tool_calls=budgets["max_tool_calls"],

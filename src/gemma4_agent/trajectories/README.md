@@ -1,5 +1,63 @@
 # Verified teacher trajectory factory
 
+## Natural online reasoning candidate
+
+The2026-10-14 candidate addresses observed version7 errors: unavailable-prefix model
+names, reasoning that describes a different action, repeated diagnosis, inadequate
+print-only checks and required issue work left unfinished. The stopped
+[359 records](../../../experiments/2026-10-14_359_glm-causal-reasoning-sft1000/experiment.md)
+and their automatic outcomes remain unchanged. Saved-artifact audits establish
+structural lineage; they do not certify semantic quality.
+
+The [natural factory](natural_factory.py) retains eligibility and a reference-aware
+expert solve, then obtains a shorter demonstration by **independent public re-solving**.
+This is a declared architectural alternative to deleting actions from the expert
+trajectory. The compact solver receives only the original issue, public policy and
+its own actual observations in a new clean base container. No expert reasoning,
+action plan, reference patch, hints or verifier feedback enters that solver. Reasoning
+and action are generated together online; raw provider text becomes the target with
+no reconstructed annotations. Failed attempts remain recorded, and retries start
+fresh without privileged repair feedback.
+
+The actual compact path is replayed from clean base with unchanged reasoning/actions
+and newly executed observations. Original compact and replay patches each require
+two native checks. Public-prefix critics check each generated response against only
+earlier real messages; two full public reviews separately enumerate every original
+issue obligation and inspect assertions, mocks and completion. A missing required
+feature cannot pass merely as a final limitation. No model review guarantees freedom
+from semantic errors. Independent audits bind original responses to exact public
+requests, replay observations to tool ledgers, critic answers to provider bytes,
+native verdicts to JUnit and masks/budgets to Gemma's actual tokenizer. Observations
+stay masked; original generated reasoning and actions receive loss.
+Routine tool navigation may have no thinking; no missing thought is reconstructed.
+The full trajectory needs at least64 genuine Gemma-tokenized reasoning tokens and
+both complete critics must find substantive diagnosis, edit and check reasoning.
+
+Policies are [online solving](prompts/natural_rollout.md),
+[prefix review](prompts/natural_prefix_review.md) and
+[complete review](prompts/natural_trace_review.md). CLI:
+`python -m scripts.trajectories.natural --root PARENT --output FROZEN_RUN --policies POLICIES`.
+The output registration pins source/policy bytes, settings, parent manifest, IDs and
+worker count. Diagnostic expert reuse is explicit and excluded from research yield.
+Actual positive/negative model, replay, verification and audit gates must pass before
+a separately frozen full collection. CPU tests are mechanism tests, not data quality
+or trained Gemma improvement. No training or deployment is part of this component.
+The controller runs a final independent audit of all producer acceptances and writes
+the complete outcome funnel, failures, retry counts, export hash and fresh provider
+cost. Diagnostic exports remain explicitly marked and cannot become research records.
+Copied expert evidence and its original costs are kept separate from fresh calls.
+Original and replay ledgers, workspace guards, eligibility, identity and loss masks
+are recomputed; per-record manual selection is not an export stage.
+
+This candidate draws an architectural distinction also relevant to
+[HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
+trajectory, while synthesizing explanation after action selection creates different
+supervision. We do not reproduce HHD's hint-conditioned training. The
+[Open-SWE-Traces](https://arxiv.org/abs/2606.16038) paper also motivates preservation of
+real thinking and explicit filtering of solution extraction; its scores do not
+predict this factory's yield or Gemma benefit. This candidate remains unqualified
+until actual native compatibility gates and matched collection evidence complete.
+
 The active revision is version7, `rationale_mode=causal_reasoning`, requested on
 2026-10-13. The actions-only353/358 factories and every raw teacher reasoning journal
 remain preserved. Version7 adds genuine prefix-grounded reasoning and a factual

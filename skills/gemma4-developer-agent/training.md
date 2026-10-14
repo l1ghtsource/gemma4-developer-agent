@@ -1,8 +1,9 @@
 # Gemma post-training — after A+B and teacher factory C
 
-**No early SFT.** This is the stage D research queue, not permission to train now.
-Data contract: [mining.md](mining.md). Checkpoints use [cv_v1](validation.md):
-selection/external_selection, never repeated final evaluation. Primary sources:
+This is the stage D research queue. The active plan and direct user authorization
+determine when training starts. Data contract: [mining.md](mining.md).
+Current comparisons use the active [cv_v2](validation.md) external_dev protocol;
+protected historical cv_v1 feedback stays closed. Primary sources:
 [reference.md](reference.md). Published scores are not our results.
 
 ## Compatibility and export gate
@@ -95,7 +96,7 @@ versions. Measure H200 topology, tokens/s, batch/memory, rollout throughput, acc
 success/hour, queue/GPU utilization and checkpoint cost.
 
 Preregister learning-rate/rank/length/group-size budgets on development pools.
-Choose checkpoints using selection/external_selection; retain the baseline adapter.
+Preregister checkpoint choice and the permitted feedback protocol; retain the baseline adapter.
 Do not prescribe length/rank ladders or a compulsory SFT→DPO→KTO→RL chain.
 If RL infrastructure misses its resource/time stop rule, retain verified iterative SFT
 or justified preferences. Troubleshooting never consumes final.

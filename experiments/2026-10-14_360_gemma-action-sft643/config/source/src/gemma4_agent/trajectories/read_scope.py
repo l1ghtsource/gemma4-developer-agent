@@ -1,0 +1,107 @@
+import posixpath
+import shlex
+from pathlib import PurePosixPath
+from typing import Any
+
+
+def literal_investigation_paths(command: str) -> list[str]:
+    """Recognize literal shell reader paths, not interpreter execution or quoted search patterns."""
+    if any(value in command for value in ("\n", "\r", "`", "<", ">")):
+        return []
+    try:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|")
+        lexer.whitespace_split = True
+        parts: list[list[str]] = [[]]
+        for token in lexer:
+            if token and set(token) <= set(";&|"):
+                parts.append([])
+            else:
+                parts[-1].append(token)
+    except ValueError:
+        return []
+    paths: list[str] = []
+    directory = "/workspace"
+    for args in parts:
+        if not args:
+            continue
+        program = PurePosixPath(args[0]).name
+        if program == "cd" and len(args) == 2 and "$" not in args[1]:
+            directory = posixpath.normpath(posixpath.join(directory, args[1]))
+            continue
+        if program not in {"grep", "rg", "find", "cat", "head", "tail", "sed", "ls", "wc"}:
+            continue
+        operands: list[str] = []
+        explicit_patterns = False
+        index = 1
+        while index < len(args):
+            value = args[index]
+            if value in {"-e", "--regexp"} and program in {"grep", "rg", "sed"}:
+                explicit_patterns = True
+                index += 2
+                continue
+            if value in {"-f", "--file"} and program in {"grep", "rg", "sed"}:
+                explicit_patterns = True
+                if index + 1 < len(args):
+                    operands.append(args[index + 1])
+                index += 2
+                continue
+            valued_options = {
+                "-A",
+                "-B",
+                "-C",
+                "-m",
+                "-g",
+                "--glob",
+                "--type",
+                "--include",
+                "--exclude",
+                "--exclude-dir",
+                "--max-count",
+            }
+            if program in {"head", "tail"}:
+                valued_options |= {"-n", "-c"}
+            if value in valued_options:
+                index += 2
+                continue
+            if program == "find" and value.startswith("-"):
+                break
+            if not value.startswith("-"):
+                operands.append(value)
+            index += 1
+        if program in {"grep", "rg", "sed"} and not explicit_patterns and "--files" not in args:
+            operands = operands[1:]
+        paths.extend(
+            posixpath.normpath(posixpath.join(directory, value))
+            for value in operands
+            if not any(char in value for char in "$`><")
+        )
+    return paths
+
+
+def check_read_scope(ledger: list[dict[str, Any]], allowed_probes: set[str]) -> None:
+    """Reject known successful outside-repository lookups before retrying an invalid original."""
+    allowed = {posixpath.normpath(posixpath.join("/workspace", path)) for path in allowed_probes}
+    probe_folders = {posixpath.dirname(path) for path in allowed if path.startswith("/tmp/checks/")}
+    for index, row in enumerate(ledger):
+        result = row["result"]
+        if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
+            continue
+        if row["tool"] == "read_file":
+            paths = [posixpath.normpath(posixpath.join("/workspace", row["arguments"]["filepath"]))]
+        elif row["tool"] == "run_command":
+            paths = literal_investigation_paths(row["arguments"].get("command", ""))
+        else:
+            continue
+        for path in paths:
+            if (
+                path != "/workspace"
+                and not path.startswith("/workspace/")
+                and path not in allowed
+                and not any(
+                    path == folder or path.startswith(folder + "/") for folder in probe_folders
+                )
+            ):
+                raise ValueError(
+                    f"Repository source lookup outside the declared workspace scope at action {index}: {path}. "
+                    "Use observed repository code and public probes for the diagnosis; a fresh teacher attempt is required."
+                )

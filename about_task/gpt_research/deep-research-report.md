@@ -2,7 +2,7 @@
 
 Work order: **harness → prompts/skills → executable GitHub tasks → verified teacher
 trajectories → Gemma training**. Mining and environment design may support early
-validation; mass teacher rollouts wait for the A+B freeze. No early SFT.
+validation; explicit user steering determines the current phase and allocation.
 
 This plan owns research priorities and decision gates. Detailed validation is in
 [cv_v2](../../skills/gemma4-developer-agent/validation.md), run registration in
@@ -108,6 +108,41 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+On2026-10-14 the user authorized a diagnostic SFT comparison on the old358 action-only
+data, then reassigned our GPUs4–7 from GLM collection to training and a quick matched60
+external317 benchmark. Our GLM server was stopped; collection remains suspended until
+this comparison finishes. The independent unchanged358 audit confirms643/643 producer
+records from977/1000 completed tasks, with no added rejection. The training export has
+10,351,097 sequence tokens and2,081,190 target tokens, lengths3955–32744, no truncation,
+and no declared external317 ID/repo/owner overlap. It has no reasoning targets and is
+an old-data baseline, not the qualified new reasoning dataset. The current technical
+and conditional training controller is registered in
+`.runtime/diagnostics/training/20261014/action-sft-campaign-v6`; follow its actual status
+before any launch. Never duplicate it. Optimizer/export and actual adapter serving
+precede a four-GPU longest-sequence gate and one preregistered epoch of rank16 LoRA
+with Transformers/TRL on the exact QAT checkpoint dequantized to BF16. Benchmark both
+the final epoch and a contemporaneous no-LoRA control with the unchanged331 package
+and identical60 label-free selected external317 IDs, sampling and budgets. A60-task
+score is development evidence, not a full317 or independent quality score. Component
+usage is owned by [training](../../src/gemma4_agent/training/README.md).
+
+The new reasoning factory is suspended. Real capability inspection found a false AST
+explanation and unsupported failure-identity claims despite two accepting text critics.
+Its new deterministic factual inventory validates declared AST arguments, actual exits,
+visible pytest counts and paired failure IDs against strictly earlier public evidence.
+This implementation is not yet GLM-calibrated and must pass actual positive/negative
+and full native replay gates after SFT before any new collection. Keep the incorrect
+ssort diagnostic as a rejected semantic calibration case; mask capability is not
+training-quality approval. [SWE-Master](https://arxiv.org/html/2602.03411v1),
+[Hindsight Hint Distillation](https://arxiv.org/html/2605.11556v1) and
+[AutoCompact](https://arxiv.org/html/2610.02163v1) motivate real autonomous rollouts,
+execution feedback and learned context handling. Their published gains are not ours;
+no transferred hint/plan is included in the current independent public re-solving.
+
+The following paragraphs preserve preceding phase decisions and outcomes. Their
+earlier no-training restrictions are superseded only by the explicitly authorized
+old-action SFT comparison above; no publishing or submission is authorized.
+
 On2026-10-11 the user rejected the low-yield manual-selection factory and authorized
 a scalable automatic revision. The current gate is version6 eligibility limited to
 complete solution disclosure or essential issue/patch mismatch, real reference-aware
@@ -206,7 +241,20 @@ was stopped at977 terminal outcomes and643 producer acceptances, preserving orig
 retries, its storage-adapter continuation and interrupted unknown usage. These are
 partial action-SFT outcomes, not a final approved reasoning dataset. Never resume358.
 
-The active gate is actual GLM/native compatibility for version7 causal_reasoning,
+On2026-10-14 the user restored GPU access and authorized a new factory architecture.
+Stopped359 has63 terminal outcomes and37 independently audited producer records;
+semantic inspection found unavailable-prefix claims, rationale/action mismatch,
+repetition and unfinished original requirements. Preserve these outcomes. The current
+gate is actual positive/negative GLM/native compatibility for the separately frozen
+natural online-reasoning candidate: eligibility, private expert solve, independent
+short public re-solving and fresh replay, then automatic public semantic/native and
+lineage/token/mask audits. All public reasoning is actual model output generated before
+execution; no post-hoc rewriting or expert/reference context reaches that solver.
+Diagnostic expert reuse is declared and never becomes full-cohort yield. No manual
+per-record selection, training, publishing or submission is authorized. Component
+details belong in the [trajectory guide](../../src/gemma4_agent/trajectories/README.md#natural-online-reasoning-candidate).
+
+The preceding gate was actual GLM/native compatibility for version7 causal_reasoning,
 then a separately frozen fresh1000-task collection retaining358's exact task order,
 snapshots and environment identities. Restore substantive reasoning and final answers
 to actual Gemma loss targets. Prefix writers and automatic critics see only original

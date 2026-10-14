@@ -27,6 +27,7 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-14_360_gemma-action-sft643](2026-10-14_360_gemma-action-sft643/experiment.md) | Old action-SFT; paired60 cv_v2 queued | 643 training traces | — | running |
 | [2026-10-10_339_baseline-control360-regression](2026-10-10_339_baseline-control360-regression/experiment.md) | cv_v2 component_search, 360s | 106/159 observed | — | aborted; inconclusive |
 | [2026-10-10_340_baseline-contract-loop-early-skill360-regression](2026-10-10_340_baseline-contract-loop-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 106/159 observed | — | aborted; inconclusive |
 | [2026-10-10_341_baseline-contract-context-early-skill360-regression](2026-10-10_341_baseline-contract-context-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 105/159 observed | — | aborted; inconclusive |
@@ -399,4 +400,4 @@ Local-final blindness remains qualified; independent external_blind confirmation
 | [2026-10-12_356_evidence-review-compression100](2026-10-12_356_evidence-review-compression100/experiment.md) | Complete same100 saved originals, matched E/F arms | E55/100; F66/100 | Exact schema quotation recovers13, loses2; 200 outcomes, fresh usage complete | done; original negative-control label withdrawn, no semantic promotion |
 | [2026-10-12_357_issue-authority-compression100](2026-10-12_357_issue-authority-compression100/experiment.md) | Complete same100 saved originals, matched F/G arms | F63/100; G75/100 | Original-issue authority and bounded citation/JSON repair;16 gains/4 losses | done F63/100 G75/100; user selected353 for scale |
 | [2026-10-12_358_glm-restore76-sft1000](2026-10-12_358_glm-restore76-sft1000/experiment.md) | Frozen1000 mined tasks,591 families; fresh all stages | — | User-selected353 + audit-v4; same policies/budgets; reproduced76/100 | stopped977/1000;643 provisional action-only acceptances, final audit incomplete |
-| [2026-10-14_359_glm-causal-reasoning-sft1000](2026-10-14_359_glm-causal-reasoning-sft1000/experiment.md) | Exact358 fixed1000 IDs,591 families; fresh all stages | — | Verified reasoning/action SFT; prefix claim checks, real replay, target masks and native/semantic audits | running1000;8 workers on GPUs4–7 |
+| [2026-10-14_359_glm-causal-reasoning-sft1000](2026-10-14_359_glm-causal-reasoning-sft1000/experiment.md) | Exact358 fixed1000 IDs,591 families; fresh all stages | — | Verified reasoning/action SFT; prefix claim checks, real replay, target masks and native/semantic audits | stopped63/1000;37 provisional acceptances, final audit incomplete |
