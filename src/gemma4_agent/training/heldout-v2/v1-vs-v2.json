@@ -1,0 +1,89 @@
+{
+  "coverage": {
+    "selected": 200,
+    "control_done": 161,
+    "candidate_done": 161,
+    "shared": 161,
+    "only_control": [],
+    "only_candidate": []
+  },
+  "paired": {
+    "tasks": 161,
+    "control_resolved": 49,
+    "candidate_resolved": 51,
+    "gained": [
+      "boto__botocore-866",
+      "dask-contrib__dask-expr-901",
+      "microsoft__azuretre-2576",
+      "parquery__icontract-236",
+      "pytest-dev__pluggy-545",
+      "pythainlp__pythainlp-371",
+      "ross-rotordynamics__ross-371",
+      "zalando__patroni-1991"
+    ],
+    "lost": [
+      "executablebooks__myst-parser-925",
+      "hoburg__gpkit-791",
+      "jupyter__jupyter_client-1060",
+      "quansight__ragna-456",
+      "roskakori__pygount-57",
+      "sanic-org__sanic-ext-154"
+    ],
+    "net": 2
+  },
+  "interval": [
+    -6.0,
+    10.0
+  ],
+  "decision": "no_effect",
+  "control": {
+    "tasks": 161,
+    "resolved": 49,
+    "timeouts": 26,
+    "l4_seconds": {
+      "count": 161,
+      "median": 189.34099657565352,
+      "p90": 361.79989706771374
+    },
+    "tool_calls": {
+      "count": 161,
+      "median": 13.0,
+      "p90": 29.0
+    },
+    "output_tokens": {
+      "count": 161,
+      "median": 5336.0,
+      "p90": 10932.0
+    },
+    "summaries": {
+      "count": 161,
+      "median": 1.0,
+      "p90": 2.0
+    }
+  },
+  "candidate": {
+    "tasks": 161,
+    "resolved": 51,
+    "timeouts": 27,
+    "l4_seconds": {
+      "count": 161,
+      "median": 191.19286479547026,
+      "p90": 365.1016295703745
+    },
+    "tool_calls": {
+      "count": 161,
+      "median": 12.0,
+      "p90": 33.0
+    },
+    "output_tokens": {
+      "count": 161,
+      "median": 5615.0,
+      "p90": 11047.0
+    },
+    "summaries": {
+      "count": 161,
+      "median": 1.0,
+      "p90": 2.0
+    }
+  }
+}

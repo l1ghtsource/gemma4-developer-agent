@@ -1,0 +1,73 @@
+{
+  "models": [
+    "gemma-4-31b-it-qat-w4a16-ct",
+    "compact-v2"
+  ],
+  "identical": true,
+  "prompts": [
+    {
+      "key": "martinfleis__momepy-235:agent:0",
+      "identical": true,
+      "texts": {
+        "gemma-4-31b-it-qat-w4a16-ct": "thought\nThe user wants to handle NaNs in the `limit_range` function in the `momepy` library.\nCurrently, `limit_range` returns an empty array if there's a NaN. It should ignore NaNs instead.\n\nFirst, I need to find where `limit_",
+        "compact-v2": "thought\nThe user wants to handle NaNs in the `limit_range` function in the `momepy` library.\nCurrently, `limit_range` returns an empty array if there's a NaN. It should ignore NaNs instead.\n\nFirst, I need to find where `limit_"
+      }
+    },
+    {
+      "key": "martinfleis__momepy-235:summary:0",
+      "identical": true,
+      "texts": {
+        "gemma-4-31b-it-qat-w4a16-ct": "thought\nThe user wants a summary of the conversation between a user and an AI agent (`swe_agent`).\n\n`limit_range` in `momepy/utils.py` returns an empty array if the input `vals` contains NaNs because `np.percentile` returns NaN, and comparisons",
+        "compact-v2": "thought\nThe user wants a summary of the conversation between a user and an AI agent (`swe_agent`).\n\n`limit_range` in `momepy/utils.py` returns an empty array if the input `vals` contains NaNs because `np.percentile` returns NaN, and comparisons"
+      }
+    },
+    {
+      "key": "martinfleis__momepy-235:agent:1",
+      "identical": true,
+      "texts": {
+        "gemma-4-31b-it-qat-w4a16-ct": "thought\nThe import check passed. Now I'll submit the patch.\ncall:run_command{command:git status --short; python3 -m py_compile momepy/utils.py}",
+        "compact-v2": "thought\nThe import check passed. Now I'll submit the patch.\ncall:run_command{command:git status --short; python3 -m py_compile momepy/utils.py}"
+      }
+    },
+    {
+      "key": "samuelcolvin__pydantic-2366:agent:0",
+      "identical": true,
+      "texts": {
+        "gemma-4-31b-it-qat-w4a16-ct": "thought\nThe user is reporting a crash when using `BaseModel` in a module loaded via `importlib`.\nThe traceback points to `pydantic/typing.py` in `resolve_annotations`.\n\nTraceback:\n```\nTraceback (most recent call last):\n  File \"loader",
+        "compact-v2": "thought\nThe user is reporting a crash when using `BaseModel` in a module loaded via `importlib`.\nThe traceback points to `pydantic/typing.py` in `resolve_annotations`.\n\nTraceback:\n```\nTraceback (most recent call last):\n  File \"loader"
+      }
+    },
+    {
+      "key": "samuelcolvin__pydantic-2366:summary:0",
+      "identical": true,
+      "texts": {
+        "gemma-4-31b-it-qat-w4a16-ct": "thought\nThe user wants a summary of the conversation history between a user and an AI agent.\n\n1.  **Identify the core problem**: A crash occurs when using Pydantic's `BaseModel` in a module loaded via `importlib` because Pydantic tries to access the module in `",
+        "compact-v2": "thought\nThe user wants a summary of the conversation history between a user and an AI agent.\n\n1.  **Identify the core problem**: A crash occurs when using Pydantic's `BaseModel` in a module loaded via `importlib` because Pydantic tries to access the module in `"
+      }
+    },
+    {
+      "key": "samuelcolvin__pydantic-2366:agent:1",
+      "identical": true,
+      "texts": {
+        "gemma-4-31b-it-qat-w4a16-ct": "thought\nAll imports passed. Now I'm ready to submit.\ncall:run_command{command:git status --short; python3 -c 'import pydantic.typing; import pydantic.main; import pydantic.generics'}",
+        "compact-v2": "thought\nAll imports passed. Now I'm ready to submit.\ncall:run_command{command:git status --short; python3 -c 'import pydantic.typing; import pydantic.main; import pydantic.generics'}"
+      }
+    },
+    {
+      "key": "edgi-govdata-archiving__wayback-140:agent:0",
+      "identical": true,
+      "texts": {
+        "gemma-4-31b-it-qat-w4a16-ct": "thought\nThe user wants to reduce the default value of `search_calls_per_second` from 1.5 to 1.0 in the `wayback` library.\nAdditionally, they suggest adding logic to wait a minute when encountering a 429 (Too Many Requests) response.",
+        "compact-v2": "thought\nThe user wants to reduce the default value of `search_calls_per_second` from 1.5 to 1.0 in the `wayback` library.\nAdditionally, they suggest adding logic to wait a minute when encountering a 429 (Too Many Requests) response."
+      }
+    },
+    {
+      "key": "pallets__werkzeug-2771:agent:0",
+      "identical": true,
+      "texts": {
+        "gemma-4-31b-it-qat-w4a16-ct": "thought\nThe user wants to make `scrypt` the default password hashing method in Werkzeug.\nThe problem statement mentions that `scrypt` support was added in #2654, but it wasn't made the default because of PyPy support. Now it should be the default.\n\nI",
+        "compact-v2": "thought\nThe user wants to make `scrypt` the default password hashing method in Werkzeug.\nThe problem statement mentions that `scrypt` support was added in #2654, but it wasn't made the default because of PyPy support. Now it should be the default.\n\nI"
+      }
+    }
+  ]
+}

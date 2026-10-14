@@ -1,21 +1,169 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-14_361_compact-lora-v2-heldout",
-  "status": "planned",
-  "incomplete": true,
-  "started_at_utc": null,
-  "finished_at_utc": null,
+  "status": "done",
+  "incomplete": false,
+  "started_at_utc": "2026-10-14T16:38:00+00:00",
+  "finished_at_utc": "2026-10-14T17:45:00+00:00",
   "gate": {
     "selected": 200,
     "gate_passed": 161,
     "gate_failed": 39,
     "signal_threshold_net": 9
   },
-  "paired_comparison": null,
-  "control": null,
-  "candidate": null,
-  "reasoning_check": null,
-  "control_noise": null,
-  "decision": "pending",
-  "decision_reason": null
+  "paired_comparison": {
+    "paired": {
+      "tasks": 161,
+      "control_resolved": 54,
+      "candidate_resolved": 51,
+      "gained": [
+        "dask-contrib__dask-expr-901",
+        "github__issue-metrics-313",
+        "qiime2__qiime2-484",
+        "ross-rotordynamics__ross-371",
+        "sissbruecker__linkding-691",
+        "zalando__patroni-1991"
+      ],
+      "lost": [
+        "executablebooks__myst-parser-925",
+        "hoburg__gpkit-791",
+        "jupyter__jupyter_client-1060",
+        "jupyter__qtconsole-611",
+        "opensearch-project__opensearch-py-470",
+        "qchackers__tqec-309",
+        "quansight__ragna-456",
+        "roskakori__pygount-57",
+        "sanic-org__sanic-ext-154"
+      ],
+      "net": -3
+    },
+    "interval_95": [
+      -11.0,
+      5.0
+    ],
+    "coverage": {
+      "selected": 200,
+      "control_done": 161,
+      "candidate_done": 161,
+      "shared": 161,
+      "only_control": [],
+      "only_candidate": []
+    },
+    "bootstrap": {
+      "unit": "repository",
+      "replicates": 2000,
+      "seed": 548
+    }
+  },
+  "control": {
+    "tasks": 161,
+    "resolved": 54,
+    "timeouts": 31,
+    "l4_seconds": {
+      "count": 161,
+      "median": 209.9209933897209,
+      "p90": 372.7502012852406
+    },
+    "tool_calls": {
+      "count": 161,
+      "median": 14.0,
+      "p90": 30.0
+    },
+    "output_tokens": {
+      "count": 161,
+      "median": 6131.0,
+      "p90": 11256.0
+    },
+    "summaries": {
+      "count": 161,
+      "median": 1.0,
+      "p90": 2.0
+    }
+  },
+  "candidate": {
+    "tasks": 161,
+    "resolved": 51,
+    "timeouts": 27,
+    "l4_seconds": {
+      "count": 161,
+      "median": 191.19286479547026,
+      "p90": 365.1016295703745
+    },
+    "tool_calls": {
+      "count": 161,
+      "median": 12.0,
+      "p90": 33.0
+    },
+    "output_tokens": {
+      "count": 161,
+      "median": 5615.0,
+      "p90": 11047.0
+    },
+    "summaries": {
+      "count": 161,
+      "median": 1.0,
+      "p90": 2.0
+    }
+  },
+  "reasoning_check": {
+    "final_text_replies_with_reasoning": {
+      "control": "132/132",
+      "candidate": "135/135"
+    },
+    "compaction_summaries_with_reasoning": {
+      "control": "120/136",
+      "candidate": "132/132"
+    },
+    "ratio_candidate_to_control": {
+      "final_text_replies": 1.0,
+      "summaries": 1.133
+    },
+    "rule": "each candidate share >= 80% of the control share",
+    "passed": true,
+    "tool_call_turns": {
+      "control": "2727/2730, median reasoning 153 chars, 108 completion tokens",
+      "candidate": "2646/2646, median reasoning 114 chars, 84 completion tokens"
+    }
+  },
+  "control_noise": {
+    "control_356_resolved": 51,
+    "control_361_resolved": 54,
+    "gained": 8,
+    "lost": 5,
+    "net": 3,
+    "interval_95": [
+      -4.0,
+      10.0
+    ]
+  },
+  "decision": "inconclusive",
+  "decision_reason": "Registered rule: net -3 of 161 (6 gained, 9 lost) is within \u00b15% of n and the repository-cluster 95% interval -11 to +5 includes zero \u2014 no detectable effect on resolved tasks; the registered reasoning check passed (replies and summaries reason as often as the control).",
+  "routing": {
+    "control_requests_base_model": 2998,
+    "candidate_requests_compact_v2": 2915
+  },
+  "previous_adapter": {
+    "compact_v1_resolved_356": 49,
+    "compact_v2_resolved": 51,
+    "net": 2,
+    "interval_95": [
+      -6.0,
+      10.0
+    ],
+    "note": "different runs; descriptive"
+  },
+  "exploratory_not_preregistered": {
+    "output_tokens_per_task": {
+      "candidate_fewer": 100,
+      "candidate_more": 61,
+      "sign_test_p": 0.0026
+    },
+    "timeouts_discordant": {
+      "control_only": 14,
+      "candidate_only": 10,
+      "both": 17,
+      "sign_test_p": 0.5413
+    },
+    "resolved_discordant_sign_test_p": 0.6072
+  }
 }

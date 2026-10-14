@@ -1,0 +1,90 @@
+{
+  "coverage": {
+    "selected": 200,
+    "control_done": 161,
+    "candidate_done": 161,
+    "shared": 161,
+    "only_control": [],
+    "only_candidate": []
+  },
+  "paired": {
+    "tasks": 161,
+    "control_resolved": 54,
+    "candidate_resolved": 51,
+    "gained": [
+      "dask-contrib__dask-expr-901",
+      "github__issue-metrics-313",
+      "qiime2__qiime2-484",
+      "ross-rotordynamics__ross-371",
+      "sissbruecker__linkding-691",
+      "zalando__patroni-1991"
+    ],
+    "lost": [
+      "executablebooks__myst-parser-925",
+      "hoburg__gpkit-791",
+      "jupyter__jupyter_client-1060",
+      "jupyter__qtconsole-611",
+      "opensearch-project__opensearch-py-470",
+      "qchackers__tqec-309",
+      "quansight__ragna-456",
+      "roskakori__pygount-57",
+      "sanic-org__sanic-ext-154"
+    ],
+    "net": -3
+  },
+  "interval": [
+    -11.0,
+    5.0
+  ],
+  "decision": "no_effect",
+  "control": {
+    "tasks": 161,
+    "resolved": 54,
+    "timeouts": 31,
+    "l4_seconds": {
+      "count": 161,
+      "median": 209.9209933897209,
+      "p90": 372.7502012852406
+    },
+    "tool_calls": {
+      "count": 161,
+      "median": 14.0,
+      "p90": 30.0
+    },
+    "output_tokens": {
+      "count": 161,
+      "median": 6131.0,
+      "p90": 11256.0
+    },
+    "summaries": {
+      "count": 161,
+      "median": 1.0,
+      "p90": 2.0
+    }
+  },
+  "candidate": {
+    "tasks": 161,
+    "resolved": 51,
+    "timeouts": 27,
+    "l4_seconds": {
+      "count": 161,
+      "median": 191.19286479547026,
+      "p90": 365.1016295703745
+    },
+    "tool_calls": {
+      "count": 161,
+      "median": 12.0,
+      "p90": 33.0
+    },
+    "output_tokens": {
+      "count": 161,
+      "median": 5615.0,
+      "p90": 11047.0
+    },
+    "summaries": {
+      "count": 161,
+      "median": 1.0,
+      "p90": 2.0
+    }
+  }
+}

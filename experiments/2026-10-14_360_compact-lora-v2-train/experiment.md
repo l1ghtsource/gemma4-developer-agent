@@ -29,8 +29,19 @@ fixed in commit `1b75ccd` before execution.
 
 ## Results from artifacts
 
-Pending.
+| Metric | Value |
+|---|---|
+| Steps / wall time | 81 optimizer steps (27 per epoch), 3 × 88 min, 90 trained tokens/s |
+| Mean step loss by epoch | 0.176, 0.130, 0.114 (355: 0.230, 0.156, 0.125); first step 0.170 at learning rate 2.5e-5 |
+| Adapter | epoch 3, 489,840,816 bytes, rank 16, 410 modules, SHA-256 `82c50469…`; competition checks pass |
+| Zero adapter | The zeroed copy, served as `compact-v2`, gives greedy completions identical to the base model on 8 of 8 prompts |
+| vLLM KV cache per H100 with LoRA | 54,144 tokens, as in 355 |
+| Reply check on 8 dataset prompts (not registered) | Reasoning before 4 of 4 summaries and 4 of 4 final replies ([reply-check.json](../../src/gemma4_agent/training/compact-v2/reply-check.json)) |
+
+Log: [train_log.jsonl](../../src/gemma4_agent/training/compact-v2/train_log.jsonl). Loss is
+not evidence of a solve-rate gain.
 
 ## Failure analysis and decision
 
-Pending; decided with experiment 361.
+Decision `inconclusive`, together with experiment 361: the fixed mask restored reasoning
+before text replies, but the adapter has no detectable effect on resolved tasks.

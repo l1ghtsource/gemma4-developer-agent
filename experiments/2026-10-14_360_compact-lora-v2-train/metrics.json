@@ -1,10 +1,10 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-14_360_compact-lora-v2-train",
-  "status": "running",
-  "incomplete": true,
+  "status": "done",
+  "incomplete": false,
   "started_at_utc": "2026-10-14T11:10:00+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-14T15:37:00+00:00",
   "examples": {
     "rows": 217,
     "used": 211,
@@ -19,9 +19,59 @@
       "untrained_without_reasoning": 43
     }
   },
-  "training": null,
-  "adapter": null,
-  "serving": null,
-  "decision": "pending",
-  "decision_reason": null
+  "training": {
+    "optimizer_steps": 81,
+    "epochs": {
+      "1": {
+        "steps": 27,
+        "mean_step_loss": 0.1763,
+        "trained_tokens": 475141,
+        "seconds": 5303,
+        "trained_tokens_per_second": 89.6
+      },
+      "2": {
+        "steps": 27,
+        "mean_step_loss": 0.1304,
+        "trained_tokens": 475141,
+        "seconds": 5302,
+        "trained_tokens_per_second": 89.6
+      },
+      "3": {
+        "steps": 27,
+        "mean_step_loss": 0.1142,
+        "trained_tokens": 475141,
+        "seconds": 5301,
+        "trained_tokens_per_second": 89.6
+      }
+    },
+    "first_step": {
+      "loss": 0.1704,
+      "learning_rate": 2.5e-05
+    },
+    "last_step": {
+      "loss": 0.2479,
+      "learning_rate": 4.161003277085573e-08
+    },
+    "wall_seconds": 15906,
+    "gpu_memory_used_mib_at_step_2": {
+      "6": 56520,
+      "7": 74368
+    }
+  },
+  "adapter": {
+    "adapter_model_bytes": 489840816,
+    "adapter_model_sha256": "82c504691cec7a4dcde5258b6571cba7ce9cf7d50a0defcbed26d589010a0b22",
+    "adapter_config_sha256": "3c16a0795e7a66724950af188d9665439a7ffeaffcc14a171bfa72c58fe5a41e",
+    "rank": 16,
+    "lora_modules": 410,
+    "check_adapter": "ok",
+    "name": "compact-v2"
+  },
+  "serving": {
+    "zero_adapter_identical_greedy_completions": "8 of 8 (zeroed copy served as compact-v2)",
+    "kv_cache_tokens_per_gpu_with_lora": 54144,
+    "reply_check_not_registered": "compact-v2 reasoned before 4 of 4 summaries and 4 of 4 final replies of dataset prompts"
+  },
+  "decision": "inconclusive",
+  "decision_reason": "With experiment 361: the mask fix restored reasoning before text replies, but there is no detectable effect on resolved tasks."
 }

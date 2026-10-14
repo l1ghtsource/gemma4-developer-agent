@@ -1,0 +1,66 @@
+{
+ "control": {
+  "models": {
+   "gemma-4-31b-it-qat-w4a16-ct": 2998
+  },
+  "request_kinds": {
+   "agent": 2862,
+   "official_compaction": 136
+  },
+  "responses": {
+   "agent:stop": {
+    "n": 132,
+    "with_reasoning": 132,
+    "median_reasoning_chars": 231.0,
+    "median_completion_tokens": 219.0
+   },
+   "agent:tool_calls": {
+    "n": 2730,
+    "with_reasoning": 2727,
+    "median_reasoning_chars": 153.0,
+    "median_completion_tokens": 108.0
+   },
+   "official_compaction:stop": {
+    "n": 136,
+    "with_reasoning": 120,
+    "median_reasoning_chars": 1595.5,
+    "median_completion_tokens": 771.0
+   }
+  }
+ },
+ "adapter": {
+  "models": {
+   "compact-v2": 2915
+  },
+  "request_kinds": {
+   "agent": 2782,
+   "official_compaction": 133
+  },
+  "responses": {
+   "agent:length": {
+    "n": 1,
+    "with_reasoning": 1,
+    "median_reasoning_chars": 10997,
+    "median_completion_tokens": 8192
+   },
+   "agent:stop": {
+    "n": 135,
+    "with_reasoning": 135,
+    "median_reasoning_chars": 240,
+    "median_completion_tokens": 217
+   },
+   "agent:tool_calls": {
+    "n": 2646,
+    "with_reasoning": 2646,
+    "median_reasoning_chars": 114.0,
+    "median_completion_tokens": 84.0
+   },
+   "official_compaction:stop": {
+    "n": 132,
+    "with_reasoning": 132,
+    "median_reasoning_chars": 1684.5,
+    "median_completion_tokens": 801.0
+   }
+  }
+ }
+}

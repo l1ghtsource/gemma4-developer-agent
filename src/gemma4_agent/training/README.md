@@ -1,7 +1,7 @@
 # LoRA signal check on compact traces
 
-Status: compact-v1 run on 2026-10-12, no detectable effect (inconclusive); compact-v2 with
-the reply mask fixed is running (experiments 360 and 361). See [Result](#result).
+Status: compact-v1 (2026-10-12) and compact-v2 with the reply mask fixed (2026-10-14) both
+show no detectable effect on resolved tasks (inconclusive). See [Result](#result).
 
 This module fine-tunes a LoRA adapter for the scored Gemma model on the compact-trace
 dataset from [traces](../traces/README.md) and measures it against the untuned model on
@@ -240,6 +240,29 @@ Evidence files: [compact-v1/](compact-v1/) (training log, examples summary, pari
 zero-adapter and format checks) and [heldout-v1/](heldout-v1/) (report, metrics, reasoning
 audit).
 
+### compact-v2: reply mask fixed
+
+Experiments [360](../../../experiments/2026-10-14_360_compact-lora-v2-train/experiment.md)
+(training) and [361](../../../experiments/2026-10-14_361_compact-lora-v2-heldout/experiment.md)
+(evaluation), run on 2026-10-14 with the mask described in
+[Rendering and loss mask](#rendering-and-loss-mask) and the corrected schedule ends; data,
+hyperparameters and seed as compact-v1. Training used 211 rows (475,141 trained tokens) and
+lowered the mean step loss from 0.176 to 0.114 over three epochs.
+
+| Arm | Resolved | Timeouts | Final replies with reasoning | Summaries with reasoning |
+|---|---:|---:|---:|---:|
+| Control (exp331 package, run again) | 54 | 31 | 132 / 132 | 120 / 136 |
+| Candidate (+ compact-v2) | 51 | 27 | 135 / 135 | 132 / 132 |
+
+The candidate gained 6 tasks and lost 9 (net −3; interval −11 to +5): no detectable effect,
+recorded as `inconclusive`. The two control runs, 356 and 361, differ by +3 tasks (interval
+−4 to +10), which is the run-to-run noise of one rollout per task. The registered reasoning
+check passed, so the fix removed the thought skipping of compact-v1. Not registered: the
+adapter still writes shorter thoughts on tool-call turns (median 114 against 153 characters)
+and fewer output tokens on 100 of 161 tasks (sign test p = 0.003). The pilot-v2 traces teach
+Gemma to think more briefly, not to solve more tasks; more data or a stronger teacher comes
+before more training. Evidence: [compact-v2/](compact-v2/) and [heldout-v2/](heldout-v2/).
+
 ## Reproduce
 
 Commands of the run on the GPU server, from the repository root (the run copied the epoch-3
@@ -260,10 +283,10 @@ $TR parity-compare --reference $T/parity-reference.json --served $T/parity-serve
 $TR train --model-dir $M --examples $T/examples.jsonl --output $T/run --gpus 6,7
 $TR check-adapter --adapter $T/run/epoch-3
 $TR zero-adapter --source $T/run/epoch-3 --target $T/zero
-$TR package --control CONTROL_PACKAGE --adapter $T/zero --output $T/pkg-zero
+$TR package --control CONTROL_PACKAGE --adapter $T/zero --output $T/pkg-zero --name compact-v2
 $EV serve --campaign $T/serve-zero --gpus 6,7 --base-port 8600 --adapters-from $T/pkg-zero
-$TR same-completions --examples $T/examples.jsonl --port 8600 --prompts 8 --tokens 64 --models gemma-4-31b-it-qat-w4a16-ct,compact-v1 --output $T/zero-check.json
-$TR package --control CONTROL_PACKAGE --adapter $T/run/epoch-3 --output $T/pkg-candidate
+$TR same-completions --examples $T/examples.jsonl --port 8600 --prompts 8 --tokens 64 --models gemma-4-31b-it-qat-w4a16-ct,compact-v2 --output $T/zero-check.json
+$TR package --control CONTROL_PACKAGE --adapter $T/run/epoch-3 --output $T/pkg-candidate --name compact-v2
 $EV serve --campaign $T/serve-candidate --gpus 6,7 --base-port 8600 --adapters-from $T/pkg-candidate
 $EV rollout --campaign CONTROL_CAMPAIGN --submission CONTROL_PACKAGE --unbounded-samples 0 --workers 12
 $EV rollout --campaign ADAPTER_CAMPAIGN --submission $T/pkg-candidate --unbounded-samples 0 --workers 12

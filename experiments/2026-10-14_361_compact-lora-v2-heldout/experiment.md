@@ -19,8 +19,41 @@ Adapter: [360](../2026-10-14_360_compact-lora-v2-train/experiment.md). Parent ev
 
 ## Results from artifacts
 
-Pending.
+Both arms ran 2026-10-14 16:38–17:45 UTC on the same two LoRA-enabled servers; the request
+audits show all 2,998 control requests named the base model and all 2,915 candidate
+requests named `compact-v2`. Report:
+[report.md](../../src/gemma4_agent/training/heldout-v2/report.md); observations:
+[per_task.jsonl](per_task.jsonl).
+
+| Metric | Control (exp331 package) | Candidate (+ compact-v2) | Paired |
+|---|---:|---:|---|
+| Resolved / n | 54 / 161 | 51 / 161 | 6 gained, 9 lost, net −3; 95% repository-cluster interval −11 to +5 |
+| Timeouts (6.0 min session) | 31 | 27 | 14 control-only, 10 candidate-only |
+| L4 seconds median | 209.9 | 191.2 | |
+| Tool calls median | 14 | 12 | |
+| Output tokens median | 6,131 | 5,615 | fewer in 100 of 161 tasks |
+
+Registered secondary checks:
+
+| Check | Result |
+|---|---|
+| Reasoning before text replies ([audit](../../src/gemma4_agent/training/heldout-v2/reasoning-audit.json)) | Final replies 135 of 135 vs control 132 of 132; compaction summaries 132 of 132 vs 120 of 136. Both candidate shares are at least 80% of the control's: passed (356 with compact-v1: 1 of 138 and 6 of 144) |
+| Run-to-run noise: this control vs the 356 control | 54 vs 51 resolved; 8 gained, 5 lost, net +3; interval −4 to +10 ([control-noise.json](../../src/gemma4_agent/training/heldout-v2/control-noise.json)) |
+| compact-v2 vs the 356 compact-v1 arm (descriptive) | 51 vs 49 resolved; net +2; interval −6 to +10 ([v1-vs-v2.json](../../src/gemma4_agent/training/heldout-v2/v1-vs-v2.json)) |
 
 ## Failure analysis and decision
 
-Pending.
+Decision `inconclusive` under the registered rule: net −3 of 161 is within ±5% of `n` and
+the interval includes zero, so compact-v2 has no detectable effect on resolved tasks and is
+not a submission candidate. The two control runs differ by 3 tasks in the other direction,
+so differences of this size are run-to-run noise with one rollout per task.
+
+The mask fix worked: the adapter now reasons before every final reply and summary. Not
+registered: it still writes shorter thoughts on tool-call turns (median 114 against 153
+characters) and fewer output tokens per task (100 of 161 tasks, sign test p = 0.003);
+timeouts do not differ (10 against 14 discordant tasks, p = 0.54). The pilot-v2 traces teach
+Gemma to think more briefly, not to solve more tasks.
+
+Limitations: one rollout per task and arm; held-out tasks come from the same dataset as the
+training data, so the result is not comparable with cv_v2; LoRA serving on L4 was not
+measured. Next: more data or a stronger teacher before more training on these traces.

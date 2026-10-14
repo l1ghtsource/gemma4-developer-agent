@@ -1,0 +1,122 @@
+[
+ {
+  "key": "martinfleis__momepy-235:agent",
+  "base": {
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_chars": 623,
+   "tool_calls": 0
+  },
+  "compact-v2": {
+   "finish": "stop",
+   "reasoning_chars": 3769,
+   "content_chars": 748,
+   "tool_calls": 0
+  }
+ },
+ {
+  "key": "samuelcolvin__pydantic-2366:agent",
+  "base": {
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_chars": 962,
+   "tool_calls": 0
+  },
+  "compact-v2": {
+   "finish": "tool_calls",
+   "reasoning_chars": 709,
+   "content_chars": 0,
+   "tool_calls": 1
+  }
+ },
+ {
+  "key": "edgi-govdata-archiving__wayback-140:agent",
+  "base": {
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_chars": 513,
+   "tool_calls": 0
+  },
+  "compact-v2": {
+   "finish": "stop",
+   "reasoning_chars": 577,
+   "content_chars": 361,
+   "tool_calls": 0
+  }
+ },
+ {
+  "key": "pallets__werkzeug-2771:agent",
+  "base": {
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_chars": 554,
+   "tool_calls": 0
+  },
+  "compact-v2": {
+   "finish": "stop",
+   "reasoning_chars": 407,
+   "content_chars": 223,
+   "tool_calls": 0
+  }
+ },
+ {
+  "key": "martinfleis__momepy-235:summary",
+  "base": {
+   "finish": "stop",
+   "reasoning_chars": 1549,
+   "content_chars": 1257,
+   "tool_calls": 0
+  },
+  "compact-v2": {
+   "finish": "stop",
+   "reasoning_chars": 1643,
+   "content_chars": 1591,
+   "tool_calls": 0
+  }
+ },
+ {
+  "key": "samuelcolvin__pydantic-2366:summary",
+  "base": {
+   "finish": "stop",
+   "reasoning_chars": 1200,
+   "content_chars": 1467,
+   "tool_calls": 0
+  },
+  "compact-v2": {
+   "finish": "stop",
+   "reasoning_chars": 1218,
+   "content_chars": 1388,
+   "tool_calls": 0
+  }
+ },
+ {
+  "key": "pyccel__pyccel-2230:summary",
+  "base": {
+   "finish": "stop",
+   "reasoning_chars": 2208,
+   "content_chars": 1395,
+   "tool_calls": 0
+  },
+  "compact-v2": {
+   "finish": "stop",
+   "reasoning_chars": 1719,
+   "content_chars": 1292,
+   "tool_calls": 0
+  }
+ },
+ {
+  "key": "qiskit__qiskit-terra-7933:summary",
+  "base": {
+   "finish": "stop",
+   "reasoning_chars": 1692,
+   "content_chars": 939,
+   "tool_calls": 0
+  },
+  "compact-v2": {
+   "finish": "stop",
+   "reasoning_chars": 1678,
+   "content_chars": 1174,
+   "tool_calls": 0
+  }
+ }
+]
