@@ -2,7 +2,9 @@ import json
 
 import pytest
 
-from gemma4_agent.trajectories.factual import FactualClaim, validate_fact
+from gemma4_agent.trajectories.contracts import CollectionConfig
+from gemma4_agent.trajectories.factual import FactualClaim, factual_request, validate_fact
+from gemma4_agent.trajectories.structured import stage_response_format
 
 
 def claim(**kwargs: object) -> FactualClaim:
@@ -142,3 +144,21 @@ def test_factual_compiler_cannot_silently_repair_an_incorrect_claim(kind: str) -
     )
     with pytest.raises(ValueError, match="actual claim quote"):
         validate_fact(compiled, rows)
+
+
+def test_factual_schema_limits_indices_to_actual_message_roles() -> None:
+    rows = messages()
+    rows.insert(2, {"role": "tool", "content": "actual preceding observation"})
+    request = factual_request("original issue", rows, "policy")
+    numbered = json.loads(request[-1]["content"])["public_trajectory"]
+    assert [row["message_index"] for row in numbered] == list(range(4))
+    assert [{k: v for k, v in row.items() if k != "message_index"} for row in numbered] == rows
+    config = CollectionConfig(
+        docker_host="unix:///tmp/fixture.sock",
+        gemma_tokenizer="fixture",
+        structured_output="json_schema",
+    )
+    schema = stage_response_format(config, request)["json_schema"]["schema"]
+    properties = schema["$defs"]["FactualClaim"]["properties"]
+    assert properties["message_index"]["enum"] == [3]
+    assert properties["evidence_indices"]["items"]["enum"] == [1, 2]

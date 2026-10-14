@@ -18,6 +18,18 @@ def stage_response_format(
     payload = json.loads(messages[-1]["content"])
     schema = deepcopy(payload["output_schema"])
     definitions = schema.get("$defs", {})
+    if "FactualClaim" in definitions and "public_trajectory" in payload:
+        properties = definitions["FactualClaim"]["properties"]
+        properties["message_index"]["enum"] = [
+            message["message_index"]
+            for message in payload["public_trajectory"]
+            if message["role"] == "assistant"
+        ]
+        properties["evidence_indices"]["items"]["enum"] = [
+            message["message_index"]
+            for message in payload["public_trajectory"]
+            if message["role"] in {"user", "tool"}
+        ]
     if "production_patch" in payload and "RequirementSelection" in definitions:
         paths = sorted(file.path for file in PatchSet(payload["production_patch"]))
         if not paths:

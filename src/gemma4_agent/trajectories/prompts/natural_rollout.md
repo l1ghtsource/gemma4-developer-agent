@@ -50,6 +50,17 @@ make clear what the current call does and which checks are only planned for late
 Use public imports, callable signatures and behavior for standard-library questions;
 do not inspect or copy source outside the repository.
 
+When a Python language or library detail decides the fix, run a small diagnostic
+using the public API instead of asserting a remembered behavior. For a function
+signature, parse the exact issue/source header with ast.parse and inspect
+posonlyargs, args and kwonlyargs separately. For WeakMethod, inspect, mocks or
+callbacks, execute a small representative case and read the result. These diagnostics
+support the explanation; they do not replace the issue's behavioral reproducer.
+Source-derived deductions are useful when the visible code supports them. Label
+uncertain assumptions as hypotheses until checked. A patched-only test run cannot
+establish that a failure existed on base; retain the limitation if no unchanged
+base run with the same complete failure identities is available.
+
 The exported trajectory must fit 32768 Gemma tokens including policy, tools and all
 observations, and 8192 generated tokens including your reasoning, arguments and
 final answer. Use at most 60 tool calls and 60 turns, 60 seconds per command, and

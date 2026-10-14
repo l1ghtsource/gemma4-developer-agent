@@ -17,6 +17,7 @@ from gemma4_agent.trajectories.natural import (
     natural_student_messages,
     normalize_response,
     public_prefix,
+    public_reasoning_effort,
     replay_generated,
     require_natural_acceptance,
     require_terminal_path,
@@ -197,6 +198,32 @@ def test_generation_audit_catches_hindsight_and_target_rewrites(
         check_generation_lineage(
             tmp_path, [*prefix, assistant], tools, "policy", task, NaturalSettings()
         )
+
+
+@pytest.mark.parametrize("actual_effort", ["low", "high"])
+def test_generation_audit_checks_actual_adaptive_effort(
+    tmp_path: Path, task: dict, assistant: dict, actual_effort: str
+) -> None:
+    tools = [{"type": "function", "function": {"name": "read_file"}}]
+    prefix = public_prefix(task, "policy")
+    call = {
+        "request": {
+            "messages": prefix,
+            "tools": tools,
+            "chat_template_kwargs": {"reasoning_effort": actual_effort},
+        },
+        "response": payload(assistant),
+    }
+    with gzip.open(tmp_path / "provider.jsonl.gz", "wt") as stream:
+        stream.write(json.dumps(call) + "\n")
+    settings = NaturalSettings(reasoning_allocation="observation_adaptive")
+    if actual_effort == "high":
+        with pytest.raises(ValueError, match="thinking allocation"):
+            check_generation_lineage(
+                tmp_path, [*prefix, assistant], tools, "policy", task, settings
+            )
+    else:
+        check_generation_lineage(tmp_path, [*prefix, assistant], tools, "policy", task, settings)
 
 
 def test_fresh_replay_preserves_reasoning_but_executes_observations(
@@ -510,11 +537,50 @@ def test_terminal_export_requires_final_completion_targets(terminal_messages: li
         "messages": terminal_messages,
         "encoding": {"input_ids": [3, 7], "labels": [-100, 7], "loss_mask": [0, 1]},
     }
-    require_terminal_targets(record)
+    require_terminal_targets(record, 7)
     record["encoding"]["labels"][-1] = -100
     record["encoding"]["loss_mask"][-1] = 0
     with pytest.raises(ValueError, match="supervised closing"):
-        require_terminal_targets(record)
+        require_terminal_targets(record, 7)
+
+
+def test_terminal_stop_is_supervised_before_the_trailing_newline(
+    terminal_messages: list[dict],
+) -> None:
+    record = {
+        "messages": terminal_messages,
+        "encoding": {"input_ids": [3, 7, 107], "labels": [-100, -100, 107], "loss_mask": [0, 0, 1]},
+    }
+    with pytest.raises(ValueError, match="supervised closing"):
+        require_terminal_targets(record, 7)
+    record["encoding"]["labels"][1] = 7
+    record["encoding"]["loss_mask"][1] = 1
+    require_terminal_targets(record, 7)
+
+
+@pytest.mark.parametrize(
+    ("tool", "result", "expected"),
+    [
+        ("read_file", {"status": "ok", "content": "Actual source"}, "high"),
+        ("edit_file", {"status": "ok"}, "low"),
+        ("run_command", {"exit_code": 0, "stdout": "Selected checks passed"}, "low"),
+        ("run_command", {"exit_code": 1, "stderr": "Actual AssertionError"}, "high"),
+    ],
+)
+def test_adaptive_thinking_uses_only_actual_observed_state(
+    task: dict, tool: str, result: dict, expected: str
+) -> None:
+    settings = NaturalSettings(reasoning_allocation="observation_adaptive")
+    prefix = public_prefix(task, "policy")
+    assert public_reasoning_effort(settings, prefix, final=False) == "low"
+    messages = [
+        *prefix,
+        {"role": "assistant", "tool_calls": [{"function": {"name": tool}}]},
+        {"role": "tool", "content": json.dumps(result)},
+    ]
+    assert public_reasoning_effort(settings, messages, final=False) == expected
+    assert public_reasoning_effort(settings, messages, final=True) == "low"
+    assert public_reasoning_effort(NaturalSettings(), messages, final=True) == "high"
 
 
 @pytest.mark.parametrize("defect", ["missing_final", "repeated_submit", "after_submit", "wrong_id"])

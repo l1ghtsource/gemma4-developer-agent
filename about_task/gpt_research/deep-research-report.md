@@ -130,9 +130,19 @@ after the actual factual critic silently corrected two false claims into observe
 values, producing false acceptance. Preserve those negative controls. The separately
 frozen capability-v9 binds explicit claim numbers/identities before checking evidence,
 requires complete failure identities and trains the terminal assistant closing token.
-Its ten factual cases and ten prefix/full cases passed; four fresh real diagnostic
-rollouts/replays/native audits are now running. Fixtures establish capability only.
-Actual accepted-example inspection and native/lineage/mask/cost gates still precede a
+Its ten factual cases and ten prefix/full cases passed, but the four real diagnostic
+tasks completed with zero qualified records. Preserve two native-positive families
+and their false AST/failure explanations, three reasoning-only truncations and the
+unknown interrupted request. Version10 increased response room to4096 under the same
+8K total output limit and added execution-grounded language/API guidance and cleanup
+recovery; it also completed four outcomes with zero accepted records. Version11's
+paired extension stopped before native collection on an off-by-one positive factual
+fixture. Version12 supplies explicit message indices and role-constrained wire enums.
+Its paired diagnostic now runs the same six tasks with fixed versus observation-based
+thinking allocation, one controller and eight workers. Two clear public API/reproducer
+controls supplement the four hard failure cases. The common encoder requires actual
+Gemma stop106 and its trailing newline107 to receive loss. No calibration or diagnostic
+outcome is research yield. Actual accepted-example inspection and native/lineage/mask/cost gates still precede a
 separately registered fresh pilot with automated record selection. No mass collection
 or new qualified yield is claimed from calibration cases. Keep the incorrect ssort
 reasoning as a negative calibration case despite prior accepting text critics.

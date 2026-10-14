@@ -664,6 +664,44 @@ def test_native_search_threads_are_pinned_without_rewriting_command(
         assert value in calls[0]
 
 
+def test_owned_container_removal_recovers_host_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sandbox = NativeSandbox("unix:///tmp/fixture.sock", "fixture")
+    sandbox.containers.add("owned")
+    calls: list[tuple[tuple[str, ...], float]] = []
+
+    def fake_docker(*args: str, timeout: float = 900) -> subprocess.CompletedProcess[str]:
+        calls.append((args, timeout))
+        if len(calls) == 1:
+            raise subprocess.TimeoutExpired(args, timeout)
+        if args[0] == "rm":
+            return subprocess.CompletedProcess(
+                args, 1, "", "removal of container already in progress"
+            )
+        return subprocess.CompletedProcess(args, 1, "", "No such container")
+
+    monkeypatch.setattr(sandbox, "docker", fake_docker)
+    sandbox.stop("owned")
+    assert "owned" not in sandbox.containers
+    assert calls[:2] == [(("rm", "-f", "owned"), 30), (("rm", "-f", "owned"), 90)]
+
+
+def test_failed_cleanup_retains_container_for_later_owned_cleanup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sandbox = NativeSandbox("unix:///tmp/fixture.sock", "fixture")
+    sandbox.containers.add("owned")
+
+    def fake_docker(*args: str, timeout: float = 900) -> subprocess.CompletedProcess[str]:
+        raise subprocess.TimeoutExpired(args, timeout)
+
+    monkeypatch.setattr(sandbox, "docker", fake_docker)
+    with pytest.raises(subprocess.TimeoutExpired):
+        sandbox.stop("owned")
+    assert "owned" in sandbox.containers
+
+
 @pytest.mark.parametrize(
     ("command", "stdout", "expected"),
     [

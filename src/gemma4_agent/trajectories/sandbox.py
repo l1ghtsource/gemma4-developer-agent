@@ -243,13 +243,17 @@ class NativeSandbox:
         Path(target).write_bytes(result.stdout)
 
     def stop(self, container: str) -> None:
-        result = self.docker("rm", "-f", container, timeout=30)
+        try:
+            result = self.docker("rm", "-f", container, timeout=30)
+        except subprocess.TimeoutExpired:
+            # The daemon may continue removal after the host client times out.
+            result = self.docker("rm", "-f", container, timeout=90)
         if (
             result.returncode
             and "removal of container" in result.stderr
             and "already in progress" in result.stderr
         ):
-            for _ in range(30):
+            for _ in range(90):
                 inspected = self.docker("inspect", container, timeout=10)
                 if inspected.returncode and "No such" in inspected.stderr:
                     self.containers.discard(container)

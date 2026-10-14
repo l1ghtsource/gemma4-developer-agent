@@ -35,6 +35,10 @@ The independent encoder rejects tool-ending paths and masked terminal completion
 Routine tool navigation may have no thinking; no missing thought is reconstructed.
 The full trajectory needs at least64 genuine Gemma-tokenized reasoning tokens and
 both complete critics must find substantive diagnosis, edit and check reasoning.
+The optional `observation_adaptive` allocation uses lower effort for initial navigation,
+ordinary successful execution and the final answer, and retains higher effort after
+source reads or actual tool failures. It reads only the public prefix. Requests and
+audits bind every selected effort to that prefix; the fixed control is unchanged.
 
 Policies are [online solving](prompts/natural_rollout.md),
 [prefix review](prompts/natural_prefix_review.md) and

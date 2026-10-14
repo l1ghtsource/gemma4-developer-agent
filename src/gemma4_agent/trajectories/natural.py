@@ -31,6 +31,7 @@ class NaturalSettings(StrictRecord):
     public_attempts: int = Field(default=3, ge=1, le=6)
     response_tokens: int = Field(default=2048, ge=256, le=8192)
     reasoning_effort: Literal["low", "high", "max"] = "high"
+    reasoning_allocation: Literal["fixed", "observation_adaptive"] = "fixed"
     attempt_seconds: int = Field(default=3600, ge=60, le=7200)
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
     minimum_trajectory_reasoning_tokens: int = Field(default=64, ge=1, le=512)
@@ -254,6 +255,30 @@ def check_pending_budget(
         raise ValueError("Online student budget exceeded: " + "; ".join(violations))
 
 
+def public_reasoning_effort(
+    settings: NaturalSettings, messages: list[dict[str, Any]], *, final: bool
+) -> Literal["low", "high", "max"]:
+    """Allocate thinking from actual public observations, without expert or verifier feedback."""
+    if settings.reasoning_allocation == "fixed":
+        return settings.reasoning_effort
+    if final or len(messages) <= 2:
+        return "low"
+    last = messages[-1]
+    if last["role"] == "tool":
+        result = json.loads(last["content"])
+        if isinstance(result, dict) and (
+            result.get("status") == "error" or result.get("exit_code", 0) != 0
+        ):
+            return settings.reasoning_effort
+    prior = next((m for m in reversed(messages) if m.get("tool_calls")), None)
+    if prior and any(
+        call["function"]["name"] in {"read_file", "get_code_neighbors", "search_similar_code"}
+        for call in prior["tool_calls"]
+    ):
+        return settings.reasoning_effort
+    return "low"
+
+
 async def public_rollout(
     config: CollectionConfig,
     settings: NaturalSettings,
@@ -299,7 +324,9 @@ async def public_rollout(
                     "temperature": 0.2,
                     "max_tokens": settings.response_tokens,
                     "stream": False,
-                    "chat_template_kwargs": {"reasoning_effort": settings.reasoning_effort},
+                    "chat_template_kwargs": {
+                        "reasoning_effort": public_reasoning_effort(settings, messages, final=final)
+                    },
                 }
                 if not final:
                     request.update(tools=tools, tool_choice="auto", parallel_tool_calls=False)
@@ -452,6 +479,11 @@ def check_generation_lineage(
         final = not messages[index].get("tool_calls")
         if call["request"]["messages"] != messages[:index]:
             raise ValueError("Solver request contains non-public or future context")
+        if settings.reasoning_allocation == "observation_adaptive" and (
+            call["request"].get("chat_template_kwargs", {}).get("reasoning_effort")
+            != public_reasoning_effort(settings, messages[:index], final=final)
+        ):
+            raise ValueError("Actual adaptive thinking allocation differs from its public prefix")
         if not final and call["request"].get("tools") != tools:
             raise ValueError("Public tool declarations changed")
         actual = normalize_response(
@@ -582,12 +614,14 @@ def require_terminal_path(messages: list[dict[str, Any]]) -> None:
         raise ValueError("Final answer has no actual submission observation")
 
 
-def require_terminal_targets(record: dict[str, Any]) -> None:
+def require_terminal_targets(record: dict[str, Any], stop_token_id: int) -> None:
     """Reject export that drops the final completion or its closing token from loss."""
     require_terminal_path(record["messages"])
     encoding = record["encoding"]
-    if not encoding["input_ids"] or (
-        encoding["labels"][-1] != encoding["input_ids"][-1] or encoding["loss_mask"][-1] != 1
+    positions = [i for i, value in enumerate(encoding["input_ids"]) if value == stop_token_id]
+    if not positions or any(
+        encoding["labels"][i] != encoding["input_ids"][i] or encoding["loss_mask"][i] != 1
+        for i in range(positions[-1], len(encoding["input_ids"]))
     ):
         raise ValueError("Natural terminal completion has no supervised closing token")
 
@@ -619,7 +653,10 @@ def encode_natural(
         "annotation_policy": "actual_online_text_transcoded_to_gemma_channels",
         "normalization": transformations,
     }
-    require_terminal_targets(record)
+    stop_token_id = tokenizer.convert_tokens_to_ids("<turn|>")
+    if not isinstance(stop_token_id, int) or stop_token_id == tokenizer.unk_token_id:
+        raise ValueError("Pinned Gemma tokenizer has no actual turn-stop token")
+    require_terminal_targets(record, stop_token_id)
     errors = (
         encoding_errors(record)
         + observation_mask_errors(record, tokenizer)

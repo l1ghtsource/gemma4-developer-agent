@@ -189,7 +189,10 @@ def factual_request(
             "content": json.dumps(
                 {
                     "original_issue": issue,
-                    "public_trajectory": messages,
+                    "public_trajectory": [
+                        {"message_index": index, **message}
+                        for index, message in enumerate(messages)
+                    ],
                     "output_schema": FactualInventory.model_json_schema(),
                 },
                 ensure_ascii=False,
