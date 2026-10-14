@@ -1,0 +1,126 @@
+{
+  "source_rows": 2226,
+  "available": 2197,
+  "unavailable": [
+    {
+      "instance_id": "more-itertools__more-itertools-1153",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1193",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1248",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1253",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1261",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1276",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1278",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "more-itertools__more-itertools-1305",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets-eco__wtforms-679",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets-eco__wtforms-809",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets-eco__wtforms-823",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets-eco__wtforms-894",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets-eco__wtforms-895",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets-eco__wtforms-900",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets-eco__wtforms-908",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__click-2840",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__click-3058",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__click-3079",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__click-3152",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__click-3534",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__click-3769",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__click-3781",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__click-3818",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__jinja-1664",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__jinja-1665",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__jinja-1702",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__jinja-1762",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__jinja-1852",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    },
+    {
+      "instance_id": "pallets__jinja-2029",
+      "reason": "accepted_native_environment_has_no_pinned_image_archive"
+    }
+  ],
+  "criterion": "Image archive with pre-existing native digest exists and has the recorded byte count before research selection",
+  "model_or_teacher_outcomes_used": false,
+  "prior_teacher_outputs_reused": false,
+  "initial_preparation": "Preserved before registration; no inference began"
+}

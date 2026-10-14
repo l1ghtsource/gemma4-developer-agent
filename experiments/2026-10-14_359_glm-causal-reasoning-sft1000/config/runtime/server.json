@@ -1,0 +1,53 @@
+{
+  "pid": 650294,
+  "argv": [
+    "/data/projects/a_akifev/gemma4-agent/serve/.venv/bin/python",
+    "/data/projects/a_akifev/gemma4-agent/serve/.venv/bin/vllm",
+    "serve",
+    "/data/projects/a_akifev/models/glm-5-3-flash",
+    "--served-model-name",
+    "glm-5-3-flash",
+    "--tensor-parallel-size",
+    "4",
+    "--enable-expert-parallel",
+    "--trust-remote-code",
+    "--language-model-only",
+    "--reasoning-parser",
+    "glm45",
+    "--tool-call-parser",
+    "glm47",
+    "--enable-auto-tool-choice",
+    "--default-chat-template-kwargs",
+    "{\"reasoning_effort\": \"max\"}",
+    "--kv-cache-dtype",
+    "bfloat16",
+    "--max-model-len",
+    "131072",
+    "--max-num-seqs",
+    "16",
+    "--gpu-memory-utilization",
+    "0.90",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "9590",
+    ""
+  ],
+  "gpus": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_model_len": 131072,
+  "tp": 4,
+  "port": 9590,
+  "selected_environment": {
+    "CUDA_VISIBLE_DEVICES": "4,5,6,7",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "8"
+  }
+}

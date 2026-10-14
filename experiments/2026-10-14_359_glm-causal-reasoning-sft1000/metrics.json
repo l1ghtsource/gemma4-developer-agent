@@ -1,0 +1,14 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-14_359_glm-causal-reasoning-sft1000",
+  "status": "running",
+  "incomplete": true,
+  "planned": 1000,
+  "completed": 0,
+  "accepted": null,
+  "decision": "pending",
+  "derived": null,
+  "reasoning_targets": true,
+  "controller_pid": 2771819,
+  "started_at_utc": "2026-10-14T00:55:49.195674+00:00"
+}
