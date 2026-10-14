@@ -14,6 +14,7 @@ from gemma4_agent.trajectories.natural import (
     check_observation_claims,
     check_pending_budget,
     check_trajectory_reasoning,
+    literal_edit_effects,
     natural_student_messages,
     normalize_response,
     public_prefix,
@@ -315,6 +316,42 @@ def test_complete_review_uses_literal_numbered_issue_lines(task: dict[str, Any])
         {"line": 1, "text": "Fix {placeholder}."},
         {"line": 2, "text": "Document `option={value}`."},
     ]
+    assert [row["message_index"] for row in actual["actual_messages"]] == [0, 1]
+
+
+def test_pending_edit_effects_expose_lost_names_without_mutating_solver_text() -> None:
+    message = {
+        "role": "assistant",
+        "tool_calls": [
+            {
+                "id": "edit",
+                "function": {
+                    "name": "edit_file",
+                    "arguments": json.dumps(
+                        {
+                            "filepath": "README.md",
+                            "old_string": "| `underline` |\n| `blink` |",
+                            "new_string": "| `italic` |\n| `underline` |",
+                        }
+                    ),
+                },
+            }
+        ],
+    }
+    original = deepcopy(message)
+    effect = literal_edit_effects(message)[0]
+    assert effect["literal_identifiers_removed_from_fragment"] == ["blink"]
+    assert effect["literal_identifiers_added_to_fragment"] == ["italic"]
+    assert message == original
+    request = review_request(
+        "Add italic.",
+        [{"role": "system", "content": "policy"}, {"role": "user", "content": "issue"}, message],
+        "critic",
+        prefix_index=2,
+    )
+    payload = json.loads(request[-1]["content"])
+    assert payload["pending_generated_message"]["message_index"] == 2
+    assert payload["pending_literal_edit_effects"] == [effect]
 
 
 def test_complete_review_cannot_cite_lines_outside_original_issue(task: dict[str, Any]) -> None:

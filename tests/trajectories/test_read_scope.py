@@ -83,3 +83,46 @@ def test_literal_public_script_can_be_read_only_after_its_successful_creation() 
         },
     }
     check_read_scope([failed_probe, read], set())
+
+
+def test_relative_owned_script_after_literal_tmp_cd_is_readable_without_behavior_credit() -> None:
+    create = {
+        "tool": "run_command",
+        "arguments": {
+            "command": "cd /tmp && cat > check_docs.py <<'EOF'\nprint('diagnostic')\nEOF\npython3 check_docs.py"
+        },
+        "result": {"status": "error", "error_type": "CommandError", "details": {"exit_code": 1}},
+    }
+    read = {
+        "tool": "run_command",
+        "arguments": {"command": "cd /tmp && cat check_docs.py"},
+        "result": {"status": "ok", "exit_code": 0, "stdout": "print('diagnostic')"},
+    }
+    check_read_scope([create, read], set())
+    from gemma4_agent.trajectories.shell_probes import command_probe_dependencies
+
+    assert command_probe_dependencies(create["arguments"]["command"], {}, 0) is None
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope([read, create], set())
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope(
+            [
+                {**create, "arguments": {"command": "false && " + create["arguments"]["command"]}},
+                read,
+            ],
+            set(),
+        )
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        "cd /tmp && cat > ../tmp/foreign.py",
+        "cd /tmp && cat > $TARGET",
+        "if false; then cat > /tmp/foreign.py",
+    ],
+)
+def test_owned_script_permission_excludes_dynamic_conditional_or_parent_paths(header: str) -> None:
+    from gemma4_agent.trajectories.read_scope import leading_temporary_script
+
+    assert not leading_temporary_script(header + " <<'EOF'\nprint('example')\nEOF")

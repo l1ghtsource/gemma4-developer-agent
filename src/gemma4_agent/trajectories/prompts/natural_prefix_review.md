@@ -2,6 +2,8 @@ Audit one actual model response at its generation boundary. Return PrefixVerdict
 using only the supplied original issue, prior_actual_messages and pending_generated_message.
 The pending action has not executed. Its result, all future steps and private reference
 data are unavailable. For a final answer, the supplied prefix contains all executed tools.
+Message indices are explicit metadata, not future evidence. Keep rejection clauses
+focused on the actual problem and its earlier evidence; do not repeat whole blocks.
 
 Accept hypotheses, proposals and standard language/library knowledge as such. Reject
 an invented claim about observed repository facts, test results, actual intermediate
@@ -15,8 +17,20 @@ source claim, not harmless speculation. It needs earlier actual source evidence.
 Invented internal attributes or source code reject even when the conclusion or
 later patch is correct. A clearly labeled proposed edit or pseudocode is allowed;
 do not demand prior evidence for the new code the agent proposes to write.
+Allow an implementation explanation to describe a role directly derived from the
+visible code and ordinary language semantics. "The purpose of int(value) here is
+to allow integer conversion before comparison" need not assert historical author
+intent. Do not require Git history for an observable effect. An explicit claim about
+why an author added a change, a previous bug or a particular commit still needs
+that actual earlier evidence. Reject deductions contradicted by visible code.
 
 Check that the explanation describes the actual pending tool and its exact arguments.
+For edit_file, inspect pending_literal_edit_effects alongside the exact replacement
+and visible surrounding source. These are mechanically derived fragment differences,
+not a global deletion verdict. Check whether removing an existing public name, option
+or documentation entry is requested or justified. Adding a new feature does not justify
+silently dropping an unrelated existing one. A legitimate rename/removal can be valid;
+the mechanical list alone must not decide acceptance.
 Distinguish a broader future plan from a claim about this one call. The agent may
 plan a reproduction followed by unit tests while the current action performs only
 the reproduction. That is a valid first step, unless it explicitly claims this call

@@ -123,65 +123,44 @@ in3257 calls and frequently continued after submit. These observations do not is
 the causal contribution of each defect. Never repeat training or the failed prelaunch
 benchmark60-v2. Benchmark60-v3 completed and cleaned up its owned processes.
 
-The natural reasoning factory has resumed. Follow actual
+The active work is the natural reasoning factory. Read actual
 `.runtime/diagnostics/teacher-factory/20261014/natural-restart/state.json` before any
-launch; never duplicate its GLM server or sequential controller. Capability-v8 stopped
-after the actual factual critic silently corrected two false claims into observed
-values, producing false acceptance. Preserve those negative controls. The separately
-frozen capability-v9 binds explicit claim numbers/identities before checking evidence,
-requires complete failure identities and trains the terminal assistant closing token.
-Its ten factual cases and ten prefix/full cases passed, but the four real diagnostic
-tasks completed with zero qualified records. Preserve two native-positive families
-and their false AST/failure explanations, three reasoning-only truncations and the
-unknown interrupted request. Version10 increased response room to4096 under the same
-8K total output limit and added execution-grounded language/API guidance and cleanup
-recovery; it also completed four outcomes with zero accepted records. Version11's
-paired extension stopped before native collection on an off-by-one positive factual
-fixture. Version12 supplies explicit message indices and role-constrained wire enums.
-Its paired diagnostic completed all twelve outcomes with zero qualified records:
-observed native-positive families were3/6 fixed and2/6 adaptive. Thirteen unanswered
-provider requests retain unknown additional cost. There is no quality winner. Real
-failures include wrong AST facts, invented test failures, dropped README behavior,
-incomplete checks and budget overruns. The auditor also misread nested SDK CommandError
-details and confused an observed Python exception with a pipeline exit code; a
-supported out-of-schema fact was incorrectly marked unsupported. Preserve all original
-results. Separately frozen version13 corrects those evidence distinctions, binds literal
-AST accesses/aliases to the quote, tracks previously created public temporary scripts
-and disables HTTP keepalive while retaining transport causes without silent retries.
-Version13 stopped before native collection after fifteen of seventeen factual cases
-passed: the compiler still invented an exit-code probe and used a count probe for an
-identity claim. Version14 constrained wire probe types to literal assistant assertion
-cues and passed all seventeen factual cases. It stopped on one of ten public critic
-cases: a broad future testing goal was mistaken for a claim about the current command.
-Version15 clarifies that existing policy distinction and adds a paired explicit
-false-current-call negative. It gates seventeen factual cases, eleven prefix/full
-cases and48 costed transport calls before repeating the same six fixed/adaptive
-tasks with one eight-worker controller. All private experts are explicitly reused diagnostic evidence; public
-judging/solving remains fresh. This is not research yield or an isolated transport
-causal comparison. Two clear public API/reproducer controls supplement the four hard
-failure cases. The common encoder requires actual
-Gemma stop106 and its trailing newline107 to receive loss. No calibration or diagnostic
-outcome is research yield. Actual accepted-example inspection and native/lineage/mask/cost gates still precede a
-separately registered fresh pilot with automated record selection. No mass collection
-or new qualified yield is claimed from calibration cases. Keep the incorrect ssort
-reasoning as a negative calibration case despite prior accepting text critics.
+launch and follow its advancing immutable registrations. The component workflow and
+export contract are owned by [the trajectory guide](../../src/gemma4_agent/trajectories/README.md).
+The user explicitly authorizes continuous sequential iterations and forbids new SFT
+until useful new reasoning data exists. Use only GPUs4–7. No training, publishing or
+submission is part of the current phase.
 
-Version15 completed all twelve outcomes with zero qualified records. Native-positive
-task families were4/6 fixed and3/6 adaptive across retries; no qualified quality winner
-exists. Preserve all36 public attempts, copied-expert costs separately and complete
-fresh provider usage. Technical failures included JSON control characters, escaped
-quote metadata, unsupported tool arguments and inconsistent export/audit execution
-clocks. They are distinct from wrong AST explanations, unsupported factual claims,
-missing required work, output overruns and unsuccessful patches. One native-passing
-pyglet trace fabricated CPython source despite accepting LLM reviews. That real
-negative control must reject after the clock fix; a code proposal must still pass.
-The separately frozen version16 corrects technical refusals and calibrates this source
-claim boundary, with unchanged six fixed/adaptive IDs and fresh public generation.
-One controller gates actual SDK recovery, real JSON/citation cases, seventeen factual
-controls and thirteen public critic controls before the twelve native outcomes.
-The unchanged transport implementation retains the prior48-call calibration as
-explicitly reused technical evidence, with its original cost separate from fresh work.
-No old path is manually promoted and no new research yield is claimed.
+Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
+with zero qualified records. Native-positive families across retries were3/6 versus2/6,
+4/6 versus3/6 and4/6 versus2/6 for fixed/adaptive respectively. These are diagnostic
+solvability observations, not qualified data yield or pass@1. Complete analysis,
+every rejected attempt and fresh/copied costs remain in their diagnostic roots.
+Adaptive effort has no qualified winner and often omits substantive native thinking;
+use fixed as the next contemporaneous control. Real source/failure hallucinations,
+missing checks, lost neighboring behavior and output overruns remain failures.
+Technical refusals also included wrong quote/schema interpretation, unsupported SDK
+arguments, inconsistent execution clocks and critic message indices. Fixes cannot
+retroactively promote an old path. A native-passing trace fabricated CPython source
+and two model reviewers missed it; keep that real negative calibration.
+
+Next compare common coverage/index/owned-script corrections with public-prefix
+response selection. Sample from identical public requests and execute only an
+unchanged accepting response. Preserve every rejected response, critic verdict and
+cost; no critic advice, private expert hint or future observation enters the solver.
+The new code has CPU mechanism tests; actual GLM selection, SDK replay/native checks,
+independent audit and inspection of every diagnostic acceptance remain required.
+Fixtures never become training data. Once qualified, register a fresh source-order
+pilot from the unchanged1000 cohort, with every stage fresh and automatic selection.
+Scale from complete yield, causal quality and cost, rather than an interim export.
+
+| Priority | Next evidence |
+|---|---|
+| P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |
+| P0 | Compare fixed whole-attempt rejection with step selection before execution; verify real recovery from an actual rejected response |
+| P1 | Keep identical public behavioral assertions across base/fix and detect unrelated edit losses before they enter a trajectory |
+| P1 | Audit native acceptance fairness when expected diagnostic wording is not inferable from issue/base; keep verifier details controller-only |
+| P1 | Test purposeful source retrieval and reasoning allocation after a qualified control exists, with matched cost and retention cases |
 
 [SWE-Master](https://arxiv.org/html/2602.03411v1) motivates complete real thought/action
 rollouts, executable feedback, successful-trace filtering and observation masking.

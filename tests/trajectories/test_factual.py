@@ -5,10 +5,14 @@ import pytest
 from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.factual import (
     FactualClaim,
+    FactualInventory,
+    SupportedPublicFact,
     factual_request,
+    inventory_observations,
     possible_probe_kinds,
     public_strings,
     validate_fact,
+    validate_supported_fact,
 )
 from gemma4_agent.trajectories.structured import stage_response_format
 
@@ -75,6 +79,97 @@ def test_escaped_metadata_does_not_allow_paraphrased_or_future_source() -> None:
         validate_fact(claim(source_quote="def unseen(a):\\n    pass"), rows)
     with pytest.raises(ValueError, match="exact actual"):
         validate_fact(claim(claim_quote="The argument is arg1."), rows)
+
+
+def supported(quote: str, evidence_quote: str, **kwargs: object) -> SupportedPublicFact:
+    return SupportedPublicFact.model_validate(
+        {
+            "message_index": 2,
+            "claim_quote": quote,
+            "evidence": [{"message_index": 1, "quote": evidence_quote}],
+            "derivation": "The earlier actual output supports this limited statement.",
+            **kwargs,
+        }
+    )
+
+
+def test_nonprobeable_base_fix_fact_has_exact_separate_coverage() -> None:
+    text = "The reproducer fails on base and passes after the patch."
+    rows = [
+        {"role": "system", "content": "Public policy"},
+        {
+            "role": "tool",
+            "content": json.dumps(
+                {
+                    "stdout": "base exit: 1\nall ok\n",
+                    "stderr": "AssertionError: handler should be gone",
+                }
+            ),
+        },
+        {"role": "assistant", "content": text},
+    ]
+    fact = supported(text, "base exit: 1\nall ok")
+    inventory = FactualInventory(
+        claims=[],
+        unsupported_factual_quotes=[],
+        supported_nonprobeable=[fact],
+        extraction_notes="Supported outside the declared executable mechanisms.",
+    )
+    result = inventory_observations(inventory, rows)
+    assert result["observations"] == []
+    assert result["supported_nonprobeable"] == [fact.model_dump()]
+    assert rows[2]["content"] == text
+    rows[1]["content"] = json.dumps({"stdout": "all ok\n"})
+    with pytest.raises(ValueError, match="invented evidence"):
+        inventory_observations(inventory, rows)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The command reported exit code 0.",
+        "The suite had 319 passed tests.",
+        "node.args.args[0] is `arg0`.",
+        "self_arg would be `arg0`.",
+        "The same four failures remain.",
+        "The check reported KeyError: 'italic'.",
+    ],
+)
+def test_nonprobeable_category_cannot_bypass_known_executable_claims(text: str) -> None:
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "content": "actual evidence"},
+        {"role": "assistant", "content": text},
+    ]
+    with pytest.raises(ValueError, match="cannot bypass"):
+        validate_supported_fact(supported(text, "actual evidence"), rows)
+
+
+@pytest.mark.parametrize("evidence_index", [2, 3])
+def test_supported_fact_never_uses_future_or_assistant_as_proof(evidence_index: int) -> None:
+    text = "The API check succeeded."
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "user", "content": "original issue"},
+        {"role": "assistant", "content": text},
+        {"role": "tool", "content": "all ok"},
+    ]
+    fact = supported(
+        text, "all ok", evidence=[{"message_index": evidence_index, "quote": "all ok"}]
+    )
+    with pytest.raises(ValueError, match="future or assistant"):
+        validate_supported_fact(fact, rows)
+
+
+def test_nonprobeable_fact_cannot_hide_a_prior_literal_ast_alias() -> None:
+    text = "first_parameter is `arg0`."
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "content": "first_parameter = node.args.args[0].arg"},
+        {"role": "assistant", "content": text},
+    ]
+    with pytest.raises(ValueError, match="cannot bypass"):
+        validate_supported_fact(supported(text, rows[1]["content"]), rows)
 
 
 @pytest.mark.parametrize(

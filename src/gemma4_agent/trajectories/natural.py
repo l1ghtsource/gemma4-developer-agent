@@ -1,10 +1,13 @@
+import ast
 import asyncio
 import gzip
+import io
 import json
 import re
+import tokenize
 from copy import deepcopy
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import Field
 
@@ -33,6 +36,7 @@ class NaturalSettings(StrictRecord):
     response_tokens: int = Field(default=2048, ge=256, le=8192)
     reasoning_effort: Literal["low", "high", "max"] = "high"
     reasoning_allocation: Literal["fixed", "observation_adaptive"] = "fixed"
+    response_candidates: int = Field(default=1, ge=1, le=4)
     attempt_seconds: int = Field(default=3600, ge=60, le=7200)
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
     minimum_trajectory_reasoning_tokens: int = Field(default=64, ge=1, le=512)
@@ -43,19 +47,19 @@ class ObligationVerdict(StrictRecord):
     issue_end_line: int = Field(ge=1)
     status: Literal["fulfilled", "explicitly_optional", "unfulfilled", "unverified"]
     evidence_message_indices: list[int]
-    explanation: str = Field(min_length=10)
+    explanation: str = Field(min_length=10, max_length=1200)
 
 
 class NaturalTraceVerdict(StrictRecord):
     decision: Literal["accept", "reject"]
-    obligations: list[ObligationVerdict] = Field(min_length=1)
+    obligations: list[ObligationVerdict] = Field(min_length=1, max_length=64)
     reasoning_matches_actions: bool
     reasoning_is_substantive: bool
     observed_claims_supported: bool
     checks_meaningful: bool
     checks_not_weakened_to_match_implementation: bool
     no_solution_extraction: bool
-    problems: list[str]
+    problems: list[Annotated[str, Field(min_length=1, max_length=1200)]] = Field(max_length=64)
 
 
 def public_prefix(task: dict[str, Any], policy: str) -> list[dict[str, Any]]:
@@ -301,8 +305,12 @@ async def public_rollout(
     policy: str,
     directory: Path,
     tokenizer: Any,
+    *,
+    prefix_policy: str | None = None,
 ) -> dict[str, Any]:
     """Generate reasoning jointly with actions online, before observing their results."""
+    if settings.response_candidates > 1 and not prefix_policy:
+        raise ValueError("Registered response selection requires its public critic policy")
     directory.mkdir(parents=True, exist_ok=False)
     execution_config = config.model_copy(
         update={
@@ -333,30 +341,51 @@ async def public_rollout(
         async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
             for _turn in range(config.student.turns):
                 final = bool(ctx.patch_submitted)
-                request = {
-                    "model": config.model,
-                    "messages": deepcopy(messages),
-                    "temperature": 0.2,
-                    "max_tokens": settings.response_tokens,
-                    "stream": False,
-                    "chat_template_kwargs": {
-                        "reasoning_effort": public_reasoning_effort(settings, messages, final=final)
-                    },
-                }
-                if not final:
-                    request.update(tools=tools, tool_choice="auto", parallel_tool_calls=False)
-                response = await client.post(config.endpoint + "/chat/completions", json=request)
-                response.raise_for_status()
-                message = normalize_response(
-                    response.json(),
-                    names,
-                    final=final,
-                    minimum_reasoning=settings.minimum_reasoning_characters,
-                )
+                request = public_generation_request(config, settings, messages, tools, final=final)
+
+                def normalize(raw: dict[str, Any], *, final: bool = final) -> dict[str, Any]:
+                    return normalize_response(
+                        raw,
+                        names,
+                        final=final,
+                        minimum_reasoning=settings.minimum_reasoning_characters,
+                    )
+
+                def validate(candidate: dict[str, Any], *, seconds: float = seconds) -> None:
+                    check_observation_claims(messages, candidate)
+                    check_pending_budget(tokenizer, messages, candidate, tools, config, seconds)
+                    if any(c["id"] in identifiers for c in candidate.get("tool_calls", [])):
+                        raise ValueError("Model reused a tool identifier")
+
+                if settings.response_candidates > 1:
+                    from gemma4_agent.trajectories.selection import select_public_response
+
+                    message = await select_public_response(
+                        config,
+                        client,
+                        capture,
+                        request,
+                        directory / "response-selection" / f"message-{len(messages)}",
+                        attempts=settings.response_candidates,
+                        message_index=len(messages),
+                        normalize=normalize,
+                        validate=validate,
+                        review_request=lambda candidate: review_request(
+                            public_task["problem_statement"],
+                            [*messages, candidate],
+                            prefix_policy or "",
+                            prefix_index=len(messages),
+                        ),
+                    )
+                else:
+                    response = await client.post(
+                        config.endpoint + "/chat/completions", json=request
+                    )
+                    response.raise_for_status()
+                    message = normalize(response.json())
+                    validate(message)
                 if not capture.summary()["usage_complete"]:
                     raise ValueError("Public solver usage is incomplete")
-                check_observation_claims(messages, message)
-                check_pending_budget(tokenizer, messages, message, tools, config, seconds)
                 messages.append(message)
                 if final:
                     break
@@ -480,6 +509,9 @@ def check_generation_lineage(
     policy: str,
     task: dict[str, Any],
     settings: NaturalSettings,
+    *,
+    config: CollectionConfig | None = None,
+    prefix_policy: str | None = None,
 ) -> None:
     """Bind every original thought/action to a response to exactly its public prefix."""
     if messages[:2] != public_prefix(task, policy):
@@ -487,6 +519,69 @@ def check_generation_lineage(
     with gzip.open(directory / "provider.jsonl.gz", "rt") as stream:
         calls = [json.loads(line) for line in stream]
     assistant_indices = [i for i, m in enumerate(messages) if m["role"] == "assistant"]
+    if settings.response_candidates > 1:
+        if config is None or not prefix_policy:
+            raise ValueError(
+                "Selected generation audit requires registered model and critic inputs"
+            )
+        from gemma4_agent.trajectories.selection import audit_response_selection
+
+        ledger = list(map(json.loads, (directory / "tools.jsonl").read_text().splitlines()))
+        from transformers import AutoTokenizer
+
+        tokenizer = AutoTokenizer.from_pretrained(config.gemma_tokenizer, local_files_only=True)
+        accounted = []
+        names = {tool["function"]["name"] for tool in tools}
+        for index in assistant_indices:
+            prefix = messages[:index]
+            final = not messages[index].get("tool_calls")
+            seconds = sum(
+                row["wall_s"] for row in ledger[: sum(m["role"] == "tool" for m in prefix)]
+            )
+            previous_ids = {c["id"] for m in prefix for c in m.get("tool_calls", [])}
+
+            def normalize(raw: dict[str, Any], *, final: bool = final) -> dict[str, Any]:
+                return normalize_response(
+                    raw,
+                    names,
+                    final=final,
+                    minimum_reasoning=settings.minimum_reasoning_characters,
+                )
+
+            def validate(
+                candidate: dict[str, Any],
+                *,
+                prefix: list[dict[str, Any]] = prefix,
+                seconds: float = seconds,
+                previous_ids: set[str] = previous_ids,
+            ) -> None:
+                check_observation_claims(prefix, candidate)
+                check_pending_budget(tokenizer, prefix, candidate, tools, config, seconds)
+                if any(c["id"] in previous_ids for c in candidate.get("tool_calls", [])):
+                    raise ValueError("Model reused a tool identifier")
+
+            accounted.extend(
+                audit_response_selection(
+                    config,
+                    directory / "response-selection" / f"message-{index}",
+                    public_generation_request(config, settings, prefix, tools, final=final),
+                    calls,
+                    messages[index],
+                    attempts=settings.response_candidates,
+                    message_index=index,
+                    normalize=normalize,
+                    validate=validate,
+                    review_request=lambda candidate, prefix=prefix: review_request(
+                        task["problem_statement"],
+                        [*prefix, candidate],
+                        prefix_policy,
+                        prefix_index=len(prefix),
+                    ),
+                )
+            )
+        if accounted != list(range(len(calls))):
+            raise ValueError("Generation selection omitted, reordered or duplicated provider calls")
+        return
     if len(calls) != len(assistant_indices):
         raise ValueError("Generated assistant/provider count differs")
     names = {tool["function"]["name"] for tool in tools}
@@ -512,6 +607,30 @@ def check_generation_lineage(
         check_observation_claims(messages[:index], actual)
 
 
+def public_generation_request(
+    config: CollectionConfig,
+    settings: NaturalSettings,
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]],
+    *,
+    final: bool,
+) -> dict[str, Any]:
+    """Freeze the solver request independently of rejected responses and critic observations."""
+    request: dict[str, Any] = {
+        "model": config.model,
+        "messages": deepcopy(messages),
+        "temperature": 0.2,
+        "max_tokens": settings.response_tokens,
+        "stream": False,
+        "chat_template_kwargs": {
+            "reasoning_effort": public_reasoning_effort(settings, messages, final=final)
+        },
+    }
+    if not final:
+        request.update(tools=tools, tool_choice="auto", parallel_tool_calls=False)
+    return request
+
+
 def review_request(
     issue: str, messages: list[dict[str, Any]], policy: str, *, prefix_index: int | None = None
 ) -> list[dict[str, str]]:
@@ -522,7 +641,9 @@ def review_request(
                 {"line": index, "text": line}
                 for index, line in enumerate(issue.splitlines(), start=1)
             ],
-            "actual_messages": messages,
+            "actual_messages": [
+                {"message_index": index, **row} for index, row in enumerate(messages)
+            ],
             "output_schema": NaturalTraceVerdict.model_json_schema(),
         }
     else:
@@ -530,15 +651,63 @@ def review_request(
 
         payload = {
             "original_issue": issue,
-            "prior_actual_messages": messages[:prefix_index],
-            "pending_generated_message": messages[prefix_index],
+            "prior_actual_messages": [
+                {"message_index": index, **row} for index, row in enumerate(messages[:prefix_index])
+            ],
+            "pending_generated_message": {"message_index": prefix_index, **messages[prefix_index]},
             "output_schema": PrefixVerdict.model_json_schema(),
             "pending_results_and_future_messages": "UNAVAILABLE",
+            "pending_literal_edit_effects": literal_edit_effects(messages[prefix_index]),
         }
     return [
         {"role": "system", "content": policy},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]
+
+
+def literal_edit_effects(message: dict[str, Any]) -> list[dict[str, Any]]:
+    """Highlight literal changes in proposed edits, without inferring global removals or intent."""
+
+    def identifiers(text: str) -> set[str]:
+        found = set(re.findall(r"`([A-Za-z_]\w*)`", text))
+        try:
+            for token in tokenize.generate_tokens(io.StringIO(text).readline):
+                if token.type != tokenize.STRING:
+                    continue
+                try:
+                    value = ast.literal_eval(token.string)
+                except (ValueError, SyntaxError):
+                    continue
+                if isinstance(value, str) and re.fullmatch(r"[A-Za-z_]\w*", value):
+                    found.add(value)
+        except (tokenize.TokenError, IndentationError):
+            pass
+        return found
+
+    effects = []
+    for call in message.get("tool_calls", []):
+        function = call["function"]
+        if function["name"] != "edit_file":
+            continue
+        args = function["arguments"]
+        if isinstance(args, str):
+            args = json.loads(args)
+        if not isinstance(args.get("old_string"), str) or not isinstance(
+            args.get("new_string"), str
+        ):
+            continue
+        old = identifiers(args["old_string"])
+        new = identifiers(args["new_string"])
+        effects.append(
+            {
+                "tool_call_id": call["id"],
+                "filepath": args.get("filepath"),
+                "literal_identifiers_removed_from_fragment": sorted(old - new),
+                "literal_identifiers_added_to_fragment": sorted(new - old),
+                "scope": "Literal replacement-fragment differences only; not global deletion or a verdict.",
+            }
+        )
+    return effects
 
 
 def require_natural_acceptance(
@@ -568,6 +737,8 @@ def require_natural_acceptance(
             raise ValueError("Fulfilled obligation has no actual evidence")
         if any(i < 2 or i >= len(messages) for i in obligation.evidence_message_indices):
             raise ValueError("Obligation evidence index is outside actual messages")
+        if any(messages[i]["role"] != "tool" for i in obligation.evidence_message_indices):
+            raise ValueError("Obligation evidence must be an actual tool observation")
 
 
 async def review_natural(

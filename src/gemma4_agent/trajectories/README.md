@@ -86,6 +86,28 @@ exact substring of the actual earlier text. No student text is repaired or parap
 An additional narrow guard rejects unobserved quoted standard-library implementations;
 actual library behavior probes do not prove a guessed source implementation.
 
+`response_candidates=1` retains the single-generation control. A value from2 to4
+uses online public-prefix rejection sampling: every candidate receives the same
+actual public request, a critic sees only its earlier prefix and unexecuted response,
+and the accepted original text/action is executed without rewriting. Critic advice
+never enters solver requests. Every candidate and its usage remain journaled, with
+selection decisions independently recomputed. Unknown usage or a malformed critic
+aborts an attempt; neither is presented as semantic detection. This is factory
+process supervision, not an additional deployed Gemma critic. All selected-path
+context, generation, tool, terminal and estimated L4 limits still apply; rejected
+responses add factory cost separately. Whole-attempt retries remain distinct.
+
+Factual coverage separates declared executable facts from supported assertions
+outside those mechanisms. Supported metadata binds exact earlier quotes and a
+limited semantic derivation; it cannot bypass an exit-code, pytest-count, exception,
+AST-group/alias or identical-failure probe. Those derivations remain model judgments,
+not executable proof or student targets. Review requests number each actual message;
+fulfilled obligations cite actual tool observations within the supplied issue lines.
+Mechanical literal differences in edit arguments help reviewers inspect lost names;
+they do not establish a global deletion or forbid justified removals/renames.
+Leading quoted temporary-script heredocs with a literal `cd /tmp` establish read
+ownership of their relative path, without granting behavioral-check credit.
+
 This candidate draws an architectural distinction also relevant to
 [HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
 trajectory, while synthesizing explanation after action selection creates different
@@ -95,8 +117,8 @@ real thinking and explicit filtering of solution extraction; its scores do not
 predict this factory's yield or Gemma benefit. This candidate remains unqualified
 until actual native compatibility gates and matched collection evidence complete.
 
-The active revision is version7, `rationale_mode=causal_reasoning`, requested on
-2026-10-13. The actions-only353/358 factories and every raw teacher reasoning journal
+The earlier version7, `rationale_mode=causal_reasoning`, was requested on
+2026-10-13 and is stopped. Its evidence remains separate from the natural candidate. The actions-only353/358 factories and every raw teacher reasoning journal
 remain preserved. Version7 adds genuine prefix-grounded reasoning and a factual
 final answer to student targets. The1000-task cohort, native environments and chosen
 student limits stay fixed. No per-record manual selection applies.

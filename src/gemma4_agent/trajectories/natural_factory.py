@@ -223,6 +223,7 @@ async def collect_natural_task(
                         policy,
                         directory,
                         tokenizer,
+                        prefix_policy=(policies / "natural_prefix_review.md").read_text(),
                     )
                 finally:
                     await asyncio.to_thread(sandbox.stop, container)
@@ -231,7 +232,16 @@ async def collect_natural_task(
                     continue
                 tools = json.loads((directory / "declared-tools.json").read_text())
                 messages = json.loads((directory / "messages.json").read_text())
-                check_generation_lineage(directory, messages, tools, policy, task, settings)
+                check_generation_lineage(
+                    directory,
+                    messages,
+                    tools,
+                    policy,
+                    task,
+                    settings,
+                    config=config,
+                    prefix_policy=(policies / "natural_prefix_review.md").read_text(),
+                )
                 check_provider_lineage(directory, public["provider"])
                 ledger = [
                     json.loads(line)
@@ -458,6 +468,8 @@ def audit_natural_record(
         (policies / "natural_rollout.md").read_text(),
         task,
         settings,
+        config=config,
+        prefix_policy=(policies / "natural_prefix_review.md").read_text(),
     )
     check_provider_lineage(
         directory, json.loads((directory / "solve.json").read_text())["provider"]
@@ -545,7 +557,7 @@ def audit_natural_record(
     from gemma4_agent.trajectories.factual import (
         FactualInventory,
         factual_request,
-        validate_fact,
+        inventory_observations,
     )
 
     factual = directory / "quality/factual"
@@ -557,14 +569,9 @@ def audit_natural_record(
     check_structured_request(factual, config)
     check_provider_lineage(factual, json.loads((factual / "usage.json").read_text()))
     inventory = parse_stage_record(FactualInventory, (factual / "answer.txt").read_text())
-    if inventory.unsupported_factual_quotes:
-        raise ValueError("Unsupported factual claim survived the export gate")
-    observations = [validate_fact(claim, fresh) for claim in inventory.claims]
+    observations = inventory_observations(inventory, fresh)
     actual_probes = json.loads((factual / "deterministic-probes.json").read_text())
-    if (
-        actual_probes["claims"] != [claim.model_dump() for claim in inventory.claims]
-        or actual_probes["observations"] != observations
-    ):
+    if actual_probes != observations:
         raise ValueError("Deterministic factual observations changed")
     check_verification_lineage(expert / "verification", expert / "patch.diff", evidence)
     for path in [directory, replay]:

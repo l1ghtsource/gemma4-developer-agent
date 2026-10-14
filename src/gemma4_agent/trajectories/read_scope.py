@@ -1,9 +1,29 @@
 import posixpath
+import re
 import shlex
 from pathlib import PurePosixPath
 from typing import Any
 
 from gemma4_agent.trajectories.shell_probes import ProbeSource, command_probe_dependencies
+
+
+def leading_temporary_script(command: str) -> set[str]:
+    """Recognize ownership of a leading literal heredoc, not its behavioral assertions."""
+    lines = command.strip().splitlines()
+    if not lines:
+        return set()
+    match = re.fullmatch(
+        r"(?:cd\s+(?P<cwd>/(?:tmp|workspace)(?:/[\w.-]+)*)\s*&&\s*)?"
+        r"cat\s*>\s*(?P<path>[\w./-]+\.py)\s*<<\s*"
+        r"(?P<quote>['\"])(?P<delimiter>\w+)(?P=quote)\s*",
+        lines[0],
+    )
+    if not match or match["delimiter"] not in lines[1:]:
+        return set()
+    if ".." in (match["path"] + "/" + (match["cwd"] or "")).split("/"):
+        return set()
+    path = posixpath.normpath(posixpath.join(match["cwd"] or "/workspace", match["path"]))
+    return {path} if path.startswith("/tmp/") else set()
 
 
 def literal_investigation_paths(command: str) -> list[str]:
@@ -92,6 +112,7 @@ def check_read_scope(ledger: list[dict[str, Any]], allowed_probes: set[str]) -> 
             if row["tool"] == "run_command" and result.get("error_type") == "CommandError":
                 command_probe_dependencies(row["arguments"].get("command", ""), scripts, index)
                 owned_scripts.update(scripts)
+                owned_scripts.update(leading_temporary_script(row["arguments"].get("command", "")))
             continue
         if row["tool"] == "read_file":
             paths = [posixpath.normpath(posixpath.join("/workspace", row["arguments"]["filepath"]))]
@@ -116,3 +137,4 @@ def check_read_scope(ledger: list[dict[str, Any]], allowed_probes: set[str]) -> 
         if row["tool"] == "run_command":
             command_probe_dependencies(row["arguments"].get("command", ""), scripts, index)
             owned_scripts.update(scripts)
+            owned_scripts.update(leading_temporary_script(row["arguments"].get("command", "")))

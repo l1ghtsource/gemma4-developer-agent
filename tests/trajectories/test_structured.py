@@ -48,6 +48,25 @@ def test_structured_parser_never_repairs_truncation_or_semantic_fields(text):
         parse_stage_record(PrefixVerdict, text)
 
 
+def test_full_review_schema_binds_actual_numbered_tool_evidence(config):
+    from gemma4_agent.trajectories.natural import review_request
+
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "user", "content": "issue"},
+        {"role": "assistant", "content": "planned edit"},
+        {"role": "tool", "content": "actual edit"},
+        {"role": "assistant", "content": "final claim"},
+    ]
+    request = review_request("Fix the behavior.\nDocument it.", rows, "critic")
+    props = stage_response_format(config, request)["json_schema"]["schema"]["$defs"][
+        "ObligationVerdict"
+    ]["properties"]
+    assert props["evidence_message_indices"]["items"]["enum"] == [3]
+    assert props["issue_start_line"]["maximum"] == 2
+    assert "message_index" not in rows[0]
+
+
 @pytest.fixture
 def config():
     return CollectionConfig(

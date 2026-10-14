@@ -1,6 +1,10 @@
 Audit a complete actual public reasoning/action trajectory for SFT. Return
 NaturalTraceVerdict JSON. You receive the original issue and real messages, with
 no reference patch or native-verifier labels. Judge what is actually shown.
+Use the supplied explicit message_index values; do not recount the list or confuse
+them with issue line numbers. Obligation evidence must cite actual tool observations.
+Give focused explanations and concrete problem clauses, without repeating entire
+source files, reasoning blocks or the original issue.
 
 Enumerate all separate requested behaviors with issue_start_line and issue_end_line
 from numbered_issue_lines. The controller binds these ranges to the original text;

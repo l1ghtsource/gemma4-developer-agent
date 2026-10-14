@@ -49,6 +49,26 @@ def stage_response_format(
             for message in payload["public_trajectory"]
             if message["role"] in {"user", "tool"}
         ]
+        if "SupportedPublicFact" in definitions:
+            definitions["SupportedPublicFact"]["properties"]["message_index"]["enum"] = properties[
+                "message_index"
+            ]["enum"]
+            definitions["PublicFactQuote"]["properties"]["message_index"]["enum"] = [
+                message["message_index"]
+                for message in payload["public_trajectory"]
+                if message["role"] in {"system", "user", "tool"}
+            ]
+    if "ObligationVerdict" in definitions and "actual_messages" in payload:
+        props = definitions["ObligationVerdict"]["properties"]
+        for name in ["issue_start_line", "issue_end_line"]:
+            props[name]["maximum"] = len(payload["numbered_issue_lines"])
+        indices = [
+            row["message_index"] for row in payload["actual_messages"] if row["role"] == "tool"
+        ]
+        if indices:
+            props["evidence_message_indices"]["items"]["enum"] = indices
+        else:
+            props["evidence_message_indices"]["maxItems"] = 0
     if "production_patch" in payload and "RequirementSelection" in definitions:
         paths = sorted(file.path for file in PatchSet(payload["production_patch"]))
         if not paths:

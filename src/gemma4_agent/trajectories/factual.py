@@ -3,7 +3,7 @@ import json
 import re
 import textwrap
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import Field
 
@@ -29,10 +29,25 @@ class FactualClaim(StrictRecord):
     expected_failed_ids: list[str]
 
 
+class PublicFactQuote(StrictRecord):
+    message_index: int = Field(ge=0)
+    quote: str = Field(min_length=4)
+
+
+class SupportedPublicFact(StrictRecord):
+    message_index: int = Field(ge=2)
+    claim_quote: str = Field(min_length=8)
+    evidence: list[PublicFactQuote] = Field(min_length=1)
+    derivation: str = Field(min_length=16, max_length=1200)
+
+
 class FactualInventory(StrictRecord):
-    claims: list[FactualClaim]
-    unsupported_factual_quotes: list[str]
-    extraction_notes: str
+    claims: list[FactualClaim] = Field(max_length=128)
+    unsupported_factual_quotes: list[Annotated[str, Field(min_length=1, max_length=1600)]] = Field(
+        max_length=128
+    )
+    supported_nonprobeable: list[SupportedPublicFact] = Field(default_factory=list, max_length=128)
+    extraction_notes: str = Field(max_length=2400)
 
 
 def possible_probe_kinds(messages: list[dict[str, Any]]) -> list[str]:
@@ -312,6 +327,68 @@ def factual_request(
     ]
 
 
+def validate_supported_fact(fact: SupportedPublicFact, messages: list[dict[str, Any]]) -> None:
+    """Bind limited semantic coverage to actual prior quotes without bypassing executable facts."""
+    if fact.message_index >= len(messages) or messages[fact.message_index]["role"] != "assistant":
+        raise ValueError("Supported fact is outside an actual assistant response")
+    model = messages[fact.message_index]
+    quote = literal_quote(
+        fact.claim_quote,
+        [model.get("reasoning_content", "") + "\n" + model.get("content", "")],
+        "Supported fact is not an exact actual model quote",
+    )
+    kinds = set(possible_probe_kinds([{"role": "assistant", "content": quote}]))
+    concrete_signature = bool(
+        re.search(
+            r"\b(?:posonlyargs|kwonlyargs|\w+_arg|positional-only|keyword-only)\b|"
+            r"\bregular\s+(?:positional\s+)?arguments?\b|\.args\.args\b",
+            quote,
+            re.I,
+        )
+    )
+    for row in messages[: fact.message_index]:
+        if row["role"] not in {"user", "tool"}:
+            continue
+        for source in public_strings(row):
+            aliases = re.findall(
+                r"\b(\w+)\s*=\s*(?:\w+\.)?args\.(?:posonlyargs|args|kwonlyargs)\[\d+\]\.arg",
+                source,
+            )
+            concrete_signature |= any(
+                re.search(r"\b" + re.escape(alias) + r"\b", quote) for alias in aliases
+            )
+    if kinds - {"python_signature"} or concrete_signature:
+        raise ValueError("Probeable assertion cannot bypass its executable fact check")
+    for evidence in fact.evidence:
+        index = evidence.message_index
+        if index >= fact.message_index or messages[index]["role"] not in {"system", "user", "tool"}:
+            raise ValueError("Supported fact cites future or assistant evidence")
+        if len(evidence.quote.strip()) < 4 or not fact.derivation.strip():
+            raise ValueError("Supported fact needs substantive evidence and derivation")
+        literal_quote(
+            evidence.quote, public_strings(messages[index]), "Supported fact invented evidence"
+        )
+
+
+def inventory_observations(
+    inventory: FactualInventory, messages: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Validate exact provenance and declared probes; semantic derivations remain model judgments."""
+    if inventory.unsupported_factual_quotes:
+        raise ValueError(
+            "Executable critic found unsupported factual claims: "
+            + "; ".join(inventory.unsupported_factual_quotes)
+        )
+    for fact in inventory.supported_nonprobeable:
+        validate_supported_fact(fact, messages)
+    return {
+        "claims": [claim.model_dump() for claim in inventory.claims],
+        "observations": [validate_fact(claim, messages) for claim in inventory.claims],
+        "supported_nonprobeable": [fact.model_dump() for fact in inventory.supported_nonprobeable],
+        "scope": "Executable declared facts plus quote-bound limited semantic coverage, not complete proof",
+    }
+
+
 async def review_facts(
     config: CollectionConfig,
     issue: str,
@@ -321,17 +398,4 @@ async def review_facts(
 ) -> None:
     text, _ = await structured_call(config, directory, factual_request(issue, messages, policy))
     inventory = parse_stage_record(FactualInventory, text)
-    if inventory.unsupported_factual_quotes:
-        raise ValueError(
-            "Executable critic found unsupported factual claims: "
-            + "; ".join(inventory.unsupported_factual_quotes)
-        )
-    observations = [validate_fact(claim, messages) for claim in inventory.claims]
-    write_json(
-        directory / "deterministic-probes.json",
-        {
-            "claims": [claim.model_dump() for claim in inventory.claims],
-            "observations": observations,
-            "scope": "Declared AST/exit/test-count/failure-identity facts, not complete semantic proof",
-        },
-    )
+    write_json(directory / "deterministic-probes.json", inventory_observations(inventory, messages))

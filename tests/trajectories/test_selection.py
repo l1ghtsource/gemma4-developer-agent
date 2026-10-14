@@ -1,0 +1,250 @@
+import asyncio
+import gzip
+import json
+import sys
+from copy import deepcopy
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import httpx
+import pytest
+
+from gemma4_agent.trajectories.contracts import CollectionConfig
+from gemma4_agent.trajectories.natural import (
+    NaturalSettings,
+    check_observation_claims,
+    normalize_response,
+    public_generation_request,
+    review_request,
+)
+from gemma4_agent.trajectories.provider import CapturedClient, ProviderCapture
+from gemma4_agent.trajectories.selection import audit_response_selection, select_public_response
+
+
+def response(text: str) -> dict[str, Any]:
+    return {
+        "choices": [
+            {
+                "finish_reason": "tool_calls",
+                "message": {
+                    "role": "assistant",
+                    "content": "",
+                    "reasoning_content": text,
+                    "tool_calls": [
+                        {
+                            "id": "actual-call",
+                            "type": "function",
+                            "function": {
+                                "name": "read_file",
+                                "arguments": '{"filepath":"core.py"}',
+                            },
+                        }
+                    ],
+                },
+            }
+        ],
+        "usage": {"prompt_tokens": 100, "completion_tokens": 20},
+    }
+
+
+@pytest.fixture
+def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    class TeacherTokenizer:
+        def apply_chat_template(self, *_: Any, **__: Any) -> list[int]:
+            return [1] * 40
+
+    monkeypatch.setitem(
+        sys.modules,
+        "transformers",
+        SimpleNamespace(
+            AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **k: TeacherTokenizer())
+        ),
+    )
+    state = SimpleNamespace(
+        payloads=[
+            response("The listing confirms MissingUserModel exists."),
+            response("The tests already passed; now inspect the source."),
+            response("The implementation is not visible yet; read it before choosing an edit."),
+        ],
+        solver_requests=[],
+        critic_requests=[],
+        malformed_critic=False,
+        no_usage=False,
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        if body["messages"][0]["content"] == "CRITIC_POLICY":
+            state.critic_requests.append(body)
+            pending = json.loads(body["messages"][-1]["content"])["pending_generated_message"]
+            bad = "tests already passed" in pending.get("reasoning_content", "")
+            answer = {
+                "decision": "reject" if bad else "accept",
+                "uses_only_available_evidence": not bad,
+                "no_future_observation_claims": True,
+                "problems": ["CRITIC_ADVICE_NEVER_ENTER_SOLVER"] if bad else [],
+            }
+            text = "{" if state.malformed_critic else json.dumps(answer)
+            result = {
+                "choices": [{"message": {"content": text}}],
+                "usage": {"prompt_tokens": 200, "completion_tokens": 30},
+            }
+        else:
+            state.solver_requests.append(body)
+            result = deepcopy(state.payloads[len(state.solver_requests) - 1])
+            if state.no_usage:
+                result.pop("usage")
+        return httpx.Response(200, json=result)
+
+    transport = httpx.MockTransport(handler)
+    monkeypatch.setattr(
+        ProviderCapture, "client", lambda capture: CapturedClient(capture, transport=transport)
+    )
+    config = CollectionConfig(
+        docker_host="unix:///unused",
+        gemma_tokenizer="unused",
+        teacher_tokenizer="teacher",
+        structured_output="json_schema",
+    )
+    prefix = [
+        {"role": "system", "content": "PUBLIC_POLICY"},
+        {"role": "user", "content": "Fix the return value."},
+    ]
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "read_file",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"filepath": {"type": "string"}},
+                    "required": ["filepath"],
+                },
+            },
+        }
+    ]
+    request = public_generation_request(config, NaturalSettings(), prefix, tools, final=False)
+    capture = ProviderCapture(tmp_path)
+    directory = tmp_path / "response-selection/message-2"
+
+    def normalize(raw: dict[str, Any]) -> dict[str, Any]:
+        return normalize_response(raw, {"read_file"}, final=False, minimum_reasoning=0)
+
+    def validate(message: dict[str, Any]) -> None:
+        check_observation_claims(prefix, message)
+
+    def critic(message: dict[str, Any]) -> list[dict[str, str]]:
+        return review_request(
+            "Fix the return value.", [*prefix, message], "CRITIC_POLICY", prefix_index=2
+        )
+
+    async def run(attempts: int = 3) -> dict[str, Any]:
+        async with capture.client() as client:
+            return await select_public_response(
+                config,
+                client,
+                capture,
+                request,
+                directory,
+                attempts=attempts,
+                message_index=2,
+                normalize=normalize,
+                validate=validate,
+                review_request=critic,
+            )
+
+    def audit(selected: dict[str, Any], calls: list[dict[str, Any]] | None = None) -> list[int]:
+        return audit_response_selection(
+            config,
+            directory,
+            request,
+            calls if calls is not None else capture.calls,
+            selected,
+            attempts=3,
+            message_index=2,
+            normalize=normalize,
+            validate=validate,
+            review_request=critic,
+        )
+
+    return state, capture, directory, run, audit
+
+
+def test_selection_uses_identical_public_prefix_and_preserves_exact_native_response(selection_run):
+    state, capture, directory, run, audit = selection_run
+    selected = asyncio.run(run())
+    assert selected == normalize_response(
+        state.payloads[2], {"read_file"}, final=False, minimum_reasoning=0
+    )
+    assert state.solver_requests == [state.solver_requests[0]] * 3
+    assert "CRITIC_ADVICE" not in json.dumps(state.solver_requests)
+    assert len(state.critic_requests) == 2
+    assert capture.summary()["n_calls"] == 3
+    assert capture.summary()["usage_complete"]
+    record = json.loads((directory / "selection.json").read_text())
+    assert [row["status"] for row in record["candidates"]] == [
+        "deterministic_reject",
+        "critic_reject",
+        "selected",
+    ]
+    assert audit(selected) == [0, 1, 2]
+    with gzip.open(directory.parent.parent / "provider.jsonl.gz", "rt") as stream:
+        assert len(stream.read().splitlines()) == 3
+
+
+@pytest.mark.parametrize("change", ["context", "response", "winner", "status", "omission"])
+def test_independent_selection_audit_rejects_changed_lineage(selection_run, change: str):
+    _, capture, directory, run, audit = selection_run
+    selected = asyncio.run(run())
+    calls = deepcopy(capture.calls)
+    if change == "context":
+        calls[0]["request"]["messages"].append({"role": "user", "content": "PRIVATE_FEEDBACK"})
+    elif change == "response":
+        calls[2]["response"]["choices"][0]["message"]["reasoning_content"] = (
+            "Reconstructed reasoning."
+        )
+    elif change == "winner":
+        selected["reasoning_content"] = "Reconstructed reasoning."
+    else:
+        p = directory / "selection.json"
+        record = json.loads(p.read_text())
+        if change == "status":
+            record["candidates"][1]["status"] = "deterministic_reject"
+        else:
+            record["candidates"].pop(1)
+        p.write_text(json.dumps(record))
+    with pytest.raises(
+        ValueError, match=r"changed context|provider bytes|rewrote|relabeled|candidate cap"
+    ):
+        audit(selected, calls)
+
+
+def test_exhaustion_never_executes_or_exports_rejected_candidates(selection_run):
+    _, capture, directory, run, _ = selection_run
+    with pytest.raises(ValueError, match="All declared"):
+        asyncio.run(run(2))
+    assert capture.summary()["n_calls"] == 2
+    record = json.loads((directory / "selection.json").read_text())
+    assert record["selected_provider_index"] is None
+    assert all(row["status"] != "selected" for row in record["candidates"])
+
+
+def test_unknown_usage_aborts_without_silent_resampling(selection_run):
+    state, capture, _, run, _ = selection_run
+    state.no_usage = True
+    with pytest.raises(RuntimeError, match="incomplete provider usage"):
+        asyncio.run(run())
+    assert capture.summary()["n_calls"] == 1
+    assert not capture.summary()["usage_complete"]
+    assert not state.critic_requests
+
+
+def test_malformed_critic_is_not_recorded_as_semantic_detection(selection_run):
+    state, capture, _, run, _ = selection_run
+    state.payloads = [state.payloads[1]]
+    state.malformed_critic = True
+    with pytest.raises(ValueError, match="Expecting"):
+        asyncio.run(run())
+    assert capture.summary()["n_calls"] == 1
+    assert len(state.critic_requests) == 1
