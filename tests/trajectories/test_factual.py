@@ -79,6 +79,25 @@ def test_truncated_failures_cannot_prove_identical_runs() -> None:
         validate_fact(check, rows)
 
 
+def test_matching_truncated_tails_cannot_prove_all_failure_identities() -> None:
+    result = {"stdout": "FAILED t.py::one - error\n4 failed in 1.0s"}
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "content": json.dumps(result)},
+        {"role": "tool", "content": json.dumps(result)},
+        {"role": "assistant", "content": "The same four failures remain."},
+    ]
+    check = claim(
+        kind="same_failed_ids",
+        message_index=3,
+        claim_quote=rows[3]["content"],
+        evidence_indices=[1, 2],
+        expected_failed_ids=["t.py::one"],
+    )
+    with pytest.raises(ValueError, match="Incomplete failure identities"):
+        validate_fact(check, rows)
+
+
 def test_test_counts_require_real_complete_summary() -> None:
     rows = [
         {"role": "system", "content": "policy"},
@@ -92,3 +111,34 @@ def test_test_counts_require_real_complete_summary() -> None:
     rows[1]["content"] = json.dumps({"stdout": "OK\n[output truncated]"})
     with pytest.raises(ValueError, match="cannot support"):
         validate_fact(check, rows)
+
+
+@pytest.mark.parametrize("kind", ["tool_exit", "pytest_summary", "same_failed_ids"])
+def test_factual_compiler_cannot_silently_repair_an_incorrect_claim(kind: str) -> None:
+    if kind == "tool_exit":
+        text = "The command completed with exit code 0."
+        evidence = [{"exit_code": 1}]
+        fields = {"expected_exit_code": 1}
+    elif kind == "pytest_summary":
+        text = "The selected pytest run reported 319 passed tests."
+        evidence = [{"stdout": "3 passed, 1 failed in 1.00s"}]
+        fields = {"expected_test_counts": {"passed": 3, "failed": 1}}
+    else:
+        text = "Both runs have the same failed test: test_api.py::test_b."
+        result = {"stdout": "FAILED test_api.py::test_a - AssertionError\n1 failed in 1.00s"}
+        evidence = [result, result]
+        fields = {"expected_failed_ids": ["test_api.py::test_a"]}
+    rows = [
+        {"role": "system", "content": "policy"},
+        *({"role": "tool", "content": json.dumps(value)} for value in evidence),
+        {"role": "assistant", "content": text},
+    ]
+    compiled = claim(
+        kind=kind,
+        message_index=len(rows) - 1,
+        claim_quote=text,
+        evidence_indices=list(range(1, len(rows) - 1)),
+        **fields,
+    )
+    with pytest.raises(ValueError, match="actual claim quote"):
+        validate_fact(compiled, rows)

@@ -55,6 +55,51 @@ def public_strings(message: dict[str, Any]) -> list[str]:
     return values
 
 
+def require_quote_fidelity(claim: FactualClaim) -> None:
+    """Check explicit numbers/identities against model words before trusting compiled fields."""
+    quote = claim.claim_quote
+    if claim.kind == "tool_exit":
+        stated = {
+            int(value)
+            for value in re.findall(
+                r"\b(?:exit\s+(?:code|status)|return\s*code)\s*(?:(?:of|is|was)\s+)?[:=]?\s*(-?\d+)",
+                quote,
+                re.I,
+            )
+        }
+        if stated and stated != {claim.expected_exit_code}:
+            raise ValueError("Compiled exit code differs from the actual claim quote")
+    elif claim.kind == "pytest_summary":
+        stated_counts = {
+            kind: int(count)
+            for count, kind in re.findall(
+                r"\b(\d+)\s+(?:tests?\s+)?(passed|failed|skipped|errors?|xfailed|xpassed)\b",
+                quote,
+                re.I,
+            )
+        }
+        if any(claim.expected_test_counts.get(k) != v for k, v in stated_counts.items()):
+            raise ValueError("Compiled test counts differ from the actual claim quote")
+    elif claim.kind == "same_failed_ids":
+        stated_ids = {
+            match.rstrip(".") for match in re.findall(r"\b[\w./-]+\.py::[^\s,;\"'`]+", quote)
+        }
+        if stated_ids and stated_ids != set(claim.expected_failed_ids):
+            raise ValueError("Compiled failed test identities differ from the actual claim quote")
+
+
+def pytest_summary_counts(output: str) -> dict[str, int]:
+    """Read the last visible pytest summary without guessing truncated results."""
+    summaries = [line for line in output.splitlines() if re.search(r"\bin \d+(?:\.\d+)?s\b", line)]
+    return {
+        kind: int(count)
+        for count, kind in re.findall(
+            r"(\d+) (passed|failed|skipped|errors?|xfailed|xpassed)",
+            summaries[-1] if summaries else "",
+        )
+    }
+
+
 def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[str, Any]:
     if claim.message_index >= len(messages):
         raise ValueError("Claim index is outside the real trajectory")
@@ -68,6 +113,7 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
         for index in claim.evidence_indices
     ):
         raise ValueError("Fact cites unavailable, future or assistant evidence")
+    require_quote_fidelity(claim)
     evidence = [messages[index] for index in claim.evidence_indices]
     if claim.kind == "python_signature":
         if not claim.source_quote or not any(
@@ -115,16 +161,7 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
     if claim.kind == "pytest_summary":
         if len(outputs) != 1 or not claim.expected_test_counts:
             raise ValueError("Test-count claim needs one complete command summary")
-        summaries = [
-            line for line in outputs[0].splitlines() if re.search(r"\bin \d+(?:\.\d+)?s\b", line)
-        ]
-        counts = {
-            kind: int(count)
-            for count, kind in re.findall(
-                r"(\d+) (passed|failed|skipped|errors?|xfailed|xpassed)",
-                summaries[-1] if summaries else "",
-            )
-        }
+        counts = pytest_summary_counts(outputs[0])
         if not counts or counts != claim.expected_test_counts:
             raise ValueError(
                 "Actual pytest summary contradicts or cannot support the stated counts"
@@ -134,6 +171,11 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
     expected_ids = set(claim.expected_failed_ids)
     if len(failed) != 2 or not expected_ids or any(ids != expected_ids for ids in failed):
         raise ValueError("Identical failures are not demonstrated by both actual visible outputs")
+    if any(
+        pytest_summary_counts(output).get("failed") != len(identities)
+        for output, identities in zip(outputs, failed, strict=True)
+    ):
+        raise ValueError("Incomplete failure identities cannot demonstrate identical full runs")
     return {"same_failed_ids": sorted(expected_ids)}
 
 

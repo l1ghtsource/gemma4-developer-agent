@@ -3,7 +3,7 @@
   "exp_id": "2026-10-14_360_gemma-action-sft643",
   "status": "done",
   "incomplete": false,
-  "decision": "pending",
+  "decision": "reject",
   "derived": {
     "training": {
       "train_runtime": 4500.8902,
@@ -21,13 +21,18 @@
   "finished_at_utc": "2026-10-14T16:05:04.427775+00:00",
   "training_complete": true,
   "downstream_evaluation": {
-    "status": "running",
+    "status": "done",
     "cohort_n": 60,
     "arms": 2,
-    "experiments": [
-      "2026-10-14_361_baseline-control360-sft60-regression",
-      "2026-10-14_362_baseline-action-sft360-sft60-regression"
-    ]
+    "control": "2026-10-14_361_baseline-control360-sft60-regression",
+    "trained": "2026-10-14_362_baseline-action-sft360-sft60-regression",
+    "control_passes": 22,
+    "trained_passes": 12,
+    "gained": 2,
+    "lost": 12,
+    "all_outcomes": 120,
+    "training_complete": true,
+    "no_further_training_authorized_before_trace_quality": true
   },
-  "decision_reason": "Training and actual final-adapter serving completed; SWE gain awaits matched60 evaluation"
+  "decision_reason": "The sole trained adapter regresses10 matched solves on60 tasks; no further SFT until qualified reasoning trajectories, as explicitly requested by the user"
 }

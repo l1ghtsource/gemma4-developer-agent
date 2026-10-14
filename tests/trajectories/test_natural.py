@@ -19,6 +19,8 @@ from gemma4_agent.trajectories.natural import (
     public_prefix,
     replay_generated,
     require_natural_acceptance,
+    require_terminal_path,
+    require_terminal_targets,
     review_request,
 )
 from gemma4_agent.trajectories.natural_factory import audit_review_answer
@@ -483,3 +485,51 @@ def test_student_transcoding_does_not_drop_native_final_reasoning() -> None:
     )
     assert converted[0]["reasoning_content"] == final["reasoning_content"]
     assert transformations[0]["operation"] == "final_native_reasoning_channel"
+
+
+@pytest.fixture
+def terminal_messages() -> list[dict[str, Any]]:
+    return [
+        {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+                {
+                    "id": "submit_1",
+                    "function": {"name": "submit_patch", "arguments": "{}"},
+                }
+            ],
+        },
+        {"role": "tool", "tool_call_id": "submit_1", "content": "Actual submitted diff"},
+        {"role": "assistant", "content": "Fixed the requested behavior; selected checks passed."},
+    ]
+
+
+def test_terminal_export_requires_final_completion_targets(terminal_messages: list[dict]) -> None:
+    record = {
+        "messages": terminal_messages,
+        "encoding": {"input_ids": [3, 7], "labels": [-100, 7], "loss_mask": [0, 1]},
+    }
+    require_terminal_targets(record)
+    record["encoding"]["labels"][-1] = -100
+    record["encoding"]["loss_mask"][-1] = 0
+    with pytest.raises(ValueError, match="supervised closing"):
+        require_terminal_targets(record)
+
+
+@pytest.mark.parametrize("defect", ["missing_final", "repeated_submit", "after_submit", "wrong_id"])
+def test_terminal_path_rejects_unfinished_and_continuing_traces(
+    terminal_messages: list[dict], defect: str
+) -> None:
+    if defect == "missing_final":
+        terminal_messages.pop()
+    elif defect == "repeated_submit":
+        terminal_messages.insert(0, deepcopy(terminal_messages[0]))
+    elif defect == "after_submit":
+        later = deepcopy(terminal_messages[0])
+        later["tool_calls"][0]["function"]["name"] = "run_command"
+        terminal_messages.insert(-1, later)
+    else:
+        terminal_messages[-2]["tool_call_id"] = "unrelated_observation"
+    with pytest.raises(ValueError, match=r"terminal|submit once|submission observation"):
+        require_terminal_path(terminal_messages)

@@ -108,39 +108,45 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
-On2026-10-14 the user authorized a diagnostic SFT comparison on the old358 action-only
-data, then reassigned our GPUs4–7 from GLM collection to training and a quick matched60
-external317 benchmark. Our GLM server was stopped; collection remains suspended until
-this comparison finishes. The independent unchanged358 audit confirms643/643 producer
-records from977/1000 completed tasks, with no added rejection. The training export has
-10,351,097 sequence tokens and2,081,190 target tokens, lengths3955–32744, no truncation,
-and no declared external317 ID/repo/owner overlap. It has no reasoning targets and is
-an old-data baseline, not the qualified new reasoning dataset. The optimizer/export,
-actual adapter serving and four-GPU longest-sequence gates passed. Experiment360
-completed its one preregistered rank16 epoch in4500.89 seconds, all41 optimizer steps,
-with mean training loss0.404351 and the final adapter preserved. No SWE gain follows
-from that loss. The first benchmark failed before task execution on a frozen-source
-model path; preserve its evidence and do not repeat training. The separately frozen
-`.runtime/diagnostics/training/20261014/sft-benchmark60-v3` controller passed fresh
-base/adapter compatibility and registered experiments361–362: the final epoch and a
-contemporaneous no-LoRA control with unchanged331 package, identical60 label-free
-selected external317 IDs, sampling and budgets. Follow its actual state before any
-launch; never duplicate it. A60-task score is development evidence, not a full317 or
-independent quality score. Component usage is owned by
-[training](../../src/gemma4_agent/training/README.md).
+On2026-10-14 the user rejected the old-action SFT adapter and returned all authorized
+GPUs4–7 to reasoning-trajectory development. No further SFT is allowed before a
+qualified new dataset exists. [Training360](../../experiments/2026-10-14_360_gemma-action-sft643/experiment.md)
+completed one epoch on all643 independently audited old358 records without truncation
+or evaluation-owner overlap. Its matched fixed60 comparison completed every outcome:
+control361 solved22/60, trained362 solved12/60, with2 gains and12 losses. Both packages,
+sampling and budgets were paired. This is development evidence, not a full317 score.
+The rejected adapter, source and every error remain preserved. One trained context
+error has unknown usage, preventing complete fitted runtime qualification. The
+read-only data diagnosis found643/643 examples ended at a masked tool response,
+with no final assistant completion; the trained root emitted0 reasoning responses
+in3257 calls and frequently continued after submit. These observations do not isolate
+the causal contribution of each defect. Never repeat training or the failed prelaunch
+benchmark60-v2. Benchmark60-v3 completed and cleaned up its owned processes.
 
-The new reasoning factory is suspended. Real capability inspection found a false AST
-explanation and unsupported failure-identity claims despite two accepting text critics.
-Its new deterministic factual inventory validates declared AST arguments, actual exits,
-visible pytest counts and paired failure IDs against strictly earlier public evidence.
-This implementation is not yet GLM-calibrated and must pass actual positive/negative
-and full native replay gates after SFT before any new collection. Keep the incorrect
-ssort diagnostic as a rejected semantic calibration case; mask capability is not
-training-quality approval. [SWE-Master](https://arxiv.org/html/2602.03411v1),
-[Hindsight Hint Distillation](https://arxiv.org/html/2605.11556v1) and
-[AutoCompact](https://arxiv.org/html/2610.02163v1) motivate real autonomous rollouts,
-execution feedback and learned context handling. Their published gains are not ours;
-no transferred hint/plan is included in the current independent public re-solving.
+The natural reasoning factory has resumed. Follow actual
+`.runtime/diagnostics/teacher-factory/20261014/natural-restart/state.json` before any
+launch; never duplicate its GLM server or sequential controller. Capability-v8 stopped
+after the actual factual critic silently corrected two false claims into observed
+values, producing false acceptance. Preserve those negative controls. The separately
+frozen capability-v9 binds explicit claim numbers/identities before checking evidence,
+requires complete failure identities and trains the terminal assistant closing token.
+Its ten factual cases and ten prefix/full cases passed; four fresh real diagnostic
+rollouts/replays/native audits are now running. Fixtures establish capability only.
+Actual accepted-example inspection and native/lineage/mask/cost gates still precede a
+separately registered fresh pilot with automated record selection. No mass collection
+or new qualified yield is claimed from calibration cases. Keep the incorrect ssort
+reasoning as a negative calibration case despite prior accepting text critics.
+
+[SWE-Master](https://arxiv.org/html/2602.03411v1) motivates complete real thought/action
+rollouts, executable feedback, successful-trace filtering and observation masking.
+[Open-SWE-Traces](https://arxiv.org/html/2606.16038v1) motivates explicit rejection of
+unfinished interactions and malformed tools while preserving native reasoning.
+[Hindsight Hint Distillation](https://arxiv.org/html/2605.11556v1) uses ground-truth-derived
+hints, so its conditional rollouts do not establish our stricter issue-only information
+boundary. We use independent public re-solving without any transferred expert hint or
+plan. [AutoCompact](https://arxiv.org/html/2610.02163v1) motivates context handling;
+published gains are not our measurements. Component usage and export gates are owned
+by [the trajectory guide](../../src/gemma4_agent/trajectories/README.md).
 
 The following paragraphs preserve preceding phase decisions and outcomes. Their
 earlier no-training restrictions are superseded only by the explicitly authorized

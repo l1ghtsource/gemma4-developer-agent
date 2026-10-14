@@ -1,12 +1,322 @@
 {
   "schema_version": "experiment_v2",
-  "status": "running",
-  "incomplete": true,
-  "derived": null,
-  "progress": {
-    "completed": 0,
-    "planned": 60
+  "status": "done",
+  "incomplete": false,
+  "derived": {
+    "n_tasks": 60,
+    "n_eval": 60,
+    "n_solved": 22,
+    "resolve_rate_all": 0.36666666666666664,
+    "resolve_rate_healthy": null,
+    "health_status": "Inherited Andrey validation; strict healthy-only mask unavailable",
+    "outcome_counts": {
+      "pass": 22,
+      "timeout": 12,
+      "fail": 24,
+      "no_patch": 2
+    },
+    "per_repo": {
+      "BrianPugh/cyclopts": {
+        "n": 2,
+        "n_solved": 2,
+        "resolve_rate": 1.0
+      },
+      "PyPSA/linopy": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "Pyomo/pyomo": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "Unidata/MetPy": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "ASPP/pelita": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "aws-cloudformation/cfn-lint": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "beeware/briefcase": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "bridgecrewio/checkov": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "canonical/operator": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "cdent/gabbi": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "con/nwb2bids": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "conan-io/conan": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "databricks/dbt-databricks": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "deepset-ai/haystack": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      },
+      "dynaconf/dynaconf": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "holoviz/holoviews": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "iterative/shtab": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "joshuadavidthomas/django-bird": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "lektor/lektor": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "mesonbuild/meson": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "mitmproxy/mitmproxy": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "mmcdermott/MEDS_transforms": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "mpmath/mpmath": {
+        "n": 3,
+        "n_solved": 1,
+        "resolve_rate": 0.3333333333333333
+      },
+      "nesquena/hermes-webui": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "niconoe/pyinaturalist": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "nilearn/nilearn": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "omni-us/jsonargparse": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pallets/click": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "pasqal-io/Pulser": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pvlib/pvlib-python": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "PyCQA/isort": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pydata/sparse": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "pyjanitor-devs/pyjanitor": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pymc-devs/pymc": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pypa/build": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "pypa/setuptools": {
+        "n": 2,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "python-control/python-control": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "reflex-dev/reflex": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "rwth-i6/returnn": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "sdv-dev/Copulas": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "softlayer/softlayer-python": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "spack/spack": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "spulec/freezegun": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "sqlfluff/sqlfluff": {
+        "n": 3,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "sympy/sympy": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "terrapower/armi": {
+        "n": 1,
+        "n_solved": 1,
+        "resolve_rate": 1.0
+      },
+      "tianocore/edk2-pytool-library": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "vprusso/toqito": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "yt-dlp/yt-dlp": {
+        "n": 1,
+        "n_solved": 0,
+        "resolve_rate": 0.0
+      },
+      "zwicker-group/py-pde": {
+        "n": 2,
+        "n_solved": 1,
+        "resolve_rate": 0.5
+      }
+    },
+    "repo_macro": 0.37666666666666665,
+    "l4_virtual": {
+      "complete_usage": true,
+      "startup_h200_s": 146.89573164202739,
+      "sum_phase1_s": 14362.170591631799,
+      "mean_phase1_s": 239.36950986053,
+      "max_phase1_s": 473.13119785405775,
+      "projected_120_tasks_s": 28871.236914905625,
+      "development_reserve_s": 7200,
+      "projected_with_reserve_s": 36071.236914905625,
+      "passes_fitted_reserve_rule": true,
+      "real_l4_qualified": false,
+      "budget_s": 43200,
+      "budget_scaled_to_planned_s": 21600.0,
+      "budget_scaled_to_317_s": null,
+      "completed_before_scaled_budget": 60,
+      "resolved_before_scaled_budget": 22,
+      "budget_prefix_resolve_rate_all": 0.36666666666666664,
+      "limitation": "Sequential TP4 L4 token-latency estimate; H200 setup/tools retained. Prefix uses frozen source task order and registered per-task budgets. Does not establish real L4 memory/batching or runtime compliance.",
+      "infrastructure_interrupted_attempts": 0,
+      "includes_interrupted_attempt_costs": false,
+      "end_to_end_research_clock_complete": true
+    }
   },
-  "decision": "pending",
-  "started_at_utc": "2026-10-14T16:23:54.263341+00:00"
+  "progress": {
+    "completed": 60,
+    "planned": 60,
+    "observed_passes": 22,
+    "partial": false
+  },
+  "decision": "baseline",
+  "started_at_utc": "2026-10-14T16:23:54.263341+00:00",
+  "pid": 443736,
+  "finished_at_utc": "2026-10-14T16:37:38.272503+00:00",
+  "decision_reason": "Complete contemporaneous fixed60 reference; no full317 or real-L4 claim",
+  "paired_comparison": {
+    "n": 60,
+    "gained": [],
+    "lost": [],
+    "net_passes": 0,
+    "task_rate_difference": 0.0,
+    "repo_macro_difference": 0,
+    "repository_cluster_bootstrap": {
+      "seed": 548,
+      "replicates": 2000,
+      "interval_95": [
+        0.0,
+        0.0
+      ],
+      "limitation": "Conditional on these adaptive development tasks; repository clusters do not ensure fork-family independence or correct for candidate search. Model RNG is not paired."
+    }
+  }
 }

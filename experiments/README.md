@@ -27,9 +27,9 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
-| [2026-10-14_362_baseline-action-sft360-sft60-regression](2026-10-14_362_baseline-action-sft360-sft60-regression/experiment.md) | cv_v2 fixed60,360s; final old-action LoRA | 0/60 at registration | — | running |
-| [2026-10-14_361_baseline-control360-sft60-regression](2026-10-14_361_baseline-control360-sft60-regression/experiment.md) | cv_v2 fixed60,360s; contemporaneous no-LoRA | 0/60 at registration | — | running |
-| [2026-10-14_360_gemma-action-sft643](2026-10-14_360_gemma-action-sft643/experiment.md) | Old action-SFT; matched60 cv_v2 follows | 643 traces;41 optimizer steps | Mean training loss0.404351;75min | training done; SWE comparison running |
+| [2026-10-14_362_baseline-action-sft360-sft60-regression](2026-10-14_362_baseline-action-sft360-sft60-regression/experiment.md) | cv_v2 fixed60,360s; final old-action LoRA | 12/60 =20.00% | 2 gains/12 losses; one unknown-usage case | done; reject |
+| [2026-10-14_361_baseline-control360-sft60-regression](2026-10-14_361_baseline-control360-sft60-regression/experiment.md) | cv_v2 fixed60,360s; contemporaneous no-LoRA | 22/60 =36.67% | Complete measured usage; H200 only | done; reference |
+| [2026-10-14_360_gemma-action-sft643](2026-10-14_360_gemma-action-sft643/experiment.md) | Old action-SFT; completed matched60 cv_v2 | 643 traces;41 optimizer steps | Mean training loss0.404351;75min | done; adapter rejected |
 | [2026-10-10_339_baseline-control360-regression](2026-10-10_339_baseline-control360-regression/experiment.md) | cv_v2 component_search, 360s | 106/159 observed | — | aborted; inconclusive |
 | [2026-10-10_340_baseline-contract-loop-early-skill360-regression](2026-10-10_340_baseline-contract-loop-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 106/159 observed | — | aborted; inconclusive |
 | [2026-10-10_341_baseline-contract-context-early-skill360-regression](2026-10-10_341_baseline-contract-context-early-skill360-regression/experiment.md) | cv_v2 component_search, 360s | 105/159 observed | — | aborted; inconclusive |

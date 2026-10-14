@@ -556,6 +556,42 @@ async def review_natural(
         )
 
 
+def require_terminal_path(messages: list[dict[str, Any]]) -> None:
+    """Require one submission followed by a genuine assistant final answer."""
+    if (
+        not messages
+        or messages[-1]["role"] != "assistant"
+        or messages[-1].get("tool_calls")
+        or not messages[-1].get("content", "").strip()
+    ):
+        raise ValueError("Natural trajectory has no terminal assistant answer")
+    calls = [
+        call
+        for message in messages
+        if message["role"] == "assistant"
+        for call in message.get("tool_calls", [])
+    ]
+    submissions = [call for call in calls if call["function"]["name"] == "submit_patch"]
+    if len(submissions) != 1 or submissions[0] != calls[-1]:
+        raise ValueError("Natural trajectory must submit once with no subsequent tool action")
+    if (
+        len(messages) < 3
+        or messages[-2]["role"] != "tool"
+        or (messages[-2].get("tool_call_id") != submissions[0]["id"])
+    ):
+        raise ValueError("Final answer has no actual submission observation")
+
+
+def require_terminal_targets(record: dict[str, Any]) -> None:
+    """Reject export that drops the final completion or its closing token from loss."""
+    require_terminal_path(record["messages"])
+    encoding = record["encoding"]
+    if not encoding["input_ids"] or (
+        encoding["labels"][-1] != encoding["input_ids"][-1] or encoding["loss_mask"][-1] != 1
+    ):
+        raise ValueError("Natural terminal completion has no supervised closing token")
+
+
 def encode_natural(
     tokenizer: Any,
     messages: list[dict[str, Any]],
@@ -569,6 +605,7 @@ def encode_natural(
         reasoning_mask_errors,
     )
 
+    require_terminal_path(messages)
     messages, transformations = natural_student_messages(messages)
     budget = check_limits(tokenizer, messages, tools, config.student, seconds)
     if not budget["passed"]:
@@ -582,6 +619,7 @@ def encode_natural(
         "annotation_policy": "actual_online_text_transcoded_to_gemma_channels",
         "normalization": transformations,
     }
+    require_terminal_targets(record)
     errors = (
         encoding_errors(record)
         + observation_mask_errors(record, tokenizer)

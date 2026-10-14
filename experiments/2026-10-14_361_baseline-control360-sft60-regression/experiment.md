@@ -12,4 +12,4 @@ Substitutions and original source pins: config/candidate_source.json. Immutable 
 
 Task/tool/turn budgets: {'max_time_minutes': 6.0, 'max_tool_calls': 40, 'max_turns': 60, 'timeout_seconds': 60}. Output/continuation defaults are recorded. Virtual L4 timing uses Andrey's fit; no measured L4 compliance is claimed. The private Kaggle eval-config loader is not shipped; submitted budget configuration requires a deployment check. Complete raw and budget-qualified metrics are required before candidate selection.
 
-Status: running. Fresh actual compatibility passed before registration. Both arms use the same fixed60 IDs; all failures and timeouts remain in the denominator.
+Status: done. Both arms completed the same60 IDs; all failures and timeouts remain in the denominator. Control361 solved22/60; trained362 solved12/60, with2 gains and12 losses. The trained adapter is rejected. Complete comparison and behavior diagnosis are recorded in the linked training experiment360 and node artifacts. One trained context-overflow case has unknown usage; its lower fitted mean does not establish runtime qualification.

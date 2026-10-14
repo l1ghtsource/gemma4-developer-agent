@@ -1,11 +1,16 @@
 # Audited Gemma trajectory SFT
 
-The current component trains the user-authorized old358 action-only baseline using
+This component implements the user-authorized old358 action-only baseline using
 Transformers5.13.1, TRL1.15.0, PEFT0.21.2 and Torch2.10.0+cu128 on Linux Python3.12.
 Authoring/tests use the repository's Python3.13 uv environment; optional dependencies
 are declared in pyproject.toml and uv.lock. The Linux runtime reads the pinned existing
 training stack and our separately hashed TRL wheel overlay without changing another
 user's environment.
+
+The old-data adapter is rejected after its completed matched evaluation. The active
+[research gate](../../../about_task/gpt_research/deep-research-report.md#current-completion-status)
+now requires qualified natural reasoning trajectories before further SFT. Preserve
+the old data, masks, checkpoints and evaluation evidence; do not restart this run.
 
 `scripts.training.sft prepare` requires an independently audited JSONL and its hash.
 It rejects inconsistent labels, empty targets, truncation, duplicate identities and

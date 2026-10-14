@@ -29,13 +29,21 @@ from semantic errors. Independent audits bind original responses to exact public
 requests, replay observations to tool ledgers, critic answers to provider bytes,
 native verdicts to JUnit and masks/budgets to Gemma's actual tokenizer. Observations
 stay masked; original generated reasoning and actions receive loss.
+An exported natural path submits exactly once, executes no later tools and ends in
+a real assistant final answer. Its final closing token must also receive loss.
+The independent encoder rejects tool-ending paths and masked terminal completions.
 Routine tool navigation may have no thinking; no missing thought is reconstructed.
 The full trajectory needs at least64 genuine Gemma-tokenized reasoning tokens and
 both complete critics must find substantive diagnosis, edit and check reasoning.
 
 Policies are [online solving](prompts/natural_rollout.md),
 [prefix review](prompts/natural_prefix_review.md) and
-[complete review](prompts/natural_trace_review.md). CLI:
+[complete review](prompts/natural_trace_review.md). The
+[factual inventory](factual.py) compiles original public assertions into executable
+AST, exit-code, pytest-count and paired-failure probes. Explicit quoted numbers and
+test identities must match the compiled expected fields before observations are
+checked; a critic's silent correction cannot validate the original wrong words.
+These probes cover declared fact types, not complete semantic truth. CLI:
 `python -m scripts.trajectories.natural --root PARENT --output FROZEN_RUN --policies POLICIES`.
 The output registration pins source/policy bytes, settings, parent manifest, IDs and
 worker count. Diagnostic expert reuse is explicit and excluded from research yield.
