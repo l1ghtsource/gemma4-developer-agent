@@ -34,6 +34,10 @@ to reduce repeated-error anchoring. This is an automatic model check, not a proo
 that all semantic errors are detectable. [Two complete semantic passes](prompts/reasoned_trace_review.md)
 and original/replay double native verification still gate export. The independent
 auditor reconstructs every prefix, revision, exact quote, provider answer and verdict.
+Critic-only derivations use bounded plain prose and source IDs instead of copied
+code quotes. Their schema excludes tabs, newlines and double quotes, and rejects
+degenerate whitespace. These bounds prevent a captured decoder padding loop;
+student reasoning and actual observations retain their separate unchanged limits.
 Malformed or reasoning-exhausted critic responses have a separate bounded format
 retry: the same evidence, schema, reviewer effort and annotation use a larger
 response allocation. A valid semantic rejection immediately returns to the writer;

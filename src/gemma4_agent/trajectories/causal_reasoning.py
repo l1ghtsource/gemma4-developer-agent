@@ -2,9 +2,9 @@ import gzip
 import json
 import re
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from gemma4_agent.trajectories.contracts import (
     CollectionConfig,
@@ -51,11 +51,26 @@ class ReasoningClaimCheck(StrictRecord):
     unit_index: int = Field(ge=0)
     kind: Literal["requirement", "observation", "inference", "hypothesis", "decision"]
     assessment: Literal["supported", "plausible_hypothesis", "unsupported", "contradicted"]
-    derivation: str = Field(min_length=12)
+    derivation: str = Field(
+        min_length=12,
+        max_length=600,
+        pattern='^[^"\\t\\r\\n]+$',
+        description="One or two short plain prose sentences. Refer to names and anchor IDs; do not copy raw source lines or double quotes. No tabs, newlines or repeated whitespace.",
+    )
     evidence_anchor_ids: list[int] = Field(max_length=8)
+
+    @field_validator("derivation")
+    @classmethod
+    def check_plain_prose(cls, value: str) -> str:
+        if re.search(r"\s{6,}", value):
+            raise ValueError(
+                "Critic derivation contains degenerate whitespace rather than a concise explanation"
+            )
+        return value
 
 
 class CausalPrefixVerdict(PrefixVerdict):
+    problems: list[Annotated[str, Field(max_length=1000, pattern='^[^"\\t\\r\\n]+$')]]
     claim_checks: list[ReasoningClaimCheck] = Field(min_length=1)
 
 

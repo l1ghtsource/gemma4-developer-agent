@@ -10,6 +10,7 @@ import pytest
 from gemma4_agent.trajectories.causal_reasoning import (
     CausalPrefixVerdict,
     CausalReasoning,
+    ReasoningClaimCheck,
     ReasoningDraft,
     audit_reasoning,
     check_reasoning_cap,
@@ -227,6 +228,31 @@ def test_causal_critic_cannot_echo_prior_student_errors(
     assert [unit["text"] for unit in payload["annotation_units"]] == reasoning_units(note)
     assert "claim_checks" in payload["output_schema"]["required"]
     assert "FUTURE_RESULT" not in json.dumps(request)
+
+
+@pytest.mark.parametrize(
+    "derivation",
+    [
+        'The source contains "italic" code.',
+        "The source adds code.\t\t",
+        "The source adds code." + " " * 12,
+        "x" * 601,
+    ],
+)
+def test_controller_proof_cannot_degenerate_into_quoted_source_or_padding(derivation: str) -> None:
+    with pytest.raises(ValueError, match="validation error"):
+        ReasoningClaimCheck(
+            unit_index=0,
+            kind="inference",
+            assessment="supported",
+            derivation=derivation,
+            evidence_anchor_ids=[0],
+        )
+    # These are critic-only format constraints, never restrictions on student reasoning.
+    CausalReasoning(
+        analysis='The observed source maps the "italic" attribute to code3, so I will check emission.',
+        evidence=[],
+    )
 
 
 @pytest.mark.parametrize(
