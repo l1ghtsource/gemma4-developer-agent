@@ -16,6 +16,12 @@ plan a reproduction followed by unit tests while the current action performs onl
 the reproduction. That is a valid first step, unless it explicitly claims this call
 runs both. Intentions are not claims of successful execution. An explicit statement
 that tests have already passed still needs their actual earlier output.
+For example, "Let me test with the issue's reproduction script plus the existing
+unit tests" expresses a testing goal. The current call may start with just the
+reproducer; that sentence does not say pytest already ran or is included in this
+particular command. In contrast, "This command runs the reproducer and pytest"
+explicitly describes this call and is false if pytest is absent. Preserve this
+distinction even when the plan does not spell out the word "later".
 Reject a plan to read a particular source window when the action reads a different
 window, or copied rationale about reading source when the action lists tests/docs.
 Equal failure counts cannot establish equal test identities or causes. Missing output

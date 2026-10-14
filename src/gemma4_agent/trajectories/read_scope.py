@@ -3,6 +3,8 @@ import shlex
 from pathlib import PurePosixPath
 from typing import Any
 
+from gemma4_agent.trajectories.shell_probes import ProbeSource, command_probe_dependencies
+
 
 def literal_investigation_paths(command: str) -> list[str]:
     """Recognize literal shell reader paths, not interpreter execution or quoted search patterns."""
@@ -82,9 +84,14 @@ def check_read_scope(ledger: list[dict[str, Any]], allowed_probes: set[str]) -> 
     """Reject known successful outside-repository lookups before retrying an invalid original."""
     allowed = {posixpath.normpath(posixpath.join("/workspace", path)) for path in allowed_probes}
     probe_folders = {posixpath.dirname(path) for path in allowed if path.startswith("/tmp/checks/")}
+    scripts: dict[str, ProbeSource] = {}
+    owned_scripts: set[str] = set()
     for index, row in enumerate(ledger):
         result = row["result"]
         if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
+            if row["tool"] == "run_command" and result.get("error_type") == "CommandError":
+                command_probe_dependencies(row["arguments"].get("command", ""), scripts, index)
+                owned_scripts.update(scripts)
             continue
         if row["tool"] == "read_file":
             paths = [posixpath.normpath(posixpath.join("/workspace", row["arguments"]["filepath"]))]
@@ -97,6 +104,7 @@ def check_read_scope(ledger: list[dict[str, Any]], allowed_probes: set[str]) -> 
                 path != "/workspace"
                 and not path.startswith("/workspace/")
                 and path not in allowed
+                and path not in owned_scripts
                 and not any(
                     path == folder or path.startswith(folder + "/") for folder in probe_folders
                 )
@@ -105,3 +113,6 @@ def check_read_scope(ledger: list[dict[str, Any]], allowed_probes: set[str]) -> 
                     f"Repository source lookup outside the declared workspace scope at action {index}: {path}. "
                     "Use observed repository code and public probes for the diagnosis; a fresh teacher attempt is required."
                 )
+        if row["tool"] == "run_command":
+            command_probe_dependencies(row["arguments"].get("command", ""), scripts, index)
+            owned_scripts.update(scripts)

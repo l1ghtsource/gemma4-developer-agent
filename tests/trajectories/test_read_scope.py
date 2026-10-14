@@ -53,3 +53,33 @@ def test_only_owned_temporary_probe_reads_are_exempt() -> None:
         check_read_scope([row], set())
     row["arguments"]["filepath"] = "/tmp/checks/fixture.json"
     check_read_scope([row], {"/tmp/checks/check.py"})
+
+
+def test_literal_public_script_can_be_read_only_after_its_successful_creation() -> None:
+    create = {
+        "tool": "run_command",
+        "arguments": {"command": "cat > /tmp/check.py <<'PY'\nassert public_api()\nPY"},
+        "result": {"status": "ok", "exit_code": 0, "stdout": ""},
+    }
+    read = {
+        "tool": "run_command",
+        "arguments": {"command": "cat /tmp/check.py"},
+        "result": {"status": "ok", "exit_code": 0, "stdout": "assert public_api()"},
+    }
+    check_read_scope([create, read], set())
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope([read, create], set())
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope([{**create, "result": {"status": "error"}}, read], set())
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope([create, {**read, "arguments": {"command": "cat /tmp/other.py"}}], set())
+    failed_probe = {
+        **create,
+        "arguments": {"command": create["arguments"]["command"] + "\npython /tmp/check.py"},
+        "result": {
+            "status": "error",
+            "error_type": "CommandError",
+            "details": {"exit_code": 1, "stderr": "AssertionError"},
+        },
+    }
+    check_read_scope([failed_probe, read], set())

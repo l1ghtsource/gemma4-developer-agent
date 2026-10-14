@@ -138,9 +138,28 @@ unknown interrupted request. Version10 increased response room to4096 under the 
 recovery; it also completed four outcomes with zero accepted records. Version11's
 paired extension stopped before native collection on an off-by-one positive factual
 fixture. Version12 supplies explicit message indices and role-constrained wire enums.
-Its paired diagnostic now runs the same six tasks with fixed versus observation-based
-thinking allocation, one controller and eight workers. Two clear public API/reproducer
-controls supplement the four hard failure cases. The common encoder requires actual
+Its paired diagnostic completed all twelve outcomes with zero qualified records:
+observed native-positive families were3/6 fixed and2/6 adaptive. Thirteen unanswered
+provider requests retain unknown additional cost. There is no quality winner. Real
+failures include wrong AST facts, invented test failures, dropped README behavior,
+incomplete checks and budget overruns. The auditor also misread nested SDK CommandError
+details and confused an observed Python exception with a pipeline exit code; a
+supported out-of-schema fact was incorrectly marked unsupported. Preserve all original
+results. Separately frozen version13 corrects those evidence distinctions, binds literal
+AST accesses/aliases to the quote, tracks previously created public temporary scripts
+and disables HTTP keepalive while retaining transport causes without silent retries.
+Version13 stopped before native collection after fifteen of seventeen factual cases
+passed: the compiler still invented an exit-code probe and used a count probe for an
+identity claim. Version14 constrained wire probe types to literal assistant assertion
+cues and passed all seventeen factual cases. It stopped on one of ten public critic
+cases: a broad future testing goal was mistaken for a claim about the current command.
+Version15 clarifies that existing policy distinction and adds a paired explicit
+false-current-call negative. It gates seventeen factual cases, eleven prefix/full
+cases and48 costed transport calls before repeating the same six fixed/adaptive
+tasks with one eight-worker controller. All private experts are explicitly reused diagnostic evidence; public
+judging/solving remains fresh. This is not research yield or an isolated transport
+causal comparison. Two clear public API/reproducer controls supplement the four hard
+failure cases. The common encoder requires actual
 Gemma stop106 and its trailing newline107 to receive loss. No calibration or diagnostic
 outcome is research yield. Actual accepted-example inspection and native/lineage/mask/cost gates still precede a
 separately registered fresh pilot with automated record selection. No mass collection
@@ -157,6 +176,19 @@ boundary. We use independent public re-solving without any transferred expert hi
 plan. [AutoCompact](https://arxiv.org/html/2610.02163v1) motivates context handling;
 published gains are not our measurements. Component usage and export gates are owned
 by [the trajectory guide](../../src/gemma4_agent/trajectories/README.md).
+
+[AgentPro](https://aclanthology.org/2025.emnlp-main.506/) motivates testing process
+selection before continuing an erroneous reasoning path. If qualified rollouts still
+fail mainly on unsupported intermediate explanations, a later registered branch can
+sample alternative responses from the identical public prefix and execute only a
+passing candidate, preserving every rejected call and its cost. No critic advice,
+reference solution or future observation would enter the selected solver request.
+This is a proposed adaptation, not a reproduction of AgentPro's MCTS/reward training.
+[Step Rejection Fine-Tuning](https://arxiv.org/html/2605.10674v1) retains erroneous
+context while masking harmful targets; that is a distinct recovery-data option,
+not permission to export erroneous reasoning into the current strict positive set.
+Its reported imperfect harmful-step detection also reinforces the need to calibrate
+automatic critics against actual positive and negative execution evidence.
 
 The following paragraphs preserve preceding phase decisions and outcomes. Their
 earlier no-training restrictions are superseded only by the explicitly authorized

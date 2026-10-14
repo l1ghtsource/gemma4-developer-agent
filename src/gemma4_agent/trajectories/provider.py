@@ -13,6 +13,27 @@ from gemma4_agent.trajectories.contracts import write_json
 from gemma4_agent.trajectories.structured import stage_response_format
 
 
+class CapturedClient(httpx.AsyncClient):
+    def __init__(
+        self, capture: "ProviderCapture", *, transport: httpx.AsyncBaseTransport | None = None
+    ) -> None:
+        self.capture = capture
+        super().__init__(
+            event_hooks={"request": [capture.request], "response": [capture.response]},
+            timeout=1900,
+            trust_env=False,
+            limits=httpx.Limits(max_keepalive_connections=0),
+            transport=transport,
+        )
+
+    async def send(self, request: httpx.Request, **kwargs: Any) -> httpx.Response:
+        try:
+            return await super().send(request, **kwargs)
+        except httpx.TransportError as exc:
+            self.capture.transport_failure(request, exc)
+            raise
+
+
 class ProviderCapture:
     """Preserve full provider messages, reasoning and usage without credentials."""
 
@@ -50,11 +71,25 @@ class ProviderCapture:
         del self.started[id(response.request)]
 
     def client(self) -> httpx.AsyncClient:
-        return httpx.AsyncClient(
-            event_hooks={"request": [self.request], "response": [self.response]},
-            timeout=1900,
-            trust_env=False,
-        )
+        return CapturedClient(self)
+
+    def transport_failure(self, request: httpx.Request, error: httpx.TransportError) -> None:
+        """Retain transport causes and unknown usage; never retry an uncosted request silently."""
+        started, body = self.started[id(request)]
+        causes = []
+        current: BaseException | None = error
+        while current is not None:
+            causes.append({"type": type(current).__name__, "message": str(current)})
+            current = current.__cause__
+        record = {
+            "request_index": next(i for i, row in enumerate(self.requests) if row is body),
+            "wall_s": time.monotonic() - started,
+            "causes": causes,
+            "usage": None,
+            "scope": "Unanswered provider request; no automatic retry",
+        }
+        with (self.directory / "transport-errors.jsonl").open("a") as stream:
+            stream.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     def summary(self) -> dict[str, Any]:
         usage = []

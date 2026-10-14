@@ -19,7 +19,14 @@ def stage_response_format(
     schema = deepcopy(payload["output_schema"])
     definitions = schema.get("$defs", {})
     if "FactualClaim" in definitions and "public_trajectory" in payload:
+        from gemma4_agent.trajectories.factual import possible_probe_kinds
+
         properties = definitions["FactualClaim"]["properties"]
+        kinds = possible_probe_kinds(payload["public_trajectory"])
+        if kinds:
+            properties["kind"]["enum"] = kinds
+        else:
+            schema["properties"]["claims"]["maxItems"] = 0
         properties["message_index"]["enum"] = [
             message["message_index"]
             for message in payload["public_trajectory"]

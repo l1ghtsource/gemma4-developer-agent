@@ -15,7 +15,9 @@ class FactualClaim(StrictRecord):
     message_index: int = Field(ge=2)
     claim_quote: str = Field(min_length=8)
     evidence_indices: list[int] = Field(min_length=1)
-    kind: Literal["python_signature", "tool_exit", "pytest_summary", "same_failed_ids"]
+    kind: Literal[
+        "python_signature", "tool_exit", "tool_exception", "pytest_summary", "same_failed_ids"
+    ]
     source_quote: str
     function_name: str
     expected_posonly: list[str]
@@ -30,6 +32,23 @@ class FactualInventory(StrictRecord):
     claims: list[FactualClaim]
     unsupported_factual_quotes: list[str]
     extraction_notes: str
+
+
+def possible_probe_kinds(messages: list[dict[str, Any]]) -> list[str]:
+    """Constrain compiler mechanisms to assertion types present in real assistant text."""
+    text = "\n".join(
+        row.get("reasoning_content", "") + "\n" + row.get("content", "")
+        for row in messages
+        if row["role"] == "assistant"
+    )
+    cues = {
+        "python_signature": r"\b(?:posonlyargs|kwonlyargs|arguments?|parameters?|args|\w+_arg)\b",
+        "tool_exit": r"\b(?:exit[_\s]+(?:code|status)|return[_\s]*code)\s*(?:(?:of|is|was)\s+)?[:=]?\s*(-?\d+)",
+        "tool_exception": r"\b[A-Za-z_]\w*(?:Error|Exception):[^\n]+",
+        "pytest_summary": r"\b\d+\s+(?:tests?\s+)?(?:passed|failed|skipped|errors?|xfailed|xpassed)\b|\b\d+\s+tests?[^\n]{0,50}\bpass(?:es|ed)?\b",
+        "same_failed_ids": r"\b(?:same|identical(?:ly)?|unchanged)\b[^\n]{0,160}\bfail\w*\b|\bfail\w*\b[^\n]{0,160}\b(?:same|identical(?:ly)?|unchanged)\b",
+    }
+    return [kind for kind, cue in cues.items() if re.search(cue, text, re.I)]
 
 
 def public_strings(message: dict[str, Any]) -> list[str]:
@@ -62,13 +81,34 @@ def require_quote_fidelity(claim: FactualClaim) -> None:
         stated = {
             int(value)
             for value in re.findall(
-                r"\b(?:exit\s+(?:code|status)|return\s*code)\s*(?:(?:of|is|was)\s+)?[:=]?\s*(-?\d+)",
+                r"\b(?:exit[_\s]+(?:code|status)|return[_\s]*code)\s*(?:(?:of|is|was)\s+)?[:=]?\s*(-?\d+)",
                 quote,
                 re.I,
             )
         }
-        if stated and stated != {claim.expected_exit_code}:
+        if not stated:
+            raise ValueError("Exit-code probe needs an explicit numeric exit-code claim")
+        if stated != {claim.expected_exit_code}:
             raise ValueError("Compiled exit code differs from the actual claim quote")
+    elif claim.kind == "tool_exception":
+        if not re.fullmatch(r"[A-Za-z_]\w*(?:Error|Exception):[^\n]+", claim.source_quote):
+            raise ValueError("Exception probe needs a literal named exception and message")
+        if claim.source_quote not in quote:
+            raise ValueError("Compiled exception differs from the actual claim quote")
+    elif claim.kind == "python_signature":
+        groups = {
+            "posonlyargs": claim.expected_posonly,
+            "args": claim.expected_regular,
+            "kwonlyargs": claim.expected_kwonly,
+        }
+        for group, index, name in re.findall(
+            r"(?:\w+\.)?args\.(posonlyargs|args|kwonlyargs)\[(\d+)\](?:\.arg)?`?"
+            r"\s+(?:is|would be|will be|contains)\s+(?:actually\s+)?`([A-Za-z_]\w*)`",
+            quote,
+        ):
+            values = groups[group]
+            if int(index) >= len(values) or values[int(index)] != name:
+                raise ValueError("Compiled AST argument differs from the actual claim quote")
     elif claim.kind == "pytest_summary":
         stated_counts = {
             kind: int(count)
@@ -100,6 +140,46 @@ def pytest_summary_counts(output: str) -> dict[str, int]:
     }
 
 
+def command_observation(message: dict[str, Any]) -> dict[str, Any]:
+    """Read both actual SDK command shapes without inferring a missing exit status."""
+    if message.get("name", "run_command") != "run_command":
+        raise ValueError("Execution claim cites a different tool")
+    result = json.loads(message["content"])
+    if not isinstance(result, dict):
+        raise ValueError("Command observation is not an object")
+    if result.get("status") == "error" and result.get("error_type") == "CommandError":
+        details = result.get("details")
+        if not isinstance(details, dict):
+            raise ValueError("SDK command failure has no execution details")
+        return details
+    return result
+
+
+def check_argument_aliases(claim: FactualClaim, evidence: list[dict[str, Any]]) -> None:
+    """Bind quoted argument aliases to literal prior source assignments."""
+    groups = {
+        "posonlyargs": claim.expected_posonly,
+        "args": claim.expected_regular,
+        "kwonlyargs": claim.expected_kwonly,
+    }
+    for row in evidence:
+        for source in public_strings(row):
+            for alias, group, index in re.findall(
+                r"\b(\w+)\s*=\s*(?:\w+\.)?args\.(posonlyargs|args|kwonlyargs)"
+                r"\[(\d+)\]\.arg",
+                source,
+            ):
+                stated = re.search(
+                    rf"\b{re.escape(alias)}`?\s+(?:is|would be|will be)\s+"
+                    r"(?:actually\s+)?`([A-Za-z_]\w*)`",
+                    claim.claim_quote,
+                )
+                if stated and (
+                    int(index) >= len(groups[group]) or groups[group][int(index)] != stated[1]
+                ):
+                    raise ValueError("Compiled AST alias differs from the actual claim quote")
+
+
 def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[str, Any]:
     if claim.message_index >= len(messages):
         raise ValueError("Claim index is outside the real trajectory")
@@ -120,6 +200,7 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
             claim.source_quote in value for row in evidence for value in public_strings(row)
         ):
             raise ValueError("AST probe invented an unseen source fragment")
+        check_argument_aliases(claim, evidence)
         source = textwrap.dedent(claim.source_quote).strip()
         if source.endswith(":"):
             source += "\n    pass"
@@ -148,7 +229,7 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
         return actual
     if any(row["role"] != "tool" for row in evidence):
         raise ValueError("Execution claims need real tool observations")
-    results = [json.loads(row["content"]) for row in evidence]
+    results = [command_observation(row) for row in evidence]
     if claim.kind == "tool_exit":
         if (
             len(results) != 1
@@ -158,6 +239,10 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
             raise ValueError("Model exit-code claim contradicts actual command")
         return {"exit_code": results[0]["exit_code"]}
     outputs = [str(row.get("stdout", "")) + "\n" + str(row.get("stderr", "")) for row in results]
+    if claim.kind == "tool_exception":
+        if len(outputs) != 1 or claim.source_quote not in outputs[0]:
+            raise ValueError("Claimed exception is absent from the actual command output")
+        return {"observed_exception": claim.source_quote, "scope": "Visible text, not shell status"}
     if claim.kind == "pytest_summary":
         if len(outputs) != 1 or not claim.expected_test_counts:
             raise ValueError("Test-count claim needs one complete command summary")

@@ -3,7 +3,12 @@ import json
 import pytest
 
 from gemma4_agent.trajectories.contracts import CollectionConfig
-from gemma4_agent.trajectories.factual import FactualClaim, factual_request, validate_fact
+from gemma4_agent.trajectories.factual import (
+    FactualClaim,
+    factual_request,
+    possible_probe_kinds,
+    validate_fact,
+)
 from gemma4_agent.trajectories.structured import stage_response_format
 
 
@@ -162,3 +167,104 @@ def test_factual_schema_limits_indices_to_actual_message_roles() -> None:
     properties = schema["$defs"]["FactualClaim"]["properties"]
     assert properties["message_index"]["enum"] == [3]
     assert properties["evidence_indices"]["items"]["enum"] == [1, 2]
+
+
+@pytest.mark.parametrize("kind", ["tool_exit", "tool_exception", "pytest_summary"])
+def test_actual_sdk_command_error_keeps_nested_execution_evidence(kind: str) -> None:
+    result = {
+        "status": "error",
+        "error_type": "CommandError",
+        "details": {
+            "exit_code": 1,
+            "stderr": "Traceback (most recent call last):\nKeyError: 'italic'\n",
+            "stdout": "1 failed in 0.10s\n",
+        },
+    }
+    text = "The command reported exit code 1 and KeyError: 'italic'; pytest reports 1 failed."
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "name": "run_command", "content": json.dumps(result)},
+        {"role": "assistant", "content": text},
+    ]
+    compiled = claim(
+        kind=kind,
+        claim_quote=text,
+        source_quote="KeyError: 'italic'",
+        expected_exit_code=1,
+        expected_test_counts={"failed": 1},
+    )
+    assert validate_fact(compiled, rows)
+
+
+def test_observed_exception_does_not_invent_a_pipeline_exit_code() -> None:
+    text = "On base it fails with KeyError: 'italic'."
+    rows = [
+        {"role": "system", "content": "policy"},
+        {
+            "role": "tool",
+            "content": json.dumps({"exit_code": 0, "stdout": "KeyError: 'italic'\n"}),
+        },
+        {"role": "assistant", "content": text},
+    ]
+    check = claim(kind="tool_exception", claim_quote=text, source_quote="KeyError: 'italic'")
+    assert validate_fact(check, rows)["observed_exception"] == "KeyError: 'italic'"
+    with pytest.raises(ValueError, match="explicit numeric"):
+        validate_fact(check.model_copy(update={"kind": "tool_exit", "expected_exit_code": 1}), rows)
+    rows[1]["content"] = json.dumps({"exit_code": 0, "stdout": "all OK\n"})
+    with pytest.raises(ValueError, match="exception is absent"):
+        validate_fact(check, rows)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "`node.args.args[0]` is actually `arg0`.",
+        "self_arg would be `arg0` instead of `self`.",
+    ],
+)
+def test_compiler_cannot_repair_literal_ast_access_or_source_alias(text: str) -> None:
+    rows = messages(text)
+    rows.insert(
+        2,
+        {
+            "role": "tool",
+            "content": json.dumps({"content": "self_arg = node.args.args[0].arg"}),
+        },
+    )
+    compiled = claim(message_index=3, claim_quote=text, evidence_indices=[1, 2])
+    with pytest.raises(ValueError, match="actual claim quote"):
+        validate_fact(compiled, rows)
+    correctly_compiled = compiled.model_copy(update={"expected_regular": ["arg0"]})
+    with pytest.raises(ValueError, match="AST contradicts"):
+        validate_fact(correctly_compiled, rows)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("The observed output says all OK.", []),
+        ("The command reported exit code 1.", ["tool_exit"]),
+        ("It raised KeyError: 'italic'.", ["tool_exception"]),
+        ("The same four failures remain.", ["same_failed_ids"]),
+        ("319 tests passed.", ["pytest_summary"]),
+        ("The full existing suite (84 tests) passes.", ["pytest_summary"]),
+    ],
+)
+def test_compiler_schema_does_not_infer_exit_codes_or_counts_from_other_facts(
+    text: str, expected: list[str]
+) -> None:
+    rows = messages(text)
+    assert possible_probe_kinds(rows) == expected
+    config = CollectionConfig(
+        docker_host="unix:///tmp/fixture.sock",
+        gemma_tokenizer="fixture",
+        structured_output="json_schema",
+    )
+    schema = stage_response_format(config, factual_request("issue", rows, "policy"))["json_schema"][
+        "schema"
+    ]
+    if expected:
+        assert schema["$defs"]["FactualClaim"]["properties"]["kind"]["enum"] == expected
+    else:
+        assert schema["properties"]["claims"]["maxItems"] == 0
+        assert "unsupported_factual_quotes" in schema["required"]

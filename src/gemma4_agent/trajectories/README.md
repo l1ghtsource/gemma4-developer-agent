@@ -44,8 +44,12 @@ Policies are [online solving](prompts/natural_rollout.md),
 [prefix review](prompts/natural_prefix_review.md) and
 [complete review](prompts/natural_trace_review.md). The
 [factual inventory](factual.py) compiles original public assertions into executable
-AST, exit-code, pytest-count and paired-failure probes. Explicit quoted numbers and
-test identities must match the compiled expected fields before observations are
+AST, explicit exit-code, observed-exception, pytest-count and paired-failure probes.
+Actual SDK command failures retain stdout/stderr/exit_code under `details`; a visible
+traceback does not establish a shell pipeline's exit status. An unprobeable supported
+fact remains subject to semantic review and is not rejected merely for lacking a probe.
+Explicit quoted numbers, AST accesses/aliases and test identities must match the
+compiled expected fields before observations are
 checked; a critic's silent correction cannot validate the original wrong words.
 These probes cover declared fact types, not complete semantic truth. CLI:
 `python -m scripts.trajectories.natural --root PARENT --output FROZEN_RUN --policies POLICIES`.
@@ -60,6 +64,13 @@ cost. Diagnostic exports remain explicitly marked and cannot become research rec
 Copied expert evidence and its original costs are kept separate from fresh calls.
 Original and replay ledgers, workspace guards, eligibility, identity and loss masks
 are recomputed; per-record manual selection is not an export stage.
+
+The provider records transport exception causes and keeps unanswered request usage
+unknown. New captures disable persistent HTTP connections; this is an operational
+candidate, not a proven explanation of preceding ReadError failures. There is no
+silent transport retry. Public temporary scripts created by an earlier literal
+action can be inspected; future scripts and installed-package source stay outside
+the declared read scope. Script ownership does not itself prove a behavioral check.
 
 This candidate draws an architectural distinction also relevant to
 [HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
