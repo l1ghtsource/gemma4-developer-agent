@@ -1,0 +1,21 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-14_361_compact-lora-v2-heldout",
+  "status": "planned",
+  "incomplete": true,
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "gate": {
+    "selected": 200,
+    "gate_passed": 161,
+    "gate_failed": 39,
+    "signal_threshold_net": 9
+  },
+  "paired_comparison": null,
+  "control": null,
+  "candidate": null,
+  "reasoning_check": null,
+  "control_noise": null,
+  "decision": "pending",
+  "decision_reason": null
+}

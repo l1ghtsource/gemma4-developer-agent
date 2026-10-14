@@ -1,6 +1,7 @@
 # LoRA signal check on compact traces
 
-Status: implemented and run on 2026-10-12; no detectable effect, recorded as inconclusive (see [Result](#result)).
+Status: compact-v1 run on 2026-10-12, no detectable effect (inconclusive); compact-v2 with
+the reply mask fixed is running (experiments 360 and 361). See [Result](#result).
 
 This module fine-tunes a LoRA adapter for the scored Gemma model on the compact-trace
 dataset from [traces](../traces/README.md) and measures it against the untuned model on
@@ -64,12 +65,13 @@ rendering is a prefix of the full rendering and the sequence fits 32,768 tokens;
 otherwise it is skipped and counted. System and task text, tool results, summaries given
 as context and retained events before `loss_from` are never trained.
 
-The template does not render the reasoning of a text-only final reply or of a summary
-reply, so those spans are trained from their first visible token, as the template
-renders them. At inference the model opens its thought channel at that position, so
-these spans teach it to skip thinking before text replies; the evaluation measured this
-(see [Result](#result)). A next run must exclude or explicitly render the thought for
-such spans.
+The template does not render the reasoning of a text-only reply (a final answer or a
+summary), while the model generates one as `<|channel>thought\n` + reasoning +
+`<channel|>` + text. Since compact-v2 (commit `1b75ccd`), a text-only reply that ends its
+row is trained with its stored reasoning inserted in exactly that form, and an assistant
+turn without stored reasoning is not trained. Text-only replies always end their row in
+the pilot-v2 data. compact-v1 trained those replies from their first visible token and
+learned to skip thinking before them (see [Result](#result)).
 
 ## Training
 
@@ -187,9 +189,10 @@ the pilot's defaults unchanged. `make check` passes before every commit.
   cv_v2 results.
 - LoRA serving on L4 is reported to shrink the KV cache; the virtual L4 clock does not
   model it, so a positive result still needs a hardware check.
-- Summary and final-reply spans start at their first visible token while inference starts
-  with the thought channel, so training on them suppresses reasoning before text replies
-  (measured in experiment 356).
+- compact-v1 trained summary and final-reply spans from their first visible token and
+  suppressed reasoning before text replies (experiment 356); compact-v2 restores the
+  generated thought. The template still renders tool-call thoughts with one extra newline
+  before `<channel|>` compared with generation, a format-only difference left in place.
 
 ## Result
 

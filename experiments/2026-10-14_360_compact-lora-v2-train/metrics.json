@@ -1,0 +1,27 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-14_360_compact-lora-v2-train",
+  "status": "running",
+  "incomplete": true,
+  "started_at_utc": "2026-10-14T11:10:00+00:00",
+  "finished_at_utc": null,
+  "examples": {
+    "rows": 217,
+    "used": 211,
+    "skipped": {
+      "no_trained_tokens": 6
+    },
+    "trained_tokens": 475141,
+    "spans": {
+      "total": 1842,
+      "tool_call_with_reasoning": 1714,
+      "restored_text_replies": 128,
+      "untrained_without_reasoning": 43
+    }
+  },
+  "training": null,
+  "adapter": null,
+  "serving": null,
+  "decision": "pending",
+  "decision_reason": null
+}
