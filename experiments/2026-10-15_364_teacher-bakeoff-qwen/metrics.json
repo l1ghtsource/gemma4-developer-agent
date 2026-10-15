@@ -1,0 +1,11 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-15_364_teacher-bakeoff-qwen",
+  "status": "planned",
+  "incomplete": true,
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "teachers": null,
+  "decision": "pending",
+  "decision_reason": null
+}

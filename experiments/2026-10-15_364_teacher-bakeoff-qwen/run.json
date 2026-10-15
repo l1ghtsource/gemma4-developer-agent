@@ -1,0 +1,56 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-15_364_teacher-bakeoff-qwen",
+  "parent_exp": null,
+  "phase": "C",
+  "run_type": "trace_collection",
+  "registered_at_utc": "2026-10-15T12:05:00+00:00",
+  "hypothesis": "A candidate teacher solves more of the pilot tasks than Gemma under the same agent package, tools and unbounded budget; in particular it solves tasks Gemma never solved in four runs.",
+  "single_change": "The agent package's `model:` line (exp331 package otherwise unchanged); one unbounded run per task per teacher.",
+  "teachers": {
+    "qwen3.8-27b": {
+      "checkpoint": "Qwen/Qwen3.8-27B-FP8",
+      "revision": "017b9c7af6b5689d5dd426a76e0bc077eb5ca20a",
+      "license": "apache-2.0",
+      "serving": "vLLM 0.19.1 (.venv-eval), TP1 replicas on GPUs 6 and 7, max_model_len 65536, reasoning parser qwen3, tool parser qwen3_coder, reasoning_config <think>/</think>, Triton GDN prefill, team serving overlay"
+    },
+    "qwen3-coder-next": {
+      "checkpoint": "Qwen/Qwen3-Coder-Next-FP8",
+      "revision": "da6e2ed27304dd39abadd9c82ef50e8de67bdd4c",
+      "license": "apache-2.0",
+      "serving": "vLLM 0.19.1 (.venv-eval), TP2 on GPUs 4-5, max_model_len 65536, tool parser qwen3_coder, no reasoning parser (non-thinking model), reasoning_config <think>/</think>, Triton GDN prefill, team serving overlay"
+    }
+  },
+  "student": "gemma-4-31b-it-qat-w4a16-ct, pilot-v1 unbounded runs u1..u4 (src/gemma4_agent/traces/pilot-v1)",
+  "tasks": {
+    "source": "pilot-v1 gate-passed tasks (SWE-rebench-V2 revision 10483de0f50fe5da545942705a76c6150171af7f)",
+    "count": 240,
+    "tasks_jsonl_sha256": "c5c28a52cb9c259f3734875439c4e177e17269287b1227290a94e999426408c7"
+  },
+  "budget": "Traces UNBOUNDED profile, as Gemma's u* runs: 30 min on the same L4-paced clock, 150 tool calls, 200 turns, 300 s commands, temperature 0.6, top_p 0.95, 8192 output tokens, thinking budget 4096, harness compaction threshold 14,336 tokens",
+  "git_commit": "c495d4f",
+  "analysis": {
+    "per_task": "teacher u1 resolved vs Gemma k of n unbounded runs (n = 4)",
+    "interval": "repository-cluster bootstrap of sum(teacher - k/n), 2000 replicates, seed 548",
+    "criteria": {
+      "pass1_at_least_student_pass_at_n": "teacher pass@1 >= Gemma pass@4",
+      "solves_15pct_of_student_never": "teacher resolves >= ceil(0.15 * tasks Gemma never resolved)",
+      "useful": "both"
+    }
+  },
+  "hardware": {
+    "gpu": "H100 80GB",
+    "physical_gpus": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "smoke": "one task each before registration (aaugustin__websockets-543): qwen3.8-27b resolved; qwen3-coder-next unresolved without error after removing the reasoning parser",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "instance_id"
+}
