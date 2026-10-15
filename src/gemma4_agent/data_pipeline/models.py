@@ -44,6 +44,10 @@ class Repository(StrictModel):
     prepare_commands: list[list[str]] = Field(
         default_factory=list, exclude_if=lambda value: not value
     )
+    system_packages: list[str] = Field(default_factory=list, exclude_if=lambda value: not value)
+    services: list[Literal["redis", "postgresql"]] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
 
 
 class PipelineConfig(StrictModel):
@@ -53,6 +57,9 @@ class PipelineConfig(StrictModel):
     allowed_licenses: list[str] = ["MIT", "BSD-3-Clause", "BSD-2-Clause", "Apache-2.0"]
     python_image: str = "python:3.12-slim-bookworm"
     auxiliary_python_image: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    runtime_user: str | None = Field(
+        default=None, pattern=r"^[a-z_][a-z0-9_-]{0,31}$", exclude_if=lambda value: value is None
+    )
     platform: Literal["linux/amd64"] = "linux/amd64"
     repeats: int = Field(default=2, ge=2)
     max_files: int = Field(default=12, ge=2)

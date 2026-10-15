@@ -165,6 +165,9 @@ def build_image(
                 str(PurePosixPath("/workspace") / path / "src"),
             ]
         )
+    if any(not re.fullmatch(r"[a-z0-9][a-z0-9+.-]*", name) for name in profile.system_packages):
+        raise ValueError("Invalid system package name")
+    system_packages = " ".join(dict.fromkeys(["git", "less", *profile.system_packages]))
     offline = offline_build_contexts(root)
     provision = (
         "RUN --mount=type=bind,from=debian,target=/packages,ro "
@@ -172,10 +175,10 @@ def build_image(
         "&& rm -rf /var/lib/apt/lists/* "
         "&& apt-get -o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=- update "
         "&& apt-get -o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=- "
-        "install -y --no-upgrade --no-install-recommends git less "
+        f"install -y --no-upgrade --no-install-recommends {system_packages} "
         "&& rm -rf /var/lib/apt/lists/* /tmp/offline.list\n"
         if offline
-        else "RUN apt-get update && apt-get install -y --no-install-recommends git less "
+        else f"RUN apt-get update && apt-get install -y --no-install-recommends {system_packages} "
         "&& rm -rf /var/lib/apt/lists/*\n"
     )
     install = ["python", "-m", "pip", "install"]
@@ -420,6 +423,10 @@ def execute_stage(
         json.dumps(profile.prepare_commands),
         json.dumps(profile.base_pytest_args),
     ]
+    if config.runtime_user:
+        args[2:2] = ["--user", config.runtime_user]
+    if profile.services:
+        args.append(json.dumps(profile.services))
     try:
         result = subprocess.run(
             args, capture_output=True, text=True, timeout=config.timeout_seconds, check=False

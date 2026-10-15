@@ -16,6 +16,7 @@ from gemma4_agent.data_pipeline import (
 from gemma4_agent.data_pipeline.environment import (
     EnvironmentPlan,
     clean_requirement,
+    expand_project_extras,
     infer_environment,
     poetry_requirement,
     poetry_requirements,
@@ -35,6 +36,46 @@ def make_snapshot(path: Path, files: dict[str, bytes]) -> None:
             member = tarfile.TarInfo(name)
             member.size = len(data)
             archive.addfile(member, io.BytesIO(data))
+
+
+def test_self_referencing_test_extras_include_runtime_dependencies_without_pypi_self(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    path = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        path,
+        {
+            "pyproject.toml": b"""[project]
+name = "library"
+dependencies = ["marshmallow>=3"]
+[project.optional-dependencies]
+django = ["dj-database-url", "dj-email-url", "django-cache-url"]
+tests = ["library[django]", "pytest"]
+dev = ["library[tests]"]
+"""
+        },
+    )
+    plan = infer_environment(path, candidate)
+    assert {"dj-database-url", "dj-email-url", "django-cache-url"} <= set(plan.requirements)
+    assert all(not value.startswith("library") for value in plan.requirements)
+
+
+def test_self_extra_cycles_terminate_and_preserve_conditional_dependencies() -> None:
+    result = expand_project_extras(
+        ["library[a]; sys_platform == 'linux'"],
+        {
+            "library": {
+                "a": ["library[b]", "first>=1; python_version < '3.13'"],
+                "b": ["library[a]", "second"],
+            }
+        },
+    )
+    assert len(result) == 2
+    first = next(Requirement(value) for value in result if value.startswith("first"))
+    assert first.marker
+    assert first.marker.evaluate({"sys_platform": "linux", "python_version": "3.12"})
+    assert not first.marker.evaluate({"sys_platform": "darwin", "python_version": "3.12"})
+    assert not first.marker.evaluate({"sys_platform": "linux", "python_version": "3.13"})
 
 
 def test_conditional_poetry_preserves_target_markers_and_prereleases() -> None:

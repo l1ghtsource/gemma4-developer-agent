@@ -100,3 +100,6 @@ def test_stage_uses_declared_paths_without_repository_addopts(tmp_path, monkeypa
     assert "tests/test_existing.py" in commands[0]
     assert "tests/test_changed.py" not in commands[0]
     assert "addopts=" in commands[0]
+    basedir = Path(commands[0][commands[0].index("--basetemp") + 1])
+    assert basedir.parent == workspace
+    assert basedir.is_dir()

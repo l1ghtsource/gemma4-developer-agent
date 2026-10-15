@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import tarfile
+import tempfile
 from pathlib import Path
 from typing import List, Optional
 
@@ -53,12 +54,14 @@ def run_stage(
     pytest_args: List[str],
     prepare_commands: Optional[List[List[str]]] = None,
     base_pytest_args: Optional[List[str]] = None,
+    services: Optional[List[str]] = None,
 ) -> int:
     workspace = Path("/workspace")
     workspace.mkdir(exist_ok=True)
     with tarfile.open(source / "snapshot.tgz") as archive:
         archive.extractall(workspace, filter="data")
     restore_derived_assets(workspace, Path("/opt/base-build-assets.tgz"))
+    start_services(services or [])
     for command in prepare_commands or []:
         subprocess.run(command, cwd=workspace, check=True)
     for name in (
@@ -78,6 +81,8 @@ def run_stage(
             "pytest",
             *(base_pytest_args if stage == "base" and base_pytest_args else pytest_args),
             "-q",
+            "--basetemp",
+            tempfile.mkdtemp(prefix=".gemma4-pytest-", dir=workspace),
             "-o",
             "addopts=",
             "-o",
@@ -91,12 +96,64 @@ def run_stage(
     return result.returncode
 
 
+def start_services(services: List[str]) -> None:
+    for service in dict.fromkeys(services):
+        if service == "redis":
+            subprocess.run(
+                [
+                    "redis-server",
+                    "--bind",
+                    "127.0.0.1",
+                    "--port",
+                    "6379",
+                    "--dir",
+                    "/tmp",
+                    "--save",
+                    "",
+                    "--appendonly",
+                    "no",
+                    "--daemonize",
+                    "yes",
+                ],
+                check=True,
+            )
+            subprocess.run(["redis-cli", "-h", "127.0.0.1", "ping"], check=True)
+        elif service == "postgresql":
+            if os.geteuid() == 0:
+                raise ValueError("PostgreSQL verification requires runtime_user=postgres")
+            binaries = sorted(Path("/usr/lib/postgresql").glob("*/bin/initdb"))
+            if not binaries:
+                raise ValueError("PostgreSQL server binaries are not installed")
+            bindir = binaries[-1].parent
+            data = "/tmp/miner-postgres"
+            subprocess.run(
+                [str(Path(bindir) / "initdb"), "-D", data, "-A", "trust", "--no-locale"], check=True
+            )
+            subprocess.run(
+                [
+                    str(Path(bindir) / "pg_ctl"),
+                    "-D",
+                    data,
+                    "-l",
+                    "/tmp/postgres.log",
+                    "-o",
+                    "-h 127.0.0.1 -k /tmp -p 5432",
+                    "-w",
+                    "start",
+                ],
+                check=True,
+            )
+        else:
+            raise ValueError("Unsupported offline test service: " + service)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run one fresh offline verification stage")
     parser.add_argument("stage", choices=["base", "test_only", "gold"])
     parser.add_argument("pytest_args")
     parser.add_argument("prepare_commands", nargs="?", default="[]")
     parser.add_argument("base_pytest_args", nargs="?", default="[]")
+    parser.add_argument("services", nargs="?", default="[]")
     args = parser.parse_args()
     raise SystemExit(
         run_stage(
@@ -106,5 +163,6 @@ if __name__ == "__main__":
             json.loads(args.pytest_args),
             json.loads(args.prepare_commands),
             json.loads(args.base_pytest_args),
+            json.loads(args.services),
         )
     )

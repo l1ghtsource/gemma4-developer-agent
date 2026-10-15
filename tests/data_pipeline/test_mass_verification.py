@@ -142,6 +142,74 @@ def test_queue_claims_are_atomic_and_resume_preserves_outcomes(
         )
 
 
+@pytest.mark.parametrize(
+    "detail",
+    [mass_verification.INFRASTRUCTURE_RETRY_DETAIL, "Failed to fetch: connection refused"],
+)
+def test_infrastructure_retries_back_off_and_leave_normal_workers_available(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch, detail: str
+) -> None:
+    clock = [1000.0]
+    monkeypatch.setattr(mass_verification.time, "time", lambda: clock[0])
+    path = tmp_path / "queue.sqlite3"
+    queue = VerificationQueue(path)
+    queue.add(candidate)
+    evidence = tmp_path / "verification.json"
+    evidence.write_text('{"reasons": ["baseline_environment_unhealthy"]}')
+    before = evidence.read_bytes()
+    assert queue.claim()
+    for retry, delay in enumerate([60, 120, 240, 480, 960, 1920, 3600, 3600], 1):
+        queue.finish(candidate.task_id, "pending", evidence, detail)
+        queue = VerificationQueue(path)
+        queue.recover()
+        row = next(row for row in queue.rows() if row["task_id"] == candidate.task_id)
+        assert row["infrastructure_deferrals"] == retry
+        assert row["ready_after"] == clock[0] + delay
+        assert queue.claim(lane="slow") is None
+        clock[0] += delay
+        if retry >= 3:
+            assert queue.claim(lane="normal") is None
+            assert queue.report()["infrastructure_retry_pending"] == 1
+            other = candidate.model_copy(update={"task_id": f"healthy__repo-{retry}"})
+            queue.add(other)
+            healthy = queue.claim(lane="normal")
+            assert healthy is not None
+            assert healthy["task_id"] == other.task_id
+            queue.finish(other.task_id, "native_accepted", evidence, "verified")
+        job = queue.claim(lane="slow")
+        assert job is not None
+        assert job["task_id"] == candidate.task_id
+    assert evidence.read_bytes() == before
+    queue.finish(candidate.task_id, "native_accepted", evidence, "verified")
+    row = next(row for row in queue.rows() if row["task_id"] == candidate.task_id)
+    assert row["infrastructure_deferrals"] == 0
+    assert row["ready_after"] == 0
+    assert queue.report()["complete_execution"]
+
+
+def test_dependency_repair_progress_resets_infrastructure_retry_lane(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = [1000.0]
+    monkeypatch.setattr(mass_verification.time, "time", lambda: clock[0])
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    queue.add(candidate)
+    for _ in range(3):
+        assert queue.claim(lane="slow")
+        queue.finish(
+            candidate.task_id, "pending", None, mass_verification.INFRASTRUCTURE_RETRY_DETAIL
+        )
+        clock[0] = queue.rows()[0]["ready_after"]
+    assert queue.claim(lane="slow")
+    queue.finish(
+        candidate.task_id, "pending", None, "Retry with observed missing third-party modules: foo"
+    )
+    job = queue.claim(lane="normal")
+    assert job is not None
+    assert job["task_id"] == candidate.task_id
+    assert job["infrastructure_deferrals"] == 0
+
+
 @pytest.mark.parametrize("abort", [False, True])
 def test_queue_connections_close_and_preserve_transaction_semantics(
     tmp_path: Path, candidate: Candidate, abort: bool

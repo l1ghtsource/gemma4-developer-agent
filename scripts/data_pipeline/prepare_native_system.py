@@ -14,12 +14,17 @@ def main() -> None:
     parser.add_argument("--image")
     parser.add_argument("--suite", choices=["bookworm", "trixie"])
     parser.add_argument("--package-proxy")
+    parser.add_argument("--package", action="append", default=[])
     args = parser.parse_args()
     if args.existing:
         print(clone_available_debian_repository(args.existing.resolve(), args.output.resolve()))
     elif args.image and args.suite and args.package_proxy:
         prepare_debian_repository(
-            args.output.resolve(), image=args.image, suite=args.suite, proxy=args.package_proxy
+            args.output.resolve(),
+            image=args.image,
+            suite=args.suite,
+            proxy=args.package_proxy,
+            packages=args.package,
         )
     else:
         parser.error("Specify --existing or --image, --suite and --package-proxy")

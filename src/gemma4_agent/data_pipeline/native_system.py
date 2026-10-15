@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 from pathlib import Path, PurePosixPath
 
@@ -48,13 +49,20 @@ def clone_available_debian_repository(source: Path, target: Path) -> int:
     return len(entries)
 
 
-def prepare_debian_repository(target: Path, *, image: str, suite: str, proxy: str) -> None:
+def prepare_debian_repository(
+    target: Path, *, image: str, suite: str, proxy: str, packages: list[str] | None = None
+) -> None:
     if suite not in {"bookworm", "trixie"}:
         raise ValueError("Unsupported native Debian suite")
+    packages = sorted({"git", "less", *(packages or [])})
+    if any(not re.fullmatch(r"[a-z0-9][a-z0-9+.-]*", name) for name in packages):
+        raise ValueError("Invalid system package name")
     if (target / "complete.json").exists():
         receipt = json.loads((target / "complete.json").read_text())
         if receipt.get("suite") != suite or receipt.get("image") != image:
             raise ValueError("Cached system packages belong to a different native image")
+        if not set(packages) <= set(receipt.get("packages", ["git", "less"])):
+            raise ValueError("Use a new directory for additional system packages")
         for name, digest in receipt["files"].items():
             path = target / name
             if (
@@ -103,7 +111,9 @@ def prepare_debian_repository(target: Path, *, image: str, suite: str, proxy: st
         + repr(options)
         + "\n"
         + "subprocess.run(['apt-get',*options,'update'],check=True)\n"
-        + "subprocess.run(['apt-get',*options,'--download-only','--no-upgrade','-y','install','git','less'],check=True)\n"
+        + "subprocess.run(['apt-get',*options,'--download-only','--no-upgrade','--no-install-recommends','-y','install',*"
+        + repr(packages)
+        + "],check=True)\n"
         + "root=pathlib.Path('/job')\nentries=[]\n"
         + "for package in sorted((root/'cache/archives').glob('*.deb')):\n"
         + " destination=root/package.name\n shutil.copyfile(package,destination)\n"
@@ -112,7 +122,9 @@ def prepare_debian_repository(target: Path, *, image: str, suite: str, proxy: st
         + " entries.append(fields.rstrip()+'\\nFilename: ./'+destination.name+'\\nSize: '+str(destination.stat().st_size)+'\\nSHA256: '+digest)\n"
         + "(root/'Packages').write_text('\\n\\n'.join(entries)+'\\n\\n')\n"
     )
-    result = isolated_package_command(image, proxy, target, ["-c", script], python=True)
+    result = isolated_package_command(
+        image, proxy, target, ["-c", script], python=True, timeout_seconds=1800
+    )
     (target / "prepare.log").write_text(result.stdout + result.stderr)
     if result.returncode:
         raise RuntimeError("native_debian_preparation_failed:" + result.stderr[-1800:])
@@ -123,6 +135,7 @@ def prepare_debian_repository(target: Path, *, image: str, suite: str, proxy: st
         {
             "suite": suite,
             "image": image,
+            "packages": packages,
             "files": {
                 p.name: sha256(p.read_bytes()) for p in [target / "Packages", *target.glob("*.deb")]
             },

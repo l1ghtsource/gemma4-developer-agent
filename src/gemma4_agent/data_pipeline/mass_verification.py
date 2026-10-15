@@ -42,6 +42,9 @@ from gemma4_agent.data_pipeline.native_environment import (
     supplemental_dependencies_hash,
 )
 from gemma4_agent.data_pipeline.verification import (
+    build_image,
+    check_assets,
+    execute_stage,
     implementation_hash,
     pinned_base,
     verify_candidate,
@@ -109,8 +112,40 @@ MODULE_PACKAGES = {
     "pytest_check": "pytest-check",
     "pytest_subtests": "pytest-subtests",
     "pytest_lazyfixture": "pytest-lazy-fixture",
+    "coverage": "coverage",
+    "pytz": "pytz",
+    "requests": "requests",
+    "voluptuous": "voluptuous",
+    "sympy": "sympy",
+    "matplotlib": "matplotlib",
+    "moto": "moto",
+    "rtree": "rtree",
+    "flask_sqlalchemy": "Flask-SQLAlchemy",
+    "vcr": "vcrpy",
+    "llvmlite": "llvmlite",
+    "redis": "redis",
+    "openai": "openai",
+    "flaky": "flaky",
+    "transformers": "transformers",
+    "absl": "absl-py",
+    "pygame": "pygame",
+    "sanic_routing": "sanic-routing",
+    "curl_cffi": "curl-cffi",
+    "polars": "polars",
+    "toposort": "toposort",
+    "argcomplete": "argcomplete",
+    "zeroconf": "zeroconf",
+    "xarray": "xarray",
+    "tensorflow": "tensorflow",
+    "jsonschema": "jsonschema",
+    "dj_database_url": "dj-database-url",
+    "pyarrow": "pyarrow",
+    "colorama": "colorama",
+    "falcon": "falcon",
+    "quart": "quart",
 }
 TERMINAL = {"native_accepted", "functional_quarantine", "environment_blocked", "internal_error"}
+INFRASTRUCTURE_RETRY_DETAIL = "Retry after transient environment infrastructure failure"
 
 
 def environment_failure_state(error: Exception, attempts: int, limit: int) -> str:
@@ -193,6 +228,7 @@ class VerificationQueue:
                 "ready_after": "REAL",
                 "deferrals": "INTEGER",
                 "budget_deferrals": "INTEGER",
+                "infrastructure_deferrals": "INTEGER",
             }.items():
                 if name not in columns:
                     db.execute(f"ALTER TABLE jobs ADD COLUMN {name} {kind} NOT NULL DEFAULT 0")
@@ -250,9 +286,17 @@ class VerificationQueue:
             )
             row = db.execute(
                 "SELECT * FROM jobs WHERE state='pending' AND ready_after<=?"
-                + (" AND budget_deferrals=0" if lane == "normal" else "")
+                + (
+                    " AND budget_deferrals=0 AND infrastructure_deferrals<3"
+                    if lane == "normal"
+                    else ""
+                )
                 + restriction
-                + (" ORDER BY (budget_deferrals>0) DESC," if lane == "slow" else " ORDER BY ")
+                + (
+                    " ORDER BY (budget_deferrals>0 OR infrastructure_deferrals>=3) DESC,"
+                    if lane == "slow"
+                    else " ORDER BY "
+                )
                 + "attempts,priority,task_id LIMIT 1",
                 [time.time(), *excluded],
             ).fetchone()
@@ -290,9 +334,32 @@ class VerificationQueue:
         if state not in TERMINAL | {"pending"}:
             raise ValueError("Invalid queue outcome")
         with self.connect() as db:
+            row = db.execute(
+                "SELECT infrastructure_deferrals FROM jobs WHERE task_id=?", (task_id,)
+            ).fetchone()
+            if row is None:
+                raise ValueError("Unknown completed task")
+            infrastructure_failure = state == "pending" and (
+                detail == INFRASTRUCTURE_RETRY_DETAIL
+                or transient_dependency_failure(RuntimeError(detail))
+            )
+            retries = row["infrastructure_deferrals"] + 1 if infrastructure_failure else 0
+            now = time.time()
+            ready_after = (
+                now + min(3600, 60 * 2 ** min(retries - 1, 6)) if infrastructure_failure else 0
+            )
             db.execute(
-                "UPDATE jobs SET state=?,result_path=?,detail=?,updated=? WHERE task_id=?",
-                (state, str(result_path) if result_path else None, detail, time.time(), task_id),
+                "UPDATE jobs SET state=?,result_path=?,detail=?,updated=?,ready_after=?,"
+                "infrastructure_deferrals=? WHERE task_id=?",
+                (
+                    state,
+                    str(result_path) if result_path else None,
+                    detail,
+                    now,
+                    ready_after,
+                    retries,
+                    task_id,
+                ),
             )
 
     def rows(self) -> list[dict[str, Any]]:
@@ -309,6 +376,9 @@ class VerificationQueue:
                 "SELECT COUNT(*) FROM jobs WHERE state='pending' AND ready_after>?",
                 (time.time(),),
             ).fetchone()[0]
+            infrastructure_retries = db.execute(
+                "SELECT COUNT(*) FROM jobs WHERE state='pending' AND infrastructure_deferrals>=3"
+            ).fetchone()[0]
         total = sum(counts.values())
         unresolved = sum(counts.get(s, 0) for s in {"environment_blocked", "internal_error"})
         return {
@@ -317,6 +387,7 @@ class VerificationQueue:
             "accounted": sum(counts.get(s, 0) for s in TERMINAL),
             "pending": counts.get("pending", 0),
             "deferred_pending": deferred,
+            "infrastructure_retry_pending": infrastructure_retries,
             "running": counts.get("running", 0),
             "complete_attempts": counts.get("pending", 0) == counts.get("running", 0) == 0,
             "complete_execution": counts.get("pending", 0)
@@ -365,10 +436,12 @@ def stage_environment_failure(record: Verification) -> bool:
     )
 
 
-def missing_packages(root: Path) -> list[str]:
+def missing_packages(root: Path, *, baseline_only: bool = False) -> list[str]:
     packages = set()
     logs = [
-        *(root / "candidates").glob("*/verification/*/run.log"),
+        *(root / "candidates").glob(
+            "*/verification/base-*/run.log" if baseline_only else "*/verification/*/run.log"
+        ),
         *(root / "candidates").glob("*/build/build.log"),
     ]
     for log in logs:
@@ -574,8 +647,10 @@ def process_job(
     dependency_seconds: float = 300,
     network_available: bool = True,
     environment_code_hash: str | None = None,
+    baseline_only: bool = False,
+    attempt_root: Path | None = None,
 ) -> tuple[str, Path, str]:
-    root = output / "attempts" / candidate.task_id / str(job["attempts"])
+    root = attempt_root or output / "attempts" / candidate.task_id / str(job["attempts"])
     root.mkdir(parents=True, exist_ok=True)
     extras_path = output / "extra-dependencies" / (candidate.task_id + ".json")
     extras = json.loads(extras_path.read_text()) if extras_path.exists() else []
@@ -632,6 +707,8 @@ def process_job(
         "prepare_commands",
         "pytest_args",
         "base_pytest_args",
+        "system_packages",
+        "services",
     }:
         raise ValueError("Runtime repository overrides may only change test setup")
     profile = Repository.model_validate({**profile.model_dump(), **repository_overrides})
@@ -652,6 +729,31 @@ def process_job(
     if auxiliary_wheels:
         contexts["auxiliary_wheels"] = str(auxiliary_wheels)
     write_json(root / "build-contexts.json", contexts)
+    if baseline_only:
+        result_path = root / "baseline-readiness.json"
+        try:
+            check_assets(candidate, root / "candidates" / candidate.task_id)
+            image_id, _ = build_image(candidate, profile, root, config, pinned_base(config, root))
+            baseline = execute_stage(candidate, profile, root, config, image_id, "base", 0)
+            ready = baseline.exit_code == 0 and "pass" in baseline.tests.values()
+            write_json(
+                result_path,
+                {
+                    "task_id": candidate.task_id,
+                    "state": "environment_ready" if ready else "environment_unresolved",
+                    "baseline": baseline.model_dump(mode="json"),
+                    "config_sha256": config_hash,
+                    "implementation_sha256": code_hash,
+                    "functional_acceptance": False,
+                },
+            )
+            return (
+                "environment_ready" if ready else "environment_unresolved",
+                result_path,
+                "Baseline executed; functional acceptance remains unverified",
+            )
+        finally:
+            retire_image(root, candidate, output, accepted=False)
     record = verify_candidate(
         candidate,
         profile,
@@ -676,7 +778,7 @@ def process_job(
             return (
                 "pending",
                 result_path,
-                "Retry after transient environment infrastructure failure",
+                INFRASTRUCTURE_RETRY_DETAIL,
             )
         added = sorted(set(missing_packages(root)) - set(extras))
         if added and (per_task_dependencies(output) or job["attempts"] < max_attempts):
@@ -724,8 +826,10 @@ def run_mass(
     output.mkdir(parents=True, exist_ok=True)
     repair_gate = output / "dependency-repair-gate.json"
     rolling_dependencies = per_task_dependencies(output)
-    if repair_gate.exists() and not rolling_dependencies:
-        repair = json.loads(repair_gate.read_text())
+    repair = json.loads(repair_gate.read_text()) if repair_gate.exists() else {}
+    if repair_gate.exists() and (
+        not rolling_dependencies or repair.get("require_baseline_readiness")
+    ):
         audit_status = output / "dependency-audit" / "status.json"
         audit = json.loads(audit_status.read_text()) if audit_status.exists() else {}
         if (
@@ -753,6 +857,24 @@ def run_mass(
             != supplemental_dependencies_hash(output, [task_id for task_id, _ in unfinished])
         ):
             raise ValueError("Dependency audit inputs changed; mining remains paused")
+        if repair.get("require_baseline_readiness"):
+            readiness_path = output / "environment-readiness" / "status.json"
+            readiness = json.loads(readiness_path.read_text()) if readiness_path.exists() else {}
+            if (
+                readiness.get("phase") != "complete"
+                or readiness.get("total_tasks") != len(unfinished)
+                or readiness.get("states", {}).get("environment_ready") != len(unfinished)
+                or any(
+                    readiness.get(key) != audit.get(key)
+                    for key in [
+                        "implementation_sha256",
+                        "queue_inputs_sha256",
+                        "extra_dependencies_sha256",
+                        "native_python_images_sha256",
+                    ]
+                )
+            ):
+                raise ValueError("Mining remains paused until every unfinished baseline is ready")
     with (output / "runner.lock").open("a") as lease:
         fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
         template = PipelineConfig.model_validate_json((source / "config.json").read_text())

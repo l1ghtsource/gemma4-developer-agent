@@ -10,6 +10,7 @@ from math import prod
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlparse
 
+from packaging.markers import Marker
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import Version
@@ -85,6 +86,38 @@ class PoetryBranches:
                 "Poetry alternatives exceed 64 combinations; explicit profile required"
             )
         return versions[self.selection // stride % len(versions)].strip()
+
+
+def expand_project_extras(
+    requirements: list[str], projects: dict[str, dict[str, list[str]]]
+) -> list[str]:
+    result = []
+    pending = [(value, frozenset()) for value in requirements]
+    while pending:
+        value, ancestors = pending.pop()
+        try:
+            requirement = Requirement(value)
+        except InvalidRequirement:
+            result.append(value)
+            continue
+        name = canonicalize_name(requirement.name)
+        if name not in projects:
+            result.append(value)
+            continue
+        for extra in sorted(requirement.extras):
+            key = (name, canonicalize_name(extra))
+            if key in ancestors:
+                continue
+            for declaration in projects[name].get(key[1], []):
+                child = Requirement(declaration)
+                if requirement.marker:
+                    child.marker = Marker(
+                        f"({child.marker}) and ({requirement.marker})"
+                        if child.marker
+                        else str(requirement.marker)
+                    )
+                pending.append((str(child), ancestors | {key}))
+    return result
 
 
 def clean_requirement(value: str, *, required_tools: set[str] | None = None) -> str:
@@ -447,6 +480,7 @@ def infer_environment(
     mandatory: list[str] = []
     requires_python: list[str] = []
     project_names: set[str] = set()
+    project_extras: dict[str, dict[str, list[str]]] = {}
     warnings = [f"invalid_pyproject_fixture:{name}" for name in invalid_projects]
     for root in sorted(selected_roots or {PurePosixPath(".")}, key=str):
         metadata_texts = {
@@ -465,6 +499,10 @@ def infer_environment(
                 requires_python.append(str(project["requires-python"]))
             if project.get("name"):
                 project_names.add(str(project["name"]).lower().replace("_", "-"))
+                project_extras[canonicalize_name(project["name"])] = {
+                    canonicalize_name(group): items
+                    for group, items in project.get("optional-dependencies", {}).items()
+                }
             requirements.extend(project.get("dependencies", []))
             mandatory.extend(project.get("dependencies", []))
             for group, items in project.get("optional-dependencies", {}).items():
@@ -666,6 +704,7 @@ def infer_environment(
                 warnings.append(f"unsupported_requirement_option:{name}")
                 continue
             requirements.append(line)
+    requirements = expand_project_extras(requirements, project_extras)
     project_names = {canonicalize_name(name) for name in project_names}
     external_requirements = []
     for value in requirements:

@@ -53,10 +53,20 @@ def test_system_preparation_uses_signed_matching_suite_without_upgrades(
 
     from gemma4_agent.data_pipeline import native_system
 
-    def run(image: str, proxy: str, directory: Path, args: list[str], *, python: bool):
+    def run(
+        image: str,
+        proxy: str,
+        directory: Path,
+        args: list[str],
+        *,
+        python: bool,
+        timeout_seconds: float,
+    ):
         assert image == "registry/python@sha256:abc"
         assert python
+        assert timeout_seconds == 1800
         assert "--no-upgrade" in args[1]
+        assert "--no-install-recommends" in args[1]
         assert (
             "signed-by=/usr/share/keyrings/debian-archive-keyring.gpg"
             in (directory / "sources.list").read_text()
@@ -73,6 +83,14 @@ def test_system_preparation_uses_signed_matching_suite_without_upgrades(
     with pytest.raises(ValueError, match="different native image"):
         native_system.prepare_debian_repository(
             tmp_path, image="registry/python@sha256:other", suite="bookworm", proxy="http://proxy"
+        )
+    with pytest.raises(ValueError, match="additional system packages"):
+        native_system.prepare_debian_repository(
+            tmp_path,
+            image="registry/python@sha256:abc",
+            suite="bookworm",
+            proxy="http://proxy",
+            packages=["libgl1"],
         )
     (tmp_path / "less.deb").write_bytes(b"corrupt")
     with pytest.raises(ValueError, match="assets changed"):

@@ -16,7 +16,10 @@ def isolated_package_command(
     *,
     python: bool = False,
     snapshot: Path | None = None,
+    timeout_seconds: float = 600,
 ) -> subprocess.CompletedProcess[str]:
+    if not 1 <= timeout_seconds <= 3600:
+        raise ValueError("Package command timeout must be between 1 and 3600 seconds")
     executable = Path("/data/projects/ryzhichkin/gemma4-miner/private-docker/bin/uv")
     if "@sha256:" not in image or not executable.is_file():
         raise ValueError("Package source builds require a pinned image and miner-owned uv binary")
@@ -73,7 +76,7 @@ def isolated_package_command(
             command,
             capture_output=True,
             text=True,
-            timeout=remaining_timeout(600),
+            timeout=remaining_timeout(timeout_seconds),
             env={**os.environ, "GOMAXPROCS": "2"},
         )
     except subprocess.TimeoutExpired as error:

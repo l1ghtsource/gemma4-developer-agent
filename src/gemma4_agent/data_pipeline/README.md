@@ -267,17 +267,28 @@ dependency branch. Input changes restart profile selection. Later budget-expired
 attempts receive longer budgets, capped at 1800 seconds. Package subprocess timeouts
 remove only their own builder container; cleanup and socket reads can add a short
 bounded interval beyond the preparation budget. Offline test limits remain separate.
-Four of the 32 workers handle budget-expired jobs; the other 28 handle normal jobs.
+Four of the 32 workers handle budget-expired jobs and repeated infrastructure failures;
+the other 28 handle normal jobs. Infrastructure failures remain pending, with retry
+delays doubling from 60 seconds up to one hour. After three consecutive infrastructure
+failures they use the slow lane, preserving their evidence and allowing other tasks
+to proceed. Dependency repairs that produce a different outcome reset this counter.
 Busy-cache deferrals remain in the normal lane. Slow workers can help with normal
 jobs when no slow job is eligible. Ready wheelhouses bypass package download slots.
 `--dependency-seconds` and `--slow-workers` configure this scheduling policy.
 `status.json` reports cooling-down pending jobs as `deferred_pending`; they are
 included in the pending total and never count as accepted or rejected outcomes.
+`infrastructure_retry_pending` counts pending jobs restricted to the slow lane after
+repeated infrastructure failures. These jobs are retained for further repair.
 Package-network outages defer only unfinished environments; ready cached environments
 continue offline verification. A single health probe runs at a time, while other
 workers use its last result without waiting for the network probe lock.
 The resolver defaults to Linux Python 3.12 wheels, freezes exact versions and
-validates CDN hashes. An optional `native-python-images.json` in the verification
+validates CDN hashes. Test/dev requirements that reference the repository's own
+PEP 621 extras expand recursively from the base snapshot, preserving markers and
+stopping cycles. The project itself still installs only from its base checkout.
+Pytest temporary fixtures live on the workspace filesystem, so atomic moves between
+repository files and `tmp_path` do not cross the separate `/tmp` mount.
+An optional `native-python-images.json` in the verification
 run declares ordered `{version, image}` profiles with exact interpreter versions
 and immutable image digests. Repository Python constraints filter profiles; unresolved
 version/wheel constraints try the next compatible profile. Each successful attempt
@@ -295,6 +306,13 @@ containers keep network access disabled and use local channels and package cache
 Resource overrides are bounded by `PipelineConfig`; default historical recipes
 retain their original resource limits. Windows-only package requirements remain
 unresolved on Linux rather than being silently removed.
+
+Repository runtime overrides can declare `system_packages` and `services` (`redis`
+or `postgresql`). System packages install from the pinned offline Debian context;
+prepare an expanded context with `prepare_native_system --package NAME` and use a
+new directory when its package set changes. Test services run inside each fresh,
+network-isolated verification container. PostgreSQL uses `runtime_user=postgres`,
+initializes its data under `/tmp`, and never uses a host database or Docker socket.
 
 Profiles can declare `debian_repository` to select a suite-specific offline system
 package context for that image. Bookworm and trixie contexts must not be mixed.
@@ -333,6 +351,32 @@ reports every unfinished task ready for the current implementation, queue identi
 and pinned interpreter profiles. Successful metadata plans are cached against the
 inference code, candidate identity, snapshot stat and supplemental dependencies;
 unresolved metadata is inspected again on each audit.
+
+For a stopped queue, `python -m scripts.data_pipeline.repair_environments` accepts
+the same source/output/proxy paths, `--debian`, and up to 16 `--workers`. It retains
+every queue state and accepted result. `--apply-only` supplements known missing
+Python packages and system libraries from existing baseline logs. The default also
+builds each unfinished environment and executes its original baseline without gold
+or withheld tests. Up to three preparation passes can add newly observed dependencies.
+All-skipped or empty baselines remain unresolved. Readiness receipts, original logs,
+input hashes, and unresolved reasons stay under `environment-readiness/`; baseline
+readiness never assigns functional task acceptance. Cache maintenance targets only
+the dedicated miner builder and preparation stops below 200 GiB free space.
+
+With `require_baseline_readiness` enabled in the batch repair gate, mining requires
+both the dependency audit and all unfinished baseline checks to be complete and ready
+for the same implementation, candidates, dependency profiles and pinned interpreters.
+Partial audits and unresolved platform/service requirements keep that gate closed.
+`--workflow --resume-launch PATH` applies observed repairs, prepares expanded signed
+Debian contexts, checks every unfinished baseline, and attempts the final matching
+dependency audit before resuming the saved miner command. Unresolved baselines or
+explicit runtime/platform holds prevent that restart. `workflow.json` records the
+current stage; baseline progress includes a heartbeat and active task IDs every ten
+seconds. Interrupted checks preserve their logs and verified readiness receipts.
+Shared-cache waits and preparation-budget deferrals receive up to two further passes
+after other tasks have populated the cache. One-time Debian repository downloads use
+a 30-minute package-command limit and omit recommended packages; ordinary source
+package commands retain their 10-minute limit and per-task dependency budgets.
 Known unresolved runtime requirements in the gate's `runtime_blockers` also prevent
 restart, even when every package wheelhouse is ready.
 Raw snapshot metadata has a separate cache bound to snapshot identity, file stat
