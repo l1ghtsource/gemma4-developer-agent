@@ -231,6 +231,24 @@ required. Malformed scope/citations or missing usage abort technically. This is 
 factory cost, not a solver tool or student target, and requires message-level scopes.
 Its actual positive/negative and native quality gates remain unproven.
 
+Before that independent assessment, `assertion_scope.py` now plans one concise
+verification question and fallible scope classification per original fragment.
+The planner sees exact original selectors/text and earlier untrusted assistant
+discourse/passive instructions. User/tool evidence, evidence-dependent probe kinds,
+pending actions, future messages, briefs and judgments are withheld. Its complete
+ordered array has the same256-item cap and source-ID position bindings. There is
+no truth-verdict field. The assessor receives the unchanged original fragments and
+actual earlier evidence alongside these advisory questions, may disagree with them
+and must check every clause. Neither independent nor original compiler veto is
+overridden. Questions cannot be cited as evidence, executable source, observations,
+solver feedback or student targets. Raw planner requests/answers, exact downstream
+context, provider lineage, complete scope and extra factory usage are independently
+audited; missing usage aborts before assessment. This adapts the separation of
+verification planning/checking in
+[Chain-of-Verification](https://aclanthology.org/2024.findings-acl.212/), without
+rewriting a solver response or reproducing its tasks/results. Actual compatibility,
+native/replay, quality and yield gates remain required.
+
 Critic evidence retains a complete byte-preserving tool-result JSON view after its
 decoded string leaves, preserving the old leaf selectors and numeric, boolean,
 null and nested fields with their keys. Source/header and named-exception probes

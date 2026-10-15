@@ -81,12 +81,42 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         assertion_review=False,
         assertion_requests=[],
         assertion_usage=True,
+        scope_requests=[],
+        scope_usage=True,
         accepting_factual=False,
     )
 
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
-        if body["messages"][0]["content"].startswith("Check each supplied original assertion"):
+        if body["messages"][0]["content"].startswith("Plan verification questions"):
+            state.scope_requests.append(body)
+            payload = json.loads(body["messages"][-1]["content"])
+            result = {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "questions": [
+                                        {
+                                            "claim_source_id": row["source_id"],
+                                            "scope": "unclear",
+                                            "verification_question": "SCOPE_PLAN_METADATA: what does this exact fragment claim?",
+                                        }
+                                        for row in payload["scope_assertions"]
+                                    ]
+                                }
+                            )
+                        }
+                    }
+                ],
+                **(
+                    {"usage": {"prompt_tokens": 120, "completion_tokens": 25}}
+                    if state.scope_usage
+                    else {}
+                ),
+            }
+        elif body["messages"][0]["content"].startswith("Check each supplied original assertion"):
             state.assertion_requests.append(body)
             payload = json.loads(body["messages"][-1]["content"])
             result = {
@@ -468,6 +498,9 @@ def test_independent_assertion_refusal_vetoes_an_accepting_compiler_without_feed
     assert [r["status"] for r in record["candidates"]] == ["factual_reject", "selected"]
     assert "Independent assertion review refused" in record["candidates"][0]["error"]
     assert len(state.assertion_requests) == 2
+    assert len(state.scope_requests) == 2
+    assert "SCOPE_PLAN_METADATA" in json.dumps(state.assertion_requests)
+    assert "SCOPE_PLAN_METADATA" not in json.dumps(state.solver_requests)
     assert "extraction_notes" not in json.dumps(state.assertion_requests)
     assert "independent_evidence_notes" not in json.dumps(state.assertion_requests)
     assert "Independent refusal" not in json.dumps(state.solver_requests)
@@ -477,6 +510,9 @@ def test_independent_assertion_refusal_vetoes_an_accepting_compiler_without_feed
         stage = directory / f"candidate-{index}/factual"
         assert not json.loads((stage / "answer.txt").read_text())["unsupported_claim_ids"]
         assert json.loads((stage / "assertion-review/usage.json").read_text())["usage_complete"]
+        scope_usage = json.loads((stage / "assertion-review/scope-plan/usage.json").read_text())
+        assert scope_usage["usage_complete"]
+        assert scope_usage["n_calls"] == 1
     stage = directory / "candidate-0/factual/assertion-review/effective_request.json"
     request = json.loads(stage.read_text())
     request[-1]["content"] += "COMPILER_VERDICT"
@@ -496,3 +532,48 @@ def test_unknown_assertion_usage_aborts_without_main_review_or_resampling(select
     assert not state.factual_requests
     assert not state.critic_requests
     assert not (directory / "selection.json").exists()
+
+
+def test_unknown_scope_planning_usage_aborts_before_assessment_or_resampling(selection_run):
+    state, _, directory, run, _ = selection_run
+    state.factual = state.assertion_review = True
+    state.scope_usage = False
+    state.payloads = [response("Read the implementation next.")]
+    with pytest.raises(ValueError, match=r"costed|usage"):
+        asyncio.run(run())
+    assert len(state.solver_requests) == len(state.scope_requests) == 1
+    assert not state.assertion_requests
+    assert not state.factual_requests
+    assert not state.critic_requests
+    assert not (directory / "selection.json").exists()
+
+
+@pytest.mark.parametrize("mutation", ["request", "answer", "provider"])
+def test_scope_planner_context_and_original_answer_are_independently_audited(
+    selection_run, mutation: str
+):
+    state, _, directory, run, audit = selection_run
+    state.factual = state.assertion_review = state.accepting_factual = True
+    state.payloads = [response("Read the implementation next.")]
+    selected = asyncio.run(run())
+    assert audit(selected) == [0]
+    stage = directory / "candidate-0/factual/assertion-review/scope-plan"
+    if mutation == "request":
+        path = stage / "effective_request.json"
+        request = json.loads(path.read_text())
+        request[-1]["content"] += "UNDECLARED_TOOL_EVIDENCE"
+        path.write_text(json.dumps(request))
+    elif mutation == "answer":
+        path = stage / "answer.txt"
+        plan = json.loads(path.read_text())
+        plan["questions"][0]["scope"] = "general_or_exclusive"
+        path.write_text(json.dumps(plan))
+    else:
+        path = stage / "provider.jsonl.gz"
+        with gzip.open(path, "rt") as stream:
+            row = json.loads(stream.read())
+        row["response"]["usage"]["completion_tokens"] += 1
+        with gzip.open(path, "wt") as stream:
+            stream.write(json.dumps(row) + "\n")
+    with pytest.raises(ValueError, match=r"context|answer|usage|provider|Provider|cost"):
+        audit(selected)

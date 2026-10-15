@@ -309,6 +309,20 @@ or guard execution, rewrites an answer, repairs an old verdict or qualifies data
 Require original and paired negative controls, complete fresh native/replay/cost
 evidence and independent audits before another source-order research pilot.
 
+The instruction-scope revision stopped after53/54 factual controls, with213 fully
+known fresh calls,71 independently audited causal scopes and no native work. Both
+normative positives, both physical/guard negatives and the complete143-fragment
+unseen-serializer negative passed. The remaining bounded zero/float positive was
+falsely refused: the assessment recognized both listed matches, then added global
+equivalence and used an outside-scope counterexample. Preserve that semantic miss,
+the failed first read-only analysis helper and the separately completed second
+audit. The next common candidate separates evidence-blind claim-scope planning
+from evidence-dependent assessment, as described in the component guide. Keep
+every original control and add paired explicit universal/exclusive negatives.
+Questions are fallible metadata, never replacement reasoning or a truth verdict;
+both existing vetoes and all fresh native/replay/cost gates remain. No method,
+pilot, scale or SFT is selected from the failed gate.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |
