@@ -11,6 +11,30 @@ class LiteralContradiction(ValueError):
     """An in-scope literal expression disagrees with its actual asserted truth."""
 
 
+def comparison_candidates(assertion: str) -> list[str]:
+    """Index complete bounded scalar comparisons, preserving original truth markers in context."""
+    number = r"[+-]?(?:\d{1,80}\.\d{1,80}|\.\d{1,80}|\d{1,80})(?:[eE][+-]?\d{1,4})?"
+    string = r"'(?:[^'\\\r\n]|\\.){0,200}'|\"(?:[^\"\\\r\n]|\\.){0,200}\""
+    scalar = rf"(?:{number}|True|False|{string})"
+    for _ in range(3):
+        scalar = rf"(?:{scalar}|(?:int|float|bool)\(\s*{scalar}\s*\))"
+    pattern = rf"{scalar}(?:\s*(?:==|!=|<=|>=|<|>)\s*{scalar})+"
+    result = []
+    for match in re.finditer(pattern, assertion):
+        expression = match[0]
+        try:
+            quoted_comparison(expression, assertion)
+        except LiteralContradiction:
+            pass
+        except (ValueError, SyntaxError, TypeError, OverflowError):
+            continue
+        if expression not in result:
+            result.append(expression)
+    if len(result) > 64:
+        raise ValueError("Too many literal comparison bindings in one assertion")
+    return result
+
+
 def quoted_comparison(expression: str, assertion: str) -> dict[str, Any]:
     """Bind unchanged lexical tokens and an adjacent truth marker to original text."""
     if not 1 <= len(expression) <= 200:

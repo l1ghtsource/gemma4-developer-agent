@@ -257,6 +257,18 @@ Earlier assistant language cannot become evidence or a solver observation. Keep
 all49 factual and23 public case data unchanged, preserve the independent vetoes
 and require fresh actual gates before any native comparison or research pilot.
 
+The source-prefix revision completed46/49 unchanged controls, with196 fully costed
+calls,66 independently audited scopes and no native work. Both original direction
+negatives are blocked by the bound source probe and both corrected positives pass;
+the bounded zero/float statement also passes. The independent critic still falsely
+supports the original final direction assertion, so this is bounded composed
+capability rather than reliable semantic review. Three remaining technical failures
+silently corrected an AST alias value, included a False marker in executable
+comparison metadata and violated assertion-selector order. Preserve every raw
+answer and all12 unstarted native outcomes. Next bind original expected AST members,
+complete literal comparison metadata and each assessment's array position in the
+wire schema. Keep all case data and every original semantic/native/replay gate.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

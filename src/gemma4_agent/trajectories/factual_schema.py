@@ -56,6 +56,8 @@ def bind_signature_sources(
     assertion_text: str = "",
 ) -> list[dict[str, Any]]:
     """Select one real earlier header without allowing model-retyped executable source."""
+    from gemma4_agent.trajectories.argument_facts import bind_argument_members
+
     fields = variant["properties"]
     if fields["kind"]["const"] != "python_signature":
         return [variant]
@@ -72,7 +74,11 @@ def bind_signature_sources(
             continue
         if named and header["function_name"] not in named:
             continue
-        selected = deepcopy(variant)
+        selected = bind_argument_members(
+            variant,
+            assertion_text,
+            [row for row in messages if row["message_index"] < index],
+        )
         props = selected["properties"]
         props["source_quote"] = {"type": "string", "const": header["source_quote"]}
         props["function_name"] = {"type": "string", "const": header["function_name"]}
@@ -90,7 +96,14 @@ def bind_probe_sources(
     assertion_text: str,
     prefix_operations: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
+    from gemma4_agent.trajectories.language_facts import comparison_candidates
     from gemma4_agent.trajectories.prefix_facts import bind_prefix_sources
+
+    if variant["properties"]["kind"]["const"] == "python_expression" and (
+        expressions := comparison_candidates(assertion_text)
+    ):
+        variant = deepcopy(variant)
+        variant["properties"]["source_quote"] = {"type": "string", "enum": expressions}
 
     return [
         bound

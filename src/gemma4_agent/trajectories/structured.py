@@ -55,7 +55,17 @@ def stage_response_format(
         assessments = schema["properties"]["assessments"]
         assessments["minItems"] = assessments["maxItems"] = len(payload["assertions"])
         if variants:
-            assessments["items"] = {"anyOf": variants}
+            assessments["prefixItems"] = [
+                {
+                    "anyOf": [
+                        variant
+                        for variant in variants
+                        if variant["properties"]["claim_source_id"]["const"] == row["source_id"]
+                    ]
+                }
+                for row in payload["assertions"]
+            ]
+            assessments["items"] = False
     if "FactualClaim" in definitions and "public_trajectory" in payload:
         from gemma4_agent.trajectories.factual import (
             asserted_exit_codes,

@@ -70,10 +70,12 @@ def test_assertion_context_separates_prior_language_from_evidence_and_excludes_f
     schema = stage_response_format(config, request)["json_schema"]["schema"]
     assert schema["properties"]["assessments"]["minItems"] == 2
     assert schema["properties"]["assessments"]["maxItems"] == 2
-    assert {
-        r["properties"]["claim_source_id"]["const"]
-        for r in schema["properties"]["assessments"]["items"]["anyOf"]
-    } == {"a4-content-0", "a4-content-1"}
+    positions = schema["properties"]["assessments"]["prefixItems"]
+    assert [
+        {r["properties"]["claim_source_id"]["const"] for r in position["anyOf"]}
+        for position in positions
+    ] == [{"a4-content-0"}, {"a4-content-1"}]
+    assert schema["properties"]["assessments"]["items"] is False
     assert all(
         r["properties"]["message_index"]["const"] < 4
         for r in schema["$defs"]["PublicFactQuote"]["anyOf"]
@@ -185,7 +187,11 @@ def test_assertion_wire_cannot_omit_required_support_or_contradiction_citations(
     schema = stage_response_format(config, assertion_review_request(assertion_messages, 4))[
         "json_schema"
     ]["schema"]
-    variants = schema["properties"]["assessments"]["items"]["anyOf"]
+    variants = [
+        variant
+        for position in schema["properties"]["assessments"]["prefixItems"]
+        for variant in position["anyOf"]
+    ]
     assert len(variants) == 8
     for variant in variants:
         fields = variant["properties"]

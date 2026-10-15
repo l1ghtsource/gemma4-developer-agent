@@ -177,3 +177,11 @@ In W2(W1(value)), W2 is the outer wrapper and W1 the inner wrapper, regardless o
 which operation ran first. Do not route this eligible order clause through
 supported_nonprobeable or silently substitute outermost for an innermost assertion.
 Other source transformations stay outside this bounded mechanism.
+
+Preserve every explicitly stated AST member name in its expected group position,
+including a name asserted through an earlier observed alias assignment. The wire
+binds those original names rather than the actual header's correct answer; do not
+silently correct the claim in compiler metadata. All other argument groups still
+need faithful complete metadata. For literal comparisons, select the bound complete
+source expression without adjacent English truth markers. The original True/False
+marker stays in the unchanged assertion and determines what proposition is checked.

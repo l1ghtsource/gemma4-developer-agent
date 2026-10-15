@@ -248,6 +248,19 @@ semantic checks. The mechanism uses Python's documented
 and [AST parsing](https://docs.python.org/3.13/library/ast.html#ast.parse).
 Old outcomes are never repaired or promoted after this shared checker change.
 
+Compiler wire constraints also bind explicit AST member values, including aliases
+whose assignments appear in earlier actual user/tool text. Each stated position
+keeps its original quoted name even when the observed header disagrees; other AST
+groups still require the unchanged complete check. Literal comparison alternatives
+contain complete parseable original scalar expressions, while adjacent truth markers
+remain in the unchanged assertion. No arbitrary expression or repository execution
+is added. An independent assessment's source ID is bound to its original array
+position with JSON Schema
+[prefixItems](https://json-schema.org/understanding-json-schema/reference/array).
+The original complete ordered-coverage validator remains required, and raw answers
+are never reordered or repaired. Actual pinned schema-compiler and model/native
+compatibility gates are still required; these bindings are not a quality claim.
+
 This candidate draws an architectural distinction also relevant to
 [HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
 trajectory, while synthesizing explanation after action selection creates different
