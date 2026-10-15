@@ -35,6 +35,9 @@ variables, attributes or arbitrary calls. Its result proves that expression alon
 it never proves a test run or another clause. Cite an earlier public issue/source
 message as context, with unused expected fields empty/null. Never replace a false
 quoted comparison with the mathematically correct expression.
+Preserve every operator and literal. Ordinary whitespace between the same Python
+tokens may differ in metadata; changing `=` into `==` is not whitespace. A bare
+adjacent False in `0.6 == 0 False` asserts a false comparison, not a true one.
 
 Code deductions may use an actual visible branch and ordinary Python semantics;
 they need not be described as an executed test. For example, a visible int(value)
@@ -82,3 +85,13 @@ before its own message index. The executable claims wire schema pairs each actua
 assistant assertion fragment with only its eligible check kinds. A base/fix claim
 without a numeric count cannot become pytest_summary because another sentence reports
 21 passed. Use supported_nonprobeable for that claim when the actual evidence supports it.
+
+A source description such as "the fix combines node.args.posonlyargs and
+node.args.args" does not assert the argument values of a particular function.
+Use its actual earlier source/diff as supported evidence rather than inventing an
+AST instance. If one unchanged assertion fragment combines a test count and a
+behavioral explanation, compile the numeric clause into claims and cite evidence
+for the remaining clause in supported_nonprobeable using the same assertion ID.
+That shared entry is accepted only after its executable checks pass. Short real
+observations such as `ok` are allowed when the actual earlier command and its
+assertions explain what they prove; a bare unrelated print is not proof.

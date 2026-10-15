@@ -9,6 +9,12 @@ from pydantic import Field
 from gemma4_agent.trajectories.audit import check_provider_lineage
 from gemma4_agent.trajectories.contracts import StrictRecord, json_digest, write_json
 from gemma4_agent.trajectories.evidence_compression import PrefixVerdict, require_prefix_acceptance
+from gemma4_agent.trajectories.factual import (
+    FactualInventory,
+    FactualRejection,
+    factual_request,
+    inventory_observations,
+)
 from gemma4_agent.trajectories.provider import ProviderCapture, structured_call
 from gemma4_agent.trajectories.structured import check_structured_request, parse_stage_record
 
@@ -19,7 +25,7 @@ if TYPE_CHECKING:
 class ResponseCandidate(StrictRecord):
     provider_index: int = Field(ge=0)
     response_sha256: str
-    status: Literal["deterministic_reject", "critic_reject", "selected"]
+    status: Literal["deterministic_reject", "critic_reject", "factual_reject", "selected"]
     error: str = ""
 
 
@@ -42,10 +48,15 @@ async def select_public_response(
     normalize: Callable[[dict[str, Any]], dict[str, Any]],
     validate: Callable[[dict[str, Any]], None],
     review_request: Callable[[dict[str, Any]], list[dict[str, str]]],
+    factual_prefix: list[dict[str, Any]] | None = None,
+    factual_issue: str = "",
+    factual_policy: str = "",
 ) -> dict[str, Any]:
     """Select unchanged online text from identical public requests without critic feedback."""
     if not 2 <= attempts <= 4:
         raise ValueError("Public response selection needs two to four declared candidates")
+    if factual_prefix is not None and (not factual_policy or len(factual_prefix) != message_index):
+        raise ValueError("Online factual selection requires its exact prior prefix and policy")
     directory.mkdir(parents=True, exist_ok=False)
     frozen_request = json.loads(json.dumps(request))
     record = ResponseSelection(message_index=message_index, request_sha256=json_digest(request))
@@ -67,6 +78,26 @@ async def select_public_response(
         except ValueError as exc:
             row.error = type(exc).__name__ + ": " + str(exc)
         else:
+            if factual_prefix is not None:
+                stage = directory / f"candidate-{candidate_index}" / "factual"
+                messages = [*factual_prefix, message]
+                text, usage = await structured_call(
+                    config,
+                    stage,
+                    factual_request(
+                        factual_issue, messages, factual_policy, message_index=message_index
+                    ),
+                )
+                if not usage["usage_complete"]:
+                    raise RuntimeError("Factual selection critic has incomplete usage")
+                inventory = parse_stage_record(FactualInventory, text)
+                try:
+                    inventory_observations(inventory, messages, message_index=message_index)
+                except FactualRejection as exc:
+                    row.status = "factual_reject"
+                    row.error = type(exc).__name__ + ": " + str(exc)
+                    write_json(directory / "selection.json", record.model_dump())
+                    continue
             stage = directory / f"candidate-{candidate_index}" / "review"
             text, usage = await structured_call(config, stage, review_request(message))
             if not usage["usage_complete"]:
@@ -99,8 +130,13 @@ def audit_response_selection(
     normalize: Callable[[dict[str, Any]], dict[str, Any]],
     validate: Callable[[dict[str, Any]], None],
     review_request: Callable[[dict[str, Any]], list[dict[str, str]]],
+    factual_prefix: list[dict[str, Any]] | None = None,
+    factual_issue: str = "",
+    factual_policy: str = "",
 ) -> list[int]:
     """Recompute every decision, including a fully rejected sequence with no executed action."""
+    if factual_prefix is not None and (not factual_policy or len(factual_prefix) != message_index):
+        raise ValueError("Factual selection audit requires its exact prior prefix and policy")
     record = ResponseSelection.model_validate_json((directory / "selection.json").read_text())
     outcome_valid = (
         record.selected_provider_index is None
@@ -142,6 +178,30 @@ def audit_response_selection(
             continue
         if row.status == "deterministic_reject":
             raise ValueError("A valid candidate was relabeled as a deterministic rejection")
+        if factual_prefix is not None:
+            stage = directory / f"candidate-{candidate_index}" / "factual"
+            messages = [*factual_prefix, message]
+            expected = factual_request(
+                factual_issue, messages, factual_policy, message_index=message_index
+            )
+            if json.loads((stage / "effective_request.json").read_text()) != expected:
+                raise ValueError("Online factual critic received altered or non-public inputs")
+            check_structured_request(stage, config)
+            check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
+            from gemma4_agent.trajectories.natural_factory import audit_review_answer
+
+            audit_review_answer(stage)
+            inventory = parse_stage_record(FactualInventory, (stage / "answer.txt").read_text())
+            try:
+                inventory_observations(inventory, messages, message_index=message_index)
+            except FactualRejection as exc:
+                if row.status != "factual_reject" or row.error != type(exc).__name__ + ": " + str(
+                    exc
+                ):
+                    raise ValueError("Stored factual rejection cannot be reproduced") from exc
+                continue
+        if row.status == "factual_reject":
+            raise ValueError("An accepting factual verdict was relabeled as a refusal")
         stage = directory / f"candidate-{candidate_index}" / "review"
         expected = review_request(message)
         if json.loads((stage / "effective_request.json").read_text()) != expected:

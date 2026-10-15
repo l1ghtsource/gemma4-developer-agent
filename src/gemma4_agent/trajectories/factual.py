@@ -12,6 +12,10 @@ from gemma4_agent.trajectories.provider import structured_call
 from gemma4_agent.trajectories.structured import parse_stage_record
 
 
+class FactualRejection(ValueError):
+    """A bound public claim is unsupported or disagrees with an executable observation."""
+
+
 class FactualClaim(StrictRecord):
     message_index: int = Field(ge=2)
     claim_quote: str = ""
@@ -258,18 +262,12 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
     if claim.kind not in possible_probe_kinds([{"role": "assistant", "content": claim_text}]):
         raise ValueError("Claim quote does not state the selected executable fact kind")
     if claim.kind == "python_expression":
-        from gemma4_agent.trajectories.language_facts import literal_comparison
+        from gemma4_agent.trajectories.language_facts import LiteralContradiction, quoted_comparison
 
-        expression = literal_quote(
-            claim.source_quote, [claim_text], "Language expression is absent from the actual claim"
-        )
-        after_expression = claim_text[claim_text.index(expression) + len(expression) :]
-        truth = re.match(
-            r"`?\s+(?:is|evaluates to|returns)\s+`?(True|False)\b", after_expression, re.I
-        )
-        return literal_comparison(
-            expression, asserted_truth=not truth or truth[1].lower() == "true"
-        )
+        try:
+            return quoted_comparison(claim.source_quote, claim_text)
+        except LiteralContradiction as exc:
+            raise FactualRejection(str(exc)) from exc
     if claim.kind == "python_signature":
         check_argument_aliases(claim, evidence)
         source = textwrap.dedent(claim.source_quote).strip()
@@ -296,7 +294,9 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
             "kwonly": claim.expected_kwonly,
         }
         if actual != expected:
-            raise ValueError("Actual Python AST contradicts the model claim: " + json.dumps(actual))
+            raise FactualRejection(
+                "Actual Python AST contradicts the model claim: " + json.dumps(actual)
+            )
         return actual
     if any(row["role"] != "tool" for row in evidence):
         raise ValueError("Execution claims need real tool observations")
@@ -307,36 +307,40 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
             or results[0].get("exit_code") != claim.expected_exit_code
             or claim.expected_exit_code is None
         ):
-            raise ValueError("Model exit-code claim contradicts actual command")
+            raise FactualRejection("Model exit-code claim contradicts actual command")
         return {"exit_code": results[0]["exit_code"]}
     outputs = [str(row.get("stdout", "")) + "\n" + str(row.get("stderr", "")) for row in results]
     if claim.kind == "tool_exception":
         if len(outputs) != 1 or claim.source_quote not in outputs[0]:
-            raise ValueError("Claimed exception is absent from the actual command output")
+            raise FactualRejection("Claimed exception is absent from the actual command output")
         return {"observed_exception": claim.source_quote, "scope": "Visible text, not shell status"}
     if claim.kind == "pytest_summary":
         if len(outputs) != 1 or not claim.expected_test_counts:
             raise ValueError("Test-count claim needs one complete command summary")
         counts = pytest_summary_counts(outputs[0])
         if not counts or counts != claim.expected_test_counts:
-            raise ValueError(
+            raise FactualRejection(
                 "Actual pytest summary contradicts or cannot support the stated counts"
             )
         return counts
     failed = [set(re.findall(r"(?m)^FAILED\s+(\S+)", output)) for output in outputs]
     expected_ids = set(claim.expected_failed_ids)
     if len(failed) != 2 or not expected_ids or any(ids != expected_ids for ids in failed):
-        raise ValueError("Identical failures are not demonstrated by both actual visible outputs")
+        raise FactualRejection(
+            "Identical failures are not demonstrated by both actual visible outputs"
+        )
     if any(
         pytest_summary_counts(output).get("failed") != len(identities)
         for output, identities in zip(outputs, failed, strict=True)
     ):
-        raise ValueError("Incomplete failure identities cannot demonstrate identical full runs")
+        raise FactualRejection(
+            "Incomplete failure identities cannot demonstrate identical full runs"
+        )
     return {"same_failed_ids": sorted(expected_ids)}
 
 
 def factual_request(
-    issue: str, messages: list[dict[str, Any]], policy: str
+    issue: str, messages: list[dict[str, Any]], policy: str, *, message_index: int | None = None
 ) -> list[dict[str, str]]:
     return [
         {"role": "system", "content": policy},
@@ -350,7 +354,14 @@ def factual_request(
                         for index, message in enumerate(messages)
                     ],
                     "indexed_public_evidence": indexed_public_evidence(messages),
-                    "indexed_assertions": indexed_assertions(messages),
+                    "indexed_assertions": [
+                        row
+                        for row in indexed_assertions(messages)
+                        if message_index is None or row["message_index"] == message_index
+                    ],
+                    "assertion_scope": "all actual assistant messages"
+                    if message_index is None
+                    else f"Only assertions in actual assistant message {message_index}. Earlier messages are evidence, not additional targets. Pending tool results are unavailable.",
                     "output_schema": FactualInventory.model_json_schema(),
                 },
                 ensure_ascii=False,
@@ -428,9 +439,7 @@ def indexed_assertions(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "source_id": f"a{index}-{field}-{part}",
             "message_index": index,
             "text": fragment.strip(),
-            "eligible_kinds": possible_probe_kinds(
-                [{"role": "assistant", "content": fragment.strip()}]
-            ),
+            "eligible_kinds": assertion_probe_kinds(fragment.strip(), messages[:index]),
         }
         for index, message in enumerate(messages)
         if message["role"] == "assistant"
@@ -468,48 +477,90 @@ def assertion_quote(
     )
 
 
-def validate_supported_fact(fact: SupportedPublicFact, messages: list[dict[str, Any]]) -> None:
+def argument_value_assertion(quote: str, earlier: list[dict[str, Any]]) -> bool:
+    """Distinguish stated argument values from a description of visible source accesses."""
+    relation = r"(?:is|are|would be|will be|contains?|includes?|holds?|stores?|=)"
+    names = [r"\w+_arg"]
+    for row in earlier:
+        if row["role"] in {"user", "tool"}:
+            for source in public_strings(row):
+                names.extend(
+                    re.escape(alias)
+                    for alias in re.findall(
+                        r"\b(\w+)\s*=\s*(?:\w+\.)?args\.(?:posonlyargs|args|kwonlyargs)\[\d+\]\.arg",
+                        source,
+                    )
+                )
+    access = r"(?:\w+\.)*(?:posonlyargs|kwonlyargs|args)(?:\[\d+\](?:\.arg)?)?"
+    return bool(
+        re.search(
+            rf"\b{access}`?\s+{relation}\s+`?(?:[A-Za-z_]\w*|\[)|"
+            rf"`?[A-Za-z_]\w*`?\s+(?:is|lives|belongs|is stored)\s+in\s+`?{access}\b|"
+            rf"\b(?:{'|'.join(names)})`?\s+{relation}\s+`?[A-Za-z_]\w*|"
+            rf"\b(?:positional-only|keyword-only|regular)(?:\s+(?:positional|argument|arguments|parameter|parameters|group))*\s+{relation}\s+",
+            quote,
+            re.I,
+        )
+    ) or bool(
+        re.search(r"\b(?:args|posonlyargs|kwonlyargs)\b", quote)
+        and re.search(r"\b(?:treats?|treated|interprets?)\s+`?\w+`?\s+as\s+`?\w+", quote)
+    )
+
+
+def assertion_probe_kinds(quote: str, earlier: list[dict[str, Any]]) -> list[str]:
+    kinds = [
+        kind
+        for kind in possible_probe_kinds([{"role": "assistant", "content": quote}])
+        if kind != "python_signature"
+    ]
+    if argument_value_assertion(quote, earlier):
+        kinds.insert(0, "python_signature")
+    return kinds
+
+
+def validate_supported_fact(
+    fact: SupportedPublicFact,
+    messages: list[dict[str, Any]],
+    *,
+    checked_kinds: frozenset[str] = frozenset(),
+) -> None:
     """Bind limited semantic coverage to actual prior quotes without bypassing executable facts."""
     if fact.message_index >= len(messages) or messages[fact.message_index]["role"] != "assistant":
         raise ValueError("Supported fact is outside an actual assistant response")
     quote = assertion_quote(fact, messages)
-    kinds = set(possible_probe_kinds([{"role": "assistant", "content": quote}]))
-    concrete_signature = bool(
-        re.search(
-            r"\b(?:posonlyargs|kwonlyargs|\w+_arg|positional-only|keyword-only)\b|"
-            r"\bregular\s+(?:positional\s+)?arguments?\b|\.args\.args\b",
-            quote,
-            re.I,
-        )
-    )
-    for row in messages[: fact.message_index]:
-        if row["role"] not in {"user", "tool"}:
-            continue
-        for source in public_strings(row):
-            aliases = re.findall(
-                r"\b(\w+)\s*=\s*(?:\w+\.)?args\.(?:posonlyargs|args|kwonlyargs)\[\d+\]\.arg",
-                source,
-            )
-            concrete_signature |= any(
-                re.search(r"\b" + re.escape(alias) + r"\b", quote) for alias in aliases
-            )
-    if kinds - {"python_signature"} or concrete_signature:
+    kinds = set(assertion_probe_kinds(quote, messages[: fact.message_index]))
+    if kinds - checked_kinds:
         raise ValueError("Probeable assertion cannot bypass its executable fact check")
     for evidence in fact.evidence:
         index = evidence.message_index
         if index >= fact.message_index or messages[index]["role"] not in {"system", "user", "tool"}:
             raise ValueError("Supported fact cites future or assistant evidence")
         text = selected_fact_quote(evidence, messages)
-        if len(text.strip()) < 4 or not fact.derivation.strip():
+        if not text.strip() or not fact.derivation.strip():
             raise ValueError("Supported fact needs substantive evidence and derivation")
         literal_quote(text, public_strings(messages[index]), "Supported fact invented evidence")
 
 
 def inventory_observations(
-    inventory: FactualInventory, messages: list[dict[str, Any]]
+    inventory: FactualInventory, messages: list[dict[str, Any]], *, message_index: int | None = None
 ) -> dict[str, Any]:
     """Validate exact provenance and declared probes; semantic derivations remain model judgments."""
     sources = {row["source_id"]: row["text"] for row in indexed_assertions(messages)}
+    if message_index is not None:
+        eligible = {
+            row["source_id"]
+            for row in indexed_assertions(messages)
+            if row["message_index"] == message_index
+        }
+        if (
+            any(
+                c.message_index != message_index
+                for c in [*inventory.claims, *inventory.supported_nonprobeable]
+            )
+            or any(identifier not in eligible for identifier in inventory.unsupported_claim_ids)
+            or inventory.unsupported_factual_quotes
+        ):
+            raise ValueError("Online factual inventory escaped its pending-message scope")
     if any(identifier not in sources for identifier in inventory.unsupported_claim_ids):
         raise ValueError("Unsupported assertion selector is outside the actual public messages")
     unsupported = [
@@ -517,14 +568,21 @@ def inventory_observations(
         *(sources[identifier] for identifier in inventory.unsupported_claim_ids),
     ]
     if unsupported:
-        raise ValueError(
+        raise FactualRejection(
             "Executable critic found unsupported factual claims: " + "; ".join(unsupported)
         )
+    observations = [validate_fact(claim, messages) for claim in inventory.claims]
     for fact in inventory.supported_nonprobeable:
-        validate_supported_fact(fact, messages)
+        checked = frozenset(
+            claim.kind
+            for claim in inventory.claims
+            if claim.message_index == fact.message_index
+            and assertion_quote(claim, messages) == assertion_quote(fact, messages)
+        )
+        validate_supported_fact(fact, messages, checked_kinds=checked)
     return {
         "claims": [claim.model_dump() for claim in inventory.claims],
-        "observations": [validate_fact(claim, messages) for claim in inventory.claims],
+        "observations": observations,
         "supported_nonprobeable": [fact.model_dump() for fact in inventory.supported_nonprobeable],
         "scope": "Executable declared facts plus quote-bound limited semantic coverage, not complete proof",
     }

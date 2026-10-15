@@ -37,6 +37,7 @@ class NaturalSettings(StrictRecord):
     reasoning_effort: Literal["low", "high", "max"] = "high"
     reasoning_allocation: Literal["fixed", "observation_adaptive"] = "fixed"
     response_candidates: int = Field(default=1, ge=1, le=4)
+    factual_response_selection: bool = False
     protect_documented_options: bool = False
     attempt_seconds: int = Field(default=3600, ge=60, le=7200)
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
@@ -308,10 +309,15 @@ async def public_rollout(
     tokenizer: Any,
     *,
     prefix_policy: str | None = None,
+    factual_policy: str | None = None,
 ) -> dict[str, Any]:
     """Generate reasoning jointly with actions online, before observing their results."""
     if settings.response_candidates > 1 and not prefix_policy:
         raise ValueError("Registered response selection requires its public critic policy")
+    if settings.factual_response_selection and (
+        settings.response_candidates <= 1 or not factual_policy
+    ):
+        raise ValueError("Factual response selection requires multiple candidates and its policy")
     directory.mkdir(parents=True, exist_ok=False)
     execution_config = config.model_copy(
         update={
@@ -381,6 +387,9 @@ async def public_rollout(
                             prefix_policy or "",
                             prefix_index=len(messages),
                         ),
+                        factual_prefix=messages if settings.factual_response_selection else None,
+                        factual_issue=public_task["problem_statement"],
+                        factual_policy=factual_policy or "",
                     )
                 else:
                     response = await client.post(
@@ -517,10 +526,13 @@ def check_generation_lineage(
     *,
     config: CollectionConfig | None = None,
     prefix_policy: str | None = None,
+    factual_policy: str | None = None,
 ) -> None:
     """Bind every original thought/action to a response to exactly its public prefix."""
     if messages[:2] != public_prefix(task, policy):
         raise ValueError("Public issue or policy differs from registered inputs")
+    if settings.factual_response_selection and settings.response_candidates <= 1:
+        raise ValueError("Factual selection cannot be enabled on single-generation lineage")
     with gzip.open(directory / "provider.jsonl.gz", "rt") as stream:
         calls = [json.loads(line) for line in stream]
     assistant_indices = [i for i, m in enumerate(messages) if m["role"] == "assistant"]
@@ -529,6 +541,8 @@ def check_generation_lineage(
             raise ValueError(
                 "Selected generation audit requires registered model and critic inputs"
             )
+        if settings.factual_response_selection and not factual_policy:
+            raise ValueError("Factual selection audit requires the registered factual policy")
         from gemma4_agent.trajectories.selection import audit_response_selection
 
         ledger = list(map(json.loads, (directory / "tools.jsonl").read_text().splitlines()))
@@ -586,6 +600,9 @@ def check_generation_lineage(
                         prefix_policy,
                         prefix_index=len(prefix),
                     ),
+                    factual_prefix=prefix if settings.factual_response_selection else None,
+                    factual_issue=task["problem_statement"],
+                    factual_policy=factual_policy or "",
                 )
             )
         if accounted != list(range(len(calls))):

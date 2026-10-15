@@ -158,6 +158,17 @@ without retyping student text; prove only explicit literal scalar comparisons, n
 repository behavior or test outcomes. Retain genuine AST, incomplete failure-set,
 source, documentation and issue-coverage negatives.
 
+The completed diagnostic comparison now has a retained single-generation positive,
+but public-prefix selection did not improve qualified yield and cost more calls.
+Its complete matched rejections, fresh/copied costs, successful mechanisms and
+independent audits are preserved in the current technical state. Keep the fixed
+control. The next candidate tests executable factual selection before execution,
+with common corrections for explicit false comparisons, source descriptions and
+mixed factual clauses; never promote a historical rejected path after a validator
+change. Missing post-edit checks, fabricated source and unsupported test reports
+remain genuine failures. Documentation-only tasks and native exact-contract
+ambiguities need separate diagnosis, not solver feedback from withheld tests.
+
 The corrections are CPU-tested candidates. Require actual positive/negative model
 controls, clean replay/native checks, complete independent lineage/mask/cost audit
 and inspection of every diagnostic acceptance before a new research pilot. Consider

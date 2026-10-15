@@ -224,6 +224,7 @@ async def collect_natural_task(
                         directory,
                         tokenizer,
                         prefix_policy=(policies / "natural_prefix_review.md").read_text(),
+                        factual_policy=(policies / "natural_factual_review.md").read_text(),
                     )
                 finally:
                     await asyncio.to_thread(sandbox.stop, container)
@@ -241,6 +242,7 @@ async def collect_natural_task(
                     settings,
                     config=config,
                     prefix_policy=(policies / "natural_prefix_review.md").read_text(),
+                    factual_policy=(policies / "natural_factual_review.md").read_text(),
                 )
                 check_provider_lineage(directory, public["provider"])
                 ledger = [
@@ -469,6 +471,7 @@ def audit_natural_record(
         settings,
         config=config,
         prefix_policy=(policies / "natural_prefix_review.md").read_text(),
+        factual_policy=(policies / "natural_factual_review.md").read_text(),
     )
     check_provider_lineage(
         directory, json.loads((directory / "solve.json").read_text())["provider"]

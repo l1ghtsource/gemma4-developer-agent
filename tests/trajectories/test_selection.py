@@ -71,11 +71,48 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         critic_requests=[],
         malformed_critic=False,
         no_usage=False,
+        factual=False,
+        factual_requests=[],
+        malformed_factual=False,
+        invented_factual_expression=False,
     )
 
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
-        if body["messages"][0]["content"] == "CRITIC_POLICY":
+        if body["messages"][0]["content"] == "FACTUAL_POLICY":
+            state.factual_requests.append(body)
+            payload = json.loads(body["messages"][-1]["content"])
+            assertion = payload["indexed_assertions"][0]
+            answer = {
+                "claims": [
+                    {
+                        "message_index": assertion["message_index"],
+                        "claim_source_id": assertion["source_id"],
+                        "evidence_indices": [1],
+                        "kind": "python_expression",
+                        "source_quote": "0.7 == 0"
+                        if state.invented_factual_expression
+                        else "0.6 == 0",
+                        "function_name": "",
+                        "expected_posonly": [],
+                        "expected_regular": [],
+                        "expected_kwonly": [],
+                        "expected_exit_code": None,
+                        "expected_test_counts": {},
+                        "expected_failed_ids": [],
+                    }
+                ],
+                "unsupported_claim_ids": [],
+                "supported_nonprobeable": [],
+                "extraction_notes": "Only the actual pending comparison is checked.",
+            }
+            result = {
+                "choices": [
+                    {"message": {"content": "{" if state.malformed_factual else json.dumps(answer)}}
+                ],
+                "usage": {"prompt_tokens": 200, "completion_tokens": 40},
+            }
+        elif body["messages"][0]["content"] == "CRITIC_POLICY":
             state.critic_requests.append(body)
             pending = json.loads(body["messages"][-1]["content"])["pending_generated_message"]
             bad = "tests already passed" in pending.get("reasoning_content", "")
@@ -152,6 +189,9 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
                 normalize=normalize,
                 validate=validate,
                 review_request=critic,
+                factual_prefix=prefix if state.factual else None,
+                factual_issue="Fix the return value.",
+                factual_policy="FACTUAL_POLICY",
             )
 
     def audit(
@@ -168,6 +208,9 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             normalize=normalize,
             validate=validate,
             review_request=critic,
+            factual_prefix=prefix if state.factual else None,
+            factual_issue="Fix the return value.",
+            factual_policy="FACTUAL_POLICY",
         )
 
     return state, capture, directory, run, audit
@@ -193,6 +236,41 @@ def test_selection_uses_identical_public_prefix_and_preserves_exact_native_respo
     assert audit(selected) == [0, 1, 2]
     with gzip.open(directory.parent.parent / "provider.jsonl.gz", "rt") as stream:
         assert len(stream.read().splitlines()) == 3
+
+
+def test_factual_selection_rejects_wrong_actual_thought_before_execution(selection_run):
+    state, capture, directory, run, audit = selection_run
+    state.factual = True
+    state.payloads = [response("0.6 == 0 is True."), response("0.6 == 0 is False.")]
+    selected = asyncio.run(run())
+    assert selected["reasoning_content"] == "0.6 == 0 is False."
+    record = json.loads((directory / "selection.json").read_text())
+    assert [row["status"] for row in record["candidates"]] == ["factual_reject", "selected"]
+    assert len(state.critic_requests) == 1
+    assert len(state.factual_requests) == 2
+    assert state.solver_requests[0] == state.solver_requests[1]
+    assert "extraction_notes" not in json.dumps(state.solver_requests)
+    assert capture.summary()["n_calls"] == 2
+    assert audit(selected) == [0, 1]
+    stage = directory / "candidate-0/factual/effective_request.json"
+    payload = json.loads(stage.read_text())
+    payload[-1]["content"] += "PRIVATE_FUTURE"
+    stage.write_text(json.dumps(payload))
+    with pytest.raises(ValueError, match="altered or non-public"):
+        audit(selected)
+
+
+@pytest.mark.parametrize("failure", ["malformed_factual", "invented_factual_expression"])
+def test_factual_compiler_error_aborts_without_claiming_semantic_detection(selection_run, failure):
+    state, capture, directory, run, _ = selection_run
+    state.factual = True
+    state.payloads = [response("0.6 == 0 is False.")]
+    setattr(state, failure, True)
+    with pytest.raises(ValueError, match=r"Expecting|absent"):
+        asyncio.run(run())
+    assert capture.summary()["n_calls"] == 1
+    assert not state.critic_requests
+    assert not (directory / "selection.json").exists()
 
 
 def test_all_rejected_real_responses_are_independently_auditable(selection_run) -> None:

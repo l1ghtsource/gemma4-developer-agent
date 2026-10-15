@@ -255,6 +255,47 @@ def test_nonprobeable_fact_cannot_hide_a_prior_literal_ast_alias() -> None:
         validate_supported_fact(supported(text, rows[1]["content"]), rows)
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The fix combines node.args.posonlyargs + node.args.args.",
+        "The cause read self_arg from node.args.args[0].arg only.",
+        "The function wraps a bound-method argument in WeakMethod(handler).",
+    ],
+)
+def test_source_descriptions_do_not_invent_concrete_signature_values(text: str) -> None:
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "content": "visible source and actual patch"},
+        {"role": "assistant", "content": text},
+    ]
+    validate_supported_fact(supported(text, rows[1]["content"]), rows)
+    assert "python_signature" not in indexed_assertions(rows)[0]["eligible_kinds"]
+
+
+def test_mixed_assertion_keeps_its_executable_count_check_and_semantic_evidence() -> None:
+    text = "The behavior check works and all 84 tests passed."
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "content": json.dumps({"stdout": "ok\n84 passed in 0.1s"})},
+        {"role": "assistant", "content": text},
+    ]
+    compiled = claim(kind="pytest_summary", claim_quote=text, expected_test_counts={"passed": 84})
+    inventory = FactualInventory(
+        claims=[compiled],
+        supported_nonprobeable=[supported(text, "ok")],
+        extraction_notes="Numeric clause and public check are separately grounded.",
+    )
+    assert inventory_observations(inventory, rows)["observations"] == [{"passed": 84}]
+    inventory.claims = []
+    with pytest.raises(ValueError, match="cannot bypass"):
+        inventory_observations(inventory, rows)
+    inventory.claims = [compiled]
+    rows[1]["content"] = json.dumps({"stdout": "ok\n83 passed in 0.1s"})
+    with pytest.raises(ValueError, match="summary contradicts"):
+        inventory_observations(inventory, rows)
+
+
 def test_indexed_evidence_copies_actual_quotes_and_line_endings_without_retyping() -> None:
     text = 'if ready:\r\n    return "value"\r\n'
     rows = [

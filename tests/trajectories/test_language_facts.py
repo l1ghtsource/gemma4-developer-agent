@@ -1,6 +1,40 @@
 import pytest
 
-from gemma4_agent.trajectories.language_facts import literal_comparison
+from gemma4_agent.trajectories.language_facts import literal_comparison, quoted_comparison
+
+
+@pytest.mark.parametrize(
+    ("expression", "assertion", "truth"),
+    [
+        ("0.6 == 0", "`0 == 0.0` is True, `0.6 == 0` False.", False),
+        ("0 == 0.0", "`0==0.0` is True.", True),
+        ("0.6 == 0", "The comparison `0.6==0` is `False`.", False),
+        ("int(0.6) == 0", "Python int(0.6)==0, unlike int(1.6)==0.", True),
+    ],
+)
+def test_original_comparison_tokens_and_adjacent_truth_are_bound(
+    expression: str, assertion: str, truth: bool
+) -> None:
+    result = quoted_comparison(expression, assertion)
+    assert result["value"] is truth
+    assert result["expression"] in assertion
+
+
+@pytest.mark.parametrize(
+    ("expression", "assertion", "error"),
+    [
+        ("0.6 == 0", "0.6 == 0 is True.", "comparison is false"),
+        ("0 == 0", "0 == 0 False.", "comparison is true"),
+        ("int(0.6) == 0", "int(0.6) = 0.", "absent"),
+        ("0 == 0.0", "10 == 0.0.", "absent"),
+        ("0 != 0.0", "0 == 0.0.", "absent"),
+    ],
+)
+def test_comparison_metadata_cannot_repair_operators_values_or_truth(
+    expression: str, assertion: str, error: str
+) -> None:
+    with pytest.raises(ValueError, match=error):
+        quoted_comparison(expression, assertion)
 
 
 @pytest.mark.parametrize(

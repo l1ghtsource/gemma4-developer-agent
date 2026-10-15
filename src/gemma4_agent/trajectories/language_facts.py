@@ -1,7 +1,63 @@
 import ast
+import io
 import math
 import operator
+import re
+import tokenize
 from typing import Any
+
+
+class LiteralContradiction(ValueError):
+    """An in-scope literal expression disagrees with its actual asserted truth."""
+
+
+def quoted_comparison(expression: str, assertion: str) -> dict[str, Any]:
+    """Bind unchanged lexical tokens and an adjacent truth marker to original text."""
+
+    def lexical(text: str) -> list[tokenize.TokenInfo]:
+        result = []
+        try:
+            for token in tokenize.generate_tokens(io.StringIO(text).readline):
+                if (
+                    token.type
+                    not in {
+                        tokenize.ENDMARKER,
+                        tokenize.NEWLINE,
+                        tokenize.NL,
+                        tokenize.INDENT,
+                        tokenize.DEDENT,
+                    }
+                    and not token.string.isspace()
+                ):
+                    result.append(token)
+        except (tokenize.TokenError, IndentationError):
+            pass
+        return result
+
+    wanted = [(t.type, t.string) for t in lexical(expression)]
+    actual = lexical(assertion)
+    offsets = [0]
+    for line in assertion.splitlines(keepends=True):
+        offsets.append(offsets[-1] + len(line))
+    matches = []
+    for start in range(len(actual) - len(wanted) + 1):
+        group = actual[start : start + len(wanted)]
+        if not wanted or [(t.type, t.string) for t in group] != wanted:
+            continue
+        first = offsets[group[0].start[0] - 1] + group[0].start[1]
+        last = offsets[group[-1].end[0] - 1] + group[-1].end[1]
+        marker = re.match(
+            r"[`)]*\s+(?:(?:is|evaluates to|returns)\s+)?`?(True|False)\b",
+            assertion[last:],
+            re.I,
+        )
+        matches.append((assertion[first:last], not marker or marker[1].lower() == "true"))
+    if not matches:
+        raise ValueError("Language expression is absent from the actual claim")
+    results = [literal_comparison(text, asserted_truth=truth) for text, truth in matches]
+    if len({row["value"] for row in results}) != 1:
+        raise ValueError("Repeated comparison has inconsistent asserted truth")
+    return results[0]
 
 
 def literal_comparison(expression: str, *, asserted_truth: bool = True) -> dict[str, Any]:
@@ -75,7 +131,9 @@ def literal_comparison(expression: str, *, asserted_truth: bool = True) -> dict[
             break
         left = right
     if result != asserted_truth:
-        raise ValueError("Asserted literal Python comparison is " + ("true" if result else "false"))
+        raise LiteralContradiction(
+            "Asserted literal Python comparison is " + ("true" if result else "false")
+        )
     return {
         "expression": expression,
         "value": result,

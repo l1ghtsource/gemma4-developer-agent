@@ -121,6 +121,15 @@ process supervision, not an additional deployed Gemma critic. All selected-path
 context, generation, tool, terminal and estimated L4 limits still apply; rejected
 responses add factory cost separately. Whole-attempt retries remain distinct.
 
+The optional `factual_response_selection` branch also compiles only the pending
+response's claims before executing its action. It sees the same public prefix and
+no pending tool result. Bound unsupported assertions and executable disagreements
+can reject a candidate; malformed output, invented compiler evidence or unknown
+usage abort the attempt as technical failures. Independent selection audits repeat
+the scoped request, exact provider answer and every fact check. The complete replay,
+full critics and final factual audit still apply. This branch is CPU-tested and
+requires actual model and native capability gates before research use.
+
 Factual coverage separates declared executable facts from supported assertions
 outside those mechanisms. Supported metadata binds exact earlier quotes and a
 limited semantic derivation; indexed evidence selects exact source IDs and line
@@ -140,6 +149,14 @@ Mechanical literal differences in edit arguments help reviewers inspect lost nam
 they do not establish a global deletion or forbid justified removals/renames.
 Leading quoted temporary-script heredocs with a literal `cd /tmp` establish read
 ownership of their relative path, without granting behavioral-check credit.
+
+Literal comparison metadata may vary only in whitespace between identical Python
+tokens; original targets are unchanged. An adjacent explicit `False` is bound to
+that comparison rather than silently treated as a true assertion. Visible source
+descriptions do not imply concrete values for one function's AST groups. Mixed
+fragments can retain semantic evidence only after the executable checks for the
+same original assertion pass. Nonempty short observation quotes remain semantic
+evidence, not independent proof of the claimed behavior.
 
 This candidate draws an architectural distinction also relevant to
 [HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
