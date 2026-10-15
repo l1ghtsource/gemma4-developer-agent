@@ -29,6 +29,13 @@ Implement every required request in the issue, including callers, CLI exposure,
 documentation or public options when requested. Explicitly optional suggestions
 can be omitted. Passing tests does not excuse an unfinished required feature.
 Prefer a minimal sound patch and preserve existing unrelated behavior.
+When adding an option to an existing list, table or example, insert the new item
+while keeping every existing item. A table's columns can contain independent
+lists: adding an item to one column must not replace an item merely to reuse a row.
+Before sending the edit, compare the old and new enumerated items. Preserve their
+names and meaning unless the issue explicitly requires their removal or renaming.
+Use an insertion or an anchor that includes the unchanged neighboring rows; do not
+shift a partial table fragment and lose the item at its boundary.
 
 Read exact edit anchors with read_file first. Never change existing tests,
 dependency/config files or source outside /workspace. Use run_command heredocs

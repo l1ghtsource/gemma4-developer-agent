@@ -146,9 +146,12 @@ and two model reviewers missed it; keep that real negative calibration.
 
 The matched fixed versus public-prefix selection diagnostic has completed with no
 qualified winner. Preserve its exact source, rejections, candidate lineage and
-independent cost analysis in the current technical state. The next gate addresses
-confirmed compiler citation errors and distinguishes observed test results from
-bounded language semantics. Bind both assertions and evidence to original indices,
+independent cost analysis in the current technical state. Indexed assertion and
+evidence binding, bounded language semantics and exact count checks have passed
+their actual positive and negative model controls. The selection gate still
+correctly rejects edits that delete unrelated documented options. Test an
+insertion-focused public editing policy before starting another full comparison.
+Bind both assertions and evidence to original indices,
 without retyping student text; prove only explicit literal scalar comparisons, not
 repository behavior or test outcomes. Retain genuine AST, incomplete failure-set,
 source, documentation and issue-coverage negatives.
