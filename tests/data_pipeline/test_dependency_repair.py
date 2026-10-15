@@ -613,3 +613,45 @@ def test_supplemental_legacy_pip_replaces_only_inferred_fallback(
         receipt=tmp_path / "receipt.json",
     )
     assert "pip==25.3" in calls[-1]
+
+
+def test_declared_ci_devcontainer_dependencies_and_python_are_static_inputs(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    snapshot = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        snapshot,
+        {
+            ".github/workflows/tests.yml": b"steps:\n - run: pip install -r .devcontainer/requirements.txt\n - run: grep FROM .devcontainer/Dockerfile\n",
+            ".devcontainer/Dockerfile": b"FROM python:3.13.2-slim\nRUN never-execute-this\n",
+            ".devcontainer/requirements.txt": b"-r requirements-tests.txt\nhomeassistant==2025.4.0\n",
+            ".devcontainer/requirements-tests.txt": b"pytest-mock\npytest-homeassistant-custom-component==0.13.235\n",
+            "examples/requirements.txt": b"unrelated-example-package\n",
+        },
+    )
+    plan = infer_environment(snapshot, candidate)
+    assert {
+        "homeassistant==2025.4.0",
+        "pytest-mock",
+        "pytest-homeassistant-custom-component==0.13.235",
+    } <= set(plan.requirements)
+    assert plan.requires_python == ["==3.13.*"]
+    assert "unrelated-example-package" not in plan.requirements
+    assert ".github/workflows/tests.yml" in plan.metadata_hashes
+
+
+def test_unreferenced_devcontainer_does_not_constrain_task_environment(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    snapshot = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        snapshot,
+        {
+            ".devcontainer/Dockerfile": b"FROM python:3.8\n",
+            ".devcontainer/requirements.txt": b"unrelated-dev-service\n",
+            ".github/workflows/requirements.yml": b"name: requirements check\n",
+        },
+    )
+    plan = infer_environment(snapshot, candidate)
+    assert plan.requires_python == []
+    assert "unrelated-dev-service" not in plan.requirements

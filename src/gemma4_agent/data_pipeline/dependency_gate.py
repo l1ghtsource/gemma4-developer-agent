@@ -21,6 +21,7 @@ def environment_implementation_hash(directory: Path | None = None) -> str:
         "stage.py",
         "models.py",
         "conda_runtime.py",
+        "runtime_repairs.py",
     ]
     module = ast.parse((directory / "mass_verification.py").read_text())
     packages = next(

@@ -306,3 +306,168 @@ def test_required_baseline_gate_cannot_be_bypassed_by_per_task_mode(
             prior_roots=[],
         )
     assert not (tmp_path / "queue.sqlite3").exists()
+
+
+@pytest.mark.parametrize(
+    ("failure", "requirement"),
+    [
+        ("fixture 'mocker' not found", "pytest-mock"),
+        ("fixture 'fs' not found", "pyfakefs"),
+        ("ModuleNotFoundError: No module named 'black'", "black"),
+        ("ModuleNotFoundError: No module named 'skimage'", "scikit-image"),
+        ("ModuleNotFoundError: No module named 'omegaconf'", "omegaconf"),
+        ("fixture 'unknown_private_fixture' not found", None),
+        ("ModuleNotFoundError: No module named 'unknown_private_module'", None),
+    ],
+)
+def test_observed_test_dependencies_are_explicit_and_baseline_only(
+    tmp_path: Path, candidate: Candidate, failure: str, requirement: str | None
+) -> None:
+    log = tmp_path / "candidates" / candidate.task_id / "verification/base-0/run.log"
+    log.parent.mkdir(parents=True)
+    log.write_text(failure)
+    hidden = log.parent.parent / "test_only-0/run.log"
+    hidden.parent.mkdir()
+    hidden.write_text("fixture 'benchmark' not found")
+    assert mass_verification.missing_packages(tmp_path, baseline_only=True) == (
+        [requirement] if requirement else []
+    )
+
+
+def test_local_source_import_repair_never_replaces_or_modifies_source(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    import json
+
+    from tests.data_pipeline.test_mass_verification import snapshot
+
+    candidate = candidate.model_copy(
+        update={"production_paths": ["custom_components/integration/core.py"]}
+    )
+    folder = tmp_path / "attempt/candidates" / candidate.task_id
+    log = folder / "verification/base-0/run.log"
+    log.parent.mkdir(parents=True)
+    log.write_text("ModuleNotFoundError: No module named 'integration'")
+    archive = folder / "snapshot.tgz"
+    snapshot(
+        archive,
+        {
+            "custom_components/integration/__init__.py": "# original source",
+            "custom_components/integration/core.py": "",
+            "tests/fixtures/integration/__init__.py": "# misleading fixture",
+        },
+    )
+    before = archive.read_bytes()
+    assert environment_repair.apply_observed_repairs(tmp_path, candidate, tmp_path / "attempt")
+    runtime = json.loads(
+        (tmp_path / "runtime-profiles" / (candidate.task_id + ".json")).read_text()
+    )
+    assert (
+        runtime["repository"]["environment"]["PYTHONPATH"]
+        == "/workspace:/workspace/src:/workspace/custom_components"
+    )
+    assert archive.read_bytes() == before
+    assert not environment_repair.apply_observed_repairs(tmp_path, candidate, tmp_path / "attempt")
+
+
+def test_postgresql_url_repair_requires_driver_and_preserves_explicit_settings(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    import json
+
+    log = tmp_path / "attempt/candidates" / candidate.task_id / "verification/base-0/run.log"
+    log.parent.mkdir(parents=True)
+    log.write_text("WARNING: No DATABASE_URL environment variable set")
+    root = tmp_path / "attempt"
+    write_json(root / "environment-plan.json", {"requirements": ["psycopg2-binary==2.9.9"]})
+    profile = tmp_path / "runtime-profiles" / (candidate.task_id + ".json")
+    write_json(
+        profile,
+        {"memory_gib": 6, "repository": {"environment": {"DATABASE_URL": "postgresql://existing"}}},
+    )
+    assert environment_repair.apply_observed_repairs(tmp_path, candidate, root)
+    runtime = json.loads(profile.read_text())
+    assert runtime["runtime_user"] == "postgres"
+    assert runtime["repository"]["services"] == ["postgresql"]
+    assert runtime["repository"]["environment"]["DATABASE_URL"] == "postgresql://existing"
+    assert runtime["memory_gib"] == 6
+
+
+def test_old_forwardref_api_failure_selects_compatible_python_without_source_patch(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    log = tmp_path / "candidates" / candidate.task_id / "verification/base-0/run.log"
+    log.parent.mkdir(parents=True)
+    log.write_text(
+        "TypeError: ForwardRef._evaluate() missing 1 required keyword-only argument: 'recursive_guard'"
+    )
+    assert environment_repair.observed_repairs(tmp_path, candidate)["requirements"] == [
+        "python<3.11"
+    ]
+
+
+@pytest.mark.parametrize("already_repaired", [False, True])
+def test_miner_retries_new_baseline_repairs_and_preserves_unresolved_results(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch, already_repaired: bool
+) -> None:
+    from gemma4_agent.data_pipeline.models import Verification
+
+    root = tmp_path / "attempts" / candidate.task_id / "1"
+    log = root / "candidates" / candidate.task_id / "verification/base-0/run.log"
+    log.parent.mkdir(parents=True)
+    log.write_text("fixture 'mocker' not found")
+    if already_repaired:
+        write_json(tmp_path / "extra-dependencies" / (candidate.task_id + ".json"), ["pytest-mock"])
+    stage_result = StageResult(
+        stage="base",
+        repeat=0,
+        exit_code=1,
+        tests={"test_x": "error"},
+        log_sha256="log",
+        junit_sha256="junit",
+        elapsed_seconds=1,
+    )
+    record = Verification(
+        task_id=candidate.task_id,
+        status="quarantine",
+        reasons=["baseline_environment_unhealthy"],
+        image_id="image",
+        base_image_digest="base",
+        platform="linux/amd64",
+        install_lock_sha256="lock",
+        config_sha256="config",
+        candidate_sha256="candidate",
+        implementation_sha256="code",
+        stages=[stage_result],
+    )
+    monkeypatch.setattr(
+        mass_verification,
+        "prepare_native_environment",
+        lambda *_a, **_k: (
+            EnvironmentPlan([], ["tests"], {}, []),
+            tmp_path,
+            [],
+            "python@sha256:test",
+            "3.12",
+        ),
+    )
+    monkeypatch.setattr(mass_verification, "prepare_candidate", lambda *_a: None)
+    monkeypatch.setattr(mass_verification, "native_debian_repository", lambda *_a: tmp_path)
+    monkeypatch.setattr(mass_verification, "pinned_base", lambda *_a: "python@sha256:test")
+    monkeypatch.setattr(mass_verification, "retire_image", lambda *_a, **_k: None)
+    monkeypatch.setattr(mass_verification, "verify_candidate", lambda *_a, **_k: record)
+    state, receipt, _detail = mass_verification.process_job(
+        candidate,
+        {"attempts": 1},
+        source=tmp_path,
+        output=tmp_path,
+        template=PipelineConfig(repositories=[], blocked_owners=[]),
+        proxy="proxy",
+        debian=tmp_path,
+        max_attempts=3,
+        code_hash="code",
+        attempt_root=root,
+    )
+    assert state == ("environment_blocked" if already_repaired else "pending")
+    assert receipt.name == "verification.json"
+    assert log.read_text() == "fixture 'mocker' not found"

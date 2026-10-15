@@ -1,7 +1,6 @@
 import fcntl
 import json
 import os
-import re
 import shutil
 import subprocess
 import threading
@@ -10,9 +9,6 @@ from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Any
-
-from packaging.requirements import Requirement
-from packaging.utils import canonicalize_name
 
 from gemma4_agent.data_pipeline.curation import development_candidates
 from gemma4_agent.data_pipeline.dependency_audit import audit_dependencies
@@ -34,16 +30,12 @@ from gemma4_agent.data_pipeline.native_environment import (
     supplemental_dependencies_hash,
 )
 from gemma4_agent.data_pipeline.native_system import prepare_debian_repository
+from gemma4_agent.data_pipeline.runtime_repairs import (
+    SYSTEM_LIBRARIES,
+    apply_runtime_repairs,
+    observed_runtime_repairs,
+)
 from gemma4_agent.data_pipeline.verification import implementation_hash
-
-SYSTEM_LIBRARIES = {
-    "libGL.so": "libgl1",
-    "libEGL.so": "libegl1",
-    "libGLESv2.so": "libgles2",
-    "GL ES 2.0 library not found": "libgles2",
-    "libgomp.so": "libgomp1",
-    "libsndfile.so": "libsndfile1",
-}
 
 
 def prepare_repair_system_packages(output: Path, proxy: str) -> dict[str, str]:
@@ -151,75 +143,13 @@ def repair_workflow(
 
 
 def observed_repairs(root: Path, candidate: Candidate) -> dict[str, list[str]]:
-    paths = sorted((root / "candidates").glob("*/verification/base-*/run.log"))
-    paths += sorted((root / "candidates").glob("*/build/build.log"))
-    text = "\n".join(path.read_text(errors="replace") for path in paths)
-    own_name = canonicalize_name(candidate.repo.rsplit("/", 1)[-1])
-    requirements = {
-        value
-        for value in missing_packages(root, baseline_only=True)
-        if canonicalize_name(Requirement(value).name) != own_name
-    }
-    if "mcp.server.fastmcp" in text and "FastMCP was renamed" in text:
-        requirements.add("mcp<2")
-    if "ModuleNotFoundError: No module named 'imp'" in text:
-        requirements.add("python<3.12")
-    packages = {package for marker, package in SYSTEM_LIBRARIES.items() if marker in text}
-    for executable, package in {"rsync": "rsync", "ffmpeg": "ffmpeg", "dot": "graphviz"}.items():
-        if re.search(r"No such file or directory: ['\"]" + executable + r"['\"]", text):
-            packages.add(package)
-    services = set()
-    if "redis.exceptions.ConnectionError" in text and any(
-        port in text for port in ["6379", "localhost"]
-    ):
-        services.add("redis")
-        packages.add("redis-server")
-    if any(
-        marker in text
-        for marker in [
-            "psycopg2.OperationalError",
-            "psycopg.OperationalError",
-            "django.db.utils.OperationalError",
-        ]
-    ) and any(marker in text for marker in ["5432", ".s.PGSQL"]):
-        services.add("postgresql")
-        packages.add("postgresql")
-    return {
-        "requirements": sorted(requirements),
-        "system_packages": sorted(packages),
-        "services": sorted(services),
-    }
+    return observed_runtime_repairs(root, candidate, missing_packages(root, baseline_only=True))
 
 
 def apply_observed_repairs(output: Path, candidate: Candidate, root: Path) -> bool:
-    repairs = observed_repairs(root, candidate)
-    changed = False
-    extras_path = output / "extra-dependencies" / (candidate.task_id + ".json")
-    extras = json.loads(extras_path.read_text()) if extras_path.exists() else []
-    additions = sorted(set(extras) | set(repairs["requirements"]))
-    if additions != sorted(extras):
-        write_json(extras_path, additions)
-        changed = True
-    if repairs["system_packages"] or repairs["services"]:
-        runtime_path = output / "runtime-profiles" / (candidate.task_id + ".json")
-        runtime = json.loads(runtime_path.read_text()) if runtime_path.exists() else {}
-        repository = runtime.setdefault("repository", {})
-        original = repository.get("system_packages", [])
-        packages = sorted(set(original) | set(repairs["system_packages"]))
-        services = sorted(set(repository.get("services", [])) | set(repairs["services"]))
-        previous = json.dumps(runtime, sort_keys=True)
-        repository["system_packages"] = packages
-        if services:
-            repository["services"] = services
-        if "postgresql" in services:
-            runtime["runtime_user"] = "postgres"
-            environment = repository.setdefault("environment", {})
-            environment.setdefault("PGHOST", "127.0.0.1")
-            environment.setdefault("PGUSER", "postgres")
-        if json.dumps(runtime, sort_keys=True) != previous:
-            write_json(runtime_path, runtime)
-            changed = True
-    return changed
+    return apply_runtime_repairs(
+        output, candidate, root, missing_packages(root, baseline_only=True)
+    )
 
 
 def repair_environments(
@@ -350,7 +280,9 @@ def repair_environments(
                     }
                     break
                 fingerprint = environment_inputs_hash(output, task, environment_hash)
-                root = directory / "attempts" / task / (fingerprint + f"-{iteration}")
+                root = (
+                    directory / "attempts" / task / (fingerprint + f"-{iteration}-{time.time_ns()}")
+                )
                 try:
                     state, receipt, detail = process_job(
                         candidates[task],

@@ -346,7 +346,7 @@ The audit holds the runner lock, checks frozen candidate identities and groups
 dependency profiles. `dependency-audit/status.json`, task records and profile receipts
 retain every unresolved case. It never changes the queue or accepts tasks. Dependency
 readiness is a setup checkpoint; complete functional verification is still required.
-When `dependency-repair-gate.json` is present, a corpus cannot resume until the audit
+In `audited_batch` mode, a corpus cannot resume until the audit
 reports every unfinished task ready for the current implementation, queue identities
 and pinned interpreter profiles. Successful metadata plans are cached against the
 inference code, candidate identity, snapshot stat and supplemental dependencies;
@@ -382,6 +382,11 @@ restart, even when every package wheelhouse is ready.
 Raw snapshot metadata has a separate cache bound to snapshot identity, file stat
 and extraction code. Dependency-parser changes can reuse the raw metadata without
 decompressing each repository again.
+Literal CI references to `.devcontainer` requirement files include those files and
+their local requirement-file references in dependency inference. A CI-referenced
+Python Dockerfile or a root `.python-version` can constrain the native Python minor
+version. These declarations are parsed as data; workflow and Dockerfile commands
+are never executed by the controller.
 
 Each attempt has its own frozen configuration, dependency assets and execution
 logs. The verifier predeclares affected Python test files and their existing baseline
@@ -492,6 +497,11 @@ retry of every environment failure is intended. Failed image deletion is recorde
 for bounded background retries and cannot replace a verification outcome. Accepted
 image backups must still succeed before the task is published. Newly observed missing
 modules can extend a task's dependency profile without an arbitrary retry cutoff.
+Baseline evidence also repairs known pytest fixture plugins, local source import
+paths, Python API incompatibilities and isolated Redis/PostgreSQL services before
+retrying the task. These changes do not modify source snapshots, hidden tests or
+functional acceptance criteria. Nonrecoverable profiles remain recorded for repair;
+they do not prevent independent tasks from reaching full verification in per-task mode.
 Workers remain available while unresolved tasks exist. Batch mode still requires
 a complete matching dependency audit before launch. The exclusive bulk audit
 must stop before per-task mining takes the runner lock.

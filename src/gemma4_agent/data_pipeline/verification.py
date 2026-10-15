@@ -435,7 +435,11 @@ def execute_stage(
         exit_code = result.returncode
     except subprocess.TimeoutExpired as error:
         docker("rm", "-f", name)
-        log = str(error)
+        partial = [
+            value.decode(errors="replace") if isinstance(value, bytes) else value or ""
+            for value in [error.stdout, error.stderr]
+        ]
+        log = "".join(partial) + "\n" + str(error)
         exit_code = 124
     (output / "run.log").write_text(log)
     junit = output / "junit.xml"

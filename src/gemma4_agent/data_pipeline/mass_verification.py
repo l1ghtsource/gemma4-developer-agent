@@ -41,6 +41,7 @@ from gemma4_agent.data_pipeline.native_environment import (
     prepare_native_environment,
     supplemental_dependencies_hash,
 )
+from gemma4_agent.data_pipeline.runtime_repairs import apply_runtime_repairs
 from gemma4_agent.data_pipeline.verification import (
     build_image,
     check_assets,
@@ -143,6 +144,24 @@ MODULE_PACKAGES = {
     "colorama": "colorama",
     "falcon": "falcon",
     "quart": "quart",
+    "black": "black",
+    "omegaconf": "omegaconf",
+    "aioshelly": "aioshelly",
+    "delta": "delta-spark",
+    "petab": "petab",
+    "flask_cors": "Flask-Cors",
+    "eth_tester": "eth-tester",
+    "msgspec": "msgspec",
+    "tree_sitter_languages": "tree-sitter-languages",
+    "patchright": "patchright",
+    "lightning": "lightning",
+    "skimage": "scikit-image",
+    "sksurv": "scikit-survival",
+    "testcontainers": "testcontainers",
+    "litellm": "litellm",
+    "anthropic": "anthropic",
+    "rdkit": "rdkit",
+    "tzlocal": "tzlocal",
 }
 TERMINAL = {"native_accepted", "functional_quarantine", "environment_blocked", "internal_error"}
 INFRASTRUCTURE_RETRY_DETAIL = "Retry after transient environment infrastructure failure"
@@ -454,6 +473,20 @@ def missing_packages(root: Path, *, baseline_only: bool = False) -> list[str]:
             packages.add("pytest-trio")
         if "Unknown config option: asyncio_mode" in text:
             packages.add("pytest-asyncio")
+        for fixture, package in {
+            "mocker": "pytest-mock",
+            "session_mocker": "pytest-mock",
+            "module_mocker": "pytest-mock",
+            "class_mocker": "pytest-mock",
+            "package_mocker": "pytest-mock",
+            "settings": "pytest-django",
+            "django_db_setup": "pytest-django",
+            "fs": "pyfakefs",
+            "httpserver": "pytest-httpserver",
+            "benchmark": "pytest-benchmark",
+        }.items():
+            if re.search(r"fixture ['\"]" + fixture + r"['\"] not found", text):
+                packages.add(package)
         for tool in re.findall(r"Command `([a-zA-Z0-9_-]+)` not found", text):
             if tool in {"flake8", "mypy", "ruff", "pylint", "black", "isort"}:
                 packages.add(tool)
@@ -779,6 +812,14 @@ def process_job(
                 "pending",
                 result_path,
                 INFRASTRUCTURE_RETRY_DETAIL,
+            )
+        if apply_runtime_repairs(
+            output, candidate, root, missing_packages(root, baseline_only=True)
+        ):
+            return (
+                "pending",
+                result_path,
+                "Retry with observed baseline dependency and runtime repairs",
             )
         added = sorted(set(missing_packages(root)) - set(extras))
         if added and (per_task_dependencies(output) or job["attempts"] < max_attempts):

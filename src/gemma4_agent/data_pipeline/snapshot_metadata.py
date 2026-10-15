@@ -47,6 +47,11 @@ def snapshot_metadata(
             if len(path.parts) <= 8 and (
                 path.name in {"pyproject.toml", "setup.cfg", "setup.py", "pytest.ini", "tox.ini"}
                 or (path.suffix in {".txt", ".in"} and "requirements" in name.lower())
+                or name in {".python-version", ".devcontainer/Dockerfile"}
+                or (
+                    path.parent == PurePosixPath(".github/workflows")
+                    and path.suffix in {".yaml", ".yml"}
+                )
             ):
                 source = archive.extractfile(member)
                 if source:

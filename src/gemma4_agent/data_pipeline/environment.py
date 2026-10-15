@@ -482,6 +482,40 @@ def infer_environment(
     project_names: set[str] = set()
     project_extras: dict[str, dict[str, list[str]]] = {}
     warnings = [f"invalid_pyproject_fixture:{name}" for name in invalid_projects]
+    workflows = "\n".join(
+        text
+        for name, text in texts.items()
+        if PurePosixPath(name).parent == PurePosixPath(".github/workflows")
+    )
+    ci_requirements = set(
+        re.findall(r"(?:-r|--requirement)\s+[\"']?(\.devcontainer/[\w./-]+)", workflows)
+    )
+    pending_requirements = list(ci_requirements)
+    while pending_requirements:
+        name = pending_requirements.pop()
+        for line in requirement_lines(texts.get(name, "")):
+            match = re.fullmatch(r"(?:-r|--requirement)\s+([\w./-]+)", line)
+            if match:
+                target = posixpath.normpath(str(PurePosixPath(name).parent / match[1]))
+                if (
+                    target in texts
+                    and target not in ci_requirements
+                    and not target.startswith(("/", "../"))
+                ):
+                    ci_requirements.add(target)
+                    pending_requirements.append(target)
+    python_declarations = [texts.get(".python-version", "").strip()]
+    if ".devcontainer/Dockerfile" in workflows:
+        python_declarations.extend(
+            re.findall(
+                r"(?im)^FROM\s+python:(\d+\.\d+)(?:[.\w-]*)",
+                texts.get(".devcontainer/Dockerfile", ""),
+            )
+        )
+    for declaration in python_declarations:
+        if re.fullmatch(r"3\.\d+(?:\.\d+)?", declaration):
+            requires_python.append("==" + ".".join(declaration.split(".")[:2]) + ".*")
+            warnings.append("python_runtime_from_base_development_config")
     for root in sorted(selected_roots or {PurePosixPath(".")}, key=str):
         metadata_texts = {
             filename: texts[str(root / filename)]
@@ -592,16 +626,22 @@ def infer_environment(
                         requirements.extend(metadata_requirements(value, texts, root))
     for name, text in texts.items():
         path = PurePosixPath(name)
+        if path.suffix not in {".txt", ".in"}:
+            continue
         scopes = selected_roots or {PurePosixPath(".")}
-        if "requirements" in name.lower() and not any(
-            (relative := path.relative_to(root)).parent == PurePosixPath(".")
-            or relative.parts[0] in {"requirements", "tests", "test", "testing"}
-            or any(
-                PurePosixPath(changed).is_relative_to(path.parent)
-                for changed in [*candidate.test_paths, *candidate.production_paths]
+        if (
+            "requirements" in name.lower()
+            and name not in ci_requirements
+            and not any(
+                (relative := path.relative_to(root)).parent == PurePosixPath(".")
+                or relative.parts[0] in {"requirements", "tests", "test", "testing"}
+                or any(
+                    PurePosixPath(changed).is_relative_to(path.parent)
+                    for changed in [*candidate.test_paths, *candidate.production_paths]
+                )
+                for root in scopes
+                if path.is_relative_to(root)
             )
-            for root in scopes
-            if path.is_relative_to(root)
         ):
             warnings.append(f"unrelated_requirements:{name}")
             continue

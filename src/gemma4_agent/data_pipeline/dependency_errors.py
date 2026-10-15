@@ -4,6 +4,9 @@ def transient_dependency_failure(error: Exception) -> bool:
         marker in message
         for marker in [
             "failed to fetch",
+            "proxy connect aborted",
+            "could not fetch",
+            "unable to access",
             "failed to download",
             "connection refused",
             "network is unreachable",
