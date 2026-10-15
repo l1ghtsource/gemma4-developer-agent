@@ -11,6 +11,7 @@ from gemma4_agent.trajectories.factual import (
     PublicFactQuote,
     factual_request,
     indexed_public_evidence,
+    inventory_observations,
     selected_fact_quote,
 )
 from gemma4_agent.trajectories.provider import structured_call
@@ -186,7 +187,14 @@ async def call_factual_stage(
     *,
     message_index: int | None,
     evidence_brief: bool = False,
+    assertion_review: bool = False,
 ) -> tuple[str, dict[str, Any]]:
+    if assertion_review:
+        from gemma4_agent.trajectories.assertion_review import call_assertion_review
+
+        await call_assertion_review(
+            config, messages, directory / "assertion-review", message_index=message_index
+        )
     return await call_grounded_stage(
         config,
         factual_request(issue, messages, policy, message_index=message_index),
@@ -206,7 +214,15 @@ def audit_factual_stage(
     *,
     message_index: int | None,
     evidence_brief: bool = False,
+    assertion_review: bool = False,
 ) -> FactualInventory:
+    independent = directory / "assertion-review"
+    if assertion_review:
+        from gemma4_agent.trajectories.assertion_review import audit_assertion_review
+
+        audit_assertion_review(config, messages, independent, message_index=message_index)
+    elif independent.exists():
+        raise ValueError("Unregistered independent assertion review")
     text = audit_grounded_stage(
         config,
         factual_request(issue, messages, policy, message_index=message_index),
@@ -216,3 +232,22 @@ def audit_factual_stage(
         evidence_brief=evidence_brief,
     )
     return parse_stage_record(FactualInventory, text)
+
+
+def factual_stage_observations(
+    inventory: FactualInventory,
+    messages: list[dict[str, Any]],
+    directory: Path,
+    *,
+    message_index: int | None,
+    assertion_review: bool = False,
+) -> dict[str, Any]:
+    """Require both original independent judgments without modifying either answer."""
+    observations = inventory_observations(inventory, messages, message_index=message_index)
+    if assertion_review:
+        from gemma4_agent.trajectories.assertion_review import require_assertion_acceptance
+
+        require_assertion_acceptance(
+            messages, directory / "assertion-review", message_index=message_index
+        )
+    return observations

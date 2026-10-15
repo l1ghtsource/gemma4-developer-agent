@@ -206,6 +206,18 @@ It adapts the independent-verification motivation of
 [Chain-of-Verification](https://aclanthology.org/2024.findings-acl.212/); it does not
 rewrite responses or establish a reproduced paper result.
 
+The opt-in `independent_assertion_review` adds a separate per-message factual
+judgment before the compiler. It sees the exact indexed fragments and earlier
+user/tool evidence, without other assistant reasoning, pending actions, briefs or
+compiler decisions. Every fragment needs one ordered assessment, with bound actual
+citations for support or contradiction. Questions, plans and hypotheses remain
+distinct from observed factual claims. The controller requires agreement with the
+unchanged compiler result; neither original answer is rewritten or overridden.
+Both rejection paths, raw requests, usage and evidence are independently audited.
+Malformed scope/citations or missing usage abort technically. This is additional
+factory cost, not a solver tool or student target, and requires message-level scopes.
+Its actual positive/negative and native quality gates remain unproven.
+
 This candidate draws an architectural distinction also relevant to
 [HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
 trajectory, while synthesizing explanation after action selection creates different

@@ -1,0 +1,149 @@
+import json
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import Field
+
+from gemma4_agent.trajectories.audit import check_provider_lineage
+from gemma4_agent.trajectories.contracts import CollectionConfig, StrictRecord
+from gemma4_agent.trajectories.factual import (
+    FactualRejection,
+    PublicFactQuote,
+    indexed_assertions,
+)
+from gemma4_agent.trajectories.provider import structured_call
+from gemma4_agent.trajectories.structured import check_structured_request, parse_stage_record
+
+
+class AssertionAssessment(StrictRecord):
+    claim_source_id: str
+    status: Literal["supported", "contradicted", "unestablished", "nonfactual"]
+    evidence: list[PublicFactQuote] = Field(max_length=8)
+    explanation: str = Field(min_length=16, max_length=1000)
+
+
+class AssertionReview(StrictRecord):
+    assessments: list[AssertionAssessment] = Field(max_length=128)
+
+
+def assertion_review_request(
+    messages: list[dict[str, Any]], message_index: int | None
+) -> list[dict[str, str]]:
+    """Isolate original assertion fragments from other reasoning and compiler decisions."""
+    from gemma4_agent.trajectories.factual_stage import evidence_brief_request
+
+    sources = json.loads(evidence_brief_request(messages, message_index)[1]["content"])[
+        "brief_sources"
+    ]
+    assertions = [
+        row for row in indexed_assertions(messages) if row["message_index"] == message_index
+    ]
+    return [
+        {
+            "role": "system",
+            "content": (Path(__file__).parent / "prompts/natural_assertion_review.md").read_text(),
+        },
+        {
+            "role": "user",
+            "content": json.dumps(
+                {
+                    "assertions": assertions,
+                    "evidence_sources": sources,
+                    "scope": "Only these unchanged assertion fragments and earlier user/tool evidence. Other assistant reasoning, pending actions, future observations, source-only briefs and all compiler/reviewer decisions are withheld.",
+                    "output_schema": AssertionReview.model_json_schema(),
+                },
+                ensure_ascii=False,
+            ),
+        },
+    ]
+
+
+def validate_assertion_review(
+    review: AssertionReview, messages: list[dict[str, Any]], message_index: int | None
+) -> None:
+    """Require complete original scope and bound earlier evidence, not semantic certainty."""
+    from gemma4_agent.trajectories.factual_stage import (
+        CausalEvidenceBrief,
+        EvidenceNote,
+        validate_evidence_brief,
+    )
+
+    expected = json.loads(assertion_review_request(messages, message_index)[1]["content"])[
+        "assertions"
+    ]
+    if [row.claim_source_id for row in review.assessments] != [
+        row["source_id"] for row in expected
+    ]:
+        raise ValueError("Assertion review omitted, duplicated or reordered an original fragment")
+    for row in review.assessments:
+        if row.status in {"supported", "contradicted"} and not row.evidence:
+            raise ValueError("Assertion support or contradiction needs actual earlier evidence")
+        if row.evidence:
+            validate_evidence_brief(
+                CausalEvidenceBrief(
+                    notes=[EvidenceNote(evidence=row.evidence, description=row.explanation[:800])],
+                    limitations="",
+                ),
+                messages,
+                message_index,
+            )
+
+
+async def call_assertion_review(
+    config: CollectionConfig,
+    messages: list[dict[str, Any]],
+    directory: Path,
+    *,
+    message_index: int | None,
+) -> None:
+    text, usage = await structured_call(
+        config, directory, assertion_review_request(messages, message_index)
+    )
+    if not usage["usage_complete"]:
+        raise ValueError("Independent assertion review has incomplete usage")
+    validate_assertion_review(parse_stage_record(AssertionReview, text), messages, message_index)
+
+
+def audit_assertion_review(
+    config: CollectionConfig,
+    messages: list[dict[str, Any]],
+    directory: Path,
+    *,
+    message_index: int | None,
+) -> None:
+    from gemma4_agent.trajectories.natural_factory import audit_review_answer
+
+    if json.loads((directory / "effective_request.json").read_text()) != assertion_review_request(
+        messages, message_index
+    ):
+        raise ValueError("Assertion review saw altered assertions or undeclared context")
+    check_structured_request(directory, config)
+    check_provider_lineage(directory, json.loads((directory / "usage.json").read_text()))
+    audit_review_answer(directory)
+    validate_assertion_review(
+        parse_stage_record(AssertionReview, (directory / "answer.txt").read_text()),
+        messages,
+        message_index,
+    )
+
+
+def assertion_refusals(
+    messages: list[dict[str, Any]], directory: Path, *, message_index: int | None
+) -> list[str]:
+    """Retain independent semantic refusals separately from the unchanged compiler answer."""
+    review = parse_stage_record(AssertionReview, (directory / "answer.txt").read_text())
+    validate_assertion_review(review, messages, message_index)
+    original = {row["source_id"]: row["text"] for row in indexed_assertions(messages)}
+    return [
+        original[row.claim_source_id]
+        for row in review.assessments
+        if row.status in {"contradicted", "unestablished"}
+    ]
+
+
+def require_assertion_acceptance(
+    messages: list[dict[str, Any]], directory: Path, *, message_index: int | None
+) -> None:
+    refused = assertion_refusals(messages, directory, message_index=message_index)
+    if refused:
+        raise FactualRejection("Independent assertion review refused: " + "; ".join(refused))

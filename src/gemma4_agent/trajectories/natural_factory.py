@@ -360,6 +360,7 @@ async def collect_natural_task(
                     (policies / "natural_factual_review.md").read_text(),
                     directory / "quality/factual",
                     granularity=settings.factual_review_granularity,
+                    assertion_review=settings.independent_assertion_review,
                     evidence_brief=settings.independent_evidence_brief,
                 )
                 repeated = await asyncio.to_thread(
@@ -570,6 +571,7 @@ def audit_natural_record(
         (policies / "natural_factual_review.md").read_text(),
         factual,
         granularity=settings.factual_review_granularity,
+        assertion_review=settings.independent_assertion_review,
         evidence_brief=settings.independent_evidence_brief,
     )
     check_verification_lineage(expert / "verification", expert / "patch.diff", evidence)

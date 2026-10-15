@@ -57,3 +57,11 @@ Accept only if every required obligation is fulfilled, all Boolean quality field
 are true and problems is empty. Otherwise reject with concrete message indices and
 claims. Do not supply a replacement solution or annotation. These model judgments
 are fallible and supplement replay, native tests and independent provenance/mask audit.
+
+A bounded submitted-file scope can follow successful edit results identifying each
+changed path plus the actual submitted changed-file count, when those edits remain
+applied and no intervening action reverts them or changes another repository path.
+If these established distinct paths account for that complete count, do not refuse
+a statement that another directory was unchanged merely for lacking a redundant
+read of that directory. Without this matching scope evidence, absence of a shown
+edit is insufficient. Inspect actual commands as well as edit results.

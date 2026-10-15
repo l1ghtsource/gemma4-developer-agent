@@ -225,6 +225,18 @@ with source/range, chronology, provider and cost audits; they never become solve
 observations. The component guide owns this opt-in candidate. Require all retained
 actual positive/negative controls before a new native comparison or research pilot.
 
+The independent-brief revision also stopped at47/49 unchanged factual controls,
+with132 known fresh calls, zero unknown requests and no native work. Its isolated
+intermediate direction negative passed, but the final wrong-direction assertion
+was still accepted despite a correct source description. The corrected final
+positive was refused for a bounded unchanged-file claim. Preserve both failures.
+Next test an independent assessment of every original assertion fragment, without
+the brief or compiler decision, and retain agreement with the original compiler as
+a common gate. Bind complete coverage, earlier evidence and all extra provider cost;
+file-scope deductions require actual retained edits and a matching submitted count.
+No old verdict is repaired. All unchanged controls and fresh native/replay/audit
+gates remain required before another all-stages-fresh research pilot.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

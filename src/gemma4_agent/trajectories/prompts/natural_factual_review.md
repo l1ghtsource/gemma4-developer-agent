@@ -156,3 +156,11 @@ proposal such as changing an observed `and` to `or` describes a future edit. Do 
 put these intentions in unsupported_claim_ids. Conversely, "the upstream PR fixed
 this by ..." or quoted unobserved implementation code asserts unavailable history
 or source even when prefaced with "I recall" or a tentative version number.
+
+A bounded submitted-file scope can follow successful edit results identifying each
+changed path plus the actual submitted changed-file count, when those edits remain
+applied and no intervening action reverts them or changes another repository path.
+If these established distinct paths account for that complete count, do not refuse
+a statement that another directory was unchanged merely for lacking a redundant
+read of that directory. Without this matching scope evidence, absence of a shown
+edit is insufficient. Inspect actual commands as well as edit results.

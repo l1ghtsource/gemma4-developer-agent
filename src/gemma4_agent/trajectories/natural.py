@@ -9,7 +9,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from gemma4_agent.trajectories.agent import context, instrument_tools
 from gemma4_agent.trajectories.budgets import (
@@ -40,10 +40,17 @@ class NaturalSettings(StrictRecord):
     factual_response_selection: bool = False
     factual_review_granularity: Literal["trajectory", "message"] = "trajectory"
     independent_evidence_brief: bool = False
+    independent_assertion_review: bool = False
     protect_documented_options: bool = False
     attempt_seconds: int = Field(default=3600, ge=60, le=7200)
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
     minimum_trajectory_reasoning_tokens: int = Field(default=64, ge=1, le=512)
+
+    @model_validator(mode="after")
+    def require_causal_assertion_scope(self) -> "NaturalSettings":
+        if self.independent_assertion_review and self.factual_review_granularity != "message":
+            raise ValueError("Independent assertion review requires per-message factual scopes")
+        return self
 
 
 class ObligationVerdict(StrictRecord):
@@ -393,6 +400,7 @@ async def public_rollout(
                         factual_issue=public_task["problem_statement"],
                         factual_policy=factual_policy or "",
                         independent_evidence_brief=settings.independent_evidence_brief,
+                        independent_assertion_review=settings.independent_assertion_review,
                     )
                 else:
                     response = await client.post(
@@ -607,6 +615,7 @@ def check_generation_lineage(
                     factual_issue=task["problem_statement"],
                     factual_policy=factual_policy or "",
                     independent_evidence_brief=settings.independent_evidence_brief,
+                    independent_assertion_review=settings.independent_assertion_review,
                 )
             )
         if accounted != list(range(len(calls))):

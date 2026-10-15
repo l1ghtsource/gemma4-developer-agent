@@ -3,8 +3,12 @@ from pathlib import Path
 from typing import Any, Literal
 
 from gemma4_agent.trajectories.contracts import CollectionConfig, write_json
-from gemma4_agent.trajectories.factual import FactualInventory, inventory_observations
-from gemma4_agent.trajectories.factual_stage import audit_factual_stage, call_factual_stage
+from gemma4_agent.trajectories.factual import FactualInventory
+from gemma4_agent.trajectories.factual_stage import (
+    audit_factual_stage,
+    call_factual_stage,
+    factual_stage_observations,
+)
 from gemma4_agent.trajectories.structured import parse_stage_record
 
 
@@ -36,6 +40,7 @@ async def review_facts(
     *,
     granularity: Literal["trajectory", "message"] = "trajectory",
     evidence_brief: bool = False,
+    assertion_review: bool = False,
 ) -> None:
     scopes = factual_scopes(messages, granularity)
     directory.mkdir(parents=True, exist_ok=False)
@@ -50,12 +55,15 @@ async def review_facts(
             stage,
             message_index=index,
             evidence_brief=evidence_brief,
+            assertion_review=assertion_review,
         )
         if not usage["usage_complete"]:
             raise ValueError("Factual review has incomplete provider usage")
         inventory = parse_stage_record(FactualInventory, text)
         prefix = messages if index is None else messages[: index + 1]
-        observations = inventory_observations(inventory, prefix, message_index=index)
+        observations = factual_stage_observations(
+            inventory, prefix, stage, message_index=index, assertion_review=assertion_review
+        )
         write_json(stage / "deterministic-probes.json", observations)
 
 
@@ -68,6 +76,7 @@ def audit_facts(
     *,
     granularity: Literal["trajectory", "message"] = "trajectory",
     evidence_brief: bool = False,
+    assertion_review: bool = False,
 ) -> None:
     scopes = factual_scopes(messages, granularity)
     if json.loads((directory / "scopes.json").read_text()) != {
@@ -85,8 +94,11 @@ def audit_facts(
             stage,
             message_index=index,
             evidence_brief=evidence_brief,
+            assertion_review=assertion_review,
         )
         prefix = messages if index is None else messages[: index + 1]
-        observations = inventory_observations(inventory, prefix, message_index=index)
+        observations = factual_stage_observations(
+            inventory, prefix, stage, message_index=index, assertion_review=assertion_review
+        )
         if json.loads((stage / "deterministic-probes.json").read_text()) != observations:
             raise ValueError("Deterministic factual observations changed")

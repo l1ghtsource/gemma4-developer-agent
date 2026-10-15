@@ -11,13 +11,13 @@ from gemma4_agent.trajectories.evidence_compression import PrefixVerdict, requir
 from gemma4_agent.trajectories.factual import (
     FactualInventory,
     FactualRejection,
-    inventory_observations,
 )
 from gemma4_agent.trajectories.factual_stage import (
     audit_factual_stage,
     audit_grounded_stage,
     call_factual_stage,
     call_grounded_stage,
+    factual_stage_observations,
 )
 from gemma4_agent.trajectories.provider import ProviderCapture
 from gemma4_agent.trajectories.structured import parse_stage_record
@@ -56,6 +56,7 @@ async def select_public_response(
     factual_issue: str = "",
     factual_policy: str = "",
     independent_evidence_brief: bool = False,
+    independent_assertion_review: bool = False,
 ) -> dict[str, Any]:
     """Select unchanged online text from identical public requests without critic feedback."""
     if not 2 <= attempts <= 4:
@@ -94,12 +95,19 @@ async def select_public_response(
                     stage,
                     message_index=message_index,
                     evidence_brief=independent_evidence_brief,
+                    assertion_review=independent_assertion_review,
                 )
                 if not usage["usage_complete"]:
                     raise RuntimeError("Factual selection critic has incomplete usage")
                 inventory = parse_stage_record(FactualInventory, text)
                 try:
-                    inventory_observations(inventory, messages, message_index=message_index)
+                    factual_stage_observations(
+                        inventory,
+                        messages,
+                        stage,
+                        message_index=message_index,
+                        assertion_review=independent_assertion_review,
+                    )
                 except FactualRejection as exc:
                     row.status = "factual_reject"
                     row.error = type(exc).__name__ + ": " + str(exc)
@@ -148,6 +156,7 @@ def audit_response_selection(
     factual_issue: str = "",
     factual_policy: str = "",
     independent_evidence_brief: bool = False,
+    independent_assertion_review: bool = False,
 ) -> list[int]:
     """Recompute every decision, including a fully rejected sequence with no executed action."""
     if factual_prefix is not None and (not factual_policy or len(factual_prefix) != message_index):
@@ -204,9 +213,16 @@ def audit_response_selection(
                 stage,
                 message_index=message_index,
                 evidence_brief=independent_evidence_brief,
+                assertion_review=independent_assertion_review,
             )
             try:
-                inventory_observations(inventory, messages, message_index=message_index)
+                factual_stage_observations(
+                    inventory,
+                    messages,
+                    stage,
+                    message_index=message_index,
+                    assertion_review=independent_assertion_review,
+                )
             except FactualRejection as exc:
                 if row.status != "factual_reject" or row.error != type(exc).__name__ + ": " + str(
                     exc

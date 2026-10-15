@@ -35,6 +35,22 @@ def stage_response_format(
         definitions["PublicFactQuote"] = bound_fact_evidence(
             definitions["PublicFactQuote"], payload["brief_sources"]
         )
+    if "evidence_sources" in payload and "assertions" in payload:
+        definitions["PublicFactQuote"] = bound_fact_evidence(
+            definitions["PublicFactQuote"], payload["evidence_sources"]
+        )
+        variants = []
+        for assertion in payload["assertions"]:
+            variant = deepcopy(definitions["AssertionAssessment"])
+            variant["properties"]["claim_source_id"] = {
+                "type": "string",
+                "const": assertion["source_id"],
+            }
+            variants.append(variant)
+        assessments = schema["properties"]["assessments"]
+        assessments["minItems"] = assessments["maxItems"] = len(variants)
+        if variants:
+            assessments["items"] = {"anyOf": variants}
     if "FactualClaim" in definitions and "public_trajectory" in payload:
         from gemma4_agent.trajectories.factual import possible_probe_kinds, probe_quote_options
 
