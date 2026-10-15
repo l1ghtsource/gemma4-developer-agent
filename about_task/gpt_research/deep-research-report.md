@@ -281,6 +281,17 @@ advisory metadata with explicit source-relevance and workspace/runtime limits, n
 a forced verdict or a relaxed gate. Require unchanged actual controls and fresh
 native/replay/audit evidence before any quality or research-yield claim.
 
+The advisory source-order review revision stopped at48/49 factual controls with198
+fully known fresh calls and no public, selection or native work. A diagnostic reader
+used strict JSON decoding after the canonical worker audit had succeeded; a literal
+ESC inside the original assertion assessment caused that metadata read to abort.
+The later deterministic probe was not executed and is not counted as target detection.
+The independent final assessment still supported the genuine wrong-direction claim.
+Preserve all raw answers, costs and the twelve unstarted outcomes. Next align the
+diagnostic assessment reader with the existing canonical record parser under a new
+immutable registration, keeping original decoded values and every schema, citation,
+order and semantic check. The public metadata candidate still needs actual gates.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

@@ -105,7 +105,8 @@ Export and independent encoding use the same instrumented ledger execution time;
 the surrounding replay timer includes separate journal overhead. Structured critics
 may contain literal control characters inside JSON string values; parsing preserves
 those values and raw provider bytes, rejecting truncated or semantically invalid
-records. JSON-escaped citation metadata is accepted only if its decoded value is an
+records. Stage and diagnostic metadata readers use the same
+[canonical record parser](structured.py). JSON-escaped citation metadata is accepted only if its decoded value is an
 exact substring of the actual earlier text. No student text is repaired or paraphrased.
 An additional narrow guard rejects unobserved quoted standard-library implementations;
 actual library behavior probes do not prove a guessed source implementation.
