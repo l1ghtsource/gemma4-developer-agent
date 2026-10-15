@@ -683,3 +683,25 @@ def test_typecheck_requirements_are_not_runtime_inputs(
     )
     plan = infer_environment(archive, candidate)
     assert "pytest==8.3.3" in plan.requirements
+
+
+def test_verified_baseline_priority_does_not_bypass_queue_holds_or_cooldowns(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    warm = candidate.model_copy(update={"task_id": "owner__warm-1"})
+    cold = candidate.model_copy(update={"task_id": "owner__cold-2"})
+    queue.add(warm)
+    queue.add(cold)
+    with queue.connect() as db:
+        db.execute("UPDATE jobs SET attempts=100 WHERE task_id=?", (warm.task_id,))
+    job = queue.claim(preferred_task_ids={warm.task_id})
+    assert job
+    assert job["task_id"] == warm.task_id
+    queue.finish(warm.task_id, "pending", None, mass_verification.INFRASTRUCTURE_RETRY_DETAIL)
+    other = queue.claim(preferred_task_ids={warm.task_id})
+    assert other
+    assert other["task_id"] == cold.task_id
+    queue.finish(cold.task_id, "functional_quarantine", None, "functional evidence")
+    assert queue.claim({warm.task_id}, preferred_task_ids={warm.task_id}) is None
+    assert {row["state"] for row in queue.rows()} == {"pending", "functional_quarantine"}

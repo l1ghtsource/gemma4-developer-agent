@@ -213,23 +213,37 @@ class PackageNetwork:
         self.lock = threading.Lock()
         self.checked = 0.0
         self.available = False
+        self.initialized = threading.Event()
 
     def healthy(self) -> bool:
         if not self.lock.acquire(blocking=False):
+            if not self.checked:
+                self.initialized.wait(timeout=46)
             return self.available
         try:
             if time.monotonic() - self.checked < 60:
                 return self.available
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({"https": self.proxy}))
             try:
-                with opener.open("https://pypi.org/pypi/pip/25.3/json", timeout=20) as response:
+                with opener.open("https://pypi.org/pypi/pip/25.3/json", timeout=45) as response:
                     self.available = response.status == 200
             except OSError:
                 self.available = False
             self.checked = time.monotonic()
             return self.available
         finally:
+            self.initialized.set()
             self.lock.release()
+
+    def report(self) -> dict[str, Any]:
+        return {
+            "status": "ready" if self.available else "waiting_for_package_network",
+            "checking": self.lock.locked(),
+            "last_checked_age_seconds": round(time.monotonic() - self.checked, 1)
+            if self.checked
+            else None,
+            "queue_preserved": True,
+        }
 
 
 class VerificationQueue:
@@ -291,13 +305,18 @@ class VerificationQueue:
             )
 
     def claim(
-        self, excluded_task_ids: set[str] | None = None, *, lane: str = "all"
+        self,
+        excluded_task_ids: set[str] | None = None,
+        *,
+        lane: str = "all",
+        preferred_task_ids: set[str] | None = None,
     ) -> dict[str, Any] | None:
         if lane not in {"all", "normal", "slow"}:
             raise ValueError("Invalid verification queue lane")
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             excluded = sorted(excluded_task_ids or set())
+            preferred = sorted(preferred_task_ids or set())
             restriction = (
                 (" AND task_id NOT IN (" + ",".join("?" for _ in excluded) + ")")
                 if excluded
@@ -316,8 +335,13 @@ class VerificationQueue:
                     if lane == "slow"
                     else " ORDER BY "
                 )
+                + (
+                    "(task_id IN (" + ",".join("?" for _ in preferred) + ")) DESC,"
+                    if preferred
+                    else ""
+                )
                 + "attempts,priority,task_id LIMIT 1",
-                [time.time(), *excluded],
+                [time.time(), *excluded, *preferred],
             ).fetchone()
             if row is None:
                 return None
@@ -968,6 +992,11 @@ def run_mass(
         else:
             write_json(frozen, launch)
         network = PackageNetwork(proxy)
+        preferred_tasks = set()
+        for path in (output / "environment-readiness/tasks").glob("*.json"):
+            record = json.loads(path.read_text())
+            if record.get("state") == "environment_ready" and record.get("task_id") in candidates:
+                preferred_tasks.add(record["task_id"])
         code_hash = implementation_hash()
         environment_code_hash = environment_implementation_hash()
         legacy_hashes = []
@@ -1013,11 +1042,6 @@ def run_mass(
                 if stop_workers.is_set() or (output / "stop-after-active-jobs").exists():
                     return
                 network_available = network.healthy()
-                if not network_available:
-                    write_json(
-                        output / "package-network.json",
-                        {"status": "waiting_for_package_network", "queue_preserved": True},
-                    )
                 if shutil.disk_usage(output).free < minimum_free_gib * 1024**3:
                     write_json(
                         output / "capacity-stop.json",
@@ -1025,7 +1049,7 @@ def run_mass(
                     )
                     return
                 held = held_runtime_tasks(output) if rolling_dependencies else set()
-                job = queue.claim(held, lane=lane)
+                job = queue.claim(held, lane=lane, preferred_task_ids=preferred_tasks)
                 if job is None:
                     report = queue.report()
                     if (
@@ -1145,6 +1169,7 @@ def run_mass(
                     report["updated"] = time.time()
                     report["slow_workers"] = slow_workers
                     report["dependency_seconds"] = dependency_seconds
+                    report["baseline_priority_tasks"] = len(preferred_tasks)
                     report["active_worker_loops"] = sum(not future.done() for future in futures)
                     report["failed_worker_loops"] = len(failures)
                     report["miner_paused"] = (output / "stop-after-active-jobs").exists()
@@ -1157,6 +1182,7 @@ def run_mass(
                             queue, output, environment_code_hash, legacy_hashes=tuple(legacy_hashes)
                         )
                     write_json(output / "status.json", report)
+                    write_json(output / "package-network.json", network.report())
                     if maintenance is not None and maintenance.done():
                         if maintenance.exception() is not None:
                             write_json(

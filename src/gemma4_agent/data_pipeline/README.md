@@ -497,6 +497,11 @@ retry of every environment failure is intended. Failed image deletion is recorde
 for bounded background retries and cannot replace a verification outcome. Accepted
 image backups must still succeed before the task is published. Newly observed missing
 modules can extend a task's dependency profile without an arbitrary retry cutoff.
+Previously passing baseline checkpoints receive scheduling priority, while every
+claimed task still runs full verification. Runtime holds and dependency cooldowns
+take precedence over that priority. The initial package health probe is shared by
+all workers; followers wait for its result instead of interpreting an in-flight
+check as an outage. Health requests allow 45 seconds and publish recovery state.
 Baseline evidence also repairs known pytest fixture plugins, local source import
 paths, Python API incompatibilities and isolated Redis/PostgreSQL services before
 retrying the task. These changes do not modify source snapshots, hidden tests or

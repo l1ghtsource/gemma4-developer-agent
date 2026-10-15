@@ -145,6 +145,7 @@ def test_package_outage_preserves_incomplete_cache_and_yields(
 
 def test_busy_health_probe_does_not_block_other_workers() -> None:
     network = PackageNetwork("proxy")
+    network.checked = 1.0
     network.available = True
     with network.lock:
         assert network.healthy()
@@ -258,3 +259,35 @@ def test_native_retry_resumes_profile_only_for_same_inputs(
         attempt("first-inputs")
     attempt("changed-inputs" if change_inputs else "first-inputs")
     assert calls[2:] == (versions if change_inputs else [versions[1]])
+
+
+def test_initial_network_probe_does_not_report_followers_as_offline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import threading
+    from concurrent.futures import ThreadPoolExecutor, wait
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    entered, release = threading.Event(), threading.Event()
+    calls = []
+
+    class Opener:
+        def open(self, _url: str, *, timeout: float):
+            calls.append(timeout)
+            entered.set()
+            assert release.wait(timeout=2)
+            return nullcontext(SimpleNamespace(status=200))
+
+    monkeypatch.setattr("urllib.request.build_opener", lambda *_a: Opener())
+    network = PackageNetwork("proxy")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(network.healthy)
+        assert entered.wait(timeout=1)
+        follower = pool.submit(network.healthy)
+        assert not wait([follower], timeout=0.05).done
+        release.set()
+        assert first.result(timeout=1)
+        assert follower.result(timeout=1)
+    assert calls == [45]
+    assert network.report()["status"] == "ready"
