@@ -1,0 +1,30 @@
+{
+  "fixed": {
+    "schema_version": "natural_reasoning_factory_v1",
+    "public_attempts": 3,
+    "response_tokens": 4096,
+    "reasoning_effort": "high",
+    "attempt_seconds": 3600,
+    "minimum_reasoning_characters": 0,
+    "minimum_trajectory_reasoning_tokens": 64,
+    "reasoning_allocation": "fixed",
+    "response_candidates": 1,
+    "protect_documented_options": true,
+    "factual_response_selection": false,
+    "factual_review_granularity": "message"
+  },
+  "prefix_selected": {
+    "schema_version": "natural_reasoning_factory_v1",
+    "public_attempts": 3,
+    "response_tokens": 4096,
+    "reasoning_effort": "high",
+    "attempt_seconds": 3600,
+    "minimum_reasoning_characters": 0,
+    "minimum_trajectory_reasoning_tokens": 64,
+    "reasoning_allocation": "fixed",
+    "response_candidates": 3,
+    "protect_documented_options": true,
+    "factual_response_selection": true,
+    "factual_review_granularity": "message"
+  }
+}

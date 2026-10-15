@@ -183,8 +183,12 @@ constant and falsely refused a supported base/fix statement. Test a common causa
 review profile covering every substantive response against only its own prefix.
 Bind actual completed command arguments to their real results as typed critic
 evidence, without treating generated code as observed repository source. Retain
-the fixed control and all genuine negatives. This is an unqualified correction;
-neither scoped fixture acceptance nor passing native tests certifies reasoning.
+the fixed control and all genuine negatives. Actual causal factual/public controls
+and one fresh native/replay positive now pass, but a tiny unstable diagnostic gain
+cannot select a method. The [paired source-order24 pilot](../../experiments/2026-10-15_363_natural-causal-selection24/experiment.md)
+keeps both unchanged arms and freshly executes every stage; diagnostic outcomes and
+experts are not reused. Neither fixture acceptance nor native tests alone certify
+reasoning, and no new training is authorized.
 
 | Priority | Next evidence |
 |---|---|

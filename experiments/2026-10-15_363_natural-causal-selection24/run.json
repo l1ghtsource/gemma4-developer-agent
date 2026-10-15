@@ -1,0 +1,161 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-15_363_natural-causal-selection24",
+  "parent_exp": "2026-10-14_359_glm-causal-reasoning-sft1000",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "split_id": "training1000_v1_source_order24",
+  "eval_protocol": "external_dev",
+  "hypothesis": "Pending-response public-prefix factual selection yields more automatically verified genuine reasoning trajectories than single-generation whole-attempt rejection on the identical source-order24 mined tasks, at measured factory cost.",
+  "single_change": "response_candidates1 without early factual/prefix selection versus response_candidates3 with prefix plus pending-only factual selection. Common per-message final factual review, policies, source, student limits and native/audit gates are unchanged from qualified technical v27.",
+  "dataset_sha256": "24197e568cf61ef410d76ce7867f4ce071a94ceb1e77bf7aae32c908903ae51a",
+  "split_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "task_ids_sha256": "7a81f602fdeb3f3946de47e1cf22982f67cea753599f63b03508679aa82090a3",
+  "health_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "health_scope": "Frozen native environment health and issue provenance in the1000-task parent; no post-result denominator removal.",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "arm_and_instance_id",
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": "Existing local GLM-5.3-Flash directory from server-v6 argv; serving source hashes are pinned. Upstream revision and full weight checksums are not newly inferred.",
+  "git_commit": "62f9c644831aae0da18e7123890661811f5ad66f",
+  "dirty_diff_sha256": null,
+  "git_commit_scope": "Worker source archive from this exact committed tree; unrelated authoring edits excluded.",
+  "candidate_sha256": "d1655490d8288d86580a8055469b8840a9c5a4af18ca8b39ef6febcb4df15726",
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Teacher data-method comparison; native public SDK tools and Gemma serialization, not a deployable Kaggle solver evaluation.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "snapshot_path": "config/research-context/skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Project workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "snapshot_path": "config/research-context/skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "cv_v2 feedback and historical isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "snapshot_path": "config/research-context/skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "experiment_v2 registration"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "snapshot_path": "config/research-context/skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Teacher and verifier isolation"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "snapshot_path": "config/research-context/about_task/gpt_research/deep-research-report.md",
+      "sha256": "cee8fc16d29500a82f6bc981691fda2039ea262d9dc4e17ba5cb87f1a7c4c511",
+      "purpose": "Current gate and automatic source-order pilot"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "snapshot_path": "config/research-context/src/gemma4_agent/trajectories/README.md",
+      "sha256": "6e11ef673595583e1504c6f90192961243d3caa95d41eaef71320d8e8d01e45b",
+      "purpose": "Natural reasoning and independent audit contract"
+    }
+  ],
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "tp": 4,
+    "cuda_visible_devices": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "harness": {
+    "python": "3.12 official runtime; source authored/tested with Python3.13",
+    "official_sdk_source": "/data/projects/ryzhichkin/gemma4-developer-agent/experiments/2026-10-14_359_glm-causal-reasoning-sft1000/config/official-sdk",
+    "teacher_dependencies": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps",
+    "serving_manifest": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261014/natural-restart/server-v6/registration.json",
+    "serving_manifest_sha256": "71cac741e09b6a55077b824521ace58dee7beef85568a4f095190452aea82bf6",
+    "docker": "Per-task immutable image/archive identities in parent manifest"
+  },
+  "effective_config": {
+    "arms": {
+      "fixed": {
+        "schema_version": "natural_reasoning_factory_v1",
+        "public_attempts": 3,
+        "response_tokens": 4096,
+        "reasoning_effort": "high",
+        "attempt_seconds": 3600,
+        "minimum_reasoning_characters": 0,
+        "minimum_trajectory_reasoning_tokens": 64,
+        "reasoning_allocation": "fixed",
+        "response_candidates": 1,
+        "protect_documented_options": true,
+        "factual_response_selection": false,
+        "factual_review_granularity": "message"
+      },
+      "prefix_selected": {
+        "schema_version": "natural_reasoning_factory_v1",
+        "public_attempts": 3,
+        "response_tokens": 4096,
+        "reasoning_effort": "high",
+        "attempt_seconds": 3600,
+        "minimum_reasoning_characters": 0,
+        "minimum_trajectory_reasoning_tokens": 64,
+        "reasoning_allocation": "fixed",
+        "response_candidates": 3,
+        "protect_documented_options": true,
+        "factual_response_selection": true,
+        "factual_review_granularity": "message"
+      }
+    },
+    "public_temperature": 0.2,
+    "public_http_seed": null,
+    "public_top_p": "Unspecified provider default, same shared server",
+    "teacher_temperature": 0.1,
+    "teacher_response_tokens": 16384,
+    "teacher_context": 131072,
+    "teacher_attempts": 3,
+    "teacher_seconds": 3600,
+    "teacher_tools": 400,
+    "teacher_turns": 300,
+    "teacher_compaction": true,
+    "compaction_threshold": 64000,
+    "compaction_retention": 8,
+    "compaction_output_tokens": 8192,
+    "student": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "virtual_l4_seconds": 360.0,
+      "command_seconds": 60
+    },
+    "workers": 8,
+    "worker_scope": "Single shared semaphore across both arms; each task/arm has fresh judging and private/public solving."
+  },
+  "search_budget": {
+    "arms": 2,
+    "tasks_per_arm": 24,
+    "planned_outcomes": 48,
+    "families": 24,
+    "same_source_order_ids": true,
+    "fresh_all_stages": true,
+    "reuse_diagnostic_experts_or_outcomes": false
+  },
+  "selection_rule": "Include every planned outcome and preserve every failed teacher/public/critic/replay/native/audit attempt. Compare paired audited acceptance gains/losses, first versus any attempt, error classes, genuine reasoning, complete costs and unknown usage. Do not declare a winner from a tiny/unstable gain; retain both controls and repeat before scale. No manual per-record selection.",
+  "scope": "Adaptive development pilot, not a blind evaluation, full1000 collection, Gemma solve score or authorization to train.",
+  "runtime_reserve_seconds": 7200,
+  "global_runtime_objective": "12h/120 student tasks; all selected-path nested/overshooting usage counted. Extra factory candidates/critics and private expert costs separate; no H200-to-L4 certification.",
+  "registered_at_utc_unix": 1792034219.7734067,
+  "runtime_output": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-natural-selection24-v1",
+  "controller_sha256": "41fa7aaf1578f84527cc807b59395a2f4dc626b5a55eccf12d13ab31a714bdc8",
+  "compatibility_sha256": "553a82c24a2136d16fb6978f860dd4195991a7b8bb0a333878b46ed37b712990"
+}

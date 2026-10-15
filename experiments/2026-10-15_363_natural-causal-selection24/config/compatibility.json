@@ -1,0 +1,16 @@
+{
+  "source_git_commit": "62f9c644831aae0da18e7123890661811f5ad66f",
+  "diagnostic_registration": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261014/natural-restart/capability-v27-causal-factual-selection-paired/registration.json",
+  "diagnostic_registration_sha256": "e649ace52a0b7f81a9722fffcc026826378a7c2a949d53a649a79a2488cbb2ce",
+  "completed_analysis_sha256": "46d42cd226c42505477fdc68c07c483bb5f8d316c5d68c33cbe3d4ab3070904b",
+  "decision_sha256": "2bc17aa98ed188aceeb0e66d7bdbbbd8d9edb78ef485421981d71f7680b33862",
+  "inspection_sha256": "bac012b1b2a3e0aa7fec70c56e63bef8b090f9f69a9095bb8fe360dc141ab5e4",
+  "sdk_controls": 4,
+  "persisted_crlf_passed": true,
+  "factual_controls": 34,
+  "public_controls": 17,
+  "api_contexts": 2,
+  "research_outcomes_reused": false,
+  "copied_experts": false,
+  "accepted_diagnostic_path_resampled": false
+}

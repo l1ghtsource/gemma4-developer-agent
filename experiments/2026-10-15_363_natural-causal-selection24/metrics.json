@@ -1,0 +1,9 @@
+{
+  "schema_version": "experiment_v2",
+  "status": "registered_not_launched",
+  "incomplete": true,
+  "planned": 48,
+  "completed": 0,
+  "arms": null,
+  "no_training": true
+}
