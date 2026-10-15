@@ -43,6 +43,7 @@ from gemma4_agent.traces.tasks import (
     select_tasks,
     write_tasks,
 )
+from gemma4_agent.traces.teacher import render_teacher, teacher_report
 from gemma4_agent.traces.trajectory import load_trajectory
 from scripts import ROOT
 
@@ -207,7 +208,7 @@ def command_gate(args: argparse.Namespace) -> None:
 def command_rollout(args: argparse.Namespace) -> None:
     recorded = max(args.unbounded_samples, unbounded_samples(args.campaign) or 0)
     _write_json(args.campaign / ROLLOUT_SAMPLES, {"unbounded_samples": recorded})
-    samples = rollout_samples(args.unbounded_samples)
+    samples = rollout_samples(args.unbounded_samples, bounded=not args.no_bounded)
     _dispatch(
         args,
         "rollout",
@@ -441,6 +442,20 @@ def command_report(args: argparse.Namespace) -> None:
     print(json.dumps(report["funnel"]), flush=True)
 
 
+def command_compare_teacher(args: argparse.Namespace) -> None:
+    result = teacher_report(args.teacher, args.student)
+    if result["tasks"] == 0:
+        raise SystemExit(
+            "no task is comparable: "
+            f"teacher finished {result['teacher_done']}, student finished {result['student_done']}"
+        )
+    args.output.mkdir(parents=True, exist_ok=True)
+    _write_json(args.output / "metrics.json", result)
+    text = render_teacher(result)
+    (args.output / "report.md").write_text(text)
+    print(text)
+
+
 def command_inspect(args: argparse.Namespace) -> None:
     trajectory = load_trajectory(args.run, "inspect", "inspect")
     print(
@@ -518,6 +533,9 @@ def build_parser() -> argparse.ArgumentParser:
             sub.add_argument(
                 "--unbounded-samples", type=int, default=4, help="Unbounded runs per task"
             )
+            sub.add_argument(
+                "--no-bounded", action="store_true", help="Skip the bounded run of each task"
+            )
         if name == "ladder":
             sub.add_argument(
                 "--redo",
@@ -528,6 +546,15 @@ def build_parser() -> argparse.ArgumentParser:
                 "--instance-id", action="append", default=[], help="Restrict to these task IDs"
             )
     stage("report", command_report, "Write metrics.json and report.md")
+    compare = commands.add_parser(
+        "compare-teacher", help="Compare a teacher campaign with the student's unbounded runs"
+    )
+    compare.add_argument("--teacher", type=Path, required=True, help="Teacher campaign directory")
+    compare.add_argument("--student", type=Path, required=True, help="Student campaign directory")
+    compare.add_argument(
+        "--output", type=Path, required=True, help="Directory for metrics.json and report.md"
+    )
+    compare.set_defaults(handler=command_compare_teacher)
     inspect = stage("inspect", command_inspect, "Print a parsed trajectory")
     inspect.add_argument("--run", type=Path, required=True, help="Audit directory of one run")
     return parser

@@ -16,6 +16,7 @@ from gemma4_agent.traces.jobs import (
     Job,
     archive_previous_attempt,
     read_status,
+    rollout_samples,
     run_job,
     server_healthy,
     write_status,
@@ -34,6 +35,12 @@ def test_status_round_trip(tmp_path: Path) -> None:
     assert read_status(job.directory) is None
     write_status(job.directory, {"status": "gate_passed"})
     assert read_status(job.directory) == {"status": "gate_passed"}
+
+
+def test_rollout_samples_include_the_bounded_run_unless_asked_otherwise() -> None:
+    assert rollout_samples(2) == ["bounded", "u1", "u2"]
+    assert rollout_samples(2, bounded=True) == ["bounded", "u1", "u2"]
+    assert rollout_samples(2, bounded=False) == ["u1", "u2"]
 
 
 def test_pending_skips_finished_jobs_and_optionally_retries_errors(tmp_path: Path) -> None:

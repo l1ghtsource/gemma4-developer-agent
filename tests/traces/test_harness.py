@@ -1,4 +1,5 @@
 import os
+import shutil
 import sys
 import types
 from pathlib import Path
@@ -11,9 +12,14 @@ from gemma4_agent.traces.harness import (
     UNBOUNDED,
     Phase1Result,
     adapter_manifest,
+    declared_model,
     register_models,
+    registered_names,
     write_submission,
 )
+from scripts import ROOT
+
+TEACHER_PACKAGE = ROOT / "experiments/2026-10-10_331_baseline-control360-cv2/config/submission"
 
 
 def make_package(root: Path) -> Path:
@@ -78,6 +84,39 @@ def test_the_base_model_and_every_adapter_are_registered() -> None:
         "gemma-4-31b-it-qat-w4a16-ct": "openai/gemma-4-31b-it-qat-w4a16-ct",
         "compact-v1": "openai/compact-v1",
     }
+
+
+def test_the_declared_model_is_read_from_the_agent_file(tmp_path: Path) -> None:
+    assert declared_model(TEACHER_PACKAGE) == "gemma-4-31b-it-qat-w4a16-ct"
+    package = tmp_path / "package"
+    shutil.copytree(TEACHER_PACKAGE, package)
+    agent = package / "agent.yaml"
+    agent.write_text(
+        agent.read_text().replace("model: gemma-4-31b-it-qat-w4a16-ct", "model: qwen3.8-27b")
+    )
+    assert declared_model(package) == "qwen3.8-27b"
+
+
+def test_a_package_without_a_model_line_is_rejected(tmp_path: Path) -> None:
+    package = make_package(tmp_path)
+    with pytest.raises(ValueError, match=r"agent\.yaml"):
+        declared_model(package)
+
+
+def test_a_teacher_package_registers_its_declared_model_next_to_the_base_model() -> None:
+    registry = FakeRegistry()
+    names = registered_names(["compact-v1"], "qwen3.8-27b")
+    register_models(registry, names, lambda name: "openai/" + name)
+    assert registry.models == {
+        "gemma-4-31b-it-qat-w4a16-ct": "openai/gemma-4-31b-it-qat-w4a16-ct",
+        "compact-v1": "openai/compact-v1",
+        "qwen3.8-27b": "openai/qwen3.8-27b",
+    }
+
+
+@pytest.mark.parametrize("declared", ["gemma-4-31b-it-qat-w4a16-ct", "compact-v1"])
+def test_a_declared_model_that_is_already_registered_is_not_added_again(declared: str) -> None:
+    assert registered_names(["compact-v1"], declared) == ["compact-v1"]
 
 
 def test_adapters_are_discovered_with_the_official_extensions(

@@ -413,6 +413,34 @@ def test_rollout_assigns_ports_round_robin_to_pending_jobs(
     ]
 
 
+def test_rollout_without_the_bounded_run_queues_only_the_unbounded_samples(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path, count=1)
+    write_status(campaign / "jobs" / "gate" / "r__r-0" / "all", {"status": "gate_passed"})
+    queued: list[Job] = []
+
+    def fake_pool(jobs: list[Job], worker: Any, *, max_workers: int) -> list[dict[str, str]]:
+        queued.extend(jobs)
+        return [{"status": "rollout_done"} for _ in jobs]
+
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: True)
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", fake_pool)
+    main(
+        [
+            "rollout",
+            "--campaign",
+            str(campaign),
+            "--unbounded-samples",
+            "2",
+            "--no-bounded",
+        ]
+    )
+    assert [job.sample for job in queued] == ["u1", "u2"]
+    samples = json.loads((campaign / "rollout_samples.json").read_text())
+    assert samples == {"unbounded_samples": 2}
+
+
 def test_rollout_records_the_largest_requested_sample_count(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

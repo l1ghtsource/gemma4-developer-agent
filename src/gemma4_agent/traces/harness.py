@@ -1,7 +1,8 @@
 import json
 import os
+import re
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ from gemma4_agent.traces.environment import install_task_setup
 from gemma4_agent.traces.tasks import TaskRecord, organizer_row
 
 MODEL_ALIAS = "gemma-4-31b-it-qat-w4a16-ct"
+MODEL_LINE = re.compile(r"^model:\s*(\S+)\s*$", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -103,6 +105,20 @@ def adapter_manifest(submission: Path) -> Any:
     return discover_adapters(str(submission), adapter_extensions=ALLOWED_ADAPTER_EXTENSIONS)
 
 
+def declared_model(submission: Path) -> str:
+    """The `model:` of the package's agent.yaml; `!include` tags keep it from loading as YAML."""
+    path = submission / "agent.yaml"
+    match = MODEL_LINE.search(path.read_text())
+    if match is None:
+        raise ValueError(f"{path} has no top-level model line")
+    return match.group(1)
+
+
+def registered_names(adapters: Iterable[str], declared: str) -> list[str]:
+    """What to register besides MODEL_ALIAS: each adapter and the declared model, once each."""
+    return sorted({*adapters, declared} - {MODEL_ALIAS})
+
+
 def register_models(models: Any, names: list[str], make_model: Callable[[str], Any]) -> None:
     """Register the base model and each adapter; vLLM serves an adapter under its own name."""
     models.register(MODEL_ALIAS, make_model(MODEL_ALIAS))
@@ -177,7 +193,9 @@ async def run_phase1(
 
     adapters = adapter_manifest(submission)
     models = ModelRegistry()
-    register_models(models, sorted(adapters.adapters), make_model)
+    register_models(
+        models, registered_names(adapters.adapters, declared_model(submission)), make_model
+    )
     clock = L4Clock()
     install_pacing(clock)
     install_task_setup(task.repo_dir)

@@ -60,8 +60,8 @@ def server_healthy(port: int) -> bool:
     return response.status_code == 200
 
 
-def rollout_samples(unbounded: int) -> list[str]:
-    return ["bounded", *(f"u{index}" for index in range(1, unbounded + 1))]
+def rollout_samples(unbounded: int, *, bounded: bool = True) -> list[str]:
+    return [*(["bounded"] if bounded else []), *(f"u{index}" for index in range(1, unbounded + 1))]
 
 
 def unbounded_samples(campaign: Path) -> int | None:
