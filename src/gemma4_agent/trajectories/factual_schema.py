@@ -112,6 +112,35 @@ def bind_probe_sources(
     ]
 
 
+def nonempty_fact_line_ranges(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Exclude blank-only spans with at most two variants per blank run plus one.
+
+    Every ordered span containing non-whitespace text remains available, including
+    leading or trailing blank lines. The existing runtime validator still checks
+    line order; this schema binds nonempty content without enumerating line pairs.
+    """
+    variants = []
+    start = 0
+    while start < len(lines):
+        blank = not lines[start]["text"].strip()
+        end = start + 1
+        while end < len(lines) and (not lines[end]["text"].strip()) == blank:
+            end += 1
+        if not blank or end < len(lines):
+            variants.append(
+                {
+                    "first_line": {"type": "integer", "minimum": start + 1, "maximum": end},
+                    "last_line": {
+                        "type": "integer",
+                        "minimum": end + 1 if blank else start + 1,
+                        "maximum": len(lines),
+                    },
+                }
+            )
+        start = end
+    return variants
+
+
 def bound_fact_evidence(template: dict[str, Any], sources: list[dict[str, Any]]) -> dict[str, Any]:
     """Bind each metadata citation and executed-result pair to one actual public source."""
     variants = []
@@ -121,8 +150,6 @@ def bound_fact_evidence(template: dict[str, Any], sources: list[dict[str, Any]])
         fields["message_index"] = {"type": "integer", "const": source["message_index"]}
         fields["source_id"] = {"type": "string", "const": source["source_id"]}
         fields["quote"] = {"type": "string", "maxLength": 0}
-        for name in ["first_line", "last_line"]:
-            fields[name] = {"type": "integer", "minimum": 1, "maximum": len(source["lines"])}
         fields["executed_result"] = {"type": "null"}
         if source["source_kind"] == "executed_argument":
             results = [
@@ -131,29 +158,22 @@ def bound_fact_evidence(template: dict[str, Any], sources: list[dict[str, Any]])
                 if row["message_index"] == source["message_index"]
                 and row["source_kind"] == "observation"
             ]
-            if not results:
+            result_variants = [
+                {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["source_id", "first_line", "last_line"],
+                    "properties": {
+                        "source_id": {"type": "string", "const": row["source_id"]},
+                        **bounds,
+                    },
+                }
+                for row in results
+                for bounds in nonempty_fact_line_ranges(row["lines"])
+            ]
+            if not result_variants:
                 continue
-            fields["executed_result"] = {
-                "anyOf": [
-                    {
-                        "type": "object",
-                        "additionalProperties": False,
-                        "required": ["source_id", "first_line", "last_line"],
-                        "properties": {
-                            "source_id": {"type": "string", "const": row["source_id"]},
-                            **{
-                                name: {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": len(row["lines"]),
-                                }
-                                for name in ["first_line", "last_line"]
-                            },
-                        },
-                    }
-                    for row in results
-                ]
-            }
+            fields["executed_result"] = {"anyOf": result_variants}
         variant["required"] = [
             "message_index",
             "source_id",
@@ -161,7 +181,10 @@ def bound_fact_evidence(template: dict[str, Any], sources: list[dict[str, Any]])
             "last_line",
             "executed_result",
         ]
-        variants.append(variant)
+        for bounds in nonempty_fact_line_ranges(source["lines"]):
+            selected = deepcopy(variant)
+            selected["properties"].update(bounds)
+            variants.append(selected)
     if not variants:
         raise ValueError("Factual evidence schema needs actual nonempty public sources")
     return {"anyOf": variants}

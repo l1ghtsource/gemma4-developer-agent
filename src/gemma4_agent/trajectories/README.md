@@ -48,6 +48,11 @@ AST, explicit exit-code, observed-exception, pytest-count and paired-failure pro
 Actual SDK command failures retain stdout/stderr/exit_code under `details`; a visible
 traceback does not establish a shell pipeline's exit status. An unprobeable supported
 fact remains subject to semantic review and is not rejected merely for lacking a probe.
+Citation metadata excludes ranges containing only whitespace, including nested
+executed-result citations. It retains every ordered range with non-whitespace text,
+including blank lines at its edges, without changing source text or line numbers.
+Schema alternatives grow with blank runs rather than all pairs of line boundaries;
+runtime range-order, source-identity and same-call result checks remain required.
 Explicit quoted numbers, AST accesses/aliases and test identities must match the
 compiled expected fields before observations are
 checked; a critic's silent correction cannot validate the original wrong words.
