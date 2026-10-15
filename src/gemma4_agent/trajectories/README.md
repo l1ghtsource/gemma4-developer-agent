@@ -51,6 +51,8 @@ fact remains subject to semantic review and is not rejected merely for lacking a
 Citation metadata excludes ranges containing only whitespace, including nested
 executed-result citations. It retains every ordered range with non-whitespace text,
 including blank lines at its edges, without changing source text or line numbers.
+Runtime validators independently reject whitespace-only bundled results, including
+when structured decoding is unavailable.
 Schema alternatives grow with blank runs rather than all pairs of line boundaries;
 runtime range-order, source-identity and same-call result checks remain required.
 Explicit quoted numbers, AST accesses/aliases and test identities must match the

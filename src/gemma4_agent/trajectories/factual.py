@@ -706,6 +706,8 @@ def validate_supported_fact(
                     ),
                     messages,
                 )
+                if not paired_quote.strip():
+                    raise ValueError("Executed argument result needs nonempty evidence")
                 literal_quote(
                     paired_quote,
                     public_strings(messages[index]),

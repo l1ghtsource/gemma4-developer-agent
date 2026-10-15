@@ -86,7 +86,7 @@ def validate_evidence_brief(
                     or paired["message_index"] != quote.message_index
                 ):
                     raise ValueError("Evidence brief command needs its own actual result")
-                selected_fact_quote(
+                paired_quote = selected_fact_quote(
                     PublicFactQuote(
                         message_index=quote.message_index,
                         source_id=result.source_id,
@@ -95,6 +95,8 @@ def validate_evidence_brief(
                     ),
                     messages,
                 )
+                if not paired_quote.strip():
+                    raise ValueError("Executed argument result needs nonempty evidence")
             elif quote.executed_result is not None:
                 raise ValueError("Only executed arguments can bundle brief result evidence")
 
