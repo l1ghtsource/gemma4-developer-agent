@@ -36,14 +36,16 @@ def stage_response_format(
         if len(payload["scope_assertions"]) > questions["maxItems"]:
             raise ValueError("Assertion scope exceeds the declared planning schema limit")
         questions["minItems"] = questions["maxItems"] = len(payload["scope_assertions"])
-        questions["prefixItems"] = []
+        positions = []
         for assertion in payload["scope_assertions"]:
             variant = deepcopy(definitions["AssertionScopeQuestion"])
             variant["properties"]["claim_source_id"] = {
                 "type": "string",
                 "const": assertion["source_id"],
             }
-            questions["prefixItems"].append(variant)
+            positions.append(variant)
+        if positions:
+            questions["prefixItems"] = positions
         questions["items"] = False
     if "brief_sources" in payload:
         definitions["PublicFactQuote"] = bound_fact_evidence(

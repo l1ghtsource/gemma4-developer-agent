@@ -144,14 +144,17 @@ def test_scope_wire_and_post_validator_keep_every_original_fragment(count: int) 
     ]
     assert questions["minItems"] == questions["maxItems"] == count
     assert questions["items"] is False
-    assert [row["properties"]["claim_source_id"]["const"] for row in questions["prefixItems"]] == [
+    positions = questions.get("prefixItems", [])
+    assert [row["properties"]["claim_source_id"]["const"] for row in positions] == [
         row["source_id"] for row in payload["scope_assertions"]
     ]
     assert all(
         row["properties"]["scope"]["enum"]
         == ["general_or_exclusive", "bounded_or_local", "unclear"]
-        for row in questions["prefixItems"]
+        for row in positions
     )
+    if not count:
+        assert "prefixItems" not in questions
 
 
 def test_scope_planner_rejects_excess_scope_before_inference() -> None:
