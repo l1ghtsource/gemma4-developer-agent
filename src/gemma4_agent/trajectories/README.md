@@ -158,6 +158,9 @@ groups remain the original model's asserted values. Header parsing executes no
 repository code and proves syntax/argument structure only. Actual tool names label
 result provenance; an applied edit diff can establish source changes, not passing
 behavior or tests. Every prior native, factual and lineage gate remains required.
+Uncertainty is evaluated per original assertion fragment. A question does not grant
+a later declarative constant definition factual support; observed symbolic names
+alone do not establish numeric values. Paired scoped controls retain both meanings.
 Mechanical literal differences in edit arguments help reviewers inspect lost names;
 they do not establish a global deletion or forbid justified removals/renames.
 Leading quoted temporary-script heredocs with a literal `cd /tmp` establish read
