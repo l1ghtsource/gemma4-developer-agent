@@ -25,8 +25,13 @@ def _student_runs(student: Path, task_id: str) -> list[dict[str, Any]]:
         directory.is_dir() and UNBOUNDED_SAMPLE.fullmatch(directory.name) is not None
         for directory in (root.iterdir() if root.is_dir() else [])
     )
-    runs = [_done(student, task_id, f"u{index}") for index in range(1, count + 1)]
-    return [run for run in runs if run is not None] if None not in runs else []
+    runs = []
+    for index in range(1, count + 1):
+        run = _done(student, task_id, f"u{index}")
+        if run is None:
+            return []
+        runs.append(run)
+    return runs
 
 
 def cluster_interval(
@@ -47,7 +52,7 @@ def cluster_interval(
     values = []
     for _ in range(replicates):
         sample = [rng.choice(names) for _ in names]
-        values.append(sum(effects[task] for name in sample for task in clusters[name]))
+        values.append(math.fsum(effects[task] for name in sample for task in clusters[name]))
     values.sort()
     return float(values[int(0.025 * replicates)]), float(values[int(0.975 * replicates) - 1])
 
@@ -56,11 +61,12 @@ def _cost_summary(statuses: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "runs": len(statuses),
         "timeouts": sum(
-            "exceeded session timeout" in str(status["phase1"].get("error") or "").lower()
+            "exceeded session timeout"
+            in str((status.get("phase1") or {}).get("error") or "").lower()
             for status in statuses
         ),
         **{
-            metric: distribution([float(status["cost"][metric]) for status in statuses])
+            metric: distribution([float(status["cost"].get(metric, 0)) for status in statuses])
             for metric in COST_METRICS
         },
     }
@@ -115,7 +121,7 @@ def teacher_report(
         "teacher_lost_student_always": len(teacher_lost),
         "teacher_lost_student_always_ids": teacher_lost,
         "required_on_student_never": required,
-        "difference": sum(effects.values()),
+        "difference": math.fsum(effects.values()),
         "interval": cluster_interval(
             effects, {t: tasks[t].repo for t in compared}, replicates, seed
         ),
@@ -142,8 +148,8 @@ def render_teacher(report: dict[str, Any]) -> str:
         f"Tasks: {report['tasks']}; teacher pass@1 {report['teacher_pass1']:.3f}, "
         f"student pass@1 {report['student_pass1']:.3f}, "
         f"student pass@n {report['student_pass_at_n']:.3f}; "
-        f"teacher minus student pass@1 is {report['difference']:+.1f} solved tasks, "
-        f"95% repository-cluster interval {low:+.1f} to {high:+.1f}; "
+        f"teacher minus student pass@1 is {report['difference']:+.2f} solved tasks, "
+        f"95% repository-cluster interval {low:+.2f} to {high:+.2f}; "
         f"useful: {_yes(criteria['useful'])}.",
         "",
         "| Arm | Runs | pass@1 | Timeouts | L4 s median / p90 | Tool calls median / p90 "
@@ -164,7 +170,7 @@ def render_teacher(report: dict[str, Any]) -> str:
         "",
         "Criteria:",
         "",
-        f"- pass1_at_least_student_pass_at_n: "
+        "- pass1_at_least_student_pass_at_n: "
         f"{_yes(criteria['pass1_at_least_student_pass_at_n'])} "
         f"(teacher {report['teacher_pass1']:.3f}, student pass@n {report['student_pass_at_n']:.3f})",
         f"- solves_15pct_of_student_never: {_yes(criteria['solves_15pct_of_student_never'])} "

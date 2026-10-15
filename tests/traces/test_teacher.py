@@ -7,7 +7,8 @@ import pytest
 from gemma4_agent.traces.cli import main
 from gemma4_agent.traces.jobs import write_status
 from gemma4_agent.traces.tasks import write_tasks
-from gemma4_agent.traces.teacher import render_teacher, teacher_report
+from gemma4_agent.traces.teacher import cluster_interval, render_teacher, teacher_report
+from gemma4_agent.training import compare as training_compare
 from tests.traces.conftest import build_task
 
 
@@ -46,6 +47,8 @@ def campaign(path: Path, repos: dict[str, str], runs: dict[str, dict[str, dict[s
 
 
 REPOS = {"t1": "org/a", "t2": "org/a", "t3": "org/b", "t4": "org/c"}
+BOUNDED_SOLVED = run(True, l4=9999, tools=999, tokens=99999)
+BOUNDED_FAILED = run(False, l4=9999, tools=999, tokens=99999, state="rollout_error")
 
 
 def fake_campaigns(tmp_path: Path) -> tuple[Path, Path]:
@@ -64,10 +67,11 @@ def fake_campaigns(tmp_path: Path) -> tuple[Path, Path]:
         tmp_path / "student",
         REPOS,
         {
-            "t1": student_runs(False, False, False, False),
-            "t2": student_runs(True, True, True, True),
-            "t3": student_runs(True, True, False, False),
-            "t4": student_runs(False, False, False, False),
+            # The bounded runs, finished or not, are not unbounded samples.
+            "t1": {**student_runs(False, False, False, False), "bounded": BOUNDED_SOLVED},
+            "t2": {**student_runs(True, True, True, True), "bounded": BOUNDED_FAILED},
+            "t3": {**student_runs(True, True, False, False), "bounded": BOUNDED_SOLVED},
+            "t4": {**student_runs(False, False, False, False), "bounded": BOUNDED_FAILED},
         },
     )
     return teacher, student
@@ -93,6 +97,13 @@ def test_the_report_counts_every_comparison(tmp_path: Path) -> None:
     assert result["teacher_lost_student_always_ids"] == ["t2"]
     assert (result["teacher_done"], result["student_done"], result["teacher_missing"]) == (4, 4, [])
     assert result["difference"] == 0.5
+    assert result["student_cost"] == {
+        "runs": 16,
+        "timeouts": 0,
+        "l4_seconds": {"count": 16, "median": 100.0, "p90": 100.0},
+        "tool_calls": {"count": 16, "median": 10.0, "p90": 10.0},
+        "output_tokens": {"count": 16, "median": 1000.0, "p90": 1000.0},
+    }
     assert result["criteria"] == {
         "pass1_at_least_student_pass_at_n": True,
         "solves_15pct_of_student_never": True,
@@ -107,6 +118,44 @@ def test_the_interval_resamples_whole_repositories_and_is_deterministic(tmp_path
     assert tuple(interval) == (0.0, 1.5)
     assert teacher_report(teacher, student)["interval"] == interval
     assert teacher_report(teacher, student, replicates=10, seed=1)["interval"] != interval
+
+
+@pytest.mark.parametrize(
+    "effects",
+    [
+        # Repositories of different sizes: one effect per task, in task order.
+        [[1, 1, 1], [-1], [0, 0], [1, -1, 1, 1]],
+        [[-1, -1], [-1, 0, 0], [1], [0], [-1, -1, 1]],
+        [[1], [1], [1], [-1], [0], [0], [1], [-1], [1, 1]],
+        [[1, 1, 1, 1], [1, 1], [1], [0], [-1], [-1, -1], [0, 1], [1, 1, -1], [-1, 0, 1, 1]],
+        [[0, 0, 0]],
+    ],
+)
+@pytest.mark.parametrize("seed", [548, 7])
+def test_the_interval_matches_the_training_comparison_on_integer_effects(
+    effects: list[list[int]], seed: int
+) -> None:
+    control: dict[str, bool] = {}
+    candidate: dict[str, bool] = {}
+    repos: dict[str, str] = {}
+    sizes: dict[str, float] = {}
+    for repo, group in enumerate(effects):
+        for position, effect in enumerate(group):
+            task = f"t{repo}_{position}"
+            repos[task] = f"r{repo}"
+            control[task] = effect < 0
+            candidate[task] = effect > 0
+            sizes[task] = float(effect)
+    expected = training_compare.cluster_interval(control, candidate, repos, 500, seed)
+    assert cluster_interval(sizes, repos, 500, seed) == expected
+    assert cluster_interval(sizes, repos, seed=seed) == training_compare.cluster_interval(
+        control, candidate, repos, seed=seed
+    )
+
+
+def test_the_interval_sums_fractions_without_rounding_noise() -> None:
+    effects = {f"t{index}": 0.1 for index in range(10)}
+    assert cluster_interval(effects, dict.fromkeys(effects, "org/a")) == (1.0, 1.0)
 
 
 @pytest.mark.parametrize(
@@ -186,11 +235,15 @@ def test_tasks_without_a_finished_run_on_either_side_are_left_out(tmp_path: Path
         tmp_path / "student",
         repos,
         {
-            "t1": {**student_runs(True, False, False, False), "u1.attempt1": run(False)},
+            "t1": {
+                **student_runs(True, False, False, False),
+                "u1.attempt1": run(False),
+                "bounded": BOUNDED_SOLVED,
+            },
             "t2": student_runs(True, True),
             "t3": student_runs(True, True),
             "t4": {**student_runs(True, True, True, True), "u3": run(True, state="rollout_error")},
-            "t5": student_runs(False, True),
+            "t5": {**student_runs(False, True), "bounded": BOUNDED_SOLVED},
             "t7": {**student_runs(True, True), "u3": run(False, state="rollout_error")},
         },
     )
@@ -232,10 +285,12 @@ def test_the_cost_of_each_arm_covers_the_compared_runs(tmp_path: Path) -> None:
             "t1": {
                 "u1": run(True, l4=20, tools=1, tokens=10),
                 "u2": run(False, l4=40, tools=2, tokens=20, error="TimeoutError: Runtime ..."),
+                "bounded": BOUNDED_SOLVED,
             },
             "t2": {
                 "u1": run(False, l4=60, tools=3, tokens=30, error="Agent exceeded session timeout"),
                 "u2": run(False, l4=80, tools=4, tokens=40),
+                "bounded": BOUNDED_FAILED,
             },
             "t3": {"u1": run(True, l4=9999, tools=999, tokens=99999)},
         },
@@ -257,11 +312,28 @@ def test_the_cost_of_each_arm_covers_the_compared_runs(tmp_path: Path) -> None:
     }
 
 
+def test_costs_and_errors_missing_from_a_status_count_as_zero_and_none(tmp_path: Path) -> None:
+    repos = {"t1": "org/a"}
+    bare = {"status": "rollout_done", "resolved": True, "cost": {"l4_seconds": 7.0}}
+    teacher = campaign(tmp_path / "teacher", repos, {"t1": {"u1": bare}})
+    student = campaign(tmp_path / "student", repos, {"t1": {"u1": {**bare, "cost": {}}}})
+    result = teacher_report(teacher, student)
+    assert result["teacher_cost"] == {
+        "runs": 1,
+        "timeouts": 0,
+        "l4_seconds": {"count": 1, "median": 7.0, "p90": 7.0},
+        "tool_calls": {"count": 1, "median": 0.0, "p90": 0.0},
+        "output_tokens": {"count": 1, "median": 0.0, "p90": 0.0},
+    }
+    assert result["student_cost"]["l4_seconds"] == {"count": 1, "median": 0.0, "p90": 0.0}
+
+
 def test_the_report_states_the_comparison(tmp_path: Path) -> None:
     text = render_teacher(teacher_report(*fake_campaigns(tmp_path)))
     assert text.startswith("# Teacher comparison")
     assert "Tasks: 4; teacher pass@1 0.500, student pass@1 0.375, student pass@n 0.500" in text
-    assert "95% repository-cluster interval +0.0 to +1.5" in text
+    assert "95% repository-cluster interval +0.00 to +1.50" in text
+    assert "is +0.50 solved tasks" in text
     assert "- pass1_at_least_student_pass_at_n: yes (teacher 0.500, student pass@n 0.500)" in text
     assert "- solves_15pct_of_student_never: yes (teacher solved 1 of 2, needs 1)" in text
     assert "- useful: yes" in text

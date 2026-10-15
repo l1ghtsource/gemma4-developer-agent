@@ -105,18 +105,19 @@ def adapter_manifest(submission: Path) -> Any:
     return discover_adapters(str(submission), adapter_extensions=ALLOWED_ADAPTER_EXTENSIONS)
 
 
-def declared_model(submission: Path) -> str:
-    """The `model:` of the package's agent.yaml; `!include` tags keep it from loading as YAML."""
-    path = submission / "agent.yaml"
-    match = MODEL_LINE.search(path.read_text())
-    if match is None:
-        raise ValueError(f"{path} has no top-level model line")
-    return match.group(1)
+def declared_model(submission: Path) -> str | None:
+    """The top-level `model:` of the package's agent.yaml, if any.
+
+    `!include` tags keep the file from loading as YAML; multi-agent packages declare their
+    models in sub-agent files instead.
+    """
+    match = MODEL_LINE.search((submission / "agent.yaml").read_text())
+    return match.group(1) if match else None
 
 
-def registered_names(adapters: Iterable[str], declared: str) -> list[str]:
+def registered_names(adapters: Iterable[str], declared: str | None) -> list[str]:
     """What to register besides MODEL_ALIAS: each adapter and the declared model, once each."""
-    return sorted({*adapters, declared} - {MODEL_ALIAS})
+    return sorted({*adapters, *([declared] if declared else [])} - {MODEL_ALIAS})
 
 
 def register_models(models: Any, names: list[str], make_model: Callable[[str], Any]) -> None:

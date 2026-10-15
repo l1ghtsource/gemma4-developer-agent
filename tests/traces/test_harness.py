@@ -97,10 +97,17 @@ def test_the_declared_model_is_read_from_the_agent_file(tmp_path: Path) -> None:
     assert declared_model(package) == "qwen3.8-27b"
 
 
-def test_a_package_without_a_model_line_is_rejected(tmp_path: Path) -> None:
+def test_a_package_without_a_model_line_declares_none(tmp_path: Path) -> None:
+    assert declared_model(make_package(tmp_path)) is None
+
+
+def test_only_a_top_level_model_line_is_a_declaration(tmp_path: Path) -> None:
     package = make_package(tmp_path)
-    with pytest.raises(ValueError, match=r"agent\.yaml"):
-        declared_model(package)
+    (package / "agent.yaml").write_text(
+        "agent_class: SequentialAgent\nsub_agents:\n  - config_path: a.yaml\n"
+        "    model: qwen3.8-27b\n  model: other\n"
+    )
+    assert declared_model(package) is None
 
 
 def test_a_teacher_package_registers_its_declared_model_next_to_the_base_model() -> None:
@@ -112,6 +119,11 @@ def test_a_teacher_package_registers_its_declared_model_next_to_the_base_model()
         "compact-v1": "openai/compact-v1",
         "qwen3.8-27b": "openai/qwen3.8-27b",
     }
+
+
+def test_a_package_without_a_declared_model_registers_only_its_adapters() -> None:
+    assert registered_names(["compact-v1"], None) == ["compact-v1"]
+    assert registered_names([], None) == []
 
 
 @pytest.mark.parametrize("declared", ["gemma-4-31b-it-qat-w4a16-ct", "compact-v1"])
