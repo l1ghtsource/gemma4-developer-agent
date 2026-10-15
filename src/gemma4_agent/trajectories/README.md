@@ -65,6 +65,11 @@ Copied expert evidence and its original costs are kept separate from fresh calls
 Original and replay ledgers, workspace guards, eligibility, identity and loss masks
 are recomputed; per-record manual selection is not an export stage.
 
+Sandbox command streams are decoded as UTF-8 without universal newline translation.
+Git patch context must retain original CRLF bytes so independent application checks
+refer to the actual working-tree change. Invalid UTF-8 remains an operational failure
+rather than silently replacing bytes.
+
 The provider records transport exception causes and keeps unanswered request usage
 unknown. New captures disable persistent HTTP connections; this is an operational
 candidate, not a proven explanation of preceding ReadError failures. There is no
@@ -103,8 +108,13 @@ limited semantic derivation; indexed evidence selects exact source IDs and line
 ranges instead of retyping code. Original line separators remain unchanged. The
 wire schema pairs actual assistant assertion fragments with only their eligible
 probe kinds, preventing a base/fix claim from borrowing another sentence's pytest
-count. These bindings cannot bypass an exit-code, pytest-count, exception,
-AST-group/alias or identical-failure probe. Those derivations remain model judgments,
+count. Original assertion IDs also bind compiler claims without retyping student text.
+Bounded literal Python comparisons can prove scalar language semantics using only
+constants and int/float/bool conversion; they do not prove repository behavior,
+command outcomes or other clauses. Names, attributes, arbitrary calls and unbounded
+values stay outside this check. These changes are CPU-tested candidates requiring
+fresh actual positive/negative model and replay gates. These bindings cannot bypass
+an exit-code, pytest-count, exception, AST-group/alias or identical-failure probe. Those derivations remain model judgments,
 not executable proof or student targets. Review requests number each actual message;
 fulfilled obligations cite actual tool observations within the supplied issue lines.
 Mechanical literal differences in edit arguments help reviewers inspect lost names;

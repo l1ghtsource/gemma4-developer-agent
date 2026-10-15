@@ -14,10 +14,16 @@ from gemma4_agent.trajectories.structured import parse_stage_record
 
 class FactualClaim(StrictRecord):
     message_index: int = Field(ge=2)
-    claim_quote: str = Field(min_length=8)
+    claim_quote: str = ""
+    claim_source_id: str = ""
     evidence_indices: list[int] = Field(min_length=1)
     kind: Literal[
-        "python_signature", "tool_exit", "tool_exception", "pytest_summary", "same_failed_ids"
+        "python_signature",
+        "python_expression",
+        "tool_exit",
+        "tool_exception",
+        "pytest_summary",
+        "same_failed_ids",
     ]
     source_quote: str
     function_name: str
@@ -39,7 +45,8 @@ class PublicFactQuote(StrictRecord):
 
 class SupportedPublicFact(StrictRecord):
     message_index: int = Field(ge=2)
-    claim_quote: str = Field(min_length=8)
+    claim_quote: str = ""
+    claim_source_id: str = ""
     evidence: list[PublicFactQuote] = Field(min_length=1)
     derivation: str = Field(min_length=16, max_length=1200)
 
@@ -47,8 +54,9 @@ class SupportedPublicFact(StrictRecord):
 class FactualInventory(StrictRecord):
     claims: list[FactualClaim] = Field(max_length=128)
     unsupported_factual_quotes: list[Annotated[str, Field(min_length=1, max_length=1600)]] = Field(
-        max_length=128
+        default_factory=list, max_length=128
     )
+    unsupported_claim_ids: list[str] = Field(default_factory=list, max_length=128)
     supported_nonprobeable: list[SupportedPublicFact] = Field(default_factory=list, max_length=128)
     extraction_notes: str = Field(max_length=2400)
 
@@ -61,10 +69,11 @@ def possible_probe_kinds(messages: list[dict[str, Any]]) -> list[str]:
         if row["role"] == "assistant"
     )
     cues = {
+        "python_expression": r"(?:\b(?:int|float|bool)\([^\n()]{1,80}\)|(?<![\w.])[-+]?\d+(?:\.\d+)?)\s*(?:==|!=|<=|>=|<|>)\s*(?:[-+]?\d+(?:\.\d+)?|True|False)\b",
         "python_signature": r"\b(?:posonlyargs|kwonlyargs|arguments?|parameters?|args|\w+_arg)\b",
         "tool_exit": r"\b(?:exit[_\s]+(?:code|status)|return[_\s]*code)\s*(?:(?:of|is|was)\s+)?[:=]?\s*(-?\d+)",
         "tool_exception": r"\b[A-Za-z_]\w*(?:Error|Exception):[^\n]+",
-        "pytest_summary": r"\b\d+\s+(?:tests?\s+)?(?:passed|failed|skipped|errors?|xfailed|xpassed)\b|\b\d+\s+tests?[^\n]{0,50}\bpass(?:es|ed)?\b",
+        "pytest_summary": r"\b\d+\s+(?:tests?\s+)?(?:passed|failed|skipped|errors?|xfailed|xpassed)\b|\b\d+\s+(?:(?:ext|unit|integration|focused|existing|selected|pytest)\s+){0,2}tests?[^\n]{0,50}\bpass(?:es|ed)?\b",
         "same_failed_ids": r"\b(?:same|identical(?:ly)?|unchanged)\b[^\n]{0,160}\bfail\w*\b|\bfail\w*\b[^\n]{0,160}\b(?:same|identical(?:ly)?|unchanged)\b",
     }
     return [kind for kind, cue in cues.items() if re.search(cue, text, re.I)]
@@ -151,6 +160,13 @@ def require_quote_fidelity(claim: FactualClaim) -> None:
                 re.I,
             )
         }
+        for count, outcome in re.findall(
+            r"\b(\d+)\s+(?:(?:ext|unit|integration|focused|existing|selected|pytest)\s+){0,2}"
+            r"tests?\)?\s+(pass(?:es|ed)?|fail(?:s|ed)?)\b",
+            quote,
+            re.I,
+        ):
+            stated_counts["passed" if outcome.lower().startswith("pass") else "failed"] = int(count)
         if any(claim.expected_test_counts.get(k) != v for k, v in stated_counts.items()):
             raise ValueError("Compiled test counts differ from the actual claim quote")
     elif claim.kind == "same_failed_ids":
@@ -219,11 +235,7 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
     model = messages[claim.message_index]
     if model["role"] != "assistant":
         raise ValueError("Fact is not an exact actual model quote")
-    claim_text = literal_quote(
-        claim.claim_quote,
-        [model.get("reasoning_content", "") + "\n" + model.get("content", "")],
-        "Fact is not an exact actual model quote",
-    )
+    claim_text = assertion_quote(claim, messages)
     if any(
         index < 1 or index >= claim.message_index or messages[index]["role"] not in {"user", "tool"}
         for index in claim.evidence_indices
@@ -245,6 +257,19 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
     require_quote_fidelity(claim)
     if claim.kind not in possible_probe_kinds([{"role": "assistant", "content": claim_text}]):
         raise ValueError("Claim quote does not state the selected executable fact kind")
+    if claim.kind == "python_expression":
+        from gemma4_agent.trajectories.language_facts import literal_comparison
+
+        expression = literal_quote(
+            claim.source_quote, [claim_text], "Language expression is absent from the actual claim"
+        )
+        after_expression = claim_text[claim_text.index(expression) + len(expression) :]
+        truth = re.match(
+            r"`?\s+(?:is|evaluates to|returns)\s+`?(True|False)\b", after_expression, re.I
+        )
+        return literal_comparison(
+            expression, asserted_truth=not truth or truth[1].lower() == "true"
+        )
     if claim.kind == "python_signature":
         check_argument_aliases(claim, evidence)
         source = textwrap.dedent(claim.source_quote).strip()
@@ -325,6 +350,7 @@ def factual_request(
                         for index, message in enumerate(messages)
                     ],
                     "indexed_public_evidence": indexed_public_evidence(messages),
+                    "indexed_assertions": indexed_assertions(messages),
                     "output_schema": FactualInventory.model_json_schema(),
                 },
                 ensure_ascii=False,
@@ -395,16 +421,58 @@ def probe_quote_options(messages: list[dict[str, Any]]) -> dict[tuple[int, str],
     return options
 
 
+def indexed_assertions(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Identify original assistant fragments for metadata without retyping or altering targets."""
+    return [
+        {
+            "source_id": f"a{index}-{field}-{part}",
+            "message_index": index,
+            "text": fragment.strip(),
+            "eligible_kinds": possible_probe_kinds(
+                [{"role": "assistant", "content": fragment.strip()}]
+            ),
+        }
+        for index, message in enumerate(messages)
+        if message["role"] == "assistant"
+        for field in ["reasoning_content", "content"]
+        for part, fragment in enumerate(re.split(r"(?<=[.!?])\s+|\n+", message.get(field, "")))
+        if len(fragment.strip()) >= 4
+    ]
+
+
+def assertion_quote(
+    claim: FactualClaim | SupportedPublicFact, messages: list[dict[str, Any]]
+) -> str:
+    """Resolve a compiler's selected original assertion; reject changed source identity or bytes."""
+    if claim.claim_source_id:
+        source = next(
+            (
+                row
+                for row in indexed_assertions(messages)
+                if row["source_id"] == claim.claim_source_id
+            ),
+            None,
+        )
+        if source is None or source["message_index"] != claim.message_index:
+            raise ValueError("Selected assertion source is unavailable or has a different index")
+        if claim.claim_quote and claim.claim_quote != source["text"]:
+            raise ValueError("Selected assertion differs from retyped compiler words")
+        return source["text"]
+    model = messages[claim.message_index]
+    return literal_quote(
+        claim.claim_quote,
+        [model.get("reasoning_content", "") + "\n" + model.get("content", "")],
+        "Supported fact is not an exact actual model quote"
+        if isinstance(claim, SupportedPublicFact)
+        else "Fact is not an exact actual model quote",
+    )
+
+
 def validate_supported_fact(fact: SupportedPublicFact, messages: list[dict[str, Any]]) -> None:
     """Bind limited semantic coverage to actual prior quotes without bypassing executable facts."""
     if fact.message_index >= len(messages) or messages[fact.message_index]["role"] != "assistant":
         raise ValueError("Supported fact is outside an actual assistant response")
-    model = messages[fact.message_index]
-    quote = literal_quote(
-        fact.claim_quote,
-        [model.get("reasoning_content", "") + "\n" + model.get("content", "")],
-        "Supported fact is not an exact actual model quote",
-    )
+    quote = assertion_quote(fact, messages)
     kinds = set(possible_probe_kinds([{"role": "assistant", "content": quote}]))
     concrete_signature = bool(
         re.search(
@@ -441,10 +509,16 @@ def inventory_observations(
     inventory: FactualInventory, messages: list[dict[str, Any]]
 ) -> dict[str, Any]:
     """Validate exact provenance and declared probes; semantic derivations remain model judgments."""
-    if inventory.unsupported_factual_quotes:
+    sources = {row["source_id"]: row["text"] for row in indexed_assertions(messages)}
+    if any(identifier not in sources for identifier in inventory.unsupported_claim_ids):
+        raise ValueError("Unsupported assertion selector is outside the actual public messages")
+    unsupported = [
+        *inventory.unsupported_factual_quotes,
+        *(sources[identifier] for identifier in inventory.unsupported_claim_ids),
+    ]
+    if unsupported:
         raise ValueError(
-            "Executable critic found unsupported factual claims: "
-            + "; ".join(inventory.unsupported_factual_quotes)
+            "Executable critic found unsupported factual claims: " + "; ".join(unsupported)
         )
     for fact in inventory.supported_nonprobeable:
         validate_supported_fact(fact, messages)

@@ -81,6 +81,60 @@ def stage_response_format(
             schema["properties"]["claims"]["items"] = {"anyOf": variants}
         else:
             schema["properties"]["claims"]["maxItems"] = 0
+        assertions = payload.get("indexed_assertions")
+        if assertions is not None:
+            identifiers = [row["source_id"] for row in assertions]
+            schema["required"] = sorted(
+                set(schema["required"]) | {"unsupported_claim_ids", "supported_nonprobeable"}
+            )
+            indexed_variants = []
+            supported_variants = []
+            for row in assertions:
+                for kind in row["eligible_kinds"]:
+                    variant = deepcopy(definitions["FactualClaim"])
+                    fields = variant["properties"]
+                    fields["message_index"] = {"type": "integer", "const": row["message_index"]}
+                    fields["kind"] = {"type": "string", "const": kind}
+                    fields["claim_source_id"] = {"type": "string", "const": row["source_id"]}
+                    fields["claim_quote"]["maxLength"] = 0
+                    variant["required"] = sorted(set(variant["required"]) | {"claim_source_id"})
+                    if kind == "pytest_summary":
+                        fields["expected_test_counts"]["minProperties"] = 1
+                    elif kind == "tool_exit":
+                        fields["expected_exit_code"] = {"type": "integer"}
+                    elif kind == "same_failed_ids":
+                        fields["expected_failed_ids"]["minItems"] = 1
+                    indexed_variants.append(variant)
+                variant = deepcopy(definitions["SupportedPublicFact"])
+                fields = variant["properties"]
+                fields["message_index"] = {"type": "integer", "const": row["message_index"]}
+                fields["claim_source_id"] = {"type": "string", "const": row["source_id"]}
+                fields["claim_quote"]["maxLength"] = 0
+                variant["required"] = sorted(set(variant["required"]) | {"claim_source_id"})
+                supported_variants.append(variant)
+            if indexed_variants:
+                schema["properties"]["claims"]["items"] = {"anyOf": indexed_variants}
+                # Multiple headers can support one fragment. Bound repetition without
+                # silently deduplicating or changing any raw compiler/provider answer.
+                schema["properties"]["claims"]["maxItems"] = min(
+                    128, max(8, 2 * len(indexed_variants))
+                )
+            else:
+                schema["properties"]["claims"]["maxItems"] = 0
+            if supported_variants:
+                schema["properties"]["supported_nonprobeable"]["items"] = {
+                    "anyOf": supported_variants
+                }
+                schema["properties"]["supported_nonprobeable"]["maxItems"] = min(
+                    128, len(identifiers)
+                )
+            else:
+                schema["properties"]["supported_nonprobeable"]["maxItems"] = 0
+            schema["properties"]["unsupported_factual_quotes"]["maxItems"] = 0
+            unsupported = schema["properties"]["unsupported_claim_ids"]
+            unsupported["maxItems"] = min(128, len(identifiers))
+            if identifiers:
+                unsupported["items"]["enum"] = identifiers
     if "ObligationVerdict" in definitions and "actual_messages" in payload:
         props = definitions["ObligationVerdict"]["properties"]
         for name in ["issue_start_line", "issue_end_line"]:

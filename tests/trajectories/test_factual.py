@@ -9,6 +9,7 @@ from gemma4_agent.trajectories.factual import (
     PublicFactQuote,
     SupportedPublicFact,
     factual_request,
+    indexed_assertions,
     indexed_public_evidence,
     inventory_observations,
     possible_probe_kinds,
@@ -46,6 +47,85 @@ def messages(text: str = "The regular argument is arg1.") -> list[dict]:
         {"role": "user", "content": "Issue: def fun(self, arg0, /, arg1):"},
         {"role": "assistant", "content": text},
     ]
+
+
+def test_indexed_assertions_bind_original_bytes_without_retyping() -> None:
+    rows = messages('The regular argument is arg1.\nKeep "5" and `attr` unchanged.')
+    source = indexed_assertions(rows)[0]
+    compiled = claim(claim_quote="", claim_source_id=source["source_id"])
+    before = compiled.model_dump()
+    assert validate_fact(compiled, rows)["regular"] == ["arg1"]
+    assert compiled.model_dump() == before
+    assert rows[2]["content"] == 'The regular argument is arg1.\nKeep "5" and `attr` unchanged.'
+    with pytest.raises(ValueError, match="retyped"):
+        validate_fact(compiled.model_copy(update={"claim_quote": "The argument is arg1."}), rows)
+    with pytest.raises(ValueError, match=r"exact actual|different index"):
+        validate_fact(compiled.model_copy(update={"message_index": 1}), rows)
+
+
+def test_indexed_unsupported_selection_cannot_invent_a_student_claim() -> None:
+    rows = messages("A falsely asserted observation happened.")
+    source = indexed_assertions(rows)[0]
+    with pytest.raises(ValueError, match="A falsely asserted observation"):
+        inventory_observations(
+            FactualInventory(
+                claims=[], unsupported_claim_ids=[source["source_id"]], extraction_notes=""
+            ),
+            rows,
+        )
+    with pytest.raises(ValueError, match="outside the actual"):
+        inventory_observations(
+            FactualInventory(claims=[], unsupported_claim_ids=["invented-id"], extraction_notes=""),
+            rows,
+        )
+
+
+@pytest.mark.parametrize("correct", [True, False])
+def test_literal_language_probe_binds_exact_asserted_expression(correct: bool) -> None:
+    expression = "int(0.6) == " + ("0" if correct else "1")
+    rows = messages(f"The conversion satisfies `{expression}`.")
+    compiled = claim(
+        kind="python_expression",
+        claim_quote="",
+        claim_source_id=indexed_assertions(rows)[0]["source_id"],
+        source_quote=expression,
+    )
+    if correct:
+        assert validate_fact(compiled, rows)["expression"] == expression
+    else:
+        with pytest.raises(ValueError, match="comparison is false"):
+            validate_fact(compiled, rows)
+        with pytest.raises(ValueError, match="absent from the actual claim"):
+            validate_fact(compiled.model_copy(update={"source_quote": "int(0.6) == 0"}), rows)
+
+
+def test_explicit_false_literal_statement_is_bound_to_its_actual_words() -> None:
+    rows = messages("The comparison `0.6 == 0` is False.")
+    compiled = claim(
+        kind="python_expression",
+        claim_source_id=indexed_assertions(rows)[0]["source_id"],
+        claim_quote="",
+        source_quote="0.6 == 0",
+    )
+    assert validate_fact(compiled, rows)["value"] is False
+
+
+def test_descriptive_test_counts_cannot_be_silently_corrected() -> None:
+    rows = [
+        {"role": "system", "content": "policy"},
+        {"role": "tool", "content": json.dumps({"stdout": "78 passed in 0.1s", "exit_code": 0})},
+        {"role": "assistant", "content": "All 79 ext tests pass."},
+    ]
+    compiled = claim(
+        kind="pytest_summary",
+        claim_quote="",
+        claim_source_id=indexed_assertions(rows)[0]["source_id"],
+        expected_test_counts={"passed": 79},
+    )
+    with pytest.raises(ValueError, match="summary contradicts"):
+        validate_fact(compiled, rows)
+    with pytest.raises(ValueError, match="counts differ"):
+        validate_fact(compiled.model_copy(update={"expected_test_counts": {"passed": 78}}), rows)
 
 
 def test_actual_ast_checks_reasoning_instead_of_solution() -> None:
@@ -234,7 +314,10 @@ def test_factual_wire_pairs_count_kind_with_only_the_actual_count_fragment() -> 
     ]
     variants = schema["properties"]["claims"]["items"]["anyOf"]
     counts = [v for v in variants if v["properties"]["kind"]["const"] == "pytest_summary"]
-    assert counts[0]["properties"]["claim_quote"]["enum"] == ["21 passed tests."]
+    source_id = counts[0]["properties"]["claim_source_id"]["const"]
+    source = next(s for s in indexed_assertions(rows) if s["source_id"] == source_id)
+    assert source["text"] == "21 passed tests."
+    assert counts[0]["properties"]["claim_quote"]["maxLength"] == 0
     assert counts[0]["properties"]["expected_test_counts"]["minProperties"] == 1
     proof = schema["$defs"]["PublicFactQuote"]
     assert proof["properties"]["quote"]["maxLength"] == 0
@@ -440,6 +523,7 @@ def test_compiler_cannot_repair_literal_ast_access_or_source_alias(text: str) ->
         ("The same four failures remain.", ["same_failed_ids"]),
         ("319 tests passed.", ["pytest_summary"]),
         ("The full existing suite (84 tests) passes.", ["pytest_summary"]),
+        ("All 79 ext tests pass.", ["pytest_summary"]),
     ],
 )
 def test_compiler_schema_does_not_infer_exit_codes_or_counts_from_other_facts(
@@ -459,4 +543,4 @@ def test_compiler_schema_does_not_infer_exit_codes_or_counts_from_other_facts(
         assert schema["$defs"]["FactualClaim"]["properties"]["kind"]["enum"] == expected
     else:
         assert schema["properties"]["claims"]["maxItems"] == 0
-        assert "unsupported_factual_quotes" in schema["required"]
+        assert "unsupported_claim_ids" in schema["required"]

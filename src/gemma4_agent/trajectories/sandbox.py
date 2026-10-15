@@ -70,13 +70,20 @@ class NativeSandbox:
         self.containers: set[str] = set()
 
     def docker(self, *args: str, timeout: float = 900) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
+        result = subprocess.run(
             ["docker", *args],
             env=self.environment,
-            text=True,
             capture_output=True,
             timeout=timeout,
             check=False,
+        )
+        # Text-mode universal newline translation corrupts Git diff context for
+        # CRLF files. Decode without changing either stream's original line endings.
+        return subprocess.CompletedProcess(
+            result.args,
+            result.returncode,
+            result.stdout.decode("utf-8"),
+            result.stderr.decode("utf-8"),
         )
 
     def image(self, evidence: Path) -> str:

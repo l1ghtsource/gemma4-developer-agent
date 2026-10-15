@@ -144,15 +144,23 @@ arguments, inconsistent execution clocks and critic message indices. Fixes canno
 retroactively promote an old path. A native-passing trace fabricated CPython source
 and two model reviewers missed it; keep that real negative calibration.
 
-Next compare common coverage/index/owned-script corrections with public-prefix
-response selection. Sample from identical public requests and execute only an
-unchanged accepting response. Preserve every rejected response, critic verdict and
-cost; no critic advice, private expert hint or future observation enters the solver.
-The new code has CPU mechanism tests; actual GLM selection, SDK replay/native checks,
-independent audit and inspection of every diagnostic acceptance remain required.
-Fixtures never become training data. Once qualified, register a fresh source-order
-pilot from the unchanged1000 cohort, with every stage fresh and automatic selection.
-Scale from complete yield, causal quality and cost, rather than an interim export.
+The matched fixed versus public-prefix selection diagnostic has completed with no
+qualified winner. Preserve its exact source, rejections, candidate lineage and
+independent cost analysis in the current technical state. The next gate addresses
+confirmed compiler citation errors and distinguishes observed test results from
+bounded language semantics. Bind both assertions and evidence to original indices,
+without retyping student text; prove only explicit literal scalar comparisons, not
+repository behavior or test outcomes. Retain genuine AST, incomplete failure-set,
+source, documentation and issue-coverage negatives.
+
+The corrections are CPU-tested candidates. Require actual positive/negative model
+controls, clean replay/native checks, complete independent lineage/mask/cost audit
+and inspection of every diagnostic acceptance before a new research pilot. Consider
+execution-grounded check summaries and factual selection before action for persistent
+late-stage errors; do not choose descendants solely from an interim outcome or relax
+negative controls for yield. Fixtures never become training data. Once qualified,
+register a fresh source-order pilot from the unchanged1000 cohort with every stage
+fresh and automatic selection, then scale from complete yield and cost.
 
 | Priority | Next evidence |
 |---|---|
