@@ -38,6 +38,7 @@ class NaturalSettings(StrictRecord):
     reasoning_allocation: Literal["fixed", "observation_adaptive"] = "fixed"
     response_candidates: int = Field(default=1, ge=1, le=4)
     factual_response_selection: bool = False
+    factual_review_granularity: Literal["trajectory", "message"] = "trajectory"
     protect_documented_options: bool = False
     attempt_seconds: int = Field(default=3600, ge=60, le=7200)
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)

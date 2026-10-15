@@ -10,6 +10,12 @@ can justify distinct checks, but exact duplicates add no coverage.
 Respect assertion_scope: only indexed_assertions are review targets. In an online
 pending-message review, earlier assistant messages are context, not additional
 assertions to compile. No pending tool result is available.
+Evidence marked executed_argument is the unchanged argument of an earlier completed
+tool call, linked to its actual tool result and action index. It can show which
+assertions a script ran; pair it with the same call's real result to establish what
+happened. A proposed command without its result proves no execution, and a command
+alone never proves success. Do not overlook scripts merely because they appeared
+in earlier tool arguments instead of a later read_file output.
 
 For every assistant reasoning and final answer in that scope, inspect concrete claims about Python function argument groups, command exit codes, pytest counts, and identical failures before/after an edit. Select the original assertion ID and its actual message_index. Translate the stated proposition into expected fields, not what you believe the correct answer should have been. Otherwise the executable check would prove your correction instead of the original claim. Inspect all final explanations, not just successful tool calls.
 

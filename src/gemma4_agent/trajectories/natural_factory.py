@@ -350,7 +350,7 @@ async def collect_natural_task(
                     (policies / "natural_prefix_review.md").read_text(),
                     (policies / "natural_trace_review.md").read_text(),
                 )
-                from gemma4_agent.trajectories.factual import review_facts
+                from gemma4_agent.trajectories.factual_reviews import review_facts
 
                 await review_facts(
                     config,
@@ -358,6 +358,7 @@ async def collect_natural_task(
                     fresh,
                     (policies / "natural_factual_review.md").read_text(),
                     directory / "quality/factual",
+                    granularity=settings.factual_review_granularity,
                 )
                 repeated = await asyncio.to_thread(
                     verify,
@@ -556,25 +557,17 @@ def audit_natural_record(
     if expert_solve["error"] or not expert_solve["provider"]["usage_complete"]:
         raise ValueError("Natural record has an unfinished private expert")
     check_provider_lineage(expert, expert_solve["provider"])
-    from gemma4_agent.trajectories.factual import (
-        FactualInventory,
-        factual_request,
-        inventory_observations,
-    )
+    from gemma4_agent.trajectories.factual_reviews import audit_facts
 
     factual = directory / "quality/factual"
-    expected_request = factual_request(
-        task["problem_statement"], fresh, (policies / "natural_factual_review.md").read_text()
+    audit_facts(
+        config,
+        task["problem_statement"],
+        fresh,
+        (policies / "natural_factual_review.md").read_text(),
+        factual,
+        granularity=settings.factual_review_granularity,
     )
-    if json.loads((factual / "effective_request.json").read_text()) != expected_request:
-        raise ValueError("Executable critic saw different public evidence")
-    check_structured_request(factual, config)
-    check_provider_lineage(factual, json.loads((factual / "usage.json").read_text()))
-    inventory = parse_stage_record(FactualInventory, (factual / "answer.txt").read_text())
-    observations = inventory_observations(inventory, fresh)
-    actual_probes = json.loads((factual / "deterministic-probes.json").read_text())
-    if actual_probes != observations:
-        raise ValueError("Deterministic factual observations changed")
     check_verification_lineage(expert / "verification", expert / "patch.diff", evidence)
     for path in [directory, replay]:
         check_verification_lineage(path / "verification", path / "patch.diff", evidence)

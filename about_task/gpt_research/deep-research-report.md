@@ -178,6 +178,14 @@ negative controls for yield. Fixtures never become training data. Once qualified
 register a fresh source-order pilot from the unchanged1000 cohort with every stage
 fresh and automatic selection, then scale from complete yield and cost.
 
+Whole-trajectory factual compilation missed an unsupported intermediate numeric
+constant and falsely refused a supported base/fix statement. Test a common causal
+review profile covering every substantive response against only its own prefix.
+Bind actual completed command arguments to their real results as typed critic
+evidence, without treating generated code as observed repository source. Retain
+the fixed control and all genuine negatives. This is an unqualified correction;
+neither scoped fixture acceptance nor passing native tests certifies reasoning.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

@@ -2,14 +2,11 @@ import ast
 import json
 import re
 import textwrap
-from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from pydantic import Field
 
-from gemma4_agent.trajectories.contracts import CollectionConfig, StrictRecord, write_json
-from gemma4_agent.trajectories.provider import structured_call
-from gemma4_agent.trajectories.structured import parse_stage_record
+from gemma4_agent.trajectories.contracts import StrictRecord
 
 
 class FactualRejection(ValueError):
@@ -342,6 +339,10 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
 def factual_request(
     issue: str, messages: list[dict[str, Any]], policy: str, *, message_index: int | None = None
 ) -> list[dict[str, str]]:
+    if message_index is not None:
+        if not 2 <= message_index < len(messages) or messages[message_index]["role"] != "assistant":
+            raise ValueError("Factual request scope must identify an actual assistant response")
+        messages = messages[: message_index + 1]
     return [
         {"role": "system", "content": policy},
         {
@@ -370,23 +371,81 @@ def factual_request(
     ]
 
 
+def fact_evidence_sources(messages: list[dict[str, Any]]) -> list[tuple[dict[str, Any], str]]:
+    """Link real completed commands to observations without treating a proposal as execution."""
+    sources = [
+        (
+            {
+                "source_id": f"m{index}-s{part}",
+                "message_index": index,
+                "text_index": part,
+                "role": message["role"],
+                "source_kind": "observation",
+            },
+            text,
+        )
+        for index, message in enumerate(messages)
+        if message["role"] in {"system", "user", "tool"}
+        for part, text in enumerate(public_strings(message))
+        if text.strip()
+    ]
+    for index, message in enumerate(messages):
+        if message["role"] != "tool" or message.get("name") != "run_command":
+            continue
+        try:
+            result = json.loads(message["content"])
+        except ValueError:
+            continue
+        if not isinstance(result, dict) or not (
+            result.get("status") == "ok" or result.get("error_type") == "CommandError"
+        ):
+            continue
+        matches = [
+            (prior_index, call)
+            for prior_index, prior in enumerate(messages[:index])
+            if prior["role"] == "assistant"
+            for call in prior.get("tool_calls", [])
+            if call["id"] == message.get("tool_call_id")
+            and call["function"]["name"] == "run_command"
+        ]
+        if len(matches) != 1:
+            continue
+        action_index, call = matches[0]
+        arguments = call["function"]["arguments"]
+        if isinstance(arguments, str):
+            try:
+                arguments = json.loads(arguments)
+            except ValueError:
+                continue
+        command = arguments.get("command") if isinstance(arguments, dict) else None
+        if isinstance(command, str) and command.strip():
+            sources.append(
+                (
+                    {
+                        "source_id": f"m{index}-command",
+                        "message_index": index,
+                        "role": "tool",
+                        "source_kind": "executed_argument",
+                        "action_message_index": action_index,
+                        "tool_call_id": call["id"],
+                    },
+                    command,
+                )
+            )
+    return sources
+
+
 def indexed_public_evidence(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Number exact decoded observation lines for metadata selection; never rewrite student text."""
+    """Number unchanged observation and executed-action lines for critic metadata only."""
     return [
         {
-            "source_id": f"m{index}-s{part}",
-            "message_index": index,
-            "text_index": part,
-            "role": message["role"],
+            **source,
             "lines": [
                 {"line": number, "text": line}
                 for number, line in enumerate(text.splitlines(), start=1)
             ],
         }
-        for index, message in enumerate(messages)
-        if message["role"] in {"system", "user", "tool"}
-        for part, text in enumerate(public_strings(message))
-        if text.strip()
+        for source, text in fact_evidence_sources(messages)
     ]
 
 
@@ -395,22 +454,22 @@ def selected_fact_quote(evidence: PublicFactQuote, messages: list[dict[str, Any]
         return evidence.quote
     if evidence.quote:
         raise ValueError("Indexed evidence cannot also contain a model-retyped quote")
-    source = next(
+    found = next(
         (
-            row
-            for row in indexed_public_evidence(messages)
+            (row, text)
+            for row, text in fact_evidence_sources(messages)
             if row["source_id"] == evidence.source_id
         ),
         None,
     )
+    source, text = found if found is not None else (None, "")
     last = evidence.last_line or evidence.first_line
     if (
         source is None
         or source["message_index"] != evidence.message_index
-        or not evidence.first_line <= last <= len(source["lines"])
+        or not evidence.first_line <= last <= len(text.splitlines())
     ):
         raise ValueError("Indexed evidence source or range is unavailable")
-    text = public_strings(messages[source["message_index"]])[source["text_index"]]
     return "".join(text.splitlines(keepends=True)[evidence.first_line - 1 : last])
 
 
@@ -538,7 +597,26 @@ def validate_supported_fact(
         text = selected_fact_quote(evidence, messages)
         if not text.strip() or not fact.derivation.strip():
             raise ValueError("Supported fact needs substantive evidence and derivation")
-        literal_quote(text, public_strings(messages[index]), "Supported fact invented evidence")
+        sources = fact_evidence_sources(messages)
+        source = next((row for row, _ in sources if row["source_id"] == evidence.source_id), None)
+        if source is not None and source["source_kind"] == "executed_argument":
+            paired = any(
+                other.message_index == index
+                and other is not evidence
+                and selected_fact_quote(other, messages).strip()
+                and (
+                    not other.source_id
+                    or any(
+                        row["source_id"] == other.source_id and row["source_kind"] == "observation"
+                        for row, _ in sources
+                    )
+                )
+                for other in fact.evidence
+            )
+            if not paired:
+                raise ValueError("Executed argument needs its paired real result as evidence")
+        else:
+            literal_quote(text, public_strings(messages[index]), "Supported fact invented evidence")
 
 
 def inventory_observations(
@@ -586,15 +664,3 @@ def inventory_observations(
         "supported_nonprobeable": [fact.model_dump() for fact in inventory.supported_nonprobeable],
         "scope": "Executable declared facts plus quote-bound limited semantic coverage, not complete proof",
     }
-
-
-async def review_facts(
-    config: CollectionConfig,
-    issue: str,
-    messages: list[dict[str, Any]],
-    policy: str,
-    directory: Path,
-) -> None:
-    text, _ = await structured_call(config, directory, factual_request(issue, messages, policy))
-    inventory = parse_stage_record(FactualInventory, text)
-    write_json(directory / "deterministic-probes.json", inventory_observations(inventory, messages))

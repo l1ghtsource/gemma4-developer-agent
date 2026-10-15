@@ -158,6 +158,18 @@ fragments can retain semantic evidence only after the executable checks for the
 same original assertion pass. Nonempty short observation quotes remain semantic
 evidence, not independent proof of the claimed behavior.
 
+The `factual_review_granularity=message` candidate reviews each substantive original
+response in a separate causal scope and independently audits the complete scope
+list. A scoped compiler request is truncated after its target response, so future
+source or checks are unavailable even when the caller supplies the full ledger.
+This addresses missed intermediate claims without changing student text. Indexed
+executed arguments are linked to an earlier completed command and its real result;
+they are critic metadata, not new observations or solver context. A semantic proof
+citing a command must also cite that call's real observation. Guard-refused actions
+and unmatched tool identifiers cannot become execution evidence. Executable source
+and exception probes still use actual observed output, not a self-written command.
+These are candidates pending actual model/native gates, not a completeness proof.
+
 This candidate draws an architectural distinction also relevant to
 [HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
 trajectory, while synthesizing explanation after action selection creates different
