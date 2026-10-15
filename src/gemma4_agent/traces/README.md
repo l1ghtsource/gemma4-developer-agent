@@ -291,6 +291,7 @@ An unhealthy model server stops the campaign with its state retained, as in
 | `src/gemma4_agent/traces/serving.py` | Gemma vLLM replicas on the allocated GPUs |
 | `src/gemma4_agent/traces/export.py` | Dataset rows |
 | `src/gemma4_agent/traces/report.py` | Funnel, headroom and cost report |
+| `src/gemma4_agent/traces/teacher.py` | Teacher against student comparison of unbounded runs |
 | `src/gemma4_agent/traces/cli.py` | Command-line stages |
 | `scripts/traces/run.py` | CLI entry point |
 | `tests/traces/` | Offline behavioral tests |
@@ -409,6 +410,25 @@ Scale decision: still no. Coverage of tasks with any successful run is 97%, but 
 headroom criterion is unchanged (unbounded pass@4 exceeds the bounded solve rate by
 7.9 percentage points; criterion 10), because rollouts were reused. The teacher stage
 remains the first to revise.
+
+## Teacher bake-off
+
+`rollout --no-bounded --unbounded-samples 1` runs a package once per gate-passed task with
+the unbounded profile only. The harness registers the model a package declares on its
+top-level `model:` line, so a copy of the exp331 package with only that line changed runs
+another served model under the same prompts, tools, sampling and budget. `compare-teacher
+--teacher CAMPAIGN --student CAMPAIGN --output DIR` compares the teacher's `u1` with the
+student's `u1`…`uN` on tasks finished in both: pass@1, the student's pass@N, tasks only the
+teacher resolves, a repository-cluster bootstrap of the summed difference and costs.
+
+Result, 2026-10-15 ([experiment 364](../../../experiments/2026-10-15_364_teacher-bakeoff-qwen/experiment.md)):
+on the 240 pilot tasks, against Gemma's four unbounded runs (pass@1 0.360, pass@4 0.450),
+Qwen3.8-27B reached pass@1 0.421 and Qwen3-Coder-Next 0.321. Qwen3.8-27B resolved only 9 of
+the 132 tasks no Gemma run resolved, with 2.7 times Gemma's output tokens; neither model
+met the registered usefulness criteria. Reports: [teacher-bakeoff/](teacher-bakeoff/).
+Serving these models with the pinned vLLM needs the team's serving overlay, `--gdn-prefill-backend
+triton` and a `--reasoning-config` for the thinking budget; the experiment's `run.json` lists
+the exact settings.
 
 ## Risks
 

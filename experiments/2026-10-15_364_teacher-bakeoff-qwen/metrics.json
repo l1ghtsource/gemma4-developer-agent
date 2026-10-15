@@ -1,11 +1,141 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-15_364_teacher-bakeoff-qwen",
-  "status": "planned",
-  "incomplete": true,
-  "started_at_utc": null,
-  "finished_at_utc": null,
-  "teachers": null,
-  "decision": "pending",
-  "decision_reason": null
+  "status": "done",
+  "incomplete": false,
+  "started_at_utc": "2026-10-15T12:02:00+00:00",
+  "finished_at_utc": "2026-10-15T15:37:45+00:00",
+  "teachers": {
+    "qwen3.8-27b": {
+      "tasks": 240,
+      "teacher_pass1": 0.42083333333333334,
+      "student_pass1": 0.36041666666666666,
+      "student_pass_at_n": 0.45,
+      "student_never": 132,
+      "teacher_on_student_never": 9,
+      "required_on_student_never": 20,
+      "teacher_lost_student_always": 3,
+      "difference": 14.5,
+      "interval": [
+        5.75,
+        23.75
+      ],
+      "criteria": {
+        "pass1_at_least_student_pass_at_n": false,
+        "solves_15pct_of_student_never": false,
+        "useful": false
+      },
+      "teacher_cost": {
+        "runs": 240,
+        "timeouts": 42,
+        "l4_seconds": {
+          "count": 240,
+          "median": 535.4340765381086,
+          "p90": 1822.751737711697
+        },
+        "tool_calls": {
+          "count": 240,
+          "median": 23.0,
+          "p90": 68.0
+        },
+        "output_tokens": {
+          "count": 240,
+          "median": 16782.0,
+          "p90": 57572.0
+        }
+      },
+      "student_cost": {
+        "runs": 960,
+        "timeouts": 7,
+        "l4_seconds": {
+          "count": 960,
+          "median": 212.59903695829865,
+          "p90": 622.0908139988255
+        },
+        "tool_calls": {
+          "count": 960,
+          "median": 15.0,
+          "p90": 50.0
+        },
+        "output_tokens": {
+          "count": 960,
+          "median": 6313.0,
+          "p90": 18496.0
+        }
+      }
+    },
+    "qwen3-coder-next": {
+      "tasks": 240,
+      "teacher_pass1": 0.32083333333333336,
+      "student_pass1": 0.36041666666666666,
+      "student_pass_at_n": 0.45,
+      "student_never": 132,
+      "teacher_on_student_never": 5,
+      "required_on_student_never": 20,
+      "teacher_lost_student_always": 12,
+      "difference": -9.5,
+      "interval": [
+        -19.25,
+        0.0
+      ],
+      "criteria": {
+        "pass1_at_least_student_pass_at_n": false,
+        "solves_15pct_of_student_never": false,
+        "useful": false
+      },
+      "teacher_cost": {
+        "runs": 240,
+        "timeouts": 9,
+        "l4_seconds": {
+          "count": 240,
+          "median": 397.0979269197106,
+          "p90": 970.7603865415546
+        },
+        "tool_calls": {
+          "count": 240,
+          "median": 62.5,
+          "p90": 150.0
+        },
+        "output_tokens": {
+          "count": 240,
+          "median": 8939.0,
+          "p90": 24456.0
+        }
+      },
+      "student_cost": {
+        "runs": 960,
+        "timeouts": 7,
+        "l4_seconds": {
+          "count": 960,
+          "median": 212.59903695829865,
+          "p90": 622.0908139988255
+        },
+        "tool_calls": {
+          "count": 960,
+          "median": 15.0,
+          "p90": 50.0
+        },
+        "output_tokens": {
+          "count": 960,
+          "median": 6313.0,
+          "p90": 18496.0
+        }
+      }
+    }
+  },
+  "decision": "reject",
+  "decision_reason": "Neither teacher meets the registered criteria: Qwen3.8-27B pass@1 0.421 < Gemma pass@4 0.450 and it resolves 9 of 132 Gemma-never tasks (needs 20); Qwen3-Coder-Next pass@1 0.321 and 5 of 132.",
+  "union": {
+    "gemma_pass_at_4_tasks": 108,
+    "qwen3.8-27b_resolved": 101,
+    "qwen3-coder-next_resolved": 77,
+    "new_vs_gemma": {
+      "qwen3.8-27b": 9,
+      "qwen3-coder-next": 5,
+      "both": 2,
+      "either": 12
+    },
+    "resolved_by_any": 120,
+    "of": 240
+  }
 }

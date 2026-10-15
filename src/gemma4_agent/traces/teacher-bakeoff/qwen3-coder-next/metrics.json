@@ -1,0 +1,1418 @@
+{
+  "teacher_done": 240,
+  "student_done": 240,
+  "teacher_missing": [],
+  "tasks": 240,
+  "per_task": {
+    "aaugustin__websockets-543": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "academysoftwarefoundation__opentimelineio-1862": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "adamchainz__flake8-comprehensions-553": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "agnostiqhq__covalent-1599": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "agnostiqhq__covalent-1886": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "agronholm__anyio-935": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "aiogram__aiogram-1674": {
+      "teacher": false,
+      "k": 1,
+      "n": 4
+    },
+    "airtai__faststream-2073": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "alteryx__woodwork-1043": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "alteryx__woodwork-1184": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "alteryx__woodwork-1533": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "amoffat__sh-525": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "apiflask__apiflask-400": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "apiflask__apiflask-659": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "aristanetworks__anta-1136": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "aristanetworks__anta-739": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "aristanetworks__anta-919": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "astropenguin__xarray-dataclasses-4": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "audreyr__cookiecutter-729": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "azure__walinuxagent-1120": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "azure__walinuxagent-1183": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "azure__walinuxagent-1425": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "benchopt__benchopt-524": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "benchopt__benchopt-697": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "bimmerconnected__bimmer_connected-695": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "blaze__dask-972": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "bluesky__bluesky-1798": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "brazilian-utils__brutils-python-114": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "caikit__caikit-438": {
+      "teacher": false,
+      "k": 3,
+      "n": 4
+    },
+    "caikit__caikit-447": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "caikit__caikit-508": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "codeforphilly__chime-216": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "cogent3__cogent3-1650": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "cogent3__cogent3-2131": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "core-gatech-group__serpent-tools-4": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "crewaiinc__crewai-2408": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "crossgl__crosstl-260": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "ctfd__ctfd-899": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "cuthbertlab__music21-1346": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "cuthbertlab__music21-1736": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "cuthbertlab__music21-960": {
+      "teacher": false,
+      "k": 2,
+      "n": 4
+    },
+    "d0c-s4vage__pfp-128": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "d0c-s4vage__pfp-99": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "dask__dask-10734": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "dask__dask-jobqueue-563": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "dbt-athena__dbt-athena-440": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "dbt-labs__dbt-snowflake-716": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "django-extensions__django-extensions-1654": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "djrobstep__sqlakeyset-100": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "drivendataorg__cloudpathlib-209": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "drivendataorg__cloudpathlib-224": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "duartegroup__autode-213": {
+      "teacher": false,
+      "k": 2,
+      "n": 4
+    },
+    "ecmwf__earthkit-data-265": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "edgi-govdata-archiving__wayback-140": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "ethereum__web3.py-2023": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "facebookexperimental__usort-195": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "facebookexperimental__usort-204": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "factoryboy__factory_boy-1067": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "getindata__kedro-kubeflow-27": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "gitpython-developers__gitpython-645": {
+      "teacher": true,
+      "k": 1,
+      "n": 4
+    },
+    "glotzerlab__signac-324": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "google__google-api-python-client-347": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "google__jax-22541": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "googleapis__python-api-core-237": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "googleapis__python-api-core-86": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "googleapis__python-bigquery-1937": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "googlecloudplatform__functions-framework-python-214": {
+      "teacher": false,
+      "k": 2,
+      "n": 4
+    },
+    "googlecloudplatform__google-auth-library-python-262": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "greyli__apiflask-178": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "gtalarico__pyairtable-268": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "gtalarico__pyairtable-381": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "gtalarico__pyairtable-416": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "h5py__h5py-2577": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "hikari-py__hikari-1459": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "hikari-py__hikari-2224": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "hikari-py__hikari-763": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "huge-success__sanic-1397": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "huggingface__huggingface_hub-3180": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "huggingface__transformers-36903": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "idsia__sacred-868": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "ipython__traitlets-630": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "ipython__traitlets-727": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "ishepard__pydriller-82": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "ishepard__pydriller-84": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "jazzband__tablib-470": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "jazzband__tablib-596": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "jazzband__tablib-613": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "jcrist__msgspec-538": {
+      "teacher": false,
+      "k": 1,
+      "n": 4
+    },
+    "jlowin__fastmcp-129": {
+      "teacher": false,
+      "k": 2,
+      "n": 4
+    },
+    "jlowin__fastmcp-161": {
+      "teacher": true,
+      "k": 0,
+      "n": 4
+    },
+    "jlowin__fastmcp-287": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "kayak__pypika-181": {
+      "teacher": true,
+      "k": 0,
+      "n": 4
+    },
+    "keras-team__keras-19459": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "keras-team__keras-20079": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "keras-team__keras-20602": {
+      "teacher": false,
+      "k": 3,
+      "n": 4
+    },
+    "kmyk__online-judge-tools-589": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "leshchenko1979__fast_bitrix24-178": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "liampauling__flumine-200": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "liampauling__flumine-546": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "litestar-org__litestar-4108": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "mandarons__icloud-drive-docker-108": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "martinfleis__momepy-235": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "martinthoma__flake8-simplify-112": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "martinthoma__flake8-simplify-122": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "martinthoma__flake8-simplify-94": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "materials-consortia__optimade-python-tools-1001": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "materials-consortia__optimade-python-tools-582": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "materials-consortia__optimade-python-tools-586": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "mie-lab__trackintel-588": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "mila-udem__fuel-192": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "myremylar__pygame_gui-426": {
+      "teacher": false,
+      "k": 1,
+      "n": 4
+    },
+    "myremylar__pygame_gui-482": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "myremylar__pygame_gui-570": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "napalm-automation__napalm-2152": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "natcap__invest-1530": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "natcap__invest-1895": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "natcap__invest-534": {
+      "teacher": false,
+      "k": 1,
+      "n": 4
+    },
+    "ntnu-ihb__pythonfmu-158": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "oasis-open__cti-stix-validator-10": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "oasis-open__cti-stix-validator-47": {
+      "teacher": false,
+      "k": 1,
+      "n": 4
+    },
+    "oceanparcels__parcels-590": {
+      "teacher": false,
+      "k": 2,
+      "n": 4
+    },
+    "openaddresses__machine-493": {
+      "teacher": false,
+      "k": 3,
+      "n": 4
+    },
+    "openmined__pysyft-232": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "openmined__pysyft-2549": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "opennmt__opennmt-tf-515": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "opennmt__opennmt-tf-525": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "opennmt__opennmt-tf-527": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "oscal-compass__compliance-trestle-1577": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "owkin__pydeseq2-127": {
+      "teacher": true,
+      "k": 1,
+      "n": 4
+    },
+    "packit-service__packit-871": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pallets__jinja-1449": {
+      "teacher": false,
+      "k": 2,
+      "n": 4
+    },
+    "pallets__jinja-1522": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "pallets__jinja-2026": {
+      "teacher": false,
+      "k": 2,
+      "n": 4
+    },
+    "pallets__werkzeug-2615": {
+      "teacher": false,
+      "k": 1,
+      "n": 4
+    },
+    "pallets__werkzeug-2771": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "pallets__werkzeug-2997": {
+      "teacher": false,
+      "k": 1,
+      "n": 4
+    },
+    "pandas-dev__pandas-56237": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pandas-dev__pandas-60311": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pandas-dev__pandas-61154": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "patrick-kidger__equinox-1018": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "patrick-kidger__equinox-993": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pdm-project__pdm-3575": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "peopledoc__workalendar-321": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "peopledoc__workalendar-493": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "pre-commit__pre-commit-1319": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "prefecthq__prefect-aws-328": {
+      "teacher": false,
+      "k": 3,
+      "n": 4
+    },
+    "prkumar__uplink-229": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "prkumar__uplink-258": {
+      "teacher": true,
+      "k": 2,
+      "n": 4
+    },
+    "prometheus__client_python-644": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "py-cov-action__python-coverage-comment-action-286": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pybamm-team__pybamm-780": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pyccel__pyccel-2015": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pyccel__pyccel-2031": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pyccel__pyccel-2230": {
+      "teacher": false,
+      "k": 1,
+      "n": 4
+    },
+    "pycqa__bandit-765": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pycqa__bandit-798": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pycqa__docformatter-104": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pycqa__docformatter-177": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "pycqa__pyflakes-275": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "pycqa__pyflakes-479": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pycqa__pyflakes-729": {
+      "teacher": true,
+      "k": 2,
+      "n": 4
+    },
+    "pyfar__pyfar-54": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pyfar__pyfar-649": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pyg-team__pytorch_geometric-7654": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pypa__pipx-1597": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "pyro-ppl__numpyro-2024": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "pytest-dev__pytest-xdist-1026": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "python-attrs__attrs-1117": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "python-attrs__attrs-877": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "python-semver__python-semver-245": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "python-semver__python-semver-254": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "python__bedevere-617": {
+      "teacher": true,
+      "k": 0,
+      "n": 4
+    },
+    "pyvrp__pyvrp-287": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "pyvrp__pyvrp-436": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "qiskit__qiskit-10834": {
+      "teacher": false,
+      "k": 1,
+      "n": 4
+    },
+    "qiskit__qiskit-11829": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "qiskit__qiskit-12523": {
+      "teacher": true,
+      "k": 2,
+      "n": 4
+    },
+    "qiskit__qiskit-ibm-runtime-707": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "qiskit__qiskit-terra-7933": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "qiskit__qiskit-terra-7942": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "qiskit__qiskit-terra-8614": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "quantum-accelerators__quacc-2587": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "quora__pyanalyze-315": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "quora__pyanalyze-746": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "qutip__qutip-2548": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "reata__sqllineage-223": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "reata__sqllineage-234": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "reata__sqllineage-235": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "remind101__stacker-589": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "rhayes777__pyautofit-1080": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "robotframework__seleniumlibrary-1269": {
+      "teacher": true,
+      "k": 1,
+      "n": 4
+    },
+    "s-knibbs__dataclasses-jsonschema-135": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "s-knibbs__dataclasses-jsonschema-77": {
+      "teacher": true,
+      "k": 0,
+      "n": 4
+    },
+    "s-knibbs__dataclasses-jsonschema-86": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "samuelcolvin__pydantic-1737": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "samuelcolvin__pydantic-2057": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "samuelcolvin__pydantic-2366": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "sanic-org__sanic-2302": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "sarugaku__requirementslib-331": {
+      "teacher": true,
+      "k": 1,
+      "n": 4
+    },
+    "scikit-build__scikit-build-core-640": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "scille__umongo-191": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "scoutapp__scout_apm_python-656": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "scoutapp__scout_apm_python-663": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "sebrut__pygrocy-181": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "sebrut__pygrocy-193": {
+      "teacher": false,
+      "k": 1,
+      "n": 4
+    },
+    "senth__minecraft-mod-manager-82": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "sfdo-tooling__cumulusci-3645": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "simpeg__simpeg-1621": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "slackapi__python-slack-sdk-1061": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "slackapi__python-slack-sdk-1262": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "slackapi__python-slack-sdk-1374": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "spacetelescope__asdf-811": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "spikeinterface__spikeinterface-3120": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "spikeinterface__spikeinterface-3180": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "spikeinterface__spikeinterface-961": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "stellar__django-polaris-711": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "stingraysoftware__stingray-289": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "stranger6667__postmarker-191": {
+      "teacher": true,
+      "k": 0,
+      "n": 4
+    },
+    "takluyver__flit-234": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "tartiflette__tartiflette-310": {
+      "teacher": true,
+      "k": 3,
+      "n": 4
+    },
+    "tobikodata__sqlmesh-2903": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "tornadoweb__tornado-3436": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "tox-dev__sphinx-autodoc-typehints-279": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "tox-dev__sphinx-autodoc-typehints-468": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "tox-dev__sphinx-autodoc-typehints-482": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "twisted__towncrier-696": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "unleash__unleash-client-python-285": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "vacanza__holidays-2106": {
+      "teacher": false,
+      "k": 3,
+      "n": 4
+    },
+    "vacanza__holidays-2487": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "vacanza__holidays-2502": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "vaexio__vaex-388": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "virtuslab__git-machete-350": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "virtuslab__git-machete-463": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "wtforms__wtforms-548": {
+      "teacher": false,
+      "k": 4,
+      "n": 4
+    },
+    "wtforms__wtforms-721": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "xgcm__xgcm-250": {
+      "teacher": false,
+      "k": 2,
+      "n": 4
+    },
+    "xknx__xknx-1227": {
+      "teacher": false,
+      "k": 3,
+      "n": 4
+    },
+    "xknx__xknx-1502": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    },
+    "zauberzeug__nicegui-1854": {
+      "teacher": true,
+      "k": 4,
+      "n": 4
+    },
+    "zulko__moviepy-1768": {
+      "teacher": false,
+      "k": 0,
+      "n": 4
+    }
+  },
+  "teacher_pass1": 0.32083333333333336,
+  "student_pass1": 0.36041666666666666,
+  "student_pass_at_n": 0.45,
+  "student_never": 132,
+  "student_never_ids": [
+    "adamchainz__flake8-comprehensions-553",
+    "agnostiqhq__covalent-1599",
+    "agnostiqhq__covalent-1886",
+    "airtai__faststream-2073",
+    "amoffat__sh-525",
+    "apiflask__apiflask-400",
+    "aristanetworks__anta-1136",
+    "aristanetworks__anta-739",
+    "aristanetworks__anta-919",
+    "audreyr__cookiecutter-729",
+    "benchopt__benchopt-524",
+    "benchopt__benchopt-697",
+    "bimmerconnected__bimmer_connected-695",
+    "blaze__dask-972",
+    "caikit__caikit-447",
+    "caikit__caikit-508",
+    "codeforphilly__chime-216",
+    "cogent3__cogent3-1650",
+    "cogent3__cogent3-2131",
+    "core-gatech-group__serpent-tools-4",
+    "crossgl__crosstl-260",
+    "ctfd__ctfd-899",
+    "cuthbertlab__music21-1346",
+    "d0c-s4vage__pfp-99",
+    "dask__dask-10734",
+    "dask__dask-jobqueue-563",
+    "dbt-athena__dbt-athena-440",
+    "djrobstep__sqlakeyset-100",
+    "drivendataorg__cloudpathlib-209",
+    "drivendataorg__cloudpathlib-224",
+    "ecmwf__earthkit-data-265",
+    "ethereum__web3.py-2023",
+    "getindata__kedro-kubeflow-27",
+    "google__google-api-python-client-347",
+    "google__jax-22541",
+    "googleapis__python-api-core-86",
+    "googleapis__python-bigquery-1937",
+    "googlecloudplatform__google-auth-library-python-262",
+    "gtalarico__pyairtable-268",
+    "gtalarico__pyairtable-381",
+    "hikari-py__hikari-1459",
+    "hikari-py__hikari-763",
+    "huggingface__huggingface_hub-3180",
+    "huggingface__transformers-36903",
+    "idsia__sacred-868",
+    "ipython__traitlets-630",
+    "ipython__traitlets-727",
+    "ishepard__pydriller-82",
+    "ishepard__pydriller-84",
+    "jazzband__tablib-596",
+    "jlowin__fastmcp-161",
+    "kayak__pypika-181",
+    "keras-team__keras-19459",
+    "keras-team__keras-20079",
+    "leshchenko1979__fast_bitrix24-178",
+    "liampauling__flumine-200",
+    "liampauling__flumine-546",
+    "litestar-org__litestar-4108",
+    "mandarons__icloud-drive-docker-108",
+    "martinthoma__flake8-simplify-122",
+    "myremylar__pygame_gui-570",
+    "natcap__invest-1895",
+    "ntnu-ihb__pythonfmu-158",
+    "oasis-open__cti-stix-validator-10",
+    "openmined__pysyft-232",
+    "openmined__pysyft-2549",
+    "opennmt__opennmt-tf-515",
+    "oscal-compass__compliance-trestle-1577",
+    "packit-service__packit-871",
+    "pandas-dev__pandas-56237",
+    "pandas-dev__pandas-60311",
+    "patrick-kidger__equinox-993",
+    "pdm-project__pdm-3575",
+    "pre-commit__pre-commit-1319",
+    "prkumar__uplink-229",
+    "py-cov-action__python-coverage-comment-action-286",
+    "pybamm-team__pybamm-780",
+    "pyccel__pyccel-2015",
+    "pyccel__pyccel-2031",
+    "pycqa__bandit-765",
+    "pycqa__bandit-798",
+    "pycqa__docformatter-104",
+    "pycqa__pyflakes-479",
+    "pyfar__pyfar-54",
+    "pyfar__pyfar-649",
+    "pyg-team__pytorch_geometric-7654",
+    "pytest-dev__pytest-xdist-1026",
+    "python-attrs__attrs-1117",
+    "python-attrs__attrs-877",
+    "python__bedevere-617",
+    "pyvrp__pyvrp-287",
+    "pyvrp__pyvrp-436",
+    "qiskit__qiskit-ibm-runtime-707",
+    "qiskit__qiskit-terra-7942",
+    "quantum-accelerators__quacc-2587",
+    "quora__pyanalyze-315",
+    "quora__pyanalyze-746",
+    "reata__sqllineage-223",
+    "reata__sqllineage-235",
+    "rhayes777__pyautofit-1080",
+    "s-knibbs__dataclasses-jsonschema-77",
+    "s-knibbs__dataclasses-jsonschema-86",
+    "samuelcolvin__pydantic-1737",
+    "samuelcolvin__pydantic-2057",
+    "sanic-org__sanic-2302",
+    "scikit-build__scikit-build-core-640",
+    "scoutapp__scout_apm_python-656",
+    "senth__minecraft-mod-manager-82",
+    "simpeg__simpeg-1621",
+    "slackapi__python-slack-sdk-1061",
+    "slackapi__python-slack-sdk-1374",
+    "spacetelescope__asdf-811",
+    "spikeinterface__spikeinterface-3120",
+    "spikeinterface__spikeinterface-3180",
+    "spikeinterface__spikeinterface-961",
+    "stellar__django-polaris-711",
+    "stingraysoftware__stingray-289",
+    "stranger6667__postmarker-191",
+    "takluyver__flit-234",
+    "tobikodata__sqlmesh-2903",
+    "tornadoweb__tornado-3436",
+    "tox-dev__sphinx-autodoc-typehints-279",
+    "tox-dev__sphinx-autodoc-typehints-468",
+    "tox-dev__sphinx-autodoc-typehints-482",
+    "twisted__towncrier-696",
+    "unleash__unleash-client-python-285",
+    "vacanza__holidays-2502",
+    "virtuslab__git-machete-350",
+    "virtuslab__git-machete-463",
+    "wtforms__wtforms-721",
+    "xknx__xknx-1502",
+    "zulko__moviepy-1768"
+  ],
+  "teacher_on_student_never": 5,
+  "teacher_on_student_never_ids": [
+    "jlowin__fastmcp-161",
+    "kayak__pypika-181",
+    "python__bedevere-617",
+    "s-knibbs__dataclasses-jsonschema-77",
+    "stranger6667__postmarker-191"
+  ],
+  "teacher_lost_student_always": 12,
+  "teacher_lost_student_always_ids": [
+    "aaugustin__websockets-543",
+    "azure__walinuxagent-1120",
+    "edgi-govdata-archiving__wayback-140",
+    "gtalarico__pyairtable-416",
+    "jlowin__fastmcp-287",
+    "materials-consortia__optimade-python-tools-586",
+    "napalm-automation__napalm-2152",
+    "natcap__invest-1530",
+    "pandas-dev__pandas-61154",
+    "s-knibbs__dataclasses-jsonschema-135",
+    "slackapi__python-slack-sdk-1262",
+    "wtforms__wtforms-548"
+  ],
+  "required_on_student_never": 20,
+  "difference": -9.5,
+  "interval": [
+    -19.25,
+    0.0
+  ],
+  "criteria": {
+    "pass1_at_least_student_pass_at_n": false,
+    "solves_15pct_of_student_never": false,
+    "useful": false
+  },
+  "teacher_cost": {
+    "runs": 240,
+    "timeouts": 9,
+    "l4_seconds": {
+      "count": 240,
+      "median": 397.0979269197106,
+      "p90": 970.7603865415546
+    },
+    "tool_calls": {
+      "count": 240,
+      "median": 62.5,
+      "p90": 150.0
+    },
+    "output_tokens": {
+      "count": 240,
+      "median": 8939.0,
+      "p90": 24456.0
+    }
+  },
+  "student_cost": {
+    "runs": 960,
+    "timeouts": 7,
+    "l4_seconds": {
+      "count": 960,
+      "median": 212.59903695829865,
+      "p90": 622.0908139988255
+    },
+    "tool_calls": {
+      "count": 960,
+      "median": 15.0,
+      "p90": 50.0
+    },
+    "output_tokens": {
+      "count": 960,
+      "median": 6313.0,
+      "p90": 18496.0
+    }
+  }
+}
