@@ -126,3 +126,92 @@ def test_owned_script_permission_excludes_dynamic_conditional_or_parent_paths(he
     from gemma4_agent.trajectories.read_scope import leading_temporary_script
 
     assert not leading_temporary_script(header + " <<'EOF'\nprint('example')\nEOF")
+
+
+@pytest.fixture
+def owned_nested_scripts() -> dict:
+    return {
+        "tool": "run_command",
+        "arguments": {
+            "command": "mkdir -p /tmp/nk && cat > /tmp/nk/settings.py <<'EOF'\n"
+            "DATABASES = {}\nEOF\ncat > /tmp/nk/check.py <<'EOF'\n"
+            "assert public_api()\nEOF\npython /tmp/nk/check.py"
+        },
+        "result": {"status": "ok", "exit_code": 0, "stdout": ""},
+    }
+
+
+def test_created_nested_scripts_allow_only_their_own_directory_metadata(
+    owned_nested_scripts: dict,
+) -> None:
+    read = {
+        "tool": "run_command",
+        "arguments": {
+            "command": "ls -la /tmp/nk/ && head -3 /tmp/nk/settings.py && cat /tmp/nk/check.py"
+        },
+        "result": {"status": "ok", "exit_code": 0, "stdout": "observed files"},
+    }
+    check_read_scope([owned_nested_scripts, read], set())
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope([read, owned_nested_scripts], set())
+    failed_setup = {
+        **owned_nested_scripts,
+        "result": {
+            "status": "error",
+            "error_type": "CommandError",
+            "details": {"exit_code": 1, "stderr": "mkdir: Permission denied"},
+        },
+    }
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope([failed_setup, read], set())
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope(
+            [failed_setup, {**read, "arguments": {"command": "ls -la /tmp/nk"}}], set()
+        )
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "ls /tmp",
+        "ls /tmp/other",
+        "ls /tmp/nk/child",
+        "ls -R /tmp/nk",
+        "ls -laR /tmp/nk",
+        "ls --recursive /tmp/nk",
+        "ls --recurs /tmp/nk",
+        "ls --dereference --recursive /tmp/nk",
+        "find /tmp/nk -name '*.py'",
+        "grep -r needle /tmp/nk",
+        "cat /tmp/nk/foreign.py",
+        "head /tmp/nk/.secret",
+        "ls -la /tmp/nk && cat /usr/local/lib/python3.12/site-packages/source.py",
+        "ls -la /tmp/nk && cat /tmp/nk/foreign.py",
+    ],
+)
+def test_owned_directory_listing_never_grants_contents_or_other_directories(
+    owned_nested_scripts: dict, command: str
+) -> None:
+    read = {
+        "tool": "run_command",
+        "arguments": {"command": command},
+        "result": {"status": "ok", "exit_code": 0, "stdout": "source"},
+    }
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope([owned_nested_scripts, read], set())
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        "mkdir -p /tmp/nk && cat > /tmp/foreign.py",
+        "mkdir -p /tmp/nk && cat > /tmp/nk/../foreign.py",
+        "mkdir -p /tmp/nk/../other && cat > /tmp/other/check.py",
+        "mkdir -p $DIRECTORY && cat > /tmp/nk/check.py",
+        "false && mkdir -p /tmp/nk && cat > /tmp/nk/check.py",
+    ],
+)
+def test_mkdir_prefix_cannot_claim_unrelated_or_conditional_script(header: str) -> None:
+    from gemma4_agent.trajectories.read_scope import leading_temporary_script
+
+    assert not leading_temporary_script(header + " <<'EOF'\nprint('example')\nEOF")

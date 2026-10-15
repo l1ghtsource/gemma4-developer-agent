@@ -7,27 +7,38 @@ from typing import Any
 from gemma4_agent.trajectories.shell_probes import ProbeSource, command_probe_dependencies
 
 
-def leading_temporary_script(command: str) -> set[str]:
+def leading_temporary_script(command: str, *, directory_setup_succeeded: bool = True) -> set[str]:
     """Recognize ownership of a leading literal heredoc, not its behavioral assertions."""
     lines = command.strip().splitlines()
     if not lines:
         return set()
     match = re.fullmatch(
         r"(?:cd\s+(?P<cwd>/(?:tmp|workspace)(?:/[\w.-]+)*)\s*&&\s*)?"
+        r"(?:mkdir\s+-p\s+(?P<directory>/tmp/[\w./-]+)\s*&&\s*)?"
         r"cat\s*>\s*(?P<path>[\w./-]+\.py)\s*<<\s*"
         r"(?P<quote>['\"])(?P<delimiter>\w+)(?P=quote)\s*",
         lines[0],
     )
     if not match or match["delimiter"] not in lines[1:]:
         return set()
-    if ".." in (match["path"] + "/" + (match["cwd"] or "")).split("/"):
+    if match["directory"] and not directory_setup_succeeded:
+        return set()
+    if ".." in (
+        match["path"] + "/" + (match["cwd"] or "") + "/" + (match["directory"] or "")
+    ).split("/"):
         return set()
     path = posixpath.normpath(posixpath.join(match["cwd"] or "/workspace", match["path"]))
+    if match["directory"] and posixpath.normpath(match["directory"]) != posixpath.dirname(path):
+        return set()
     return {path} if path.startswith("/tmp/") else set()
 
 
 def literal_investigation_paths(command: str) -> list[str]:
     """Recognize literal shell reader paths, not interpreter execution or quoted search patterns."""
+    return [path for path, _ in _literal_investigations(command)]
+
+
+def _literal_investigations(command: str) -> list[tuple[str, bool]]:
     if any(value in command for value in ("\n", "\r", "`", "<", ">")):
         return []
     try:
@@ -41,7 +52,7 @@ def literal_investigation_paths(command: str) -> list[str]:
                 parts[-1].append(token)
     except ValueError:
         return []
-    paths: list[str] = []
+    paths: list[tuple[str, bool]] = []
     directory = "/workspace"
     for args in parts:
         if not args:
@@ -92,8 +103,14 @@ def literal_investigation_paths(command: str) -> list[str]:
             index += 1
         if program in {"grep", "rg", "sed"} and not explicit_patterns and "--files" not in args:
             operands = operands[1:]
+        metadata_only = program == "ls" and all(
+            not value.startswith("-")
+            or value in {"--all", "--almost-all", "--directory", "--human-readable"}
+            or re.fullmatch(r"-[aAlhd1]+", value)
+            for value in args[1:]
+        )
         paths.extend(
-            posixpath.normpath(posixpath.join(directory, value))
+            (posixpath.normpath(posixpath.join(directory, value)), metadata_only)
             for value in operands
             if not any(char in value for char in "$`><")
         )
@@ -106,26 +123,37 @@ def check_read_scope(ledger: list[dict[str, Any]], allowed_probes: set[str]) -> 
     probe_folders = {posixpath.dirname(path) for path in allowed if path.startswith("/tmp/checks/")}
     scripts: dict[str, ProbeSource] = {}
     owned_scripts: set[str] = set()
+    owned_directories: set[str] = set()
     for index, row in enumerate(ledger):
         result = row["result"]
         if result.get("status") != "ok" or result.get("exit_code", 0) != 0:
             if row["tool"] == "run_command" and result.get("error_type") == "CommandError":
                 command_probe_dependencies(row["arguments"].get("command", ""), scripts, index)
                 owned_scripts.update(scripts)
-                owned_scripts.update(leading_temporary_script(row["arguments"].get("command", "")))
+                owned_scripts.update(
+                    leading_temporary_script(
+                        row["arguments"].get("command", ""), directory_setup_succeeded=False
+                    )
+                )
             continue
         if row["tool"] == "read_file":
-            paths = [posixpath.normpath(posixpath.join("/workspace", row["arguments"]["filepath"]))]
+            paths = [
+                (
+                    posixpath.normpath(posixpath.join("/workspace", row["arguments"]["filepath"])),
+                    False,
+                )
+            ]
         elif row["tool"] == "run_command":
-            paths = literal_investigation_paths(row["arguments"].get("command", ""))
+            paths = _literal_investigations(row["arguments"].get("command", ""))
         else:
             continue
-        for path in paths:
+        for path, metadata_only in paths:
             if (
                 path != "/workspace"
                 and not path.startswith("/workspace/")
                 and path not in allowed
                 and path not in owned_scripts
+                and not (metadata_only and path in owned_directories)
                 and not any(
                     path == folder or path.startswith(folder + "/") for folder in probe_folders
                 )
@@ -137,4 +165,13 @@ def check_read_scope(ledger: list[dict[str, Any]], allowed_probes: set[str]) -> 
         if row["tool"] == "run_command":
             command_probe_dependencies(row["arguments"].get("command", ""), scripts, index)
             owned_scripts.update(scripts)
-            owned_scripts.update(leading_temporary_script(row["arguments"].get("command", "")))
+            leading = leading_temporary_script(row["arguments"].get("command", ""))
+            owned_scripts.update(leading)
+            created_here = leading | {
+                path for path, source in scripts.items() if index in source.dependencies
+            }
+            owned_directories.update(
+                posixpath.dirname(path)
+                for path in created_here
+                if posixpath.dirname(path) != "/tmp"
+            )

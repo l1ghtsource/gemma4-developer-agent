@@ -60,6 +60,8 @@ Use a focused existing suite to preserve neighboring behavior. Capture exact fai
 identities/causes when comparing base and patched runs; equal failure counts do not
 prove identical failures. Avoid repeated broad tests and environment-repair loops.
 Do not pipe failing tests into tail without preserving their real exit status.
+Run pytest directly, or save its output, capture its status immediately, display
+the relevant log lines and exit with that captured status.
 Never call a subset the full suite, or classify an error as credentials/environment
 without visible evidence. If setup blocks tests, keep that limitation factual.
 Reuse existing test fixtures where practical. Write a small /tmp check once and

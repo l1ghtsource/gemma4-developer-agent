@@ -166,6 +166,11 @@ Mechanical literal differences in edit arguments help reviewers inspect lost nam
 they do not establish a global deletion or forbid justified removals/renames.
 Leading quoted temporary-script heredocs with a literal `cd /tmp` establish read
 ownership of their relative path, without granting behavioral-check credit.
+A leading literal `mkdir -p /tmp/name && cat > /tmp/name/check.py` also establishes
+that exact script's read ownership. A nonrecursive `ls` may list the immediate
+directory of an earlier owned script, excluding `/tmp` itself. This permits file
+metadata only; recursive listings, directory searches and unowned neighboring files
+remain outside scope. These permissions do not establish a successful behavior check.
 
 Literal comparison metadata may vary only in whitespace between identical Python
 tokens; original targets are unchanged. An adjacent explicit `False` is bound to
