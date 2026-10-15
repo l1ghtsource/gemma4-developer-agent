@@ -82,3 +82,11 @@ def test_invalid_arguments_remain_owned_by_the_public_tool_adapter(missing: str)
     arguments[missing] = None
     function["arguments"] = json.dumps(arguments)
     check_table_retention("Add italic.", message)
+
+
+def test_historical_parsed_arguments_get_the_same_retention_decision() -> None:
+    message = edit("|blue|blink|", "|blue|italic|")
+    function = message["tool_calls"][0]["function"]
+    function["arguments"] = json.loads(function["arguments"])
+    with pytest.raises(ValueError, match="blink"):
+        check_table_retention("Add italic.", message)

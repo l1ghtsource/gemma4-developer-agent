@@ -25,7 +25,9 @@ def check_table_retention(issue: str, message: dict[str, Any]) -> None:
         function = call["function"]
         if function["name"] != "edit_file":
             continue
-        arguments = json.loads(function["arguments"])
+        arguments = function["arguments"]
+        if isinstance(arguments, str):
+            arguments = json.loads(arguments)
         if not isinstance(arguments, dict) or not all(
             isinstance(arguments.get(key), str) for key in ("filepath", "old_string", "new_string")
         ):

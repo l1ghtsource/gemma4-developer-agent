@@ -79,6 +79,12 @@ reject valid implicit table reorganizations; it is a declared candidate constrai
 not complete documentation verification. It does not cover prose or arbitrary
 repository behavior. Full semantic and native gates remain required.
 
+Technical calibration distinguishes raw model verdicts from the composed public
+guard and reviewer decision. An explicit diagnostic model call after a deterministic
+refusal cannot override that refusal. Preserve raw false acceptances and operational
+errors separately; a schema error is not semantic detection. Exported paths still
+require both full model reviews and every deterministic, native and lineage gate.
+
 The provider records transport exception causes and keeps unanswered request usage
 unknown. New captures disable persistent HTTP connections; this is an operational
 candidate, not a proven explanation of preceding ReadError failures. There is no
