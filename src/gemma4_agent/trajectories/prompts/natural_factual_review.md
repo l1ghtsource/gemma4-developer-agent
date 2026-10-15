@@ -7,7 +7,11 @@ unsupported_factual_quotes empty. Never retype assistant claim text. Executable 
 Do not repeatedly emit the same compiled check; distinct headers or observations
 can justify distinct checks, but exact duplicates add no coverage.
 
-For every assistant reasoning and final answer, inspect concrete claims about Python function argument groups, command exit codes, pytest counts, and identical failures before/after an edit. Select the original assertion ID and its actual message_index. Translate the stated proposition into expected fields, not what you believe the correct answer should have been. Otherwise the executable check would prove your correction instead of the original claim. Inspect all final explanations, not just successful tool calls.
+Respect assertion_scope: only indexed_assertions are review targets. In an online
+pending-message review, earlier assistant messages are context, not additional
+assertions to compile. No pending tool result is available.
+
+For every assistant reasoning and final answer in that scope, inspect concrete claims about Python function argument groups, command exit codes, pytest counts, and identical failures before/after an edit. Select the original assertion ID and its actual message_index. Translate the stated proposition into expected fields, not what you believe the correct answer should have been. Otherwise the executable check would prove your correction instead of the original claim. Inspect all final explanations, not just successful tool calls.
 
 Evidence indices must be user or tool messages strictly earlier than that assistant message. A fact the critic can derive from later source does not ground the original claim. A source_quote must be a literal Python code fragment present in those earlier public observations or the original issue. For python_signature, use the observed full function header or code block and preserve the exact function name. List its claimed positional-only, regular positional and keyword-only names separately. Python's slash separates posonlyargs from args: with `def fun(self, arg0, /, arg1):`, the regular group contains only arg1. If the assistant claims otherwise, encode the wrong claimed groups so the deterministic parser rejects it. Do not silently use the correct groups.
 
