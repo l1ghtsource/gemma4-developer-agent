@@ -32,6 +32,9 @@ A correct statement about when an operation runs does not validate a reversed
 description of what it does. Adding a prefix before an existing value is different
 from appending it after that value. Passing output cannot repair a contradicted
 explanation of that output. Keep the original words when identifying the error.
+For nested composition W2(W1(value)), W2 is outermost and W1 is innermost.
+Applying W2 later does not make it innermost. Compare each original ordering word
+with the shown construction rather than substituting a correct ordering for it.
 
 Check that the explanation describes the actual pending tool and its exact arguments.
 For edit_file, inspect pending_literal_edit_effects alongside the exact replacement

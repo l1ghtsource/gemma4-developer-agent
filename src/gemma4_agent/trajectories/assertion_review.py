@@ -29,7 +29,7 @@ class AssertionReview(StrictRecord):
 def assertion_review_request(
     messages: list[dict[str, Any]], message_index: int | None
 ) -> list[dict[str, str]]:
-    """Isolate original assertion fragments from other reasoning and compiler decisions."""
+    """Separate original evidence from untrusted discourse and compiler decisions."""
     from gemma4_agent.trajectories.factual_stage import evidence_brief_request
 
     sources = json.loads(evidence_brief_request(messages, message_index)[1]["content"])[
@@ -49,7 +49,20 @@ def assertion_review_request(
                 {
                     "assertions": assertions,
                     "evidence_sources": sources,
-                    "scope": "Only these unchanged assertion fragments and earlier user/tool evidence. Other assistant reasoning, pending actions, future observations, source-only briefs and all compiler/reviewer decisions are withheld.",
+                    "prior_assistant_scope_context": [
+                        {
+                            "message_index": index,
+                            "content": row.get("content", ""),
+                            "reasoning_content": row.get("reasoning_content", ""),
+                        }
+                        for index, row in enumerate(messages[:message_index])
+                        if row["role"] == "assistant"
+                        and (
+                            (row.get("content") or "").strip()
+                            or (row.get("reasoning_content") or "").strip()
+                        )
+                    ],
+                    "scope": "Unchanged target fragments and earlier user/tool evidence. Prior assistant language is separately marked untrusted discourse context only: never evidence, proof, executable source or a new observation. Pending actions, future observations, briefs and all compiler/reviewer decisions are withheld.",
                     "output_schema": AssertionReview.model_json_schema(),
                 },
                 ensure_ascii=False,

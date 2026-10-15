@@ -164,3 +164,16 @@ If these established distinct paths account for that complete count, do not refu
 a statement that another directory was unchanged merely for lacking a redundant
 read of that directory. Without this matching scope evidence, absence of a shown
 edit is insufficient. Inspect actual commands as well as edit results.
+
+Use python_prefix_order for an eligible explicit innermost/outermost wrapping claim
+when indexed_prefix_operations contains a matching earlier literal read_file/user
+source loop. Select its unchanged prefix_source_id, source_quote and source message;
+expected_wrapper_order must preserve the original stated word, not the correct
+answer. The wire binds those fields. The bounded AST check inspects a stable literal
+percent-format binding and simple loop that prefixes new format slots before the
+prior accumulator. It executes no repository code and proves this expression's
+construction order only, not observed behavior, tests, other clauses or all inputs.
+In W2(W1(value)), W2 is the outer wrapper and W1 the inner wrapper, regardless of
+which operation ran first. Do not route this eligible order clause through
+supported_nonprobeable or silently substitute outermost for an innermost assertion.
+Other source transformations stay outside this bounded mechanism.

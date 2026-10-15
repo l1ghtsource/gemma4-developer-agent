@@ -83,6 +83,22 @@ def bind_signature_sources(
     return variants
 
 
+def bind_probe_sources(
+    variant: dict[str, Any],
+    headers: list[dict[str, Any]],
+    messages: list[dict[str, Any]],
+    assertion_text: str,
+    prefix_operations: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    from gemma4_agent.trajectories.prefix_facts import bind_prefix_sources
+
+    return [
+        bound
+        for selected in bind_signature_sources(variant, headers, messages, assertion_text)
+        for bound in bind_prefix_sources(selected, prefix_operations, assertion_text)
+    ]
+
+
 def bound_fact_evidence(template: dict[str, Any], sources: list[dict[str, Any]]) -> dict[str, Any]:
     """Bind each metadata citation and executed-result pair to one actual public source."""
     variants = []

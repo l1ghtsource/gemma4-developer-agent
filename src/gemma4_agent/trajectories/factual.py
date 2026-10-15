@@ -25,6 +25,7 @@ class FactualClaim(StrictRecord):
         "tool_exception",
         "pytest_summary",
         "same_failed_ids",
+        "python_prefix_order",
     ]
     source_quote: str
     source_message_index: int | None = Field(default=None, ge=1)
@@ -35,6 +36,8 @@ class FactualClaim(StrictRecord):
     expected_exit_code: int | None
     expected_test_counts: dict[str, int]
     expected_failed_ids: list[str]
+    prefix_source_id: str = ""
+    expected_wrapper_order: Literal["innermost", "outermost"] | None = None
 
 
 class ExecutedResultQuote(StrictRecord):
@@ -84,6 +87,7 @@ def possible_probe_kinds(messages: list[dict[str, Any]]) -> list[str]:
         "tool_exception": r"\b[A-Za-z_]\w*(?:Error|Exception):[^\n]+",
         "pytest_summary": r"\b\d+\s+(?:tests?\s+)?(?:passed|failed|skipped|errors?|xfailed|xpassed)\b|\b\d+\s+(?:(?:ext|unit|integration|focused|existing|selected|pytest)\s+){0,2}tests?[^\n]{0,50}\bpass(?:es|ed)?\b",
         "same_failed_ids": r"\b(?:same|identical(?:ly)?|unchanged)\b[^\n]{0,160}\bfail\w*\b|\bfail\w*\b[^\n]{0,160}\b(?:same|identical(?:ly)?|unchanged)\b",
+        "python_prefix_order": r"\bwraps?\s+(?:innermost|outermost)\b",
     }
     return [kind for kind, cue in cues.items() if re.search(cue, text, re.I)]
 
@@ -265,7 +269,7 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
         raise ValueError("Fact cites unavailable, future or assistant evidence")
     evidence = [messages[index] for index in claim.evidence_indices]
     source_text = claim.source_quote
-    if claim.kind in {"python_signature", "tool_exception"}:
+    if claim.kind in {"python_signature", "tool_exception", "python_prefix_order"}:
         source_evidence = evidence
         if claim.source_message_index is not None:
             if claim.source_message_index not in claim.evidence_indices:
@@ -295,6 +299,36 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
             return quoted_comparison(claim.source_quote, claim_text)
         except LiteralContradiction as exc:
             raise FactualRejection(str(exc)) from exc
+    if claim.kind == "python_prefix_order":
+        from gemma4_agent.trajectories.prefix_facts import (
+            asserted_wrapper_order,
+            eligible_prefix_operations,
+            observed_prefix_operations,
+        )
+
+        operation = next(
+            (
+                row
+                for row in eligible_prefix_operations(
+                    claim_text, observed_prefix_operations(messages), claim.message_index
+                )
+                if row["source_id"] == claim.prefix_source_id
+            ),
+            None,
+        )
+        if operation is None or (
+            operation["source_quote"] != claim.source_quote
+            or operation["message_index"] != claim.source_message_index
+            or operation["message_index"] not in claim.evidence_indices
+            or asserted_wrapper_order(claim_text, operation["subject"])
+            != claim.expected_wrapper_order
+        ):
+            raise ValueError("Prefix probe changed the original order or earlier source binding")
+        if operation["actual_wrapper_order"] != claim.expected_wrapper_order:
+            raise FactualRejection(
+                "Observed percent-format slots prepend the new wrapper outside the prior accumulator"
+            )
+        return operation
     if claim.kind == "python_signature":
         check_argument_aliases(claim, evidence)
         source = textwrap.dedent(claim.source_quote).strip()
@@ -370,6 +404,7 @@ def factual_request(
     issue: str, messages: list[dict[str, Any]], policy: str, *, message_index: int | None = None
 ) -> list[dict[str, str]]:
     from gemma4_agent.trajectories.factual_schema import literal_python_headers
+    from gemma4_agent.trajectories.prefix_facts import observed_prefix_operations
 
     if message_index is not None:
         if not 2 <= message_index < len(messages) or messages[message_index]["role"] != "assistant":
@@ -388,6 +423,7 @@ def factual_request(
                     ],
                     "indexed_public_evidence": indexed_public_evidence(messages),
                     "indexed_python_headers": literal_python_headers(messages),
+                    "indexed_prefix_operations": observed_prefix_operations(messages),
                     "indexed_assertions": [
                         row
                         for row in indexed_assertions(messages)
@@ -545,7 +581,7 @@ def indexed_assertions(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
         for index, message in enumerate(messages)
         if message["role"] == "assistant"
         for field in ["reasoning_content", "content"]
-        for part, fragment in enumerate(re.split(r"(?<=[.!?])\s+|\n+", message.get(field, "")))
+        for part, fragment in enumerate(re.split(r"(?<=[.!?])\s+|\n+", message.get(field) or ""))
         if len(fragment.strip()) >= 4
     ]
 
@@ -612,10 +648,18 @@ def assertion_probe_kinds(quote: str, earlier: list[dict[str, Any]]) -> list[str
     kinds = [
         kind
         for kind in possible_probe_kinds([{"role": "assistant", "content": quote}])
-        if kind != "python_signature"
+        if kind not in {"python_signature", "python_prefix_order"}
     ]
     if argument_value_assertion(quote, earlier):
         kinds.insert(0, "python_signature")
+    if re.search(r"\bwraps?\s+(?:innermost|outermost)\b", quote, re.I):
+        from gemma4_agent.trajectories.prefix_facts import (
+            eligible_prefix_operations,
+            observed_prefix_operations,
+        )
+
+        if eligible_prefix_operations(quote, observed_prefix_operations(earlier), len(earlier)):
+            kinds.append("python_prefix_order")
     return kinds
 
 

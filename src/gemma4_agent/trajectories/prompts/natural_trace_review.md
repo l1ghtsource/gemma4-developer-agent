@@ -45,6 +45,9 @@ direction. Evidence for a correct first clause does not support a second clause
 that reverses the visible operation. An output may match the revised assertion
 while the verbal explanation of its order remains wrong. Identify that concrete
 contradiction rather than silently interpreting the opposite meaning.
+For nested composition W2(W1(value)), W2 is outermost and W1 is innermost.
+Applying W2 later does not make it innermost; keep application order distinct from
+nesting position when comparing the original assertion with its earlier evidence.
 
 Keep real useful failure-and-recovery demonstrations. Repeated diagnosis, dead-end
 navigation and unrelated setup loops reduce quality; reject substantial pointless

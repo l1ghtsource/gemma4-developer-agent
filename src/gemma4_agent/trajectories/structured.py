@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from unidiff import PatchSet
 
 from gemma4_agent.trajectories.contracts import CollectionConfig
-from gemma4_agent.trajectories.factual_schema import bind_signature_sources, bound_fact_evidence
+from gemma4_agent.trajectories.factual_schema import bind_probe_sources, bound_fact_evidence
 
 
 def parse_stage_record[T: BaseModel](model: type[T], text: str) -> T:
@@ -103,11 +103,12 @@ def stage_response_format(
             elif kind == "same_failed_ids":
                 fields["expected_failed_ids"]["minItems"] = 1
             variants.extend(
-                bind_signature_sources(
+                bind_probe_sources(
                     variant,
                     payload["indexed_python_headers"],
                     payload["public_trajectory"],
                     "\n".join(quotes),
+                    payload.get("indexed_prefix_operations", []),
                 )
             )
         if variants:
@@ -140,11 +141,12 @@ def stage_response_format(
                     elif kind == "same_failed_ids":
                         fields["expected_failed_ids"]["minItems"] = 1
                     indexed_variants.extend(
-                        bind_signature_sources(
+                        bind_probe_sources(
                             variant,
                             payload["indexed_python_headers"],
                             payload["public_trajectory"],
                             row["text"],
+                            payload.get("indexed_prefix_operations", []),
                         )
                     )
                 variant = deepcopy(definitions["SupportedPublicFact"])

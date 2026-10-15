@@ -208,8 +208,11 @@ rewrite responses or establish a reproduced paper result.
 
 The opt-in `independent_assertion_review` adds a separate per-message factual
 judgment before the compiler. It sees the exact indexed fragments and earlier
-user/tool evidence, without other assistant reasoning, pending actions, briefs or
-compiler decisions. Every fragment needs one ordered assessment, with bound actual
+user/tool evidence. Earlier original assistant language is separately marked
+untrusted discourse context, to resolve references and bounded scope; it cannot
+be cited as evidence, proof, executable source or a new observation. Pending actions,
+future observations, briefs and compiler decisions remain withheld.
+Every fragment needs one ordered assessment, with bound actual
 citations for support or contradiction. Questions, plans and hypotheses remain
 distinct from observed factual claims. The controller requires agreement with the
 unchanged compiler result; neither original answer is rewritten or overridden.
@@ -229,6 +232,21 @@ No status or outcome is fabricated. Wire alternatives require actual citations f
 supported/contradicted assertion assessments and bind explicit exit-code expected
 values to the original assertion, never to the observed result. These are shared
 technical candidates; old outputs remain unchanged and all actual gates still apply.
+
+The bounded `python_prefix_order` probe indexes one exact contiguous earlier
+issue/read_file source region containing a stable literal percent-format binding
+and a simple loop that places new slots before the prior accumulator. It binds
+the original innermost/outermost word, source ID and source message in the wire
+schema. No generated command, edit argument, critic note or JSON transport is
+executable source. Unsupported format widths, reassigned formats and nested scope
+definitions remain outside coverage. The checker parses AST and positional format
+slots without executing repository code; it establishes the shown construction
+order, not runtime behavior, tests or arbitrary transformations. In W2(W1(value)),
+W2 is outermost regardless of when it runs. Other clauses still need independent
+semantic checks. The mechanism uses Python's documented
+[percent-format slots](https://docs.python.org/3.13/library/stdtypes.html#printf-style-string-formatting)
+and [AST parsing](https://docs.python.org/3.13/library/ast.html#ast.parse).
+Old outcomes are never repaired or promoted after this shared checker change.
 
 This candidate draws an architectural distinction also relevant to
 [HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent

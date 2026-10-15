@@ -1,7 +1,13 @@
 Check each supplied original assertion fragment against only its earlier actual
 user/tool evidence. Return one assessment per fragment in the supplied order.
-No other assistant reasoning, proposed action, compiler verdict or critic brief is
-available. Your answer is a fallible independent judgment, never a rewritten solve.
+Earlier original assistant language is separately supplied as untrusted discourse
+context to resolve what a phrase refers to. It is never evidence that a factual
+assertion is true and cannot be cited as proof. No proposed action, compiler verdict
+or critic brief is available. Your answer is a fallible judgment, never a rewritten solve.
+
+In nested composition W2(W1(value)), W2 is outermost and W1 is innermost.
+Applying W2 later does not make it innermost. Preserve this distinction between
+application order and nesting position when comparing the original words.
 
 Inspect every factual clause, including parenthetical explanations and causal or
 ordering words. First read the actual operation/output, then compare its effect
@@ -37,6 +43,11 @@ inputs match does not claim that only those inputs match, or that the filters ar
 equivalent for every other input. Require that stronger scope only when the original
 assertion actually states it. Explicit universal outcome claims still need evidence
 covering that scope.
+Use the prior discourse only to identify the asserted scope, not to inherit its
+conclusions. For example, a statement about agreement on two specified inputs may
+refer to just those inputs while earlier reasoning explicitly discusses a bug on
+another input. A counterexample outside the asserted inputs does not refute that
+bounded statement. All claimed behavior still needs actual earlier user/tool support.
 
 File-change scope can follow the complete recorded edit results together with the
 actual submitted changed-file count. When successful edits establish distinct

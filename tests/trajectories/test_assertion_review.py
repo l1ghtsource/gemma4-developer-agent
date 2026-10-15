@@ -44,7 +44,7 @@ def assertion_messages() -> list[dict]:
     ]
 
 
-def test_assertion_context_keeps_exact_targets_but_excludes_other_reasoning_and_judgments(
+def test_assertion_context_separates_prior_language_from_evidence_and_excludes_future_actions(
     assertion_messages: list[dict],
 ) -> None:
     request = assertion_review_request(assertion_messages, 4)
@@ -54,11 +54,12 @@ def test_assertion_context_keeps_exact_targets_but_excludes_other_reasoning_and_
         "Check that next.",
     ]
     assert "prefix + result" in json.dumps(payload["evidence_sources"])
+    assert "OTHER_ASSISTANT_ASSERTION" in json.dumps(payload["prior_assistant_scope_context"])
+    assert "OTHER_ASSISTANT_ASSERTION" not in json.dumps(payload["evidence_sources"])
     assert not any(
         word in json.dumps(request)
         for word in [
             "SYSTEM_POLICY_NOT_EVIDENCE",
-            "OTHER_ASSISTANT_ASSERTION",
             "PENDING_ACTION",
             "FUTURE_RESULT",
         ]
@@ -77,6 +78,15 @@ def test_assertion_context_keeps_exact_targets_but_excludes_other_reasoning_and_
         r["properties"]["message_index"]["const"] < 4
         for r in schema["$defs"]["PublicFactQuote"]["anyOf"]
     )
+
+
+def test_tool_only_assistant_rows_with_null_language_do_not_break_scope_context(
+    assertion_messages: list[dict],
+) -> None:
+    assertion_messages[2]["content"] = None
+    assertion_messages[2]["reasoning_content"] = None
+    payload = json.loads(assertion_review_request(assertion_messages, 4)[-1]["content"])
+    assert payload["prior_assistant_scope_context"] == []
 
 
 @pytest.fixture

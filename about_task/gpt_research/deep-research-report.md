@@ -247,6 +247,16 @@ fully shaped and identity-matched legacy command results, and bind required
 citations and stated exit values in the wire schema. Keep every unchanged control
 and the original compiler's independent veto. No fixture is data quality evidence.
 
+The complete-evidence revision completed46/49 controls with198 known fresh calls,
+zero unknown requests and no public, selection or native work. Both original
+wrong-direction assertions were again accepted by both critics; the bounded
+zero/float statement was over-read as global equivalence. Preserve every raw
+judgment and all costs. Next test a narrow, source-bound percent-format prefix
+order probe and separately marked prior native language for discourse scope only.
+Earlier assistant language cannot become evidence or a solver observation. Keep
+all49 factual and23 public case data unchanged, preserve the independent vetoes
+and require fresh actual gates before any native comparison or research pilot.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

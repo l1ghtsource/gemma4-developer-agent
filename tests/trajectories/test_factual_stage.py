@@ -120,5 +120,6 @@ def test_critic_notes_cannot_become_source_or_executable_headers(messages: list[
     )
     assert annotated["indexed_public_evidence"] == baseline["indexed_public_evidence"]
     assert annotated["indexed_python_headers"] == baseline["indexed_python_headers"]
+    assert annotated["indexed_prefix_operations"] == baseline["indexed_prefix_operations"]
     assert annotated["public_trajectory"] == baseline["public_trajectory"]
     assert "invented" not in json.dumps(annotated["indexed_python_headers"])
