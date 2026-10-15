@@ -42,6 +42,11 @@ reproducer; that sentence does not say pytest already ran or is included in this
 particular command. In contrast, "This command runs the reproducer and pytest"
 explicitly describes this call and is false if pytest is absent. Preserve this
 distinction even when the plan does not spell out the word "later".
+"Now verify with the README reproducer and run the test suite" has the same
+multi-step-plan meaning: the current action can run the reproducer and a subsequent
+action can run pytest. Reject "this call runs both" when the action omits one, or
+"both have passed" without both earlier results. Do not require every future
+action in a plan to appear inside the current tool call.
 Reject a plan to read a particular source window when the action reads a different
 window, or copied rationale about reading source when the action lists tests/docs.
 Equal failure counts cannot establish equal test identities or causes. Missing output

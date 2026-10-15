@@ -190,6 +190,18 @@ keeps both unchanged arms and freshly executes every stage; diagnostic outcomes 
 experts are not reused. Neither fixture acceptance nor native tests alone certify
 reasoning, and no new training is authorized.
 
+The completed fresh pilot has48/48 outcomes:0/24 fixed and1/24 selected qualify under
+both independent audits. Selection costs3735 calls versus2465. Its sole positive
+contains real reasoning and successful replay/native checks, but critic decisions
+about hypotheses and multi-step testing plans are inconsistent. Fixed paths often
+overrun budgets; selected paths also recall unavailable upstream solutions or fail
+evidence serialization. No method is promoted. Preserve the complete matched
+decision and automatic verdicts. Test source/message/range-bound citations with an
+explicit same-call executed-result pair, epistemic positive/negative controls and a
+public memory-free solving policy in the next immutable capability revision before
+fresh research or scale. Operational native setup failures remain separate from
+teacher patch errors. No SFT is authorized.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

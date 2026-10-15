@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from unidiff import PatchSet
 
 from gemma4_agent.trajectories.contracts import CollectionConfig
+from gemma4_agent.trajectories.factual_schema import bound_fact_evidence
 
 
 def parse_stage_record[T: BaseModel](model: type[T], text: str) -> T:
@@ -53,16 +54,10 @@ def stage_response_format(
             definitions["SupportedPublicFact"]["properties"]["message_index"]["enum"] = properties[
                 "message_index"
             ]["enum"]
-            definitions["PublicFactQuote"]["properties"]["message_index"]["enum"] = [
-                message["message_index"]
-                for message in payload["public_trajectory"]
-                if message["role"] in {"system", "user", "tool"}
-            ]
             sources = payload["indexed_public_evidence"]
-            proof = definitions["PublicFactQuote"]
-            proof["properties"]["quote"]["maxLength"] = 0
-            proof["properties"]["source_id"]["enum"] = [row["source_id"] for row in sources]
-            proof["required"] = ["message_index", "source_id", "first_line", "last_line"]
+            definitions["PublicFactQuote"] = bound_fact_evidence(
+                definitions["PublicFactQuote"], sources
+            )
         variants = []
         for (index, kind), quotes in probe_quote_options(payload["public_trajectory"]).items():
             variant = deepcopy(definitions["FactualClaim"])

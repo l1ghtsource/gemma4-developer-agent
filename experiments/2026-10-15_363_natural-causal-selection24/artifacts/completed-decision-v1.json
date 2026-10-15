@@ -1,0 +1,106 @@
+{
+  "schema": "completed_natural_paired_pilot_decision_v1",
+  "analysis_sha256": "6a2aae592b53980e6e544337ccd93004e355643a874d60cedffc36c60587d091",
+  "all48_outcomes_reviewed": true,
+  "automatic_accepted": {
+    "fixed": 0,
+    "prefix_selected": 1
+  },
+  "matched": {
+    "gains": 1,
+    "losses": 0,
+    "both": 0,
+    "neither": 23
+  },
+  "method_winner": null,
+  "reason": "One selected acceptance versus zero fixed, with materially higher factory cost and inconsistent critic calibration, is insufficient for a robust winner or scale.",
+  "stage_costs": {
+    "fixed": {
+      "private_expert": {
+        "calls": 720,
+        "prompt_tokens": 13487063,
+        "completion_tokens": 293349
+      },
+      "public_solver": {
+        "calls": 1499,
+        "prompt_tokens": 19028011,
+        "completion_tokens": 319649
+      },
+      "eligibility": {
+        "calls": 27,
+        "prompt_tokens": 358185,
+        "completion_tokens": 9682
+      },
+      "public_reviews": {
+        "calls": 219,
+        "prompt_tokens": 2956704,
+        "completion_tokens": 32474
+      }
+    },
+    "prefix_selected": {
+      "private_expert": {
+        "calls": 730,
+        "prompt_tokens": 15012580,
+        "completion_tokens": 283577
+      },
+      "public_solver": {
+        "calls": 1071,
+        "prompt_tokens": 10873690,
+        "completion_tokens": 302689
+      },
+      "eligibility": {
+        "calls": 26,
+        "prompt_tokens": 354356,
+        "completion_tokens": 8701
+      },
+      "public_reviews": {
+        "calls": 1908,
+        "prompt_tokens": 39374906,
+        "completion_tokens": 400314
+      }
+    }
+  },
+  "all_costs_complete": true,
+  "unknown_requests": 0,
+  "all_fresh_calls": 6200,
+  "copied_research_experts": 0,
+  "research_context": "First24 source-order tasks from a development-exposed1000 cohort; four overlap earlier diagnostic IDs. Adaptive research, not blind quality.",
+  "per_item_mechanisms": {
+    "django-commons__django-cookie-consent-122": "Budget and actual natural-key native failures; selected attempts recall upstream/Django serializer conventions or overrun. Keep controller-only contract ambiguity from v24; no hidden tuple convention enters solver.",
+    "tirth8205__code-review-graph-754": "Fixed context overruns; selection has unpaired executed evidence, custom-language hypotheses over-read as facts and later context exhaustion.",
+    "websocket-client__websocket-client-1063": "Actual invalid-cookie native failure, fabricated standard-library/upstream implementations and selected budget exhaustion.",
+    "guardrails-ai__guardrails-1403": "Fixed output/runtime overruns; selected paths reject unsupported explanations or exhaust budget. Inspect all saved raw candidate reasons in completed analysis.",
+    "Python-roborock__python-roborock-968": "Fixed context overruns; selected paths invent or recall unavailable device commands/upstream PRs rather than execute public probes.",
+    "calibrain__shelfmark-1309": "All expert native attempts fail operationally before tests: execnet/xdist cannot start threads. No passing original is established; this is not proof the teacher patch is wrong.",
+    "aerleon__aerleon-377": "Real native-positive IPv4/IPv6 guard correction. Original explanations overstate branch/edit scope; other factual refusals mistake a limitation or future check for a concrete unsupported fact. Selected metadata omits real paired command evidence or changes asserted failure IDs.",
+    "dbt-checkpoint__dbt-checkpoint-354": "Fixed output overruns; selected paths invent installed-package or historical-version explanations and later exhaust budget.",
+    "googlecolab__google-colab-cli-65": "Fixed context/output overruns; selected refusals retain their actual raw semantic and budget evidence.",
+    "john-kurkowski__tldextract-383": "All expert native attempts fail operationally at conftest import of generated tldextract._version. No passing original; do not count as demonstrated wrong patch.",
+    "bwhmather__ssort-108": "Native-positive positional-only binding patches still have wrong explicit AST values, fabricated base-failure history or unavailable language-version facts. Selected compiler sometimes silently repairs expected AST metadata and aborts technically.",
+    "yanyongyu__githubkit-247": "Fixed runtime/output overruns; selected candidates repeatedly recall unobserved upstream transport/client designs and versions.",
+    "sgl-project__genai-bench-163": "Independent eligibility judges disagree on solution disclosure. Selected path has invalid exception metadata and unobserved transport API claims; preserve both judgments and all planned outcomes.",
+    "hunyadi__md2conf-287": "Fixed native failures in converter-version hash contract; selected refusal and mismatched failure-identity metadata. No withheld hash convention transferred.",
+    "aws__aws-sdk-pandas-3488": "Fixed output/runtime overruns; selected candidates speculate about pandas/Arrow internals and upstream PRs instead of bounded behavior checks.",
+    "mrexodia__ida-pro-mcp-478": "Fixed output overruns; selected all-refused paths and invalid indexed source/range metadata.",
+    "3YOURMIND__django-migration-linter-300": "Documentation-only demonstrations conflict with the existing production-source gate. Preserve native/issue alignment review and failures; selected paths also recall unobserved upstream docs and omit executed-result pairing.",
+    "google-deepmind__mujoco_warp-1603": "Fixed output/context overruns; selected candidates invent external C implementations or unsupported model-field conventions.",
+    "ldayton__Dippy-118": "Both eligibility stages exclude a disclosed solution. Neither expert nor public work starts; retain24 denominators.",
+    "roboflow__roboflow-python-502": "Fixed native upload return/caller failures; selected candidates omit indexed evidence or attempt protected existing-test edits. Keep public base-test conflicts and native expectations controller-only.",
+    "MantisAI__nervaluate-109": "Both arms produce real native-positive merge fixes. Fixed paths have hypothesis misclassification, fabricated base execution or invalid evidence indices. Third selected attempt passes all frozen audits but exposes critic plan-versus-current-call inconsistency; see inspection.",
+    "habit-hooks__habit-hooks-195": "Fixed budget overruns and actual repeated-file native failures; selected metadata pairing failures and semantic refusals.",
+    "django-treebeard__django-treebeard-330": "Actual native failures retain16 own-child move cases in both arms; selected earlier attempts invent ORM equality details or exhaust budget.",
+    "pyglet__pyglet-1506": "Fixed native-positive weak-method patch has unsupported internals/equality explanation; other attempts invent CPython source. Selected candidates repeat these unavailable implementation claims."
+  },
+  "next_candidate": [
+    "Constrain factual evidence serialization to the actual source/message/range, and explicitly bundle executed command evidence with its own real result. Preserve exact raw compiler answers and independent verification.",
+    "Calibrate uncertain hypotheses and multi-action future plans separately from asserted current-call effects; retain paired explicit fabricated-history/current-call/AST/failure negatives.",
+    "Use a public solver policy prohibiting upstream-fix/PR/version reconstruction from memory, with bounded source navigation and direct public API checks. Do not rewrite generated thinking or feed critic feedback.",
+    "Require fresh actual model compatibility and full native/replay/independent gates in one immutable technical revision before another research pilot; do not scale1000 or train."
+  ],
+  "operational_followups": [
+    "Bound native xdist/thread allocation in a separately frozen environment revision.",
+    "Investigate generated-version import setup before fresh native collection; never repair old verdicts."
+  ],
+  "no_training": true,
+  "no_old_verdict_repair": true
+}

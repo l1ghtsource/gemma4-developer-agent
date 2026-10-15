@@ -36,12 +36,19 @@ class FactualClaim(StrictRecord):
     expected_failed_ids: list[str]
 
 
+class ExecutedResultQuote(StrictRecord):
+    source_id: str
+    first_line: int = Field(ge=1)
+    last_line: int = Field(ge=1)
+
+
 class PublicFactQuote(StrictRecord):
     message_index: int = Field(ge=0)
     quote: str = ""
     source_id: str = ""
     first_line: int = Field(default=1, ge=1)
     last_line: int | None = Field(default=None, ge=1)
+    executed_result: ExecutedResultQuote | None = None
 
 
 class SupportedPublicFact(StrictRecord):
@@ -600,6 +607,32 @@ def validate_supported_fact(
         sources = fact_evidence_sources(messages)
         source = next((row for row, _ in sources if row["source_id"] == evidence.source_id), None)
         if source is not None and source["source_kind"] == "executed_argument":
+            if evidence.executed_result is not None:
+                result = evidence.executed_result
+                paired_source = next(
+                    (row for row, _ in sources if row["source_id"] == result.source_id), None
+                )
+                if (
+                    paired_source is None
+                    or paired_source["source_kind"] != "observation"
+                    or paired_source["message_index"] != index
+                ):
+                    raise ValueError("Executed argument cites a different call's result")
+                paired_quote = selected_fact_quote(
+                    PublicFactQuote(
+                        message_index=index,
+                        source_id=result.source_id,
+                        first_line=result.first_line,
+                        last_line=result.last_line,
+                    ),
+                    messages,
+                )
+                literal_quote(
+                    paired_quote,
+                    public_strings(messages[index]),
+                    "Executed result invented evidence",
+                )
+                continue
             paired = any(
                 other.message_index == index
                 and other is not evidence
@@ -616,6 +649,8 @@ def validate_supported_fact(
             if not paired:
                 raise ValueError("Executed argument needs its paired real result as evidence")
         else:
+            if evidence.executed_result is not None:
+                raise ValueError("Only an actual executed argument can bundle a result")
             literal_quote(text, public_strings(messages[index]), "Supported fact invented evidence")
 
 

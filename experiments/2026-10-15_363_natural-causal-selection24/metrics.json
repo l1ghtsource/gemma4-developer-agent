@@ -1,9 +1,465 @@
 {
   "schema_version": "experiment_v2",
-  "status": "registered_not_launched",
-  "incomplete": true,
+  "status": "completed_requires_independent_analysis",
+  "incomplete": false,
   "planned": 48,
-  "completed": 0,
-  "arms": null,
-  "no_training": true
+  "completed": 48,
+  "arms": {
+    "fixed": {
+      "schema": "natural_online_reasoning_report_v1",
+      "complete": true,
+      "diagnostic_only": false,
+      "planned": 24,
+      "completed": 24,
+      "eligible": 22,
+      "expert_verified": 20,
+      "fresh_expert_attempts": 27,
+      "expert_first_attempt": 19,
+      "expert_any_attempt": 20,
+      "public_attempts": 60,
+      "public_native_first_attempt": 4,
+      "public_native_any_attempt": 4,
+      "producer_accepted": 0,
+      "audited_accepted": 0,
+      "additional_rejections": [],
+      "yield_all_planned": 0.0,
+      "funnel": {
+        "public_rollout_replay_or_quality_failure": 20,
+        "expert_failure": 2,
+        "excluded_solution_disclosed": 2
+      },
+      "sft_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_registration_sha256": "d2404638c10fa016ddb00ba75c8c925888ea6131cb3be07ffa44eb9f77d0af73",
+      "fresh_provider_cost": {
+        "observed_calls": 2465,
+        "calls_with_usage": 2465,
+        "prompt_tokens_known": 35829963,
+        "completion_tokens_known": 655154,
+        "reasoning_tokens_known": 372205,
+        "sum_call_wall_s": 24324.921717098798,
+        "interrupted_calls_possible": [],
+        "unfinished_requests": [],
+        "complete_cost": true,
+        "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown.",
+        "costed_local_rejections": [
+          {
+            "stage": "artifacts/Python-roborock__python-roborock-968/public-0",
+            "error": "ValueError: Online student budget exceeded: sequence_tokens: 33455 > 32768; context_tokens: 33455 > 32768"
+          },
+          {
+            "stage": "artifacts/Python-roborock__python-roborock-968/public-1",
+            "error": "ValueError: Online student budget exceeded: sequence_tokens: 34142 > 32768; context_tokens: 34142 > 32768"
+          },
+          {
+            "stage": "artifacts/Python-roborock__python-roborock-968/public-2",
+            "error": "ValueError: Online student budget exceeded: sequence_tokens: 34299 > 32768; context_tokens: 34299 > 32768"
+          },
+          {
+            "stage": "artifacts/aws__aws-sdk-pandas-3488/public-0",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 9215 > 8192; virtual_l4_s: 370.65172607534544 > 360.0"
+          },
+          {
+            "stage": "artifacts/aws__aws-sdk-pandas-3488/public-1",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 9275 > 8192; virtual_l4_s: 373.583825530828 > 360.0"
+          },
+          {
+            "stage": "artifacts/aws__aws-sdk-pandas-3488/public-2",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 10097 > 8192; virtual_l4_s: 435.3037976078679 > 360.0"
+          },
+          {
+            "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/public-0",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 9342 > 8192"
+          },
+          {
+            "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/public-1",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 10661 > 8192"
+          },
+          {
+            "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/public-2",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 9576 > 8192"
+          },
+          {
+            "stage": "artifacts/django-commons__django-cookie-consent-122/public-0",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 8966 > 8192"
+          },
+          {
+            "stage": "artifacts/google-deepmind__mujoco_warp-1603/public-0",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 8628 > 8192"
+          },
+          {
+            "stage": "artifacts/google-deepmind__mujoco_warp-1603/public-1",
+            "error": "ValueError: Online student budget exceeded: sequence_tokens: 33130 > 32768; context_tokens: 33130 > 32768; generated_tokens: 8308 > 8192"
+          },
+          {
+            "stage": "artifacts/google-deepmind__mujoco_warp-1603/public-2",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 9294 > 8192"
+          },
+          {
+            "stage": "artifacts/googlecolab__google-colab-cli-65/public-0",
+            "error": "ValueError: Online student budget exceeded: sequence_tokens: 34807 > 32768; context_tokens: 34807 > 32768; generated_tokens: 8351 > 8192"
+          },
+          {
+            "stage": "artifacts/googlecolab__google-colab-cli-65/public-1",
+            "error": "ValueError: Online student budget exceeded: sequence_tokens: 33215 > 32768; context_tokens: 33215 > 32768"
+          },
+          {
+            "stage": "artifacts/googlecolab__google-colab-cli-65/public-2",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 8202 > 8192"
+          },
+          {
+            "stage": "artifacts/guardrails-ai__guardrails-1403/public-0",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 8258 > 8192"
+          },
+          {
+            "stage": "artifacts/guardrails-ai__guardrails-1403/public-1",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 8234 > 8192"
+          },
+          {
+            "stage": "artifacts/guardrails-ai__guardrails-1403/public-2",
+            "error": "ValueError: Online student budget exceeded: virtual_l4_s: 370.6348636324987 > 360.0"
+          },
+          {
+            "stage": "artifacts/habit-hooks__habit-hooks-195/public-0",
+            "error": "ValueError: Online student budget exceeded: virtual_l4_s: 364.92034101510046 > 360.0"
+          },
+          {
+            "stage": "artifacts/habit-hooks__habit-hooks-195/public-1",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 8203 > 8192"
+          },
+          {
+            "stage": "artifacts/mrexodia__ida-pro-mcp-478/public-0",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 8777 > 8192"
+          },
+          {
+            "stage": "artifacts/mrexodia__ida-pro-mcp-478/public-1",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 8221 > 8192"
+          },
+          {
+            "stage": "artifacts/mrexodia__ida-pro-mcp-478/public-2",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 8254 > 8192"
+          },
+          {
+            "stage": "artifacts/pyglet__pyglet-1506/public-1",
+            "error": "ValueError: Quoted standard-library implementation has no actual public source"
+          },
+          {
+            "stage": "artifacts/pyglet__pyglet-1506/public-2",
+            "error": "ValueError: Quoted standard-library implementation has no actual public source"
+          },
+          {
+            "stage": "artifacts/tirth8205__code-review-graph-754/public-0",
+            "error": "ValueError: Online student budget exceeded: sequence_tokens: 33049 > 32768; context_tokens: 33049 > 32768"
+          },
+          {
+            "stage": "artifacts/tirth8205__code-review-graph-754/public-1",
+            "error": "ValueError: Online student budget exceeded: sequence_tokens: 34233 > 32768; context_tokens: 34233 > 32768"
+          },
+          {
+            "stage": "artifacts/tirth8205__code-review-graph-754/public-2",
+            "error": "ValueError: Online student budget exceeded: sequence_tokens: 32833 > 32768; context_tokens: 32833 > 32768"
+          },
+          {
+            "stage": "artifacts/websocket-client__websocket-client-1063/public-1",
+            "error": "ValueError: Quoted standard-library implementation has no actual public source"
+          },
+          {
+            "stage": "artifacts/websocket-client__websocket-client-1063/public-2",
+            "error": "ValueError: Quoted standard-library implementation has no actual public source"
+          },
+          {
+            "stage": "artifacts/yanyongyu__githubkit-247/public-0",
+            "error": "ValueError: Online student budget exceeded: virtual_l4_s: 392.20221089906306 > 360.0"
+          },
+          {
+            "stage": "artifacts/yanyongyu__githubkit-247/public-1",
+            "error": "ValueError: Online student budget exceeded: generated_tokens: 8654 > 8192"
+          },
+          {
+            "stage": "artifacts/yanyongyu__githubkit-247/public-2",
+            "error": "ValueError: Online student budget exceeded: virtual_l4_s: 411.5460922159451 > 360.0"
+          }
+        ]
+      },
+      "copied_experts": {},
+      "scope": "Fresh reference-aware expert followed by independent public re-solving. Retries are not pass@1. No Gemma benefit or real L4 qualification is established."
+    },
+    "prefix_selected": {
+      "schema": "natural_online_reasoning_report_v1",
+      "complete": true,
+      "diagnostic_only": false,
+      "planned": 24,
+      "completed": 24,
+      "eligible": 23,
+      "expert_verified": 21,
+      "fresh_expert_attempts": 27,
+      "expert_first_attempt": 21,
+      "expert_any_attempt": 21,
+      "public_attempts": 63,
+      "public_native_first_attempt": 1,
+      "public_native_any_attempt": 2,
+      "producer_accepted": 1,
+      "audited_accepted": 1,
+      "additional_rejections": [],
+      "yield_all_planned": 0.041666666666666664,
+      "funnel": {
+        "public_rollout_replay_or_quality_failure": 20,
+        "expert_failure": 2,
+        "excluded_solution_disclosed": 1,
+        "accepted": 1
+      },
+      "sft_sha256": "095c3f05bf0a8a752b99bfde0f433f8bf7aafb416068c39a65d0a04060d182fe",
+      "source_registration_sha256": "09114ae3f0ce2f06e94cb4b50638a52fdb4996952d7d6dda39ceb364065a943c",
+      "fresh_provider_cost": {
+        "observed_calls": 3735,
+        "calls_with_usage": 3735,
+        "prompt_tokens_known": 65615532,
+        "completion_tokens_known": 995281,
+        "reasoning_tokens_known": 492796,
+        "sum_call_wall_s": 40034.591695053736,
+        "interrupted_calls_possible": [],
+        "unfinished_requests": [],
+        "complete_cost": true,
+        "note": "Summed call latency includes concurrent queue time; it is not GPU-hours or an API-price estimate. Missing interrupted usage stays unknown.",
+        "costed_local_rejections": [
+          {
+            "stage": "artifacts/3YOURMIND__django-migration-linter-300/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/3YOURMIND__django-migration-linter-300/public-2",
+            "error": "ValueError: Executed argument needs its paired real result as evidence"
+          },
+          {
+            "stage": "artifacts/MantisAI__nervaluate-109/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/Python-roborock__python-roborock-968/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/Python-roborock__python-roborock-968/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/Python-roborock__python-roborock-968/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/aerleon__aerleon-377/public-0",
+            "error": "ValueError: Executed argument needs its paired real result as evidence"
+          },
+          {
+            "stage": "artifacts/aerleon__aerleon-377/public-2",
+            "error": "ValueError: Compiled failed test identities differ from the actual claim quote"
+          },
+          {
+            "stage": "artifacts/aws__aws-sdk-pandas-3488/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/aws__aws-sdk-pandas-3488/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/aws__aws-sdk-pandas-3488/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/bwhmather__ssort-108/public-0",
+            "error": "ValueError: Compiled AST argument differs from the actual claim quote"
+          },
+          {
+            "stage": "artifacts/bwhmather__ssort-108/public-1",
+            "error": "ValueError: Compiled AST argument differs from the actual claim quote"
+          },
+          {
+            "stage": "artifacts/bwhmather__ssort-108/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/dbt-checkpoint__dbt-checkpoint-354/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/django-commons__django-cookie-consent-122/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/django-commons__django-cookie-consent-122/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/django-commons__django-cookie-consent-122/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/django-treebeard__django-treebeard-330/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/django-treebeard__django-treebeard-330/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/google-deepmind__mujoco_warp-1603/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/google-deepmind__mujoco_warp-1603/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/google-deepmind__mujoco_warp-1603/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/googlecolab__google-colab-cli-65/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/googlecolab__google-colab-cli-65/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/googlecolab__google-colab-cli-65/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/guardrails-ai__guardrails-1403/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/guardrails-ai__guardrails-1403/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/guardrails-ai__guardrails-1403/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/habit-hooks__habit-hooks-195/public-0",
+            "error": "ValueError: Executed argument needs its paired real result as evidence"
+          },
+          {
+            "stage": "artifacts/habit-hooks__habit-hooks-195/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/habit-hooks__habit-hooks-195/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/hunyadi__md2conf-287/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/hunyadi__md2conf-287/public-1",
+            "error": "ValueError: Compiled failed test identities differ from the actual claim quote"
+          },
+          {
+            "stage": "artifacts/hunyadi__md2conf-287/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/mrexodia__ida-pro-mcp-478/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/mrexodia__ida-pro-mcp-478/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/mrexodia__ida-pro-mcp-478/public-2",
+            "error": "ValueError: Indexed evidence source or range is unavailable"
+          },
+          {
+            "stage": "artifacts/pyglet__pyglet-1506/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/pyglet__pyglet-1506/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/pyglet__pyglet-1506/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/roboflow__roboflow-python-502/public-0",
+            "error": "ValueError: Indexed evidence source or range is unavailable"
+          },
+          {
+            "stage": "artifacts/roboflow__roboflow-python-502/public-1",
+            "error": "ValueError: Indexed evidence source or range is unavailable"
+          },
+          {
+            "stage": "artifacts/roboflow__roboflow-python-502/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/sgl-project__genai-bench-163/public-0",
+            "error": "ValueError: Exception probe needs a literal named exception and message"
+          },
+          {
+            "stage": "artifacts/sgl-project__genai-bench-163/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/sgl-project__genai-bench-163/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/tirth8205__code-review-graph-754/public-0",
+            "error": "ValueError: Executed argument needs its paired real result as evidence"
+          },
+          {
+            "stage": "artifacts/tirth8205__code-review-graph-754/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/tirth8205__code-review-graph-754/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/websocket-client__websocket-client-1063/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/websocket-client__websocket-client-1063/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/websocket-client__websocket-client-1063/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/yanyongyu__githubkit-247/public-0",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/yanyongyu__githubkit-247/public-1",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          },
+          {
+            "stage": "artifacts/yanyongyu__githubkit-247/public-2",
+            "error": "ValueError: All declared public response candidates were rejected before execution"
+          }
+        ]
+      },
+      "copied_experts": {},
+      "scope": "Fresh reference-aware expert followed by independent public re-solving. Retries are not pass@1. No Gemma benefit or real L4 qualification is established."
+    }
+  },
+  "finished_at_utc_unix": 1792046128.1850355,
+  "no_training": true,
+  "no_student_benefit_measured": true
 }

@@ -145,6 +145,12 @@ fresh actual positive/negative model and replay gates. These bindings cannot byp
 an exit-code, pytest-count, exception, AST-group/alias or identical-failure probe. Those derivations remain model judgments,
 not executable proof or student targets. Review requests number each actual message;
 fulfilled obligations cite actual tool observations within the supplied issue lines.
+
+Evidence wire alternatives bind each source ID to its actual message and line
+bounds. An executed-command citation explicitly selects its same-call real result
+in `executed_result`; independent checks reject a different call, generated source
+as a result, or an unavailable range. This is critic metadata and adds no solver
+observation or reconstructed reasoning. Exact old outputs remain unchanged.
 Mechanical literal differences in edit arguments help reviewers inspect lost names;
 they do not establish a global deletion or forbid justified removals/renames.
 Leading quoted temporary-script heredocs with a literal `cd /tmp` establish read

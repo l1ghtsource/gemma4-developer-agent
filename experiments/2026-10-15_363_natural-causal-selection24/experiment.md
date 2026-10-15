@@ -67,6 +67,55 @@ the node; source commit/hash manifests and compact evidence are versioned here.
 
 ## Results
 
-Registered; no completed comparison is claimed. The controller writes
-[metrics.json](metrics.json) and [per_item.jsonl](per_item.jsonl), then independently
-checks both complete arms before a separate completed analysis and next decision.
+All48 outcomes completed and the controller exited with no owned containers left.
+Both original final audits and the separate exact-source completed audit agree:
+
+| Stage | Single generation | Prefix and factual selection |
+|---|---:|---:|
+| Planned / completed | 24 /24 | 24 /24 |
+| Eligible |22 |23 |
+| Expert verified, first / any attempt |19 /20 |21 /21 |
+| Public attempts |60 |63 |
+| Public native-positive families, first / any attempt |4 /4 |1 /2 |
+| Automatically accepted and independently audited |0 |1 |
+| Fresh factory calls, all stages |2465 |3735 |
+| Known prompt tokens |35,829,963 |65,615,532 |
+| Known generated tokens |655,154 |995,281 |
+
+The matched qualified difference is one gain, zero losses and23 neither. Every
+provider call has complete usage; there are no unanswered requests. The6200 fresh
+calls include fresh eligibility, private experts, public solvers, rejected candidates
+and critics. Earlier capability costs are separate. Call latency sums include
+concurrency and queueing and are not GPU-hours or monetary prices.
+[metrics.json](metrics.json) and [per_item.jsonl](per_item.jsonl) retain full denominators;
+[the decision](artifacts/completed-decision-v1.json) records all24 matched mechanisms
+and the separate stage costs.
+
+The sole accepted nervaluate path uses11 tools,1853 generated tokens,11489 sequence
+tokens and74.56 estimated L4 seconds. It retains original online reasoning, edits
+both merge callers, executes issue-derived assertions, visibly reports96 existing
+passing tests and passes original/replay native checks and mask/lineage audits.
+It replaces earlier candidates at two steps. However, one refusal over-reads a
+navigation hypothesis, and another critic inconsistently rejects and accepts the
+same multi-step testing plan. This is not strong evidence of successful semantic
+correction by resampling. The shell test pipeline also fails to preserve pytest's
+exit status, although its complete visible96-passed summary supports the bounded
+claim. [The complete acceptance inspection](artifacts/diagnostic-inspection-v1.json)
+calibrates shared rules and does not override the automatic verdict.
+
+Thirty of60 fixed public attempts exceed a student budget. Selected paths often
+recall unavailable upstream fixes or library implementations; these remain genuine
+refusals. Other stops are critic metadata failures: wrong source/message/range,
+missing executed-command/result pairing, or silently changed AST/failure fields.
+Both arms also have operational expert verification failures before test collection:
+xdist cannot create threads for shelfmark, and tldextract cannot import its generated
+version module. They remain failed planned outcomes, rather than evidence of bad
+teacher patches. Documentation-only paths still conflict with the production-source
+gate; native contract ambiguities stay controller-only.
+
+No method is promoted or scaled from this small gain and higher factory cost. The
+next immutable candidate binds evidence serialization to actual sources/results and
+calibrates hypotheses versus claims and plans versus current-call effects, while
+directing the public solver away from remembered upstream solutions. Every old
+output and negative remains unchanged. Fresh actual model, native, replay and
+independent gates are required before another research comparison. No SFT runs.

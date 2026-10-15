@@ -1,0 +1,34 @@
+{
+  "schema": "research_trajectory_pipeline_calibration_v1",
+  "purpose": "Inspect the sole automatic acceptance to calibrate shared pipeline changes; no manual selection or verdict override.",
+  "analysis_sha256": "6a2aae592b53980e6e544337ccd93004e355643a874d60cedffc36c60587d091",
+  "inspected_all_automatic_acceptances": true,
+  "record": "data/trajectories/glm-w4-natural-selection24-v1/arm-prefix_selected/artifacts/MantisAI__nervaluate-109/public-2",
+  "sft_sha256": "aadf29440a0a818c586229777432549f82669220421b8c3d15aecd937ec6b3d0",
+  "messages_sha256": "ea86bdce312b300ec7a18814dd7af07698153131e925de8d8e7184efa3d014cf",
+  "budget": {
+    "passed": true,
+    "errors": [],
+    "sequence_tokens": 11489,
+    "max_context_tokens": 11489,
+    "generated_tokens": 1853,
+    "tool_calls": 11,
+    "turns": 12,
+    "tool_wall_s": 7.8291835493873805,
+    "virtual_l4_s": 74.56142354938737,
+    "timing_scope": "Gemma serialized target plus real replay tools; excludes teacher/compressor generation and verifier time",
+    "real_l4_qualified": false
+  },
+  "findings": [
+    "Actual issue-only online reasoning identifies the merge helper default and both overall/entity callers; three real production edits propagate the strategy name.",
+    "The issue reproducer exercises actual multi-document public API assertions and reports partial 0.70, strict/exact 0.40, ent_type 1.00; 96 existing tests are visibly reported. No base execution is claimed.",
+    "Two earlier candidate responses were replaced at messages10 and18. Their exact native reasoning/actions remain unchanged in the selected path and the independent audit verified their provenance.",
+    "The message10 rejection treats a likely hypothesis about strategies as unsupported; the accepted response explicitly searches callers. This is an epistemic calibration concern, not proof of a harmful hallucination.",
+    "The message18 rejected and accepted candidates both announce reproducer and test-suite verification while the current command runs the reproducer and the next command runs pytest. The model critic applied the current-call versus multi-step-plan boundary inconsistently. This is not robust evidence that resampling corrected a factual error.",
+    "The pytest tail contains the complete 96-passed summary, supporting that bounded claim; its shell pipeline does not preserve pytest exit status and should not be a general check pattern.",
+    "Initial conventional-path navigation is inefficient. Source mappings for strategy-specific calls are inferred from imports/strategy setup and grep, with weaker visible class-to-call localization than a direct bounded source read.",
+    "A final-only manual approval stage was not added. The automatic acceptance remains unchanged; its limitations motivate shared corrections and fresh controls."
+  ],
+  "no_student_improvement_claim": true,
+  "automatic_verdict_overwritten": false
+}

@@ -360,9 +360,11 @@ def test_factual_wire_pairs_count_kind_with_only_the_actual_count_fragment() -> 
     assert source["text"] == "21 passed tests."
     assert counts[0]["properties"]["claim_quote"]["maxLength"] == 0
     assert counts[0]["properties"]["expected_test_counts"]["minProperties"] == 1
-    proof = schema["$defs"]["PublicFactQuote"]
-    assert proof["properties"]["quote"]["maxLength"] == 0
-    assert "source_id" in proof["required"]
+    for proof in schema["$defs"]["PublicFactQuote"]["anyOf"]:
+        assert proof["properties"]["quote"]["maxLength"] == 0
+        assert "source_id" in proof["required"]
+        assert "const" in proof["properties"]["message_index"]
+        assert proof["properties"]["last_line"]["maximum"] >= 1
 
 
 @pytest.mark.parametrize(

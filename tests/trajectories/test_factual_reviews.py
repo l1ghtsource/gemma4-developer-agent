@@ -6,6 +6,7 @@ import pytest
 
 from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.factual import (
+    ExecutedResultQuote,
     FactualClaim,
     PublicFactQuote,
     SupportedPublicFact,
@@ -15,6 +16,7 @@ from gemma4_agent.trajectories.factual import (
     validate_supported_fact,
 )
 from gemma4_agent.trajectories.factual_reviews import audit_facts, factual_scopes, review_facts
+from gemma4_agent.trajectories.structured import stage_response_format
 
 
 @pytest.fixture
@@ -93,6 +95,61 @@ def test_argument_alone_does_not_prove_the_result(execution_messages: list[dict]
         validate_supported_fact(fact, execution_messages)
     fact.evidence.append(PublicFactQuote(message_index=3, source_id="m3-s1"))
     validate_supported_fact(fact, execution_messages)
+
+
+def test_bundled_result_requires_the_same_actual_call_and_bounded_lines(
+    execution_messages: list[dict],
+) -> None:
+    evidence = PublicFactQuote(
+        message_index=3,
+        source_id="m3-command",
+        executed_result=ExecutedResultQuote(source_id="m3-s1", first_line=1, last_line=1),
+    )
+    fact = SupportedPublicFact(
+        message_index=4,
+        claim_quote="The assertion passed.",
+        evidence=[evidence],
+        derivation="The actual completed command asserted the expression and returned ok.",
+    )
+    validate_supported_fact(fact, execution_messages)
+    evidence.executed_result = ExecutedResultQuote(source_id="m1-s0", first_line=1, last_line=1)
+    with pytest.raises(ValueError, match="different call"):
+        validate_supported_fact(fact, execution_messages)
+    evidence.executed_result = ExecutedResultQuote(
+        source_id="m3-command", first_line=1, last_line=1
+    )
+    with pytest.raises(ValueError, match="different call"):
+        validate_supported_fact(fact, execution_messages)
+    evidence.executed_result = ExecutedResultQuote(source_id="m3-s1", first_line=1, last_line=2)
+    with pytest.raises(ValueError, match="unavailable"):
+        validate_supported_fact(fact, execution_messages)
+    evidence.source_id = "m3-s1"
+    with pytest.raises(ValueError, match="Only an actual executed"):
+        validate_supported_fact(fact, execution_messages)
+
+
+def test_factual_wire_binds_command_and_result_citations_to_actual_sources(
+    execution_messages: list[dict],
+) -> None:
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", structured_output="json_schema"
+    )
+    request = factual_request("issue", execution_messages, "policy", message_index=4)
+    schema = stage_response_format(config, request)["json_schema"]["schema"]
+    variants = schema["$defs"]["PublicFactQuote"]["anyOf"]
+    for variant in variants:
+        fields = variant["properties"]
+        source = fields["source_id"]["const"]
+        index = fields["message_index"]["const"]
+        assert source.startswith(f"m{index}-")
+        assert fields["first_line"]["minimum"] == 1
+        assert fields["last_line"]["maximum"] == 1
+        if source == "m3-command":
+            results = fields["executed_result"]["anyOf"]
+            assert {r["properties"]["source_id"]["const"] for r in results} == {"m3-s0", "m3-s1"}
+            assert all(r["properties"]["last_line"]["maximum"] == 1 for r in results)
+        else:
+            assert fields["executed_result"] == {"type": "null"}
 
 
 def test_generated_command_is_not_observed_repository_source(

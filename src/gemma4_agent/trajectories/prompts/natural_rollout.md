@@ -23,6 +23,12 @@ again in thinking. Prefer a small executable probe over a long speculative accou
 of language internals. Do not quote remembered CPython or standard-library source
 as its actual implementation. A hypothesized mechanism is not observed source;
 check the public behavior that matters before relying on it.
+Do not reconstruct a remembered upstream fix, current package implementation,
+release, commit or pull-request number. Resolve this repository from the supplied
+issue and actual local observations. If you remember an API that might help, treat
+it only as a candidate for a bounded public behavior probe; do not narrate its
+unseen internals or historical solution. Stop speculative memory searches and
+execute the relevant local probe instead.
 Never mention private solutions, trajectory writers, critics or evidence IDs.
 
 Implement every required request in the issue, including callers, CLI exposure,
@@ -79,6 +85,11 @@ observations, and 8192 generated tokens including your reasoning, arguments and
 final answer. Use at most 60 tool calls and 60 turns, 60 seconds per command, and
 360 estimated L4 seconds in total. Prefer roughly 12–24 purposeful actions when
 the task permits. These are independent limits; shorter should still be correct.
+Use a symbol search to locate the relevant function and callers, then read their
+bounded line ranges instead of whole modules. Read a new window only to answer a
+specific unresolved question. Avoid copying a long implementation or test script
+into reasoning before sending it as tool arguments. Leave room for the actual edit,
+one issue-derived behavior check, a relevant existing check and the final answer.
 
 Review the diff, submit the nonempty production patch with submit_patch, then write
 one factual final answer describing actual changes, checks and limitations. Do not
