@@ -27,6 +27,7 @@ class FactualClaim(StrictRecord):
         "same_failed_ids",
     ]
     source_quote: str
+    source_message_index: int | None = Field(default=None, ge=1)
     function_name: str
     expected_posonly: list[str]
     expected_regular: list[str]
@@ -146,6 +147,9 @@ def require_quote_fidelity(claim: FactualClaim) -> None:
         if claim.source_quote not in quote:
             raise ValueError("Compiled exception differs from the actual claim quote")
     elif claim.kind == "python_signature":
+        named = set(re.findall(r"\b(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(", quote))
+        if named and claim.function_name not in named:
+            raise ValueError("Compiled AST function differs from the actual claim quote")
         groups = {
             "posonlyargs": claim.expected_posonly,
             "args": claim.expected_regular,
@@ -252,9 +256,14 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
     evidence = [messages[index] for index in claim.evidence_indices]
     source_text = claim.source_quote
     if claim.kind in {"python_signature", "tool_exception"}:
+        source_evidence = evidence
+        if claim.source_message_index is not None:
+            if claim.source_message_index not in claim.evidence_indices:
+                raise ValueError("Executable source is outside the declared earlier evidence")
+            source_evidence = [messages[claim.source_message_index]]
         source_text = literal_quote(
             source_text,
-            [value for row in evidence for value in public_strings(row)],
+            [value for row in source_evidence for value in public_strings(row)],
             "Claimed exception is absent from the actual command output"
             if claim.kind == "tool_exception"
             else "Factual probe invented an unseen source fragment",
@@ -346,6 +355,8 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
 def factual_request(
     issue: str, messages: list[dict[str, Any]], policy: str, *, message_index: int | None = None
 ) -> list[dict[str, str]]:
+    from gemma4_agent.trajectories.factual_schema import literal_python_headers
+
     if message_index is not None:
         if not 2 <= message_index < len(messages) or messages[message_index]["role"] != "assistant":
             raise ValueError("Factual request scope must identify an actual assistant response")
@@ -362,6 +373,7 @@ def factual_request(
                         for index, message in enumerate(messages)
                     ],
                     "indexed_public_evidence": indexed_public_evidence(messages),
+                    "indexed_python_headers": literal_python_headers(messages),
                     "indexed_assertions": [
                         row
                         for row in indexed_assertions(messages)
@@ -387,6 +399,7 @@ def fact_evidence_sources(messages: list[dict[str, Any]]) -> list[tuple[dict[str
                 "message_index": index,
                 "text_index": part,
                 "role": message["role"],
+                **({"tool_name": message.get("name", "")} if message["role"] == "tool" else {}),
                 "source_kind": "observation",
             },
             text,

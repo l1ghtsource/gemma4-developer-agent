@@ -198,9 +198,13 @@ overrun budgets; selected paths also recall unavailable upstream solutions or fa
 evidence serialization. No method is promoted. Preserve the complete matched
 decision and automatic verdicts. Test source/message/range-bound citations with an
 explicit same-call executed-result pair, epistemic positive/negative controls and a
-public memory-free solving policy in the next immutable capability revision before
+public policy against reconstructed upstream solutions in an immutable capability revision before
 fresh research or scale. Operational native setup failures remain separate from
 teacher patch errors. No SFT is authorized.
+Executable AST compilation must also select literal earlier headers instead of
+retyping source. Actual successful edit results can ground source-effect claims;
+refused edits cannot. Retain paired negative controls and fresh native/replay gates
+before interpreting a corrected compiler as data quality.
 
 | Priority | Next evidence |
 |---|---|

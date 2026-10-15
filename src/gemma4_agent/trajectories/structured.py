@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from unidiff import PatchSet
 
 from gemma4_agent.trajectories.contracts import CollectionConfig
-from gemma4_agent.trajectories.factual_schema import bound_fact_evidence
+from gemma4_agent.trajectories.factual_schema import bind_signature_sources, bound_fact_evidence
 
 
 def parse_stage_record[T: BaseModel](model: type[T], text: str) -> T:
@@ -71,7 +71,14 @@ def stage_response_format(
                 fields["expected_exit_code"] = {"type": "integer"}
             elif kind == "same_failed_ids":
                 fields["expected_failed_ids"]["minItems"] = 1
-            variants.append(variant)
+            variants.extend(
+                bind_signature_sources(
+                    variant,
+                    payload["indexed_python_headers"],
+                    payload["public_trajectory"],
+                    "\n".join(quotes),
+                )
+            )
         if variants:
             schema["properties"]["claims"]["items"] = {"anyOf": variants}
         else:
@@ -99,7 +106,14 @@ def stage_response_format(
                         fields["expected_exit_code"] = {"type": "integer"}
                     elif kind == "same_failed_ids":
                         fields["expected_failed_ids"]["minItems"] = 1
-                    indexed_variants.append(variant)
+                    indexed_variants.extend(
+                        bind_signature_sources(
+                            variant,
+                            payload["indexed_python_headers"],
+                            payload["public_trajectory"],
+                            row["text"],
+                        )
+                    )
                 variant = deepcopy(definitions["SupportedPublicFact"])
                 fields = variant["properties"]
                 fields["message_index"] = {"type": "integer", "const": row["message_index"]}

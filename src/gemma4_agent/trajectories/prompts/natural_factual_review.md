@@ -3,7 +3,13 @@ Extract factual assertions from the actual public trajectory for independent det
 Select each assertion's claim_source_id from indexed_assertions, paired with its
 actual message_index. Leave claim_quote empty: the controller resolves the exact
 original text. Select unsupported assertions using unsupported_claim_ids and leave
-unsupported_factual_quotes empty. Never retype assistant claim text. Executable source_quote snippets are still copied exactly as specified below.
+unsupported_factual_quotes empty. Never retype assistant claim text. For an AST
+signature check, select an unchanged entry from indexed_python_headers. The wire
+schema binds its exact source_quote, function_name and source_message_index.
+Never combine a header with an assignment, omit its colon or invent a code block.
+The earlier evidence indices include actual public context so alias definitions
+remain available; they are not new observations. Preserve the original asserted
+argument values in expected fields, even when the claim is wrong.
 Do not repeatedly emit the same compiled check; distinct headers or observations
 can justify distinct checks, but exact duplicates add no coverage.
 
@@ -73,6 +79,15 @@ The separate
 prefix/full critics still examine it. Never put an assertion ID in unsupported_claim_ids
 while also stating that the earlier observations support it. This field is for a
 genuine absence or contradiction of earlier public evidence, not a schema limitation.
+An actual successful edit_file or write_file TOOL RESULT is an environment
+observation of the applied source change. Its returned diff can support a statement about the resulting
+code or docstring, unlike an unexecuted assistant proposal. It cannot by itself prove
+behavior or test success; those still require real execution. Tool names in indexed
+evidence are provenance metadata copied from the actual tool message. Do not reject
+a supported source-effect explanation merely because it is outside the executable
+probe kinds, or list an assertion as both supported and unsupported.
+A refused or failed edit does not establish that its proposed source was written;
+inspect the actual status and error rather than relying on the tool name alone.
 
 For example, a single real command may temporarily restore clean base, run an
 unchanged reproducer, print "base exit: 1", restore the patch and then show "all ok".

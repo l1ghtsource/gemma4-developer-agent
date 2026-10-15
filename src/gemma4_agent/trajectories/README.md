@@ -151,6 +151,13 @@ bounds. An executed-command citation explicitly selects its same-call real resul
 in `executed_result`; independent checks reject a different call, generated source
 as a result, or an unavailable range. This is critic metadata and adds no solver
 observation or reconstructed reasoning. Exact old outputs remain unchanged.
+AST compilation selects complete literal Python headers indexed from earlier issue
+and tool text. The schema binds the original header, function and source message;
+it cannot flatten a body or choose an invented code fragment. Expected argument
+groups remain the original model's asserted values. Header parsing executes no
+repository code and proves syntax/argument structure only. Actual tool names label
+result provenance; an applied edit diff can establish source changes, not passing
+behavior or tests. Every prior native, factual and lineage gate remains required.
 Mechanical literal differences in edit arguments help reviewers inspect lost names;
 they do not establish a global deletion or forbid justified removals/renames.
 Leading quoted temporary-script heredocs with a literal `cd /tmp` establish read

@@ -1,5 +1,86 @@
+import ast
+import io
+import re
+import tokenize
 from copy import deepcopy
 from typing import Any
+
+
+def literal_python_headers(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Index parseable literal headers already present in public issue or tool observations."""
+    from gemma4_agent.trajectories.factual import public_strings
+
+    rows = []
+    for index, message in enumerate(messages):
+        if message["role"] not in {"user", "tool"}:
+            continue
+        for part, text in enumerate(public_strings(message)):
+            for match in re.finditer(r"\b(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(", text):
+                tail = text[match.start() :]
+                lines = tail.splitlines(keepends=True)
+                depth = 0
+                try:
+                    for token in tokenize.generate_tokens(io.StringIO(tail).readline):
+                        if token.type != tokenize.OP:
+                            continue
+                        if token.string in {"(", "[", "{"}:
+                            depth += 1
+                        elif token.string in {")", "]", "}"}:
+                            depth -= 1
+                        elif token.string == ":" and depth == 0:
+                            end_line, end_col = token.end
+                            header = "".join(lines[: end_line - 1]) + lines[end_line - 1][:end_col]
+                            tree = ast.parse(header + "\n    pass")
+                            if len(tree.body) != 1 or not isinstance(
+                                tree.body[0], (ast.FunctionDef, ast.AsyncFunctionDef)
+                            ):
+                                break
+                            rows.append(
+                                {
+                                    "message_index": index,
+                                    "source_id": f"m{index}-s{part}",
+                                    "source_quote": header,
+                                    "function_name": tree.body[0].name,
+                                }
+                            )
+                            break
+                except (SyntaxError, tokenize.TokenError, IndentationError):
+                    continue
+    return rows
+
+
+def bind_signature_sources(
+    variant: dict[str, Any],
+    headers: list[dict[str, Any]],
+    messages: list[dict[str, Any]],
+    assertion_text: str = "",
+) -> list[dict[str, Any]]:
+    """Select one real earlier header without allowing model-retyped executable source."""
+    fields = variant["properties"]
+    if fields["kind"]["const"] != "python_signature":
+        return [variant]
+    index = fields["message_index"]["const"]
+    named = set(re.findall(r"\b(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(", assertion_text))
+    evidence = [
+        row["message_index"]
+        for row in messages
+        if row["message_index"] < index and row["role"] in {"user", "tool"}
+    ]
+    variants = []
+    for header in headers:
+        if header["message_index"] >= index:
+            continue
+        if named and header["function_name"] not in named:
+            continue
+        selected = deepcopy(variant)
+        props = selected["properties"]
+        props["source_quote"] = {"type": "string", "const": header["source_quote"]}
+        props["function_name"] = {"type": "string", "const": header["function_name"]}
+        props["source_message_index"] = {"type": "integer", "const": header["message_index"]}
+        props["evidence_indices"] = {"type": "array", "const": evidence}
+        selected["required"] = sorted(set(selected["required"]) | {"source_message_index"})
+        variants.append(selected)
+    return variants
 
 
 def bound_fact_evidence(template: dict[str, Any], sources: list[dict[str, Any]]) -> dict[str, Any]:
