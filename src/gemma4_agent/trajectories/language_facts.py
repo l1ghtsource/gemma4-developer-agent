@@ -13,45 +13,41 @@ class LiteralContradiction(ValueError):
 
 def quoted_comparison(expression: str, assertion: str) -> dict[str, Any]:
     """Bind unchanged lexical tokens and an adjacent truth marker to original text."""
-
-    def lexical(text: str) -> list[tokenize.TokenInfo]:
-        result = []
-        try:
-            for token in tokenize.generate_tokens(io.StringIO(text).readline):
-                if (
-                    token.type
-                    not in {
-                        tokenize.ENDMARKER,
-                        tokenize.NEWLINE,
-                        tokenize.NL,
-                        tokenize.INDENT,
-                        tokenize.DEDENT,
-                    }
-                    and not token.string.isspace()
-                ):
-                    result.append(token)
-        except (tokenize.TokenError, IndentationError):
-            pass
-        return result
-
-    wanted = [(t.type, t.string) for t in lexical(expression)]
-    actual = lexical(assertion)
-    offsets = [0]
-    for line in assertion.splitlines(keepends=True):
-        offsets.append(offsets[-1] + len(line))
+    if not 1 <= len(expression) <= 200:
+        raise ValueError("Literal language expression exceeds its bounded scope")
+    try:
+        tokens = [
+            t.string
+            for t in tokenize.generate_tokens(io.StringIO(expression).readline)
+            if t.type
+            not in {
+                tokenize.ENDMARKER,
+                tokenize.NEWLINE,
+                tokenize.NL,
+                tokenize.INDENT,
+                tokenize.DEDENT,
+            }
+            and not t.string.isspace()
+        ]
+    except (tokenize.TokenError, IndentationError) as exc:
+        raise ValueError("Invalid comparison metadata") from exc
+    # Tokenize Python metadata, not English prose: apostrophes in earlier words
+    # are not Python string delimiters, and sentence punctuation is not a float.
+    pattern = r"(?<![\w.])" + r"\s*".join(map(re.escape, tokens)) + r"(?!\w|\.\w)"
     matches = []
-    for start in range(len(actual) - len(wanted) + 1):
-        group = actual[start : start + len(wanted)]
-        if not wanted or [(t.type, t.string) for t in group] != wanted:
+    for match in re.finditer(pattern, assertion):
+        prefix = assertion[: match.start()].rstrip()
+        if prefix and prefix[-1] in "+-*/%@|^&~<>=!.":
             continue
-        first = offsets[group[0].start[0] - 1] + group[0].start[1]
-        last = offsets[group[-1].end[0] - 1] + group[-1].end[1]
+        suffix = assertion[match.end() :]
         marker = re.match(
-            r"[`)]*\s+(?:(?:is|evaluates to|returns)\s+)?`?(True|False)\b",
-            assertion[last:],
+            r"[`)]*\s*(?:(?:is|evaluates to|returns|should be)\s+|(?:→|->|=>|:)\s*)?`?(True|False)\b",
+            suffix,
             re.I,
         )
-        matches.append((assertion[first:last], not marker or marker[1].lower() == "true"))
+        if not marker and re.match(r"\s*(?:==|!=|<=|>=|[<>+*/%@|^&-])", suffix):
+            continue
+        matches.append((match[0], not marker or marker[1].lower() == "true"))
     if not matches:
         raise ValueError("Language expression is absent from the actual claim")
     results = [literal_comparison(text, asserted_truth=truth) for text, truth in matches]

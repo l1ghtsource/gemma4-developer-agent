@@ -168,7 +168,12 @@ ownership of their relative path, without granting behavioral-check credit.
 
 Literal comparison metadata may vary only in whitespace between identical Python
 tokens; original targets are unchanged. An adjacent explicit `False` is bound to
-that comparison rather than silently treated as a true assertion. Visible source
+that comparison rather than silently treated as a true assertion. Arrow and
+`should be False` markers preserve that same proposition. Binding tokenizes only
+the Python metadata, so an earlier English apostrophe cannot hide a comparison
+and sentence punctuation is not silently made part of its numeric literal.
+Partial operands, changed operators and truncated comparison chains remain invalid.
+Visible source
 descriptions do not imply concrete values for one function's AST groups. Mixed
 fragments can retain semantic evidence only after the executable checks for the
 same original assertion pass. Nonempty short observation quotes remain semantic

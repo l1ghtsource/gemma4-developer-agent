@@ -206,6 +206,16 @@ retyping source. Actual successful edit results can ground source-effect claims;
 refused edits cannot. Retain paired negative controls and fresh native/replay gates
 before interpreting a corrected compiler as data quality.
 
+The next completed diagnostic retains automatic0/6 fixed versus1/6 selected with
+950 fresh calls and no unknown usage. Inspection finds a concrete direction error
+in that sole accepted explanation: a prepended code is described as innermost.
+The native, replay and model audits missed it. Preserve the automatic verdict and
+all outcomes; this blocks campaign promotion rather than creating a manually chosen
+subset. Test complete mixed-clause effect checks with actual negative/positive
+public contexts. Also correct comparison binding in English prose: apostrophes,
+sentence periods and explicit arrow-False markers caused technical refusals.
+Keep genuine wrong comparisons, AST values, source/history and failure claims rejected.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

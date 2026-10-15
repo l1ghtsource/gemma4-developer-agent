@@ -85,6 +85,13 @@ Return all supported probeable assertions in claims, even when you expect them t
 A supported fact outside these probe kinds is NOT an unsupported fact. Keep it out
 of claims and record it in supported_nonprobeable with its original claim_source_id,
 actual message index, indexed earlier evidence ranges and a concrete derivation.
+Check every factual clause of that original assertion. Evidence for one clause
+does not support a second clause that reverses the observed effect, ordering or
+causal direction. For example, adding a new prefix before an existing value is
+not appending it after that value. An observed output can support its exact bytes
+while contradicting the assistant's verbal description of their order. Preserve
+the original description and reject its contradicted clause; do not silently read
+the opposite meaning into the assertion or bless it because the next check passes.
 The separate
 prefix/full critics still examine it. Never put an assertion ID in unsupported_claim_ids
 while also stating that the earlier observations support it. This field is for a

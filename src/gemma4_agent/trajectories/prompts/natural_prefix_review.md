@@ -23,6 +23,11 @@ to allow integer conversion before comparison" need not assert historical author
 intent. Do not require Git history for an observable effect. An explicit claim about
 why an author added a change, a previous bug or a particular commit still needs
 that actual earlier evidence. Reject deductions contradicted by visible code.
+Inspect every factual clause, including the direction and ordering of an effect.
+A correct statement about when an operation runs does not validate a reversed
+description of what it does. Adding a prefix before an existing value is different
+from appending it after that value. Passing output cannot repair a contradicted
+explanation of that output. Keep the original words when identifying the error.
 
 Check that the explanation describes the actual pending tool and its exact arguments.
 For edit_file, inspect pending_literal_edit_effects alongside the exact replacement

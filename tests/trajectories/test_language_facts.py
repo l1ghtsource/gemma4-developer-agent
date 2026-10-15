@@ -10,6 +10,13 @@ from gemma4_agent.trajectories.language_facts import literal_comparison, quoted_
         ("0 == 0.0", "`0==0.0` is True.", True),
         ("0.6 == 0", "The comparison `0.6==0` is `False`.", False),
         ("int(0.6) == 0", "Python int(0.6)==0, unlike int(1.6)==0.", True),
+        ("0 == 0.0", "C's value is int 0, and 0 == 0.0 is True in Python.", True),
+        ("0 == 0.0", "Python's `0 == 0.0` is True.", True),
+        ("0.6 != 0", "That's correct: 0.6 != 0.", True),
+        ("0.6 == 0", "The comparison 0.6 == 0 → False.", False),
+        ("0.6 == 0", "The comparison 0.6 == 0 -> False.", False),
+        ("0.6 == 0", "No — 0.6 == 0 should be False.", False),
+        ("0.6 == 0.0", "B: 0.6 == 0.0 → False.", False),
     ],
 )
 def test_original_comparison_tokens_and_adjacent_truth_are_bound(
@@ -28,6 +35,13 @@ def test_original_comparison_tokens_and_adjacent_truth_are_bound(
         ("int(0.6) == 0", "int(0.6) = 0.", "absent"),
         ("0 == 0.0", "10 == 0.0.", "absent"),
         ("0 != 0.0", "0 == 0.0.", "absent"),
+        ("0.6 == 0", "That makes 0.6 == 0.", "comparison is false"),
+        ("0.6 == 0", "0.6 == 0.1.", "absent"),
+        ("0 == 0", "-0 == 0.", "absent"),
+        ("0 == 0", "1 + 0 == 0.", "absent"),
+        ("0 == 0", "0 == 0 < -1.", "absent"),
+        ("0 == 0", "0 == 0 + 1.", "absent"),
+        ("int(0.6) == 0", "print(0.6) == 0.", "absent"),
     ],
 )
 def test_comparison_metadata_cannot_repair_operators_values_or_truth(
