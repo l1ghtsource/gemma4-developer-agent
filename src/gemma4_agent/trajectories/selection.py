@@ -92,7 +92,7 @@ def audit_response_selection(
     directory: Path,
     request: dict[str, Any],
     calls: list[dict[str, Any]],
-    selected_message: dict[str, Any],
+    selected_message: dict[str, Any] | None,
     *,
     attempts: int,
     message_index: int,
@@ -100,17 +100,27 @@ def audit_response_selection(
     validate: Callable[[dict[str, Any]], None],
     review_request: Callable[[dict[str, Any]], list[dict[str, str]]],
 ) -> list[int]:
-    """Recompute every candidate decision, source request and exact selected response."""
+    """Recompute every decision, including a fully rejected sequence with no executed action."""
     record = ResponseSelection.model_validate_json((directory / "selection.json").read_text())
+    outcome_valid = (
+        record.selected_provider_index is None
+        and len(record.candidates) == attempts
+        and all(row.status != "selected" for row in record.candidates)
+        if selected_message is None
+        else bool(record.candidates)
+        and record.selected_provider_index == record.candidates[-1].provider_index
+        and record.candidates[-1].status == "selected"
+        and all(row.status != "selected" for row in record.candidates[:-1])
+    )
     if (
         record.message_index != message_index
         or record.request_sha256 != json_digest(request)
         or not 1 <= len(record.candidates) <= attempts
-        or record.selected_provider_index != record.candidates[-1].provider_index
-        or record.candidates[-1].status != "selected"
-        or any(row.status == "selected" for row in record.candidates[:-1])
+        or not outcome_valid
         or [row.provider_index for row in record.candidates]
-        != list(range(record.candidates[0].provider_index, record.selected_provider_index + 1))
+        != list(
+            range(record.candidates[0].provider_index, record.candidates[-1].provider_index + 1)
+        )
     ):
         raise ValueError("Response selection differs from the registered boundary or candidate cap")
     indices = []

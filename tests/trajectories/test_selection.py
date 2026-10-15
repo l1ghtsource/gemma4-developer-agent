@@ -154,7 +154,9 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
                 review_request=critic,
             )
 
-    def audit(selected: dict[str, Any], calls: list[dict[str, Any]] | None = None) -> list[int]:
+    def audit(
+        selected: dict[str, Any] | None, calls: list[dict[str, Any]] | None = None
+    ) -> list[int]:
         return audit_response_selection(
             config,
             directory,
@@ -191,6 +193,26 @@ def test_selection_uses_identical_public_prefix_and_preserves_exact_native_respo
     assert audit(selected) == [0, 1, 2]
     with gzip.open(directory.parent.parent / "provider.jsonl.gz", "rt") as stream:
         assert len(stream.read().splitlines()) == 3
+
+
+def test_all_rejected_real_responses_are_independently_auditable(selection_run) -> None:
+    state, _, _, run, audit = selection_run
+    state.payloads[2] = deepcopy(state.payloads[1])
+    with pytest.raises(ValueError, match="All declared"):
+        asyncio.run(run())
+    assert audit(None) == [0, 1, 2]
+
+
+def test_failed_selection_audit_cannot_discard_an_accepting_candidate(selection_run) -> None:
+    _, _, directory, run, audit = selection_run
+    asyncio.run(run())
+    path = directory / "selection.json"
+    record = json.loads(path.read_text())
+    record["selected_provider_index"] = None
+    record["candidates"][-1].update(status="critic_reject", error="Invented rejection")
+    path.write_text(json.dumps(record))
+    with pytest.raises(ValueError, match="discarded an accepting"):
+        audit(None)
 
 
 @pytest.mark.parametrize("change", ["context", "response", "winner", "status", "omission"])

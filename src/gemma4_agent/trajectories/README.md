@@ -84,6 +84,10 @@ guard and reviewer decision. An explicit diagnostic model call after a determini
 refusal cannot override that refusal. Preserve raw false acceptances and operational
 errors separately; a schema error is not semantic detection. Exported paths still
 require both full model reviews and every deterministic, native and lineage gate.
+Selection audits also validate completely rejected sequences without inventing an
+executed or selected action. Correct refusal on a copied prefix that already contains
+bad planning is negative capability evidence. Positive capability uses a separate
+public prefix; neither fixture establishes full-path recovery or dataset quality.
 
 The provider records transport exception causes and keeps unanswered request usage
 unknown. New captures disable persistent HTTP connections; this is an operational
