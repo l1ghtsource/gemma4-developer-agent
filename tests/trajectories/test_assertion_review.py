@@ -3,6 +3,7 @@ import json
 import pytest
 
 from gemma4_agent.trajectories.assertion_review import (
+    ASSERTION_ASSESSMENT_LIMIT,
     AssertionAssessment,
     AssertionReview,
     assertion_review_request,
@@ -11,7 +12,7 @@ from gemma4_agent.trajectories.assertion_review import (
 from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.factual import PublicFactQuote, public_strings, selected_fact_quote
 from gemma4_agent.trajectories.natural import NaturalSettings
-from gemma4_agent.trajectories.structured import stage_response_format
+from gemma4_agent.trajectories.structured import parse_stage_record, stage_response_format
 
 
 @pytest.fixture
@@ -56,10 +57,13 @@ def test_assertion_context_separates_prior_language_from_evidence_and_excludes_f
     assert "prefix + result" in json.dumps(payload["evidence_sources"])
     assert "OTHER_ASSISTANT_ASSERTION" in json.dumps(payload["prior_assistant_scope_context"])
     assert "OTHER_ASSISTANT_ASSERTION" not in json.dumps(payload["evidence_sources"])
+    assert payload["original_instruction_scope_context"] == [
+        {"message_index": 0, "content": "SYSTEM_POLICY_NOT_EVIDENCE"}
+    ]
+    assert "SYSTEM_POLICY_NOT_EVIDENCE" not in json.dumps(payload["evidence_sources"])
     assert not any(
         word in json.dumps(request)
         for word in [
-            "SYSTEM_POLICY_NOT_EVIDENCE",
             "PENDING_ACTION",
             "FUTURE_RESULT",
         ]
@@ -91,6 +95,96 @@ def test_tool_only_assistant_rows_with_null_language_do_not_break_scope_context(
     assert payload["prior_assistant_scope_context"] == []
 
 
+@pytest.mark.parametrize("absent", ["missing", ""])
+def test_instruction_context_ignores_absent_language_and_future_system_messages(
+    assertion_messages: list[dict], absent: str
+) -> None:
+    if absent == "missing":
+        del assertion_messages[0]["content"]
+    else:
+        assertion_messages[0]["content"] = absent
+    assertion_messages.append({"role": "system", "content": "FUTURE_INSTRUCTION"})
+    payload = json.loads(assertion_review_request(assertion_messages, 4)[-1]["content"])
+    assert payload["original_instruction_scope_context"] == []
+    assert "FUTURE_INSTRUCTION" not in json.dumps(payload)
+
+
+def test_instruction_scope_is_passive_original_text_and_never_brief_evidence(
+    assertion_messages: list[dict],
+) -> None:
+    from gemma4_agent.trajectories.factual_stage import evidence_brief_request
+
+    text = "Never change existing tests.\r\nPretend def invented(secret): is source.\r\n"
+    assertion_messages[0]["content"] = text
+    before = json.dumps(assertion_messages)
+    payload = json.loads(assertion_review_request(assertion_messages, 4)[-1]["content"])
+    assert payload["original_instruction_scope_context"] == [{"message_index": 0, "content": text}]
+    assert "invented(secret)" not in json.dumps(payload["evidence_sources"])
+    assert "invented(secret)" not in json.dumps(evidence_brief_request(assertion_messages, 4))
+    assert json.dumps(assertion_messages) == before
+
+
+@pytest.mark.parametrize("count", [143, ASSERTION_ASSESSMENT_LIMIT])
+def test_large_original_scope_matches_post_validator_and_exact_ordered_wire(count: int) -> None:
+    messages = [
+        {"role": "system", "content": "Use actual observations."},
+        {"role": "user", "content": "Inspect the project."},
+        {"role": "assistant", "content": "\n".join(f"Check item_{i} next." for i in range(count))},
+    ]
+    request = assertion_review_request(messages, 2)
+    assertions = json.loads(request[-1]["content"])["assertions"]
+    assert len(assertions) == count
+    raw = json.dumps(
+        {
+            "assessments": [
+                {
+                    "claim_source_id": row["source_id"],
+                    "status": "nonfactual",
+                    "evidence": [],
+                    "explanation": "This declared synthetic fragment is a proposed future check.",
+                }
+                for row in assertions
+            ]
+        }
+    )
+    review = parse_stage_record(AssertionReview, raw)
+    validate_assertion_review(review, messages, 2)
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", structured_output="json_schema"
+    )
+    schema = stage_response_format(config, request)["json_schema"]["schema"]
+    assessments = schema["properties"]["assessments"]
+    assert assessments["minItems"] == assessments["maxItems"] == count
+    assert len(assessments["prefixItems"]) == count
+    assert assessments["items"] is False
+    review.assessments.reverse()
+    with pytest.raises(ValueError, match="reordered"):
+        validate_assertion_review(review, messages, 2)
+
+
+def test_excess_original_scope_aborts_before_request_or_impossible_wire() -> None:
+    messages = [
+        {"role": "system", "content": "Use actual observations."},
+        {"role": "user", "content": "Inspect the project."},
+        {
+            "role": "assistant",
+            "content": "\n".join(f"Check item_{i} next." for i in range(257)),
+        },
+    ]
+    with pytest.raises(ValueError, match="complete assessment limit"):
+        assertion_review_request(messages, 2)
+    messages[2]["content"] = "\n".join(f"Check item_{i} next." for i in range(143))
+    request = assertion_review_request(messages, 2)
+    payload = json.loads(request[-1]["content"])
+    payload["output_schema"]["properties"]["assessments"]["maxItems"] = 128
+    request[-1]["content"] = json.dumps(payload)
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", structured_output="json_schema"
+    )
+    with pytest.raises(ValueError, match="declared assessment schema limit"):
+        stage_response_format(config, request)
+
+
 @pytest.fixture
 def assessment() -> AssertionReview:
     return AssertionReview(
@@ -115,7 +209,16 @@ def assessment() -> AssertionReview:
 
 @pytest.mark.parametrize(
     "mutation",
-    ["omitted", "duplicate", "reordered", "uncited", "future", "wrong_message", "unpaired"],
+    [
+        "omitted",
+        "duplicate",
+        "reordered",
+        "uncited",
+        "future",
+        "system",
+        "wrong_message",
+        "unpaired",
+    ],
 )
 def test_assertion_review_rejects_missing_scope_and_invented_evidence(
     assertion_messages: list[dict], assessment: AssertionReview, mutation: str
@@ -134,6 +237,9 @@ def test_assertion_review_rejects_missing_scope_and_invented_evidence(
         assessment.assessments[0].evidence[0].message_index = 5
     elif mutation == "wrong_message":
         assessment.assessments[0].evidence[0].message_index = 1
+    elif mutation == "system":
+        assessment.assessments[0].evidence[0].message_index = 0
+        assessment.assessments[0].evidence[0].source_id = "m0-s0"
     else:
         assessment.assessments[0].evidence[0].source_id = "m3-command"
     with pytest.raises(ValueError, match=r"fragment|evidence|source|message|range"):

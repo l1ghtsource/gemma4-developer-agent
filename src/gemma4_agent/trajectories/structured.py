@@ -36,6 +36,9 @@ def stage_response_format(
             definitions["PublicFactQuote"], payload["brief_sources"]
         )
     if "evidence_sources" in payload and "assertions" in payload:
+        assessment_limit = schema["properties"]["assessments"].get("maxItems")
+        if assessment_limit is not None and len(payload["assertions"]) > assessment_limit:
+            raise ValueError("Assertion scope exceeds the declared assessment schema limit")
         definitions["PublicFactQuote"] = bound_fact_evidence(
             definitions["PublicFactQuote"], payload["evidence_sources"]
         )

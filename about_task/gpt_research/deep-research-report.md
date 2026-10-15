@@ -292,6 +292,23 @@ diagnostic assessment reader with the existing canonical record parser under a n
 immutable registration, keeping original decoded values and every schema, citation,
 order and semantic check. The public metadata candidate still needs actual gates.
 
+The canonical-reader revision passed all49 factual,23 public and both selection
+controls, then completed all12 diagnostic outcomes and separate independent
+analysis/inspection. Both arms qualified0/6; fixed native-first/any was3/4, while
+all18 selected attempts stopped before native checking. Nine actual candidate
+replacements yielded no accepted recovery. Retain all36 attempts and1618 fully
+known fresh calls, with historical copied expert/CPU costs separate. Genuine wrong
+AST values, unseen implementation/history, budget overruns, issue misquotations,
+missing checks and option loss remain failures. Independent assessments also refuse
+normative references to the actual public system policy because that instruction
+context is withheld. One exact143-fragment request/ordered answer conflicts with
+the128-item post-validator cap. The next common candidate supplies exact earlier
+system instructions only as passive instruction-scope context and aligns a bounded
+complete assessment cap with the wire. Neither change proves physical permissions
+or guard execution, rewrites an answer, repairs an old verdict or qualifies data.
+Require original and paired negative controls, complete fresh native/replay/cost
+evidence and independent audits before another source-order research pilot.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

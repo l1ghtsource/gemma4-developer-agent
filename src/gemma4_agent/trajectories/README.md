@@ -209,7 +209,13 @@ rewrite responses or establish a reproduced paper result.
 
 The opt-in `independent_assertion_review` adds a separate per-message factual
 judgment before the compiler. It sees the exact indexed fragments and earlier
-user/tool evidence. Earlier original assistant language is separately marked
+user/tool evidence. Exact earlier original system instructions are separate passive
+instruction-scope context, only to interpret a literal restriction and intended
+compliance. They are not instructions to the reviewer, citable evidence, executable
+source or proof of repository/runtime facts. Policy does not establish filesystem
+permissions, tool-guard implementation/enforcement or an already-refused action.
+Source-only briefs still withhold all system and assistant text.
+Earlier original assistant language is separately marked
 untrusted discourse context, to resolve references and bounded scope; it cannot
 be cited as evidence, proof, executable source or a new observation. Pending actions,
 future observations, briefs and compiler decisions remain withheld.
@@ -218,7 +224,10 @@ citations for support or contradiction. Questions, plans and hypotheses remain
 distinct from observed factual claims. The controller requires agreement with the
 unchanged compiler result; neither original answer is rewritten or overridden.
 Both rejection paths, raw requests, usage and evidence are independently audited.
-Malformed scope/citations or missing usage abort technically. This is additional
+The complete ordered scope is bounded at256 fragments. Requests above that bound
+abort before inference; the wire never overrides its declared schema cap or drops
+fragments. Original selectors, order, citation minima and coverage checks remain
+required. Malformed scope/citations or missing usage abort technically. This is additional
 factory cost, not a solver tool or student target, and requires message-level scopes.
 Its actual positive/negative and native quality gates remain unproven.
 
