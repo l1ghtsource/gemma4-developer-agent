@@ -9,6 +9,7 @@ from typing import Any
 from unidiff import PatchSet
 
 from gemma4_agent.trajectories.contracts import digest, write_json
+from gemma4_agent.trajectories.verifier import read_patch
 
 
 def encoding_errors(record: dict[str, Any]) -> list[str]:
@@ -230,7 +231,7 @@ def quality_review(root: Path, output: Path, *, tokenizer: Any = None) -> dict[s
             / f"teacher-{record['teacher_attempt']}"
             / f"compressed-{record['compression_attempt']}"
         )
-        review = trace_features(record, tasks[iid], (directory / "patch.diff").read_text())
+        review = trace_features(record, tasks[iid], read_patch(directory / "patch.diff"))
         evidence = Path(manifest["bindings"][iid]["evidence"])
         candidate = json.loads((evidence / "candidate.json").read_text())
         verification = json.loads((evidence / "verification.json").read_text())

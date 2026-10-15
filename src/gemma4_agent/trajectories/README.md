@@ -67,8 +67,17 @@ are recomputed; per-record manual selection is not an export stage.
 
 Sandbox command streams are decoded as UTF-8 without universal newline translation.
 Git patch context must retain original CRLF bytes so independent application checks
-refer to the actual working-tree change. Invalid UTF-8 remains an operational failure
+refer to the actual working-tree change. Persisted patch reads also preserve those
+bytes for causal checks and original/replay comparison. Invalid UTF-8 remains an operational failure
 rather than silently replacing bytes.
+
+The opt-in `protect_documented_options` profile checks `edit_file` Markdown table
+fragments before selecting or executing an action, and again in the independent
+generation audit. Each named cell must remain in the same column unless the original
+issue explicitly names its removal or change. This conservative restriction can
+reject valid implicit table reorganizations; it is a declared candidate constraint,
+not complete documentation verification. It does not cover prose or arbitrary
+repository behavior. Full semantic and native gates remain required.
 
 The provider records transport exception causes and keeps unanswered request usage
 unknown. New captures disable persistent HTTP connections; this is an operational

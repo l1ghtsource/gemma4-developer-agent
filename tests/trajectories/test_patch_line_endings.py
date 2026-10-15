@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 
 from gemma4_agent.trajectories.sandbox import NativeSandbox
+from gemma4_agent.trajectories.verifier import read_patch
 
 
 def test_captured_git_diff_keeps_crlf_and_applies_to_clean_base(
@@ -38,7 +39,11 @@ def test_captured_git_diff_keeps_crlf_and_applies_to_clean_base(
     assert "\r\n" in result.stdout
     patch = tmp_path / "candidate.patch"
     patch.write_bytes(result.stdout.encode("utf-8"))
+    assert read_patch(patch) == result.stdout
+    persisted_replay = tmp_path / "replayed.patch"
+    persisted_replay.write_text(read_patch(patch))
+    assert persisted_replay.read_bytes() == patch.read_bytes()
     git("reset", "--hard", "--quiet", "HEAD")
-    git("apply", "--check", str(patch))
-    git("apply", str(patch))
+    git("apply", "--check", str(persisted_replay))
+    git("apply", str(persisted_replay))
     assert document.read_bytes() == b"first\r\nnew\r\nlast\r\n"

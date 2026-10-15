@@ -14,7 +14,7 @@ from gemma4_agent.trajectories.contracts import (
     json_digest,
     write_json,
 )
-from gemma4_agent.trajectories.verifier import accepted_tests, production_patch
+from gemma4_agent.trajectories.verifier import accepted_tests, production_patch, read_patch
 
 
 def check_replay_lineage(
@@ -103,7 +103,7 @@ def check_verification_lineage(directory: Path, patch: Path, evidence: Path) -> 
     verdict = json.loads((directory / "result.json").read_text())
     original = json.loads((evidence / "verification.json").read_text())
     candidate = json.loads((evidence / "candidate.json").read_text())
-    production_patch(patch.read_text(), set(candidate["test_paths"]))
+    production_patch(read_patch(patch), set(candidate["test_paths"]))
     if (
         not verdict["passed"]
         or len(verdict["repeats"]) != 2

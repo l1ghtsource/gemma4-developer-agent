@@ -27,6 +27,7 @@ from gemma4_agent.trajectories.evidence_compression import (
     require_semantic_acceptance,
     semantic_review_request,
 )
+from gemma4_agent.trajectories.verifier import read_patch
 
 
 def audit_rollout_record(
@@ -71,7 +72,7 @@ def audit_rollout_record(
 
                 review_config = reasoning_review_config(config)
             check_structured_request(stage, review_config)
-    patch = (judging / "production.diff").read_text()
+    patch = read_patch(judging / "production.diff")
     inputs = json.loads((judging / "inputs.json").read_text())
     evaluator = next(
         row
@@ -150,7 +151,7 @@ def audit_rollout_record(
         workspace_patch = long_dir / "workspace.diff"
         if digest(workspace_patch) != solve.get("workspace_patch_sha256"):
             raise ValueError("Unfiltered original workspace evidence changed")
-        check_workspace_writes(workspace_patch.read_text())
+        check_workspace_writes(read_patch(workspace_patch))
     if ledger != [json.loads(line) for line in (long_dir / "tools.jsonl").read_text().splitlines()]:
         raise ValueError("Teacher ledger differs from saved original")
     manifest = json.loads((root / "manifest.json").read_text())
@@ -169,7 +170,7 @@ def audit_rollout_record(
             steps=[CompactAction(tool_name=r["tool"], arguments=r["arguments"]) for r in ledger]
         ),
         ledger,
-        (long_dir / "patch.diff").read_text(),
+        read_patch(long_dir / "patch.diff"),
         alignment,
         allowed_probes=allowed_probes,
         require_localization=config.navigation_policy == "search_first",
@@ -265,7 +266,7 @@ def audit_rollout_record(
     check_causal_replay(
         plan,
         replay,
-        (short_dir / "patch.diff").read_text(),
+        read_patch(short_dir / "patch.diff"),
         alignment,
         allowed_probes=allowed_probes,
         require_localization=config.navigation_policy == "search_first",

@@ -148,9 +148,11 @@ The matched fixed versus public-prefix selection diagnostic has completed with n
 qualified winner. Preserve its exact source, rejections, candidate lineage and
 independent cost analysis in the current technical state. Indexed assertion and
 evidence binding, bounded language semantics and exact count checks have passed
-their actual positive and negative model controls. The selection gate still
-correctly rejects edits that delete unrelated documented options. Test an
-insertion-focused public editing policy before starting another full comparison.
+their actual positive and negative model controls. A later model critic falsely
+accepted a real documented-option loss. Test the insertion-focused public policy
+with a declared conservative table-cell guard and byte-preserving persisted patch
+reads before starting another full comparison. Preserve both refusals and false
+acceptances; do not rely on the model verdict alone.
 Bind both assertions and evidence to original indices,
 without retyping student text; prove only explicit literal scalar comparisons, not
 repository behavior or test outcomes. Retain genuine AST, incomplete failure-set,

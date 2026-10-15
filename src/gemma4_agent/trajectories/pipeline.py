@@ -20,7 +20,7 @@ from gemma4_agent.trajectories.contracts import CollectionConfig, digest, write_
 from gemma4_agent.trajectories.provider import compress
 from gemma4_agent.trajectories.recovery import finish_task_checkpoint
 from gemma4_agent.trajectories.sandbox import NativeSandbox, execute_plan
-from gemma4_agent.trajectories.verifier import verify
+from gemma4_agent.trajectories.verifier import read_patch, verify
 
 
 def validate_inputs(root: Path) -> tuple[CollectionConfig, dict[str, Any]]:
@@ -227,7 +227,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         check_causal_replay(
                             executed_plan,
                             ledger,
-                            (long_dir / "patch.diff").read_text(),
+                            read_patch(long_dir / "patch.diff"),
                             alignment,
                             allowed_probes=allowed_probes,
                             require_localization=config.navigation_policy == "search_first",
@@ -544,7 +544,7 @@ async def collect_task(root: Path, task: dict[str, Any]) -> dict[str, Any]:
                         check_causal_replay(
                             plan,
                             replay_ledger,
-                            (short_dir / "patch.diff").read_text(),
+                            read_patch(short_dir / "patch.diff"),
                             alignment,
                             allowed_probes=allowed_probes,
                             require_localization=config.navigation_policy == "search_first",

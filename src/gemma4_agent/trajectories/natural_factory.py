@@ -22,7 +22,7 @@ from gemma4_agent.trajectories.natural import (
 )
 from gemma4_agent.trajectories.pipeline import validate_inputs
 from gemma4_agent.trajectories.sandbox import NativeSandbox
-from gemma4_agent.trajectories.verifier import verify
+from gemma4_agent.trajectories.verifier import read_patch, verify
 
 
 def audit_review_answer(stage: Path) -> None:
@@ -260,7 +260,7 @@ async def collect_natural_task(
                 check_causal_replay(
                     plan,
                     ledger,
-                    (directory / "patch.diff").read_text(),
+                    read_patch(directory / "patch.diff"),
                     alignment,
                     require_localization=False,
                     strict_writes=True,
@@ -305,9 +305,8 @@ async def collect_natural_task(
                         ),
                         ledger,
                     )
-                    if (
-                        not ctx.patch_submitted
-                        or ctx.submitted_patch != (directory / "patch.diff").read_text()
+                    if not ctx.patch_submitted or ctx.submitted_patch != read_patch(
+                        directory / "patch.diff"
                     ):
                         raise ValueError("Fresh natural replay did not preserve the public patch")
                     (replay / "patch.diff").write_text(ctx.submitted_patch)
@@ -334,7 +333,7 @@ async def collect_natural_task(
                 check_causal_replay(
                     plan,
                     fresh_ledger,
-                    (replay / "patch.diff").read_text(),
+                    read_patch(replay / "patch.diff"),
                     alignment,
                     require_localization=False,
                     strict_writes=True,
@@ -518,7 +517,7 @@ def audit_natural_record(
         check_causal_replay(
             plan,
             stage_ledger,
-            (stage / "patch.diff").read_text(),
+            read_patch(stage / "patch.diff"),
             alignment,
             require_localization=False,
             strict_writes=True,

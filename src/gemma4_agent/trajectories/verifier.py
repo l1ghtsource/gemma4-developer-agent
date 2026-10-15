@@ -12,6 +12,11 @@ from gemma4_agent.trajectories.contracts import digest, write_json
 from gemma4_agent.trajectories.sandbox import NativeSandbox
 
 
+def read_patch(path: Path) -> str:
+    """Decode a persisted patch without translating CRLF context or changing its bytes."""
+    return path.read_bytes().decode("utf-8")
+
+
 def production_patch(patch: str, protected: set[str]) -> None:
     files = PatchSet(patch)
     if not files:
@@ -70,7 +75,7 @@ def verify(
     original = json.loads((evidence / "verification.json").read_text())
     candidate = json.loads((evidence / "candidate.json").read_text())
     profile = json.loads((evidence / "config.json").read_text())["repositories"][0]
-    production_patch(patch.read_text(), set(candidate["test_paths"]))
+    production_patch(read_patch(patch), set(candidate["test_paths"]))
     test_patch = directory / "test_patch.diff"
     test_patch.write_text(evaluator["test_patch"])
     repeats = []
