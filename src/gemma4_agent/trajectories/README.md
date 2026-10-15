@@ -171,6 +171,12 @@ that exact script's read ownership. A nonrecursive `ls` may list the immediate
 directory of an earlier owned script, excluding `/tmp` itself. This permits file
 metadata only; recursive listings, directory searches and unowned neighboring files
 remain outside scope. These permissions do not establish a successful behavior check.
+Literal shell read audits include the current directory when `ls`, `find`, recursive
+`grep` or an unpiped `rg` omits its search path. Piped `rg`/ordinary `grep` stdin
+filters do not gain a filesystem read, while `rg --files` and recursive `grep`
+still inspect the directory. Pattern files and attached `-e`/`-f` or long-form
+pattern arguments remain separate from searched file paths. This is bounded literal
+command analysis, not complete shell execution analysis.
 
 Literal comparison metadata may vary only in whitespace between identical Python
 tokens; original targets are unchanged. An adjacent explicit `False` is bound to

@@ -44,17 +44,17 @@ def _literal_investigations(command: str) -> list[tuple[str, bool]]:
     try:
         lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|")
         lexer.whitespace_split = True
-        parts: list[list[str]] = [[]]
+        parts: list[tuple[list[str], bool]] = [([], False)]
         for token in lexer:
             if token and set(token) <= set(";&|"):
-                parts.append([])
+                parts.append(([], token in {"|", "|&"}))
             else:
-                parts[-1].append(token)
+                parts[-1][0].append(token)
     except ValueError:
         return []
     paths: list[tuple[str, bool]] = []
     directory = "/workspace"
-    for args in parts:
+    for args, piped_input in parts:
         if not args:
             continue
         program = PurePosixPath(args[0]).name
@@ -64,10 +64,27 @@ def _literal_investigations(command: str) -> list[tuple[str, bool]]:
         if program not in {"grep", "rg", "find", "cat", "head", "tail", "sed", "ls", "wc"}:
             continue
         operands: list[str] = []
+        pattern_files: list[str] = []
         explicit_patterns = False
+        recursive_grep = False
         index = 1
         while index < len(args):
             value = args[index]
+            if program in {"grep", "rg", "sed"} and (
+                value.startswith("--regexp=") or (value.startswith("-e") and len(value) > 2)
+            ):
+                explicit_patterns = True
+                index += 1
+                continue
+            if program in {"grep", "rg", "sed"} and (
+                value.startswith("--file=") or (value.startswith("-f") and len(value) > 2)
+            ):
+                explicit_patterns = True
+                pattern_files.append(
+                    value.split("=", 1)[1] if value.startswith("--") else value[2:]
+                )
+                index += 1
+                continue
             if value in {"-e", "--regexp"} and program in {"grep", "rg", "sed"}:
                 explicit_patterns = True
                 index += 2
@@ -75,9 +92,23 @@ def _literal_investigations(command: str) -> list[tuple[str, bool]]:
             if value in {"-f", "--file"} and program in {"grep", "rg", "sed"}:
                 explicit_patterns = True
                 if index + 1 < len(args):
-                    operands.append(args[index + 1])
+                    pattern_files.append(args[index + 1])
                 index += 2
                 continue
+            if program == "grep":
+                if value in {"-d", "--directories"}:
+                    recursive_grep |= args[index + 1 : index + 2] == ["recurse"]
+                    index += 2
+                    continue
+                recursive_grep |= (
+                    value in {"--recursive", "--dereference-recursive", "--directories=recurse"}
+                    or (value.startswith("--rec") and "--recursive".startswith(value))
+                    or (
+                        value.startswith("-")
+                        and not value.startswith("--")
+                        and bool(set(value[1:]) & {"r", "R"})
+                    )
+                )
             valued_options = {
                 "-A",
                 "-B",
@@ -103,6 +134,12 @@ def _literal_investigations(command: str) -> list[tuple[str, bool]]:
             index += 1
         if program in {"grep", "rg", "sed"} and not explicit_patterns and "--files" not in args:
             operands = operands[1:]
+        if not operands and (
+            program in {"ls", "find"}
+            or (program == "rg" and (not piped_input or "--files" in args))
+            or recursive_grep
+        ):
+            operands = ["."]
         metadata_only = program == "ls" and all(
             not value.startswith("-")
             or value in {"--all", "--almost-all", "--directory", "--human-readable"}
@@ -111,7 +148,7 @@ def _literal_investigations(command: str) -> list[tuple[str, bool]]:
         )
         paths.extend(
             (posixpath.normpath(posixpath.join(directory, value)), metadata_only)
-            for value in operands
+            for value in pattern_files + operands
             if not any(char in value for char in "$`><")
         )
     return paths

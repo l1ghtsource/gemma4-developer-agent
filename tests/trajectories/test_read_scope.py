@@ -22,6 +22,32 @@ from gemma4_agent.trajectories.read_scope import check_read_scope, literal_inves
         ("cat <<'PY'\nprint('grep /usr')\nPY", []),
         ("grep needle src/code.py > /dev/null", []),
         ("rg --glob '*.py' '/usr/library' src", ["/workspace/src"]),
+        ("cd /usr/library && ls", ["/usr/library"]),
+        ("cd /usr/library && find -maxdepth 1 -type f", ["/usr/library"]),
+        ("cd /usr/library && rg needle | head -10", ["/usr/library"]),
+        ("cd /usr/library && grep -rn needle", ["/usr/library"]),
+        ("cd /usr/library && grep --recurs -e needle", ["/usr/library"]),
+        ("cd /usr/library && grep -d recurse needle", ["/usr/library"]),
+        ("cd /usr/library && grep --directories=recurse needle", ["/usr/library"]),
+        ("cd /usr/library && printf 'needle' | grep -r needle", ["/usr/library"]),
+        ("cd /usr/library && printf 'needle' | rg needle", []),
+        ("cd /usr/library && printf 'needle' | rg --files", ["/usr/library"]),
+        ("cd /usr/library && printf 'needle' | grep needle", []),
+        ("cd /usr/library && head", []),
+        ("rg --regexp=needle /usr/library/code.py", ["/usr/library/code.py"]),
+        ("grep -eneedle /usr/library/code.py", ["/usr/library/code.py"]),
+        (
+            "cd /usr/library && grep -r -f /tmp/patterns.txt",
+            ["/tmp/patterns.txt", "/usr/library"],
+        ),
+        (
+            "rg --file=/tmp/patterns.txt /usr/library/code.py",
+            ["/tmp/patterns.txt", "/usr/library/code.py"],
+        ),
+        (
+            "grep -f/tmp/patterns.txt /usr/library/code.py",
+            ["/tmp/patterns.txt", "/usr/library/code.py"],
+        ),
     ],
 )
 def test_literal_reader_paths_do_not_confuse_code_or_search_patterns(
@@ -215,3 +241,64 @@ def test_mkdir_prefix_cannot_claim_unrelated_or_conditional_script(header: str) 
     from gemma4_agent.trajectories.read_scope import leading_temporary_script
 
     assert not leading_temporary_script(header + " <<'EOF'\nprint('example')\nEOF")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "cd /usr/library && ls",
+        "cd /usr/library && find -name '*.py'",
+        "cd /usr/library && rg needle",
+        "cd /usr/library && grep -r needle",
+        "cd /usr/library && printf 'needle' | grep -r needle",
+        "cd /usr/library && printf 'needle' | rg --files",
+        "rg --regexp=needle /usr/library/code.py",
+        "grep -eneedle /usr/library/code.py",
+    ],
+)
+def test_implicit_reader_directory_and_attached_patterns_cannot_hide_outside_read(
+    command: str,
+) -> None:
+    row = {
+        "tool": "run_command",
+        "arguments": {"command": command},
+        "result": {"status": "ok", "exit_code": 0, "stdout": "observed source"},
+    }
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope([row], set())
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "cd /workspace/src && rg needle | head -10",
+        "cd /usr/library && printf 'needle' | rg needle",
+        "cd /usr/library && printf 'needle' | grep needle",
+        "cd /usr/library && head",
+    ],
+)
+def test_repository_defaults_and_actual_stdin_filters_remain_allowed(command: str) -> None:
+    check_read_scope(
+        [
+            {
+                "tool": "run_command",
+                "arguments": {"command": command},
+                "result": {"status": "ok", "exit_code": 0, "stdout": "observed output"},
+            }
+        ],
+        set(),
+    )
+
+
+def test_implicit_owned_directory_listing_does_not_allow_recursive_search(
+    owned_nested_scripts: dict,
+) -> None:
+    row = {
+        "tool": "run_command",
+        "arguments": {"command": "cd /tmp/nk && ls -la"},
+        "result": {"status": "ok", "exit_code": 0, "stdout": "observed names"},
+    }
+    check_read_scope([owned_nested_scripts, row], set())
+    row["arguments"]["command"] = "cd /tmp/nk && rg needle"
+    with pytest.raises(ValueError, match="outside the declared"):
+        check_read_scope([owned_nested_scripts, row], set())
