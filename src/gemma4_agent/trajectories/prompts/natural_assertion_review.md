@@ -29,6 +29,14 @@ or limitation that asserts no additional observed fact. Judge separate declarati
 clauses separately: uncertainty elsewhere does not excuse an asserted definition.
 A missing observation is not a contradiction, and uncertainty about a detail not
 claimed by the fragment is not a reason to refuse it.
+An uncertain location proposed before a search remains a navigation hypothesis:
+the location being unread does not contradict the hypothesis. This does not excuse
+asserted concrete implementation bodies, definitions or remembered upstream fixes.
+Do not add an exclusive or universal quantifier. A statement that two specified
+inputs match does not claim that only those inputs match, or that the filters are
+equivalent for every other input. Require that stronger scope only when the original
+assertion actually states it. Explicit universal outcome claims still need evidence
+covering that scope.
 
 File-change scope can follow the complete recorded edit results together with the
 actual submitted changed-file count. When successful edits establish distinct

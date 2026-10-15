@@ -237,6 +237,16 @@ file-scope deductions require actual retained edits and a matching submitted cou
 No old verdict is repaired. All unchanged controls and fresh native/replay/audit
 gates remain required before another all-stages-fresh research pilot.
 
+The assertion-review candidate completed42/49 controls with196 known fresh calls,
+zero unknown usage and no native work. Both original direction negatives and paired
+corrected positives passed, but the new context omitted numeric result fields and
+the executed command behind a legacy flat result. Preserve these regressions,
+empty-citation technical errors and over-read navigation/bounded matching claims.
+Next preserve complete original tool JSON alongside decoded text, recognize only
+fully shaped and identity-matched legacy command results, and bind required
+citations and stated exit values in the wire schema. Keep every unchanged control
+and the original compiler's independent veto. No fixture is data quality evidence.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

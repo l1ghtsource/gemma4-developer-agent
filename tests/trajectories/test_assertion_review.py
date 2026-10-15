@@ -9,7 +9,7 @@ from gemma4_agent.trajectories.assertion_review import (
     validate_assertion_review,
 )
 from gemma4_agent.trajectories.contracts import CollectionConfig
-from gemma4_agent.trajectories.factual import PublicFactQuote
+from gemma4_agent.trajectories.factual import PublicFactQuote, public_strings, selected_fact_quote
 from gemma4_agent.trajectories.natural import NaturalSettings
 from gemma4_agent.trajectories.structured import stage_response_format
 
@@ -134,3 +134,51 @@ def test_assertion_profile_requires_causal_message_scopes() -> None:
     assert NaturalSettings(
         independent_assertion_review=True, factual_review_granularity="message"
     ).independent_assertion_review
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_complete_tool_json_preserves_typed_fields_keys_and_original_line_endings(
+    nested: bool,
+) -> None:
+    result = {"stdout": "ok", "stderr": "", "exit_code": 0, "flag": False, "optional": None}
+    body = (
+        {"status": "error", "error_type": "CommandError", "details": result} if nested else result
+    )
+    raw = json.dumps(body, indent=2).replace("\n", "\r\n") + "\r\n"
+    messages = [
+        {"role": "system", "content": "not evidence"},
+        {"role": "user", "content": "Check the actual command status."},
+        {"role": "tool", "name": "run_command", "content": raw},
+        {"role": "assistant", "content": "The command reported exit code 0."},
+    ]
+    part = public_strings(messages[2]).index(raw)
+    identifier = f"m2-s{part}"
+    sources = json.loads(assertion_review_request(messages, 3)[-1]["content"])["evidence_sources"]
+    source = next(s for s in sources if s["source_id"] == identifier)
+    quote = PublicFactQuote(
+        message_index=2, source_id=identifier, first_line=1, last_line=len(source["lines"])
+    )
+    assert selected_fact_quote(quote, messages) == raw
+    text = "\n".join(line["text"] for line in source["lines"])
+    assert '"exit_code": 0' in text
+    assert '"flag": false' in text
+    assert '"optional": null' in text
+    assert '"stderr": ""' in text
+
+
+def test_assertion_wire_cannot_omit_required_support_or_contradiction_citations(
+    assertion_messages: list[dict],
+) -> None:
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", structured_output="json_schema"
+    )
+    schema = stage_response_format(config, assertion_review_request(assertion_messages, 4))[
+        "json_schema"
+    ]["schema"]
+    variants = schema["properties"]["assessments"]["items"]["anyOf"]
+    assert len(variants) == 8
+    for variant in variants:
+        fields = variant["properties"]
+        assert fields["evidence"]["minItems"] == int(
+            fields["status"]["const"] in {"supported", "contradicted"}
+        )

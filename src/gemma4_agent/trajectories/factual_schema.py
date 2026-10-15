@@ -14,7 +14,7 @@ def literal_python_headers(messages: list[dict[str, Any]]) -> list[dict[str, Any
     for index, message in enumerate(messages):
         if message["role"] not in {"user", "tool"}:
             continue
-        for part, text in enumerate(public_strings(message)):
+        for part, text in enumerate(public_strings(message, include_result=False)):
             for match in re.finditer(r"\b(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(", text):
                 tail = text[match.start() :]
                 lines = tail.splitlines(keepends=True)

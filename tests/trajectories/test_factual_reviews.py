@@ -84,6 +84,38 @@ def test_guard_refusal_is_not_executed_command_evidence(execution_messages: list
     )
 
 
+@pytest.mark.parametrize("code", [0, 1, -9])
+def test_legacy_flat_completed_result_keeps_real_command_pair_without_inventing_status(
+    execution_messages: list[dict], code: int
+) -> None:
+    result = {"stdout": "ok\n", "stderr": "", "exit_code": code}
+    execution_messages[3]["content"] = json.dumps(result)
+    source = next(
+        row
+        for row in indexed_public_evidence(execution_messages)
+        if row["source_kind"] == "executed_argument"
+    )
+    assert source["tool_call_id"] == "actual-check"
+    assert source["message_index"] == 3
+    assert json.loads(execution_messages[3]["content"]) == result
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [{"exit_code": True}, {"error_type": "WriteDenied"}, {"status": "error"}, {"stderr": None}],
+)
+def test_incomplete_or_refused_legacy_result_cannot_become_execution(
+    execution_messages: list[dict], fields: dict
+) -> None:
+    execution_messages[3]["content"] = json.dumps(
+        {"stdout": "ok", "stderr": "", "exit_code": 0, **fields}
+    )
+    assert not any(
+        row["source_kind"] == "executed_argument"
+        for row in indexed_public_evidence(execution_messages)
+    )
+
+
 def test_argument_alone_does_not_prove_the_result(execution_messages: list[dict]) -> None:
     fact = SupportedPublicFact(
         message_index=4,
@@ -146,7 +178,11 @@ def test_factual_wire_binds_command_and_result_citations_to_actual_sources(
         assert fields["last_line"]["maximum"] == 1
         if source == "m3-command":
             results = fields["executed_result"]["anyOf"]
-            assert {r["properties"]["source_id"]["const"] for r in results} == {"m3-s0", "m3-s1"}
+            assert {r["properties"]["source_id"]["const"] for r in results} == {
+                "m3-s0",
+                "m3-s1",
+                "m3-s2",
+            }
             assert all(r["properties"]["last_line"]["maximum"] == 1 for r in results)
         else:
             assert fields["executed_result"] == {"type": "null"}

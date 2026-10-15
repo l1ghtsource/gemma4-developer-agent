@@ -218,6 +218,18 @@ Malformed scope/citations or missing usage abort technically. This is additional
 factory cost, not a solver tool or student target, and requires message-level scopes.
 Its actual positive/negative and native quality gates remain unproven.
 
+Critic evidence retains a complete byte-preserving tool-result JSON view after its
+decoded string leaves, preserving the old leaf selectors and numeric, boolean,
+null and nested fields with their keys. Source/header and named-exception probes
+still use decoded observed text, not the JSON transport representation. A legacy
+flat run_command result without status can link executed arguments only when it
+contains string stdout/stderr and an actual integer exit_code, has no error_type,
+and matches one prior call identity. Refused or unmatched actions remain unavailable.
+No status or outcome is fabricated. Wire alternatives require actual citations for
+supported/contradicted assertion assessments and bind explicit exit-code expected
+values to the original assertion, never to the observed result. These are shared
+technical candidates; old outputs remain unchanged and all actual gates still apply.
+
 This candidate draws an architectural distinction also relevant to
 [HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
 trajectory, while synthesizing explanation after action selection creates different

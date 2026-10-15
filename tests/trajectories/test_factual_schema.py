@@ -13,6 +13,35 @@ from gemma4_agent.trajectories.factual_schema import literal_python_headers
 from gemma4_agent.trajectories.structured import stage_response_format
 
 
+@pytest.mark.parametrize("claimed", [0, 1, -9])
+@pytest.mark.parametrize("observed", [0, 123])
+def test_exit_wire_keeps_the_original_claimed_value_even_when_the_observation_disagrees(
+    claimed: int, observed: int
+) -> None:
+    messages = [
+        {"role": "system", "content": "policy"},
+        {"role": "user", "content": "Inspect command status."},
+        {
+            "role": "tool",
+            "content": json.dumps({"stdout": "done", "stderr": "", "exit_code": observed}),
+        },
+        {"role": "assistant", "content": f"The command reported exit code {claimed}."},
+    ]
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", structured_output="json_schema"
+    )
+    schema = stage_response_format(
+        config, factual_request("issue", messages, "policy", message_index=3)
+    )["json_schema"]["schema"]
+    fields = [
+        v["properties"]["expected_exit_code"]
+        for v in schema["properties"]["claims"]["items"]["anyOf"]
+        if v["properties"]["kind"]["const"] == "tool_exit"
+    ]
+    assert fields
+    assert all(f["enum"] == [claimed] for f in fields)
+
+
 @pytest.mark.parametrize(
     "header",
     [

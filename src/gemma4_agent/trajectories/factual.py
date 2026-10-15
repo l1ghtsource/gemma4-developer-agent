@@ -88,7 +88,8 @@ def possible_probe_kinds(messages: list[dict[str, Any]]) -> list[str]:
     return [kind for kind, cue in cues.items() if re.search(cue, text, re.I)]
 
 
-def public_strings(message: dict[str, Any]) -> list[str]:
+def public_strings(message: dict[str, Any], *, include_result: bool = True) -> list[str]:
+    """Keep decoded string leaves and the exact complete tool result, including typed fields."""
     content = message.get("content", "")
     values = []
     if message["role"] == "tool":
@@ -108,6 +109,8 @@ def public_strings(message: dict[str, Any]) -> list[str]:
                     strings(item)
 
         strings(result)
+        if include_result and content not in values:
+            values.append(content)
         return values
     return [content]
 
@@ -125,18 +128,25 @@ def literal_quote(quote: str, values: list[str], label: str) -> str:
     raise ValueError(label)
 
 
+def asserted_exit_codes(text: str) -> list[int]:
+    """Read explicit stated values without consulting the command observation."""
+    return sorted(
+        {
+            int(value)
+            for value in re.findall(
+                r"\b(?:exit[_\s]+(?:code|status)|return[_\s]*code)\s*(?:(?:of|is|was)\s+)?[:=]?\s*(-?\d+)",
+                text,
+                re.I,
+            )
+        }
+    )
+
+
 def require_quote_fidelity(claim: FactualClaim) -> None:
     """Check explicit numbers/identities against model words before trusting compiled fields."""
     quote = claim.claim_quote
     if claim.kind == "tool_exit":
-        stated = {
-            int(value)
-            for value in re.findall(
-                r"\b(?:exit[_\s]+(?:code|status)|return[_\s]*code)\s*(?:(?:of|is|was)\s+)?[:=]?\s*(-?\d+)",
-                quote,
-                re.I,
-            )
-        }
+        stated = set(asserted_exit_codes(quote))
         if not stated:
             raise ValueError("Exit-code probe needs an explicit numeric exit-code claim")
         if stated != {claim.expected_exit_code}:
@@ -224,7 +234,7 @@ def check_argument_aliases(claim: FactualClaim, evidence: list[dict[str, Any]]) 
         "kwonlyargs": claim.expected_kwonly,
     }
     for row in evidence:
-        for source in public_strings(row):
+        for source in public_strings(row, include_result=False):
             for alias, group, index in re.findall(
                 r"\b(\w+)\s*=\s*(?:\w+\.)?args\.(posonlyargs|args|kwonlyargs)"
                 r"\[(\d+)\]\.arg",
@@ -263,7 +273,11 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
             source_evidence = [messages[claim.source_message_index]]
         source_text = literal_quote(
             source_text,
-            [value for row in source_evidence for value in public_strings(row)],
+            [
+                value
+                for row in source_evidence
+                for value in public_strings(row, include_result=False)
+            ],
             "Claimed exception is absent from the actual command output"
             if claim.kind == "tool_exception"
             else "Factual probe invented an unseen source fragment",
@@ -417,7 +431,15 @@ def fact_evidence_sources(messages: list[dict[str, Any]]) -> list[tuple[dict[str
         except ValueError:
             continue
         if not isinstance(result, dict) or not (
-            result.get("status") == "ok" or result.get("error_type") == "CommandError"
+            result.get("status") == "ok"
+            or result.get("error_type") == "CommandError"
+            or (
+                "status" not in result
+                and "error_type" not in result
+                and isinstance(result.get("stdout"), str)
+                and isinstance(result.get("stderr"), str)
+                and type(result.get("exit_code")) is int
+            )
         ):
             continue
         matches = [

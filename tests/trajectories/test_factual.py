@@ -149,7 +149,8 @@ def test_escaped_factual_metadata_binds_real_values_without_changing_claim() -> 
     raw = compiled.model_dump()
     assert validate_fact(compiled, rows)["regular"] == ["arg1"]
     assert compiled.model_dump() == raw
-    assert public_strings(rows[1]) == [header]
+    assert public_strings(rows[1]) == [header, rows[1]["content"]]
+    assert public_strings(rows[1], include_result=False) == [header]
     wrong = compiled.model_copy(update={"expected_regular": ["arg0", "arg1"]})
     with pytest.raises(ValueError, match="AST contradicts"):
         validate_fact(wrong, rows)

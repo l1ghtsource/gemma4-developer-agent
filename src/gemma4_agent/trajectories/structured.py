@@ -41,18 +41,27 @@ def stage_response_format(
         )
         variants = []
         for assertion in payload["assertions"]:
-            variant = deepcopy(definitions["AssertionAssessment"])
-            variant["properties"]["claim_source_id"] = {
-                "type": "string",
-                "const": assertion["source_id"],
-            }
-            variants.append(variant)
+            for status in ["supported", "contradicted", "unestablished", "nonfactual"]:
+                variant = deepcopy(definitions["AssertionAssessment"])
+                variant["properties"]["claim_source_id"] = {
+                    "type": "string",
+                    "const": assertion["source_id"],
+                }
+                variant["properties"]["status"] = {"type": "string", "const": status}
+                variant["properties"]["evidence"]["minItems"] = int(
+                    status in {"supported", "contradicted"}
+                )
+                variants.append(variant)
         assessments = schema["properties"]["assessments"]
-        assessments["minItems"] = assessments["maxItems"] = len(variants)
+        assessments["minItems"] = assessments["maxItems"] = len(payload["assertions"])
         if variants:
             assessments["items"] = {"anyOf": variants}
     if "FactualClaim" in definitions and "public_trajectory" in payload:
-        from gemma4_agent.trajectories.factual import possible_probe_kinds, probe_quote_options
+        from gemma4_agent.trajectories.factual import (
+            asserted_exit_codes,
+            possible_probe_kinds,
+            probe_quote_options,
+        )
 
         properties = definitions["FactualClaim"]["properties"]
         kinds = possible_probe_kinds(payload["public_trajectory"])
@@ -89,6 +98,8 @@ def stage_response_format(
                 fields["expected_test_counts"]["minProperties"] = 1
             elif kind == "tool_exit":
                 fields["expected_exit_code"] = {"type": "integer"}
+                if codes := asserted_exit_codes("\n".join(quotes)):
+                    fields["expected_exit_code"]["enum"] = codes
             elif kind == "same_failed_ids":
                 fields["expected_failed_ids"]["minItems"] = 1
             variants.extend(
@@ -124,6 +135,8 @@ def stage_response_format(
                         fields["expected_test_counts"]["minProperties"] = 1
                     elif kind == "tool_exit":
                         fields["expected_exit_code"] = {"type": "integer"}
+                        if codes := asserted_exit_codes(row["text"]):
+                            fields["expected_exit_code"]["enum"] = codes
                     elif kind == "same_failed_ids":
                         fields["expected_failed_ids"]["minItems"] = 1
                     indexed_variants.extend(
