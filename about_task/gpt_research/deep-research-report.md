@@ -216,6 +216,15 @@ public contexts. Also correct comparison binding in English prose: apostrophes,
 sentence periods and explicit arrow-False markers caused technical refusals.
 Keep genuine wrong comparisons, AST values, source/history and failure claims rejected.
 
+The mixed-clause prompt revision stopped at47/49 factual controls with66 known calls,
+zero unknown requests and no native work. Both original wrong-direction assertions
+were still falsely accepted; corrected controls and all literal-prose cases passed.
+Preserve this failure. Test a causal evidence brief generated without any assistant
+assertions before factual, prefix and full judgments. Its notes are fallible critic metadata,
+with source/range, chronology, provider and cost audits; they never become solver
+observations. The component guide owns this opt-in candidate. Require all retained
+actual positive/negative controls before a new native comparison or research pilot.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

@@ -75,11 +75,37 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         factual_requests=[],
         malformed_factual=False,
         invented_factual_expression=False,
+        evidence_brief=False,
+        brief_requests=[],
+        brief_usage=True,
     )
 
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
-        if body["messages"][0]["content"] == "FACTUAL_POLICY":
+        if body["messages"][0]["content"].startswith(
+            "Describe what the supplied earlier public evidence"
+        ):
+            state.brief_requests.append(body)
+            result = {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "notes": [],
+                                    "limitations": "Only the original issue is available.",
+                                }
+                            )
+                        }
+                    }
+                ],
+                **(
+                    {"usage": {"prompt_tokens": 180, "completion_tokens": 30}}
+                    if state.brief_usage
+                    else {}
+                ),
+            }
+        elif body["messages"][0]["content"] == "FACTUAL_POLICY":
             state.factual_requests.append(body)
             payload = json.loads(body["messages"][-1]["content"])
             assertion = payload["indexed_assertions"][0]
@@ -192,6 +218,7 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
                 factual_prefix=prefix if state.factual else None,
                 factual_issue="Fix the return value.",
                 factual_policy="FACTUAL_POLICY",
+                independent_evidence_brief=state.evidence_brief,
             )
 
     def audit(
@@ -211,6 +238,7 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             factual_prefix=prefix if state.factual else None,
             factual_issue="Fix the return value.",
             factual_policy="FACTUAL_POLICY",
+            independent_evidence_brief=state.evidence_brief,
         )
 
     return state, capture, directory, run, audit
@@ -258,6 +286,45 @@ def test_factual_selection_rejects_wrong_actual_thought_before_execution(selecti
     stage.write_text(json.dumps(payload))
     with pytest.raises(ValueError, match="altered or non-public"):
         audit(selected)
+
+
+def test_independent_brief_is_blind_costed_and_audited_without_solver_feedback(selection_run):
+    state, capture, directory, run, audit = selection_run
+    state.factual = state.evidence_brief = True
+    state.payloads = [response("0.6 == 0 is True."), response("0.6 == 0 is False.")]
+    selected = asyncio.run(run())
+    assert len(state.brief_requests) == 3
+    assert state.brief_requests[0] == state.brief_requests[1]
+    assert "reasoning_content" not in json.dumps(state.brief_requests)
+    assert "0.6 == 0" not in json.dumps(state.brief_requests)
+    assert "independent_evidence_notes" in state.factual_requests[0]["messages"][-1]["content"]
+    assert "independent_evidence_notes" not in json.dumps(state.solver_requests)
+    assert capture.summary()["n_calls"] == 2
+    for index in [0, 1]:
+        usage = json.loads(
+            (directory / f"candidate-{index}/factual/evidence-brief/usage.json").read_text()
+        )
+        assert usage["n_calls"] == 1
+        assert usage["usage_complete"]
+    assert audit(selected) == [0, 1]
+    stage = directory / "candidate-0/factual/evidence-brief/effective_request.json"
+    request = json.loads(stage.read_text())
+    request[-1]["content"] += "PENDING_ASSERTION"
+    stage.write_text(json.dumps(request))
+    with pytest.raises(ValueError, match="Evidence brief saw assertions"):
+        audit(selected)
+
+
+def test_unknown_brief_usage_aborts_before_main_critic_and_execution(selection_run):
+    state, _, directory, run, _ = selection_run
+    state.factual = state.evidence_brief = True
+    state.brief_usage = False
+    state.payloads = [response("0.6 == 0 is False.")]
+    with pytest.raises(ValueError, match=r"costed|usage"):
+        asyncio.run(run())
+    assert not state.factual_requests
+    assert not state.critic_requests
+    assert not (directory / "selection.json").exists()
 
 
 @pytest.mark.parametrize("failure", ["malformed_factual", "invented_factual_expression"])

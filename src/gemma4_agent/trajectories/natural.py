@@ -25,7 +25,7 @@ from gemma4_agent.trajectories.contracts import (
     StrictRecord,
     write_json,
 )
-from gemma4_agent.trajectories.provider import ProviderCapture, structured_call
+from gemma4_agent.trajectories.provider import ProviderCapture
 from gemma4_agent.trajectories.sandbox import NativeSandbox, check_replay_tool_error
 from gemma4_agent.trajectories.structured import parse_stage_record
 
@@ -39,6 +39,7 @@ class NaturalSettings(StrictRecord):
     response_candidates: int = Field(default=1, ge=1, le=4)
     factual_response_selection: bool = False
     factual_review_granularity: Literal["trajectory", "message"] = "trajectory"
+    independent_evidence_brief: bool = False
     protect_documented_options: bool = False
     attempt_seconds: int = Field(default=3600, ge=60, le=7200)
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
@@ -391,6 +392,7 @@ async def public_rollout(
                         factual_prefix=messages if settings.factual_response_selection else None,
                         factual_issue=public_task["problem_statement"],
                         factual_policy=factual_policy or "",
+                        independent_evidence_brief=settings.independent_evidence_brief,
                     )
                 else:
                     response = await client.post(
@@ -604,6 +606,7 @@ def check_generation_lineage(
                     factual_prefix=prefix if settings.factual_response_selection else None,
                     factual_issue=task["problem_statement"],
                     factual_policy=factual_policy or "",
+                    independent_evidence_brief=settings.independent_evidence_brief,
                 )
             )
         if accounted != list(range(len(calls))):
@@ -779,11 +782,14 @@ async def review_natural(
     directory: Path,
     prefix_policy: str,
     quality_policy: str,
+    *,
+    evidence_brief: bool = False,
 ) -> None:
     from gemma4_agent.trajectories.evidence_compression import (
         PrefixVerdict,
         require_prefix_acceptance,
     )
+    from gemma4_agent.trajectories.factual_stage import call_grounded_stage
 
     for index, message in enumerate(messages):
         if message["role"] != "assistant":
@@ -792,13 +798,23 @@ async def review_natural(
         request = review_request(
             task["problem_statement"], messages, prefix_policy, prefix_index=index
         )
-        text, _ = await structured_call(config, directory / f"prefix-{index}", request)
+        text, _ = await call_grounded_stage(
+            config,
+            request,
+            messages,
+            directory / f"prefix-{index}",
+            message_index=index,
+            evidence_brief=evidence_brief,
+        )
         require_prefix_acceptance(parse_stage_record(PrefixVerdict, text))
     for repeat in range(2):
-        text, _ = await structured_call(
+        text, _ = await call_grounded_stage(
             config,
-            directory / f"complete-{repeat}",
             review_request(task["problem_statement"], messages, quality_policy),
+            messages,
+            directory / f"complete-{repeat}",
+            message_index=len(messages) - 1,
+            evidence_brief=evidence_brief,
         )
         require_natural_acceptance(
             parse_stage_record(NaturalTraceVerdict, text), task["problem_statement"], messages

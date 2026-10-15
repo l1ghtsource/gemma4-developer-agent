@@ -6,17 +6,21 @@ from typing import TYPE_CHECKING, Any, Literal
 import httpx
 from pydantic import Field
 
-from gemma4_agent.trajectories.audit import check_provider_lineage
 from gemma4_agent.trajectories.contracts import StrictRecord, json_digest, write_json
 from gemma4_agent.trajectories.evidence_compression import PrefixVerdict, require_prefix_acceptance
 from gemma4_agent.trajectories.factual import (
     FactualInventory,
     FactualRejection,
-    factual_request,
     inventory_observations,
 )
-from gemma4_agent.trajectories.provider import ProviderCapture, structured_call
-from gemma4_agent.trajectories.structured import check_structured_request, parse_stage_record
+from gemma4_agent.trajectories.factual_stage import (
+    audit_factual_stage,
+    audit_grounded_stage,
+    call_factual_stage,
+    call_grounded_stage,
+)
+from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.structured import parse_stage_record
 
 if TYPE_CHECKING:
     from gemma4_agent.trajectories.contracts import CollectionConfig
@@ -51,6 +55,7 @@ async def select_public_response(
     factual_prefix: list[dict[str, Any]] | None = None,
     factual_issue: str = "",
     factual_policy: str = "",
+    independent_evidence_brief: bool = False,
 ) -> dict[str, Any]:
     """Select unchanged online text from identical public requests without critic feedback."""
     if not 2 <= attempts <= 4:
@@ -81,12 +86,14 @@ async def select_public_response(
             if factual_prefix is not None:
                 stage = directory / f"candidate-{candidate_index}" / "factual"
                 messages = [*factual_prefix, message]
-                text, usage = await structured_call(
+                text, usage = await call_factual_stage(
                     config,
+                    factual_issue,
+                    messages,
+                    factual_policy,
                     stage,
-                    factual_request(
-                        factual_issue, messages, factual_policy, message_index=message_index
-                    ),
+                    message_index=message_index,
+                    evidence_brief=independent_evidence_brief,
                 )
                 if not usage["usage_complete"]:
                     raise RuntimeError("Factual selection critic has incomplete usage")
@@ -99,7 +106,14 @@ async def select_public_response(
                     write_json(directory / "selection.json", record.model_dump())
                     continue
             stage = directory / f"candidate-{candidate_index}" / "review"
-            text, usage = await structured_call(config, stage, review_request(message))
+            text, usage = await call_grounded_stage(
+                config,
+                review_request(message),
+                [*(factual_prefix or request["messages"]), message],
+                stage,
+                message_index=message_index,
+                evidence_brief=independent_evidence_brief,
+            )
             if not usage["usage_complete"]:
                 raise RuntimeError("Prefix selection critic has incomplete usage")
             # A format/transport failure aborts this attempt; it is not a semantic rejection.
@@ -133,6 +147,7 @@ def audit_response_selection(
     factual_prefix: list[dict[str, Any]] | None = None,
     factual_issue: str = "",
     factual_policy: str = "",
+    independent_evidence_brief: bool = False,
 ) -> list[int]:
     """Recompute every decision, including a fully rejected sequence with no executed action."""
     if factual_prefix is not None and (not factual_policy or len(factual_prefix) != message_index):
@@ -181,17 +196,15 @@ def audit_response_selection(
         if factual_prefix is not None:
             stage = directory / f"candidate-{candidate_index}" / "factual"
             messages = [*factual_prefix, message]
-            expected = factual_request(
-                factual_issue, messages, factual_policy, message_index=message_index
+            inventory = audit_factual_stage(
+                config,
+                factual_issue,
+                messages,
+                factual_policy,
+                stage,
+                message_index=message_index,
+                evidence_brief=independent_evidence_brief,
             )
-            if json.loads((stage / "effective_request.json").read_text()) != expected:
-                raise ValueError("Online factual critic received altered or non-public inputs")
-            check_structured_request(stage, config)
-            check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
-            from gemma4_agent.trajectories.natural_factory import audit_review_answer
-
-            audit_review_answer(stage)
-            inventory = parse_stage_record(FactualInventory, (stage / "answer.txt").read_text())
             try:
                 inventory_observations(inventory, messages, message_index=message_index)
             except FactualRejection as exc:
@@ -204,14 +217,15 @@ def audit_response_selection(
             raise ValueError("An accepting factual verdict was relabeled as a refusal")
         stage = directory / f"candidate-{candidate_index}" / "review"
         expected = review_request(message)
-        if json.loads((stage / "effective_request.json").read_text()) != expected:
-            raise ValueError("Online critic received private, future or altered response context")
-        check_structured_request(stage, config)
-        check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
-        from gemma4_agent.trajectories.natural_factory import audit_review_answer
-
-        audit_review_answer(stage)
-        verdict = parse_stage_record(PrefixVerdict, (stage / "answer.txt").read_text())
+        text = audit_grounded_stage(
+            config,
+            expected,
+            [*(factual_prefix or request["messages"]), message],
+            stage,
+            message_index=message_index,
+            evidence_brief=independent_evidence_brief,
+        )
+        verdict = parse_stage_record(PrefixVerdict, text)
         try:
             require_prefix_acceptance(verdict)
         except ValueError as exc:

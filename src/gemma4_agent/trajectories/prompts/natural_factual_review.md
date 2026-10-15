@@ -16,6 +16,11 @@ can justify distinct checks, but exact duplicates add no coverage.
 Respect assertion_scope: only indexed_assertions are review targets. In an online
 pending-message review, earlier assistant messages are context, not additional
 assertions to compile. No pending tool result is available.
+When independent_evidence_notes is present, it was generated from earlier public
+sources with all assistant assertions withheld. Compare its neutral description
+with every clause of the original assertion, especially an opposite effect or
+ordering. The notes are fallible critic metadata, not observations or standalone
+proof. Verify against the actual cited sources; never cite a note as source evidence.
 Evidence marked executed_argument is the unchanged argument of an earlier completed
 tool call, linked to its actual tool result and action index. It can show which
 assertions a script ran; pair it with the same call's real result to establish what

@@ -31,6 +31,10 @@ def stage_response_format(
     payload = json.loads(messages[-1]["content"])
     schema = deepcopy(payload["output_schema"])
     definitions = schema.get("$defs", {})
+    if "brief_sources" in payload:
+        definitions["PublicFactQuote"] = bound_fact_evidence(
+            definitions["PublicFactQuote"], payload["brief_sources"]
+        )
     if "FactualClaim" in definitions and "public_trajectory" in payload:
         from gemma4_agent.trajectories.factual import possible_probe_kinds, probe_quote_options
 

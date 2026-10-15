@@ -5,6 +5,10 @@ Use the supplied explicit message_index values; do not recount the list or confu
 them with issue line numbers. Obligation evidence must cite actual tool observations.
 Give focused explanations and concrete problem clauses, without repeating entire
 source files, reasoning blocks or the original issue.
+If independent_evidence_notes is supplied, its source-only context withheld all
+assistant assertions. Compare it with the original explanation, while verifying
+each claim against its own earlier actual evidence. Notes are fallible critic
+metadata, not new observations, proof or permission to use a later result.
 
 Enumerate all separate requested behaviors with issue_start_line and issue_end_line
 from numbered_issue_lines. The controller binds these ranges to the original text;

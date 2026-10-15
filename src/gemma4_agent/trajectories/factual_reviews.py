@@ -2,15 +2,10 @@ import json
 from pathlib import Path
 from typing import Any, Literal
 
-from gemma4_agent.trajectories.audit import check_provider_lineage
 from gemma4_agent.trajectories.contracts import CollectionConfig, write_json
-from gemma4_agent.trajectories.factual import (
-    FactualInventory,
-    factual_request,
-    inventory_observations,
-)
-from gemma4_agent.trajectories.provider import structured_call
-from gemma4_agent.trajectories.structured import check_structured_request, parse_stage_record
+from gemma4_agent.trajectories.factual import FactualInventory, inventory_observations
+from gemma4_agent.trajectories.factual_stage import audit_factual_stage, call_factual_stage
+from gemma4_agent.trajectories.structured import parse_stage_record
 
 
 def factual_scopes(
@@ -40,14 +35,21 @@ async def review_facts(
     directory: Path,
     *,
     granularity: Literal["trajectory", "message"] = "trajectory",
+    evidence_brief: bool = False,
 ) -> None:
     scopes = factual_scopes(messages, granularity)
     directory.mkdir(parents=True, exist_ok=False)
     write_json(directory / "scopes.json", {"granularity": granularity, "message_indices": scopes})
     for index in scopes:
         stage = directory if index is None else directory / f"message-{index}"
-        text, usage = await structured_call(
-            config, stage, factual_request(issue, messages, policy, message_index=index)
+        text, usage = await call_factual_stage(
+            config,
+            issue,
+            messages,
+            policy,
+            stage,
+            message_index=index,
+            evidence_brief=evidence_brief,
         )
         if not usage["usage_complete"]:
             raise ValueError("Factual review has incomplete provider usage")
@@ -65,9 +67,8 @@ def audit_facts(
     directory: Path,
     *,
     granularity: Literal["trajectory", "message"] = "trajectory",
+    evidence_brief: bool = False,
 ) -> None:
-    from gemma4_agent.trajectories.natural_factory import audit_review_answer
-
     scopes = factual_scopes(messages, granularity)
     if json.loads((directory / "scopes.json").read_text()) != {
         "granularity": granularity,
@@ -76,13 +77,15 @@ def audit_facts(
         raise ValueError("Factual review omitted, reordered or changed a declared scope")
     for index in scopes:
         stage = directory if index is None else directory / f"message-{index}"
-        expected = factual_request(issue, messages, policy, message_index=index)
-        if json.loads((stage / "effective_request.json").read_text()) != expected:
-            raise ValueError("Executable critic saw different or future public evidence")
-        check_structured_request(stage, config)
-        check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
-        audit_review_answer(stage)
-        inventory = parse_stage_record(FactualInventory, (stage / "answer.txt").read_text())
+        inventory = audit_factual_stage(
+            config,
+            issue,
+            messages,
+            policy,
+            stage,
+            message_index=index,
+            evidence_brief=evidence_brief,
+        )
         prefix = messages if index is None else messages[: index + 1]
         observations = inventory_observations(inventory, prefix, message_index=index)
         if json.loads((stage / "deterministic-probes.json").read_text()) != observations:

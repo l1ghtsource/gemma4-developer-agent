@@ -349,6 +349,7 @@ async def collect_natural_task(
                     directory / "quality",
                     (policies / "natural_prefix_review.md").read_text(),
                     (policies / "natural_trace_review.md").read_text(),
+                    evidence_brief=settings.independent_evidence_brief,
                 )
                 from gemma4_agent.trajectories.factual_reviews import review_facts
 
@@ -359,6 +360,7 @@ async def collect_natural_task(
                     (policies / "natural_factual_review.md").read_text(),
                     directory / "quality/factual",
                     granularity=settings.factual_review_granularity,
+                    evidence_brief=settings.independent_evidence_brief,
                 )
                 repeated = await asyncio.to_thread(
                     verify,
@@ -436,7 +438,7 @@ def audit_natural_record(
         require_natural_acceptance,
         review_request,
     )
-    from gemma4_agent.trajectories.structured import check_structured_request, parse_stage_record
+    from gemma4_agent.trajectories.structured import parse_stage_record
 
     config, manifest = validate_inputs(root)
     sft = json.loads((directory / "sft.json").read_text())
@@ -558,6 +560,7 @@ def audit_natural_record(
         raise ValueError("Natural record has an unfinished private expert")
     check_provider_lineage(expert, expert_solve["provider"])
     from gemma4_agent.trajectories.factual_reviews import audit_facts
+    from gemma4_agent.trajectories.factual_stage import audit_grounded_stage
 
     factual = directory / "quality/factual"
     audit_facts(
@@ -567,6 +570,7 @@ def audit_natural_record(
         (policies / "natural_factual_review.md").read_text(),
         factual,
         granularity=settings.factual_review_granularity,
+        evidence_brief=settings.independent_evidence_brief,
     )
     check_verification_lineage(expert / "verification", expert / "patch.diff", evidence)
     for path in [directory, replay]:
@@ -582,11 +586,14 @@ def audit_natural_record(
             (policies / "natural_prefix_review.md").read_text(),
             prefix_index=index,
         )
-        if json.loads((stage / "effective_request.json").read_text()) != expected:
-            raise ValueError("Prefix critic saw a different or future context")
-        check_structured_request(stage, config)
-        check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
-        audit_review_answer(stage)
+        audit_grounded_stage(
+            config,
+            expected,
+            fresh,
+            stage,
+            message_index=index,
+            evidence_brief=settings.independent_evidence_brief,
+        )
         require_prefix_acceptance(
             parse_stage_record(PrefixVerdict, (stage / "answer.txt").read_text())
         )
@@ -595,11 +602,14 @@ def audit_natural_record(
         expected = review_request(
             task["problem_statement"], fresh, (policies / "natural_trace_review.md").read_text()
         )
-        if json.loads((stage / "effective_request.json").read_text()) != expected:
-            raise ValueError("Full critic saw private or altered trajectory context")
-        check_structured_request(stage, config)
-        check_provider_lineage(stage, json.loads((stage / "usage.json").read_text()))
-        audit_review_answer(stage)
+        audit_grounded_stage(
+            config,
+            expected,
+            fresh,
+            stage,
+            message_index=len(fresh) - 1,
+            evidence_brief=settings.independent_evidence_brief,
+        )
         require_natural_acceptance(
             parse_stage_record(NaturalTraceVerdict, (stage / "answer.txt").read_text()),
             task["problem_statement"],

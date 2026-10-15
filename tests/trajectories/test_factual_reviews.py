@@ -183,7 +183,7 @@ def test_unknown_usage_aborts_causal_review(
     async def incomplete(config, directory, request):
         return "{}", {"usage_complete": False}
 
-    monkeypatch.setattr("gemma4_agent.trajectories.factual_reviews.structured_call", incomplete)
+    monkeypatch.setattr("gemma4_agent.trajectories.factual_stage.structured_call", incomplete)
     with pytest.raises(ValueError, match="incomplete provider usage"):
         asyncio.run(
             review_facts(
@@ -209,7 +209,7 @@ def test_message_review_covers_each_response_and_pins_all_scopes(
             {"claims": [], "extraction_notes": "No probeable facts in this transport fixture."}
         ), {"usage_complete": True}
 
-    monkeypatch.setattr("gemma4_agent.trajectories.factual_reviews.structured_call", call)
+    monkeypatch.setattr("gemma4_agent.trajectories.factual_stage.structured_call", call)
     config = CollectionConfig(docker_host="unused", gemma_tokenizer="unused")
     directory = tmp_path / "facts"
     asyncio.run(

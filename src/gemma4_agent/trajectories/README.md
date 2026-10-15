@@ -191,6 +191,21 @@ and unmatched tool identifiers cannot become execution evidence. Executable sour
 and exception probes still use actual observed output, not a self-written command.
 These are candidates pending actual model/native gates, not a completeness proof.
 
+The opt-in `independent_evidence_brief` profile precedes each factual, prefix and
+complete model review with a separate description of earlier user/tool evidence,
+with all assistant assertions and the pending response withheld. Matched executed
+arguments retain their own real results. A complete review's brief stops before
+the final response; individual factual scopes still exclude all of their future messages.
+Indexed citations and their ranges are validated independently; the subsequent
+compiler receives the original prefix, unchanged assertion and these explicitly
+fallible critic notes. Notes cannot serve as observations or standalone proof and
+never reach the public solver or student targets. Both calls retain raw provider
+lineage, request checks and separate factory cost; missing usage aborts. This
+requires message-level causal review and fresh model/native capability gates.
+It adapts the independent-verification motivation of
+[Chain-of-Verification](https://aclanthology.org/2024.findings-acl.212/); it does not
+rewrite responses or establish a reproduced paper result.
+
 This candidate draws an architectural distinction also relevant to
 [HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
 trajectory, while synthesizing explanation after action selection creates different
