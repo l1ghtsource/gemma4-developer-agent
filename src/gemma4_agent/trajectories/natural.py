@@ -677,6 +677,8 @@ def public_generation_request(
 def review_request(
     issue: str, messages: list[dict[str, Any]], policy: str, *, prefix_index: int | None = None
 ) -> list[dict[str, str]]:
+    from gemma4_agent.trajectories.prefix_facts import prefix_order_review_checks
+
     if prefix_index is None:
         payload = {
             "original_issue": issue,
@@ -702,6 +704,12 @@ def review_request(
             "pending_results_and_future_messages": "UNAVAILABLE",
             "pending_literal_edit_effects": literal_edit_effects(messages[prefix_index]),
         }
+    checks = prefix_order_review_checks(
+        messages if prefix_index is None else messages[: prefix_index + 1],
+        message_index=prefix_index,
+    )
+    if checks:
+        payload["bounded_prefix_order_checks"] = checks
     return [
         {"role": "system", "content": policy},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},

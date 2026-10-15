@@ -248,6 +248,17 @@ semantic checks. The mechanism uses Python's documented
 and [AST parsing](https://docs.python.org/3.13/library/ast.html#ast.parse).
 Old outcomes are never repaired or promoted after this shared checker change.
 
+Prefix and complete public reviews also receive `bounded_prefix_order_checks` when
+the original language matches the existing narrow construction probe. Each entry
+keeps the original assertion and every eligible exact source candidate from before
+that same response, alongside the parsed construction order. These are advisory
+critic metadata: reviewers must establish source relevance, consider subsequent
+edits and check every other clause. They are not verdicts, current-workspace or
+runtime proof, new observations, solver feedback or student targets. No verdict is
+forced and the existing parser, factual vetoes and semantic gates remain unchanged.
+Raw requests and independent audits bind the derived metadata to the original
+language, source bytes and causal boundary. Excess scope aborts technically.
+
 Compiler wire constraints also bind explicit AST member values, including aliases
 whose assignments appear in earlier actual user/tool text. Each stated position
 keeps its original quoted name even when the observed header disagrees; other AST

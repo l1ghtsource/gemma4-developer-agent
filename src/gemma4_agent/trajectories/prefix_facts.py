@@ -177,6 +177,47 @@ def eligible_prefix_operations(
     ]
 
 
+def prefix_order_review_checks(
+    messages: list[dict[str, Any]], *, message_index: int | None = None
+) -> list[dict[str, Any]]:
+    """Compare original words with earlier shown constructions as advisory critic metadata."""
+    from gemma4_agent.trajectories.factual import indexed_assertions
+
+    operations = observed_prefix_operations(messages)
+    checks = []
+    for assertion in indexed_assertions(messages):
+        index = assertion["message_index"]
+        if message_index is not None and index != message_index:
+            continue
+        candidates = eligible_prefix_operations(assertion["text"], operations, index)
+        if not candidates:
+            continue
+        if len(candidates) > 8 or len(checks) >= 64:
+            raise ValueError("Bounded source-order review metadata exceeds its declared scope")
+        checks.append(
+            {
+                "claim_source_id": assertion["source_id"],
+                "claim_message_index": index,
+                "original_assertion": assertion["text"],
+                "earlier_source_candidates": [
+                    {
+                        **operation,
+                        "original_asserted_order": asserted_wrapper_order(
+                            assertion["text"], operation["subject"]
+                        ),
+                        "agrees_with_shown_construction": asserted_wrapper_order(
+                            assertion["text"], operation["subject"]
+                        )
+                        == operation["actual_wrapper_order"],
+                    }
+                    for operation in candidates
+                ],
+                "scope": "Advisory critic metadata about exact earlier shown source only. Establish each candidate's relevance from actual observations and later edits. This is not a verdict, a new observation, proof of the current workspace, runtime behavior or tests. Cite actual earlier source, not this metadata; check every other clause independently.",
+            }
+        )
+    return checks
+
+
 def bind_prefix_sources(
     variant: dict[str, Any], operations: list[dict[str, Any]], text: str
 ) -> list[dict[str, Any]]:

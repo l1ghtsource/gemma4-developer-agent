@@ -1,4 +1,5 @@
 import json
+from copy import deepcopy
 from typing import Literal
 
 import pytest
@@ -13,6 +14,7 @@ from gemma4_agent.trajectories.factual import (
 from gemma4_agent.trajectories.prefix_facts import (
     asserted_wrapper_order,
     observed_prefix_operations,
+    prefix_order_review_checks,
 )
 from gemma4_agent.trajectories.structured import stage_response_format
 
@@ -148,3 +150,92 @@ def test_questions_plans_retractions_and_other_subjects_are_outside_the_narrow_a
     text: str,
 ) -> None:
     assert asserted_wrapper_order(text, "labels") is None
+
+
+@pytest.mark.parametrize(("word", "agrees"), [("innermost", False), ("outermost", True)])
+def test_public_review_metadata_preserves_the_exact_proposition_and_earlier_source(
+    prefix_messages: list[dict], word: str, agrees: bool
+) -> None:
+    from gemma4_agent.trajectories.natural import review_request
+
+    prefix_messages[3]["content"] = f"The labels wrap {word}."
+    original = deepcopy(prefix_messages)
+    payload = json.loads(
+        review_request("issue", prefix_messages, "policy", prefix_index=3)[1]["content"]
+    )
+    check = payload["bounded_prefix_order_checks"][0]
+    source = check["earlier_source_candidates"][0]
+    assert check["claim_source_id"] == "a3-content-0"
+    assert check["original_assertion"] == prefix_messages[3]["content"]
+    assert source["message_index"] == 2
+    assert source["original_asserted_order"] == word
+    assert source["actual_wrapper_order"] == "outermost"
+    assert source["agrees_with_shown_construction"] is agrees
+    assert source["source_quote"] in json.loads(prefix_messages[2]["content"])["content"]
+    assert "\r\n" in source["source_quote"]
+    assert payload["output_schema"]["properties"]["decision"]["enum"] == ["accept", "reject"]
+    assert prefix_messages == original
+
+
+def test_complete_review_keeps_each_order_claim_at_its_own_causal_boundary(
+    prefix_messages: list[dict],
+) -> None:
+    from gemma4_agent.trajectories.natural import review_request
+
+    source = prefix_messages.pop(2)
+    prefix_messages.extend([source, {"role": "assistant", "content": "The labels wrap outermost."}])
+    payload = json.loads(review_request("issue", prefix_messages, "policy")[1]["content"])
+    checks = payload["bounded_prefix_order_checks"]
+    assert [row["claim_message_index"] for row in checks] == [4]
+    assert checks[0]["earlier_source_candidates"][0]["message_index"] == 3
+    assert checks[0]["original_assertion"] == "The labels wrap outermost."
+
+
+def test_pending_or_future_source_never_enters_prefix_order_metadata(
+    prefix_messages: list[dict],
+) -> None:
+    from gemma4_agent.trajectories.natural import review_request
+
+    source = prefix_messages.pop(2)
+    prefix_messages.extend([source, {"role": "assistant", "content": "FUTURE_FINAL"}])
+    request = review_request("issue", prefix_messages, "policy", prefix_index=2)
+    assert "bounded_prefix_order_checks" not in json.loads(request[1]["content"])
+    assert "FUTURE_FINAL" not in json.dumps(request)
+    assert "CODES" not in json.dumps(request)
+
+
+def test_source_candidates_are_advisory_and_do_not_choose_a_current_workspace_version(
+    prefix_messages: list[dict],
+) -> None:
+    other = deepcopy(prefix_messages[2])
+    body = json.loads(other["content"])
+    body["content"] = body["content"].replace("<%d>%s", "[%d]%s")
+    other["content"] = json.dumps(body)
+    prefix_messages.insert(3, other)
+    check = prefix_order_review_checks(prefix_messages)[0]
+    candidates = check["earlier_source_candidates"]
+    assert {row["format_literal"] for row in candidates} == {"<%d>%s", "[%d]%s"}
+    assert {row["message_index"] for row in candidates} == {2, 3}
+    assert "not a verdict" in check["scope"]
+    assert "current workspace" in check["scope"]
+    assert "decision" not in check
+
+
+@pytest.mark.parametrize("name", ["run_command", "edit_file"])
+def test_generated_command_and_edit_source_cannot_become_public_order_metadata(
+    prefix_messages: list[dict], name: str
+) -> None:
+    prefix_messages[2]["name"] = name
+    assert prefix_order_review_checks(prefix_messages) == []
+
+
+def test_excess_ambiguous_order_sources_abort_instead_of_silently_dropping_candidates(
+    prefix_messages: list[dict],
+) -> None:
+    messages = [
+        *prefix_messages[:2],
+        *[deepcopy(prefix_messages[2]) for _ in range(9)],
+        prefix_messages[3],
+    ]
+    with pytest.raises(ValueError, match="exceeds its declared scope"):
+        prefix_order_review_checks(messages)

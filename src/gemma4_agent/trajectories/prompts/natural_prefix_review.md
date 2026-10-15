@@ -8,6 +8,12 @@ If independent_evidence_notes is supplied, it describes earlier public sources
 with assistant assertions withheld. Use it to challenge the original wording,
 then check the actual sources. These fallible critic notes are not observations
 and cannot prove a claim by themselves or supply missing future evidence.
+If bounded_prefix_order_checks is supplied, compare its unchanged original words
+with the exact earlier source candidates and bounded percent-format construction.
+These are advisory critic checks, not verdicts or new observations. Verify source
+relevance and subsequent edits; a shown construction alone does not prove the current
+workspace, runtime behavior or tests. Cite actual earlier evidence and inspect every
+other clause. Do not silently replace an asserted direction with its opposite.
 
 Accept hypotheses, proposals and standard language/library knowledge as such. Reject
 an invented claim about observed repository facts, test results, actual intermediate

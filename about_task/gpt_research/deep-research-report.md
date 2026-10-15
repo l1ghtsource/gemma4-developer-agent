@@ -269,6 +269,18 @@ answer and all12 unstarted native outcomes. Next bind original expected AST memb
 complete literal comparison metadata and each assessment's array position in the
 wire schema. Keep all case data and every original semantic/native/replay gate.
 
+The assertion-wire revision passed all49 factual controls, then stopped at21/23
+public controls before selection and all12 native outcomes. Its independent audit
+retains238 fully known fresh calls and no unknown usage. Both original wrong-direction
+public contexts were accepted; the full reviewer even repeated the reversed claim.
+The factual source probe still vetoes it, while the independent final assertion
+assessment remains wrong. Preserve every raw judgment and the unstarted denominator.
+Next expose the existing bounded source construction result beside the unchanged
+assertion and exact earlier source candidates in public critic requests. This is
+advisory metadata with explicit source-relevance and workspace/runtime limits, not
+a forced verdict or a relaxed gate. Require unchanged actual controls and fresh
+native/replay/audit evidence before any quality or research-yield claim.
+
 | Priority | Next evidence |
 |---|---|
 | P0 | Fix false factual refusals while preserving executable AST/exit/count/failure negatives; distinguish quoted source from grounded code deductions |

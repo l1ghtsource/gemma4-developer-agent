@@ -9,6 +9,12 @@ If independent_evidence_notes is supplied, its source-only context withheld all
 assistant assertions. Compare it with the original explanation, while verifying
 each claim against its own earlier actual evidence. Notes are fallible critic
 metadata, not new observations, proof or permission to use a later result.
+If bounded_prefix_order_checks is supplied, it compares unchanged original assertion
+words with exact source candidates available before that same response and their
+bounded percent-format construction. These are advisory critic checks, not verdicts
+or new observations. Verify source relevance and subsequent edits; the shown source
+alone does not prove the current workspace, runtime behavior or tests. Cite actual
+earlier evidence, inspect all other clauses and preserve the original direction.
 
 Enumerate all separate requested behaviors with issue_start_line and issue_end_line
 from numbered_issue_lines. The controller binds these ranges to the original text;
