@@ -17,8 +17,10 @@ fetching. This strengthens stored-object isolation; it does not mediate arbitrar
 shell commands or certify semantic truth. Earlier frozen runs retain their original
 startup checks and outcomes.
 
-The [natural factory](natural_factory.py) retains eligibility and a reference-aware
-expert solve, then obtains a shorter demonstration by **independent public re-solving**.
+The legacy `teaching_mode=unassisted` [natural factory](natural_factory.py) retains
+eligibility and a reference-aware expert solve, then obtains a shorter demonstration
+by **independent public re-solving**. The current human-directed method comparison
+uses the guided profiles below.
 This is a declared architectural alternative to deleting actions from the expert
 trajectory. The compact solver receives only the original issue, public policy and
 its own actual observations in a new clean base container. No expert reasoning,
@@ -52,6 +54,21 @@ context removal. Neither is represented as a blind solve or qualified by CPU tes
 the effect of guidance strength on native success, budget and accepted yield needs
 a matched fresh comparison. The current implementation does not splice two traces
 or rewrite generated reasoning.
+
+The [guided diagnostic collector](guided_diagnostics.py) separately measures compact
+guided generation before qualifying a training corpus. It runs at most12 fixed tasks
+per arm and two fresh attempts per task, with at most4096 response tokens and1800
+seconds per attempt. It uses the existing guarded isolated executor, actual online
+teacher requests and double native patch verification. It separates completed paths
+that fit student serialization/budgets from native-positive partial or invalid traces.
+Native feedback is retained privately and never supplied to the next fresh attempt.
+This diagnostic has no private-expert prerequisite or model-critic stage. Every result
+is quarantined: `diagnostic_only=true`, `accepted=false`, `training_qualified=false`.
+Student encoding is checked in memory; no SFT artifact is exported. Factual quality,
+whole-issue coverage and causal trace replay remain unassessed. These raw outcomes
+cannot substitute for the qualified factory's gates, research yield or student benefit,
+and cannot be promoted after checker changes. Use a fresh collection for training data.
+CLI: `python -m scripts.trajectories.guided_diagnostics --root PARENT --output FROZEN_ARM --policies POLICIES`.
 
 The actual compact path is replayed from clean base with unchanged reasoning/actions
 and newly executed observations. Original compact and replay patches each require

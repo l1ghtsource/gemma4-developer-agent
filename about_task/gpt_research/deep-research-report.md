@@ -148,6 +148,13 @@ Git-observer/filesystem side branch outside this critical path. The direct reque
 authorizes continued pipeline engineering and bounded registered collection-method
 experiments; old runs remain closed, strict56factual/23public prerequisites remain,
 and training still needs a qualified new corpus and separate explicit authorization.
+Measure raw guided teacher generation in a separately registered diagnostic when
+admission repairs would otherwise obscure the generation bottleneck. Quarantine
+every raw result and keep its training-qualified count at zero. Report native patch
+success, complete student-budget paths and partial/invalid trace successes separately;
+do not reinterpret those measurements as passing the full collection gates. The
+component contract is in the trajectory guide. Later training collection stays fresh
+and requires its actual factual, replay, provenance and complete quality checks.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,

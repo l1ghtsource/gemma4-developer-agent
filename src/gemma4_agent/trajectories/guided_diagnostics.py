@@ -1,0 +1,193 @@
+import asyncio
+import json
+import time
+import traceback
+from pathlib import Path
+from typing import Any
+
+from gemma4_agent.trajectories.audit import check_provider_lineage
+from gemma4_agent.trajectories.contracts import digest, write_json
+from gemma4_agent.trajectories.natural import (
+    NaturalSettings,
+    check_generation_lineage,
+    encode_natural,
+    public_rollout,
+)
+from gemma4_agent.trajectories.pipeline import validate_inputs
+from gemma4_agent.trajectories.sandbox import NativeSandbox
+from gemma4_agent.trajectories.teaching_hints import build_teaching_hint
+from gemma4_agent.trajectories.verifier import verify
+
+
+def require_guided_diagnostic_settings(settings: NaturalSettings) -> None:
+    """Keep raw generation diagnostics separate from full data admission and resampling."""
+    if (
+        settings.teaching_mode == "unassisted"
+        or settings.response_candidates != 1
+        or settings.factual_response_selection
+        or settings.independent_assertion_review
+        or settings.independent_evidence_brief
+        or settings.public_attempts > 2
+        or settings.attempt_seconds > 1800
+        or settings.response_tokens > 4096
+    ):
+        raise ValueError(
+            "Raw guided diagnostics require one guided candidate, no critics, at most two attempts, "
+            "1800 seconds per attempt and 4096 response tokens"
+        )
+
+
+async def diagnose_guided_native_task(
+    root: Path,
+    task: dict[str, Any],
+    settings: NaturalSettings,
+    output: Path,
+    policies: Path,
+) -> dict[str, Any]:
+    """Measure guided patch generation and budget loss; never export accepted training data."""
+    started = time.monotonic()
+    from transformers import AutoTokenizer
+
+    require_guided_diagnostic_settings(settings)
+    output.mkdir(parents=True, exist_ok=False)
+    result: dict[str, Any] = {
+        "schema": "quarantined_guided_native_diagnostic_v1",
+        "instance_id": task["instance_id"],
+        "teaching_mode": settings.teaching_mode,
+        "diagnostic_only": True,
+        "training_qualified": False,
+        "accepted": False,
+        "private_expert_calls": 0,
+        "critic_calls": 0,
+        "replay_performed": False,
+        "eligibility_reassessed": False,
+        "factual_or_issue_coverage_reviewed": False,
+        "attempts": [],
+    }
+    sandbox = None
+    try:
+        config, manifest = validate_inputs(root)
+        binding = manifest["bindings"][task["instance_id"]]
+        evidence, snapshot = Path(binding["evidence"]), Path(binding["snapshot"])
+        if digest(snapshot) != binding["snapshot_sha256"]:
+            raise ValueError("Pinned native base snapshot changed")
+        for name, expected in binding.get("evidence_hashes", {}).items():
+            if digest(evidence / name) != expected:
+                raise ValueError("Pinned native environment changed: " + name)
+        evaluator = next(
+            json.loads(line)
+            for line in (root / "evaluator/tasks.jsonl").read_text().splitlines()
+            if json.loads(line)["instance_id"] == task["instance_id"]
+        )
+        profile = json.loads((evidence / "config.json").read_text())["repositories"][0]
+        hint = build_teaching_hint(task, evaluator["patch"], settings.teaching_mode)
+        if hint is None:
+            raise ValueError("Raw guided diagnostic has no registered teaching hint")
+        write_json(output / "teaching-hint.json", hint.model_dump())
+        result["teaching_hint_sha256"] = digest(output / "teaching-hint.json")
+        tokenizer = AutoTokenizer.from_pretrained(config.gemma_tokenizer, local_files_only=True)
+        if tokenizer is None:
+            raise ValueError("Pinned Gemma tokenizer is unavailable")
+        sandbox = NativeSandbox(
+            config.docker_host, digest(output.parent.parent / "registration.json")[:16]
+        )
+        image = await asyncio.to_thread(sandbox.image, evidence)
+        policy = (policies / "natural_rollout.md").read_text()
+        for attempt in range(settings.public_attempts):
+            attempt_started = time.monotonic()
+            directory = output / f"attempt-{attempt}"
+            row: dict[str, Any] = {
+                "attempt": attempt,
+                "complete_online_path": False,
+                "native_passed": False,
+            }
+            result["attempts"].append(row)
+            try:
+                container = await asyncio.to_thread(
+                    sandbox.start, image, snapshot, task["base_commit"], str(directory)
+                )
+                try:
+                    await asyncio.to_thread(
+                        sandbox.prepare, container, profile.get("prepare_commands", [])
+                    )
+                    generated = await public_rollout(
+                        config,
+                        settings,
+                        sandbox,
+                        container,
+                        task,
+                        policy,
+                        directory,
+                        tokenizer,
+                        teaching_hint=hint,
+                    )
+                finally:
+                    await asyncio.to_thread(sandbox.stop, container)
+                row["solver_error"] = generated["error"]
+                row["usage_complete"] = generated["provider"]["usage_complete"]
+                check_provider_lineage(directory, generated["provider"])
+                if not generated["error"]:
+                    messages = json.loads((directory / "messages.json").read_text())
+                    tools = json.loads((directory / "declared-tools.json").read_text())
+                    check_generation_lineage(
+                        directory,
+                        messages,
+                        tools,
+                        policy,
+                        task,
+                        settings,
+                        config=config,
+                        teaching_hint=hint,
+                    )
+                    encoded = encode_natural(
+                        tokenizer, messages, tools, config, generated["tool_wall_s"]
+                    )
+                    row.update(complete_online_path=True, student_budget=encoded["budget"])
+                patch = directory / "patch.diff"
+                if not patch.exists() or not patch.read_bytes().strip():
+                    patch = directory / "workspace.diff"
+                row["partial_or_invalid_trace"] = not row["complete_online_path"]
+                if patch.exists() and patch.read_bytes().strip():
+                    native = await asyncio.to_thread(
+                        verify,
+                        sandbox,
+                        image,
+                        snapshot,
+                        task,
+                        evaluator,
+                        evidence,
+                        patch,
+                        directory / "native-verification",
+                    )
+                    row.update(
+                        native_passed=native["passed"],
+                        native_checked=True,
+                        native_wall_s=native.get("wall_s"),
+                        patch_sha256=digest(patch),
+                    )
+                if row["complete_online_path"] and row["native_passed"]:
+                    result["first_complete_budget_native_attempt"] = attempt
+                    break
+            except Exception as exc:
+                row["error"] = f"{type(exc).__name__}: {exc}"
+                row["exception_traceback"] = traceback.format_exc()
+            finally:
+                row["wall_s"] = time.monotonic() - attempt_started
+    except Exception as exc:
+        result["error"] = f"{type(exc).__name__}: {exc}"
+        result["exception_traceback"] = traceback.format_exc()
+    finally:
+        if sandbox is not None:
+            for container in list(sandbox.containers):
+                try:
+                    await asyncio.to_thread(sandbox.stop, container)
+                except Exception as exc:
+                    result.setdefault("cleanup_errors", []).append(f"{type(exc).__name__}: {exc}")
+        result["complete_budget_native"] = "first_complete_budget_native_attempt" in result
+        result["native_on_partial_or_invalid_trace"] = any(
+            row.get("native_passed") and not row["complete_online_path"]
+            for row in result["attempts"]
+        )
+        result["wall_s"] = time.monotonic() - started
+        write_json(output / "result.json", result)
+    return result
