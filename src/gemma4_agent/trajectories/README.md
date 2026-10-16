@@ -96,6 +96,22 @@ The controller runs a final independent audit of all producer acceptances and wr
 the complete outcome funnel, failures, retry counts, export hash and fresh provider
 cost. Diagnostic exports remain explicitly marked and cannot become research records.
 Copied expert evidence and its original costs are kept separate from fresh calls.
+
+`revision_receipts.validate_revision_receipt` is a pure data check for the bounded
+six-slot revision observation contract. It takes original receipt bytes and an
+independently supplied `RevisionJournalBinding`; trusted journal acquisition and a
+shared producer monotonic clock domain remain the caller's responsibility. It checks
+the exact byte digest, receipt/producer/workspace identity, interval bounds, fixed
+slot coverage/order, strict JSON types and canonical base64 (at most 64 KiB per
+output stream). Complete capture means every slot was captured without timeout or
+truncation; nonzero exit codes remain unchanged and do not establish a clean revision.
+Incomplete capture must retain an unstarted, timed-out or truncated slot. The checker
+preserves partial results and accepts no command, path or callback. It performs no
+I/O and has no runtime hook, observer, solver tool or execution association. A supplied
+matching digest does not authenticate its source. Consistent synthetic metadata can
+pass, including empty output or failed commands; that proves neither observation
+origin, base identity, atomic execution state nor factual support. Public exposure of
+receipts and any collector or execution binding need separately declared protocols.
 Original and replay ledgers, workspace guards, eligibility, identity and loss masks
 are recomputed; per-record manual selection is not an export stage.
 
