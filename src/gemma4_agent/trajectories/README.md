@@ -290,8 +290,13 @@ original provider journals separately from messages.json, the public projection.
 Its solve summary always retains accepted=false and training_qualified=false.
 audit_handoff_generation requires the independent original task/policies/hint,
 recomputes all successful requests and matches every retained action/result to the
-actual SDK ledger. Self-consistent invented data can pass pure consistency checks;
-these are not origin authentication, semantic truth or training admission.
+actual SDK ledger. GLM context counting parses valid JSON-object tool arguments on
+a deep template-only copy, matching the installed OpenAI server's preparation of
+valid tool history. Actual HTTP requests, SDK arguments and captured provider bytes
+retain their original representation. Unsupported nonobject arguments refuse; no
+empty-object fallback is synthesized. Self-consistent invented data can pass pure
+consistency checks; these are not origin authentication, semantic truth or training
+admission.
 
 Local behavioral tests cover phase/dispatch refusal, whole private-field omission,
 exact public requests, pending/duplicate/late events, reserve/turn/action ceilings,

@@ -7,7 +7,7 @@ from typing import Any
 
 from gemma4_agent.trajectories.agent import context, instrument_tools
 from gemma4_agent.trajectories.audit import check_provider_lineage
-from gemma4_agent.trajectories.budgets import check_limits, tokens
+from gemma4_agent.trajectories.budgets import check_limits, gemma_messages, tokens
 from gemma4_agent.trajectories.contracts import CollectionConfig, write_json
 from gemma4_agent.trajectories.natural import (
     NaturalSettings,
@@ -66,8 +66,17 @@ def check_handoff_request_room(
         or measured["generated_tokens"] + 2048 > 8192
     ):
         raise ValueError("Handoff public continuation reserve does not fit the student prefix")
+    # The OpenAI server parses valid JSON-object arguments before rendering GLM's
+    # mapping-based template. Count a deep copy; retain the original HTTP request.
+    teacher_messages = gemma_messages(request["messages"])
+    if any(
+        not isinstance(call["function"]["arguments"], dict)
+        for message in teacher_messages
+        for call in message.get("tool_calls", [])
+    ):
+        raise ValueError("GLM counting requires complete object tool arguments")
     encoded = teacher_tokenizer.apply_chat_template(
-        request["messages"],
+        teacher_messages,
         tools=request.get("tools"),
         tokenize=True,
         add_generation_prompt=True,

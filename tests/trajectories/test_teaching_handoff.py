@@ -656,3 +656,69 @@ def test_joint_source_cap_retains_invalid_partial_costs_and_never_invents_final(
     assert not any(
         message.get("role") == "assistant" and not message.get("tool_calls") for message in messages
     )
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        '{"nested":{"items":[1,null,true]},"text":"line\\r\\nnext"}',
+        {"nested": {"items": [1, None, True]}, "text": "line\r\nnext"},
+    ],
+)
+def test_glm_context_counting_parses_only_its_copy_without_changing_http_history(
+    setup: SimpleNamespace, arguments: Any
+) -> None:
+    from gemma4_agent.trajectories.teaching_handoff_rollout import check_handoff_request_room
+
+    s = setup
+    transition(s)
+    request = handoff_request(s.config, s.settings, s.ledger)
+    request["messages"][2]["tool_calls"][0]["function"]["arguments"] = arguments
+    original = deepcopy(request)
+    observed = []
+
+    def count_teacher(messages: list[dict[str, Any]], **kwargs: Any) -> list[int]:
+        observed.append(deepcopy(messages))
+        for message in messages:
+            for call in message.get("tool_calls", []):
+                assert isinstance(call["function"]["arguments"], dict)
+        return [0] * 100
+
+    tokenizer = SimpleNamespace(
+        apply_chat_template=lambda messages, **kwargs: [0] * len(json.dumps(messages))
+    )
+    check_handoff_request_room(
+        s.config,
+        s.ledger,
+        request,
+        tokenizer,
+        SimpleNamespace(apply_chat_template=count_teacher),
+        0,
+    )
+    assert request == original
+    assert observed[0][2]["tool_calls"][0]["function"]["arguments"] == {
+        "nested": {"items": [1, None, True]},
+        "text": "line\r\nnext",
+    }
+    assert observed[0][3] == request["messages"][3]
+
+
+@pytest.mark.parametrize(
+    "arguments", ["[]", "null", "true", "42", '"plain string"', "invalid JSON"]
+)
+def test_glm_counter_refuses_nonobject_arguments_without_server_fallback(
+    setup: SimpleNamespace, arguments: str
+) -> None:
+    from gemma4_agent.trajectories.teaching_handoff_rollout import check_handoff_request_room
+
+    s = setup
+    transition(s)
+    request = handoff_request(s.config, s.settings, s.ledger)
+    request["messages"][2]["tool_calls"][0]["function"]["arguments"] = arguments
+    original = deepcopy(request)
+    tokenizer = SimpleNamespace(
+        apply_chat_template=lambda messages, **kwargs: [0] * len(json.dumps(messages))
+    )
+    with pytest.raises(ValueError, match=r"object tool arguments|Expecting"):
+        check_handoff_request_room(s.config, s.ledger, request, tokenizer, tokenizer, 0)
+    assert request == original
