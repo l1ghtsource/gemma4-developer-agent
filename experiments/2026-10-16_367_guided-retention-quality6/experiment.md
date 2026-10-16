@@ -49,4 +49,4 @@ or false-positive mechanisms. Do not manually select records. Report native succ
 replay preservation, retained reasoning, critic behavior and cost separately; a
 mechanical diagnostic pass is not a qualified trace or population-yield estimate.
 
-Current status: registered before execution; no live work or results yet.
+Current status: running under execution registration `8e1866b5832f5604a813d74bee07475ee993f1ff3dba3a18a1ecf4cb8b955af9`. All diagnostic outputs remain quarantined; no complete comparison or training yield is claimed.

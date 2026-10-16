@@ -1,9 +1,15 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-16_367_guided-retention-quality6",
-  "status": "planned",
+  "status": "running",
   "incomplete": true,
   "derived": null,
   "training_qualified_records": 0,
-  "decision": "pending"
+  "decision": "pending",
+  "started_at_utc": "2026-10-16T15:19:59.686485+00:00",
+  "execution_registration_sha256": "8e1866b5832f5604a813d74bee07475ee993f1ff3dba3a18a1ecf4cb8b955af9",
+  "source_tasks_planned": 6,
+  "projection_outcomes_planned": 12,
+  "accepted_always_zero": true,
+  "no_later_promotion": true
 }
