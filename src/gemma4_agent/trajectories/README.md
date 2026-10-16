@@ -123,6 +123,24 @@ Extra calls remain factory cost; no questions or judgments enter the solver or
 student targets. The default and full-trace/factual stages retain their prior path.
 The [implementation](prefix_scope.py) and [planner policy](prompts/natural_prefix_scope.md)
 do not establish semantic reliability; fresh quality calibration is required.
+
+The opt-in `thought_retention=omit_private_narration_v1` is a separate full-reference
+distillation variant. After fresh online generation, [the fixed projection](thought_retention.py)
+omits an entire original `reasoning_content` field if it contains one of six declared
+literal private-reference narration markers. It does not remove steps, actions,
+observations, assistant content or final text, and never writes replacement reasoning.
+A marker in assistant content refuses this variant. Every omission binds the original
+field bytes and complete source/projected message digests in a private manifest.
+The original provider requests and responses remain unchanged and independently audited.
+The derived student path has a declared teacher/student context difference; it is not
+claimed generated conditional on that shorter prefix. Fresh execution replaces its
+observations, and the final patch, double native checks, source/action fidelity,
+minimum genuine retained reasoning, full factual/issue/critic checks, masks and budgets
+remain mandatory. The independent auditor recomputes the exact projection. The finite
+literal rule detects neither arbitrary private dependence nor unsupported claims and
+does not qualify a record by itself. It cannot rescue a partial or over-budget source
+run. The default `all` retains the previous path. Completed raw diagnostics remain
+quarantined; use only a separately frozen fresh collection to measure this candidate.
 An exported natural path submits exactly once, executes no later tools and ends in
 a real assistant final answer. Its final closing token must also receive loss.
 The independent encoder rejects tool-ending paths and masked terminal completions.

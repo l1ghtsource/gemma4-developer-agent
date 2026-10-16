@@ -23,6 +23,7 @@ from gemma4_agent.trajectories.natural import (
 from gemma4_agent.trajectories.pipeline import validate_inputs
 from gemma4_agent.trajectories.sandbox import NativeSandbox
 from gemma4_agent.trajectories.teaching_hints import build_teaching_hint, hint_training_method
+from gemma4_agent.trajectories.thought_retention import retained_guided_thoughts
 from gemma4_agent.trajectories.verifier import read_patch, verify
 
 
@@ -263,6 +264,10 @@ async def collect_natural_task(
                     json.loads(line)
                     for line in (directory / "tools.jsonl").read_text().splitlines()
                 ]
+                retained, retention = retained_guided_thoughts(messages, settings.thought_retention)
+                check_trajectory_reasoning(tokenizer, retained, settings)
+                if retention is not None:
+                    write_json(directory / "thought-retention.json", retention)
                 from gemma4_agent.trajectories.tool_guards import check_argument_guard_ledger
 
                 check_argument_guard_ledger(ledger, tools)
@@ -311,7 +316,7 @@ async def collect_natural_task(
                     ctx = context(config, sandbox, container, task, replay, teacher=False)
                     fresh, seconds = await asyncio.to_thread(
                         replay_generated,
-                        messages,
+                        retained,
                         instrument_tools(
                             ctx,
                             replay,
@@ -415,6 +420,11 @@ async def collect_natural_task(
                         teacher_only_guidance_removed=True,
                         training_method=hint_training_method(hint),
                     )
+                if retention is not None:
+                    sft.update(
+                        thought_retention=retention,
+                        training_method="privileged_reference_whole_thought_omission_v1",
+                    )
                 if settings.native_preparation_profile != "legacy":
                     from gemma4_agent.trajectories.preparation_receipts import (
                         natural_preparation_provenance,
@@ -513,11 +523,22 @@ def audit_natural_record(
             "teaching_mode": settings.teaching_mode,
             "teacher_guidance_sha256": digest(hint_path),
             "teacher_only_guidance_removed": True,
-            "training_method": hint_training_method(hint),
+            "training_method": "privileged_reference_whole_thought_omission_v1"
+            if settings.thought_retention != "all"
+            else hint_training_method(hint),
         }
         if any(sft.get(key) != value for key, value in expected_guidance.items()):
             raise ValueError("Privileged teaching provenance changed")
     original = json.loads((directory / "messages.json").read_text())
+    retained, retention = retained_guided_thoughts(original, settings.thought_retention)
+    if retention is not None:
+        if (
+            sft.get("thought_retention") != retention
+            or json.loads((directory / "thought-retention.json").read_text()) != retention
+        ):
+            raise ValueError("Whole-thought omission differs from original generated fields")
+    elif "thought_retention" in sft or (directory / "thought-retention.json").exists():
+        raise ValueError("Unregistered whole-thought omission")
     if sft["tools"] != json.loads((directory / "declared-tools.json").read_text()):
         raise ValueError("Public SDK tool declarations changed")
     check_generation_lineage(
@@ -541,7 +562,7 @@ def audit_natural_record(
     if (
         sft["messages"] != expected_student
         or sft["normalization"] != expected_normalization
-        or [m for m in fresh if m["role"] != "tool"] != [m for m in original if m["role"] != "tool"]
+        or [m for m in fresh if m["role"] != "tool"] != [m for m in retained if m["role"] != "tool"]
     ):
         raise ValueError("Replay rewrote generated model text or actions")
     ledger = [json.loads(line) for line in (replay / "tools.jsonl").read_text().splitlines()]
@@ -691,6 +712,7 @@ def audit_natural_record(
         )
     tokenizer = AutoTokenizer.from_pretrained(config.gemma_tokenizer, local_files_only=True)
     check_trajectory_reasoning(tokenizer, original, settings)
+    check_trajectory_reasoning(tokenizer, fresh, settings)
     recalculated = encode_natural(
         tokenizer, fresh, sft["tools"], config, sum(row["wall_s"] for row in ledger)
     )

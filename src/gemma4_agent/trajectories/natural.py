@@ -36,6 +36,7 @@ from gemma4_agent.trajectories.teaching_hints import (
     require_hint_task,
     teacher_generation_messages,
 )
+from gemma4_agent.trajectories.thought_retention import ThoughtRetention
 
 
 class NaturalSettings(StrictRecord):
@@ -51,6 +52,7 @@ class NaturalSettings(StrictRecord):
     independent_assertion_review: bool = False
     independent_prefix_scope: bool = False
     native_preparation_profile: NativePreparationProfile = "legacy"
+    thought_retention: ThoughtRetention = "all"
     protect_documented_options: bool = False
     attempt_seconds: int = Field(default=3600, ge=60, le=7200)
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
@@ -61,6 +63,8 @@ class NaturalSettings(StrictRecord):
     def require_causal_assertion_scope(self) -> "NaturalSettings":
         if self.teaching_mode != "unassisted" and self.response_candidates != 1:
             raise ValueError("Guided teaching currently requires single-response generation")
+        if self.thought_retention != "all" and self.teaching_mode != "reference_solution":
+            raise ValueError("Private-narration omission requires full-reference teaching")
         if self.independent_assertion_review and self.factual_review_granularity != "message":
             raise ValueError("Independent assertion review requires per-message factual scopes")
         return self
