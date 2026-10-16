@@ -104,6 +104,8 @@ async def collect_natural_task(
     diagnostic_only: bool = False,
 ) -> dict[str, Any]:
     """Filter, establish expert solvability, then collect the declared compact teaching variant."""
+    if settings.teaching_mode == "reference_strategy":
+        raise ValueError("Strategy guidance is restricted to permanently quarantined diagnostics")
     from transformers import AutoTokenizer
 
     config, manifest = validate_inputs(root)

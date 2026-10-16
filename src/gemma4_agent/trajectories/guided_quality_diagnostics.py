@@ -191,15 +191,49 @@ async def diagnose_guided_quality_task(
     native_preparation: NativePreparationProfile = "bounded_native_v1",
 ) -> dict[str, Any]:
     """Generate fresh raw data and compare two projections; never reopen historical paths."""
-    require_guided_diagnostic_settings(settings)
-    if settings.teaching_mode != "reference_solution" or output.exists():
+    if settings.teaching_mode != "reference_solution":
         raise ValueError("Quality diagnostics require full-reference teaching and a new task path")
+    return await _diagnose_fresh_quality(
+        root, task, settings, output, policies, QUALITY_PROFILES, native_preparation
+    )
+
+
+async def diagnose_guidance_quality_task(
+    root: Path,
+    task: dict[str, Any],
+    settings: NaturalSettings,
+    output: Path,
+    policies: Path,
+    *,
+    native_preparation: NativePreparationProfile = "bounded_native_v1",
+) -> dict[str, Any]:
+    """Measure fresh guidance strength with all original thoughts and no record admission."""
+    if settings.teaching_mode not in {"reference_solution", "reference_strategy"}:
+        raise ValueError("Guidance comparison requires full reference or generated strategy")
+    return await _diagnose_fresh_quality(
+        root, task, settings, output, policies, ("all",), native_preparation
+    )
+
+
+async def _diagnose_fresh_quality(
+    root: Path,
+    task: dict[str, Any],
+    settings: NaturalSettings,
+    output: Path,
+    policies: Path,
+    profiles: tuple[ThoughtRetention, ...],
+    native_preparation: NativePreparationProfile,
+) -> dict[str, Any]:
+    require_guided_diagnostic_settings(settings)
+    if output.exists():
+        raise ValueError("Quality diagnostics require a new task path")
     source = await diagnose_guided_native_task(
         root, task, settings, output, policies, native_preparation=native_preparation
     )
     result: dict[str, Any] = {
         "schema": "quarantined_guided_quality_diagnostic_v1",
         "instance_id": task["instance_id"],
+        "teaching_mode": settings.teaching_mode,
         "diagnostic_only": True,
         "accepted": False,
         "training_qualified": False,
@@ -214,7 +248,7 @@ async def diagnose_guided_quality_task(
     if selected is not None:
         directory = output / f"attempt-{selected}"
         source_hashes = {str(p): digest(p) for p in directory.rglob("*") if p.is_file()}
-        for profile in QUALITY_PROFILES:
+        for profile in profiles:
             try:
                 async with asyncio.timeout(1800):
                     variant = await review_fresh_variant(
@@ -247,7 +281,7 @@ async def diagnose_guided_quality_task(
                 "started": False,
                 "reason": "No complete budget/native source path",
             }
-            for profile in QUALITY_PROFILES
+            for profile in profiles
         ]
     write_json(output / "quality-diagnostic.json", result)
     return result

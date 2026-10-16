@@ -55,6 +55,23 @@ the effect of guidance strength on native success, budget and accepted yield nee
 a matched fresh comparison. The current implementation does not splice two traces
 or rewrite generated reasoning.
 
+The diagnostic-only `reference_strategy` profile uses one separate recorded model
+call to produce a short private investigation instruction from the original issue
+and production reference. [The generator](strategy_hints.py) sends neither hidden
+tests, verifier results, old attempts nor critic feedback. Its output is retained
+verbatim, bound to the original task/reference/request/answer and supplied to the
+online teacher in place of the full patch. Producer thinking is not a solver input
+or student target. The original student prefix stays unchanged; the instruction is
+private guidance, never public factual evidence. All actual solve thinking, actions
+and final text are retained, with no thought omission or rewriting. Instruction
+generation is limited to one2048-token call and120 seconds per task, without retry;
+failed or uncosted calls remain in the diagnostic cost and do not yield a substitute
+instruction. The plain-paragraph/120-word/1400-character checks are shape limits,
+not semantic or privacy certification. The full factory explicitly refuses this
+mode until a separate admission protocol exists. Native capacity, self-contained
+factual reasoning, whole-issue quality, student benefit and the eventual training
+context policy remain separate questions.
+
 The [guided diagnostic collector](guided_diagnostics.py) separately measures compact
 guided generation before qualifying a training corpus. It runs at most12 fixed tasks
 per arm and two fresh attempts per task, with at most4096 response tokens and1800
@@ -163,6 +180,16 @@ even when all measured checks pass. Private expert, eligibility, calibration and
 admission are still separate prerequisites. This measures actual rejection mechanisms;
 it cannot waive failed calibration gates, promote a record or establish training yield.
 CLI: `python -m scripts.trajectories.guided_quality_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
+
+The [guidance-strength diagnostic](../../../scripts/trajectories/guidance_strength_diagnostics.py)
+compares full-reference and generated-instruction teaching on at most six common
+frozen IDs with at most two task-arm workers. Both arms share every other generation
+setting and retain all original thoughts. Each generates fresh sources, then uses
+the same replay/native/public/factual measurement above. A generator refusal remains
+an outcome and does not hide other tasks. All outputs are permanently quarantined,
+with no SFT export or later promotion, regardless of measured checks. A separately
+frozen registration and completed independent audit are required for a comparison.
+CLI: `python -m scripts.trajectories.guidance_strength_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
 
 An exported natural path submits exactly once, executes no later tools and ends in
 a real assistant final answer. Its final closing token must also receive loss.

@@ -167,14 +167,16 @@ The guided comparisons [365](../../experiments/2026-10-16_365_guided-raw-native1
 and [366](../../experiments/2026-10-16_366_guided-native-preparation2/experiment.md)
 retain full reference guidance and bounded native preparation for further research;
 their raw records remain quarantined. Self-contained reasoning is a separate current
-bottleneck: a diagnostic scan found explicit private-reference narration in original
-thought fields. Investigate the declared whole-thought omission variant without
-rewriting any generated words, actions, observations or final answer. Measure only
-fresh collection, require genuine retained reasoning and fresh unchanged-action
-replay, and retain every original source and omission manifest. This finite literal
-rule is not a general private-dependence detector or a substitute for factual/issue
-admission. Do not repair or promote completed raw records. The implementation and
-remaining quality limits belong to the trajectory guide.
+bottleneck. The completed [367 comparison](../../experiments/2026-10-16_367_guided-retention-quality6/experiment.md)
+rejects fixed literal thought omission as a sufficient collection method. Next test
+whether one short private investigation instruction, generated separately from the
+original issue and production reference, can preserve guided solve capacity while
+reducing reliance on unseen answer material. Keep all actual online thoughts/actions
+and final text, use fresh collection/replay and inspect every real rejection. Declare
+the teacher/student context difference and eventual training-context policy; a hint
+never supplies public factual evidence. Do not rewrite or promote completed records,
+weaken full-admission gates or infer student benefit from native success. The
+implementation and remaining quality limits belong to the trajectory guide.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,

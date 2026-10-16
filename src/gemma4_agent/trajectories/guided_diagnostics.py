@@ -91,7 +91,18 @@ async def diagnose_guided_native_task(
             if json.loads(line)["instance_id"] == task["instance_id"]
         )
         profile = json.loads((evidence / "config.json").read_text())["repositories"][0]
-        hint = build_teaching_hint(task, evaluator["patch"], settings.teaching_mode)
+        if settings.teaching_mode == "reference_strategy":
+            from gemma4_agent.trajectories.strategy_hints import generate_strategy_hint
+
+            hint = await generate_strategy_hint(
+                config,
+                task,
+                evaluator["patch"],
+                output / "strategy-instruction",
+                (policies / "strategy_instruction.md").read_text(),
+            )
+        else:
+            hint = build_teaching_hint(task, evaluator["patch"], settings.teaching_mode)
         if hint is None:
             raise ValueError("Raw guided diagnostic has no registered teaching hint")
         write_json(output / "teaching-hint.json", hint.model_dump())

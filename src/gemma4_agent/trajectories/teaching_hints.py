@@ -31,8 +31,22 @@ class ReferenceSolutionHint(StrictRecord):
     production_reference: str = Field(min_length=1, max_length=65536)
 
 
-type TeachingHint = LocalizationHint | ReferenceSolutionHint
-type TeachingMode = Literal["unassisted", "reference_localization", "reference_solution"]
+class StrategyInstructionHint(StrictRecord):
+    schema_version: Literal["reference_strategy_hint_v1"] = "reference_strategy_hint_v1"
+    instance_id: str
+    repo: str
+    base_commit: str
+    issue_sha256: str
+    reference_patch_sha256: str
+    instruction: str = Field(min_length=1, max_length=1400)
+    generator_request_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    generator_answer_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+type TeachingHint = LocalizationHint | ReferenceSolutionHint | StrategyInstructionHint
+type TeachingMode = Literal[
+    "unassisted", "reference_localization", "reference_solution", "reference_strategy"
+]
 
 
 def require_hint_task(hint: TeachingHint, task: dict[str, Any]) -> None:
@@ -79,6 +93,8 @@ def build_teaching_hint(
         return None
     if mode == "reference_localization":
         return localization_hint(task, production_patch)
+    if mode == "reference_strategy":
+        raise ValueError("Strategy guidance requires a separately recorded generator call")
     if mode != "reference_solution":
         raise ValueError("Unsupported teaching mode")
     from gemma4_agent.trajectories.verifier import production_patch as require_production_patch
@@ -97,10 +113,14 @@ def build_teaching_hint(
 def hint_mode(hint: TeachingHint | None) -> TeachingMode:
     if hint is None:
         return "unassisted"
+    if isinstance(hint, StrategyInstructionHint):
+        return "reference_strategy"
     return "reference_localization" if isinstance(hint, LocalizationHint) else "reference_solution"
 
 
 def hint_training_method(hint: TeachingHint) -> str:
+    if isinstance(hint, StrategyInstructionHint):
+        return "privileged_strategy_distillation_diagnostic_only"
     return (
         "privileged_localization_distillation"
         if isinstance(hint, LocalizationHint)
@@ -121,6 +141,25 @@ def teacher_generation_messages(
         or not isinstance(result[0].get("content"), str)
     ):
         raise ValueError("Guided teaching requires a textual system policy")
+    if isinstance(hint, StrategyInstructionHint):
+        result[0]["content"] += (
+            "\n\nOFFLINE INVESTIGATION-GUIDED TEACHING VARIANT\n"
+            "This registered diagnostic supplies one private investigation instruction, "
+            "overriding any earlier statement that no private guidance exists. It was derived "
+            "from a production reference, but that reference, hidden tests and verifier feedback "
+            "are not supplied to you. The instruction is a proposed direction, not source or "
+            "execution evidence. Read actual code and callers before asserting their contents; "
+            "test a proposed mechanism before claiming its result. Keep navigation and edit "
+            "intentions prospective. Ground every factual statement in the original issue and "
+            "earlier actual observations, including the precise cause of a failed command. "
+            "Retain failure output and actual exit status when checking behavior. Your original "
+            "online reasoning/actions/final will be reviewed without this private block; do not "
+            "narrate the instruction, a reference or an unseen implementation as evidence.\n"
+            "<private_investigation_instruction>\n"
+            + hint.instruction
+            + "\n</private_investigation_instruction>"
+        )
+        return result
     if isinstance(hint, ReferenceSolutionHint):
         result[0]["content"] += (
             "\n\nOFFLINE REFERENCE-GUIDED TEACHING VARIANT\n"
