@@ -82,3 +82,71 @@ SHA256aedf91225123dd380783b193f2530a2afa24e028acfb8ce8ae61bfe7ef870336
 binds the exact proposal and contract. The question-time request remains false as
 recorded then. Approval supersedes only the mandatory future contract, with no
 change to current371, historical results, training or full1000 scale authority.
+
+
+## Completed result
+
+All204 outcomes completed from20:10:21 to20:50:30UTC; controller, preparer and
+launcher exited, with every owned process group absent. No task/native work ran.
+The separate exact-source audit completed once after exit, with isolated source15
+and source16 child imports,11476 input pins before/after, complete provider/context,
+citation/coverage/response-wire checks, producer agreement and no structural errors.
+
+| Registered contract | Baseline factual/public | Candidate factual/public |
+|---|---|---|
+| Original56/23 |52/56,21/23|51/56,20/23|
+| Current63/30 |61/63,29/30|60/63,28/30|
+| Six new factual mechanisms |6/6|6/6|
+
+Neither arm passes its strict gates. These are target-match counts, not independent
+truth-accuracy estimates: the contradictory original positives remain failed and
+unchanged. Both fresh arms refuse the unshown-revision contexts. The six new controls
+correctly distinguish questions, marked hypotheses, future plans and unsupported
+internal/revision claims, but do not show a candidate advantage.
+
+Target-focused inspection covers all102 paired outcomes and all14 mismatches across
+arms. Both independent critics still falsely support the original wrong-innermost
+message20; the unchanged source-prefix veto catches it. Both correctly contradict
+wrong-innermost final24 in this run. Baseline falsely contradicts corrected outermost
+final24; candidate's main compiler refuses corrected outermost reasoning at message20
+explicitly because its executable-kind list is empty, despite independent support.
+Removing the list from only the independent input did not remove that main-compiler
+failure. Candidate also overreads the bounded zero/float statement as universal.
+The arrow-False control retains a literal-Python versus repository-filter referent
+ambiguity; no historical target is rewritten.
+
+The legacy positive All79 ext tests pass supplies a79-passed result but no command
+or suite identity. Candidate supports the count and refuses the ext attribution;
+that refusal is not established as false, and baseline's target match is not proof
+of complete grounding. The missing-docs negative stops at an unrelated git-log guard
+in both arms, before model review; it is not docs-specific semantic detection. Future
+readiness needs complete positive grounding and intended-target routing as well as
+input consistency. The human approval covers the exact69/30 contract; it does not
+silently repair these additional limitations or grant a gate waiver.
+
+The candidate public future-check-plan refusal overreads a multi-step goal as a
+single-call claim. Public requests did not change between arms, so this flip is a
+stochastic control, not an effect of the assessor-input change. Candidate raw support
+of same-four-failures from one named failure plus count4 is separately vetoed by the
+unchanged identity checker. Composed negative passes do not prove reliable critics.
+
+All838 requests have838 known responses and unique response IDs:7,956,989 prompt,
+520,084 completion tokens including93,413 reported reasoning tokens, with zero
+unknown, uncosted or non-success responses. Baseline419 calls used3,978,772/258,207
+prompt/completion; candidate419 used3,978,217/261,877. Sum request latency7,661.814s
+includes queue/concurrency and is not GPU hours, API price or L4 runtime.
+
+Completed full analysis f58cb61c903317e1859848b32bfe6972e53178e932b15ed56052ca576123ae13
+and inspection985307358455cd47e3b033ee154a9e39eea1e587270d2438b17f271096b6b5c9
+are retained on the node. Decision54d70014c2373e8c967037bee18906a5e687415407ad4b0f4b230fb44f7feb68
+finds no demonstrated semantic-quality winner and retains every strict failure.
+The first data-only inspection reader failed at report assembly on a compact-only
+cost_by_arm key; its registration/exit/error remain immutable. A separately frozen
+v2 derives costs from the already audited per-arm full reports and completed once
+with11492 pins. Neither inspection made model/native calls or changed any result.
+Compact evidence/provenance is mirrored under natural-pilot; full journals stay node.
+
+Proceed to closed online construction/public-continuation engineering, with actual
+phase-specific contexts and reserved combined budgets. Do not retry this unchanged
+ablation or promote any371/earlier record. Qualified corpus remains0; no yield,
+compression superiority, student benefit, training or1000-task scale follows.

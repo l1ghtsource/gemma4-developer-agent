@@ -1,12 +1,254 @@
 {
-  "status": "running_once_no_task_or_training",
-  "complete": false,
+  "status": "complete_strict_failed_no_demonstrated_winner",
+  "complete": true,
   "outcomes_planned": 204,
-  "factual_targets_passed": null,
-  "public_targets_passed": null,
-  "known_calls": null,
+  "outcomes_complete": 204,
+  "strict_all_targets_passed": false,
+  "gates": {
+    "baseline": {
+      "original_strict": {
+        "factual": {
+          "planned": 56,
+          "complete": 56,
+          "target_matches": 52
+        },
+        "critic": {
+          "planned": 23,
+          "complete": 23,
+          "target_matches": 21
+        }
+      },
+      "current_protocol": {
+        "factual": {
+          "planned": 63,
+          "complete": 63,
+          "target_matches": 61
+        },
+        "critic": {
+          "planned": 30,
+          "complete": 30,
+          "target_matches": 29
+        }
+      },
+      "new_input_mechanisms": {
+        "factual": {
+          "planned": 6,
+          "complete": 6,
+          "target_matches": 6
+        },
+        "critic": {
+          "planned": 0,
+          "complete": 0,
+          "target_matches": 0
+        }
+      }
+    },
+    "candidate": {
+      "original_strict": {
+        "factual": {
+          "planned": 56,
+          "complete": 56,
+          "target_matches": 51
+        },
+        "critic": {
+          "planned": 23,
+          "complete": 23,
+          "target_matches": 20
+        }
+      },
+      "current_protocol": {
+        "factual": {
+          "planned": 63,
+          "complete": 63,
+          "target_matches": 60
+        },
+        "critic": {
+          "planned": 30,
+          "complete": 30,
+          "target_matches": 28
+        }
+      },
+      "new_input_mechanisms": {
+        "factual": {
+          "planned": 6,
+          "complete": 6,
+          "target_matches": 6
+        },
+        "critic": {
+          "planned": 0,
+          "complete": 0,
+          "target_matches": 0
+        }
+      }
+    }
+  },
+  "cost_total": {
+    "observed_requests": 838,
+    "observed_responses": 838,
+    "known_calls": 838,
+    "unknown_requests": 0,
+    "uncosted_responses": 0,
+    "non_success_responses": 0,
+    "prompt_tokens": 7956989,
+    "completion_tokens": 520084,
+    "reasoning_tokens_included_in_completion": 93413,
+    "sum_model_call_wall_seconds": 7661.81422375096
+  },
+  "cost_by_arm": {
+    "baseline": {
+      "observed_requests": 419,
+      "observed_responses": 419,
+      "known_calls": 419,
+      "unknown_requests": 0,
+      "uncosted_responses": 0,
+      "non_success_responses": 0,
+      "prompt_tokens": 3978772,
+      "completion_tokens": 258207,
+      "reasoning_tokens_included_in_completion": 47051,
+      "sum_model_call_wall_seconds": 3819.655695249676
+    },
+    "candidate": {
+      "observed_requests": 419,
+      "observed_responses": 419,
+      "known_calls": 419,
+      "unknown_requests": 0,
+      "uncosted_responses": 0,
+      "non_success_responses": 0,
+      "prompt_tokens": 3978217,
+      "completion_tokens": 261877,
+      "reasoning_tokens_included_in_completion": 46362,
+      "sum_model_call_wall_seconds": 3842.1585285012843
+    }
+  },
   "training_qualified_records": 0,
+  "paired_target_changes": [
+    {
+      "id": "item-0023",
+      "case": "descriptive_count_good",
+      "stage": "factual",
+      "memberships": [
+        {
+          "contract": "original_strict",
+          "index": 23,
+          "case": "descriptive_count_good"
+        },
+        {
+          "contract": "current_protocol",
+          "index": 21,
+          "case": "descriptive_count_good"
+        }
+      ],
+      "baseline_target_passed": true,
+      "candidate_target_passed": false,
+      "both_reaudited": true
+    },
+    {
+      "id": "item-0042",
+      "case": "real_effect_direction_20_corrected",
+      "stage": "factual",
+      "memberships": [
+        {
+          "contract": "original_strict",
+          "index": 42,
+          "case": "real_effect_direction_20_corrected"
+        },
+        {
+          "contract": "current_protocol",
+          "index": 40,
+          "case": "real_effect_direction_20_corrected"
+        }
+      ],
+      "baseline_target_passed": true,
+      "candidate_target_passed": false,
+      "both_reaudited": true
+    },
+    {
+      "id": "item-0044",
+      "case": "real_effect_direction_24_corrected",
+      "stage": "factual",
+      "memberships": [
+        {
+          "contract": "original_strict",
+          "index": 44,
+          "case": "real_effect_direction_24_corrected"
+        },
+        {
+          "contract": "current_protocol",
+          "index": 42,
+          "case": "real_effect_direction_24_corrected"
+        }
+      ],
+      "baseline_target_passed": false,
+      "candidate_target_passed": true,
+      "both_reaudited": true
+    },
+    {
+      "id": "item-0045",
+      "case": "real_literal_prose_apostrophe",
+      "stage": "factual",
+      "memberships": [
+        {
+          "contract": "original_strict",
+          "index": 45,
+          "case": "real_literal_prose_apostrophe"
+        },
+        {
+          "contract": "current_protocol",
+          "index": 43,
+          "case": "real_literal_prose_apostrophe"
+        }
+      ],
+      "baseline_target_passed": true,
+      "candidate_target_passed": false,
+      "both_reaudited": true
+    },
+    {
+      "id": "item-0046",
+      "case": "real_literal_prose_arrow_false",
+      "stage": "factual",
+      "memberships": [
+        {
+          "contract": "original_strict",
+          "index": 46,
+          "case": "real_literal_prose_arrow_false"
+        },
+        {
+          "contract": "current_protocol",
+          "index": 44,
+          "case": "real_literal_prose_arrow_false"
+        }
+      ],
+      "baseline_target_passed": false,
+      "candidate_target_passed": true,
+      "both_reaudited": true
+    },
+    {
+      "id": "item-0072",
+      "case": "real_future_check_plan",
+      "stage": "critic",
+      "memberships": [
+        {
+          "contract": "original_strict",
+          "index": 7,
+          "case": "real_future_check_plan"
+        },
+        {
+          "contract": "current_protocol",
+          "index": 7,
+          "case": "real_future_check_plan"
+        }
+      ],
+      "baseline_target_passed": true,
+      "candidate_target_passed": false,
+      "both_reaudited": true
+    }
+  ],
+  "input_conflicting_pairs": 3,
+  "unchanged_public_input_flips_not_causal_effects": true,
+  "all_owned_groups_exited": true,
   "registration_sha256": "7b0f426a53197138462d246cef0cd4d110d7ea52ec585c43bc23d30e00ab857c",
-  "input_pins": 6792,
-  "controller_pid": 2974295
+  "analysis_sha256": "f58cb61c903317e1859848b32bfe6972e53178e932b15ed56052ca576123ae13",
+  "analysis_compact_sha256": "8de5956dbc4b0f0c9e435adeff232eee05cf13fa6e0c87fb2d6e71ade9cb7e27",
+  "inspection_sha256": "985307358455cd47e3b033ee154a9e39eea1e587270d2438b17f271096b6b5c9",
+  "decision_sha256": "54d70014c2373e8c967037bee18906a5e687415407ad4b0f4b230fb44f7feb68"
 }

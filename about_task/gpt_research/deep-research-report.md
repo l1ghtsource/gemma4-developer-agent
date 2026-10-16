@@ -182,16 +182,17 @@ critic refusals remain separate from those genuine gaps and matching-timeout ref
 The isolated removal of technical probe eligibility from independent semantic
 assessment has passed code and official CPU checks, preserving original assertions,
 evidence and the exact response wire. The [371 comparison](../../experiments/2026-10-16_371_semantic-assessment-input/experiment.md)
-is now running fresh baseline/candidate judgments under the original and current
-strict contracts. Finish every outcome, owned cleanup and independent completed
-audit before deciding whether to retain it. A postlaunch input inspection found
-three identical-input/opposite-target pairs across the original/current contract
-union. Report their registered failures honestly; stochastic flips cannot validate
-a contradictory contract. The human directly approved proposal8b685f30 for the
-consistent future69 factual/30 public contract. All original negative controls and
-other quality gates remain strict. This supersedes only the future original56/23
-readiness requirement; historical labels/results and current371 stay unchanged.
-The current run continues, and the contract approval does not authorize training.
+completed all204 outcomes, owned cleanup and an independent exact-source audit.
+Current-contract target matches are61/63 factual and29/30 public for baseline versus
+60/63 and28/30 for candidate; both pass the six new mechanisms. All838 calls are
+known and costed. No semantic-quality winner is demonstrated. Both raw independent
+critics still support wrong-innermost message20 behind a deterministic veto, while
+the main compiler also misuses empty executable eligibility on a supported corrected
+fragment. Legacy suite-attribution grounding and unrelated negative guards remain
+separate admission limits. The three identical-input/opposite-label pairs remain
+historically failed. The human approved proposal8b685f30 for the strict future69/30
+contract, preserving all original negatives and other quality gates; it does not
+relabel371 or silently repair additional fixture limitations. Qualified corpus is0.
 Separately design an online
 privileged-construction/public-continuation handoff in one workspace, with actual
 phase-specific model contexts, original actions/results, declared masking and genuine
