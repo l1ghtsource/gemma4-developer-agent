@@ -550,6 +550,17 @@ required. Malformed scope/citations or missing usage abort technically. This is 
 factory cost, not a solver tool or student target, and requires message-level scopes.
 Its actual positive/negative and native quality gates remain unproven.
 
+The independent assessor receives each original fragment's source ID, message
+index and text, without its technical `eligible_kinds` probe list. The scope planner
+already withholds that list. Deterministic probe availability supplies no semantic
+disposition: a fragment with no probe can be a question, a supported source deduction
+or an unsupported factual claim. Original fragmentation/order/text, causal evidence,
+the bounded path-only navigation marker, advisory scope questions and response wire
+remain unchanged. The main compiler still receives its original probe eligibility,
+and all citation, coverage and refusal checks remain active. Raw assessments are
+never corrected from their explanations. This input ablation has no measured
+semantic benefit until a new strict fresh calibration and quality comparison.
+
 Before that independent assessment, `assertion_scope.py` now plans one concise
 verification question and fallible scope classification per original fragment.
 The planner sees exact original selectors/text and earlier untrusted assistant

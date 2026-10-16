@@ -76,6 +76,10 @@ def assertion_review_request(
     from gemma4_agent.trajectories.factual_stage import evidence_brief_request
 
     context = assertion_scope_context(messages, message_index)
+    context["assertions"] = [
+        {key: row[key] for key in ["source_id", "message_index", "text"]}
+        for row in context["assertions"]
+    ]
     for assertion in context["assertions"]:
         if literal_navigation_hypothesis(assertion["text"]):
             assertion["nonfactual_syntax"] = "path_only_navigation_hypothesis_v1"
