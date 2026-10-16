@@ -250,6 +250,9 @@ def factual_stage_observations(
         from gemma4_agent.trajectories.assertion_review import require_assertion_acceptance
 
         require_assertion_acceptance(
-            messages, directory / "assertion-review", message_index=message_index
+            messages,
+            directory / "assertion-review",
+            message_index=message_index,
+            inventory=inventory,
         )
     return observations

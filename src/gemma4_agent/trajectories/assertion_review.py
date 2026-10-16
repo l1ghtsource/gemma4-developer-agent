@@ -7,6 +7,7 @@ from pydantic import Field
 from gemma4_agent.trajectories.audit import check_provider_lineage
 from gemma4_agent.trajectories.contracts import CollectionConfig, StrictRecord
 from gemma4_agent.trajectories.factual import (
+    FactualInventory,
     FactualRejection,
     PublicFactQuote,
     indexed_assertions,
@@ -191,9 +192,39 @@ def assertion_refusals(
     ]
 
 
+def validate_compiler_coverage(
+    inventory: FactualInventory,
+    review: AssertionReview,
+    messages: list[dict[str, Any]],
+    message_index: int | None,
+) -> None:
+    """Require main-compiler representation of independently supported fragments only."""
+    validate_assertion_review(review, messages, message_index)
+    represented = {
+        (row.message_index, row.claim_source_id)
+        for row in [*inventory.claims, *inventory.supported_nonprobeable]
+    }
+    missing = [
+        row.claim_source_id
+        for row in review.assessments
+        if row.status == "supported" and (message_index, row.claim_source_id) not in represented
+    ]
+    if missing:
+        raise ValueError(
+            "Main factual compiler omitted independently supported fragments: " + "; ".join(missing)
+        )
+
+
 def require_assertion_acceptance(
-    messages: list[dict[str, Any]], directory: Path, *, message_index: int | None
+    messages: list[dict[str, Any]],
+    directory: Path,
+    *,
+    message_index: int | None,
+    inventory: FactualInventory | None = None,
 ) -> None:
     refused = assertion_refusals(messages, directory, message_index=message_index)
     if refused:
         raise FactualRejection("Independent assertion review refused: " + "; ".join(refused))
+    if inventory is not None:
+        review = parse_stage_record(AssertionReview, (directory / "answer.txt").read_text())
+        validate_compiler_coverage(inventory, review, messages, message_index)

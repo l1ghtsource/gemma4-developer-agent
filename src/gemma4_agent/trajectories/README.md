@@ -78,6 +78,13 @@ Unpaired, refused, ambiguous or malformed results remain technical errors. The
 legacy single-result path remains unchanged for metadata without the new binding.
 Matching output text proves neither that an exception was raised rather than printed,
 nor a base revision or every clause of the assertion; independent reviews remain required.
+With independent assertion review enabled, each fragment it calls supported must also
+appear in the main compiler's indexed probes or supported nonprobeable facts. Producer
+and independent audit enforce the same check; a missing fragment is a technical error.
+Nonfactual assessments need no factual entry, so intentions and hypotheses are not
+forced into facts. Existing unsupported, contradicted and unestablished refusals remain
+vetoes. This is conditional selector coverage, not proof of every clause or a correction
+of a mistaken independent assessment. The wire, prompts and review calls are unchanged.
 These probes cover declared fact types, not complete semantic truth. CLI:
 `python -m scripts.trajectories.natural --root PARENT --output FROZEN_RUN --policies POLICIES`.
 The output registration pins source/policy bytes, settings, parent manifest, IDs and
