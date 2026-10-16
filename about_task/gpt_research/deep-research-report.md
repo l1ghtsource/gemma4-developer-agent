@@ -156,6 +156,13 @@ do not reinterpret those measurements as passing the full collection gates. The
 component contract is in the trajectory guide. Later training collection stays fresh
 and requires its actual factual, replay, provenance and complete quality checks.
 
+Measure the remaining admission bottleneck on newly generated quarantined traces:
+compare the fixed thought projections with fresh replay, native verification and
+public/factual reviews, counting shared source cost once. These diagnostics identify
+actual rejection mechanisms while calibration remains fallible. They produce no
+training-qualified records, waive no full-admission gate and cannot promote any
+completed raw record. A real collection yield still requires a fresh qualified run.
+
 The guided comparisons [365](../../experiments/2026-10-16_365_guided-raw-native12/experiment.md)
 and [366](../../experiments/2026-10-16_366_guided-native-preparation2/experiment.md)
 retain full reference guidance and bounded native preparation for further research;

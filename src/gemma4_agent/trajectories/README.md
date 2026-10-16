@@ -149,6 +149,21 @@ literal rule detects neither arbitrary private dependence nor unsupported claims
 does not qualify a record by itself. It cannot rescue a partial or over-budget source
 run. The default `all` retains the previous path. Completed raw diagnostics remain
 quarantined; use only a separately frozen fresh collection to measure this candidate.
+
+The [quarantined quality diagnostic](guided_quality_diagnostics.py) can measure two
+declared thought projections of the same newly generated full-reference path. It
+creates the source during that invocation and refuses an existing task directory;
+completed raw studies cannot be inputs. The first complete budget/native source
+attempt is selected before any quality review, then both fixed projections receive
+fresh unchanged-action replay, native checks and public/factual critic calls.
+Generation cost is shared and counted once. A refusal in one diagnostic stage does
+not hide the other stage's cost. Student encoding is checked only in memory; no SFT
+export is written. Every source and variant remains unaccepted and training-unqualified,
+even when all measured checks pass. Private expert, eligibility, calibration and full
+admission are still separate prerequisites. This measures actual rejection mechanisms;
+it cannot waive failed calibration gates, promote a record or establish training yield.
+CLI: `python -m scripts.trajectories.guided_quality_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
+
 An exported natural path submits exactly once, executes no later tools and ends in
 a real assistant final answer. Its final closing token must also receive loss.
 The independent encoder rejects tool-ending paths and masked terminal completions.
