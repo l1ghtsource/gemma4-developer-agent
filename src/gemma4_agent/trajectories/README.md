@@ -222,6 +222,68 @@ Every source/view is permanently unqualified, with no SFT export or later promot
 Completed raw records cannot be inputs. CLI:
 `python -m scripts.trajectories.causal_retention_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
 
+The next online construction/continuation method is a design, not an implemented
+profile or a qualified export path. It addresses private claims in both thinking
+and ordinary assistant content, which whole-thinking-field omission cannot remove.
+Its closed contract must be implemented and frozen before a fresh comparison:
+
+- One reference-aware builder and one reference-free continuation share one actual
+  sandbox and execution context. The builder receives the original issue and the
+  production reference, never withheld test patches or native feedback. It may use
+  the existing public SDK tools except submit_patch. Both declaration and dispatch
+  must refuse a builder submission; an invalid response cannot become a handoff.
+- The builder ends with an actually generated private control response containing
+  only operation=handoff_to_public, with no tool call. The control performs no
+  execution and creates no observation. Preserve its original provider bytes and
+  cost privately. Require exactly one transition, before any public submission;
+  missing, repeated, malformed or late transitions refuse the source. No fallback
+  handoff is inferred from a timeout, truncation or exhausted budget.
+- Keep every actual SDK action, argument, ID and observation from construction.
+  Omit the builder's entire reasoning and ordinary content fields in the declared
+  student projection; preserve both privately. The private control is not a program
+  action or an exported tool event. No text is paraphrased, fabricated or borrowed
+  from a completed trace. Builder actions still depend on privileged context; this
+  is explicitly privileged action distillation, not public generation conditioning.
+- Create the continuation's actual requests from exactly that projected public
+  prefix: original public instructions/issue and real action/result history.
+  No reference, private builder prose/control, critic answer, rejected candidate,
+  evaluator feedback or future observation is available. Reset the actor's model
+  context rather than continuing its hidden conversation. Bind every subsequent
+  request and output to this actual prefix, including any correction.
+- The continuation must generate new substantive diagnosis, source interpretation,
+  behavioral checks and a real final answer online. It must inspect the current
+  change and validate the issue contract before its single submit_patch. It cannot
+  claim to remember the builder's private reasoning. Its own retained thinking
+  must retain at least64 genuine Gemma-tokenized tokens; filler or merely announcing a
+  passing command does not qualify. No model reconstructs earlier missing thoughts.
+- Keep the combined source completion cap8192, including both actors' private and
+  public thinking, arguments, control and final. Reserve2048 completion tokens for
+  continuation; the builder must hand off within6144. A response that consumes the
+  reserve is a source failure, even if its partial patch later passes native tests.
+  Limit the builder to40 SDK actions, the combined exported path to60 tools, and
+  the complete source to60 model turns including handoff/final. These are proposed
+  comparison settings, not established optimal budgets. Count every overshoot.
+- The projected student path still needs32768 context/sequence,8192 generated
+  tokens,60 tools/turns,60-second commands and360 estimatedL4 seconds. Check space
+  for continuation before handoff and each request. No evidence is truncated to
+  fit. Keep existing observations masked and supervise retained assistant actions,
+  actual continuation thinking/content and the final106+newline107 stop. There is
+  no exported submission before continuation or any tool after final submission.
+- Replay every exported SDK action from a clean base, with real fresh observations;
+  require source/provider/phase/projection identity, complete masks/budgets, native
+  checks and unchanged public/factual admission. No stage is excused by a strong
+  patch. Full-source cost includes private omitted material and both actors; later
+  critics remain factory cost. Compare fresh contemporaneous full-reference paths
+  against the handoff method, preserving all failures and quarantining all outputs.
+
+CPU checks must cover phase transition/dispatch refusal, exact public continuation
+requests, missing/private/future context, retained SDK ordering and replay closure,
+reserved budgets, genuine final/stop supervision and failures. A new registered
+fresh model/native comparison follows those checks. The method may still teach too
+little initial diagnosis, produce shallow validation or need more budget; neither
+causal context correctness nor native success proves student benefit. No code,
+model run, corpus yield or permission for training follows from this design.
+
 The [guidance-strength diagnostic](../../../scripts/trajectories/guidance_strength_diagnostics.py)
 compares full-reference and generated-instruction teaching on at most six common
 frozen IDs with at most two task-arm workers. Both arms share every other generation

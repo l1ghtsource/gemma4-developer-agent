@@ -41,4 +41,8 @@ failures. No task/native launch, qualified corpus, old-record promotion, trainin
 publishing, submission or full1000 collection is authorized by this calibration.
 The online guided-construction/public-continuation method remains a separate design.
 
-Status: registered, not started. Results are unmeasured.
+Execution started once at2026-10-16T20:10:21.700246Z after actual server identity,
+CUDA4–7, health/model, runtime and6792 input-pin checks. Controller2974295 runs the
+204 planned outcomes. Registration7b0f426a53197138462d246cef0cd4d110d7ea52ec585c43bc23d30e00ab857c
+binds both frozen sources and the actual low/32768 worker settings. Final outcomes
+and costs are unmeasured at startup. Completed audit follows actual exit/owned cleanup.

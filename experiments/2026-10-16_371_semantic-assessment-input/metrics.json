@@ -1,9 +1,12 @@
 {
-  "status": "registered_not_started",
+  "status": "running_once_no_task_or_training",
   "complete": false,
   "outcomes_planned": 204,
   "factual_targets_passed": null,
   "public_targets_passed": null,
   "known_calls": null,
-  "training_qualified_records": 0
+  "training_qualified_records": 0,
+  "registration_sha256": "7b0f426a53197138462d246cef0cd4d110d7ea52ec585c43bc23d30e00ab857c",
+  "input_pins": 6792,
+  "controller_pid": 2974295
 }

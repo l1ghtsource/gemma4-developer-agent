@@ -179,10 +179,13 @@ retains the reference-aware actor but rejects binary whole-thinking-field select
 as a sufficient collection method. It leaves private/unobserved claims and cannot
 repair an unsupported clause in immutable assistant content. False and ambiguous
 critic refusals remain separate from those genuine gaps and matching-timeout refusals.
-Next isolate technical probe eligibility from independent semantic assessment while
-preserving every original assertion and all vetoes; the scope planner already
-withholds this metadata. Test the changed assessor under a new strict fresh
-calibration, without repairing historical judgments. Separately design an online
+The isolated removal of technical probe eligibility from independent semantic
+assessment has passed code and official CPU checks, preserving original assertions,
+evidence and the exact response wire. The [371 comparison](../../experiments/2026-10-16_371_semantic-assessment-input/experiment.md)
+is now running fresh baseline/candidate judgments under the original and current
+strict contracts. Finish every outcome, owned cleanup and independent completed
+audit before deciding whether to retain it. No historical judgment is repaired.
+Separately design an online
 privileged-construction/public-continuation handoff in one workspace, with actual
 phase-specific model contexts, original actions/results, declared masking and genuine
 new diagnosis/check/correction/final reasoning. Do not reconstruct explanations or
