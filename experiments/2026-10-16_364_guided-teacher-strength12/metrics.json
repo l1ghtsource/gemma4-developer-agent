@@ -1,0 +1,33 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-16_364_guided-teacher-strength12",
+  "status": "blocked_before_task_collection",
+  "incomplete": true,
+  "planned_task_arm_outcomes": 24,
+  "started_task_arm_outcomes": 0,
+  "unstarted_task_arm_outcomes": 24,
+  "qualified_records": null,
+  "derived": null,
+  "paired_comparison": null,
+  "decision": "pending",
+  "decision_reason": "Shared composed-source prerequisites failed; preserve original results. No guided task comparison or yield measured.",
+  "technical_quality_calibration": {
+    "factual_targets": {
+      "passed": 49,
+      "planned": 56
+    },
+    "public_targets": {
+      "passed": 22,
+      "planned": 23
+    },
+    "calls": 332,
+    "unknown_requests": 0,
+    "uncosted_responses": 0,
+    "prompt_tokens": 3603286,
+    "completion_tokens": 204855,
+    "reasoning_tokens_included_in_completion": 34694,
+    "result_sha256": "6d3b4d171270791f18e5cb2eeedabc89997d50c52ec8481d8f1c8ce9cece2d2e",
+    "independent_full_analysis_sha256": "5b24a0f83f94b8b16559c8c0517607ecfee4e318d7a1eb6dcd539ddaba4a9814"
+  },
+  "training_authorized": false
+}
