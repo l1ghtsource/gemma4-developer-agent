@@ -16,4 +16,24 @@ Complete all outcomes, original costs/audits, exit and owned cleanup before a ne
 
 ## Results and decision
 
-Pending. This comparison alone cannot authorize SFT or full1000 scale.
+All four planned task/arm outcomes completed and were independently reaudited from the frozen source and saved provider/native artifacts. The new profile recovered both tasks with no matched loss.
+
+| Measurement | Legacy preparation | Bounded preparation |
+|---|---:|---:|
+| Complete student-budget native tasks |0/2|2/2|
+| First-attempt complete-budget native tasks |0/2|2/2|
+| Native-positive partial/invalid paths |0|0|
+| Fresh attempts |4|2|
+| Fully costed model calls |107|40|
+| Prompt tokens |1,325,616|397,902|
+| Completion tokens, including reasoning |22,854|7,867|
+
+Both bounded paths retain real online reasoning/actions and a terminal assistant answer. Shelfmark uses4642 generated Gemma tokens,19167 sequence tokens and16 tools; tldextract uses4734,16523 and22. Both fit the unchanged8192/32768/60 limits and approximately168 estimated L4 seconds each. These are serialization estimates, not real L4 certification. No compressor was used or compared.
+
+Every native repetition in the legacy arm failed before collection: shelfmark exited3 with an xdist/execnet thread-creation error; tldextract exited4 with missing local _version import. Both shelfmark solver attempts also exceeded generation or virtual-time limits. These failures do not prove wrong production patches. Bounded shelfmark passed47 tests twice using two xdist workers; bounded tldextract passed70 twice after the declared offline wheel build generated its local SCM module. Six private preparation receipts were independently matched to original snapshot pyproject bytes and the fixed recipe outputs; all receipts completed. No upstream release identity or general state-authentication claim follows.
+
+All147 requests/responses are fully known:1,723,518 prompt tokens,30,721 completion tokens including15,026 reasoning tokens,zero unanswered requests,uncosted responses or non-success HTTP responses. CPU setup studies are separate technical cost; older studies remain ancestry. All controller groups exited and owned container labels are empty; whole controller wall was428.59 seconds. Complete analysis reverified557 pins and every original hint/provider prefix, native repeat, complete-path encoding, reasoning/mask and budget result.
+
+Decision: keep bounded native preparation for further fresh guided collection. The fixed two-case result and earlier8/12 guidance result are separate experiments; combining them is not a measured10/12 run or a1000-task yield forecast. Every raw record remains quarantined with zero training qualification. Full factory integration, fresh semantic/issue admission and unchanged causal replay remain required before qualified collection and later SFT authorization.
+
+Provenance: execution registration eb2cba84196104e99bd13e6e1347b79c81c80e67a0427250cdbf50a333d1cecb; completed-analysis registration ec394c6f090654ea5d4af784a2e920226702903c05080e1386a6608a73de2cc0; full report9c227aef94cdf8de912bfd218fff4e07669deeb33776ff5275529ba239f1206c. Exact compact report and exit receipts are retained in ignored natural-pilot; full provider/native/preparation artifacts stay on the node.

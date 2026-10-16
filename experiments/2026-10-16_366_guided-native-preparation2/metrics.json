@@ -1,12 +1,71 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-16_366_guided-native-preparation2",
-  "status": "planned",
-  "incomplete": true,
+  "status": "done",
+  "incomplete": false,
   "started_at_utc": null,
-  "finished_at_utc": null,
-  "derived": null,
-  "paired_comparison": null,
-  "decision": "pending",
-  "training_qualified_records": 0
+  "finished_at_utc": "2026-10-16T13:25:17.450222+00:00",
+  "derived": {
+    "legacy": {
+      "planned": 2,
+      "completed": 2,
+      "complete_budget_native": 0,
+      "complete_budget_native_first_attempt": 0,
+      "native_positive_any_patch_including_partial": 0,
+      "native_on_partial_or_invalid_trace": 0,
+      "attempts": 4
+    },
+    "bounded_native_v1": {
+      "planned": 2,
+      "completed": 2,
+      "complete_budget_native": 2,
+      "complete_budget_native_first_attempt": 2,
+      "native_positive_any_patch_including_partial": 2,
+      "native_on_partial_or_invalid_trace": 0,
+      "attempts": 2
+    }
+  },
+  "paired_comparison": {
+    "gains": 2,
+    "losses": 0,
+    "both": 0,
+    "neither": 0
+  },
+  "decision": "keep",
+  "training_qualified_records": 0,
+  "costs": {
+    "legacy": {
+      "requests": 107,
+      "responses": 107,
+      "known_calls": 107,
+      "unanswered_requests": 0,
+      "uncosted_responses": 0,
+      "non_success_responses": 0,
+      "prompt_tokens": 1325616,
+      "completion_tokens": 22854,
+      "reasoning_tokens_included_in_completion": 11930,
+      "responses_missing_reasoning_breakdown": 0,
+      "sum_model_call_wall_seconds": 270.1613777563907,
+      "complete_cost": true
+    },
+    "bounded_native_v1": {
+      "requests": 40,
+      "responses": 40,
+      "known_calls": 40,
+      "unanswered_requests": 0,
+      "uncosted_responses": 0,
+      "non_success_responses": 0,
+      "prompt_tokens": 397902,
+      "completion_tokens": 7867,
+      "reasoning_tokens_included_in_completion": 3096,
+      "responses_missing_reasoning_breakdown": 0,
+      "sum_model_call_wall_seconds": 127.62893364171032,
+      "complete_cost": true
+    }
+  },
+  "decision_reason": "Retain bounded native preparation for further fresh guided collection: two targeted recoveries, zero matched losses. This adaptive raw comparison establishes no SFT-qualified yield.",
+  "completed_analysis_sha256": "9c227aef94cdf8de912bfd218fff4e07669deeb33776ff5275529ba239f1206c",
+  "completed_compact_sha256": "8e0b5d9d96b92cef3b440050b03f133ff7076e38879f0e2b68f5493a6df49fc8",
+  "whole_controller_wall_seconds": 428.59276606794447,
+  "owned_cleanup_complete": true
 }
