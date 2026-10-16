@@ -1,11 +1,14 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-16_365_guided-raw-native12",
-  "status": "planned",
+  "status": "running",
   "incomplete": true,
-  "started_at_utc": null,
+  "started_at_utc": "2026-10-16T11:45:46.502448+00:00",
   "finished_at_utc": null,
   "derived": null,
   "decision": "pending",
-  "training_qualified_records": 0
+  "training_qualified_records": 0,
+  "execution_registration_sha256": "cc4e2e4b26af1b56b79230c858b76f5ce5c04d7d25fcbc5aad72f83370a1d75a",
+  "source_manifest_sha256": "d8baf0823c8d6361cc7c552a2c51bcfeff71d248c0424a631ac39bb4c1d3b09f",
+  "planned_task_arm_outcomes": 24
 }

@@ -10,4 +10,4 @@ Primary measurements are first-attempt and any-attempt complete student-budget n
 
 All24 task/arm outcomes remain in the denominator. Freeze source/runtime/environment bindings before live work in the registered node path. Preserve all journals and every interrupted request. Complete original audits, exit and owned cleanup before a separate exact-source completed analysis. A result can justify the next bounded data-method revision, never full1000 scale or training by itself.500–600 qualified records remains a target with no current population forecast.
 
-Status: registered; no model/native execution has started.
+Status: running once under execution registration `cc4e2e4b26af1b56b79230c858b76f5ce5c04d7d25fcbc5aad72f83370a1d75a`,507 input pins. Both arms use source608861b2,278 frozen files; model/runtime identity and original task/environment bindings were checked before execution. All24 final outcomes and completed analysis are pending. Training-qualified count is zero by design.
