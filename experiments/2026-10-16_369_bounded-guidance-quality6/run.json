@@ -1,0 +1,239 @@
+{
+  "schema_version": "experiment_v2",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "eval_protocol": "external_dev",
+  "dataset_sha256": "24197e568cf61ef410d76ce7867f4ce071a94ceb1e77bf7aae32c908903ae51a",
+  "split_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "health_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": "Existing local server-v6 model directory; upstream weight revision/checksum not inferred.",
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Offline teaching data-method comparison, not deployable solver evaluation.",
+  "hardware": {
+    "host": "stage-h200-node2",
+    "gpu": "H200",
+    "gpu_count": 4,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "exp_id": "2026-10-16_369_bounded-guidance-quality6",
+  "status": "registered_permanently_quarantined_bounded_guidance_comparison",
+  "registered_at_utc": "2026-10-16T17:34:28.843410+00:00",
+  "parent_exp": "2026-10-16_368_guidance-strength-quality6",
+  "split_id": "training1000_v1_source_order6_bounded_guidance",
+  "hypothesis": "A schema-constrained short investigation instruction can complete its producer boundary and retain guided native capacity while reducing unsupported private-answer narration. Measure genuine fresh reasoning/quality rather than infer it from formatting.",
+  "single_change": "Within this fresh paired comparison, full production reference versus one recorded short private instruction. Relative to368, the candidate producer now uses one-field JSON, an ASCII120-word pattern, a40\u201360-word target and separate raw/decoded digests. Runtime120-word/1400-character refusals remain; no trimming, retries or critic/policy changes.",
+  "task_ids_sha256": "7b11c7c7fb60ff358026dbdebf897838db965145fd4ea3cff6bfd34c5c4a96fe",
+  "health_scope": "First6 source-order tasks of the fixed1000, already development-exposed in363/365. No source-success selection, new health mask, held-out claim or population-yield forecast.",
+  "observation_key": "teaching_mode_and_instance_id",
+  "git_commit": "6e4142eeef580e02668b9960ee8d8e4fff7c3e7a",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "b1fee76560220d9b8fb000e696506179bef2dc1792eeb99fad106144c4dba051",
+  "source_manifest": "experiments/2026-10-16_369_bounded-guidance-quality6/config/source-manifest.json",
+  "frozen_source_directory": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-teaching-source-v14",
+  "source_files": 290,
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "cv_v2 and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Registration"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Declared privileged teaching"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "5d8892decf44c6acbf10f6a636fd25f285e0166fb55f0eef3d3c33b8a1af7f74",
+      "purpose": "Component contract"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "373a255534f1dda5f1609f4b0e416337bf8a79562a3670598a449ec66fb2e38c",
+      "purpose": "Current human-directed gate"
+    }
+  ],
+  "harness": {
+    "binding_status": "Before execution freeze actual Python/SDK/runtime, task snapshots/evidence/images, tokenizer files, full server identity/health/model and owned cleanup. No model weight hash inferred."
+  },
+  "effective_config": {
+    "generation_temperature": 0.2,
+    "structured_critic_temperature": 0.1,
+    "student": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "virtual_l4_seconds": 360,
+      "command_seconds": 60
+    },
+    "generation_settings": {
+      "reference_solution": {
+        "schema_version": "natural_reasoning_factory_v1",
+        "public_attempts": 2,
+        "response_tokens": 4096,
+        "reasoning_effort": "high",
+        "reasoning_allocation": "fixed",
+        "response_candidates": 1,
+        "factual_response_selection": false,
+        "factual_review_granularity": "trajectory",
+        "independent_evidence_brief": false,
+        "independent_assertion_review": false,
+        "independent_prefix_scope": false,
+        "native_preparation_profile": "legacy",
+        "thought_retention": "all",
+        "protect_documented_options": true,
+        "attempt_seconds": 1800,
+        "minimum_reasoning_characters": 0,
+        "minimum_trajectory_reasoning_tokens": 64,
+        "teaching_mode": "reference_solution"
+      },
+      "reference_strategy": {
+        "schema_version": "natural_reasoning_factory_v1",
+        "public_attempts": 2,
+        "response_tokens": 4096,
+        "reasoning_effort": "high",
+        "reasoning_allocation": "fixed",
+        "response_candidates": 1,
+        "factual_response_selection": false,
+        "factual_review_granularity": "trajectory",
+        "independent_evidence_brief": false,
+        "independent_assertion_review": false,
+        "independent_prefix_scope": false,
+        "native_preparation_profile": "legacy",
+        "thought_retention": "all",
+        "protect_documented_options": true,
+        "attempt_seconds": 1800,
+        "minimum_reasoning_characters": 0,
+        "minimum_trajectory_reasoning_tokens": 64,
+        "teaching_mode": "reference_strategy"
+      }
+    },
+    "quality_contract_sha256": "0a4678dd9eef856d050ee9e04b5e8b44a01c6140c372f0cb80d51657d7dd86a1",
+    "native_preparation_profile": "bounded_native_v1",
+    "guidance_modes": [
+      "reference_solution",
+      "reference_strategy"
+    ],
+    "thought_retention": "all",
+    "task_arm_workers": 2,
+    "instruction_generator": {
+      "max_calls_per_task": 1,
+      "response_tokens_including_reasoning": 2048,
+      "max_seconds": 120,
+      "temperature": 0.1,
+      "reasoning_effort": "low",
+      "max_instruction_words": 120,
+      "max_instruction_characters": 1400,
+      "automatic_retries": 0,
+      "structured_decoding": true,
+      "schema_version": "strategy_instruction_v2",
+      "hint_schema_version": "reference_strategy_hint_v2",
+      "schema_sha256": "a749cdac39f01dda605e8f7ce5c07521e72e5b8bff6a1cea3a68b327d2aa3035",
+      "target_words": [
+        40,
+        60
+      ],
+      "wire_scope": "ASCII single-space words,1\u2013120;1400-character cap remains an independent runtime refusal",
+      "raw_response_and_decoded_instruction_separate_digests": true
+    },
+    "diagnostic_trace_and_factual_stages_independent": true
+  },
+  "budget": {
+    "planned_tasks": 6,
+    "planned_task_arm_outcomes": 12,
+    "maximum_fresh_source_attempts": 24,
+    "maximum_source_model_requests": 1464,
+    "maximum_instruction_model_requests": 6,
+    "maximum_total_model_requests": 7000,
+    "source_attempt_seconds": 1800,
+    "quality_variant_seconds": 1800,
+    "maximum_whole_wall_seconds": 21600,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "no_automatic_attempt_restart": true,
+    "request_bound_basis": "At most61 source requests per attempt plus one instruction call per strategy task and finite60-message prefix/factual stages; preserve any overshoot/unknown usage as a failure."
+  },
+  "prerequisites": {
+    "completed367_compact_sha256": "46b6810f1d62ce3534c19b1c48872803742fa4a70789c6f59dffb60ed95dbec9",
+    "completed367_decision_sha256": "c272bd1c453e49c1de4492b5da2fed96feb7e5865f2a23f30aa0e8e2d0519235",
+    "quality_calibration_v4_complete_strict_failed": true,
+    "quality_calibration_compact_sha256": "1d1fbebfb2df69996697b0ff9197d5b7f5ca4ebbf0c222b07e1279c66e6420e8",
+    "quality_calibration_decision_sha256": "5889591a9a39e515d51ea2c5a5f458cfc947876f3d36b258efafdb28cc4d89a8",
+    "quality_prerequisites_waived": false,
+    "fresh_diagnostic_only_never_qualified": true,
+    "official_instruction_cpu_result_sha256": "69394c213f17627d6bf702c6f37900dc0667e0ce209137624cea85e2ed37641f",
+    "critic_policy_wire_validator_bytes_unchanged_from_source12": true,
+    "mac_check": "2526 passed,3 skipped; split-check/precommit passed",
+    "completed368_compact_sha256": "aee750d14244c3de09c3c6cebaaee1ca386b351e83d7c6e7190dc85b3cedd331",
+    "completed368_decision_sha256": "3456572aad99682c9b834d05f2c95f0a0c915c650f50b1b6fc1e97e4ed8d4ae3",
+    "official_instruction_cpu_registration_sha256": "6f414453083d70ef0cba11f5ee3f384d050102db2aabef6a2677a380e7c9868c",
+    "critic_policy_wire_validator_bytes_unchanged_from_source13": true
+  },
+  "selection_rule": "No training selection or later promotion. Complete all12 fresh task-arm outcomes and every actual source/provider/replay/native/quality/mask/budget audit, including partial/unstarted stages and complete known/unknown cost. Inspect every real rejection/pass. Compare matched native capacity, self-contained reasoning and measured quality. Advance only as a research method if native capacity is retained and quality improves; do not forecast1000 yield, change admission gates or promote diagnostic records.",
+  "authorization": {
+    "source": "Latest direct human instructions on2026-10-16 to improve teacher/traces/admission continuously, followed by continue. One bounded registered data-method diagnostic; no old approval reused, training/full1000 scale/gate waiver.",
+    "old_consumed_approvals_reused": false,
+    "qualification_gate_waiver": false
+  },
+  "training_qualified_records": 0,
+  "training_authorized": false,
+  "publishing_or_submission_authorized": false,
+  "results": null,
+  "method_sources": [
+    {
+      "url": "https://arxiv.org/html/2605.11556v1",
+      "section": "3.3",
+      "scope": "Brief-hint plus fresh-rollout motivation only; this production-reference/off-policy-teacher diagnostic is an adaptation, not a reproduction or a claim of its results. Hint removal or student benefit is not inferred from that paper."
+    },
+    {
+      "url": "https://arxiv.org/abs/2609.29051",
+      "scope": "Caution about privileged token imitation under an information gap; no local student effect or RL/training authorization is inferred."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mlc-ai/xgrammar/v0.2.7/cpp/json_schema_converter.cc",
+      "scope": "Pinned converter pattern branch precedes separate length handling; word bound is encoded in the pattern. Finite actual GLM-tokenizer/mask/stop CPU proof does not establish semantic quality or model generation."
+    }
+  ],
+  "config_sha256": {
+    "config/scripts/trajectories/guidance_strength_diagnostics.py": "3efb8d68a451422040def28d27dc593f0f4efdca7ff8204d0b9f4e20a9070220",
+    "config/source-manifest.json": "b1fee76560220d9b8fb000e696506179bef2dc1792eeb99fad106144c4dba051",
+    "config/src/gemma4_agent/trajectories/guided_diagnostics.py": "f792011af94eb2e829a3cb276aaa4ef5e4575e0879651668e19958d6df5fdcfb",
+    "config/src/gemma4_agent/trajectories/guided_quality_diagnostics.py": "193826a531d3dbdc131a4885a2c9594a175dcd7b3b159368cae771ab8fff4011",
+    "config/src/gemma4_agent/trajectories/prompts/natural_factual_review.md": "7a0999101e6cc0ede971811463832ff4908dda560ccd1ec19dd9dea7a368b558",
+    "config/src/gemma4_agent/trajectories/prompts/natural_prefix_review.md": "cee208e94089d19e188f9ba70b73fb2774d9f0aef3cbedf58158d20807688941",
+    "config/src/gemma4_agent/trajectories/prompts/natural_rollout.md": "d47fa06e0a6833886c100268284b65492d787feb8e25bf37c11fd570110e7b84",
+    "config/src/gemma4_agent/trajectories/prompts/natural_trace_review.md": "15fc0324c85c7a01a76ff98b78acc0f35c8f41942612d9fb990820905940efde",
+    "config/src/gemma4_agent/trajectories/prompts/strategy_instruction.md": "e4b57f3ca294583d6dd0b15926ee578991cc74cabb209d05687416cd53073ac5",
+    "config/src/gemma4_agent/trajectories/strategy_hints.py": "6a443e5e7d248893378af291c46ce4e0385aee587f4e544884ad17ecf32aa45a",
+    "config/src/gemma4_agent/trajectories/teaching_hints.py": "e85fb64b66b7736edb7180e312b71e5c5a06fcf48efb00c47a460c2d752c0436",
+    "config/strategy-response-schema.json": "a749cdac39f01dda605e8f7ce5c07521e72e5b8bff6a1cea3a68b327d2aa3035"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "instruction": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.,;:/()'?!%+=#<>&-]+( [A-Za-z0-9_.,;:/()'?!%+=#<>&-]+){0,119}$"
+    }
+  },
+  "required": [
+    "instruction"
+  ],
+  "additionalProperties": false
+}

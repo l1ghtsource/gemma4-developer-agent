@@ -1,0 +1,9 @@
+{
+  "status": "registered_not_started",
+  "planned_task_arm_outcomes": 12,
+  "completed_task_arm_outcomes": 0,
+  "qualified_records": 0,
+  "actual_model_calls": null,
+  "known_usage": null,
+  "results": null
+}
