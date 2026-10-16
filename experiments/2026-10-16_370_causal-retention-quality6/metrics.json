@@ -1,16 +1,123 @@
 {
-  "status": "running_permanently_quarantined",
+  "status": "completed_independent_audit_and_semantic_inspection_permanently_quarantined",
   "planned_source_tasks": 6,
   "planned_projection_outcomes": 12,
-  "completed_source_tasks": 0,
-  "completed_projection_outcomes": 0,
+  "completed_source_tasks": 6,
+  "completed_projection_outcomes": 12,
   "qualified_records": 0,
-  "actual_model_calls": null,
-  "results": null,
+  "actual_model_calls": 971,
+  "results": {
+    "source_counts": {
+      "planned": 6,
+      "attempts": 9,
+      "native_checked_attempts": 9,
+      "native_passed_attempts": 9,
+      "complete_budget_native_sources": 6,
+      "complete_budget_native_first": 3,
+      "native_any_including_partial": 6
+    },
+    "projection_counts": {
+      "all": {
+        "planned": 6,
+        "started": 6,
+        "all_measured_checks_passed": 0,
+        "native_checked": 5,
+        "native_passed": 5,
+        "replay_completed": 5,
+        "student_encoding_passed": 5,
+        "trace_review_passed": 2,
+        "factual_review_passed": 0
+      },
+      "causal_whole_field_v1": {
+        "planned": 6,
+        "started": 6,
+        "all_measured_checks_passed": 0,
+        "native_checked": 5,
+        "native_passed": 5,
+        "replay_completed": 5,
+        "student_encoding_passed": 5,
+        "trace_review_passed": 2,
+        "factual_review_passed": 0
+      }
+    },
+    "selector_original_fields": 72,
+    "selector_omitted_fields": 10,
+    "unchanged_projections": 2
+  },
   "actual_dispatch_at_utc": "2026-10-16T18:44:53.889117+00:00",
   "execution_registration_sha256": "e934c0368722ebe6ac76997ddb202a6d67dcd92bbf92ab0d0c3e7ab8aa123bb2",
   "input_pins": 512,
   "source_manifest_sha256": "105337935d8b262b71eb29cd1316316ccceb309908c54decec672d3824b887c1",
   "controller_pid": 2613651,
-  "no_later_promotion": true
+  "no_later_promotion": true,
+  "cost_total": {
+    "requests": 971,
+    "responses": 971,
+    "unknown_requests": 0,
+    "non_success_responses": 0,
+    "known_calls": 971,
+    "prompt_tokens": 12664665,
+    "completion_tokens": 373090,
+    "reasoning_tokens_included_in_completion": 41111,
+    "sum_model_call_wall_seconds": 4209.3533618814545
+  },
+  "cost_by_view": {
+    "shared_source": {
+      "requests": 217,
+      "responses": 217,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 217,
+      "prompt_tokens": 2627278,
+      "completion_tokens": 36206,
+      "reasoning_tokens_included_in_completion": 10948,
+      "sum_model_call_wall_seconds": 428.94482386647724
+    },
+    "causal_selection": {
+      "requests": 72,
+      "responses": 72,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 72,
+      "prompt_tokens": 898744,
+      "completion_tokens": 5771,
+      "reasoning_tokens_included_in_completion": 3915,
+      "sum_model_call_wall_seconds": 74.083115989808
+    },
+    "all": {
+      "requests": 344,
+      "responses": 344,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 344,
+      "prompt_tokens": 5315483,
+      "completion_tokens": 173345,
+      "reasoning_tokens_included_in_completion": 12928,
+      "sum_model_call_wall_seconds": 1969.7251576225972
+    },
+    "causal_whole_field_v1": {
+      "requests": 338,
+      "responses": 338,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 338,
+      "prompt_tokens": 3823160,
+      "completion_tokens": 157768,
+      "reasoning_tokens_included_in_completion": 13320,
+      "sum_model_call_wall_seconds": 1736.600264402572
+    }
+  },
+  "analysis_full_sha256": "fe484ef5df9a11e3ef58a29b8d7b82e33ee54135f77d5f6f75c48baeef75f38e",
+  "analysis_compact_sha256": "e4b8c3430fd83734eb69810955a15b93aa94d8d1b9ba562cdd039f3f4aa9fef2",
+  "inspection_sha256": "0ed9bb0c984ba1fe2e33a948920916bd0bfaf78f5d4ab218da0be4f39b26c27b",
+  "inspection_compact_sha256": "1a1deea34dbc655a39ccd85ea0a3479ac0c406b257d40e0b8c9727ad2bb1842a",
+  "decision_sha256": "ab44dac420be9b6b996f50cb4a2d72a45626e39dcaf74f501e65a2591677d37b",
+  "producer_agreement": true,
+  "structural_audit_errors": [],
+  "all_owned_process_groups_exited": true,
+  "owned_containers_empty": true,
+  "whole_controller_wall_seconds": 3228.7001959519694,
+  "decision": "retain_reference_teacher_capacity_reject_binary_whole_field_selector_as_sufficient_collection_method",
+  "current_records_may_be_promoted": false,
+  "training_authorized": false
 }

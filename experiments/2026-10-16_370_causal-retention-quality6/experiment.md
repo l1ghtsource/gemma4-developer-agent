@@ -67,3 +67,55 @@ CUDA4–7, runtime, health/model and512input-pin checks. Registration
 `e934c0368722ebe6ac76997ddb202a6d67dcd92bbf92ab0d0c3e7ab8aa123bb2`
 binds the295-file source15. The owned controller is2613651; no completion or quality
 result is asserted at startup. Completed analysis follows actual exit and cleanup.
+
+The single run finished at2026-10-16T19:38:42Z, with all6 sources/12views complete,
+all owned process groups exited and no owned containers remaining. Independent
+exact-source analysis and separate semantic inspection completed once after exit.
+All4760 analysis pins and4763 inspection pins remained unchanged; producer agreement
+is true with no structural audit errors. Every record remains permanently unqualified.
+
+| Measurement | All original thoughts | Causal whole-field retention |
+|---|---:|---:|
+| Complete original budget/native source | 6/6 shared | Same6 sources |
+| Fresh replay, encoding and double-native pass | 5/6 | 5/6 |
+| Public trace review pass | 2/6 | 2/6 |
+| Factual review pass | 0/6 | 0/6 |
+| All measured checks pass | 0/6 | 0/6 |
+
+Nine actual source patches passed native verification. Three paths were partial or
+invalid before a second complete attempt; only3/6 tasks completed on their first
+attempt. Native-positive partial patches are not complete demonstrations. Shelfmark
+replay reproduced the same original60-second timeout in both views; the unchanged
+checker refuses matching timeouts. Its later quality stages never started.
+
+All72 selector calls completed and their exact sequential public contexts, original
+answers and decisions were independently audited. Ten whole fields were omitted.
+The selector nevertheless retained explicit private-reference narration in codegraph
+and shelfmark, and declarative unobserved stdlib internals in websocket. Guardrails
+correctly lost an unsupported base-error thought, but the same unsupported cause
+remained in immutable assistant content. This thinking-only projection cannot repair
+that source. Whole-field omission also removes adjacent useful text.
+
+Review errors are separate. Django's question about the actually printed version
+was falsely refused; codegraph's explicitly marked singleton hypothesis was treated
+as an asserted fact. Roborock's broad inspection goal was overread as the scope of
+one command. Codegraph's leak wording and Roborock's tentative IntEnum wording retain
+scope disagreements. The unchanged codegraph projection received different fresh
+critic verdicts, which is not a selection effect. Its original public reviews also
+accepted private-reference narration; later factual stages stopped before that field.
+No rejected record is repaired or promoted, and later factual truth remains unmeasured.
+
+Fresh cost is971 fully known calls,0 unknown/uncosted/non-success responses:
+12,664,665 prompt tokens and373,090 completion tokens, including41,111 reported
+reasoning tokens. Shared generation is217calls; selection72; control reviews344;
+candidate reviews338. Summed call latency4209.35s includes concurrency/queue time,
+not GPU-hours or real L4 timing. A read-only evidence-mirror transfer timed out;
+compressed transfer recovered the exact saved receipts without rerunning any helper.
+
+Retain the strong reference-aware actor; reject this binary selector as a sufficient
+collection method. Next isolate technical probe eligibility from independent semantic
+assessment, preserving every assertion and all vetoes. The scope planner already
+withholds it. Separately design an online privileged-construction/public-continuation
+handoff with explicit context/masking provenance and genuine new continuation
+reasoning. Freeze new contracts, source and bounded comparisons before execution.
+Neither direction is a measured fix, corpus yield forecast or training authorization.

@@ -173,17 +173,23 @@ rejects fixed literal thought omission as a sufficient collection method. The fr
 [369](../../experiments/2026-10-16_369_bounded-guidance-quality6/experiment.md)
 comparisons reject a short private investigation instruction as the selected
 collection method under current budgets. Its formatting is now checked; weak source
-capacity remains the issue. Retain the reference-aware actor and next implement a
-causally bounded semantic selection of whole original thinking fields, followed by
-fresh unchanged-action replay and full quality checks. Preserve useful actual
-reasoning about diagnosis, correction and checks; do not replace it with reconstructed
-explanations, remove actions/observations/final text or treat token reduction as
-quality. A fallible selector does not authenticate truth. Keep source budget failures,
-matching-timeout technical refusals and student-context private-reference dependence
-separate. Declare the teacher/student context difference. Freeze new source and a
-fresh bounded comparison before execution; never repair or promote completed raw
-records, weaken collection gates or infer student benefit from native success. The
-implementation and remaining quality limits belong to the trajectory guide.
+capacity remains the issue. The completed
+[370 comparison](../../experiments/2026-10-16_370_causal-retention-quality6/experiment.md)
+retains the reference-aware actor but rejects binary whole-thinking-field selection
+as a sufficient collection method. It leaves private/unobserved claims and cannot
+repair an unsupported clause in immutable assistant content. False and ambiguous
+critic refusals remain separate from those genuine gaps and matching-timeout refusals.
+Next isolate technical probe eligibility from independent semantic assessment while
+preserving every original assertion and all vetoes; the scope planner already
+withholds this metadata. Test the changed assessor under a new strict fresh
+calibration, without repairing historical judgments. Separately design an online
+privileged-construction/public-continuation handoff in one workspace, with actual
+phase-specific model contexts, original actions/results, declared masking and genuine
+new diagnosis/check/correction/final reasoning. Do not reconstruct explanations or
+splice completed traces. Freeze and test its closed handoff/budget contract before a
+new bounded source comparison. Keep student limits and all full-admission gates.
+Never promote completed raw records or infer corpus yield/student benefit from native
+success. Component usage and remaining limits belong to the trajectory guide.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,
