@@ -1,14 +1,94 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-16_365_guided-raw-native12",
-  "status": "running",
-  "incomplete": true,
+  "status": "done",
+  "incomplete": false,
   "started_at_utc": "2026-10-16T11:45:46.502448+00:00",
-  "finished_at_utc": null,
-  "derived": null,
-  "decision": "pending",
+  "finished_at_utc": "2026-10-16T12:13:44.744342+00:00",
+  "derived": {
+    "reference_localization": {
+      "planned": 12,
+      "completed": 12,
+      "complete_budget_native": 2,
+      "complete_budget_native_first_attempt": 2,
+      "native_positive_any_patch_including_partial": 3,
+      "native_on_partial_or_invalid_trace": 1,
+      "attempts": 22,
+      "error_counts": {
+        "budget": 13,
+        "other_technical_or_generation": 1
+      }
+    },
+    "reference_solution": {
+      "planned": 12,
+      "completed": 12,
+      "complete_budget_native": 8,
+      "complete_budget_native_first_attempt": 5,
+      "native_positive_any_patch_including_partial": 10,
+      "native_on_partial_or_invalid_trace": 4,
+      "attempts": 19,
+      "error_counts": {
+        "budget": 5,
+        "other_technical_or_generation": 1,
+        "reasoning_or_mask": 1
+      }
+    }
+  },
+  "decision": "keep",
   "training_qualified_records": 0,
   "execution_registration_sha256": "cc4e2e4b26af1b56b79230c858b76f5ce5c04d7d25fcbc5aad72f83370a1d75a",
   "source_manifest_sha256": "d8baf0823c8d6361cc7c552a2c51bcfeff71d248c0424a631ac39bb4c1d3b09f",
-  "planned_task_arm_outcomes": 24
+  "planned_task_arm_outcomes": 24,
+  "finished_at_source": "Original controller exit receipt filesystem timestamp",
+  "costs": {
+    "reference_localization": {
+      "requests": 577,
+      "responses": 577,
+      "known_calls": 577,
+      "unanswered_requests": 0,
+      "uncosted_responses": 0,
+      "non_success_responses": 0,
+      "prompt_tokens": 7832571,
+      "completion_tokens": 120665,
+      "reasoning_tokens_included_in_completion": 66361,
+      "responses_missing_reasoning_breakdown": 0,
+      "sum_model_call_wall_seconds": 1737.4958867438836,
+      "complete_cost": true
+    },
+    "reference_solution": {
+      "requests": 432,
+      "responses": 432,
+      "known_calls": 432,
+      "unanswered_requests": 0,
+      "uncosted_responses": 0,
+      "non_success_responses": 0,
+      "prompt_tokens": 5238966,
+      "completion_tokens": 83891,
+      "reasoning_tokens_included_in_completion": 28281,
+      "responses_missing_reasoning_breakdown": 0,
+      "sum_model_call_wall_seconds": 1267.9988300163532,
+      "complete_cost": true
+    }
+  },
+  "paired_comparison": {
+    "strong_gains": 6,
+    "strong_losses": 0,
+    "both": 2,
+    "neither": 4
+  },
+  "decision_reason": "Keep full reference guidance as the next raw-generation candidate; reject filename-only guidance as primary on this cohort. No corpus admission, scale or training follows.",
+  "completed_analysis_registration_sha256": "b892df5f3126ff0d32b394c91bf53be545b33aa9dd827588c175fdb10894d459",
+  "completed_analysis_full_sha256": "4492b00e5ceb4f383d2947a0db83233bcaeed4cfa96b0b99352b4c14d10edc56",
+  "completed_analysis_compact_sha256": "3928501183bcdc2c205f3ba0077e2e025577eb54c8c7d69f3152530b6f6686ff",
+  "whole_controller_wall_seconds": 1678.241631184006,
+  "all_owned_containers_empty": true,
+  "no_replay_or_factual_truth_qualification": true,
+  "completed_quality_calibration_costs_separate_from_generation": {
+    "calls": 704,
+    "prompt_tokens": 7400588,
+    "completion_tokens": 442510,
+    "reasoning_tokens_included_in_completion": 74529,
+    "unknown_requests": 0,
+    "note": "332calibration-v1 calls plus372calibration-v2 calls; both strict contracts failed. Historical task mining/environment/private-expert costs remain separate ancestry."
+  }
 }
