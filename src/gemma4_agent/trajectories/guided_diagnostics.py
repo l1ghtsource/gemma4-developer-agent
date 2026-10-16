@@ -7,6 +7,10 @@ from typing import Any
 
 from gemma4_agent.trajectories.audit import check_provider_lineage
 from gemma4_agent.trajectories.contracts import digest, write_json
+from gemma4_agent.trajectories.native_preparation import (
+    NativePreparationProfile,
+    preparation_profile,
+)
 from gemma4_agent.trajectories.natural import (
     NaturalSettings,
     check_generation_lineage,
@@ -43,17 +47,21 @@ async def diagnose_guided_native_task(
     settings: NaturalSettings,
     output: Path,
     policies: Path,
+    *,
+    native_preparation: NativePreparationProfile = "legacy",
 ) -> dict[str, Any]:
     """Measure guided patch generation and budget loss; never export accepted training data."""
     started = time.monotonic()
     from transformers import AutoTokenizer
 
     require_guided_diagnostic_settings(settings)
+    native_preparation = preparation_profile(native_preparation)
     output.mkdir(parents=True, exist_ok=False)
     result: dict[str, Any] = {
         "schema": "quarantined_guided_native_diagnostic_v1",
         "instance_id": task["instance_id"],
         "teaching_mode": settings.teaching_mode,
+        "native_preparation_profile": native_preparation,
         "diagnostic_only": True,
         "training_qualified": False,
         "accepted": False,
@@ -88,8 +96,16 @@ async def diagnose_guided_native_task(
         tokenizer = AutoTokenizer.from_pretrained(config.gemma_tokenizer, local_files_only=True)
         if tokenizer is None:
             raise ValueError("Pinned Gemma tokenizer is unavailable")
-        sandbox = NativeSandbox(
-            config.docker_host, digest(output.parent.parent / "registration.json")[:16]
+        owner = digest(output.parent.parent / "registration.json")[:16]
+        sandbox = (
+            NativeSandbox(config.docker_host, owner)
+            if native_preparation == "legacy"
+            else NativeSandbox(
+                config.docker_host,
+                owner,
+                preparation=native_preparation,
+                preparation_directory=output / "native-preparations",
+            )
         )
         image = await asyncio.to_thread(sandbox.image, evidence)
         policy = (policies / "natural_rollout.md").read_text()

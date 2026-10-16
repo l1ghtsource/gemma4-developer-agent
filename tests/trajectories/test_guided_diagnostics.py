@@ -238,3 +238,38 @@ def test_raw_study_refuses_undeclared_unassisted_or_critic_recipe(updates: dict[
     )
     with pytest.raises(ValueError, match="Raw guided diagnostics"):
         subject.require_guided_diagnostic_settings(settings)
+
+
+def test_new_preparation_profile_stays_private_and_does_not_qualify_raw_output(
+    raw_diagnostic: SimpleNamespace,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = subject.NativeSandbox
+    selected = {}
+
+    def sandbox(host: str, owner: str, **kwargs: Any) -> Any:
+        selected.update(kwargs)
+        return original(host, owner)
+
+    monkeypatch.setattr(subject, "NativeSandbox", sandbox)
+    result = asyncio.run(
+        subject.diagnose_guided_native_task(
+            raw_diagnostic.root,
+            raw_diagnostic.task,
+            NaturalSettings(
+                teaching_mode="reference_solution", public_attempts=2, attempt_seconds=1800
+            ),
+            raw_diagnostic.output,
+            raw_diagnostic.policies,
+            native_preparation="bounded_native_v1",
+        )
+    )
+    assert selected == {
+        "preparation": "bounded_native_v1",
+        "preparation_directory": raw_diagnostic.output / "native-preparations",
+    }
+    assert result["native_preparation_profile"] == "bounded_native_v1"
+    assert result["complete_budget_native"]
+    assert result["accepted"] is False
+    assert result["training_qualified"] is False
+    assert str(selected["preparation_directory"]) not in json.dumps(raw_diagnostic.state.calls)

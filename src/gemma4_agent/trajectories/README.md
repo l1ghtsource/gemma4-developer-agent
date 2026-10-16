@@ -70,6 +70,22 @@ cannot substitute for the qualified factory's gates, research yield or student b
 and cannot be promoted after checker changes. Use a fresh collection for training data.
 CLI: `python -m scripts.trajectories.guided_diagnostics --root PARENT --output FROZEN_ARM --policies POLICIES`.
 
+The raw diagnostic registration may select `native_preparation_profile=bounded_native_v1`.
+The default remains `legacy`; full training-factory admission does not yet select the
+new profile. It limits xdist automatic workers to two, matching the existing container
+CPU allocation, without changing tests or process limits. Explicit worker arguments or
+project hooks can still override automatic allocation. Before solving or verification,
+the profile honors an explicit Python `version_file` or legacy `write_to` declaration
+under `tool.setuptools_scm` with the standard setuptools backend. When that file is
+missing, it builds a local wheel using the existing installed dependencies, with no
+index, dependency installation or build isolation. Existing version files are retained.
+Unsupported paths, ambiguous directives, read failures and build failures refuse; no
+permission, configuration or dependency fallback is applied. Actual preparation commands,
+original TOML bytes and generated-file hashes stay in private per-container receipts.
+These receipts are preparation provenance, not solver observations, revision witnesses
+or proof of atomic program state. Local SCM version metadata is not an inferred upstream
+release identity. The syntax profile and recipes are in [native_preparation.py](native_preparation.py).
+
 The actual compact path is replayed from clean base with unchanged reasoning/actions
 and newly executed observations. Original compact and replay patches each require
 two native checks. Public-prefix critics check each generated response against only

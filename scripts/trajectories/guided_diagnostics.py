@@ -9,6 +9,7 @@ from gemma4_agent.trajectories.guided_diagnostics import (
     diagnose_guided_native_task,
     require_guided_diagnostic_settings,
 )
+from gemma4_agent.trajectories.native_preparation import preparation_profile
 from gemma4_agent.trajectories.natural import NaturalSettings
 from gemma4_agent.trajectories.natural_report import natural_provider_cost
 
@@ -28,6 +29,9 @@ async def run(root: Path, output: Path, policies: Path) -> None:
         raise ValueError("Pinned diagnostic parent cohort changed")
     settings = NaturalSettings.model_validate(registration["settings"])
     require_guided_diagnostic_settings(settings)
+    native_preparation = preparation_profile(
+        registration.get("native_preparation_profile", "legacy")
+    )
     ids = registration["ids"]
     if not ids or len(ids) > 12 or len(set(ids)) != len(ids):
         raise ValueError("Raw guided diagnostic requires one to twelve unique frozen IDs")
@@ -45,7 +49,12 @@ async def run(root: Path, output: Path, policies: Path) -> None:
     async def collect(iid: str) -> None:
         async with semaphore:
             results[iid] = await diagnose_guided_native_task(
-                root, tasks[iid], settings, output / "artifacts" / iid, policies
+                root,
+                tasks[iid],
+                settings,
+                output / "artifacts" / iid,
+                policies,
+                native_preparation=native_preparation,
             )
             write_json(
                 output / "status.json",
@@ -65,6 +74,7 @@ async def run(root: Path, output: Path, policies: Path) -> None:
             "complete": len(rows) == len(ids),
             "planned": len(ids),
             "teaching_mode": settings.teaching_mode,
+            "native_preparation_profile": native_preparation,
             "complete_budget_native": sum(row["complete_budget_native"] for row in rows),
             "complete_budget_native_first_attempt": sum(
                 row.get("first_complete_budget_native_attempt") == 0 for row in rows

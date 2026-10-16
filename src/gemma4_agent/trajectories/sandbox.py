@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import hashlib
 import json
 import os
@@ -14,6 +15,14 @@ from typing import Any
 from gemma4_agent.data_pipeline.image_archive_store import materialized_archive
 from gemma4_agent.trajectories.contracts import json_digest
 from gemma4_agent.trajectories.git_isolation import check_git_object_isolation
+from gemma4_agent.trajectories.native_preparation import (
+    SOURCE_WHEEL_COMMAND,
+    NativePreparationProfile,
+    preparation_profile,
+    pyproject_query_command,
+    source_build_plan,
+    version_file_query_command,
+)
 
 
 @dataclass
@@ -62,13 +71,26 @@ class NativeSandbox:
 
     _image_lock = threading.Lock()
     shared_archive_storage = True
+    preparation_profile: NativePreparationProfile = "legacy"
+    preparation_directory: Path | None = None
 
-    def __init__(self, docker_host: str, owner: str) -> None:
+    def __init__(
+        self,
+        docker_host: str,
+        owner: str,
+        *,
+        preparation: NativePreparationProfile = "legacy",
+        preparation_directory: Path | None = None,
+    ) -> None:
         if not docker_host.startswith("unix://"):
             raise ValueError("A dedicated local Docker daemon is required")
         self.environment = {**os.environ, "DOCKER_HOST": docker_host}
         self.owner = owner
         self.containers: set[str] = set()
+        self.preparation_profile = preparation_profile(preparation)
+        if self.preparation_profile != "legacy" and preparation_directory is None:
+            raise ValueError("Bounded native preparation requires a private receipt directory")
+        self.preparation_directory = preparation_directory
 
     def docker(self, *args: str, timeout: float = 900) -> subprocess.CompletedProcess[str]:
         result = subprocess.run(
@@ -134,6 +156,11 @@ class NativeSandbox:
             "/root:size=16m",
             "--tmpfs",
             "/home:exec,size=16m,mode=1777",
+            *(
+                ["--env", "PYTEST_XDIST_AUTO_NUM_WORKERS=2"]
+                if self.preparation_profile == "bounded_native_v1"
+                else []
+            ),
             image,
             "sleep",
             "infinity",
@@ -285,10 +312,70 @@ class NativeSandbox:
         self.containers.discard(container)
 
     def prepare(self, container: str, commands: list[list[str]]) -> None:
+        if self.preparation_profile != "legacy":
+            self._prepare_bounded_native(container, commands)
+            return
         for command in commands:
             result = self.exec(container, shlex.join(command), timeout=180)
             if result.exit_code:
                 raise RuntimeError("Pinned environment preparation failed: " + result.stderr)
+
+    def _prepare_bounded_native(self, container: str, commands: list[list[str]]) -> None:
+        if self.preparation_directory is None:
+            raise ValueError("Bounded native preparation has no private receipt directory")
+        self.preparation_directory.mkdir(parents=True, exist_ok=True)
+        receipt_path = self.preparation_directory / (
+            hashlib.sha256(container.encode()).hexdigest() + ".json"
+        )
+        if receipt_path.exists():
+            raise ValueError("Never repeat native preparation in the same container")
+        receipt: dict[str, Any] = {
+            "profile": self.preparation_profile,
+            "container": container,
+            "owner": self.owner,
+            "commands": [],
+            "source_wheel_built": False,
+            "private_preparation_provenance_only": True,
+        }
+
+        def run(command: str) -> CommandResult:
+            result = self.exec(container, command, timeout=180)
+            receipt["commands"].append({"command": command, **vars(result)})
+            if result.exit_code:
+                raise RuntimeError("Pinned native preparation failed: " + result.stderr)
+            return result
+
+        try:
+            for command in commands:
+                run(shlex.join(command))
+            project = json.loads(run(pyproject_query_command()).stdout)
+            if project["present"]:
+                original = base64.b64decode(project["bytes_b64"], validate=True)
+                receipt["original_pyproject_b64"] = project["bytes_b64"]
+                receipt["original_pyproject_sha256"] = hashlib.sha256(original).hexdigest()
+                plan = source_build_plan(original)
+                if plan is not None:
+                    receipt["declared_version_file"] = plan.version_file
+                    observed = json.loads(run(version_file_query_command(plan)).stdout)
+                    receipt["version_file_before"] = observed
+                    if not observed["present"]:
+                        run(SOURCE_WHEEL_COMMAND)
+                        receipt["source_wheel_built"] = True
+                        if json.loads(run(pyproject_query_command()).stdout) != project:
+                            raise ValueError("Source build changed the original pyproject data")
+                        observed = json.loads(run(version_file_query_command(plan)).stdout)
+                        if not observed["present"]:
+                            raise ValueError("Declared SCM version file was not generated")
+                    receipt["version_file_after"] = observed
+            receipt["complete"] = True
+        except Exception as exc:
+            receipt["complete"] = False
+            receipt["error"] = f"{type(exc).__name__}: {exc}"
+            raise
+        finally:
+            with receipt_path.open("x") as stream:
+                json.dump(receipt, stream, indent=2)
+                stream.write("\n")
 
     def close(self) -> None:
         for container in list(self.containers):
