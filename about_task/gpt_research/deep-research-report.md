@@ -224,10 +224,22 @@ phase/provider/SDK audits, source and student budgets and permanent quarantine.
 Freeze a new official CPU route/actual-tokenizer proof before a separately registered
 fresh comparison; no old trace is repaired or promoted. Full future admission still
 requires strict69/30 and all other gates. The new [373 comparison](../../experiments/2026-10-16_373_typed-construction-quality6/experiment.md)
-is running once after14 new CPU controls and an actual-tokenizer mocked route passed.
-It compares fresh joint against typed construction on the same first6 tasks with
-common caps,12 outcomes and permanent quarantine. Finish every source/view, owned
-cleanup and a new exact-source completed audit before selecting a next method.
+completed all12 outcomes, owned cleanup, independent exact-source analysis and
+semantic inspection after14 new CPU controls and an actual-tokenizer mocked route.
+All8 private transitions work, but complete budget/native sources are5/6 joint versus
+4/6 candidate; fresh replay/native5/6 versus3/6 and full measured checks0/6 each.
+All727 calls are known. Genuine unsupported reasoning/content remains alongside
+scope disagreements and an original matching-timeout boundary. A candidate with10
+real public checks still emits zero native thinking, so leaving validation work
+alone is insufficient. Reject static construction as the current collection winner.
+Next implement prospective per-action private guidance: a reference-aware guide
+proposes one existing SDK action without executing it, while one actor starts from
+clean base and generates genuine reasoning, observations, checks and corrections
+online. The actor sees no full reference or guide rationale; proposals are declared
+private suggestions, never observations or proof. Preserve complete actor targets,
+source/student limits, all costs and strict future69/30 admission. Freeze/test the
+closed route/context/provider/SDK contract before a new bounded comparison. No
+completed record is reused or promoted; qualified corpus remains0.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,

@@ -74,6 +74,56 @@ export or later promotion. This is separately authorized bounded data-method res
 not qualified collection, full-factory/eligibility/private-expert validation or a gate
 waiver. Future strict69factual/30public and all other admission gates remain required.
 No old trace/answer/critic verdict is a new model input. No training, full1000scale,
-publishing or submission is authorized. Execution and results are pending.
+publishing or submission is authorized.
 
-Execution started once at2026-10-16T22:40:46.870582+00:00 after actual server identity/health and534 input pins were verified. All12 outcomes and completed analysis are pending. Do not restart or edit frozen source/policies/config/run inputs.
+Execution started once at2026-10-16T22:40:46.870582+00:00 after actual server identity/health and534 input pins were verified. All12 outcomes, owned cleanup, independent exact-source analysis and separate semantic inspection are complete. Frozen source/policies/config/run inputs and every original result remain unchanged.
+
+
+## Completed result
+
+One launch ran until2026-10-16T23:17:54.971672Z; all owned groups exited and the
+owned container label is empty. Independent analysis verifies2333 before/after pins,
+provider agreement and no structural errors. Separate data-only inspection covers
+all12 outcomes,15 source attempt boundaries,9 complete retained paths and every
+reached refusal. No complete-path quality acceptance exists.
+
+| Measurement | Joint full reference | Typed construction/public continuation |
+|---|---:|---:|
+| Source attempts | 7 | 8 |
+| Native-positive patches, including invalid sources | 7 | 8 |
+| Complete student-budget/native sources | 5/6 | 4/6 |
+| Fresh replay, encoding and double native | 5/6 | 3/6 |
+| Public / factual / full measured checks | 0/6 each | 0/6 each |
+
+All8 typed transitions are valid. Two joint attempts exceed student generated
+budget; candidate codegraph attempts exceed sequence budget, while Roborock has
+one zero-native-reasoning source despite10 actual checks and one context overflow.
+Candidate Shelfmark repeats its actual original60s timeout during replay; later
+encoding/native/critic stages remain unstarted. Native-positive invalid attempts
+are not usable reasoning paths. There are6 invalid/partial source attempts in total.
+The first decision narrative mistakenly said5; the separate frozen arithmetic
+erratum derives6=15-9 without changing any original report, count or verdict.
+
+Genuine student-context claims remain: definitive LogItem identification without
+visible dump, unobserved stdlib internals/history and private-reference narration.
+Some public refusals concern private construction minimality/no-op actions rather
+than fabricated observations. Roborock import-parenthetical scope is disputed.
+Later Guardrails prose invents an observed base traceback after stderr suppression;
+Shelfmark claims all4 base failures from incomplete identity/coverage observations.
+These later gaps were inspected as research evidence, not reached factual detections.
+Teacher reference access actually happened; critic wording denying that teacher
+history is wrong, while student-prefix reference claims still lack evidence.
+
+All727 requests/responses are unique and fully known:8,603,794 prompt and173,778
+completion tokens, including25,795 reported reasoning. Joint source/review costs
+are179/161 calls; candidate source/review279/108. Summed call latency2059.620s
+includes queue/concurrency and is not GPU-hours, API price or realL4. Full analysis,
+phase-specific costs and raw fields stay on node; exact compact evidence is mirrored.
+
+Reject this static construction method as the collection winner: it loses one
+complete/native source and improves no full-quality outcome. Next core hypothesis
+is prospective private action guidance while one actor investigates from clean base,
+generating all of its reasoning/actions/checks online. This is unmeasured and needs
+closed input/provider/SDK/cost contracts, fresh technical proof and a new bounded
+registration. No record is promoted, no future69/30 gate is waived, and no corpus,
+student-benefit or500–600/1000 forecast follows. Training remains unauthorized.
