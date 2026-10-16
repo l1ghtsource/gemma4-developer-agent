@@ -1,11 +1,14 @@
 {
-  "status": "registered_unstarted_permanently_quarantined",
+  "status": "running_permanently_quarantined",
   "incomplete": true,
   "planned_task_method_outcomes": 12,
   "completed_task_method_outcomes": 0,
   "qualified_records": 0,
-  "started_at_utc": null,
+  "started_at_utc": "2026-10-16T23:47:35.727493+00:00",
   "finished_at_utc": null,
   "results": null,
-  "decision": "pending"
+  "decision": "pending",
+  "study_registration_sha256": "b03234af735db8f3ee83c8b15037917194f87c1bebfee02d6a60ad0842a98f2b",
+  "execution_registration_pins": 544,
+  "started_report_sha256": "83af4a1fcf33c392479ddb47ef63c885ec2da662d2280b785cc08b5b588b6bd8"
 }

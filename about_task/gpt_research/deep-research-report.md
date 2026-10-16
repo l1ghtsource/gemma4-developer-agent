@@ -245,7 +245,7 @@ source21 proof completed22 synthetic controls and a7mockHTTP/3mockSDK/1context r
 with actual GLM/Gemma CPU encoding/masks/106107 and3319 unchanged pins. Local2731
 tests passed with3skips. These technical checks establish no model/native efficacy.
 The fresh [374 comparison](../../experiments/2026-10-16_374_prospective-action-quality6/experiment.md)
-is registered for the same first6 tasks,12 outcomes and permanent quarantine, with
+is running once on the same first6 tasks,12 outcomes and permanent quarantine, with
 common actor completion8192 and separately counted candidate guide factory16384.
 Finish every started outcome, cleanup and new exact-source audit/semantic inspection
 before any next method decision. No completed record is reused or promoted;
