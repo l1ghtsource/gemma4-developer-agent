@@ -61,3 +61,9 @@ analysis and inspect every matched gain/loss/rejection/pass and all retained rea
 lineage/masks/budgets and costs. Count unchanged-projection critic flips separately
 from concrete successful selection. No manual training subset or500–600/1000 forecast,
 compression superiority, real L4 qualification or student benefit follows.
+
+Execution started once at2026-10-16T18:44:53.889117Z after actual server identity,
+CUDA4–7, runtime, health/model and512input-pin checks. Registration
+`e934c0368722ebe6ac76997ddb202a6d67dcd92bbf92ab0d0c3e7ab8aa123bb2`
+binds the295-file source15. The owned controller is2613651; no completion or quality
+result is asserted at startup. Completed analysis follows actual exit and cleanup.

@@ -1,10 +1,16 @@
 {
-  "status": "registered_not_started",
+  "status": "running_permanently_quarantined",
   "planned_source_tasks": 6,
   "planned_projection_outcomes": 12,
   "completed_source_tasks": 0,
   "completed_projection_outcomes": 0,
   "qualified_records": 0,
   "actual_model_calls": null,
-  "results": null
+  "results": null,
+  "actual_dispatch_at_utc": "2026-10-16T18:44:53.889117+00:00",
+  "execution_registration_sha256": "e934c0368722ebe6ac76997ddb202a6d67dcd92bbf92ab0d0c3e7ab8aa123bb2",
+  "input_pins": 512,
+  "source_manifest_sha256": "105337935d8b262b71eb29cd1316316ccceb309908c54decec672d3824b887c1",
+  "controller_pid": 2613651,
+  "no_later_promotion": true
 }
