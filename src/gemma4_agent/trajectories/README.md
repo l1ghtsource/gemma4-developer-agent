@@ -230,7 +230,9 @@ budgets. [teaching_handoff_rollout.py](teaching_handoff_rollout.py) implements t
 single-context SDK route and a source-specific provider/action audit. The new
 [handoff quality diagnostic](handoff_quality_diagnostics.py) compares it with fresh
 full-reference joint generation. The ordinary factory remains unchanged. The method
-has no qualified export path or measured model/native comparison. Its contract is:
+has no qualified export path. The completed [372 comparison](../../../experiments/2026-10-16_372_online-handoff-quality6/experiment.md)
+rejects this version: controls often contain prose plus JSON, and its three valid
+public continuations submit/finalize without native thinking. The existing contract is:
 
 - One reference-aware builder and one reference-free continuation share one actual
   sandbox and execution context. The builder receives the original issue and the
@@ -321,6 +323,17 @@ Substantive new public reasoning and all unchanged admission gates remain mandat
 The method may teach too little initial diagnosis, produce shallow validation or
 need more budget; neither causal context correctness nor native success proves
 student benefit. No corpus yield or training authority follows from implementation.
+
+A separate next design is not implemented or registered: use a typed private
+transition with no SDK dispatch or fabricated result, and restrict construction to
+a closed read/edit/search/status tool set without run_command or submit. Hand off
+before behavioral checks, leaving actual reference-free diagnosis, validation and
+correction for continuation. This bundles control and actor responsibilities; it
+does not isolate either component's effect. Preserve the same combined8192 cap,
+public reserve, student limits, genuine thinking and all admission requirements.
+Test its exact private/public declarations, phase requests, action journal,
+projection and actual-tokenizer masks/stop before new model/native research. It is
+not a repair of372, a public solver tool or permission to pad/reconstruct thinking.
 
 The [guidance-strength diagnostic](../../../scripts/trajectories/guidance_strength_diagnostics.py)
 compares full-reference and generated-instruction teaching on at most six common

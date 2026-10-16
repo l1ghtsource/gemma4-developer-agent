@@ -75,4 +75,65 @@ student-context gaps from false or ambiguous refusals. Keep the method for resea
 only if substantive public reasoning improves without matched native/replay loss.
 No population-yield forecast, compression superiority or SFT benefit is inferred.
 
-Execution started once at2026-10-16T21:53:22.572618+00:00 after actual server identity/health and520 input pins were verified. All12 outcomes and independent completed analysis are pending. Do not restart the controller or edit frozen source, policies, settings or run inputs.
+Execution completed once from2026-10-16T21:53:22.572618Z to22:21:18.171828Z.
+All12 outcomes, controller/outer exit and owned cleanup are complete; no emergency
+containers were removed. The exact-source independent audit verified1789 pins
+before/after, every original/partial provider request, phase/SDK binding, native,
+replay, encoding/masks/stop, preparation and reached critic stage. Producer agreement
+is true with no structural errors. Maintained Python was imported/executed; no new
+model, native or repository-fixture behavior ran during that audit.
+
+Joint generation produced5/6 complete budget/native sources in8 attempts,4/6 on
+the first attempt. All8 actual checked patches passed native; the two codegraph
+paths exceeded8192 Gemma generated tokens (8787/8242), and the first Shelfmark path
+exceeded360 estimatedL4 seconds (417.386). These partial successes are not usable
+traces. All5 selected joint paths passed fresh replay, encoding and double native;
+all5 failed reached public and factual review, leaving later factual scopes unstarted.
+
+The candidate produced0/6 complete sources in12 attempts. Seven original responses
+were prose followed by JSON, one builder truncated at6144 and one exhausted its
+builder cap before transition. Three actual handoffs succeeded, but their public
+actors only submitted and finalized, with zero raw/reported reasoning. Native
+verified11 candidate patches and all11 passed; the remaining partial source had no
+native check. No candidate replay or quality view started. Do not call these six
+critic refusals, infer a patch failure, extract trailing JSON or move final prose
+into thinking to rescue a record.
+
+Semantic inspection distinguishes genuine gaps from fallible labels. Four joint
+paths explicitly cite private reference contents unavailable in the student prefix;
+the teacher actually received the reference, so raw critic wording that invents a
+reference-free teacher history is wrong. Roborock's public reviewer falsely calls
+a valid triple-quoted docstring a syntax error; data-only AST parsing confirms the
+shown function. Its factual review separately finds a genuine unobserved conftest
+location claim. Shelfmark's factual main refuses an issue-grounded about254-flac
+single-book description that the independent assessor supports, while private
+reference reliance and patch-driven check-expectation changes remain genuine
+concerns. Later whole-path truth is not established. Every retained complete path,
+all20 attempt boundaries, all3 valid public continuations and reached first refusals
+were inspected; there is no diagnostic acceptance to promote.
+
+Total638 unique fully known requests/responses cost7,183,034 prompt and151,254
+completion tokens, including29,181 reported reasoning tokens. Joint source213 calls
+cost2,720,860/37,445; joint reviews156 cost1,570,759/70,617; candidate source269
+cost2,891,415/43,192. There are0 unknown, uncosted or non-success responses. Summed
+call latency1657.934 seconds includes concurrency/queue time and is not GPU-hours,
+API price or realL4. Private/source/review costs remain separate and source cost is
+counted once per method.
+
+The first data-only inspection failed because its report reader required a selected
+attempt field on failed sources. Preserve that helper/failure/registration unchanged.
+A separately registered v2 only handles absent selection/view fields on those same
+failed outcomes; it completed once without rerunning source audits, model calls,
+native checks or historical entries. Full journals remain on node; exact compact
+analysis, inspection, decision, per-item rows and exit/provenance receipts are under
+`.runtime/diagnostics/teacher-factory/20261015/natural-pilot/online-handoff-quality6-*`.
+Hashes are in metrics.json.
+
+Decision: reject online_handoff_v1 as the current collection method and retain the
+reference teacher's patch capacity. Specify a new private typed transition and a
+construction-only builder that hands off before behavioral validation, leaving real
+public diagnosis/check/correction work. It is an unmeasured bundled design; freeze
+and test its control/route/context/budget/tokenizer audit contract before a new fresh
+registered comparison. Current source/records remain closed and permanently
+quarantined; qualified corpus0, with no training, full1000 collection or population
+yield/student-benefit claim.

@@ -210,10 +210,18 @@ failure and a Gemma final-reasoning serialization failure before model execution
 Source19 fixes those representations while keeping original requests, phase data
 and installed tokenizer files. New final-reasoning/mask checks passed; earlier failed
 technical jobs remain failed. The [372 comparison](../../experiments/2026-10-16_372_online-handoff-quality6/experiment.md)
-is running once for fresh joint versus online-handoff generation on the same first6
-tasks, with common source and student caps. It remains permanently quarantined and
-cannot qualify data or promote completed records. Complete its execution and
-independent analysis before deciding whether the method improves useful reasoning.
+completed all12 outcomes, owned cleanup, exact-source audit and semantic inspection.
+Joint retains5/6 complete budget/native sources; the handoff candidate has0/6, despite
+11 native-positive candidate patches. Seven prose-plus-JSON controls fail, two
+builders stop at budget/truncation, and three valid public continuations produce
+zero actual reasoning. All5 selected joint paths retain fresh replay/native but fail
+reached public/factual reviews. Genuine private-reference gaps coexist with concrete
+false syntax/count/hypothesis refusals. All638 calls are costed with0 unknowns.
+Reject this handoff version; retain teacher patch capacity. The next unmeasured
+core design uses a typed private transition and construction-only builder, leaving
+real validation/correction for the reference-free actor. Freeze/test that contract
+before a new separately registered fresh comparison; no old trace is repaired or
+promoted. Full future admission still requires strict69/30 and all other gates.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,
