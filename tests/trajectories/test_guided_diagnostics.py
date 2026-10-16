@@ -275,15 +275,17 @@ def test_new_preparation_profile_stays_private_and_does_not_qualify_raw_output(
     assert str(selected["preparation_directory"]) not in json.dumps(raw_diagnostic.state.calls)
 
 
+@pytest.mark.parametrize("method", ["online_handoff_v1", "online_handoff_v2"])
 def test_raw_handoff_dispatch_uses_its_phase_auditor_and_never_legacy_lineage(
-    raw_diagnostic: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+    raw_diagnostic: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, method: Any
 ) -> None:
     from gemma4_agent.trajectories import teaching_handoff_rollout as handoff
 
     f = raw_diagnostic
     config, manifest = subject.validate_inputs(f.root)
     config.teacher_tokenizer = "fixture-teacher-tokenizer"
-    (f.policies / "handoff_builder.md").write_text("private explicit handoff policy")
+    name = "construction_builder.md" if method == "online_handoff_v2" else "handoff_builder.md"
+    (f.policies / name).write_text("private explicit handoff policy")
     f.state.handoff = []
     f.state.audits = []
 
@@ -295,6 +297,7 @@ def test_raw_handoff_dispatch_uses_its_phase_auditor_and_never_legacy_lineage(
                 "task": args[4],
                 "builder_policy": args[6],
                 "hint": kwargs["teaching_hint"].model_dump(),
+                "method": kwargs["method"],
             }
         )
         (directory / "messages.json").write_text("[]")
@@ -304,8 +307,8 @@ def test_raw_handoff_dispatch_uses_its_phase_auditor_and_never_legacy_lineage(
         )
         return {"error": None, "provider": {"usage_complete": True}, "tool_wall_s": 1.0}
 
-    def audit(*args: Any) -> dict[str, Any]:
-        f.state.audits.append(args[2])
+    def audit(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        f.state.audits.append({"task": args[2], "method": kwargs["method"]})
         return {"training_qualified": False, "phase_provenance": "mock"}
 
     monkeypatch.setattr(subject, "validate_inputs", lambda _: (config, manifest))
@@ -321,15 +324,16 @@ def test_raw_handoff_dispatch_uses_its_phase_auditor_and_never_legacy_lineage(
             settings,
             f.output,
             f.policies,
-            source_method="online_handoff_v1",
+            source_method=method,
             source_completion_limit=8192,
         )
     )
     assert result["complete_budget_native"]
-    assert result["source_method"] == "online_handoff_v1"
+    assert result["source_method"] == method
     assert result["source_completion_limit"] == 8192
     assert f.state.lineage == []
     assert f.state.calls == []
     assert len(f.state.handoff) == len(f.state.audits) == 1
+    assert f.state.handoff[0]["method"] == f.state.audits[0]["method"] == method
     assert "PRIVATE_TEST_MARKER" not in json.dumps(f.state.handoff)
     assert not result["training_qualified"]

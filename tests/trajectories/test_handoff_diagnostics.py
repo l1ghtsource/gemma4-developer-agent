@@ -86,8 +86,10 @@ def diagnostic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespa
     return state
 
 
+@pytest.mark.parametrize("method", ["online_handoff_v1", "online_handoff_v2"])
 def test_source_method_routes_are_fixed_and_quality_cannot_promote_raw_outputs(
     diagnostic: SimpleNamespace,
+    method: subject.HandoffMethod,
 ) -> None:
     f = diagnostic
     result = asyncio.run(
@@ -95,14 +97,14 @@ def test_source_method_routes_are_fixed_and_quality_cannot_promote_raw_outputs(
             f.root,
             f.tasks[0],
             f.settings,
-            f.output / "artifacts/task-0__online_handoff_v1",
+            f.output / ("artifacts/task-0__" + method),
             f.policies,
-            "online_handoff_v1",
+            method,
         )
     )
     assert f.sources[0]["kwargs"] == {
         "native_preparation": "bounded_native_v1",
-        "source_method": "online_handoff_v1",
+        "source_method": method,
         "source_completion_limit": 8192,
     }
     assert f.reviews[0][6] == "all"
@@ -146,10 +148,15 @@ def test_quality_cannot_rewrite_the_fresh_original_source(diagnostic: SimpleName
         )
 
 
+@pytest.mark.parametrize("methods", [subject.HANDOFF_METHODS, subject.HANDOFF_V2_METHODS])
 def test_controller_keeps_both_methods_first_source_order_and_global_worker_bound(
-    diagnostic: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+    diagnostic: SimpleNamespace,
+    monkeypatch: pytest.MonkeyPatch,
+    methods: tuple[subject.HandoffMethod, ...],
 ) -> None:
     f = diagnostic
+    f.registration["source_methods"] = list(methods)
+    (f.output / "registration.json").write_text(json.dumps(f.registration))
     active = peak = 0
     seen = []
 
@@ -172,7 +179,7 @@ def test_controller_keeps_both_methods_first_source_order_and_global_worker_boun
     assert peak == 2
     rows = json.loads((f.output / "outcomes.json").read_bytes())
     assert [(row["instance_id"], row["source_method"]) for row in rows] == [
-        (f"task-{i}", method) for i in range(2) for method in subject.HANDOFF_METHODS
+        (f"task-{i}", method) for i in range(2) for method in methods
     ]
     assert len(seen) == 4
     assert all(iid != "task-2" for iid, _ in seen)
@@ -189,6 +196,8 @@ def test_controller_keeps_both_methods_first_source_order_and_global_worker_boun
         ("workers", True),
         ("ids", ["task-1"]),
         ("source_methods", ["joint", "arbitrary"]),
+        ("source_methods", ["online_handoff_v1", "online_handoff_v2"]),
+        ("source_methods", ["joint", "online_handoff_v1", "online_handoff_v2"]),
         ("source_completion_limit", 9000),
         ("training_export_authorized", True),
     ],

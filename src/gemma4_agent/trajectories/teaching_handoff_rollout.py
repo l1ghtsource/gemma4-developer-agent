@@ -21,6 +21,7 @@ from gemma4_agent.trajectories.provider import ProviderCapture
 from gemma4_agent.trajectories.sandbox import NativeSandbox
 from gemma4_agent.trajectories.teaching_handoff import (
     HandoffLedger,
+    HandoffSourceMethod,
     audit_handoff_requests,
     handoff_request,
     handoff_view,
@@ -101,6 +102,7 @@ async def handoff_rollout(
     teacher_tokenizer: Any,
     *,
     teaching_hint: ReferenceSolutionHint,
+    method: HandoffSourceMethod = "online_handoff_v1",
 ) -> dict[str, Any]:
     """Construct and continue in one SDK context; no final reasoning is reconstructed."""
     require_handoff_budgets(config)
@@ -128,7 +130,9 @@ async def handoff_rollout(
             guarded_arguments=True,
         )
         tools = public_tool_declarations(functions)
-        ledger = new_handoff(public_task, policy, tools, teaching_hint, builder_policy)
+        ledger = new_handoff(
+            public_task, policy, tools, teaching_hint, builder_policy, method=method
+        )
         if {tool["function"]["name"] for tool in tools} != set(functions):
             raise ValueError("Handoff declarations differ from the actual SDK executor")
         write_json(directory / "declared-tools.json", tools)
@@ -175,9 +179,9 @@ async def handoff_rollout(
                 if event.kind in {"handoff", "final"}:
                     continue
                 call = after.pending_call
-                if call is None or (
-                    before.phase == "builder" and call["function"]["name"] == "submit_patch"
-                ):
+                if call is None or call["function"]["name"] not in {
+                    tool["function"]["name"] for tool in request.get("tools", [])
+                }:
                     raise ValueError("Handoff dispatch lacks an allowed phase-bound SDK call")
                 function = call["function"]
                 result = await asyncio.to_thread(
@@ -227,7 +231,7 @@ async def handoff_rollout(
             "error": error,
             "provider": capture.summary(),
             "tool_wall_s": seconds,
-            "method": "online_teaching_handoff_v1",
+            "method": ledger.schema_version,
             "complete_handoff": handoff_view(ledger).finished,
             "training_qualified": False,
             "accepted": False,
@@ -246,6 +250,8 @@ def audit_handoff_generation(
     directory: Path,
     tokenizer: Any,
     teacher_tokenizer: Any,
+    *,
+    method: HandoffSourceMethod = "online_handoff_v1",
 ) -> dict[str, Any]:
     """Bind complete phase data to captured provider and SDK journals without new execution."""
     require_handoff_budgets(config)
@@ -253,7 +259,7 @@ def audit_handoff_generation(
         (directory / "private-handoff-ledger.json").read_bytes()
     )
     tools = json.loads((directory / "declared-tools.json").read_bytes())
-    expected = new_handoff(task, policy, tools, hint, builder_policy)
+    expected = new_handoff(task, policy, tools, hint, builder_policy, method=method)
     if ledger.model_copy(update={"events": []}) != expected:
         raise ValueError("Handoff task, public policy, private guidance or tools changed")
     summary = json.loads((directory / "solve.json").read_bytes())

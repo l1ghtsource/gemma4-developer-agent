@@ -10,6 +10,7 @@ from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.natural import NaturalSettings
 from gemma4_agent.trajectories.teaching_handoff import (
     HandoffLedger,
+    HandoffSourceMethod,
     audit_handoff_requests,
     handoff_request,
     handoff_view,
@@ -432,7 +433,7 @@ def rollout_route(
 
         return {
             name: (lambda name=name, **arguments: execute(name, arguments))
-            for name in ["read_file", "run_command", "submit_patch"]
+            for name in [tool["function"]["name"] for tool in setup.ledger.public_tools]
         }
 
     def respond(request: httpx.Request) -> httpx.Response:
@@ -497,7 +498,9 @@ def rollout_route(
     return setup
 
 
-def run_rollout(s: SimpleNamespace) -> dict[str, Any]:
+def run_rollout(
+    s: SimpleNamespace, method: HandoffSourceMethod = "online_handoff_v1"
+) -> dict[str, Any]:
     import asyncio
 
     from gemma4_agent.trajectories.teaching_handoff_rollout import handoff_rollout
@@ -515,6 +518,7 @@ def run_rollout(s: SimpleNamespace) -> dict[str, Any]:
             s.tokenizer,
             s.tokenizer,
             teaching_hint=s.ledger.private_hint,
+            method=method,
         )
     )
 
@@ -555,6 +559,98 @@ def test_actual_rollout_route_uses_one_sdk_context_and_captures_distinct_phase_r
     messages = json.loads((s.directory / "messages.json").read_bytes())
     assert messages[-1]["content"] == "Final result grounded in the actual check."
     assert "PRIVATE_" not in json.dumps(messages)
+
+
+def construction_route(s: SimpleNamespace) -> None:
+    tools = [
+        *s.ledger.public_tools,
+        {"type": "function", "function": {"name": "edit_file", "parameters": {"type": "object"}}},
+    ]
+    s.ledger = new_handoff(
+        s.task,
+        s.ledger.public_prefix[0]["content"],
+        tools,
+        s.ledger.private_hint,
+        s.ledger.builder_policy,
+        method="online_handoff_v2",
+    )
+    control = response("handoff_to_public", identifier="private-control")
+    control["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"] = "{}"
+    s.payloads = [
+        response("edit_file"),
+        control,
+        response(
+            "run_command",
+            identifier="public-check",
+            thinking="New public diagnosis and a real issue-derived check. " * 3,
+            content="",
+        ),
+        response(
+            "submit_patch",
+            identifier="submit",
+            thinking="The shown behavior supports the change.",
+            content="",
+        ),
+        response(None, content="Grounded final.", thinking="The public check completed."),
+    ]
+
+
+def test_typed_construction_route_never_dispatches_control_and_audits_exact_public_requests(
+    rollout_route: SimpleNamespace,
+) -> None:
+    from gemma4_agent.trajectories.teaching_handoff_rollout import audit_handoff_generation
+
+    s = rollout_route
+    construction_route(s)
+    summary = run_rollout(s, "online_handoff_v2")
+    assert summary["error"] is None
+    assert summary["complete_handoff"]
+    assert summary["method"] == "online_teaching_handoff_v2"
+    assert s.contexts == 1
+    assert s.stopped == 1
+    assert s.executed == ["edit_file", "run_command", "submit_patch"]
+    assert "run_command" not in {t["function"]["name"] for t in s.requests[0]["tools"]}
+    assert "handoff_to_public" not in json.dumps(s.requests[2:])
+    assert "PRIVATE_" not in json.dumps(s.requests[2:])
+    args = (
+        s.config,
+        s.settings,
+        s.task,
+        s.ledger.public_prefix[0]["content"],
+        s.ledger.builder_policy,
+        s.ledger.private_hint,
+        s.directory,
+        s.tokenizer,
+        s.tokenizer,
+    )
+    with pytest.raises(ValueError, match="tools changed"):
+        audit_handoff_generation(*args)
+    proof = audit_handoff_generation(*args, method="online_handoff_v2")
+    assert proof["builder_sdk_actions"] == 1
+    assert proof["model_turns"] == 5
+    assert len((s.directory / "tools.jsonl").read_text().splitlines()) == 3
+
+
+@pytest.mark.parametrize("failure", ["builder_command", "zero_public_thinking"])
+def test_construction_route_refuses_prohibited_execution_or_empty_public_thinking(
+    rollout_route: SimpleNamespace, failure: str
+) -> None:
+    s = rollout_route
+    construction_route(s)
+    if failure == "builder_command":
+        s.payloads[0] = response("run_command")
+    else:
+        for payload in s.payloads[2:]:
+            payload["choices"][0]["message"].pop("reasoning_content", None)
+    summary = run_rollout(s, "online_handoff_v2")
+    assert summary["error"]
+    assert not summary["training_qualified"]
+    if failure == "builder_command":
+        assert s.executed == []
+        assert not summary["complete_handoff"]
+    else:
+        assert "insufficient actual native reasoning" in summary["error"]
+        assert s.executed == ["edit_file", "run_command", "submit_patch"]
 
 
 @pytest.mark.parametrize(

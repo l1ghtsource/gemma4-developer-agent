@@ -15,6 +15,31 @@ from gemma4_agent.trajectories.natural import (
 )
 from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, require_hint_task
 
+type HandoffSourceMethod = Literal["online_handoff_v1", "online_handoff_v2"]
+CONSTRUCTION_SDK_TOOLS = frozenset(
+    {
+        "read_file",
+        "edit_file",
+        "write_file",
+        "get_status",
+        "get_code_neighbors",
+        "search_similar_code",
+    }
+)
+PRIVATE_HANDOFF = {
+    "type": "function",
+    "function": {
+        "name": "handoff_to_public",
+        "description": "Finish private construction and transfer to public validation. No SDK execution.",
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": False,
+        },
+    },
+}
+
 
 class HandoffEvent(StrictRecord):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
@@ -29,7 +54,9 @@ class HandoffEvent(StrictRecord):
 class HandoffLedger(StrictRecord):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    schema_version: Literal["online_teaching_handoff_v1"] = "online_teaching_handoff_v1"
+    schema_version: Literal["online_teaching_handoff_v1", "online_teaching_handoff_v2"] = (
+        "online_teaching_handoff_v1"
+    )
     public_prefix: list[dict[str, Any]] = Field(min_length=2, max_length=2)
     public_tools: list[dict[str, Any]] = Field(min_length=2, max_length=len(TOOLS))
     private_hint: ReferenceSolutionHint
@@ -59,10 +86,19 @@ def new_handoff(
     tools: list[dict[str, Any]],
     hint: ReferenceSolutionHint,
     builder_policy: str,
+    *,
+    method: HandoffSourceMethod = "online_handoff_v1",
 ) -> HandoffLedger:
     """Start a private data ledger; no model, filesystem or SDK operation is performed."""
     require_hint_task(hint, task)
+    if method not in {"online_handoff_v1", "online_handoff_v2"}:
+        raise ValueError("Unknown closed handoff source method")
     ledger = HandoffLedger(
+        schema_version=(
+            "online_teaching_handoff_v2"
+            if method == "online_handoff_v2"
+            else "online_teaching_handoff_v1"
+        ),
         public_prefix=public_prefix(task, public_policy),
         public_tools=deepcopy(tools),
         private_hint=hint,
@@ -80,7 +116,21 @@ def _names(ledger: HandoffLedger) -> set[str]:
         names.append(tool["function"].get("name"))
     if len(set(names)) != len(names) or not set(names) <= set(TOOLS) or "submit_patch" not in names:
         raise ValueError("Handoff SDK names are duplicated, unknown or lack submit_patch")
+    if ledger.schema_version == "online_teaching_handoff_v2" and not {
+        "read_file",
+        "edit_file",
+    } <= set(names):
+        raise ValueError("Construction-only handoff requires read_file and edit_file")
     return set(names)
+
+
+def _builder_names(ledger: HandoffLedger) -> set[str]:
+    names = _names(ledger)
+    return (
+        names & CONSTRUCTION_SDK_TOOLS
+        if ledger.schema_version == "online_teaching_handoff_v2"
+        else names - {"submit_patch"}
+    )
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -105,7 +155,7 @@ def _completion(response: dict[str, Any]) -> int:
 
 
 def _response(
-    response: dict[str, Any], names: set[str], *, builder: bool, final: bool
+    response: dict[str, Any], names: set[str], *, builder: bool, final: bool, typed: bool = False
 ) -> tuple[Literal["action", "handoff", "final"], dict[str, Any]]:
     choices = response.get("choices", [])
     if (
@@ -118,6 +168,22 @@ def _response(
     raw = choices[0].get("message")
     if not isinstance(raw, dict) or raw.get("role") != "assistant":
         raise ValueError("Handoff response is not an actual assistant message")
+    if builder and typed:
+        calls = raw.get("tool_calls")
+        if not isinstance(calls, list) or len(calls) != 1:
+            raise ValueError("Construction requires one SDK action or typed private handoff")
+        function = calls[0].get("function") if isinstance(calls[0], dict) else None
+        if isinstance(function, dict) and function.get("name") == "handoff_to_public":
+            arguments = function.get("arguments")
+            if (
+                not isinstance(arguments, str)
+                or json.loads(arguments, object_pairs_hook=_unique_object) != {}
+            ):
+                raise ValueError("Typed private handoff requires an original empty JSON object")
+            message = normalize_response(
+                response, names | {"handoff_to_public"}, final=False, minimum_reasoning=0
+            )
+            return "handoff", message
     if builder and not raw.get("tool_calls"):
         content = raw.get("content")
         if not isinstance(content, str):
@@ -170,9 +236,10 @@ def handoff_view(ledger: HandoffLedger) -> HandoffView:
         builder = phase == "builder"
         kind, actual = _response(
             event.response,
-            names - {"submit_patch"} if builder else names,
+            _builder_names(ledger) if builder else names,
             builder=builder,
             final=submitted,
+            typed=ledger.schema_version == "online_teaching_handoff_v2",
         )
         if kind != event.kind or actual != message:
             raise ValueError("Handoff event differs from its original provider response")
@@ -191,6 +258,11 @@ def handoff_view(ledger: HandoffLedger) -> HandoffView:
                 raise ValueError(
                     "Handoff needs construction actions and room for public submit/final"
                 )
+            if message.get("tool_calls"):
+                identifier = message["tool_calls"][0]["id"]
+                if not identifier or identifier in identifiers:
+                    raise ValueError("Private handoff identifier is empty or reused")
+                identifiers.add(identifier)
             phase = "public"
             continue
         if kind == "final":
@@ -246,6 +318,7 @@ def handoff_request(
     if view.pending_call is not None or view.finished or view.turns >= 60:
         raise ValueError("Handoff request is unavailable before a result or after completion")
     builder = view.phase == "builder"
+    typed = ledger.schema_version == "online_teaching_handoff_v2"
     remaining = (6144 if builder else 8192) - view.completion_tokens
     if remaining <= 0:
         raise ValueError("Handoff source has no completion budget for another request")
@@ -253,14 +326,16 @@ def handoff_request(
     tools = [
         tool
         for tool in ledger.public_tools
-        if not builder or tool["function"]["name"] != "submit_patch"
+        if not builder or tool["function"]["name"] in _builder_names(ledger)
     ]
+    if builder and typed:
+        tools = ([] if view.builder_tool_calls == 40 else tools) + [deepcopy(PRIVATE_HANDOFF)]
     request = public_generation_request(
         config,
         selected,
         view.private_builder_messages if builder else view.messages,
         tools,
-        final=view.submitted or (builder and view.builder_tool_calls == 40),
+        final=view.submitted or (builder and not typed and view.builder_tool_calls == 40),
         teaching_hint=ledger.private_hint if builder else None,
     )
     if builder:
@@ -281,8 +356,14 @@ def record_handoff_response(
         raise ValueError("Handoff request contains changed, private or future context")
     view = handoff_view(ledger)
     builder = view.phase == "builder"
-    names = _names(ledger) - ({"submit_patch"} if builder else set())
-    kind, message = _response(response, names, builder=builder, final=view.submitted)
+    names = _builder_names(ledger) if builder else _names(ledger)
+    kind, message = _response(
+        response,
+        names,
+        builder=builder,
+        final=view.submitted,
+        typed=ledger.schema_version == "online_teaching_handoff_v2",
+    )
     event = HandoffEvent(
         phase=view.phase,
         kind=kind,
@@ -323,6 +404,7 @@ def audit_handoff_requests(
         raise ValueError("Handoff audit requires a completed public continuation and real final")
     return {
         "schema": "online_teaching_handoff_data_audit_v1",
+        "ledger_schema_version": ledger.schema_version,
         "source_sha256": json_digest(ledger.model_dump()),
         "projected_messages_sha256": json_digest(view.messages),
         "model_turns": view.turns,

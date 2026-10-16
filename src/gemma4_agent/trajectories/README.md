@@ -324,16 +324,40 @@ The method may teach too little initial diagnosis, produce shallow validation or
 need more budget; neither causal context correctness nor native success proves
 student benefit. No corpus yield or training authority follows from implementation.
 
-A separate next design is not implemented or registered: use a typed private
-transition with no SDK dispatch or fabricated result, and restrict construction to
-a closed read/edit/search/status tool set without run_command or submit. Hand off
-before behavioral checks, leaving actual reference-free diagnosis, validation and
-correction for continuation. This bundles control and actor responsibilities; it
-does not isolate either component's effect. Preserve the same combined8192 cap,
-public reserve, student limits, genuine thinking and all admission requirements.
-Test its exact private/public declarations, phase requests, action journal,
-projection and actual-tokenizer masks/stop before new model/native research. It is
-not a repair of372, a public solver tool or permission to pad/reconstruct thinking.
+The separate online_handoff_v2 profile implements a typed private transition and
+construction-only builder under ledger schema online_teaching_handoff_v2. Its
+builder declaration contains only read_file, edit_file, write_file, get_status,
+get_code_neighbors and search_similar_code from the actual SDK, plus the private
+handoff_to_public function. run_command and submit_patch are unavailable to this
+actor and refused before SDK dispatch. This restricts the callable interface; it
+does not claim that SDK internals execute no fixed commands. The builder policy is
+[construction_builder.md](prompts/construction_builder.md), which leaves actual
+behavioral checks and subsequent corrections to the reference-free continuation.
+
+The private transition is one real provider function call with an original empty
+JSON-object argument string, nonempty unique ID and complete usage. Unknown fields,
+nonobject/duplicate arguments, parallel calls, premature/pending/repeated controls,
+ordinary text controls and truncation refuse. It does not dispatch to the SDK,
+create a result, consume an SDK action or enter public declarations/history. Its
+actual response and cost stay in the private ledger; it counts as a model turn and
+source completion. At40 builder SDK actions only this private control remains
+available. No limit or error infers a transition. All original projection,
+8192/6144/reserve, student, native-thinking and admission requirements above remain.
+The same SDK context continues, and public requests use exactly the actual projected
+prefix with no private instruction, reference, transition or fabricated user message.
+The public actor may still submit without substantive thinking; such a source fails,
+without copying final prose into reasoning or padding the target.
+
+Pass method=online_handoff_v2 to new_handoff, handoff_rollout and the independent
+audit_handoff_generation. The default v1 auditor refuses a v2 ledger. The same
+quarantined driver accepts exactly one registered pair: joint/online_handoff_v1 or
+joint/online_handoff_v2; mixed/three-method or arbitrary pairs refuse. Quality still
+cannot promote raw records. This bundles control and actor responsibilities, so a
+future comparison cannot isolate either component's effect. Local behavioral tests
+use mocked HTTP/SDK/tokenizers, not genuine model thinking or native quality. A new
+frozen official CPU route and actual-tokenizer encoding/mask/stop check is required
+before a separately registered fresh model/native comparison. No v2 result, corpus
+yield or student benefit is measured yet; all372 and earlier records stay closed.
 
 The [guidance-strength diagnostic](../../../scripts/trajectories/guidance_strength_diagnostics.py)
 compares full-reference and generated-instruction teaching on at most six common

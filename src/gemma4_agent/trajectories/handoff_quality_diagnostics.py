@@ -13,8 +13,9 @@ from gemma4_agent.trajectories.native_preparation import preparation_profile
 from gemma4_agent.trajectories.natural import NaturalSettings
 from gemma4_agent.trajectories.natural_report import natural_provider_cost
 
-type HandoffMethod = Literal["joint", "online_handoff_v1"]
+type HandoffMethod = Literal["joint", "online_handoff_v1", "online_handoff_v2"]
 HANDOFF_METHODS: tuple[HandoffMethod, ...] = ("joint", "online_handoff_v1")
+HANDOFF_V2_METHODS: tuple[HandoffMethod, ...] = ("joint", "online_handoff_v2")
 
 
 async def diagnose_handoff_quality_task(
@@ -27,7 +28,10 @@ async def diagnose_handoff_quality_task(
 ) -> dict[str, Any]:
     """Measure one fresh source method with all quality stages; never admit a record."""
     require_guided_diagnostic_settings(settings)
-    if method not in HANDOFF_METHODS or settings.teaching_mode != "reference_solution":
+    if (
+        method not in {*HANDOFF_METHODS, *HANDOFF_V2_METHODS}
+        or settings.teaching_mode != "reference_solution"
+    ):
         raise ValueError("Handoff comparison supports only its two frozen full-reference methods")
     if output.exists():
         raise ValueError("Handoff comparison cannot reopen a completed or partial source")
@@ -93,7 +97,7 @@ async def run_handoff_quality(root: Path, output: Path, policies: Path) -> None:
     registration = json.loads((output / "registration.json").read_bytes())
     if (
         registration["scope"] != "quarantined_online_handoff_comparison"
-        or registration["source_methods"] != list(HANDOFF_METHODS)
+        or registration["source_methods"] not in [list(HANDOFF_METHODS), list(HANDOFF_V2_METHODS)]
         or registration["diagnostic_only"] is not True
         or registration["training_export_authorized"] is not False
         or registration["no_later_promotion"] is not True
@@ -103,6 +107,11 @@ async def run_handoff_quality(root: Path, output: Path, policies: Path) -> None:
         raise ValueError(
             "Handoff comparison registration changed its methods or quarantine contract"
         )
+    methods = (
+        HANDOFF_V2_METHODS
+        if registration["source_methods"] == list(HANDOFF_V2_METHODS)
+        else HANDOFF_METHODS
+    )
     preparation_profile(registration["native_preparation_profile"])
     pins = registration["source_hashes"]
     for name, expected in pins.items():
@@ -152,12 +161,12 @@ async def run_handoff_quality(root: Path, output: Path, policies: Path) -> None:
             write_json(output / "status.json", {"planned": 2 * len(ids), "completed": len(rows)})
 
     await asyncio.gather(
-        *(collect(task, method) for task in tasks[: len(ids)] for method in HANDOFF_METHODS)
+        *(collect(task, method) for task in tasks[: len(ids)] for method in methods)
     )
     for name, expected in pins.items():
         if digest(Path(name)) != expected:
             raise ValueError("Handoff input changed during comparison: " + name)
-    outcomes = [rows[(iid, method)] for iid in ids for method in HANDOFF_METHODS]
+    outcomes = [rows[(iid, method)] for iid in ids for method in methods]
     if list(output.rglob("sft.json")) or any(
         row.get("accepted") is not False or row.get("training_qualified") is not False
         for row in outcomes
@@ -170,7 +179,7 @@ async def run_handoff_quality(root: Path, output: Path, policies: Path) -> None:
             "schema": "quarantined_online_handoff_summary_v1",
             "complete": len(outcomes) == 2 * len(ids),
             "planned_task_method_outcomes": 2 * len(ids),
-            "source_methods": list(HANDOFF_METHODS),
+            "source_methods": list(methods),
             "source_completion_limit_both_methods": 8192,
             "cost": natural_provider_cost(output),
             "accepted": 0,
