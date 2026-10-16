@@ -25,6 +25,7 @@ from gemma4_agent.trajectories.factual import (
     validate_fact,
 )
 from gemma4_agent.trajectories.factual_compilation import (
+    FactualCompilation,
     complete_compilation_request,
     parse_factual_inventory,
 )
@@ -97,7 +98,10 @@ def compiled_schema(config: CollectionConfig, messages: list[dict[str, Any]]) ->
         config, factual_request("fixture", messages, "policy", message_index=4)
     )
     schema = stage_response_format(config, request)["json_schema"]["schema"]
-    assert schema == json.loads(request[-1]["content"])["output_schema"]
+    assert (
+        json.loads(request[-1]["content"])["output_schema"]
+        == FactualCompilation.model_json_schema()
+    )
     Draft202012Validator.check_schema(schema)
     return schema
 
@@ -422,3 +426,33 @@ def test_complete_projection_retains_every_refused_fragment_up_to_scope_limit(
     if count > 128:
         with pytest.raises(ValidationError):
             FactualInventory.model_validate(inventory.model_dump())
+
+
+def test_large_scope_keeps_expanded_decoder_grammar_out_of_prompt_context(
+    compilation_config: CollectionConfig, compilation_messages: list[dict[str, Any]]
+) -> None:
+    compilation_messages[4]["content"] = "\n".join(
+        f"I will inspect source item number {i}." for i in range(143)
+    )
+    request = complete_compilation_request(
+        compilation_config,
+        factual_request("fixture", compilation_messages, "policy", message_index=4),
+    )
+    payload = json.loads(request[-1]["content"])
+    wire = stage_response_format(compilation_config, request)["json_schema"]["schema"]
+    assert payload["output_schema"] == FactualCompilation.model_json_schema()
+    assert len(wire["properties"]["compiled_assertions"]["prefixItems"]) == 143
+    assert len(json.dumps(payload["output_schema"])) < len(json.dumps(wire))
+
+
+def test_complete_request_refuses_scope_larger_than_independent_review_limit(
+    compilation_config: CollectionConfig, compilation_messages: list[dict[str, Any]]
+) -> None:
+    compilation_messages[4]["content"] = "\n".join(
+        f"I will inspect source item number {i}." for i in range(257)
+    )
+    with pytest.raises(ValueError, match="exceeds the fragment limit"):
+        complete_compilation_request(
+            compilation_config,
+            factual_request("fixture", compilation_messages, "policy", message_index=4),
+        )

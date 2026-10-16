@@ -118,6 +118,9 @@ The legacy profile without independent assertion review retains its original wir
 The complete profile has the same256-fragment scope limit as independent review;
 its derived inventory retains up to256 unsupported IDs/facts and eight probes per
 fragment. The legacy inventory keeps its original128-item limits.
+The critic sees the compact output model and original indexed assertions. The expanded
+per-position source-bound grammar is generated separately for the decoder and audited
+from the same inputs; it is not duplicated into the critic's token context.
 This changes representation and the wire contract, not semantic certainty: complete
 entries and matching metadata do not prove every clause or repair a mistaken reviewer.
 Review call counts, original assertion/evidence values and deterministic checks stay

@@ -29,7 +29,12 @@ def stage_response_format(
     if config.structured_output == "json_object":
         return {"type": "json_object"}
     payload = json.loads(messages[-1]["content"])
-    schema = deepcopy(payload["output_schema"])
+    if payload.get("complete_assertion_compilation"):
+        from gemma4_agent.trajectories.factual_compilation import complete_compilation_schema
+
+        schema = complete_compilation_schema(config, messages)
+    else:
+        schema = deepcopy(payload["output_schema"])
     definitions = schema.get("$defs", {})
     if "scope_assertions" in payload:
         questions = schema["properties"]["questions"]

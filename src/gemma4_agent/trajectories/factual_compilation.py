@@ -51,15 +51,38 @@ class CompiledFactualInventory(FactualInventory):
 def complete_compilation_request(
     config: CollectionConfig, request: list[dict[str, str]]
 ) -> list[dict[str, str]]:
-    """Require one explicit disposition per original fragment without deciding its truth."""
+    """Describe the output shape without copying the expanded decoder grammar into context."""
     if config.structured_output != "json_schema":
         raise ValueError("Complete factual compilation requires the bound JSON schema profile")
     result = deepcopy(request)
     payload = json.loads(result[-1]["content"])
+    if len(payload["indexed_assertions"]) > 256:
+        raise ValueError("Complete factual compilation exceeds the fragment limit")
+    payload["output_schema"] = FactualCompilation.model_json_schema()
+    payload["complete_assertion_compilation"] = True
+    payload["compilation_scope"] = (
+        "Return exactly one ordered disposition per indexed original fragment. Put its complete "
+        "probe or evidence/derivation inside that same entry. Unsupported and nonfactual are "
+        "separate dispositions; do not classify intentions or questions as observed facts. "
+        "An entry is metadata, not proof of every clause. Independent semantic vetoes remain."
+    )
+    result[-1]["content"] = json.dumps(payload, ensure_ascii=False)
+    return result
+
+
+def complete_compilation_schema(
+    config: CollectionConfig, request: list[dict[str, str]]
+) -> dict[str, Any]:
+    """Bind decoder positions and bodies using the existing original-value constraints."""
+    legacy = deepcopy(request)
+    payload = json.loads(legacy[-1]["content"])
     assertions = payload["indexed_assertions"]
     if len(assertions) > 256:
         raise ValueError("Complete factual compilation exceeds the fragment limit")
-    schema = stage_response_format(config, request)["json_schema"]["schema"]
+    payload.pop("complete_assertion_compilation")
+    payload["output_schema"] = FactualInventory.model_json_schema()
+    legacy[-1]["content"] = json.dumps(payload, ensure_ascii=False)
+    schema = stage_response_format(config, legacy)["json_schema"]["schema"]
     properties = schema["properties"]
     probes = properties["claims"].get("items", {}).get("anyOf", [])
     supported = properties["supported_nonprobeable"].get("items", {}).get("anyOf", [])
@@ -119,7 +142,7 @@ def complete_compilation_request(
     }
     if positions:
         entries["prefixItems"] = positions
-    payload["output_schema"] = {
+    return {
         "title": "CompleteFactualCompilation",
         "type": "object",
         "additionalProperties": False,
@@ -130,15 +153,6 @@ def complete_compilation_request(
         },
         "required": ["compiled_assertions", "extraction_notes"],
     }
-    payload["complete_assertion_compilation"] = True
-    payload["compilation_scope"] = (
-        "Return exactly one ordered disposition per indexed original fragment. Put its complete "
-        "probe or evidence/derivation inside that same entry. Unsupported and nonfactual are "
-        "separate dispositions; do not classify intentions or questions as observed facts. "
-        "An entry is metadata, not proof of every clause. Independent semantic vetoes remain."
-    )
-    result[-1]["content"] = json.dumps(payload, ensure_ascii=False)
-    return result
 
 
 def parse_factual_inventory(
