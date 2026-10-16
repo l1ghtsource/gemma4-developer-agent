@@ -13,6 +13,7 @@ from typing import Any
 
 from gemma4_agent.data_pipeline.image_archive_store import materialized_archive
 from gemma4_agent.trajectories.contracts import json_digest
+from gemma4_agent.trajectories.git_isolation import check_git_object_isolation
 
 
 @dataclass
@@ -156,6 +157,19 @@ class NativeSandbox:
             result = self.exec(name, "git rev-parse HEAD && git rev-list --all --count")
             if result.stdout.splitlines() != [base, "1"]:
                 raise ValueError("Solver base/history check failed: " + repr(result))
+            objects = self.exec(
+                name,
+                "GIT_NO_LAZY_FETCH=1 git --no-replace-objects -c protocol.allow=never "
+                "cat-file --batch-all-objects --batch-check='%(objecttype) %(objectname)'",
+            )
+            reachable = self.exec(
+                name,
+                "GIT_NO_LAZY_FETCH=1 git --no-replace-objects -c protocol.allow=never "
+                "rev-list --objects --no-object-names HEAD",
+            )
+            if objects.exit_code or reachable.exit_code:
+                raise ValueError("Solver Git object isolation could not read the base object graph")
+            check_git_object_isolation(base, objects.stdout, reachable.stdout)
             result = self.exec(name, "git tag _swegemma_baseline HEAD && git status --porcelain")
             if result.exit_code or result.stdout.strip():
                 raise ValueError("Solver workspace is not a clean pinned base")

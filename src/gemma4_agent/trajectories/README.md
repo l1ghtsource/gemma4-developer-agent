@@ -9,6 +9,14 @@ print-only checks and required issue work left unfinished. The stopped
 and their automatic outcomes remain unchanged. Saved-artifact audits establish
 structural lineage; they do not certify semantic quality.
 
+Before solver access, each fresh sandbox requires exactly the pinned base commit
+and checks every stored Git object against that commit's reachable object graph.
+Unreferenced commits, blobs, trees and tags are refused, as are incomplete or
+malformed metadata reads. The inventory commands disable Git transports and lazy
+fetching. This strengthens stored-object isolation; it does not mediate arbitrary
+shell commands or certify semantic truth. Earlier frozen runs retain their original
+startup checks and outcomes.
+
 The [natural factory](natural_factory.py) retains eligibility and a reference-aware
 expert solve, then obtains a shorter demonstration by **independent public re-solving**.
 This is a declared architectural alternative to deleting actions from the expert
