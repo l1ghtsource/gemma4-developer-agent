@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "incomplete": true,
+  "planned_task_method_outcomes": 12,
+  "completed_task_method_outcomes": 0,
+  "qualified_records": 0,
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "results": null,
+  "decision": "pending"
+}

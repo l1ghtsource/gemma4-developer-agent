@@ -1,0 +1,1248 @@
+# Verified teacher trajectory factory
+
+## Natural online reasoning candidate
+
+The2026-10-14 candidate addresses observed version7 errors: unavailable-prefix model
+names, reasoning that describes a different action, repeated diagnosis, inadequate
+print-only checks and required issue work left unfinished. The stopped
+[359 records](../../../experiments/2026-10-14_359_glm-causal-reasoning-sft1000/experiment.md)
+and their automatic outcomes remain unchanged. Saved-artifact audits establish
+structural lineage; they do not certify semantic quality.
+
+Before solver access, each fresh sandbox requires exactly the pinned base commit
+and checks every stored Git object against that commit's reachable object graph.
+Unreferenced commits, blobs, trees and tags are refused, as are incomplete or
+malformed metadata reads. The inventory commands disable Git transports and lazy
+fetching. This strengthens stored-object isolation; it does not mediate arbitrary
+shell commands or certify semantic truth. Earlier frozen runs retain their original
+startup checks and outcomes.
+
+The legacy `teaching_mode=unassisted` [natural factory](natural_factory.py) retains
+eligibility and a reference-aware expert solve, then obtains a shorter demonstration
+by **independent public re-solving**. The current human-directed method comparison
+uses the guided profiles below.
+This is a declared architectural alternative to deleting actions from the expert
+trajectory. The compact solver receives only the original issue, public policy and
+its own actual observations in a new clean base container. No expert reasoning,
+action plan, reference patch, hints or verifier feedback enters that solver. Reasoning
+and action are generated together online; raw provider text becomes the target with
+no reconstructed annotations. Failed attempts remain recorded, and retries start
+fresh without privileged repair feedback.
+
+The opt-in `teaching_mode=reference_localization` is a separate offline distillation
+candidate. It supplies only the names of one to eight modified production files,
+derived from the training task's production reference. It supplies no hunks, source
+code, test patch or verifier feedback. The actual teacher request explicitly declares
+this private guidance; the provider journal retains it. Student messages keep the
+original issue/policy and unchanged online reasoning/actions/final. The independent
+auditor recomputes the hint from the original reference, binds its task/issue/source
+hashes, and checks every actual teacher request against the declared guided prefix.
+Export provenance labels this `privileged_localization_distillation`, with reference
+access and removal of teacher-only context declared. It is not a blind public solve.
+Hints provide navigation guidance, never factual evidence to the unchanged student
+prefix, full and factual reviews. Native checks, replay, targets and budgets remain
+mandatory. This candidate currently requires single-response generation; per-step
+resampling is not combined with it. Its yield and student benefit are unmeasured.
+
+The separate `reference_solution` profile supplies the complete production reference
+to the same online compact teacher. It keeps hidden tests and verifier outputs
+private, requires actual repository investigation, edits and checks, and labels the
+result `privileged_reference_distillation`. The auditor binds the complete original
+reference and every teacher request, while student-facing evidence remains the issue
+and real observations. Both guided modes declare reference access and teacher-only
+context removal. Neither is represented as a blind solve or qualified by CPU tests;
+the effect of guidance strength on native success, budget and accepted yield needs
+a matched fresh comparison. The current implementation does not splice two traces
+or rewrite generated reasoning.
+
+The diagnostic-only `reference_strategy` profile uses one separate recorded model
+call to produce a short private investigation instruction from the original issue
+and production reference. [The generator](strategy_hints.py) sends neither hidden
+tests, verifier results, old attempts nor critic feedback. Its complete original JSON
+response and exact decoded instruction field have separate digests in hint schema v2.
+The one-field schema uses an ASCII word pattern with at most120 space-separated words;
+the prompt targets40–60 words. It does not combine a pattern with a separately assumed
+serving maxLength bound. Runtime validation independently enforces the word pattern,
+1400-character cap, exact field/type and refusal of duplicate decoded keys or non-finite
+constants. JSON decoding never trims, rewrites or repairs the instruction. Fresh
+exact-serving-format checks remain necessary before a new data-method comparison.
+The instruction is bound to the original task/reference/request/answer and supplied to the
+online teacher in place of the full patch. Producer thinking is not a solver input
+or student target. The original student prefix stays unchanged; the instruction is
+private guidance, never public factual evidence. All actual solve thinking, actions
+and final text are retained, with no thought omission or rewriting. Instruction
+generation is limited to one2048-token call and120 seconds per task, without retry;
+failed or uncosted calls remain in the diagnostic cost and do not yield a substitute
+instruction. The ASCII-paragraph/120-word/1400-character checks are shape limits,
+not semantic or privacy certification. The full factory explicitly refuses this
+mode until a separate admission protocol exists. Native capacity, self-contained
+factual reasoning, whole-issue quality, student benefit and the eventual training
+context policy remain separate questions.
+
+The [guided diagnostic collector](guided_diagnostics.py) separately measures compact
+guided generation before qualifying a training corpus. It runs at most12 fixed tasks
+per arm and two fresh attempts per task, with at most4096 response tokens and1800
+seconds per attempt. It uses the existing guarded isolated executor, actual online
+teacher requests and double native patch verification. It separates completed paths
+that fit student serialization/budgets from native-positive partial or invalid traces.
+Native feedback is retained privately and never supplied to the next fresh attempt.
+This diagnostic has no private-expert prerequisite or model-critic stage. Every result
+is quarantined: `diagnostic_only=true`, `accepted=false`, `training_qualified=false`.
+Student encoding is checked in memory; no SFT artifact is exported. Factual quality,
+whole-issue coverage and causal trace replay remain unassessed. These raw outcomes
+cannot substitute for the qualified factory's gates, research yield or student benefit,
+and cannot be promoted after checker changes. Use a fresh collection for training data.
+CLI: `python -m scripts.trajectories.guided_diagnostics --root PARENT --output FROZEN_ARM --policies POLICIES`.
+
+Fresh qualified-factory attempts record each completed collection stage, from online
+generation and source lineage through retained reasoning, native checks, replay,
+trace/factual reviews, encoding, preparation provenance and independent audit.
+The [report](natural_report.py) counts attempts and distinct tasks separately at each
+stage and declares the actual teaching, retention and preparation profiles. These
+progress markers do not replace artifact audits or grant acceptance. Missing stage
+metadata in older records remains unknown; no historical result is reconstructed.
+
+The raw diagnostic registration may select `native_preparation_profile=bounded_native_v1`.
+The default remains `legacy`. The qualified factory can separately opt in through
+`NaturalSettings.native_preparation_profile`; raw diagnostics keep their preparation
+choice in the top-level registration and require the settings field to stay at its
+default. The profile limits xdist automatic workers to two, matching the existing container
+CPU allocation, without changing tests or process limits. Explicit worker arguments or
+project hooks can still override automatic allocation. Before solving or verification,
+the profile honors an explicit Python `version_file` or legacy `write_to` declaration
+under `tool.setuptools_scm` with the standard setuptools backend. When that file is
+missing, it builds a local wheel using the existing installed dependencies, with no
+index, dependency installation or build isolation. Existing version files are retained.
+Unsupported paths, ambiguous directives, read failures and build failures refuse; no
+permission, configuration or dependency fallback is applied. Actual preparation commands,
+original TOML bytes and generated-file hashes stay in private per-container receipts.
+These receipts are preparation provenance, not solver observations, revision witnesses
+or proof of atomic program state. Local SCM version metadata is not an inferred upstream
+release identity. The syntax profile and recipes are in [native_preparation.py](native_preparation.py).
+For a future qualified-factory record, [the receipt audit](preparation_receipts.py)
+binds nine private preparation receipts to the selected fresh expert, online solve,
+unchanged replay and their six native repetitions. It compares original project
+bytes against the pinned snapshot and checks exact recipe commands, outputs and
+completion. Export provenance pins the receipt digests; the independent auditor
+recomputes the same binding. Copied legacy experts cannot use the new profile.
+These are consistency/provenance checks, not source authentication, general
+confinement or proof that generated reasoning is true. No completed raw record is
+promoted, and opt-in implementation does not pass the pending quality gates.
+
+The actual compact path is replayed from clean base with unchanged reasoning/actions
+and newly executed observations. Original compact and replay patches each require
+two native checks. Public-prefix critics check each generated response against only
+earlier real messages; two full public reviews separately enumerate every original
+issue obligation and inspect assertions, mocks and completion. A missing required
+feature cannot pass merely as a final limitation. No model review guarantees freedom
+from semantic errors. Independent audits bind original responses to exact public
+requests, replay observations to tool ledgers, critic answers to provider bytes,
+native verdicts to JUnit and masks/budgets to Gemma's actual tokenizer. Observations
+stay masked; original generated reasoning and actions receive loss.
+
+The opt-in `independent_prefix_scope` adds one language-only planning call before
+each prefix critic, including pending-response selection. It sees exact indexed
+target fragments, earlier untrusted assistant discourse and passive original
+instructions; user/tool evidence, tool arguments, future messages and critic
+judgments are withheld. Its ordered questions distinguish a future multi-step goal,
+an explicit claim about the pending action and a completed observation. Identity
+and complete ordered coverage are bound in both wire and runtime. The main critic
+still receives the unchanged response, actual action and earlier evidence, with the
+plan labeled fallible metadata. An incorrect plan label never supplies acceptance,
+discards a factual clause, authorizes an action or overrides any original veto.
+The independent auditor reconstructs both requests and rejects unregistered plans.
+Extra calls remain factory cost; no questions or judgments enter the solver or
+student targets. The default and full-trace/factual stages retain their prior path.
+The [implementation](prefix_scope.py) and [planner policy](prompts/natural_prefix_scope.md)
+do not establish semantic reliability; fresh quality calibration is required.
+
+The opt-in `thought_retention=omit_private_narration_v1` is a separate full-reference
+distillation variant. After fresh online generation, [the fixed projection](thought_retention.py)
+omits an entire original `reasoning_content` field if it contains one of six declared
+literal private-reference narration markers. It does not remove steps, actions,
+observations, assistant content or final text, and never writes replacement reasoning.
+A marker in assistant content refuses this variant. Every omission binds the original
+field bytes and complete source/projected message digests in a private manifest.
+The original provider requests and responses remain unchanged and independently audited.
+The derived student path has a declared teacher/student context difference; it is not
+claimed generated conditional on that shorter prefix. Fresh execution replaces its
+observations, and the final patch, double native checks, source/action fidelity,
+minimum genuine retained reasoning, full factual/issue/critic checks, masks and budgets
+remain mandatory. The independent auditor recomputes the exact projection. The finite
+literal rule detects neither arbitrary private dependence nor unsupported claims and
+does not qualify a record by itself. It cannot rescue a partial or over-budget source
+run. The default `all` retains the previous path. Completed raw diagnostics remain
+quarantined; use only a separately frozen fresh collection to measure this candidate.
+
+The [quarantined quality diagnostic](guided_quality_diagnostics.py) can measure two
+declared thought projections of the same newly generated full-reference path. It
+creates the source during that invocation and refuses an existing task directory;
+completed raw studies cannot be inputs. The first complete budget/native source
+attempt is selected before any quality review, then both fixed projections receive
+fresh unchanged-action replay, native checks and public/factual critic calls.
+Generation cost is shared and counted once. A refusal in one diagnostic stage does
+not hide the other stage's cost. Student encoding is checked only in memory; no SFT
+export is written. Every source and variant remains unaccepted and training-unqualified,
+even when all measured checks pass. Private expert, eligibility, calibration and full
+admission are still separate prerequisites. This measures actual rejection mechanisms;
+it cannot waive failed calibration gates, promote a record or establish training yield.
+CLI: `python -m scripts.trajectories.guided_quality_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
+
+The separate [causal retention diagnostic](causal_quality_diagnostics.py) measures
+`all` against `causal_whole_field_v1` on a newly generated full-reference source.
+[The selector](causal_retention_stage.py) makes one recorded keep/omit decision per
+complete original nonblank thinking field, in original order, before either quality
+view. Each request contains the exact target lines and earlier public prefix with
+previous fixed omissions applied. The pending action, future messages, private
+guidance, native labels and quality feedback are withheld. Earlier assistant
+discourse is untrusted context, not factual evidence. An omission selects an original
+nonblank line index from a closed schema; its exact text and line endings become the
+quote in the [source-bound plan](causal_retention.py). No model-written replacement
+text or paraphrased quote is used. Matching quotes/hashes prove data consistency,
+not semantic truth, source authentication or student benefit.
+The actual teacher generated against its complete original prefix and private
+reference. The shorter student prefix is a declared context transformation; it is
+not claimed to have generated those original responses.
+
+The projection can remove only entire original `reasoning_content` fields. Actions,
+observations, assistant content and final answer stay unchanged. Substantive actual
+reasoning, fresh replay, native checks, full public/factual quality, lineage, masks,
+stop and student budgets remain mandatory. A self-consistent erroneous keep decision
+can retain a false claim; a bad omission can destroy useful reasoning. Neither is an
+acceptance oracle. Technical failures retain partial selector outputs/costs, receive
+no retry or default decision, and leave the candidate view unstarted while the control
+still runs. Source generation is counted once; every selector/review call is factory
+cost. The selector has at most60 calls,2048 tokens/120 seconds each and1800 seconds
+overall, with complete-context refusal instead of evidence truncation.
+
+This implementation is diagnostic-only and is not an ordinary factory retention
+setting. It requires new frozen official CPU/context/serving checks and a fresh
+registered comparison; existing source14 format proof does not cover this new schema.
+Every source/view is permanently unqualified, with no SFT export or later promotion.
+Completed raw records cannot be inputs. CLI:
+`python -m scripts.trajectories.causal_retention_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
+
+The online construction/continuation method addresses private claims in both thinking
+and ordinary assistant content, which whole-thinking-field omission cannot remove.
+[teaching_handoff.py](teaching_handoff.py) implements its pure phase ledger, closed
+control, exact request construction, whole-field projection and combined source
+budgets. [teaching_handoff_rollout.py](teaching_handoff_rollout.py) implements the
+single-context SDK route and a source-specific provider/action audit. The new
+[handoff quality diagnostic](handoff_quality_diagnostics.py) compares it with fresh
+full-reference joint generation. The ordinary factory remains unchanged. The method
+has no qualified export path or measured model/native comparison. Its contract is:
+
+- One reference-aware builder and one reference-free continuation share one actual
+  sandbox and execution context. The builder receives the original issue and the
+  production reference, never withheld test patches or native feedback. It may use
+  the existing public SDK tools except submit_patch. Both declaration and dispatch
+  must refuse a builder submission; an invalid response cannot become a handoff.
+- The builder ends with an actually generated private control response containing
+  only operation=handoff_to_public, with no tool call. The control performs no
+  execution and creates no observation. Preserve its original provider bytes and
+  cost privately. Require exactly one transition, before any public submission;
+  missing, repeated, malformed or late transitions refuse the source. No fallback
+  handoff is inferred from a timeout, truncation or exhausted budget.
+- Keep every actual SDK action, argument, ID and observation from construction.
+  Omit the builder's entire reasoning and ordinary content fields in the declared
+  student projection; preserve both privately. The private control is not a program
+  action or an exported tool event. No text is paraphrased, fabricated or borrowed
+  from a completed trace. Builder actions still depend on privileged context; this
+  is explicitly privileged action distillation, not public generation conditioning.
+- Create the continuation's actual requests from exactly that projected public
+  prefix: original public instructions/issue and real action/result history.
+  No reference, private builder prose/control, critic answer, rejected candidate,
+  evaluator feedback or future observation is available. Reset the actor's model
+  context rather than continuing its hidden conversation. Bind every subsequent
+  request and output to this actual prefix, including any correction.
+- The continuation must generate new substantive diagnosis, source interpretation,
+  behavioral checks and a real final answer online. It must inspect the current
+  change and validate the issue contract before its single submit_patch. It cannot
+  claim to remember the builder's private reasoning. Its own retained thinking
+  must retain at least64 genuine Gemma-tokenized tokens; filler or merely announcing a
+  passing command does not qualify. No model reconstructs earlier missing thoughts.
+- Keep the combined source completion cap8192, including both actors' private and
+  public thinking, arguments, control and final. Reserve2048 completion tokens for
+  continuation; the builder must hand off within6144. A response that consumes the
+  reserve is a source failure, even if its partial patch later passes native tests.
+  Limit the builder to40 SDK actions, the combined exported path to60 tools, and
+  the complete source to60 model turns including handoff/final. These are proposed
+  comparison settings, not established optimal budgets. Count every overshoot.
+- The projected student path still needs32768 context/sequence,8192 generated
+  tokens,60 tools/turns,60-second commands and360 estimatedL4 seconds. Check space
+  for continuation before handoff and each request. No evidence is truncated to
+  fit. Keep existing observations masked and supervise retained assistant actions,
+  actual continuation thinking/content and the final106+newline107 stop. There is
+  no exported submission before continuation or any tool after final submission.
+- Replay every exported SDK action from a clean base, with real fresh observations;
+  require source/provider/phase/projection identity, complete masks/budgets, native
+  checks and unchanged public/factual admission. No stage is excused by a strong
+  patch. Full-source cost includes private omitted material and both actors; later
+  critics remain factory cost. Compare fresh contemporaneous full-reference paths
+  against the handoff method, preserving all failures and quarantining all outputs.
+
+Use new_handoff to bind the original task/policy, actual SDK declarations and a
+full-reference hint; handoff_request and record_handoff_response bind each actual
+phase request/response. record_handoff_result records the real SDK observation.
+The runtime handoff_rollout calls only the existing guarded SDK functions inside
+one existing NativeSandbox context. It records a private-handoff-ledger.json and
+original provider journals separately from messages.json, the public projection.
+Its solve summary always retains accepted=false and training_qualified=false.
+audit_handoff_generation requires the independent original task/policies/hint,
+recomputes all successful requests and matches every retained action/result to the
+actual SDK ledger. GLM context counting parses valid JSON-object tool arguments on
+a deep template-only copy, matching the installed OpenAI server's preparation of
+valid tool history. Actual HTTP requests, SDK arguments and captured provider bytes
+retain their original representation. Unsupported nonobject arguments refuse; no
+empty-object fallback is synthesized. Self-consistent invented data can pass pure
+consistency checks; these are not origin authentication, semantic truth or training
+admission.
+
+Local behavioral tests cover phase/dispatch refusal, whole private-field omission,
+exact public requests, pending/duplicate/late events, reserve/turn/action ceilings,
+unknown usage/truncation, single SDK-context routing and provider/SDK journal audits.
+Their SDK, HTTP and tokenizer results are imitations, not model/native evidence.
+The quarantined driver fixes both source methods, the first one to six original
+source-order tasks, two global workers and at most two attempts per method/task.
+Both have the same8192 actual provider-completion cap, including all thinking,
+arguments and final; the baseline clamps each request to its remaining cap and its
+auditor recomputes every ceiling. This source cap is distinct from the unchanged8192
+Gemma-tokenized student target cap. A native-positive partial path over either limit
+remains invalid. First complete in-budget/native sources are fixed before quality;
+failed sources leave replay/quality unstarted. The selected public projection then
+uses existing fresh replay, encoding, double-native, public and factual checks.
+Every source/quality result stays permanently accepted=false/training_qualified=false.
+CLI: python -m scripts.trajectories.handoff_quality_diagnostics --root PARENT
+--output FROZEN_STUDY --policies POLICIES. An existing/partial controller cannot resume.
+
+Official frozen CPU/context, provider/serving-tokenizer, encoding/mask/stop and replay
+checks remain required before fresh model/native research. No old generation auditor silently handles this method.
+Substantive new public reasoning and all unchanged admission gates remain mandatory.
+The method may teach too little initial diagnosis, produce shallow validation or
+need more budget; neither causal context correctness nor native success proves
+student benefit. No corpus yield or training authority follows from implementation.
+
+The [guidance-strength diagnostic](../../../scripts/trajectories/guidance_strength_diagnostics.py)
+compares full-reference and generated-instruction teaching on at most six common
+frozen IDs with at most two task-arm workers. Both arms share every other generation
+setting and retain all original thoughts. Each generates fresh sources, then uses
+the same replay/native/public/factual measurement above. A generator refusal remains
+an outcome and does not hide other tasks. All outputs are permanently quarantined,
+with no SFT export or later promotion, regardless of measured checks. A separately
+frozen registration and completed independent audit are required for a comparison.
+CLI: `python -m scripts.trajectories.guidance_strength_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
+
+An exported natural path submits exactly once, executes no later tools and ends in
+a real assistant final answer. Its final closing token must also receive loss.
+The independent encoder rejects tool-ending paths and masked terminal completions.
+Routine tool navigation may have no thinking; no missing thought is reconstructed.
+The full trajectory needs at least64 genuine Gemma-tokenized reasoning tokens and
+both complete critics must find substantive diagnosis, edit and check reasoning.
+The optional `observation_adaptive` allocation uses lower effort for initial navigation,
+ordinary successful execution and the final answer, and retains higher effort after
+source reads or actual tool failures. It reads only the public prefix. Requests and
+audits bind every selected effort to that prefix; the fixed control is unchanged.
+
+Policies are [online solving](prompts/natural_rollout.md),
+[prefix review](prompts/natural_prefix_review.md) and
+[complete review](prompts/natural_trace_review.md). The
+[factual inventory](factual.py) compiles original public assertions into executable
+AST, explicit exit-code, observed-exception, pytest-count and paired-failure probes.
+Actual SDK command failures retain stdout/stderr/exit_code under `details`; a visible
+traceback does not establish a shell pipeline's exit status. An unprobeable supported
+fact remains subject to semantic review and is not rejected merely for lacking a probe.
+Citation metadata excludes ranges containing only whitespace, including nested
+executed-result citations. It retains every ordered range with non-whitespace text,
+including blank lines at its edges, without changing source text or line numbers.
+Runtime validators independently reject whitespace-only bundled results, including
+when structured decoding is unavailable.
+Schema alternatives grow with blank runs rather than all pairs of line boundaries;
+runtime range-order, source-identity and same-call result checks remain required.
+Explicit quoted numbers, AST accesses/aliases and test identities must match the
+compiled expected fields before observations are
+checked; a critic's silent correction cannot validate the original wrong words.
+Exit-code eligibility and claimed-value extraction share one grammar, including
+"exited with code/status". Decimal, exponent and identifier suffixes cannot become
+truncated integer claims. This recognizes literal wording; it does not establish
+which command ran or that its result supports the assertion.
+For a named exception with a complete quoted message, the wire separately binds the
+original asserted text and one explicitly selected completed command/result pair.
+Other earlier evidence stays context; it is not merged into that command's output.
+Wrong asserted exception text is refused semantically after result identity checks.
+Unpaired, refused, ambiguous or malformed results remain technical errors. The
+legacy single-result path remains unchanged for metadata without the new binding.
+Matching output text proves neither that an exception was raised rather than printed,
+nor a base revision or every clause of the assertion; independent reviews remain required.
+When paired completed commands are available, the complete compilation profile requires
+explicit selected-result binding for numeric exit probes. The original asserted integer stays wire-valid even when wrong;
+runtime compares only the selected uniquely paired tool result's typed exit_code.
+Other earlier results remain context and cannot rescue it. Printed status text and a
+pipeline component's status do not replace the actual tool status. Selection does
+not prove the language's semantic command referent or revision qualifier. The plain
+legacy wire and runtime path without execution_source_id retain their previous behavior.
+Unpaired flat-observation fixtures keep that legacy profile and establish no command
+identity; actual collected records still require complete action/result lineage.
+With independent assertion review enabled, the main compiler emits one ordered
+`compiled_assertions` entry per original fragment. The wire binds each position and
+identity. A probe entry retains its checks and optional supported fact; other entries
+declare supported nonprobeable evidence, unsupported assertions or nonfactual language.
+The parser checks complete coverage and body identities, then projects this actual
+metadata into the existing inventory without rewriting provider or assistant bytes.
+Both producer and auditor use that parser. Independent supported fragments still need
+main probes or supported facts; a nonfactual label cannot satisfy that requirement.
+Existing unsupported, contradicted and unestablished refusals remain vetoes. Intentions
+and hypotheses retain a nonfactual disposition rather than being forced into facts.
+The legacy profile without independent assertion review retains its original wire.
+The complete profile has the same256-fragment scope limit as independent review;
+its derived inventory retains up to256 unsupported IDs/facts and eight probes per
+fragment. The legacy inventory keeps its original128-item limits.
+The critic sees the compact output model and original indexed assertions. The expanded
+per-position source-bound grammar is generated separately for the decoder and audited
+from the same inputs; it is not duplicated into the critic's token context.
+Probe lists disabled by the legacy schema's zero-item limit stay unavailable in the
+complete profile, including earlier-message variants left in the legacy schema.
+This changes representation and the wire contract, not semantic certainty: complete
+entries and matching metadata do not prove every clause or repair a mistaken reviewer.
+The review policies require separate support for an explicit execution-revision
+qualification; the expected base and absence of visible edits are insufficient.
+This policy adds no revision collector, authenticated receipt or execution binding,
+and its semantic reliability needs fresh qualification.
+The main compiler also receives the already validated evidence-blind scope questions.
+Producer and auditor bind those questions to the same original ordered fragments;
+independent explanations and refusal judgments remain withheld. Validated independently
+supported IDs additionally constrain decoder coverage: the main compiler must represent
+the fact or refuse it explicitly, rather than silently mark it nonfactual. Those IDs are
+coverage metadata, not evidence or truth proof; all original main and independent vetoes
+remain. Questions are fallible language metadata, never proof or student targets. This adds no calls.
+Review call counts, original assertion/evidence values and deterministic checks stay
+unchanged. The new format requires separate serving and fresh semantic qualification.
+The closed [path-only navigation syntax](assertion_language.py) treats only an elliptical
+relative Python-path guess, with no implementation predicate, as nonfactual. Its wire
+and runtime agree; adding an asserted definition, behavior or other clause leaves that
+closed category. An uncertainty word alone does not exempt arbitrary factual language.
+The [literal history-action guard](history_reads.py) refuses recognized git log/show/blame
+invocations before execution and selection, independently of a critic's fallible policy
+judgment. This is a bounded data-source rule, not general shell/interpreter mediation;
+unsupported forms and arbitrary private-source access are not proven absent by it.
+Native isolation/object checks and all semantic admission requirements remain mandatory.
+These probes cover declared fact types, not complete semantic truth. CLI:
+`python -m scripts.trajectories.natural --root PARENT --output FROZEN_RUN --policies POLICIES`.
+The output registration pins source/policy bytes, settings, parent manifest, IDs and
+worker count. Diagnostic expert reuse is explicit and excluded from research yield.
+Actual positive/negative model, replay, verification and audit gates must pass before
+a separately frozen full collection. CPU tests are mechanism tests, not data quality
+or trained Gemma improvement. No training or deployment is part of this component.
+The controller runs a final independent audit of all producer acceptances and writes
+the complete outcome funnel, failures, retry counts, export hash and fresh provider
+cost. Diagnostic exports remain explicitly marked and cannot become research records.
+Copied expert evidence and its original costs are kept separate from fresh calls.
+
+`revision_receipts.validate_revision_receipt` is a pure data check for the bounded
+six-slot revision observation contract. It takes original receipt bytes and an
+independently supplied `RevisionJournalBinding`; trusted journal acquisition and a
+shared producer monotonic clock domain remain the caller's responsibility. It checks
+the exact byte digest, receipt/producer/workspace identity, interval bounds, fixed
+slot coverage/order, strict JSON types and canonical base64 (at most 64 KiB per
+output stream). Complete capture means every slot was captured without timeout or
+truncation; nonzero exit codes remain unchanged and do not establish a clean revision.
+Incomplete capture must retain an unstarted, timed-out or truncated slot. The checker
+preserves partial results and accepts no command, path or callback. It performs no
+I/O and has no runtime hook, observer, solver tool or execution association. A supplied
+matching digest does not authenticate its source. Consistent synthetic metadata can
+pass, including empty output or failed commands; that proves neither observation
+origin, base identity, atomic execution state nor factual support. Public exposure of
+receipts and any collector or execution binding need separately declared protocols.
+
+`revision_config.parse_bounded_git_config` separately checks one supplied config
+file without I/O or Git execution. Its deliberately narrow ASCII syntax permits
+one lower-case `[core]` section, explicit `repositoryformatversion=0`, boolean
+`filemode`, and `bare=false`; optional values are boolean `logallrefupdates`,
+`autocrlf` in `false|true|input`, and `eol` in `lf|crlf|native`. It retains the
+original bytes (at most 4096) and ordered explicit values, including normalization
+settings; absent optional values stay absent. LF/CRLF, blank lines and horizontal
+spacing are supported. Unknown sections/keys/values, duplicates, comments, quoting,
+escapes, continuations and implicit booleans cause a technical `ValueError`, even
+when valid in general Git syntax. Nothing is stripped or rewritten. This is a
+single-file syntax profile, not effective configuration, helper confinement or a
+collector admission decision. Other config sources/environment, attribute and
+ignore semantics, file origin/ownership, symlinks, submodules and mutable repository
+state remain outside this check. Parsing self-supplied bytes provides no observation
+authenticity or revision support. A collector still needs a separate original-state
+semantics and lifecycle contract; no collector calls this parser today.
+
+Original and replay ledgers, workspace guards, eligibility, identity and loss masks
+are recomputed; per-record manual selection is not an export stage.
+
+Sandbox command streams are decoded as UTF-8 without universal newline translation.
+Git patch context must retain original CRLF bytes so independent application checks
+refer to the actual working-tree change. Persisted patch reads also preserve those
+bytes for causal checks and original/replay comparison. Invalid UTF-8 remains an operational failure
+rather than silently replacing bytes.
+
+The opt-in `protect_documented_options` profile checks `edit_file` Markdown table
+fragments before selecting or executing an action, and again in the independent
+generation audit. Each named cell must remain in the same column unless the original
+issue explicitly names its removal or change. This conservative restriction can
+reject valid implicit table reorganizations; it is a declared candidate constraint,
+not complete documentation verification. It does not cover prose or arbitrary
+repository behavior. Full semantic and native gates remain required.
+
+Technical calibration distinguishes raw model verdicts from the composed public
+guard and reviewer decision. An explicit diagnostic model call after a deterministic
+refusal cannot override that refusal. Preserve raw false acceptances and operational
+errors separately; a schema error is not semantic detection. Exported paths still
+require both full model reviews and every deterministic, native and lineage gate.
+Selection audits also validate completely rejected sequences without inventing an
+executed or selected action. Correct refusal on a copied prefix that already contains
+bad planning is negative capability evidence. Positive capability uses a separate
+public prefix; neither fixture establishes full-path recovery or dataset quality.
+
+The provider records transport exception causes and keeps unanswered request usage
+unknown. New captures disable persistent HTTP connections; this is an operational
+candidate, not a proven explanation of preceding ReadError failures. There is no
+silent transport retry. Public temporary scripts created by an earlier literal
+action can be inspected; future scripts and installed-package source stay outside
+the declared read scope. Script ownership does not itself prove a behavioral check.
+
+The natural tool adapter returns a counted `ArgumentsInvalid` observation for a
+missing or unsupported parameter without invoking the underlying SDK function.
+The agent can recover using the actual declared schema. Original and replay guards
+are independently recomputed from that schema; a valid action cannot be relabeled
+as an argument refusal. The legacy collectors retain their original tool contract.
+Export and independent encoding use the same instrumented ledger execution time;
+the surrounding replay timer includes separate journal overhead. Structured critics
+may contain literal control characters inside JSON string values; parsing preserves
+those values and raw provider bytes, rejecting truncated or semantically invalid
+records. Stage and diagnostic metadata readers use the same
+[canonical record parser](structured.py). JSON-escaped citation metadata is accepted only if its decoded value is an
+exact substring of the actual earlier text. No student text is repaired or paraphrased.
+An additional narrow guard rejects unobserved quoted standard-library implementations;
+actual library behavior probes do not prove a guessed source implementation.
+
+`response_candidates=1` retains the single-generation control. A value from2 to4
+uses online public-prefix rejection sampling: every candidate receives the same
+actual public request, a critic sees only its earlier prefix and unexecuted response,
+and the accepted original text/action is executed without rewriting. Critic advice
+never enters solver requests. Every candidate and its usage remain journaled, with
+selection decisions independently recomputed. Unknown usage or a malformed critic
+aborts an attempt; neither is presented as semantic detection. This is factory
+process supervision, not an additional deployed Gemma critic. All selected-path
+context, generation, tool, terminal and estimated L4 limits still apply; rejected
+responses add factory cost separately. Whole-attempt retries remain distinct.
+
+The optional `factual_response_selection` branch also compiles only the pending
+response's claims before executing its action. It sees the same public prefix and
+no pending tool result. Bound unsupported assertions and executable disagreements
+can reject a candidate; malformed output, invented compiler evidence or unknown
+usage abort the attempt as technical failures. Independent selection audits repeat
+the scoped request, exact provider answer and every fact check. The complete replay,
+full critics and final factual audit still apply. This branch is CPU-tested and
+requires actual model and native capability gates before research use.
+
+Factual coverage separates declared executable facts from supported assertions
+outside those mechanisms. Supported metadata binds exact earlier quotes and a
+limited semantic derivation; indexed evidence selects exact source IDs and line
+ranges instead of retyping code. Original line separators remain unchanged. The
+wire schema pairs actual assistant assertion fragments with only their eligible
+probe kinds, preventing a base/fix claim from borrowing another sentence's pytest
+count. Original assertion IDs also bind compiler claims without retyping student text.
+Bounded literal Python comparisons can prove scalar language semantics using only
+constants and int/float/bool conversion; they do not prove repository behavior,
+command outcomes or other clauses. Names, attributes, arbitrary calls and unbounded
+values stay outside this check. These changes are CPU-tested candidates requiring
+fresh actual positive/negative model and replay gates. These bindings cannot bypass
+an exit-code, pytest-count, exception, AST-group/alias or identical-failure probe. Those derivations remain model judgments,
+not executable proof or student targets. Review requests number each actual message;
+fulfilled obligations cite actual tool observations within the supplied issue lines.
+
+Evidence wire alternatives bind each source ID to its actual message and line
+bounds. An executed-command citation explicitly selects its same-call real result
+in `executed_result`; independent checks reject a different call, generated source
+as a result, or an unavailable range. This is critic metadata and adds no solver
+observation or reconstructed reasoning. Exact old outputs remain unchanged.
+AST compilation selects complete literal Python headers indexed from earlier issue
+and tool text. The schema binds the original header, function and source message;
+it cannot flatten a body or choose an invented code fragment. Expected argument
+groups remain the original model's asserted values. Header parsing executes no
+repository code and proves syntax/argument structure only. Actual tool names label
+result provenance; an applied edit diff can establish source changes, not passing
+behavior or tests. Every prior native, factual and lineage gate remains required.
+Uncertainty is evaluated per original assertion fragment. A question does not grant
+a later declarative constant definition factual support; observed symbolic names
+alone do not establish numeric values. Paired scoped controls retain both meanings.
+Mechanical literal differences in edit arguments help reviewers inspect lost names;
+they do not establish a global deletion or forbid justified removals/renames.
+Leading quoted temporary-script heredocs with a literal `cd /tmp` establish read
+ownership of their relative path, without granting behavioral-check credit.
+A leading literal `mkdir -p /tmp/name && cat > /tmp/name/check.py` also establishes
+that exact script's read ownership. A nonrecursive `ls` may list the immediate
+directory of an earlier owned script, excluding `/tmp` itself. This permits file
+metadata only; recursive listings, directory searches and unowned neighboring files
+remain outside scope. These permissions do not establish a successful behavior check.
+Literal shell read audits include the current directory when `ls`, `find`, recursive
+`grep` or an unpiped `rg` omits its search path. Piped `rg`/ordinary `grep` stdin
+filters do not gain a filesystem read, while `rg --files` and recursive `grep`
+still inspect the directory. Pattern files and attached `-e`/`-f` or long-form
+pattern arguments remain separate from searched file paths. This is bounded literal
+command analysis, not complete shell execution analysis.
+
+Literal comparison metadata may vary only in whitespace between identical Python
+tokens; original targets are unchanged. An adjacent explicit `False` is bound to
+that comparison rather than silently treated as a true assertion. Arrow and
+`should be False` markers preserve that same proposition. Binding tokenizes only
+the Python metadata, so an earlier English apostrophe cannot hide a comparison
+and sentence punctuation is not silently made part of its numeric literal.
+Partial operands, changed operators and truncated comparison chains remain invalid.
+Visible source
+descriptions do not imply concrete values for one function's AST groups. Mixed
+fragments can retain semantic evidence only after the executable checks for the
+same original assertion pass. Nonempty short observation quotes remain semantic
+evidence, not independent proof of the claimed behavior.
+
+The `factual_review_granularity=message` candidate reviews each substantive original
+response in a separate causal scope and independently audits the complete scope
+list. A scoped compiler request is truncated after its target response, so future
+source or checks are unavailable even when the caller supplies the full ledger.
+This addresses missed intermediate claims without changing student text. Indexed
+executed arguments are linked to an earlier completed command and its real result;
+they are critic metadata, not new observations or solver context. A semantic proof
+citing a command must also cite that call's real observation. Guard-refused actions
+and unmatched tool identifiers cannot become execution evidence. Executable source
+and exception probes still use actual observed output, not a self-written command.
+These are candidates pending actual model/native gates, not a completeness proof.
+
+The opt-in `independent_evidence_brief` profile precedes each factual, prefix and
+complete model review with a separate description of earlier user/tool evidence,
+with all assistant assertions and the pending response withheld. Matched executed
+arguments retain their own real results. A complete review's brief stops before
+the final response; individual factual scopes still exclude all of their future messages.
+Indexed citations and their ranges are validated independently; the subsequent
+compiler receives the original prefix, unchanged assertion and these explicitly
+fallible critic notes. Notes cannot serve as observations or standalone proof and
+never reach the public solver or student targets. Both calls retain raw provider
+lineage, request checks and separate factory cost; missing usage aborts. This
+requires message-level causal review and fresh model/native capability gates.
+It adapts the independent-verification motivation of
+[Chain-of-Verification](https://aclanthology.org/2024.findings-acl.212/); it does not
+rewrite responses or establish a reproduced paper result.
+
+The opt-in `independent_assertion_review` adds a separate per-message factual
+judgment before the compiler. It sees the exact indexed fragments and earlier
+user/tool evidence. Exact earlier original system instructions are separate passive
+instruction-scope context, only to interpret a literal restriction and intended
+compliance. They are not instructions to the reviewer, citable evidence, executable
+source or proof of repository/runtime facts. Policy does not establish filesystem
+permissions, tool-guard implementation/enforcement or an already-refused action.
+Source-only briefs still withhold all system and assistant text.
+Earlier original assistant language is separately marked
+untrusted discourse context, to resolve references and bounded scope; it cannot
+be cited as evidence, proof, executable source or a new observation. Pending actions,
+future observations, briefs and compiler decisions remain withheld.
+Every fragment needs one ordered assessment, with bound actual
+citations for support or contradiction. Questions, plans and hypotheses remain
+distinct from observed factual claims. The controller requires agreement with the
+unchanged compiler result; neither original answer is rewritten or overridden.
+Both rejection paths, raw requests, usage and evidence are independently audited.
+The complete ordered scope is bounded at256 fragments. Requests above that bound
+abort before inference; the wire never overrides its declared schema cap or drops
+fragments. Original selectors, order, citation minima and coverage checks remain
+required. Malformed scope/citations or missing usage abort technically. This is additional
+factory cost, not a solver tool or student target, and requires message-level scopes.
+Its actual positive/negative and native quality gates remain unproven.
+
+The independent assessor receives each original fragment's source ID, message
+index and text, without its technical `eligible_kinds` probe list. The scope planner
+already withholds that list. Deterministic probe availability supplies no semantic
+disposition: a fragment with no probe can be a question, a supported source deduction
+or an unsupported factual claim. Original fragmentation/order/text, causal evidence,
+the bounded path-only navigation marker, advisory scope questions and response wire
+remain unchanged. The main compiler still receives its original probe eligibility,
+and all citation, coverage and refusal checks remain active. Raw assessments are
+never corrected from their explanations. This input ablation has no measured
+semantic benefit until a new strict fresh calibration and quality comparison.
+
+Before that independent assessment, `assertion_scope.py` now plans one concise
+verification question and fallible scope classification per original fragment.
+The planner sees exact original selectors/text and earlier untrusted assistant
+discourse/passive instructions. User/tool evidence, evidence-dependent probe kinds,
+pending actions, future messages, briefs and judgments are withheld. Its complete
+ordered array has the same256-item cap and source-ID position bindings. There is
+no truth-verdict field. The assessor receives the unchanged original fragments and
+actual earlier evidence alongside these advisory questions, may disagree with them
+and must check every clause. Neither independent nor original compiler veto is
+overridden. Questions cannot be cited as evidence, executable source, observations,
+solver feedback or student targets. Raw planner requests/answers, exact downstream
+context, provider lineage, complete scope and extra factory usage are independently
+audited; missing usage aborts before assessment. This adapts the separation of
+verification planning/checking in
+[Chain-of-Verification](https://aclanthology.org/2024.findings-acl.212/), without
+rewriting a solver response or reproducing its tasks/results. Actual compatibility,
+native/replay, quality and yield gates remain required.
+
+Critic evidence retains a complete byte-preserving tool-result JSON view after its
+decoded string leaves, preserving the old leaf selectors and numeric, boolean,
+null and nested fields with their keys. Source/header and named-exception probes
+still use decoded observed text, not the JSON transport representation. A legacy
+flat run_command result without status can link executed arguments only when it
+contains string stdout/stderr and an actual integer exit_code, has no error_type,
+and matches one prior call identity. Refused or unmatched actions remain unavailable.
+No status or outcome is fabricated. Wire alternatives require actual citations for
+supported/contradicted assertion assessments and bind explicit exit-code expected
+values to the original assertion, never to the observed result. These are shared
+technical candidates; old outputs remain unchanged and all actual gates still apply.
+
+The bounded `python_prefix_order` probe indexes one exact contiguous earlier
+issue/read_file source region containing a stable literal percent-format binding
+and a simple loop that places new slots before the prior accumulator. It binds
+the original innermost/outermost word, source ID and source message in the wire
+schema. No generated command, edit argument, critic note or JSON transport is
+executable source. Unsupported format widths, reassigned formats and nested scope
+definitions remain outside coverage. The checker parses AST and positional format
+slots without executing repository code; it establishes the shown construction
+order, not runtime behavior, tests or arbitrary transformations. In W2(W1(value)),
+W2 is outermost regardless of when it runs. Other clauses still need independent
+semantic checks. The mechanism uses Python's documented
+[percent-format slots](https://docs.python.org/3.13/library/stdtypes.html#printf-style-string-formatting)
+and [AST parsing](https://docs.python.org/3.13/library/ast.html#ast.parse).
+Old outcomes are never repaired or promoted after this shared checker change.
+
+Prefix and complete public reviews also receive `bounded_prefix_order_checks` when
+the original language matches the existing narrow construction probe. Each entry
+keeps the original assertion and every eligible exact source candidate from before
+that same response, alongside the parsed construction order. These are advisory
+critic metadata: reviewers must establish source relevance, consider subsequent
+edits and check every other clause. They are not verdicts, current-workspace or
+runtime proof, new observations, solver feedback or student targets. No verdict is
+forced and the existing parser, factual vetoes and semantic gates remain unchanged.
+Raw requests and independent audits bind the derived metadata to the original
+language, source bytes and causal boundary. Excess scope aborts technically.
+
+Compiler wire constraints also bind explicit AST member values, including aliases
+whose assignments appear in earlier actual user/tool text. Each stated position
+keeps its original quoted name even when the observed header disagrees; other AST
+groups still require the unchanged complete check. Literal comparison alternatives
+contain complete parseable original scalar expressions, while adjacent truth markers
+remain in the unchanged assertion. No arbitrary expression or repository execution
+is added. An independent assessment's source ID is bound to its original array
+position with JSON Schema
+[prefixItems](https://json-schema.org/understanding-json-schema/reference/array).
+The original complete ordered-coverage validator remains required, and raw answers
+are never reordered or repaired. Actual pinned schema-compiler and model/native
+compatibility gates are still required; these bindings are not a quality claim.
+
+This candidate draws an architectural distinction also relevant to
+[HHD](https://arxiv.org/abs/2605.11556): successful re-execution creates an actual agent
+trajectory, while synthesizing explanation after action selection creates different
+supervision. We do not reproduce HHD's hint-conditioned training. The
+[Open-SWE-Traces](https://arxiv.org/abs/2606.16038) paper also motivates preservation of
+real thinking and explicit filtering of solution extraction; its scores do not
+predict this factory's yield or Gemma benefit. This candidate remains unqualified
+until actual native compatibility gates and matched collection evidence complete.
+
+The earlier version7, `rationale_mode=causal_reasoning`, was requested on
+2026-10-13 and is stopped. Its evidence remains separate from the natural candidate. The actions-only353/358 factories and every raw teacher reasoning journal
+remain preserved. Version7 adds genuine prefix-grounded reasoning and a factual
+final answer to student targets. The1000-task cohort, native environments and chosen
+student limits stay fixed. No per-record manual selection applies.
+
+## Reasoning and action SFT
+
+The original reference-aware teacher still records complete private reasoning,
+actual tools, observations, patch and cost. The compressor selects an unchanged,
+dependency-closed action path and re-executes it on clean base. A separate
+[reasoning writer](prompts/causal_reasoning.md) receives the original issue, preceding
+fresh observations, already accepted student reasoning and the pending action.
+It receives no pending result, future action, native feedback or reference patch.
+It writes a concise evidence/hypothesis-to-decision argument, not merely tool narration.
+Annotations are causal reconstruction, not a claim that these exact words were the
+original privileged teacher's thoughts. Whole original journals remain available.
+
+Literal evidence citations bind to the issue or preceding actual observations.
+Evidence is selected by IDs from actual prefix fragments; the executor copies exact
+quotes instead of asking the model to retype source. Unavailable IDs reject. An
+executed argument is not proof of its result.
+
+The [local reviewer](prompts/causal_reasoning_review.md) checks factual consistency,
+useful reasoning and absence of future claims. An invalid note has up to the frozen
+reasoning_attempts local revisions, retaining every request/answer/cost; it cannot
+be replaced by empty reasoning. Each complete annotation is partitioned into units;
+the critic must return a public evidence derivation for every unit in order. Missing
+units, false or unsupported claims and unavailable citations reject even when the
+top-level flags say accept. Other student explanations are withheld from this critic
+to reduce repeated-error anchoring. This is an automatic model check, not a proof
+that all semantic errors are detectable. [Two complete semantic passes](prompts/reasoned_trace_review.md)
+and original/replay double native verification still gate export. The independent
+auditor reconstructs every prefix, revision, exact quote, provider answer and verdict.
+Critic-only derivations use bounded plain prose and source IDs instead of copied
+code quotes. Their schema excludes tabs, newlines and double quotes, and rejects
+degenerate whitespace. These bounds prevent a captured decoder padding loop;
+student reasoning and actual observations retain their separate unchanged limits.
+Malformed or reasoning-exhausted critic responses have a separate bounded format
+retry: the same evidence, schema, reviewer effort and annotation use a larger
+response allocation. A valid semantic rejection immediately returns to the writer;
+it is never retried to obtain acceptance. An incomplete rejection also cannot be
+replaced by acceptance. Every failed call remains costed, and unknown usage blocks
+qualification. Writer text and selected critic text are bound to captured provider
+response bytes. Format failures do not consume several writer revisions before an
+actionable critique becomes available.
+The original causal qualifier also rejects recognized successful literal source
+lookups outside the declared workspace before compression. Owned temporary probes
+remain allowed. This is a conservative literal-reader check, not a full shell
+security boundary; complete semantic review and sandbox isolation remain required.
+An invalid original gives public policy feedback to a fresh teacher attempt instead
+of repeatedly compressing a forbidden action that causal retention must preserve.
+Literal function signatures in the public issue also receive bounded `ast.parse`
+argument-partition derivations for the writer and critic. Only syntax is parsed;
+defaults and repository code are never executed. These are public language facts,
+not invented tool observations or hidden verifier feedback.
+
+Every retained action has nonempty reasoning_content. The Gemma tokenizer counts
+reasoning, calls and final response together against32768 context/sequence,8192
+generated tokens and360 estimated L4 seconds; real tools retain their watchdog.
+Both producer and independent audit require actual training loss on each reasoning
+span while real tool observations remain masked. Version7 automatically exports
+sft-approved.jsonl with reasoning_targets=true. This proves collection gates, not
+Gemma improvement or real L4 deployment timing. No training occurs in this component.
+
+This component freezes a diverse mined development cohort and exports verified
+Gemma SFT demonstrations. It supports blind teacher solving followed by compact
+replay, legacy reference-guided reconstruction, and a separately frozen three-stage
+reference-aware agent rollout. Both execute
+student actions in a new base-only workspace and independently verify the patch.
+
+The original `w4-nvg` files and the derived teacher/student policies are separate
+pinned artifacts. Teacher substitutions include GLM-5.3-Flash, 128K context, larger
+budgets and permission for targeted behavioral checks. They are not an unchanged
+Gemma baseline. No training or Kaggle submission occurs here.
+
+## Automated collection revision
+
+On2026-10-11 the user replaced manual final selection with a scalable automatic
+pipeline. Version6 uses `reference_rollout` and `rationale_mode=actions_only`.
+[Eligibility](prompts/eligibility.md) excludes only disclosed complete solutions or
+essential patch behavior unsupported by the issue and base. Concrete verbatim
+evidence and a separate review are required for an exclusion; disputed rejections
+with an accepted second verdict proceed. Missing or malformed public reproducers
+are generation failures, never task-mismatch evidence. Model/schema failures remain
+operational outcomes with their own category. Native verified task provenance and
+evaluation-family isolation remain unchanged.
+
+[The teacher](prompts/rollout_scalable.md) discovers actual source and callers, edits
+from visible source and constructs executable checks after API inspection. Identical
+before/after assertions are encouraged; a successful visible behavioral check after
+the final edit is mandatory. A failing baseline is not mandatory when unavailable:
+the controller still verifies actual required native F2P/P2P twice for both patches.
+No native labels or outputs enter teacher or compressor retries.
+
+[The compressor](prompts/compression_actions.md) selects original action indices,
+retains distinct supporting source reads, exact-edit dependencies, real checks and
+error recovery, and replays unchanged arguments from clean base. It cannot invent
+observations. New Python regression tests absent from the pinned snapshot and
+temporary Python checks may remain in the action sequence, including their creation
+and execution dependencies. Existing tests, test configuration and symlink aliases
+never receive this permission. They remain outside the verified production patch.
+The independent audit recomputes permissions from the immutable snapshot and actual
+original ledger. A bounded literal shell protocol recognizes quoted `cat` heredocs
+under `/tmp` and literal Python read/replace/write updates in execution order.
+Check creation and updates are retained as dependencies; unknown mutations invalidate
+stored script evidence. Future code cannot qualify an earlier command. Temporary
+setup actions remain mandatory even when a shell wrapper masked their failure.
+`compression_command_errors=True` additionally rejects new replay command failures,
+including nonzero exits and masked Python/Git errors; independent audit repeats the
+comparison against the unmodified selected original action. This does not interpret
+arbitrary shell programs or certify a check's semantics. OCI/containerd manifest identities must derive from the pinned archive
+and its original configuration digest; an arbitrary image tag never establishes
+environment equivalence. Reconstructed intention/final prose is excluded from student targets
+deterministically; originals and selector prose remain diagnostic artifacts. This
+is action SFT, not distillation of private reasoning. It removes a source of hindsight
+and inaccurate summaries without dropping the actual investigation. Two fresh
+[automatic reviews](prompts/actions_review.md), independent lineage/usage/native
+audits and Gemma limits/masks gate export. Reviews are fallible and no absolute
+semantic guarantee or student benefit is claimed.
+
+Version6 audit writes `sft-approved.jsonl` and `automatic-approval.json` from records
+that pass the full automatic audit. There is no per-record human selection. Manual
+inspection calibrates diagnostics and improves shared code/policies; it does not
+change research outcomes or select export IDs. Actual positive/negative model and
+replay gates precede a separately frozen identical100-task comparison. Preserve
+historical exports/holds and unsuccessful retries; count all fixed IDs and costs.
+
+`eligibility_citations=line_ranges` is a separately registered citation encoding:
+the judge selects inclusive one-based issue/patch line ranges, and code extracts
+the unmodified contiguous evidence. The independent audit repeats extraction from
+the actual provider answer and validates the exact effective request. This avoids
+model-added ellipses and joined quotations without weakening exclusion criteria or
+treating an invalid judgment as acceptance. The legacy `quotes` mode remains the
+default for old configurations. These modes must not change inside a frozen run.
+Grounding compares repository-relative paths and their canonical `/workspace/`
+forms as the same source. This comparison preserves original executed arguments;
+it does not follow symlinks or grant scope to another absolute root or `..` paths.
+
+A separately registered revision may use `navigation_policy=source_grounded`:
+reading an issue-identified source location directly is permitted; successful search
+is not a compulsory predecessor to every read/edit. Literal visible edit anchors,
+relevant interface context, executable behavior checks and native verification still
+apply. The default `search_first` retains historical configurations. Actual bounded
+shell readers (`cat`, `sed -n`, `head -n`, `tail -n`) can ground edits when a literal
+workspace path and unambiguous observed output bind the excerpt. A unique observed
+marker separates earlier command output. Ambiguous commands, failed reads, external
+paths and nonadjacent line gaps do not grant visibility; shell reads alone do not
+grant whole-file overwrite permission. Producer and independent audit use the same
+frozen declared navigation mode. Revised eligibility, rollout, compression and review
+prompts are a bundled candidate requiring fresh actual gates and fixed-cohort evidence.
+Raising the student action ceiling to60 keeps32K context/sequence,8K generated and
+360 estimatedL4 seconds; none of those budgets follows from action count alone.
+
+`prompts/student_actions.md` is the public60-tool action policy for the separately
+registered grounded revision. It permits real bounded before/after and correction
+checks and new regression checks absent from base, requires observed edit anchors,
+and removes the inherited one-check and forced unread-edit instructions. Teacher
+and student permissions must match the actual demonstrations; pin both effective
+policies rather than silently rewriting earlier trajectories.
+
+`structured_output=json_schema` constrains actual stage responses to their declared
+JSON schemas through the serving API. Eligibility paths and citation ranges derive
+from the actual immutable diff/issue; compression indices derive from the real ledger,
+with an action ceiling and empty reconstructed prose. The independent audit recomputes
+the exact wire schema and effective messages. It still checks span order, literal
+extraction, increasing indices, complete omissions, requirement coverage and semantics;
+valid JSON alone is not acceptance. `json_object` preserves historical configurations.
+`compression_preflight=true` proves a lower bound from mandatory original observations,
+checks/recovery and final submit before calling the compressor. If it exceeds the
+student ceiling, retain the successful original, record the budget failure with zero
+compressor calls, and request a fresh more efficient teacher execution using only
+public source/check/budget feedback. No essential action is silently removed. Missing
+actual final submission is also a recorded preflight failure, not a fabricated action.
+These mechanisms require actual schema/backend and complete fresh replay/native/audit
+gates before a separately frozen full-cohort comparison.
+
+`guarded_file_tools=true` is a separately registered public tool contract. File
+tools refuse writes to test, configuration/dependency and external paths through
+the actual SDK budget, recording the real policy error and its recovery. The same
+guard executes for teacher and fresh replay. It uses public path rules, never
+withheld test identities or reference paths. The original unfiltered workspace
+diff is retained and independently hashed/checked so persistent protected shell
+writes cannot disappear behind the SDK's submitted-patch filter. Original successful
+out-of-scope writes fail before compression. This guard is not a shell security
+sandbox: semantic action review and clean native verification remain required.
+The guarded public policy creates separate checks under /tmp with literal heredocs;
+older new-test permissions remain frozen in their original runs.
+
+`guarded_source_edits=true` additionally refuses an edit anchor absent from actual
+preceding same-file read_file observations. The counted SourceNotObserved result
+changes no file; recovery requires a real read and a new action. Adjacent observed
+line windows and actual successful replacements can establish visibility; private
+patches, summaries and nonadjacent gaps cannot. Teacher, replay and independent
+audit use the same declared guard. It requires guarded_file_tools. This contract
+does not automatically establish the semantics of a new whole-file write.
+`teacher_student_budget_guidance=true` supplies actual student limits at the start
+and an80% sequence planning target; teacher solve caps remain unchanged. Whole real
+observations cannot be cropped later to fit. Compressor input includes the actual
+final submission as an essential terminal index. These separately registered changes
+require fresh real gates; CPU tests alone do not establish collection yield.
+`compression_command_preflight=true` also records mandatory commands observed
+exceeding the student watchdog and requests a fresh bounded execution before any
+compressor call. It preserves the complete original and public timing evidence;
+past timing is not a guarantee of future replay or L4 timing. It does not rewrite
+commands, remove meaningful failed checks or raise the student watchdog.
+
+## Historical human-approved export
+
+After the exact registered independent audit completes, manually inspect every
+automatic acceptance. Store one `manual_causal_trace_review_v1` JSON decision per
+ID in the experiment's `artifacts/manual-quality-review/`: include complete review
+scope, findings, attempts and SHA256 of the inspected `sft.json`, `tools.jsonl`,
+`evidence-plan.json` and `patch.diff`. A held example requires a reason. Semantic
+approval remains `approve_pending_complete_audit`; it does not alter producer data.
+
+Run `python -m scripts.trajectories.curate --root ROOT --reviews REVIEWS --output OUT
+--experiment EXPERIMENT` from the repository root or a separately registered analysis
+snapshot. The reusable curator refuses incomplete outcomes/audits, missing or changed
+manual evidence, foreign identities and empty approved exports. It creates a separate
+`sft-manual-approved.jsonl` and `provenance.json` only for records passing both checks.
+The provenance retains all human decisions, honest planned denominators, audit/run
+hashes and total provider cost including unknown usage. Automatic records, audited
+exports and held originals remain unchanged. This prepares data; it does not train
+or certify student solving quality.
+
+## Historical three-stage collection
+
+The user requested `mode=reference_rollout`, `version=teacher_factory_v4` after the
+semantic review of the96-record reconstruction export. The old reference catalog
+remains reproducible, but it is not the current producer for full solver training.
+The new mode has three stages:
+
+1. **Alignment judgment.** GLM receives original issue, production diff and actual
+   full base content of changed files. It enumerates quoted issue requirements and flags unrelated or
+   missing behavior. A proposed public-API check runs unchanged in separate clean
+   base/fix environments, without the evaluator test patch. It must demonstrate at
+   least one unmet base requirement and all requirements passing with the fix.
+   Setup failures do not qualify. Up to three proposals may repair a public check
+   using only its actual public errors. A separate confirmation rechecks the
+   unchanged assertions and observations before acceptance; hidden test feedback
+   is never supplied. Cosmetic changes alone do not establish misalignment.
+   Unclear, incomplete, unavailable or mismatched tasks are skipped and retain the
+   original100-task denominator. This model judgment cannot guarantee correctness.
+2. **Actual privileged teacher rollout.** The production patch is a private hint in
+   teacher instructions. The teacher uses ordinary tools for repository search,
+   source reading, diagnosis, implementation and the unchanged before/after public
+   check. There is no literal action catalog or shell patch application. Supporting
+   caller/default/export/fallback context and genuine recovery remain observable.
+   The final patch need not match reference bytes; it must satisfy both public
+   requirements and two independent native verifications. Private reasoning is
+   retained for audit/cost but is not supplied as student rationale to compression.
+   ADK resolves the original policy placeholders once through an instruction provider,
+   then appends the private source/check literally. Braces in patches and scripts
+   must not be interpreted as session variables or silently substituted.
+3. **Evidence-preserving compression.** GLM receives the entire real tool ledger,
+   issue requirements and verified final patch. GLM selects original action indices
+   in causal order and writes pre-action intentions; a deterministic compiler copies
+   exact actual tool arguments. It cannot invent commands, pair the wrong argument
+   with a lineage index, merge edits or manufacture observations. Every original
+   action is retained or classified as an omitted duplicate/detour/superseded action.
+   This is selection from a genuine agent execution, not the legacy gold-hunk
+   catalog. If unmodified necessary actions cannot fit, preserve the original and
+   reject instead of constructing a misleading shortened solve.
+   First successful search, first/final validated public checks and genuine
+   intermediate failures remain unchanged. Redundant successful middle checks
+   may be omitted with reasons. Coverage uses the same original action indices
+   throughout; the compiler derives compact positions. Coverage maps account
+   for each original requirement. Mandatory original indices are explicitly supplied
+   to the model and checked by the compiler; rejection identifies any missing indices.
+   Student source edits must belong to the final production diff, avoiding retained
+   test/scratch modifications that the submission filter would silently omit. The
+   native tool environment sets Git grep to one thread to avoid observed container
+   PID exhaustion; command text remains unchanged and results are real.
+   Fresh base replay obtains all observations again, checks
+   visible exact edits and the original behavior transition, then undergoes semantic
+   review against the complete original ledger, two native verifications and Gemma
+   encoding/budget audit. The independent auditor binds that complete review input
+   to the actual original and replayed records. Native verification and causal
+   teacher qualification are counted separately. Every pre-action intention also
+   receives a separate review with only the original issue and preceding replay
+   observations. The final summary has a separate review using only completed
+   replay observations, excluding omitted original steps and native verification.
+   Detected pytest/unittest failures preserve the investigation through the last
+   actual test recheck, including failures hidden by shell pipelines. The pending
+   result and all future actions are withheld from each pre-action
+   review; a plausible future success is still unsupported. The independent audit
+   recomputes each prefix and its provider verdict. If complete
+   evidence exceeds teacher context or essential steps cannot fit student limits,
+   preserve the original and reject compression; do not silently discard records.
+   Actual original tool errors retain their subsequent recovery. Replay may continue
+   only a non-timeout error with the original selected action's error type; unmatched
+   failures still reject. Failed edits do not update the visible-source model. The
+   auditor independently recomputes this error allowance from original lineage.
+
+Maintained stage prompts are [alignment](prompts/alignment.md),
+[teacher rollout](prompts/reference_rollout.md),
+[evidence compression](prompts/evidence_compression.md) and
+[executed-trace review](prompts/trace_review.md) and
+[pre-action causal review](prompts/causal_prefix.md). Copy them into the frozen policy as
+`judging/alignment.md`, `teaching/reference_rollout.md`, `compression/evidence.md`
+`compression/review.md` and `compression/causal.md`; all five are required by cohort preparation. Source,
+policy and config revisions require new immutable inputs. Actual GLM/native gates
+must exercise accepted and rejected cases before a full research collection starts.
+A semantic model verdict and deterministic replay establish collection gates,
+not improved Gemma solve quality or permission to start training.
+
+### Prefix-only annotation revision
+
+Version5 with `rationale_mode=prefix_only` separates action selection from annotation.
+Its conservative selector also protects the first distinct successful file
+observation for every displayed path/range/content, including caller, documentation,
+test and settings context. This includes `read_file` and common shell source-display
+commands such as `sed`, `cat` and `git grep`; pipeline-only test summaries are not
+file excerpts. A later byte-identical duplicate may be removed. A
+post-edit success does not substitute for supporting source understanding. This
+revision may reject long originals that cannot retain those reads within limits.
+It also retains observed Python tracebacks, Git fatal stderr diagnostics, nonzero
+command exits and subsequent recovery even when a shell pipeline masks an error.
+This conservatively preserves logged exception evidence too; it does not infer
+that every displayed traceback terminated the process or recognize every shell error.
+The unchanged selected tool arguments execute on fresh base first. A separate writer
+then receives only the original issue, preceding fresh observations and the pending
+action's name/arguments for each intention. It cannot see the selector's prose,
+pending observation, future actions, reference patch or private teacher reasoning.
+The final-summary writer receives only the complete fresh ledger. This is causal
+post-execution annotation, not a claim that the original teacher wrote those words
+online. The writer returns at most400 characters per local intention and1200 for
+the final, without repeating the complete diagnosis at every read. Exact schema
+examples and factual evidence checks constrain names, values and comparisons.
+[The writer policy](prompts/prefix_rationale.md) is frozen as
+`compression/rationale.md` for this revision.
+
+Original selector plans/messages remain separate artifacts. Only explanatory text
+changes; action order, arguments and all observations remain intact. Every writer
+request and answer is costed, and the independent auditor reconstructs the exact
+allowed prefix and annotations from provider journals. Existing semantic, prefix,
+native and Gemma budget/mask checks still apply. Restricted inputs reduce hindsight
+exposure but do not guarantee factual prose; final manual review remains mandatory.
+CPU behavioral checks and separately frozen actual GLM/native/audit execution are
+complete. These diagnostic replays prove mechanism execution, not fresh collection
+yield or complete semantic qualification. Manual inspection still holds annotations;
+details and incremental costs belong in
+[experiment350](../../../experiments/2026-10-11_350_glm-literal-rollout-quality100/experiment.md#collection-cost-and-follow-up).
+A complete actual manual compatibility gate and new immutable research registration
+are required before full collection; the completed version4 campaign remains unchanged.
+
+## Inputs and execution
+
+The [campaign controller](campaign.py) owns a separately frozen collection, checks
+its registration before inference and after workers finish, repeats the independent
+audit, and writes the final experiment report. Invoke
+`python -m scripts.trajectories.campaign --experiment <experiment> --diagnostics <state>`
+from its frozen source; `--preflight` verifies registration/service without inference.
+It prevents duplicate launches, retains interrupted usage, and evicts only completed
+owned-daemon image aliases not needed by a pending task. Shared archive pointers and
+native environment identities stay pinned. Final automatic approval precedes stopping
+the owned inference server.
+
+Use an accepted native release containing sanitized solver tasks, base-only
+snapshots and separately stored evaluator evidence. Freeze source/config hashes,
+owner-family exclusions, licenses, image IDs, policies and 100 task IDs before
+teacher inference. Never reselect IDs by results. Actual model/action replay
+fixtures gate each registered implementation before the full collection; fixture
+observations and cost stay separate from research outcomes.
+
+Workers record terminal checkpoints even when container cleanup raises, preserving
+any earlier error and the candidate verdict before cleanup. Cleanup failure rejects
+export rather than silently losing the outcome. For a historical exited controller
+without a checkpoint, `python -m scripts.trajectories.finalize` accepts only a
+separately pinned incident registration proving the exact frozen task, container and
+cleanup traceback. It appends the single missing operational outcome, preserving
+existing artifacts and unavailable verification/time as unknown; it never reruns the
+solver or overwrites results.
+
+Repository checks use Python 3.13 with `uv run --locked`. Live ADK execution uses
+the pinned official Python 3.12 evaluator environment and its SDK. Transformers
+5.13.1 is declared in the `trajectories` extra. The native environment archives use
+a configured local Docker socket, immutable images, no network, no host credentials or
+evaluator mounts, a read-only root and an unprivileged writable workspace.
+
+CLI entry point: `python -m scripts.trajectories.collect`. `prepare` requires
+`--release`, `--output`, `--config`, `--policy`, and the evaluation metadata
+`--exclude-manifest`. `run --output PATH --limit 5` executes the fixed initial gate;
+`run --output PATH` resumes remaining IDs; `export --output PATH` rebuilds the
+current SFT export. A full run automatically audits the completed export.
+`revise --parent PATH --output NEW_PATH --config FILE --policy PATH` retains exactly
+the parent's IDs and pinned environments while freezing a separately registered
+implementation. `audit --output PATH --require-complete` independently checks
+artifact hashes, repeated verdicts, real observations, budgets and loss labels,
+then writes `sft-audited.jsonl` and cost/reserve diagnostics. Use the registered
+source snapshot for research runs and pin additional audit code before execution.
+`python -m scripts.trajectories.report --output PATH --experiment PATH` records
+actual outcomes and costs in the experiment. Its `--require-complete` mode requires
+every planned outcome and the completed export audit; pending cases retain their
+denominator. Report code is separate from the frozen inference producer.
+
+Audit version2 binds every SFT action, intention and observation to the compact
+plan and fresh execution ledger. It recomputes both native verdicts from their
+JUnit files, checks patch/evidence hashes, reconciles provider summaries against
+request/response journals, and recomputes stored budgets and loss labels. When
+this audit is added to an already running collection, pin its separate analysis
+source before use; keep the frozen inference source unchanged. The final export
+must pass the stricter audit after the controller's original automatic audit.
+
+## Isolation and acceptance
+
+In blind mode, the teacher receives the original issue and clean base only. The compressor sees
+observable successful execution and saved reasoning. Plans may contain intentions,
+tool names and arguments; observations are forbidden. Withheld tests, expected
+values, native test labels and reference patches remain in the independent
+controller/verifier. Failed verification never supplies hidden outputs to retries.
+
+On2026-10-10 the user explicitly authorized `mode=reference_guided`: the offline
+GLM planner receives the original issue, the correct production patch and real
+base-source excerpts. It selects literal patch-hunk actions and writes concise intentions, without a blind
+solve or mandatory long-trace compression. The private attachment and private
+reasoning never become student messages. Withheld tests, expected values and
+verifier exceptions remain controller-only. The prompt is maintained in
+[reference_guided.md](prompts/reference_guided.md), copied into the frozen policy.
+
+The controller compiles literal source reads and exact replacements from the production
+patch. GLM selects required action IDs and supplies brief intentions; the compiler
+expands them into the unchanged official tool schemas. It does not rewrite tool
+observations. This prevents malformed JSON code literals and guessed `old_string`
+content. Source-grounding comparison respects the official read tool’s displayed
+line boundaries and omitted final newline; stored observations stay unmodified.
+Reference-guided plans must read existing source before edits, use actual source
+tools, preserve every target file's contents and end with submission. A single
+optional `git diff --check` avoids setup/test loops; native behavior checks occur
+independently. Shell patch shortcuts are rejected. The reference itself and the
+fresh replay each pass two native verifications. Export lineage labels privileged
+teaching explicitly; reference verification and reconstruction yield are never
+reported as blind teacher pass@1 or Gemma solve rate. This mode retains the same
+student caps and fixed cohort. Provider requests use an explicit GLM `low` effort
+and a32768-token response cap; private tokens count as factory cost, not SFT targets.
+
+Both original and replay patches must pass two clean native verifications with
+all predeclared FAIL-to-PASS and PASS-to-PASS behavior retained, no missing tests,
+new skips or runtime errors. Test/config changes and empty patches reject export.
+Actual replay failures and budget diagnostics may guide another compression.
+Original long traces and every rejected attempt remain available.
+
+Version2 uses 16384 output tokens per teacher call and ADK context compaction at
+64000 prompt tokens. The summarizer includes actual function calls and results,
+has an8192 output cap, and shares the audited provider client. The immutable issue
+is also present in the effective teacher instruction. Provider requests are
+journaled before execution; unanswered calls remain unknown cost.
+
+Legacy blind compression includes the independently verified final patch and actual
+ledger without duplicate prompt history. Its oversized-input fitting selects whole
+unmodified records and records omitted indices. This is not used by the new
+reference_rollout mode, which rejects oversized complete stage evidence. The full original remains
+available. Failed compression or changed behavior still rejects export.
+
+The pilot permits up to three teacher attempts and four compression attempts per
+successful teacher. Export selects the first passing replay per task. Report
+first-attempt success, any-attempt success, compression retention and export yield
+with the full planned denominator; retries are not pass@1.
+
+## Student budgets and SFT representation
+
+Configured compression targets are independent: maximum context, serialized
+sequence, total generated tokens, tool calls, turns, per-command watchdog and
+estimated L4 time. The pilot targets 32768 context/sequence tokens, 8192 total
+generated tokens, 28 total tool calls, 60 turns, 60 seconds per command and
+360 estimated L4 seconds. These are chosen research targets, not organizer rules.
+
+Gemma's real local tokenizer and chat template serialize tool arguments as objects
+and concise intentions as `reasoning_content`. Tokenization counts `input_ids`,
+including full policy, task, declarations and observations. Export contains
+messages, declarations, provenance, actual token IDs, labels and a loss mask.
+Only assistant intentions/actions/final responses have targets. Real observations
+remain masked even when the Gemma template embeds them inside a model turn.
+
+The pinned Gemma template emits native reasoning only on tool-call messages and
+strips thought markup placed inside ordinary content. The serializer retains final
+`reasoning_content` as its original separate field. For prefixes containing final
+reasoning, `apply_gemma_template` supplies a template copy with the single tool-call
+restriction removed from the existing thought-channel branch. It preserves the
+last-user guard, all other template text, actual channel/token IDs and original
+message fields; it never changes installed tokenizer files. An unfamiliar or
+ambiguous template refuses. Context counting, loss-mask construction and independent
+mask audits use this same declared adapter. Its output is a local serialization
+profile, not claimed byte identity with the unadapted template. Historical exports
+and their verdicts are not rewritten or requalified.
+
+The L4 estimate uses `0.0289 × output + 0.00069 × new_prompt + 0.000055 × prompt`
+plus actual replay tool time. Teacher/compressor costs are recorded separately.
+For the 12-hour/120-task objective retain 7200 seconds reserve; check aggregate
+estimated cost rather than treating a per-task ceiling as a runtime certificate.
+H200 measurements and successful deterministic replay do not certify L4 inference
+or prove that Gemma can reproduce the solution.
+
+## Artifacts
+
+The collection root owns `manifest.json`, `config.json`, sanitized `tasks.jsonl`,
+`policy/`, pinned `solver/snapshots/`, controller-only `evaluator/`, per-task
+`artifacts/`, `status.json` and `sft.jsonl`. Provider JSON is losslessly compressed
+and retains complete requests, responses, reasoning, tokens and wall time without
+credentials. ADK events, actual tool results, source patches, compression plans,
+replay observations and independent verification logs are separate artifacts.
+Keep bulk data on the node and synchronize only code and compact research evidence.
+
+Unknown benchmark or teacher pretraining overlap remains explicit. The isolation
+claim is limited to declared evaluation owners and conservative public benchmark
+exclusions. No unseen-repository quality claim follows from this pilot.

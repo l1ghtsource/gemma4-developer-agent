@@ -146,7 +146,7 @@ rejection causes, diversity and cost per qualified record separately. Fix techni
 and false-positive rejections without accepting genuine unsupported claims. Keep the
 Git-observer/filesystem side branch outside this critical path. The direct request
 authorizes continued pipeline engineering and bounded registered collection-method
-experiments; old runs remain closed, strict56factual/23public prerequisites remain,
+experiments; old runs remain closed, the human-approved strict future69factual/30public prerequisites remain,
 and training still needs a qualified new corpus and separate explicit authorization.
 Measure raw guided teacher generation in a separately registered diagnostic when
 admission repairs would otherwise obscure the generation bottleneck. Quarantine
@@ -204,6 +204,16 @@ splice completed traces. Freeze and test its closed handoff/budget contract befo
 new bounded source comparison. Keep student limits and all full-admission gates.
 Never promote completed raw records or infer corpus yield/student benefit from native
 success. Component usage and remaining limits belong to the trajectory guide.
+
+The official actual-tokenizer checks exposed and preserved a GLM history-counting
+failure and a Gemma final-reasoning serialization failure before model execution.
+Source19 fixes those representations while keeping original requests, phase data
+and installed tokenizer files. New final-reasoning/mask checks passed; earlier failed
+technical jobs remain failed. The [372 comparison](../../experiments/2026-10-16_372_online-handoff-quality6/experiment.md)
+is registered for fresh joint versus online-handoff generation on the same first6
+tasks, with common source and student caps. It remains permanently quarantined and
+cannot qualify data or promote completed records. Complete its execution and
+independent analysis before deciding whether the method improves useful reasoning.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,
