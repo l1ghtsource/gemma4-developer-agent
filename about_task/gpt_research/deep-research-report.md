@@ -210,7 +210,7 @@ failure and a Gemma final-reasoning serialization failure before model execution
 Source19 fixes those representations while keeping original requests, phase data
 and installed tokenizer files. New final-reasoning/mask checks passed; earlier failed
 technical jobs remain failed. The [372 comparison](../../experiments/2026-10-16_372_online-handoff-quality6/experiment.md)
-is registered for fresh joint versus online-handoff generation on the same first6
+is running once for fresh joint versus online-handoff generation on the same first6
 tasks, with common source and student caps. It remains permanently quarantined and
 cannot qualify data or promote completed records. Complete its execution and
 independent analysis before deciding whether the method improves useful reasoning.

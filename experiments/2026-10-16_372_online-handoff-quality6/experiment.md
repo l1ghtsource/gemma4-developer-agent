@@ -75,4 +75,4 @@ student-context gaps from false or ambiguous refusals. Keep the method for resea
 only if substantive public reasoning improves without matched native/replay loss.
 No population-yield forecast, compression superiority or SFT benefit is inferred.
 
-Status: registered after technical checks; model/native execution has not started.
+Execution started once at2026-10-16T21:53:22.572618+00:00 after actual server identity/health and520 input pins were verified. All12 outcomes and independent completed analysis are pending. Do not restart the controller or edit frozen source, policies, settings or run inputs.
