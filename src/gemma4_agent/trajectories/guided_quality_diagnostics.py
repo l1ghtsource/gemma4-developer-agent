@@ -1,7 +1,7 @@
 import asyncio
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from gemma4_agent.trajectories.contracts import digest, write_json
 from gemma4_agent.trajectories.guided_diagnostics import (
@@ -22,8 +22,10 @@ async def review_fresh_variant(
     output: Path,
     policies: Path,
     source: Path,
-    retention_profile: ThoughtRetention,
+    retention_profile: ThoughtRetention | Literal["causal_whole_field_v1"],
     native_preparation: NativePreparationProfile,
+    *,
+    causal_selection: Path | None = None,
 ) -> dict[str, Any]:
     """Measure replay and critic behavior on one new projection, without training admission."""
     from transformers import AutoTokenizer
@@ -70,7 +72,25 @@ async def review_fresh_variant(
         messages = json.loads((source / "messages.json").read_text())
         tools = json.loads((source / "declared-tools.json").read_text())
         ledger = list(map(json.loads, (source / "tools.jsonl").read_text().splitlines()))
-        retained, omission = retained_guided_thoughts(messages, retention_profile)
+        if retention_profile == "causal_whole_field_v1":
+            from gemma4_agent.trajectories.causal_retention_stage import audit_causal_retention
+
+            if causal_selection is None:
+                raise ValueError(
+                    "Causal thought projection requires its original selection journal"
+                )
+            retained, omission = audit_causal_retention(
+                config,
+                task,
+                messages,
+                causal_selection,
+                source_policy=(policies / "natural_rollout.md").read_text(),
+                selector_policy=(policies / "causal_thought_retention.md").read_text(),
+            )
+        else:
+            if causal_selection is not None:
+                raise ValueError("Legacy thought projection cannot consume a causal selection")
+            retained, omission = retained_guided_thoughts(messages, retention_profile)
         tokenizer = AutoTokenizer.from_pretrained(config.gemma_tokenizer, local_files_only=True)
         check_trajectory_reasoning(tokenizer, retained, settings)
         write_json(output / "projection.json", {"profile": retention_profile, "omission": omission})

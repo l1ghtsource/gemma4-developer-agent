@@ -188,6 +188,40 @@ admission are still separate prerequisites. This measures actual rejection mecha
 it cannot waive failed calibration gates, promote a record or establish training yield.
 CLI: `python -m scripts.trajectories.guided_quality_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
 
+The separate [causal retention diagnostic](causal_quality_diagnostics.py) measures
+`all` against `causal_whole_field_v1` on a newly generated full-reference source.
+[The selector](causal_retention_stage.py) makes one recorded keep/omit decision per
+complete original nonblank thinking field, in original order, before either quality
+view. Each request contains the exact target lines and earlier public prefix with
+previous fixed omissions applied. The pending action, future messages, private
+guidance, native labels and quality feedback are withheld. Earlier assistant
+discourse is untrusted context, not factual evidence. An omission selects an original
+nonblank line index from a closed schema; its exact text and line endings become the
+quote in the [source-bound plan](causal_retention.py). No model-written replacement
+text or paraphrased quote is used. Matching quotes/hashes prove data consistency,
+not semantic truth, source authentication or student benefit.
+The actual teacher generated against its complete original prefix and private
+reference. The shorter student prefix is a declared context transformation; it is
+not claimed to have generated those original responses.
+
+The projection can remove only entire original `reasoning_content` fields. Actions,
+observations, assistant content and final answer stay unchanged. Substantive actual
+reasoning, fresh replay, native checks, full public/factual quality, lineage, masks,
+stop and student budgets remain mandatory. A self-consistent erroneous keep decision
+can retain a false claim; a bad omission can destroy useful reasoning. Neither is an
+acceptance oracle. Technical failures retain partial selector outputs/costs, receive
+no retry or default decision, and leave the candidate view unstarted while the control
+still runs. Source generation is counted once; every selector/review call is factory
+cost. The selector has at most60 calls,2048 tokens/120 seconds each and1800 seconds
+overall, with complete-context refusal instead of evidence truncation.
+
+This implementation is diagnostic-only and is not an ordinary factory retention
+setting. It requires new frozen official CPU/context/serving checks and a fresh
+registered comparison; existing source14 format proof does not cover this new schema.
+Every source/view is permanently unqualified, with no SFT export or later promotion.
+Completed raw records cannot be inputs. CLI:
+`python -m scripts.trajectories.causal_retention_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
+
 The [guidance-strength diagnostic](../../../scripts/trajectories/guidance_strength_diagnostics.py)
 compares full-reference and generated-instruction teaching on at most six common
 frozen IDs with at most two task-arm workers. Both arms share every other generation
