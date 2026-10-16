@@ -569,11 +569,9 @@ def test_student_transcoding_does_not_drop_native_final_reasoning() -> None:
         "content": "Fixed the behavior; selected tests passed.",
     }
     converted, transformations = natural_student_messages([final])
-    assert converted[0]["content"] == (
-        "<|channel>thought\n" + final["reasoning_content"] + "\n<channel|>" + final["content"]
-    )
+    assert converted[0]["content"] == final["content"]
     assert converted[0]["reasoning_content"] == final["reasoning_content"]
-    assert transformations[0]["operation"] == "final_native_reasoning_channel"
+    assert transformations[0]["operation"] == "final_native_reasoning_template"
 
 
 @pytest.fixture

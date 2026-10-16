@@ -8,6 +8,7 @@ from typing import Any
 
 from unidiff import PatchSet
 
+from gemma4_agent.trajectories.budgets import apply_gemma_template
 from gemma4_agent.trajectories.contracts import digest, write_json
 from gemma4_agent.trajectories.verifier import read_patch
 
@@ -38,7 +39,8 @@ def encoding_errors(record: dict[str, Any]) -> list[str]:
 
 def observation_mask_errors(record: dict[str, Any], tokenizer: Any) -> list[str]:
     """Locate literal observation bodies independently of assistant prefix spans."""
-    text = tokenizer.apply_chat_template(
+    text = apply_gemma_template(
+        tokenizer,
         record["messages"],
         tools=record["tools"],
         tokenize=False,
@@ -74,7 +76,8 @@ def reasoning_mask_errors(
     from gemma4_agent.trajectories.budgets import gemma_messages
 
     messages = gemma_messages(record["messages"])
-    text = tokenizer.apply_chat_template(
+    text = apply_gemma_template(
+        tokenizer,
         messages,
         tools=record["tools"],
         tokenize=False,
@@ -96,14 +99,16 @@ def reasoning_mask_errors(
             continue
         if not reasoning:
             continue
-        prefix = tokenizer.apply_chat_template(
+        prefix = apply_gemma_template(
+            tokenizer,
             messages[:index],
             tools=record["tools"],
             tokenize=False,
             add_generation_prompt=True,
             enable_thinking=True,
         )
-        completion = tokenizer.apply_chat_template(
+        completion = apply_gemma_template(
+            tokenizer,
             messages[: index + 1],
             tools=record["tools"],
             tokenize=False,

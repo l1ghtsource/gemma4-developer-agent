@@ -1214,6 +1214,18 @@ messages, declarations, provenance, actual token IDs, labels and a loss mask.
 Only assistant intentions/actions/final responses have targets. Real observations
 remain masked even when the Gemma template embeds them inside a model turn.
 
+The pinned Gemma template emits native reasoning only on tool-call messages and
+strips thought markup placed inside ordinary content. The serializer retains final
+`reasoning_content` as its original separate field. For prefixes containing final
+reasoning, `apply_gemma_template` supplies a template copy with the single tool-call
+restriction removed from the existing thought-channel branch. It preserves the
+last-user guard, all other template text, actual channel/token IDs and original
+message fields; it never changes installed tokenizer files. An unfamiliar or
+ambiguous template refuses. Context counting, loss-mask construction and independent
+mask audits use this same declared adapter. Its output is a local serialization
+profile, not claimed byte identity with the unadapted template. Historical exports
+and their verdicts are not rewritten or requalified.
+
 The L4 estimate uses `0.0289 × output + 0.00069 × new_prompt + 0.000055 × prompt`
 plus actual replay tool time. Teacher/compressor costs are recorded separately.
 For the 12-hour/120-task objective retain 7200 seconds reserve; check aggregate

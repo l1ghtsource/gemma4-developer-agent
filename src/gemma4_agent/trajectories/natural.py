@@ -248,11 +248,10 @@ def natural_student_messages(
                 }
             )
         elif not message.get("tool_calls") and reasoning:
-            message["content"] = "<|channel>thought\n" + reasoning + "\n<channel|>" + content
             transformations.append(
                 {
                     "message_index": index,
-                    "operation": "final_native_reasoning_channel",
+                    "operation": "final_native_reasoning_template",
                     "native_reasoning_characters": len(reasoning),
                 }
             )

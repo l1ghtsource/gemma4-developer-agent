@@ -20,6 +20,27 @@ def gemma_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return serialized
 
 
+def apply_gemma_template(tokenizer: Any, messages: list[dict[str, Any]], **kwargs: Any) -> Any:
+    """Render original final reasoning through Gemma's existing thought-channel branch."""
+    if any(
+        message.get("role") == "assistant"
+        and not message.get("tool_calls")
+        and (message.get("reasoning") or message.get("reasoning_content"))
+        for message in messages
+    ):
+        template = getattr(tokenizer, "chat_template", None)
+        if isinstance(template, str):
+            guard = "if thinking_text and loop.index0 > ns_turn.last_user_idx and message.get('tool_calls')"
+            if template.count(guard) != 1:
+                raise ValueError(
+                    "Gemma final reasoning requires the pinned thought-channel template"
+                )
+            kwargs["chat_template"] = template.replace(
+                guard, "if thinking_text and loop.index0 > ns_turn.last_user_idx"
+            )
+    return tokenizer.apply_chat_template(messages, **kwargs)
+
+
 def tokens(
     tokenizer: ChatTokenizer,
     messages: list[dict[str, Any]],
@@ -28,7 +49,8 @@ def tokens(
     prompt: bool = False,
 ) -> int:
     serialized = gemma_messages(messages)
-    value = tokenizer.apply_chat_template(
+    value = apply_gemma_template(
+        tokenizer,
         serialized,
         tools=tools,
         tokenize=True,
@@ -53,7 +75,8 @@ def training_encoding(
     serialized = gemma_messages(messages)
 
     def render(prefix: list[dict[str, Any]], *, prompt: bool = False) -> str:
-        return tokenizer.apply_chat_template(
+        return apply_gemma_template(
+            tokenizer,
             prefix,
             tools=tools,
             tokenize=False,
@@ -93,6 +116,7 @@ def training_encoding(
             for identifier, selected in zip(identifiers, mask, strict=True)
         ],
         "chat_template_kwargs": {"enable_thinking": True},
+        "chat_template_adapter": "final_reasoning_field_v1",
         "assistant_target_tokens": sum(mask),
     }
 
