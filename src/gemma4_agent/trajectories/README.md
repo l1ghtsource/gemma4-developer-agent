@@ -112,6 +112,24 @@ matching digest does not authenticate its source. Consistent synthetic metadata 
 pass, including empty output or failed commands; that proves neither observation
 origin, base identity, atomic execution state nor factual support. Public exposure of
 receipts and any collector or execution binding need separately declared protocols.
+
+`revision_config.parse_bounded_git_config` separately checks one supplied config
+file without I/O or Git execution. Its deliberately narrow ASCII syntax permits
+one lower-case `[core]` section, explicit `repositoryformatversion=0`, boolean
+`filemode`, and `bare=false`; optional values are boolean `logallrefupdates`,
+`autocrlf` in `false|true|input`, and `eol` in `lf|crlf|native`. It retains the
+original bytes (at most 4096) and ordered explicit values, including normalization
+settings; absent optional values stay absent. LF/CRLF, blank lines and horizontal
+spacing are supported. Unknown sections/keys/values, duplicates, comments, quoting,
+escapes, continuations and implicit booleans cause a technical `ValueError`, even
+when valid in general Git syntax. Nothing is stripped or rewritten. This is a
+single-file syntax profile, not effective configuration, helper confinement or a
+collector admission decision. Other config sources/environment, attribute and
+ignore semantics, file origin/ownership, symlinks, submodules and mutable repository
+state remain outside this check. Parsing self-supplied bytes provides no observation
+authenticity or revision support. A collector still needs a separate original-state
+semantics and lifecycle contract; no collector calls this parser today.
+
 Original and replay ledgers, workspace guards, eligibility, identity and loss masks
 are recomputed; per-record manual selection is not an export stage.
 
