@@ -74,6 +74,12 @@ earlier context, not additional command results to merge or choose implicitly.
 This check proves the selected visible error text only; it does not prove a revision,
 another clause or the semantic identity of the command described by the assertion.
 Those relationships still need the actual earlier evidence and independent review.
+For an explicit base-revision qualification, compile the exception and account for
+the revision clause separately. Earlier observed revision evidence must link to the
+same execution. A supplied expected base, execution before the first visible edit,
+matching symptoms or compatible source text does not establish the actual revision.
+If that clause lacks support, refuse the original fragment even when its exception
+probe passes. An unqualified exception statement does not require a revision claim.
 Distinguish observed exceptions from a command merely
 printing example text by reading the preceding actual command and its result.
 

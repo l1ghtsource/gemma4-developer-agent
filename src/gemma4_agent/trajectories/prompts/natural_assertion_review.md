@@ -53,6 +53,16 @@ a printed example does not establish execution. A successful edit result can
 establish an applied source change, not passing behavior. A complete visible test
 summary establishes its bounded count, not a missing shell pipeline exit status.
 
+Execution qualifications are separate factual obligations. An observed exception
+does not establish that the run used the stated base revision. Running before the
+first visible edit, matching an issue's symptoms or seeing compatible source text
+does not establish the actual revision either. A supplied base identifier states
+the expected revision; it is not an observation of the executed workspace. For an
+explicit base-revision claim, identify earlier observed revision evidence and its
+link to that same execution. If that evidence is absent, use unestablished even
+when the exception itself is established. An unqualified exception statement does
+not assert a revision and needs no additional revision claim invented for it.
+
 Nonfactual is for a question, uncertain navigation hypothesis, future plan, heading
 or limitation that asserts no additional observed fact. Judge separate declarative
 clauses separately: uncertainty elsewhere does not excuse an asserted definition.

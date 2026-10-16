@@ -142,6 +142,10 @@ Probe lists disabled by the legacy schema's zero-item limit stay unavailable in 
 complete profile, including earlier-message variants left in the legacy schema.
 This changes representation and the wire contract, not semantic certainty: complete
 entries and matching metadata do not prove every clause or repair a mistaken reviewer.
+The review policies require separate support for an explicit execution-revision
+qualification; the expected base and absence of visible edits are insufficient.
+This policy adds no revision collector, authenticated receipt or execution binding,
+and its semantic reliability needs fresh qualification.
 Review call counts, original assertion/evidence values and deterministic checks stay
 unchanged. The new format requires separate serving and fresh semantic qualification.
 These probes cover declared fact types, not complete semantic truth. CLI:
