@@ -514,6 +514,9 @@ must stop before per-task mining takes the runner lock.
 Build-cache maintenance reserves 80 GB normally and 20 GB when free space is below
 350 GiB. The worker capacity floor remains unchanged; frozen datasets, image archives
 and verification evidence are outside cache pruning.
+Workers wait below that floor and resume automatically when capacity recovers.
+The controller continues cache maintenance and reports free space while they wait;
+an explicit stop still terminates waiting workers without claiming more tasks.
 
 Shared image archive storage supports legacy archives and compact references:
 `python -m scripts.data_pipeline.image_archive_store pack --source IMAGE.tar.gz --store STORE`

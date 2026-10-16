@@ -705,3 +705,51 @@ def test_verified_baseline_priority_does_not_bypass_queue_holds_or_cooldowns(
     queue.finish(cold.task_id, "functional_quarantine", None, "functional evidence")
     assert queue.claim({warm.task_id}, preferred_task_ids={warm.task_id}) is None
     assert {row["state"] for row in queue.rows()} == {"pending", "functional_quarantine"}
+
+
+def test_low_capacity_waits_and_recovers_without_mutating_queue(
+    tmp_path: Path, candidate: Candidate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    queue.add(candidate)
+    before = queue.rows()
+    stop = threading.Event()
+    free = [199]
+    observed = []
+    monkeypatch.setattr(
+        mass_verification.shutil, "disk_usage", lambda _: SimpleNamespace(free=free[0] * 1024**3)
+    )
+
+    def recover(timeout: float | None = None) -> bool:
+        assert timeout == 10
+        observed.append(json.loads((tmp_path / "capacity-stop.json").read_text()))
+        free[0] = 201
+        return False
+
+    monkeypatch.setattr(stop, "wait", recover)
+    assert mass_verification.wait_for_capacity(tmp_path, 200, stop)
+    assert observed[0]["automatic_resume"] is True
+    assert observed[0]["available_gib"] == 199
+    assert not (tmp_path / "capacity-stop.json").exists()
+    assert queue.rows() == before
+
+
+@pytest.mark.parametrize("stop_kind", ["event", "marker"])
+def test_capacity_wait_honors_shutdown_without_claiming_jobs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stop_kind: str
+) -> None:
+    stop = threading.Event()
+    monkeypatch.setattr(
+        mass_verification.shutil, "disk_usage", lambda _: SimpleNamespace(free=199 * 1024**3)
+    )
+
+    def shutdown(timeout: float | None = None) -> bool:
+        if stop_kind == "event":
+            stop.set()
+            return True
+        (tmp_path / "stop-after-active-jobs").touch()
+        return False
+
+    monkeypatch.setattr(stop, "wait", shutdown)
+    assert not mass_verification.wait_for_capacity(tmp_path, 200, stop)
+    assert not (tmp_path / "queue.sqlite3").exists()

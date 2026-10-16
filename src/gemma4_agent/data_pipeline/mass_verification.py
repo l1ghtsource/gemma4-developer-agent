@@ -861,6 +861,29 @@ def process_job(
     )
 
 
+def wait_for_capacity(output: Path, minimum_free_gib: int, stop: threading.Event) -> bool:
+    while not stop.is_set() and not (output / "stop-after-active-jobs").exists():
+        available = shutil.disk_usage(output).free
+        if available >= minimum_free_gib * 1024**3:
+            (output / "capacity-stop.json").unlink(missing_ok=True)
+            return True
+        write_json(
+            output / "capacity-stop.json",
+            {
+                "reason": "disk_capacity",
+                "state": "waiting",
+                "minimum_free_gib": minimum_free_gib,
+                "available_gib": round(available / 1024**3, 2),
+                "automatic_resume": True,
+                "queue_preserved": True,
+                "updated": time.time(),
+            },
+        )
+        if stop.wait(timeout=10):
+            return False
+    return False
+
+
 def run_mass(
     source: Path,
     output: Path,
@@ -1041,13 +1064,9 @@ def run_mass(
             while True:
                 if stop_workers.is_set() or (output / "stop-after-active-jobs").exists():
                     return
-                network_available = network.healthy()
-                if shutil.disk_usage(output).free < minimum_free_gib * 1024**3:
-                    write_json(
-                        output / "capacity-stop.json",
-                        {"reason": "disk_capacity", "minimum_free_gib": minimum_free_gib},
-                    )
+                if not wait_for_capacity(output, minimum_free_gib, stop_workers):
                     return
+                network_available = network.healthy()
                 held = held_runtime_tasks(output) if rolling_dependencies else set()
                 job = queue.claim(held, lane=lane, preferred_task_ids=preferred_tasks)
                 if job is None:
@@ -1172,6 +1191,9 @@ def run_mass(
                     report["baseline_priority_tasks"] = len(preferred_tasks)
                     report["active_worker_loops"] = sum(not future.done() for future in futures)
                     report["failed_worker_loops"] = len(failures)
+                    available_gib = shutil.disk_usage(output).free / 1024**3
+                    report["available_gib"] = round(available_gib, 2)
+                    report["waiting_for_disk_capacity"] = available_gib < minimum_free_gib
                     report["miner_paused"] = (output / "stop-after-active-jobs").exists()
                     report["dependency_mode"] = (
                         "per_task" if rolling_dependencies else "audited_batch"
