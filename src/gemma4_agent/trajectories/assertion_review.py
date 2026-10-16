@@ -72,9 +72,13 @@ def assertion_review_request(
     scope_plan: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Separate original evidence from untrusted discourse and compiler decisions."""
+    from gemma4_agent.trajectories.assertion_language import literal_navigation_hypothesis
     from gemma4_agent.trajectories.factual_stage import evidence_brief_request
 
     context = assertion_scope_context(messages, message_index)
+    for assertion in context["assertions"]:
+        if literal_navigation_hypothesis(assertion["text"]):
+            assertion["nonfactual_syntax"] = "path_only_navigation_hypothesis_v1"
     sources = json.loads(evidence_brief_request(messages, message_index)[1]["content"])[
         "brief_sources"
     ]
@@ -117,7 +121,11 @@ def validate_assertion_review(
         row["source_id"] for row in expected
     ]:
         raise ValueError("Assertion review omitted, duplicated or reordered an original fragment")
-    for row in review.assessments:
+    from gemma4_agent.trajectories.assertion_language import literal_navigation_hypothesis
+
+    for row, original in zip(review.assessments, expected, strict=True):
+        if literal_navigation_hypothesis(original["text"]) and row.status != "nonfactual":
+            raise ValueError("Path-only navigation hypothesis is outside factual assertion scope")
         if row.status in {"supported", "contradicted"} and not row.evidence:
             raise ValueError("Assertion support or contradiction needs actual earlier evidence")
         if row.evidence:

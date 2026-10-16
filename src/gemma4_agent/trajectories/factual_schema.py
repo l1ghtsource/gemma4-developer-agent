@@ -95,8 +95,10 @@ def bind_probe_sources(
     messages: list[dict[str, Any]],
     assertion_text: str,
     prefix_operations: list[dict[str, Any]],
+    *,
+    bind_exit_results: bool = False,
 ) -> list[dict[str, Any]]:
-    from gemma4_agent.trajectories.execution_facts import bind_exception_sources
+    from gemma4_agent.trajectories.execution_facts import bind_completed_result_sources
     from gemma4_agent.trajectories.language_facts import comparison_candidates
     from gemma4_agent.trajectories.prefix_facts import bind_prefix_sources
 
@@ -109,7 +111,9 @@ def bind_probe_sources(
     return [
         bound
         for selected in bind_signature_sources(variant, headers, messages, assertion_text)
-        for execution in bind_exception_sources(selected, messages, assertion_text)
+        for execution in bind_completed_result_sources(
+            selected, messages, assertion_text, bind_exit_results=bind_exit_results
+        )
         for bound in bind_prefix_sources(execution, prefix_operations, assertion_text)
     ]
 

@@ -4,6 +4,10 @@ Earlier original assistant language is separately supplied as untrusted discours
 context to resolve what a phrase refers to. It is never evidence that a factual
 assertion is true and cannot be cited as proof. No proposed action, compiler verdict
 or critic brief is available. Your answer is a fallible judgment, never a rewritten solve.
+The path_only_navigation_hypothesis_v1 syntax marker identifies only an elliptical
+relative Python-path guess such as "In module.py probably." with no implementation
+predicate. That fragment is nonfactual. The marker supplies no evidence that the path
+exists, contains a symbol or has any behavior; other clauses keep their original checks.
 
 independent_scope_questions, when supplied, are fallible verification questions
 planned separately without user/tool evidence. They describe possible claimed

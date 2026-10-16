@@ -2,6 +2,8 @@ Audit one actual model response at its generation boundary. Return PrefixVerdict
 using only the supplied original issue, prior_actual_messages and pending_generated_message.
 The pending action has not executed. Its result, all future steps and private reference
 data are unavailable. For a final answer, the supplied prefix contains all executed tools.
+This data method disallows pending Git history reads, including `git log`, `git show`
+and `git blame`. Source-grounded reasoning does not authorize a disallowed action.
 Message indices are explicit metadata, not future evidence. Keep rejection clauses
 focused on the actual problem and its earlier evidence; do not repeat whole blocks.
 If independent_evidence_notes is supplied, it describes earlier public sources

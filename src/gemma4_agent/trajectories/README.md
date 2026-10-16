@@ -182,6 +182,15 @@ Unpaired, refused, ambiguous or malformed results remain technical errors. The
 legacy single-result path remains unchanged for metadata without the new binding.
 Matching output text proves neither that an exception was raised rather than printed,
 nor a base revision or every clause of the assertion; independent reviews remain required.
+When paired completed commands are available, the complete compilation profile requires
+explicit selected-result binding for numeric exit probes. The original asserted integer stays wire-valid even when wrong;
+runtime compares only the selected uniquely paired tool result's typed exit_code.
+Other earlier results remain context and cannot rescue it. Printed status text and a
+pipeline component's status do not replace the actual tool status. Selection does
+not prove the language's semantic command referent or revision qualifier. The plain
+legacy wire and runtime path without execution_source_id retain their previous behavior.
+Unpaired flat-observation fixtures keep that legacy profile and establish no command
+identity; actual collected records still require complete action/result lineage.
 With independent assertion review enabled, the main compiler emits one ordered
 `compiled_assertions` entry per original fragment. The wire binds each position and
 identity. A probe entry retains its checks and optional supported fact; other entries
@@ -209,10 +218,22 @@ This policy adds no revision collector, authenticated receipt or execution bindi
 and its semantic reliability needs fresh qualification.
 The main compiler also receives the already validated evidence-blind scope questions.
 Producer and auditor bind those questions to the same original ordered fragments;
-independent support/refusal judgments and explanations remain withheld. Questions
-are fallible language metadata, never proof or student targets. This adds no calls.
+independent explanations and refusal judgments remain withheld. Validated independently
+supported IDs additionally constrain decoder coverage: the main compiler must represent
+the fact or refuse it explicitly, rather than silently mark it nonfactual. Those IDs are
+coverage metadata, not evidence or truth proof; all original main and independent vetoes
+remain. Questions are fallible language metadata, never proof or student targets. This adds no calls.
 Review call counts, original assertion/evidence values and deterministic checks stay
 unchanged. The new format requires separate serving and fresh semantic qualification.
+The closed [path-only navigation syntax](assertion_language.py) treats only an elliptical
+relative Python-path guess, with no implementation predicate, as nonfactual. Its wire
+and runtime agree; adding an asserted definition, behavior or other clause leaves that
+closed category. An uncertainty word alone does not exempt arbitrary factual language.
+The [literal history-action guard](history_reads.py) refuses recognized git log/show/blame
+invocations before execution and selection, independently of a critic's fallible policy
+judgment. This is a bounded data-source rule, not general shell/interpreter mediation;
+unsupported forms and arbitrary private-source access are not proven absent by it.
+Native isolation/object checks and all semantic admission requirements remain mandatory.
 These probes cover declared fact types, not complete semantic truth. CLI:
 `python -m scripts.trajectories.natural --root PARENT --output FROZEN_RUN --policies POLICIES`.
 The output registration pins source/policy bytes, settings, parent manifest, IDs and

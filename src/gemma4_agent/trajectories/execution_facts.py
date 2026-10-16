@@ -6,6 +6,7 @@ from typing import Any
 from gemma4_agent.trajectories.factual import (
     FactualClaim,
     FactualRejection,
+    asserted_exit_codes,
     assertion_quote,
     command_observation,
     fact_evidence_sources,
@@ -57,22 +58,45 @@ def completed_command_sources(messages: list[dict[str, Any]]) -> list[dict[str, 
     return sources
 
 
-def bind_exception_sources(
-    variant: dict[str, Any], messages: list[dict[str, Any]], assertion_text: str
+def has_execution_identities(messages: list[dict[str, Any]]) -> bool:
+    return any("tool_call_id" in row or row.get("tool_calls") for row in messages)
+
+
+def bind_completed_result_sources(
+    variant: dict[str, Any],
+    messages: list[dict[str, Any]],
+    assertion_text: str,
+    *,
+    bind_exit_results: bool = False,
 ) -> list[dict[str, Any]]:
-    """Bind an asserted exception separately from one selected completed command result."""
+    """Bind an original exception or exit value to one selected completed result."""
     fields = variant["properties"]
-    quotes = asserted_exception_quotes(assertion_text)
-    if fields["kind"]["const"] != "tool_exception" or not quotes:
+    kind = fields["kind"]["const"]
+    quotes = (
+        asserted_exception_quotes(assertion_text)
+        if kind == "tool_exception"
+        else [assertion_text]
+        if bind_exit_results
+        and kind == "tool_exit"
+        and len(asserted_exit_codes(assertion_text)) == 1
+        else []
+    )
+    if not quotes:
         selected = deepcopy(variant)
         selected["properties"]["execution_source_id"] = {"type": "string", "const": ""}
         return [selected]
     index = fields["message_index"]["const"]
+    sources = completed_command_sources(messages[:index])
+    if kind == "tool_exit" and not sources and not has_execution_identities(messages[:index]):
+        # Preserve the existing flat-observation profile; it supplies no command identity.
+        selected = deepcopy(variant)
+        selected["properties"]["execution_source_id"] = {"type": "string", "const": ""}
+        return [selected]
     evidence = [
         number for number, row in enumerate(messages[:index]) if row["role"] in {"user", "tool"}
     ]
     variants = []
-    for source in completed_command_sources(messages[:index]):
+    for source in sources:
         selected = deepcopy(variant)
         props = selected["properties"]
         props["source_quote"] = {"type": "string", "enum": quotes}
@@ -86,14 +110,31 @@ def bind_exception_sources(
     return variants
 
 
-def validate_exception_result(
+def validate_exit_result(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compare the asserted integer with only the selected tool's actual exit status."""
+    original = assertion_quote(claim, messages)
+    if (
+        claim.kind != "tool_exit"
+        or claim.source_quote != original
+        or type(claim.expected_exit_code) is not int
+        or asserted_exit_codes(original) != [claim.expected_exit_code]
+    ):
+        raise ValueError("Exit probe changed or omitted the original asserted integer")
+    source, result = selected_completed_result(claim, messages)
+    if result["exit_code"] != claim.expected_exit_code:
+        raise FactualRejection("Asserted exit code contradicts the selected command result")
+    return {
+        "exit_code": result["exit_code"],
+        "execution_source_id": source["source_id"],
+        "source_message_index": source["message_index"],
+        "tool_call_id": source["tool_call_id"],
+        "scope": "Selected tool status only; not a pipeline component status, semantic command referent or revision identity",
+    }
+
+
+def selected_completed_result(
     claim: FactualClaim, messages: list[dict[str, Any]]
-) -> dict[str, Any]:
-    """Compare the original asserted text with one explicitly bound completed result only."""
-    if claim.kind != "tool_exception":
-        raise ValueError("Explicit command-result binding requires a named-exception probe")
-    if claim.source_quote not in asserted_exception_quotes(assertion_quote(claim, messages)):
-        raise ValueError("Exception probe changed or truncated the original asserted exception")
+) -> tuple[dict[str, Any], dict[str, Any]]:
     if claim.source_message_index not in claim.evidence_indices:
         raise ValueError("Selected command result is outside the declared earlier evidence")
     source = next(
@@ -105,8 +146,19 @@ def validate_exception_result(
         None,
     )
     if source is None or source["message_index"] != claim.source_message_index:
-        raise ValueError("Exception probe needs one uniquely paired earlier command result")
-    result = command_observation(messages[source["message_index"]])
+        raise ValueError("Probe needs one uniquely paired earlier command result")
+    return source, command_observation(messages[source["message_index"]])
+
+
+def validate_exception_result(
+    claim: FactualClaim, messages: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Compare the original asserted text with one explicitly bound completed result only."""
+    if claim.kind != "tool_exception":
+        raise ValueError("Explicit command-result binding requires a named-exception probe")
+    if claim.source_quote not in asserted_exception_quotes(assertion_quote(claim, messages)):
+        raise ValueError("Exception probe changed or truncated the original asserted exception")
+    source, result = selected_completed_result(claim, messages)
     output = result["stdout"] + "\n" + result["stderr"]
     if claim.source_quote not in asserted_exception_quotes(output):
         raise FactualRejection("Asserted exception is absent from the selected command output")

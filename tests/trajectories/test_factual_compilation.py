@@ -13,7 +13,7 @@ from gemma4_agent.trajectories.assertion_review import (
     validate_compiler_coverage,
 )
 from gemma4_agent.trajectories.contracts import CollectionConfig
-from gemma4_agent.trajectories.execution_facts import bind_exception_sources
+from gemma4_agent.trajectories.execution_facts import bind_completed_result_sources
 from gemma4_agent.trajectories.factual import (
     FactualClaim,
     FactualInventory,
@@ -69,9 +69,11 @@ def compiled_value() -> dict[str, Any]:
     claim = FactualClaim(
         message_index=4,
         claim_source_id="a4-content-0",
-        evidence_indices=[3],
+        evidence_indices=[1, 3],
         kind="tool_exit",
         source_quote="The command exited with code 1.",
+        execution_source_id="m3-command",
+        source_message_index=3,
         function_name="",
         expected_posonly=[],
         expected_regular=[],
@@ -377,7 +379,7 @@ def test_exception_result_field_is_closed_for_other_probe_types(kind: str) -> No
         },
     }
     before = deepcopy(variant)
-    bound = bind_exception_sources(variant, [], "The original assertion")
+    bound = bind_completed_result_sources(variant, [], "The original assertion")
     assert variant == before
     schema = {"anyOf": bound}
     validator = Draft202012Validator(schema)
@@ -556,7 +558,7 @@ def test_compiler_refuses_changed_scope_selectors_or_judgment_fields(
 
 
 @pytest.mark.parametrize("independent", [False, True])
-def test_producer_and_auditor_share_only_registered_scope_questions(
+def test_producer_and_auditor_share_scope_questions_and_bound_coverage_requirements(
     independent: bool,
     compilation_config: CollectionConfig,
     compilation_messages: list[dict[str, Any]],
@@ -574,6 +576,23 @@ def test_producer_and_auditor_share_only_registered_scope_questions(
 
     async def call_review(*args: Any, **kwargs: Any) -> dict[str, Any]:
         review_calls.append("producer")
+        stage = args[2]
+        stage.mkdir(parents=True)
+        (stage / "answer.txt").write_text(
+            json.dumps(
+                {
+                    "assessments": [
+                        {
+                            "claim_source_id": row["source_id"],
+                            "status": "supported" if index == 0 else "nonfactual",
+                            "evidence": [],
+                            "explanation": "ASSESSMENT_EXPLANATION_WITHHELD",
+                        }
+                        for index, row in enumerate(indexed_assertions(compilation_messages))
+                    ]
+                }
+            )
+        )
         return compiler_scope_plan
 
     def audit_review(*args: Any, **kwargs: Any) -> dict[str, Any]:
@@ -624,7 +643,45 @@ def test_producer_and_auditor_share_only_registered_scope_questions(
     payload = json.loads(requests[0][-1]["content"])
     if independent:
         assert payload["independent_scope_questions"] == compiler_scope_plan
+        assert payload["required_factual_disposition_ids"] == ["a4-content-0"]
+        assert "ASSESSMENT_EXPLANATION_WITHHELD" not in json.dumps(payload)
         assert review_calls == ["producer", "auditor"]
     else:
         assert "independent_scope_questions" not in payload
         assert review_calls == []
+
+
+def test_supported_fragment_requires_representation_but_still_allows_explicit_refusal(
+    compilation_config, compilation_messages, compiled_value
+):
+    request = complete_compilation_request(
+        compilation_config,
+        factual_request("fixture", compilation_messages, "policy", message_index=4),
+        required_factual_ids=["a4-content-0"],
+    )
+    schema = stage_response_format(compilation_config, request)["json_schema"]["schema"]
+    validator = Draft202012Validator(schema)
+    validator.validate(compiled_value)
+    changed = deepcopy(compiled_value)
+    changed["compiled_assertions"][0] = {
+        "claim_source_id": "a4-content-0",
+        "disposition": "nonfactual",
+    }
+    assert list(validator.iter_errors(changed))
+    changed["compiled_assertions"][0]["disposition"] = "unsupported"
+    validator.validate(changed)
+    assert changed["compiled_assertions"][1]["disposition"] == "nonfactual"
+
+
+@pytest.mark.parametrize(
+    "required", [["invented"], ["a4-content-0", "a4-content-0"], ["a4-content-1", "a4-content-0"]]
+)
+def test_decoder_coverage_cannot_borrow_or_reorder_another_fragment(
+    compilation_config, compilation_messages, required
+):
+    with pytest.raises(ValueError, match="original fragment order"):
+        complete_compilation_request(
+            compilation_config,
+            factual_request("fixture", compilation_messages, "policy", message_index=4),
+            required_factual_ids=required,
+        )

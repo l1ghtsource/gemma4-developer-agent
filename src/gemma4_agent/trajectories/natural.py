@@ -123,7 +123,9 @@ def public_tool_declarations(functions: dict[str, Any]) -> list[dict[str, Any]]:
 def check_observation_claims(prefix: list[dict[str, Any]], message: dict[str, Any]) -> None:
     """Reject narrow known false-proof patterns; this is not a complete semantic checker."""
     from gemma4_agent.trajectories.factual import public_strings
+    from gemma4_agent.trajectories.history_reads import check_history_action
 
+    check_history_action(message)
     available = "\n".join(
         value for m in prefix if m["role"] in {"user", "tool"} for value in public_strings(m)
     )

@@ -52,6 +52,7 @@ def complete_compilation_request(
     config: CollectionConfig,
     request: list[dict[str, str]],
     scope_plan: dict[str, Any] | None = None,
+    required_factual_ids: list[str] | None = None,
 ) -> list[dict[str, str]]:
     """Describe the output shape without copying the expanded decoder grammar into context."""
     if config.structured_output != "json_schema":
@@ -62,6 +63,12 @@ def complete_compilation_request(
         raise ValueError("Complete factual compilation exceeds the fragment limit")
     payload["output_schema"] = FactualCompilation.model_json_schema()
     payload["complete_assertion_compilation"] = True
+    payload["explicit_exit_result_binding"] = True
+    if required_factual_ids is not None:
+        original_ids = [row["source_id"] for row in payload["indexed_assertions"]]
+        if required_factual_ids != [i for i in original_ids if i in required_factual_ids]:
+            raise ValueError("Required compiler dispositions differ from original fragment order")
+        payload["required_factual_disposition_ids"] = list(required_factual_ids)
     if scope_plan is not None:
         from gemma4_agent.trajectories.assertion_scope import AssertionScopePlan
 
@@ -76,6 +83,9 @@ def complete_compilation_request(
         "probe or evidence/derivation inside that same entry. Unsupported and nonfactual are "
         "separate dispositions; do not classify intentions or questions as observed facts. "
         "An entry is metadata, not proof of every clause. Independent semantic vetoes remain."
+        " For required_factual_disposition_ids choose a factual probe/support representation or "
+        "an explicit unsupported refusal if you disagree; do not silently call those fragments "
+        "nonfactual. This decoder coverage requirement supplies no observations or truth proof."
     )
     result[-1]["content"] = json.dumps(payload, ensure_ascii=False)
     return result
@@ -110,6 +120,10 @@ def complete_compilation_schema(
         identifier = assertion["source_id"]
         variants = []
         for disposition in ["unsupported", "nonfactual", "probe", "supported_nonprobeable"]:
+            if disposition == "nonfactual" and identifier in payload.get(
+                "required_factual_disposition_ids", []
+            ):
+                continue
             body = {
                 "claim_source_id": {"type": "string", "const": identifier},
                 "disposition": {"type": "string", "const": disposition},
@@ -211,6 +225,15 @@ def parse_factual_inventory(
                 or body.claim_quote
             ):
                 raise ValueError("Compiled body differs from its original fragment identity")
+            if isinstance(body, FactualClaim) and body.kind == "tool_exit":
+                from gemma4_agent.trajectories.execution_facts import has_execution_identities
+
+                if not body.execution_source_id and has_execution_identities(
+                    messages[: body.message_index]
+                ):
+                    raise ValueError(
+                        "Complete exit probe needs an explicitly selected command result"
+                    )
         if isinstance(row, CompiledProbe):
             claims.extend(row.claims)
             if row.fact is not None:

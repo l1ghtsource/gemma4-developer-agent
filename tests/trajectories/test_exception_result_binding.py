@@ -269,7 +269,7 @@ def test_legacy_metadata_keeps_its_original_multi_evidence_refusal(command_rows)
 
 def test_result_binding_cannot_bypass_another_probe_kind(command_rows):
     compiled = exception_claim(command_rows).model_copy(update={"kind": "tool_exit"})
-    with pytest.raises(ValueError, match="requires a named-exception probe"):
+    with pytest.raises(ValueError, match="original asserted integer"):
         validate_fact(compiled, command_rows)
 
 

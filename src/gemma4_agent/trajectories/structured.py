@@ -62,6 +62,8 @@ def stage_response_format(
             definitions["PublicFactQuote"], payload["brief_sources"]
         )
     if "evidence_sources" in payload and "assertions" in payload:
+        from gemma4_agent.trajectories.assertion_language import literal_navigation_hypothesis
+
         assessment_limit = schema["properties"]["assessments"].get("maxItems")
         if assessment_limit is not None and len(payload["assertions"]) > assessment_limit:
             raise ValueError("Assertion scope exceeds the declared assessment schema limit")
@@ -70,7 +72,12 @@ def stage_response_format(
         )
         variants = []
         for assertion in payload["assertions"]:
-            for status in ["supported", "contradicted", "unestablished", "nonfactual"]:
+            statuses = (
+                ["nonfactual"]
+                if literal_navigation_hypothesis(assertion["text"])
+                else ["supported", "contradicted", "unestablished", "nonfactual"]
+            )
+            for status in statuses:
                 variant = deepcopy(definitions["AssertionAssessment"])
                 variant["properties"]["claim_source_id"] = {
                     "type": "string",
@@ -152,6 +159,7 @@ def stage_response_format(
                     payload["public_trajectory"],
                     "\n".join(quotes),
                     payload.get("indexed_prefix_operations", []),
+                    bind_exit_results=payload.get("explicit_exit_result_binding", False),
                 )
             )
         if variants:
@@ -190,6 +198,7 @@ def stage_response_format(
                             payload["public_trajectory"],
                             row["text"],
                             payload.get("indexed_prefix_operations", []),
+                            bind_exit_results=payload.get("explicit_exit_result_binding", False),
                         )
                     )
                 variant = deepcopy(definitions["SupportedPublicFact"])

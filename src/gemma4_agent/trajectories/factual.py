@@ -266,9 +266,16 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
         raise ValueError("Fact cites unavailable, future or assistant evidence")
     evidence = [messages[index] for index in claim.evidence_indices]
     if claim.execution_source_id:
-        from gemma4_agent.trajectories.execution_facts import validate_exception_result
+        from gemma4_agent.trajectories.execution_facts import (
+            validate_exception_result,
+            validate_exit_result,
+        )
 
-        return validate_exception_result(claim, messages)
+        return (
+            validate_exit_result(claim, messages)
+            if claim.kind == "tool_exit"
+            else validate_exception_result(claim, messages)
+        )
     source_text = claim.source_quote
     if claim.kind in {"python_signature", "tool_exception", "python_prefix_order"}:
         source_evidence = evidence

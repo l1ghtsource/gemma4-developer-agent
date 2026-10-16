@@ -156,6 +156,19 @@ do not reinterpret those measurements as passing the full collection gates. The
 component contract is in the trajectory guide. Later training collection stays fresh
 and requires its actual factual, replay, provenance and complete quality checks.
 
+The guided comparisons [365](../../experiments/2026-10-16_365_guided-raw-native12/experiment.md)
+and [366](../../experiments/2026-10-16_366_guided-native-preparation2/experiment.md)
+retain full reference guidance and bounded native preparation for further research;
+their raw records remain quarantined. Self-contained reasoning is a separate current
+bottleneck: a diagnostic scan found explicit private-reference narration in original
+thought fields. Investigate the declared whole-thought omission variant without
+rewriting any generated words, actions, observations or final answer. Measure only
+fresh collection, require genuine retained reasoning and fresh unchanged-action
+replay, and retain every original source and omission manifest. This finite literal
+rule is not a general private-dependence detector or a substitute for factual/issue
+admission. Do not repair or promote completed raw records. The implementation and
+remaining quality limits belong to the trajectory guide.
+
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,
 4/6 versus3/6 and4/6 versus2/6 for fixed/adaptive respectively. These are diagnostic

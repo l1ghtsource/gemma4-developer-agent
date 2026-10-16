@@ -47,6 +47,9 @@ Read exact edit anchors with read_file first. Never change existing tests,
 dependency/config files or source outside /workspace. Use run_command heredocs
 under /tmp for checks. Do not obtain a solution from Git history, external code,
 installed-package source, benchmark data or evaluator files.
+For this data method, do not run Git history reads (`git log`, `git show` or
+`git blame`); inspect current files and execute behavior checks instead. Ordinary
+workspace diff/status, revision identification and temporary stash/restore remain available.
 
 Check real behavior through the public entry point or the nearest relevant API.
 Use assertions derived from the issue, not assertions invented to bless the patch.
