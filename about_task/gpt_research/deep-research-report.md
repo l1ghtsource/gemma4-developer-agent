@@ -187,9 +187,11 @@ strict contracts. Finish every outcome, owned cleanup and independent completed
 audit before deciding whether to retain it. A postlaunch input inspection found
 three identical-input/opposite-target pairs across the original/current contract
 union. Report their registered failures honestly; stochastic flips cannot validate
-a contradictory contract. A concrete consistent future contract awaits a new direct
-human decision because the inherited original56/23 requirement was explicit. Do not
-silently replace that gate or change historical labels. The current run continues.
+a contradictory contract. The human directly approved proposal8b685f30 for the
+consistent future69 factual/30 public contract. All original negative controls and
+other quality gates remain strict. This supersedes only the future original56/23
+readiness requirement; historical labels/results and current371 stay unchanged.
+The current run continues, and the contract approval does not authorize training.
 Separately design an online
 privileged-construction/public-continuation handoff in one workspace, with actual
 phase-specific model contexts, original actions/results, declared masking and genuine

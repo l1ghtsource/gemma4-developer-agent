@@ -75,6 +75,10 @@ under the diagnostics natural-pilot directory on both hosts. A separate future
 contract proposal8b685f30db0ad63adcbfb6503c576fb6275ae7cdec3acdb2691f6c13a0fa71c0
 preserves all28 original factual and13 public negatives, uses the existing corrected
 positives with sufficient context, and includes all current63/30 plus the six new
-mechanism controls. Its69/30 future targets remain strict. The request for a new
-direct human decision was delivered; silence is not approval. Only the mandatory
-future contract is at issue, not current371, historical results, training or scale.
+mechanism controls. Its69/30 future targets remain strict. The human directly
+approved the corrected contract in response to question
+call_c01506d08f4c44f5aeab8561d222af10. Separate immutable approval
+SHA256aedf91225123dd380783b193f2530a2afa24e028acfb8ce8ae61bfe7ef870336
+binds the exact proposal and contract. The question-time request remains false as
+recorded then. Approval supersedes only the mandatory future contract, with no
+change to current371, historical results, training or full1000 scale authority.
