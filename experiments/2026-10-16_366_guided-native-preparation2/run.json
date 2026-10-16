@@ -1,0 +1,204 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-16_366_guided-native-preparation2",
+  "status": "registered_raw_generation_diagnostic",
+  "registered_at_utc": "2026-10-16T13:16:50.186978+00:00",
+  "parent_exp": "2026-10-16_365_guided-raw-native12",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "eval_protocol": "external_dev",
+  "split_id": "training1000_v1_adaptive_setup_recovery2",
+  "hypothesis": "A bounded native preparation profile removes the two observed test-collection setup failures and improves complete student-budget native guided paths.",
+  "single_change": "Native preparation only: unchanged legacy versus bounded_native_v1. Both arms use full production-reference guidance, identical original tasks, bases, frozen source, model, budgets and native verifier.",
+  "dataset_sha256": "24197e568cf61ef410d76ce7867f4ce071a94ceb1e77bf7aae32c908903ae51a",
+  "split_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "task_ids_sha256": "2cbc742a434d8bab83778821658388a26ee407b3d6615112ab9ee45726768afe",
+  "health_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "health_scope": "Two development-exposed tasks selected prospectively from365 operational setup failures. Fixed denominator; no blind or population-yield claim.",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "arm_and_instance_id",
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": "Existing local server-v6 model directory; upstream weight revision/checksum not inferred.",
+  "git_commit": "ba861243c7ed6d8626ccb2ab3723c687f26a37eb",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "28e0d996a99a0ee5f49ce5c88ffeda015cac63349a4e4ae3d4d6ebc0498dfaa5",
+  "source_manifest": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-teaching-source-v7/manifest.json",
+  "source_files": 279,
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Offline teaching data-method comparison, not deployable solver evaluation.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "cv_v2 and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Registration"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Declared privileged teaching"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "f928941c6edd63c3859be5839fa510363002955d607055970f789da6512fc769",
+      "purpose": "Component contract"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "0d8878e4ff7f62e5df7effaf50433bc26896bf92232569be7637417ac664b7eb",
+      "purpose": "Current human-directed gate"
+    }
+  ],
+  "harness": {
+    "binding_status": "Before any model/native work, execution-registration freezes actual Python/SDK/runtime files, source, per-task snapshots/evidence/images, tokenizers, server argv/UID/CUDA/health and disk metadata. No upstream weight checksum inferred."
+  },
+  "hardware": {
+    "host": "stage-h200-node2",
+    "gpu": "H200",
+    "gpu_count": 4,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "effective_config": {
+    "temperature": 0.2,
+    "student": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "virtual_l4_seconds": 360,
+      "command_seconds": 60
+    },
+    "common_settings": {
+      "schema_version": "natural_reasoning_factory_v1",
+      "public_attempts": 2,
+      "response_tokens": 4096,
+      "reasoning_effort": "high",
+      "reasoning_allocation": "fixed",
+      "response_candidates": 1,
+      "factual_response_selection": false,
+      "factual_review_granularity": "trajectory",
+      "independent_evidence_brief": false,
+      "independent_assertion_review": false,
+      "protect_documented_options": true,
+      "attempt_seconds": 1800,
+      "minimum_reasoning_characters": 0,
+      "minimum_trajectory_reasoning_tokens": 64
+    },
+    "arms": {
+      "legacy": {
+        "schema_version": "natural_reasoning_factory_v1",
+        "public_attempts": 2,
+        "response_tokens": 4096,
+        "reasoning_effort": "high",
+        "reasoning_allocation": "fixed",
+        "response_candidates": 1,
+        "factual_response_selection": false,
+        "factual_review_granularity": "trajectory",
+        "independent_evidence_brief": false,
+        "independent_assertion_review": false,
+        "protect_documented_options": true,
+        "attempt_seconds": 1800,
+        "minimum_reasoning_characters": 0,
+        "minimum_trajectory_reasoning_tokens": 64,
+        "teaching_mode": "reference_solution"
+      },
+      "bounded_native_v1": {
+        "schema_version": "natural_reasoning_factory_v1",
+        "public_attempts": 2,
+        "response_tokens": 4096,
+        "reasoning_effort": "high",
+        "reasoning_allocation": "fixed",
+        "response_candidates": 1,
+        "factual_response_selection": false,
+        "factual_review_granularity": "trajectory",
+        "independent_evidence_brief": false,
+        "independent_assertion_review": false,
+        "protect_documented_options": true,
+        "attempt_seconds": 1800,
+        "minimum_reasoning_characters": 0,
+        "minimum_trajectory_reasoning_tokens": 64,
+        "teaching_mode": "reference_solution"
+      }
+    },
+    "native_preparation_profiles": {
+      "legacy": "legacy",
+      "bounded_native_v1": "bounded_native_v1"
+    },
+    "native_preparation_difference": {
+      "xdist_auto_workers": "2 for bounded profile; legacy unchanged",
+      "source_build": "Bounded profile builds an offline no-dependency wheel only for an explicitly declared missing SCM version file. Original project config is retained; no installed-source copy or invented version.",
+      "private_receipts": "Bounded profile retains original pyproject bytes, fixed commands/results and generated-file digest. These receipts are technical metadata, not solver observations or general state authentication."
+    }
+  },
+  "planned_tasks_per_arm": 2,
+  "planned_task_arm_outcomes": 4,
+  "research_input_freeze_and_live_execution_registration": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-native-preparation2-v1/registration.json",
+  "strict_prerequisites": {
+    "scope": "Raw teacher diagnostics are separate from full collection admission. The original56/23 and corrected63/30 quality calibrations remain failed; no gate is waived or claimed passed.",
+    "full_collection_training_qualification": false
+  },
+  "selection_rule": "Automatic first complete student-budget online path whose patch passes two fresh native repetitions. This is a diagnostic metric, not training admission; every record remains quarantined and cannot later be promoted after checker changes.",
+  "runtime_reserve_seconds": 7200,
+  "qualification_target_not_result": {
+    "full_cohort_tasks": 1000,
+    "desired_qualified_records": [
+      500,
+      600
+    ],
+    "population_yield_or_student_benefit_proven": false,
+    "targeted_recovery_study_not_population_estimate": true
+  },
+  "teacher_student_context_difference": "Hints remain in exact teacher provider requests and are omitted only from the student projection used for budget/mask audit. No SFT export. Context difference and native success do not establish reasoning truth or student benefit.",
+  "cost_planning": "Measure every fresh attempt and actual known/unknown provider usage. Calibration costs are separate. No dollar/L4-throughput claim; native-positive partial paths stay separate. No full1000 extrapolation from this development-exposed12.",
+  "authorization": {
+    "source": "Direct human chat instruction on2026-10-16 to improve teacher, source trajectories and acceptance continuously toward50\u201360percent of1000; no training/publishing/submission.",
+    "old_v41_v42_v43_v4_approvals_reused": false,
+    "scope": "One bounded adaptive two-task native-preparation comparison under direct human pipeline-improvement instruction. No training, publishing, submission, full1000 scale or reuse of consumed approvals."
+  },
+  "training_authorized": false,
+  "publishing_or_submission_authorized": false,
+  "results": null,
+  "search_budget": {
+    "task_arm_outcomes": 4,
+    "maximum_fresh_attempts": 8,
+    "maximum_model_requests": 480,
+    "per_arm_workers": 2,
+    "global_teacher_workers": 4,
+    "whole_study_wall_seconds": 14400,
+    "automatic_controller_retries": 0
+  },
+  "diagnostic_only": true,
+  "training_qualified_records": 0,
+  "qualified_dataset_export_authorized": false,
+  "replay_performed": false,
+  "eligibility_reassessed": false,
+  "private_expert_or_critic_calls": 0,
+  "technical_prerequisites": {
+    "prototype_result_sha256": "c5908bb789d68276539d2239752cf049d55b2a839c235e81792187ff9bb51171",
+    "prototype_controls": 8,
+    "maintained_runtime_result_sha256": "94dcba5f520cfc639e70a197c1a5a4a4bdc0240fec6c0b28f4d46ac5457d9bd7",
+    "maintained_runtime_control_groups": 3,
+    "mac_check": "2383 passed,3 skipped; split-check and pre-commit passed",
+    "scope": "Real repository packaging/tests/import executed only inside existing NativeSandbox. No teacher-quality or semantic claim from CPU checks."
+  }
+}
