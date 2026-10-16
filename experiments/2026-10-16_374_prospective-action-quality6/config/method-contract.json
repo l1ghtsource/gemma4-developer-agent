@@ -1,0 +1,16 @@
+{
+  "source_methods": [
+    "joint",
+    "prospective_action_guidance_v1"
+  ],
+  "common_actor_completion_limit": 8192,
+  "candidate_guide_completion_limit": 16384,
+  "guide_response_tokens": 2048,
+  "guide_call_limit": 60,
+  "guide_seconds": 120,
+  "prospective_proposals_never_execute": true,
+  "reference_derived_code_in_proposal_is_declared": true,
+  "all_actual_actor_outputs_and_results_retained": true,
+  "permanent_quarantine": true,
+  "future69_30_not_passed_or_waived": true
+}

@@ -240,8 +240,16 @@ online. The actor receives no separate reference artifact or guide rationale; an
 contain reference-derived production code. Proposals are declared private suggestions,
 never observations or proof. Preserve complete actor targets,
 source/student limits, all costs and strict future69/30 admission. Freeze/test the
-closed route/context/provider/SDK contract before a new bounded comparison. No
-completed record is reused or promoted; qualified corpus remains0.
+closed route/context/provider/SDK contract before a new bounded comparison. The new
+source21 proof completed22 synthetic controls and a7mockHTTP/3mockSDK/1context route
+with actual GLM/Gemma CPU encoding/masks/106107 and3319 unchanged pins. Local2731
+tests passed with3skips. These technical checks establish no model/native efficacy.
+The fresh [374 comparison](../../experiments/2026-10-16_374_prospective-action-quality6/experiment.md)
+is registered for the same first6 tasks,12 outcomes and permanent quarantine, with
+common actor completion8192 and separately counted candidate guide factory16384.
+Finish every started outcome, cleanup and new exact-source audit/semantic inspection
+before any next method decision. No completed record is reused or promoted;
+qualified corpus remains0.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,
