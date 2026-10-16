@@ -1283,3 +1283,70 @@ Keep bulk data on the node and synchronize only code and compact research eviden
 Unknown benchmark or teacher pretraining overlap remains explicit. The isolation
 claim is limited to declared evaluation owners and conservative public benchmark
 exclusions. No unseen-repository quality claim follows from this pilot.
+
+## Prospective private action guidance
+
+The completed [373 comparison](../../../experiments/2026-10-16_373_typed-construction-quality6/experiment.md)
+retains reference-guided patch capacity but rejects static construction/public
+continuation as the current collection winner. The new diagnostic-only
+prospective_action_guidance_v1 is implemented in [action_guidance.py](action_guidance.py)
+and [action_guidance_rollout.py](action_guidance_rollout.py). Its semantic efficacy,
+actual-serving route and qualified yield are unmeasured.
+
+One actor starts from the clean base in one existing NativeSandbox/SDK context.
+Before each actual action, a separate private guide receives the original reference
+and the actor's current complete public prefix. It proposes exactly one existing SDK
+function call and does not execute it. Its original provider response, reasoning,
+content, ID and cost remain private. Only the proposed function name and original
+bounded JSON-object argument string enter a temporary actor system addition. The
+actor receives no separate reference artifact or guide rationale; the action may
+contain reference-derived production code. This is declared privileged action
+conditioning, not public-only generation or an information-leakage guarantee.
+
+The guide sees no hidden tests, evaluator/native results, rejected attempts, critic
+feedback or future observations. Assistant discourse is fallible context. The
+[action guide](prompts/action_guide.md) and [actor](prompts/action_guided_actor.md)
+policies mark proposals as prospective suggestions, never observations or proof.
+The actor can follow, modify or ignore a suggestion and generates its own native
+thinking and actual SDK action. Only that actual action dispatches. All original
+actor fields, IDs, arguments and real observations remain in the public projection;
+there is no builder path, omitted actor reasoning, reconstructed thought or fake
+user/tool turn. A previous private suggestion is not appended to later requests.
+After one real submit, the final request uses the original public prefix and actual
+history without a new guide or temporary hint. No later tool action is allowed.
+
+Actor completions have a common8192 cap, including native thinking, arguments and
+final, with60 actor turns/SDK tools and the unchanged32768/8192/60s/360estimatedL4
+student limits. At least64 actual native thinking tokens and substantive quality
+remain required; final prose and synthetic filler cannot replace native reasoning.
+Private guide costs are additional factory work: at most60 calls,2048 completion
+per call,16384 total completion and120s per call, all including private reasoning.
+The whole source attempt remains bounded by1800s. This extra guide budget makes the
+comparison a system/cost comparison, not an isolated equal-compute prompt ablation.
+Exhausted/unknown/truncated/malformed guidance fails without unassisted fallback or
+response repair. Every partial request/response and its cost remain recorded.
+
+The private ledger binds each proposal, exact actor request, original provider
+message and actual SDK result. Independent audit recomputes every stage, separate
+actor/guide ceiling and captured provider/SDK identity. Pure consistency accepts
+self-supplied matching data; it proves neither trusted origin nor semantic truth.
+The source-specific audit_guided_action_generation must be used, not the old static
+hint or handoff auditor. Template counting retains the existing deep-copy GLM object
+arguments and guarded Gemma final-native-thinking serialization profile.
+
+[action_guidance_diagnostics.py](action_guidance_diagnostics.py) and its thin CLI
+compare exactly fresh joint/full-reference versus prospective guidance on the first
+one to six fixed source-order tasks, at most two attempts/task-method and two global
+workers. Common actor cap is8192; candidate guide cap is separate16384. The first
+complete student-budget/double-native source is fixed before any quality response.
+Then fresh unchanged-action replay, encoding/masks/stop, double native and unchanged
+public/factual checks run. Native-positive invalid/partial sources remain separate.
+Every source/view stays permanently accepted=false/training_qualified=false, with no
+SFT export or later promotion, even if every measured check passes. No ordinary
+full-factory, eligibility, private-expert or future strict69/30 gate is waived.
+
+Local tests use mocked HTTP/SDK/tokenizers and synthetic reasoning. Official frozen
+CPU tests with actual serving tokenizers and source/provider/SDK/encoding audits must
+precede a new real-model/native comparison. Freeze those technical results and a
+fresh bounded experiment before inference.
+This method supplies no training, full1000-scale, publishing or submission authority.

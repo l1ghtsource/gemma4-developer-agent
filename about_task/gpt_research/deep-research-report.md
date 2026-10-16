@@ -232,11 +232,13 @@ All727 calls are known. Genuine unsupported reasoning/content remains alongside
 scope disagreements and an original matching-timeout boundary. A candidate with10
 real public checks still emits zero native thinking, so leaving validation work
 alone is insufficient. Reject static construction as the current collection winner.
-Next implement prospective per-action private guidance: a reference-aware guide
+The next prospective per-action private guidance core, runtime and quarantined driver
+are now implemented with behavioral tests: a reference-aware guide
 proposes one existing SDK action without executing it, while one actor starts from
 clean base and generates genuine reasoning, observations, checks and corrections
-online. The actor sees no full reference or guide rationale; proposals are declared
-private suggestions, never observations or proof. Preserve complete actor targets,
+online. The actor receives no separate reference artifact or guide rationale; an action may
+contain reference-derived production code. Proposals are declared private suggestions,
+never observations or proof. Preserve complete actor targets,
 source/student limits, all costs and strict future69/30 admission. Freeze/test the
 closed route/context/provider/SDK contract before a new bounded comparison. No
 completed record is reused or promoted; qualified corpus remains0.

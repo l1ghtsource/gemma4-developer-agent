@@ -275,29 +275,43 @@ def test_new_preparation_profile_stays_private_and_does_not_qualify_raw_output(
     assert str(selected["preparation_directory"]) not in json.dumps(raw_diagnostic.state.calls)
 
 
-@pytest.mark.parametrize("method", ["online_handoff_v1", "online_handoff_v2"])
-def test_raw_handoff_dispatch_uses_its_phase_auditor_and_never_legacy_lineage(
+@pytest.mark.parametrize(
+    "method", ["online_handoff_v1", "online_handoff_v2", "prospective_action_guidance_v1"]
+)
+def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
     raw_diagnostic: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, method: Any
 ) -> None:
+    from gemma4_agent.trajectories import action_guidance_rollout as prospective
     from gemma4_agent.trajectories import teaching_handoff_rollout as handoff
 
     f = raw_diagnostic
     config, manifest = subject.validate_inputs(f.root)
     config.teacher_tokenizer = "fixture-teacher-tokenizer"
-    name = "construction_builder.md" if method == "online_handoff_v2" else "handoff_builder.md"
+    is_prospective = method == "prospective_action_guidance_v1"
+    name = (
+        "action_guide.md"
+        if is_prospective
+        else "construction_builder.md"
+        if method == "online_handoff_v2"
+        else "handoff_builder.md"
+    )
+    if is_prospective:
+        (f.policies / "action_guided_actor.md").write_text(
+            "private action-only proposal instruction"
+        )
     (f.policies / name).write_text("private explicit handoff policy")
     f.state.handoff = []
     f.state.audits = []
 
     async def rollout(*args: Any, **kwargs: Any) -> dict[str, Any]:
-        directory = args[7]
+        directory = args[8] if is_prospective else args[7]
         directory.mkdir(parents=True)
         f.state.handoff.append(
             {
                 "task": args[4],
                 "builder_policy": args[6],
                 "hint": kwargs["teaching_hint"].model_dump(),
-                "method": kwargs["method"],
+                "method": kwargs.get("method", method),
             }
         )
         (directory / "messages.json").write_text("[]")
@@ -308,12 +322,16 @@ def test_raw_handoff_dispatch_uses_its_phase_auditor_and_never_legacy_lineage(
         return {"error": None, "provider": {"usage_complete": True}, "tool_wall_s": 1.0}
 
     def audit(*args: Any, **kwargs: Any) -> dict[str, Any]:
-        f.state.audits.append({"task": args[2], "method": kwargs["method"]})
+        f.state.audits.append({"task": args[2], "method": kwargs.get("method", method)})
         return {"training_qualified": False, "phase_provenance": "mock"}
 
     monkeypatch.setattr(subject, "validate_inputs", lambda _: (config, manifest))
-    monkeypatch.setattr(handoff, "handoff_rollout", rollout)
-    monkeypatch.setattr(handoff, "audit_handoff_generation", audit)
+    if is_prospective:
+        monkeypatch.setattr(prospective, "action_guidance_rollout", rollout)
+        monkeypatch.setattr(prospective, "audit_guided_action_generation", audit)
+    else:
+        monkeypatch.setattr(handoff, "handoff_rollout", rollout)
+        monkeypatch.setattr(handoff, "audit_handoff_generation", audit)
     settings = NaturalSettings(
         public_attempts=1, attempt_seconds=1800, teaching_mode="reference_solution"
     )

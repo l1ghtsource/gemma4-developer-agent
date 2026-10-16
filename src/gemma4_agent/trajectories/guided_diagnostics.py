@@ -52,7 +52,9 @@ async def diagnose_guided_native_task(
     policies: Path,
     *,
     native_preparation: NativePreparationProfile = "legacy",
-    source_method: Literal["joint", "online_handoff_v1", "online_handoff_v2"] = "joint",
+    source_method: Literal[
+        "joint", "online_handoff_v1", "online_handoff_v2", "prospective_action_guidance_v1"
+    ] = "joint",
     source_completion_limit: Literal[8192] | None = None,
 ) -> dict[str, Any]:
     """Measure guided patch generation and budget loss; never export accepted training data."""
@@ -60,7 +62,12 @@ async def diagnose_guided_native_task(
     from transformers import AutoTokenizer
 
     require_guided_diagnostic_settings(settings)
-    if source_method not in {"joint", "online_handoff_v1", "online_handoff_v2"} or (
+    if source_method not in {
+        "joint",
+        "online_handoff_v1",
+        "online_handoff_v2",
+        "prospective_action_guidance_v1",
+    } or (
         source_method != "joint"
         and (settings.teaching_mode != "reference_solution" or source_completion_limit != 8192)
     ):
@@ -73,6 +80,11 @@ async def diagnose_guided_native_task(
         "teaching_mode": settings.teaching_mode,
         "source_method": source_method,
         "source_completion_limit": source_completion_limit,
+        "source_completion_scope": (
+            "actor_only_separate_private_guide16384"
+            if source_method == "prospective_action_guidance_v1"
+            else "all_source_completions"
+        ),
         "native_preparation_profile": native_preparation,
         "diagnostic_only": True,
         "training_qualified": False,
@@ -121,15 +133,20 @@ async def diagnose_guided_native_task(
             raise ValueError("Pinned Gemma tokenizer is unavailable")
         teacher_tokenizer = None
         builder_policy = None
+        actor_policy = None
         if source_method != "joint":
             builder_policy = (
                 policies
                 / (
-                    "construction_builder.md"
+                    "action_guide.md"
+                    if source_method == "prospective_action_guidance_v1"
+                    else "construction_builder.md"
                     if source_method == "online_handoff_v2"
                     else "handoff_builder.md"
                 )
             ).read_text()
+            if source_method == "prospective_action_guidance_v1":
+                actor_policy = (policies / "action_guided_actor.md").read_text()
             if not isinstance(hint, ReferenceSolutionHint) or not config.teacher_tokenizer:
                 raise ValueError(
                     "Handoff requires its complete reference and actual teacher tokenizer"
@@ -169,7 +186,34 @@ async def diagnose_guided_native_task(
                     await asyncio.to_thread(
                         sandbox.prepare, container, profile.get("prepare_commands", [])
                     )
-                    if source_method != "joint":
+                    if source_method == "prospective_action_guidance_v1":
+                        from gemma4_agent.trajectories.action_guidance_rollout import (
+                            action_guidance_rollout,
+                        )
+
+                        if (
+                            not isinstance(hint, ReferenceSolutionHint)
+                            or builder_policy is None
+                            or actor_policy is None
+                        ):
+                            raise ValueError(
+                                "Prospective action guidance lacks its original private policies/reference"
+                            )
+                        generated = await action_guidance_rollout(
+                            config,
+                            settings,
+                            sandbox,
+                            container,
+                            task,
+                            policy,
+                            builder_policy,
+                            actor_policy,
+                            directory,
+                            tokenizer,
+                            teacher_tokenizer,
+                            teaching_hint=hint,
+                        )
+                    elif source_method != "joint":
                         from gemma4_agent.trajectories.teaching_handoff_rollout import (
                             handoff_rollout,
                         )
@@ -216,7 +260,33 @@ async def diagnose_guided_native_task(
                 if not generated["error"]:
                     messages = json.loads((directory / "messages.json").read_text())
                     tools = json.loads((directory / "declared-tools.json").read_text())
-                    if source_method != "joint":
+                    if source_method == "prospective_action_guidance_v1":
+                        from gemma4_agent.trajectories.action_guidance_rollout import (
+                            audit_guided_action_generation,
+                        )
+
+                        if (
+                            not isinstance(hint, ReferenceSolutionHint)
+                            or builder_policy is None
+                            or actor_policy is None
+                        ):
+                            raise ValueError(
+                                "Prospective guidance binding changed before source audit"
+                            )
+                        proof = audit_guided_action_generation(
+                            config,
+                            settings,
+                            task,
+                            policy,
+                            builder_policy,
+                            actor_policy,
+                            hint,
+                            directory,
+                            tokenizer,
+                            teacher_tokenizer,
+                        )
+                        write_json(directory / "action-guidance-audit.json", proof)
+                    elif source_method != "joint":
                         from gemma4_agent.trajectories.teaching_handoff_rollout import (
                             audit_handoff_generation,
                         )
