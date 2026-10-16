@@ -456,3 +456,35 @@ def test_complete_request_refuses_scope_larger_than_independent_review_limit(
             compilation_config,
             factual_request("fixture", compilation_messages, "policy", message_index=4),
         )
+
+
+@pytest.mark.parametrize("disposition", ["unsupported", "nonfactual"])
+def test_current_nonprobe_fragment_cannot_borrow_an_earlier_assertions_probe(
+    disposition: str,
+    compilation_config: CollectionConfig,
+    compilation_messages: list[dict[str, Any]],
+    compiled_value: dict[str, Any],
+) -> None:
+    compilation_messages.append({"role": "assistant", "content": "The serializer uses a cache."})
+    request = complete_compilation_request(
+        compilation_config,
+        factual_request("fixture", compilation_messages, "policy", message_index=5),
+    )
+    schema = stage_response_format(compilation_config, request)["json_schema"]["schema"]
+    validator = Draft202012Validator(schema)
+    value = {
+        "compiled_assertions": [{"claim_source_id": "a5-content-0", "disposition": disposition}],
+        "extraction_notes": "Format metadata only; no factual acceptance established.",
+    }
+    validator.validate(value)
+    variants = schema["properties"]["compiled_assertions"]["prefixItems"][0]["anyOf"]
+    assert {row["properties"]["disposition"]["const"] for row in variants} == {
+        "unsupported",
+        "nonfactual",
+        "supported_nonprobeable",
+    }
+    prior = deepcopy(compiled_value["compiled_assertions"][0])
+    prior["claim_source_id"] = "a5-content-0"
+    prior["claims"][0].update(message_index=5, claim_source_id="a5-content-0")
+    value["compiled_assertions"] = [prior]
+    assert list(validator.iter_errors(value))

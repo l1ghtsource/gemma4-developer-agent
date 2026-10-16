@@ -138,6 +138,8 @@ fragment. The legacy inventory keeps its original128-item limits.
 The critic sees the compact output model and original indexed assertions. The expanded
 per-position source-bound grammar is generated separately for the decoder and audited
 from the same inputs; it is not duplicated into the critic's token context.
+Probe lists disabled by the legacy schema's zero-item limit stay unavailable in the
+complete profile, including earlier-message variants left in the legacy schema.
 This changes representation and the wire contract, not semantic certainty: complete
 entries and matching metadata do not prove every clause or repair a mistaken reviewer.
 Review call counts, original assertion/evidence values and deterministic checks stay

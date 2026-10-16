@@ -84,8 +84,16 @@ def complete_compilation_schema(
     legacy[-1]["content"] = json.dumps(payload, ensure_ascii=False)
     schema = stage_response_format(config, legacy)["json_schema"]["schema"]
     properties = schema["properties"]
-    probes = properties["claims"].get("items", {}).get("anyOf", [])
-    supported = properties["supported_nonprobeable"].get("items", {}).get("anyOf", [])
+    probes = (
+        properties["claims"].get("items", {}).get("anyOf", [])
+        if properties["claims"].get("maxItems") != 0
+        else []
+    )
+    supported = (
+        properties["supported_nonprobeable"].get("items", {}).get("anyOf", [])
+        if properties["supported_nonprobeable"].get("maxItems") != 0
+        else []
+    )
     positions = []
     for assertion in assertions:
         identifier = assertion["source_id"]
