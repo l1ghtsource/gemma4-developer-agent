@@ -223,7 +223,11 @@ leaving real validation/correction for the reference-free actor. It retains exac
 phase/provider/SDK audits, source and student budgets and permanent quarantine.
 Freeze a new official CPU route/actual-tokenizer proof before a separately registered
 fresh comparison; no old trace is repaired or promoted. Full future admission still
-requires strict69/30 and all other gates.
+requires strict69/30 and all other gates. The new [373 comparison](../../experiments/2026-10-16_373_typed-construction-quality6/experiment.md)
+is running once after14 new CPU controls and an actual-tokenizer mocked route passed.
+It compares fresh joint against typed construction on the same first6 tasks with
+common caps,12 outcomes and permanent quarantine. Finish every source/view, owned
+cleanup and a new exact-source completed audit before selecting a next method.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,
