@@ -57,3 +57,56 @@ CUDA4–7, runtime hashes, health and served-model checks passed. Registration r
 2286737 identify this attempt. All final counts, cost and quality conclusions remain
 pending actual completion, cleanup and a separate exact-source audit. The historical
 368 outputs and consumed approvals remain unchanged.
+
+All12 outcomes and separate exact-source analysis/semantic inspection completed.
+The full-reference control produced5/6 complete student-budget/native paths in9
+attempts, including3 first-attempt completions. All9 actual control patches passed
+native verification, but four are partial/invalid paths stopped by student budgets;
+keep native patch success separate from usable complete traces. Four selected paths
+replayed, encoded and passed double native. Every reached public/factual review
+refused dependence on private reference statements absent from the student prefix.
+The teacher actually received that reference: this is a distillation-context gap,
+not proof the teacher fabricated a reference or that all its observed-source claims
+were wrong. Neighboring prospective checks and supported enum annotations were
+correctly kept separate in the raw judgments. No whole-path quality acceptance exists.
+
+Shelfmark's selected original already contains a60-second command TimeoutExceeded.
+Fresh replay returns the same error for the same action; the unchanged checker
+refuses even matching timeouts. This is a retained technical boundary, not a new
+replay error or a failed native patch. Its later encoding/native/critic stages are
+unstarted. Code-review-graph has two native-positive patches but no complete source
+because generated-token budgets were exceeded. Neither case is counted as a semantic
+critic rejection or a ready sample.
+
+All6 bounded JSON instructions passed their original source/format binding with
+59–73 words and430–506 characters. The candidate still produced0/6 complete native
+paths in12 attempts. Django, code-review-graph and roborock lost source budgets;
+websocket hit the unobserved quoted-stdlib guard; shelfmark exhausted both4096-token
+responses entirely in reasoning. Guardrails has one budget failure and one complete
+path that fails the frozen native contract. Its reasoning quality, like the other
+candidate paths, was never reviewed after a native-qualified source. Preserve all
+partial failures and unstarted stages rather than call them six critic refusals.
+
+The [metrics](metrics.json) retain663 fully costed fresh calls, per-arm/stage costs,
+all matched capacity losses and zero unknown usage. The6 instruction calls are
+included once. Completion includes reported reasoning; do not add it again. Summed
+model-call wall includes queue/concurrency and is not GPU-hours, API price or real L4
+runtime. The independent analysis rechecked1348 pins and every actual provider/
+source/native/replay/mask/budget/preparation binding, with producer agreement and no
+structural audit errors. Inspection checked all12 outcomes,6 original instructions,
+21 source attempts and every reached rejection. Controller/outer/helper groups have
+exited and owned container labels are empty. A local preparer-generator syntax
+failure occurred before a preparer file, registration or helper existed; its receipt
+is preserved, and the separately completed final preparer/helper entered once.
+
+Reject the bounded short-instruction profile as the collection method under these
+budgets. Keep the strong reference-aware actor for the next prototype: a causally
+bounded semantic selection of whole original thinking fields, followed by unchanged
+action replay and all existing quality gates. This differs from367's insufficient
+finite literal filter. It must preserve substantive genuine reasoning, every action,
+observation, assistant content and final answer, with no replacement explanation or
+post-hoc reconstruction. Test new code and freeze fresh source/comparison inputs
+before any selector/native/model execution. Do not apply it to these completed
+records. Both arms have0 complete measured-check passes and remain permanently
+unqualified. No500–600/1000 yield, compression superiority, SFT readiness or student
+benefit follows from this small adaptive comparison.

@@ -168,14 +168,21 @@ and [366](../../experiments/2026-10-16_366_guided-native-preparation2/experiment
 retain full reference guidance and bounded native preparation for further research;
 their raw records remain quarantined. Self-contained reasoning is a separate current
 bottleneck. The completed [367 comparison](../../experiments/2026-10-16_367_guided-retention-quality6/experiment.md)
-rejects fixed literal thought omission as a sufficient collection method. Next test
-whether one short private investigation instruction, generated separately from the
-original issue and production reference, can preserve guided solve capacity while
-reducing reliance on unseen answer material. Keep all actual online thoughts/actions
-and final text, use fresh collection/replay and inspect every real rejection. Declare
-the teacher/student context difference and eventual training-context policy; a hint
-never supplies public factual evidence. Do not rewrite or promote completed records,
-weaken full-admission gates or infer student benefit from native success. The
+rejects fixed literal thought omission as a sufficient collection method. The fresh
+[368](../../experiments/2026-10-16_368_guidance-strength-quality6/experiment.md) and
+[369](../../experiments/2026-10-16_369_bounded-guidance-quality6/experiment.md)
+comparisons reject a short private investigation instruction as the selected
+collection method under current budgets. Its formatting is now checked; weak source
+capacity remains the issue. Retain the reference-aware actor and next implement a
+causally bounded semantic selection of whole original thinking fields, followed by
+fresh unchanged-action replay and full quality checks. Preserve useful actual
+reasoning about diagnosis, correction and checks; do not replace it with reconstructed
+explanations, remove actions/observations/final text or treat token reduction as
+quality. A fallible selector does not authenticate truth. Keep source budget failures,
+matching-timeout technical refusals and student-context private-reference dependence
+separate. Declare the teacher/student context difference. Freeze new source and a
+fresh bounded comparison before execution; never repair or promote completed raw
+records, weaken collection gates or infer student benefit from native success. The
 implementation and remaining quality limits belong to the trajectory guide.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
