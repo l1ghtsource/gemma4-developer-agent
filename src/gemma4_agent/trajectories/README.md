@@ -27,6 +27,32 @@ and action are generated together online; raw provider text becomes the target w
 no reconstructed annotations. Failed attempts remain recorded, and retries start
 fresh without privileged repair feedback.
 
+The opt-in `teaching_mode=reference_localization` is a separate offline distillation
+candidate. It supplies only the names of one to eight modified production files,
+derived from the training task's production reference. It supplies no hunks, source
+code, test patch or verifier feedback. The actual teacher request explicitly declares
+this private guidance; the provider journal retains it. Student messages keep the
+original issue/policy and unchanged online reasoning/actions/final. The independent
+auditor recomputes the hint from the original reference, binds its task/issue/source
+hashes, and checks every actual teacher request against the declared guided prefix.
+Export provenance labels this `privileged_localization_distillation`, with reference
+access and removal of teacher-only context declared. It is not a blind public solve.
+Hints provide navigation guidance, never factual evidence to the unchanged student
+prefix, full and factual reviews. Native checks, replay, targets and budgets remain
+mandatory. This candidate currently requires single-response generation; per-step
+resampling is not combined with it. Its yield and student benefit are unmeasured.
+
+The separate `reference_solution` profile supplies the complete production reference
+to the same online compact teacher. It keeps hidden tests and verifier outputs
+private, requires actual repository investigation, edits and checks, and labels the
+result `privileged_reference_distillation`. The auditor binds the complete original
+reference and every teacher request, while student-facing evidence remains the issue
+and real observations. Both guided modes declare reference access and teacher-only
+context removal. Neither is represented as a blind solve or qualified by CPU tests;
+the effect of guidance strength on native success, budget and accepted yield needs
+a matched fresh comparison. The current implementation does not splice two traces
+or rewrite generated reasoning.
+
 The actual compact path is replayed from clean base with unchanged reasoning/actions
 and newly executed observations. Original compact and replay patches each require
 two native checks. Public-prefix critics check each generated response against only

@@ -131,6 +131,24 @@ The user explicitly authorizes continuous sequential iterations and forbids new 
 until useful new reasoning data exists. Use only GPUs4–7. No training, publishing or
 submission is part of the current phase.
 
+On2026-10-16 the user redirected the collection method toward guided teachers and
+requested a target of500–600 qualified reasoning trajectories from the fixed1000
+tasks. This is a research target, not an observed yield or permission to lower
+quality requirements. The unassisted compact re-solve is not the selected collection
+method: its low native success, budget losses and fallible acceptance are separate
+bottlenecks. First compare weaker reference-derived guidance against a supported
+guided/retained-trace alternative on a frozen cohort with complete costs. Preserve
+actual online reasoning, real observations and final supervision, label privileged
+teaching and any teacher/student context difference, and re-execute transformed
+actions. Do not splice invented observations or post-hoc explanations into records.
+Measure expert success, compact native success, replay retention, qualified yield,
+rejection causes, diversity and cost per qualified record separately. Fix technical
+and false-positive rejections without accepting genuine unsupported claims. Keep the
+Git-observer/filesystem side branch outside this critical path. The direct request
+authorizes continued pipeline engineering and bounded registered collection-method
+experiments; old runs remain closed, strict56factual/23public prerequisites remain,
+and training still needs a qualified new corpus and separate explicit authorization.
+
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,
 4/6 versus3/6 and4/6 versus2/6 for fixed/adaptive respectively. These are diagnostic

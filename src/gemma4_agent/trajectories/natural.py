@@ -28,6 +28,13 @@ from gemma4_agent.trajectories.contracts import (
 from gemma4_agent.trajectories.provider import ProviderCapture
 from gemma4_agent.trajectories.sandbox import NativeSandbox, check_replay_tool_error
 from gemma4_agent.trajectories.structured import parse_stage_record
+from gemma4_agent.trajectories.teaching_hints import (
+    TeachingHint,
+    TeachingMode,
+    hint_mode,
+    require_hint_task,
+    teacher_generation_messages,
+)
 
 
 class NaturalSettings(StrictRecord):
@@ -45,9 +52,12 @@ class NaturalSettings(StrictRecord):
     attempt_seconds: int = Field(default=3600, ge=60, le=7200)
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
     minimum_trajectory_reasoning_tokens: int = Field(default=64, ge=1, le=512)
+    teaching_mode: TeachingMode = "unassisted"
 
     @model_validator(mode="after")
     def require_causal_assertion_scope(self) -> "NaturalSettings":
+        if self.teaching_mode != "unassisted" and self.response_candidates != 1:
+            raise ValueError("Guided teaching currently requires single-response generation")
         if self.independent_assertion_review and self.factual_review_granularity != "message":
             raise ValueError("Independent assertion review requires per-message factual scopes")
         return self
@@ -319,8 +329,12 @@ async def public_rollout(
     *,
     prefix_policy: str | None = None,
     factual_policy: str | None = None,
+    teaching_hint: TeachingHint | None = None,
 ) -> dict[str, Any]:
     """Generate reasoning jointly with actions online, before observing their results."""
+    require_teaching_mode(settings, teaching_hint)
+    if teaching_hint is not None:
+        require_hint_task(teaching_hint, task)
     if settings.response_candidates > 1 and not prefix_policy:
         raise ValueError("Registered response selection requires its public critic policy")
     if settings.factual_response_selection and (
@@ -357,7 +371,9 @@ async def public_rollout(
         async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
             for _turn in range(config.student.turns):
                 final = bool(ctx.patch_submitted)
-                request = public_generation_request(config, settings, messages, tools, final=final)
+                request = public_generation_request(
+                    config, settings, messages, tools, final=final, teaching_hint=teaching_hint
+                )
 
                 def normalize(raw: dict[str, Any], *, final: bool = final) -> dict[str, Any]:
                     return normalize_response(
@@ -538,8 +554,12 @@ def check_generation_lineage(
     config: CollectionConfig | None = None,
     prefix_policy: str | None = None,
     factual_policy: str | None = None,
+    teaching_hint: TeachingHint | None = None,
 ) -> None:
     """Bind every original thought/action to a response to exactly its public prefix."""
+    require_teaching_mode(settings, teaching_hint)
+    if teaching_hint is not None:
+        require_hint_task(teaching_hint, task)
     if messages[:2] != public_prefix(task, policy):
         raise ValueError("Public issue or policy differs from registered inputs")
     if settings.factual_response_selection and settings.response_candidates <= 1:
@@ -626,7 +646,9 @@ def check_generation_lineage(
     names = {tool["function"]["name"] for tool in tools}
     for index, call in zip(assistant_indices, calls, strict=True):
         final = not messages[index].get("tool_calls")
-        if call["request"]["messages"] != messages[:index]:
+        if call["request"]["messages"] != teacher_generation_messages(
+            messages[:index], teaching_hint
+        ):
             raise ValueError("Solver request contains non-public or future context")
         if settings.reasoning_allocation == "observation_adaptive" and (
             call["request"].get("chat_template_kwargs", {}).get("reasoning_effort")
@@ -650,6 +672,12 @@ def check_generation_lineage(
             check_table_retention(task["problem_statement"], actual)
 
 
+def require_teaching_mode(settings: NaturalSettings, hint: TeachingHint | None) -> None:
+    """Prevent an undeclared private hint or a silently unassisted guided run."""
+    if settings.teaching_mode != hint_mode(hint):
+        raise ValueError("Registered teaching mode and private hint disagree")
+
+
 def public_generation_request(
     config: CollectionConfig,
     settings: NaturalSettings,
@@ -657,11 +685,13 @@ def public_generation_request(
     tools: list[dict[str, Any]],
     *,
     final: bool,
+    teaching_hint: TeachingHint | None = None,
 ) -> dict[str, Any]:
     """Freeze the solver request independently of rejected responses and critic observations."""
+    require_teaching_mode(settings, teaching_hint)
     request: dict[str, Any] = {
         "model": config.model,
-        "messages": deepcopy(messages),
+        "messages": teacher_generation_messages(messages, teaching_hint),
         "temperature": 0.2,
         "max_tokens": settings.response_tokens,
         "stream": False,

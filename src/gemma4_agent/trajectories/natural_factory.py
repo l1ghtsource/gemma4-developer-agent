@@ -22,6 +22,7 @@ from gemma4_agent.trajectories.natural import (
 )
 from gemma4_agent.trajectories.pipeline import validate_inputs
 from gemma4_agent.trajectories.sandbox import NativeSandbox
+from gemma4_agent.trajectories.teaching_hints import build_teaching_hint, hint_training_method
 from gemma4_agent.trajectories.verifier import read_patch, verify
 
 
@@ -198,6 +199,9 @@ async def collect_natural_task(
             return result
         if expert_dir is None:
             raise ValueError("Verified expert has no artifact directory")
+        hint = build_teaching_hint(task, evaluator["patch"], settings.teaching_mode)
+        if hint is not None:
+            write_json(output / "teaching-hint.json", hint.model_dump())
         tokenizer = AutoTokenizer.from_pretrained(config.gemma_tokenizer, local_files_only=True)
         if tokenizer is None:
             raise ValueError("Gemma tokenizer unavailable")
@@ -225,6 +229,7 @@ async def collect_natural_task(
                         tokenizer,
                         prefix_policy=(policies / "natural_prefix_review.md").read_text(),
                         factual_policy=(policies / "natural_factual_review.md").read_text(),
+                        teaching_hint=hint,
                     )
                 finally:
                     await asyncio.to_thread(sandbox.stop, container)
@@ -243,6 +248,7 @@ async def collect_natural_task(
                     config=config,
                     prefix_policy=(policies / "natural_prefix_review.md").read_text(),
                     factual_policy=(policies / "natural_factual_review.md").read_text(),
+                    teaching_hint=hint,
                 )
                 check_provider_lineage(directory, public["provider"])
                 ledger = [
@@ -383,7 +389,7 @@ async def collect_natural_task(
                     repo=task["repo"],
                     base_commit=task["base_commit"],
                     expert_guidance_is_private=True,
-                    public_generation_reference_access=False,
+                    public_generation_reference_access=hint is not None,
                     expert_source=str(expert_dir),
                     expert_patch_sha256=digest(expert_dir / "patch.diff"),
                     expert_verification_sha256=digest(expert_dir / "verification/result.json"),
@@ -393,6 +399,13 @@ async def collect_natural_task(
                     patch_sha256=digest(replay / "patch.diff"),
                     license_spdx=binding["license"],
                 )
+                if hint is not None:
+                    sft.update(
+                        teaching_mode=settings.teaching_mode,
+                        teacher_guidance_sha256=digest(output / "teaching-hint.json"),
+                        teacher_only_guidance_removed=True,
+                        training_method=hint_training_method(hint),
+                    )
                 write_json(directory / "sft.json", sft)
                 await asyncio.to_thread(
                     audit_natural_record, root, task, settings, directory, policies
@@ -456,13 +469,31 @@ def audit_natural_record(
         "cohort_sha256": digest(root / "manifest.json"),
         "license_spdx": binding["license"],
         "expert_guidance_is_private": True,
-        "public_generation_reference_access": False,
+        "public_generation_reference_access": settings.teaching_mode != "unassisted",
         "reasoning_targets": True,
         "diagnostic_only": expected_diagnostic,
     }
     for key, expected in expected_identity.items():
         if sft.get(key) != expected:
             raise ValueError("Natural identity or isolation metadata changed: " + key)
+    evaluator = next(
+        row
+        for row in map(json.loads, (root / "evaluator/tasks.jsonl").read_text().splitlines())
+        if row["instance_id"] == task["instance_id"]
+    )
+    hint = build_teaching_hint(task, evaluator["patch"], settings.teaching_mode)
+    if hint is not None:
+        hint_path = directory.parent / "teaching-hint.json"
+        if json.loads(hint_path.read_text()) != hint.model_dump():
+            raise ValueError("Private teaching hint differs from original production reference")
+        expected_guidance = {
+            "teaching_mode": settings.teaching_mode,
+            "teacher_guidance_sha256": digest(hint_path),
+            "teacher_only_guidance_removed": True,
+            "training_method": hint_training_method(hint),
+        }
+        if any(sft.get(key) != value for key, value in expected_guidance.items()):
+            raise ValueError("Privileged teaching provenance changed")
     original = json.loads((directory / "messages.json").read_text())
     if sft["tools"] != json.loads((directory / "declared-tools.json").read_text()):
         raise ValueError("Public SDK tool declarations changed")
@@ -476,6 +507,7 @@ def audit_natural_record(
         config=config,
         prefix_policy=(policies / "natural_prefix_review.md").read_text(),
         factual_policy=(policies / "natural_factual_review.md").read_text(),
+        teaching_hint=hint,
     )
     check_provider_lineage(
         directory, json.loads((directory / "solve.json").read_text())["provider"]
@@ -499,11 +531,6 @@ def audit_natural_record(
 
     judging = directory.parent / "judging"
     judgment = json.loads((judging / "result.json").read_text())
-    evaluator = next(
-        row
-        for row in map(json.loads, (root / "evaluator/tasks.jsonl").read_text().splitlines())
-        if row["instance_id"] == task["instance_id"]
-    )
     if not judgment["accepted"]:
         raise ValueError("Natural record has no accepted eligibility judgment")
     audit_eligibility(
@@ -630,7 +657,9 @@ def audit_natural_record(
         {
             "accepted": True,
             "sft_sha256": digest(directory / "sft.json"),
-            "public_reasoning_generated_online": True,
+            "public_reasoning_generated_online": settings.teaching_mode == "unassisted",
+            "reasoning_generated_online": True,
+            "teaching_mode": settings.teaching_mode,
             "manual_selection": False,
             "gemma_quality_established": False,
             "real_l4_qualified": False,
