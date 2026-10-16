@@ -1,0 +1,157 @@
+{
+  "schema_version": "experiment_v2",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "eval_protocol": "external_dev",
+  "dataset_sha256": "24197e568cf61ef410d76ce7867f4ce071a94ceb1e77bf7aae32c908903ae51a",
+  "split_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "health_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": "Existing local server-v6 model directory; upstream weight revision/checksum not inferred.",
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Offline teaching data-method comparison, not deployable solver evaluation.",
+  "hardware": {
+    "host": "stage-h200-node2",
+    "gpu": "H200",
+    "gpu_count": 4,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "exp_id": "2026-10-16_367_guided-retention-quality6",
+  "status": "registered_quarantined_quality_diagnostic",
+  "registered_at_utc": "2026-10-16T15:13:13.625019+00:00",
+  "parent_exp": "2026-10-16_365_guided-raw-native12",
+  "split_id": "training1000_v1_source_order6_guided_admission_diagnostic",
+  "hypothesis": "Whole original thought-field omission can reduce private-reference narration refusals while retaining genuine reasoning, original actions and native patch success; measure actual fresh replay and critic failures, not training yield.",
+  "single_change": "Two fixed projections of each same fresh full-reference source: retain all original thoughts versus omit entire fields matching six declared narration markers. Both use identical original actions/content/final and separate fresh replay, native and quality reviews.",
+  "task_ids_sha256": "7b11c7c7fb60ff358026dbdebf897838db965145fd4ea3cff6bfd34c5c4a96fe",
+  "health_scope": "First6 source-order tasks of the fixed1000, already development-exposed in363/365. No source-success selection, new health mask, held-out claim or population-yield forecast.",
+  "observation_key": "projection_and_instance_id_with_shared_source",
+  "git_commit": "6dea47c37e9591ac786ffddaa71b6d11081adf0d",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "02dea7002281edfcf7aff1388b644af0a2226867aec1649d1e98afd46100f5ec",
+  "source_manifest": "experiments/2026-10-16_367_guided-retention-quality6/config/source-manifest.json",
+  "frozen_source_directory": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-teaching-source-v12",
+  "source_files": 287,
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "cv_v2 and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Registration"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Declared privileged teaching"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "6bea841ce02a017ca2b63e27b0a9c563eaf0586d7a8026476fe3a040fb54f135",
+      "purpose": "Component contract"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "3bee956e273dcc9012cc79e1eb4cfc05e95d491d1ffa8bae1b1b7616b9885989",
+      "purpose": "Current human-directed gate"
+    }
+  ],
+  "harness": {
+    "binding_status": "Before execution freeze actual Python/SDK/runtime, task snapshots/evidence/images, tokenizer files, full server identity/health/model and owned cleanup. No model weight hash inferred."
+  },
+  "effective_config": {
+    "generation_temperature": 0.2,
+    "structured_critic_temperature": 0.1,
+    "student": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "virtual_l4_seconds": 360,
+      "command_seconds": 60
+    },
+    "generation_settings": {
+      "schema_version": "natural_reasoning_factory_v1",
+      "public_attempts": 2,
+      "response_tokens": 4096,
+      "reasoning_effort": "high",
+      "reasoning_allocation": "fixed",
+      "response_candidates": 1,
+      "factual_response_selection": false,
+      "factual_review_granularity": "trajectory",
+      "independent_evidence_brief": false,
+      "independent_assertion_review": false,
+      "independent_prefix_scope": false,
+      "native_preparation_profile": "legacy",
+      "thought_retention": "all",
+      "protect_documented_options": true,
+      "attempt_seconds": 1800,
+      "minimum_reasoning_characters": 0,
+      "minimum_trajectory_reasoning_tokens": 64,
+      "teaching_mode": "reference_solution"
+    },
+    "quality_contract_sha256": "0a4678dd9eef856d050ee9e04b5e8b44a01c6140c372f0cb80d51657d7dd86a1",
+    "native_preparation_profile": "bounded_native_v1",
+    "quality_profiles": [
+      "all",
+      "omit_private_narration_v1"
+    ],
+    "task_workers": 2
+  },
+  "budget": {
+    "source_tasks": 6,
+    "projection_outcomes": 12,
+    "maximum_fresh_source_attempts": 12,
+    "maximum_source_model_requests": 732,
+    "maximum_total_model_requests": 6000,
+    "source_attempt_seconds": 1800,
+    "quality_variant_seconds": 1800,
+    "maximum_whole_wall_seconds": 21600,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "no_automatic_attempt_restart": true
+  },
+  "prerequisites": {
+    "quality_calibration_v4_complete_strict_failed": true,
+    "quality_calibration_compact_sha256": "1d1fbebfb2df69996697b0ff9197d5b7f5ca4ebbf0c222b07e1279c66e6420e8",
+    "quality_calibration_decision_sha256": "5889591a9a39e515d51ea2c5a5f458cfc947876f3d36b258efafdb28cc4d89a8",
+    "quality_prerequisites_waived": false,
+    "fresh_diagnostic_only_never_qualified": true,
+    "official_route_cpu_result_sha256": "f1b50200fc89d46e4052d7b3c4d8cdff7102af0a4c92403001f5e2cb7aeb2b7d",
+    "critic_policy_wire_validator_bytes_unchanged_from_cal4_source10": true
+  },
+  "selection_rule": "No training selection. Inspect every fixed source/projection outcome, every measured pass and failure, original/retained reasoning and actual costs. Keep omission only as a future research candidate if self-contained reasoning/replay is retained and failures improve; any missed substantive error blocks qualification. No old record promotion, full1000 scale or SFT follows.",
+  "authorization": {
+    "source": "Latest direct human instruction on2026-10-16: improve teacher, traces and acceptance continuously; do not stop. Bounded data-method research only.",
+    "old_consumed_approvals_reused": false,
+    "qualification_gate_waiver": false
+  },
+  "training_qualified_records": 0,
+  "training_authorized": false,
+  "publishing_or_submission_authorized": false,
+  "results": null
+}

@@ -1,0 +1,25 @@
+{
+  "profiles": [
+    "all",
+    "omit_private_narration_v1"
+  ],
+  "source_selection": "First complete original student-budget/double-native source attempt, before quality feedback. No source record from any completed study can be an input.",
+  "native_preparation": "bounded_native_v1",
+  "replay": "Fresh container per projection; original actions/content/final retained, only observations newly executed. Omission removes only whole original reasoning fields matching six fixed private-reference narration markers.",
+  "minimum_genuine_retained_reasoning_tokens": 64,
+  "review_settings": {
+    "independent_evidence_brief": true,
+    "independent_prefix_scope": true,
+    "factual_review_granularity": "message",
+    "independent_assertion_review": true
+  },
+  "diagnostic_stage_order": "Replay, in-memory student encoding, double native, trace reviews, factual reviews. Trace and factual stages run independently after replay even if one refuses. Later scopes after a stage refusal retain that stage implementation unstarted behavior.",
+  "variant_seconds": 1800,
+  "shared_source_generation_counted_once": true,
+  "accepted_false_always": true,
+  "training_qualified_false_always": true,
+  "no_sft_export": true,
+  "no_later_promotion": true,
+  "eligibility_and_private_expert_unassessed": true,
+  "full_admission_calibration_gates_not_waived": true
+}
