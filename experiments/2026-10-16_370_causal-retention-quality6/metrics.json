@@ -1,0 +1,10 @@
+{
+  "status": "registered_not_started",
+  "planned_source_tasks": 6,
+  "planned_projection_outcomes": 12,
+  "completed_source_tasks": 0,
+  "completed_projection_outcomes": 0,
+  "qualified_records": 0,
+  "actual_model_calls": null,
+  "results": null
+}

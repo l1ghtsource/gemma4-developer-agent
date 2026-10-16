@@ -27,6 +27,7 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-16_370_causal-retention-quality6](2026-10-16_370_causal-retention-quality6/experiment.md) | external_dev; fresh source6, paired12 views | All thoughts versus causal whole-field retention | Shared strong source; permanently quarantined | registered; no qualified records |
 | [2026-10-16_369_bounded-guidance-quality6](2026-10-16_369_bounded-guidance-quality6/experiment.md) | external_dev; first6, fresh paired guidance | Full reference5/6 native-budget vs short instruction0/6;0 full-check passes | 663 known calls; permanently quarantined | done; reject short guidance, prototype causal field retention |
 | [2026-10-16_368_guidance-strength-quality6](2026-10-16_368_guidance-strength-quality6/experiment.md) | external_dev; first6, paired guidance forms | Full reference5/6 native-budget; short guidance6/6 producer refusals | 522 known calls; permanently quarantined | done; reject free-form producer, short-guidance efficacy unmeasured |
 | [2026-10-16_367_guided-retention-quality6](2026-10-16_367_guided-retention-quality6/experiment.md) | external_dev; fresh source6, paired projections | 6/6 source native;5/6 replay native per view;0/6 complete checks both | 746 known calls; permanently quarantined | done; reject literal omission as sufficient |

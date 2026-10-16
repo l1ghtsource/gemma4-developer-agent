@@ -1,0 +1,205 @@
+{
+  "schema_version": "experiment_v2",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "eval_protocol": "external_dev",
+  "dataset_sha256": "24197e568cf61ef410d76ce7867f4ce071a94ceb1e77bf7aae32c908903ae51a",
+  "split_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "health_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": "Existing local server-v6 model directory; upstream weight revision/checksum not inferred.",
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Offline teaching data-method comparison, not deployable solver evaluation.",
+  "hardware": {
+    "host": "stage-h200-node2",
+    "gpu": "H200",
+    "gpu_count": 4,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "exp_id": "2026-10-16_370_causal-retention-quality6",
+  "status": "registered_permanently_quarantined_causal_retention_comparison",
+  "registered_at_utc": "2026-10-16T18:41:28.220292+00:00",
+  "parent_exp": "2026-10-16_369_bounded-guidance-quality6",
+  "split_id": "training1000_v1_source_order6_causal_retention",
+  "hypothesis": "A causal semantic whole-original-thinking-field selection can remove private-reference dependence while retaining substantive genuine reasoning, unchanged actions/final and fresh native/replay/quality success. Effects remain unmeasured before this fresh comparison.",
+  "single_change": "All original thinking versus one predeclared causal keep/omit choice per whole original nonblank reasoning field, on the SAME newly generated full-reference source. Selection sees only the target field and earlier projected public prefix, with private reference, pending actions, future observations and native/quality labels withheld; decisions are fixed before either quality view.",
+  "task_ids_sha256": "7b11c7c7fb60ff358026dbdebf897838db965145fd4ea3cff6bfd34c5c4a96fe",
+  "health_scope": "First6 source-order tasks of the fixed1000, already development-exposed in363/365. No source-success selection, new health mask, held-out claim or population-yield forecast.",
+  "observation_key": "instance_id_and_retention_profile",
+  "git_commit": "ebb97f9c794f41aeffa13f9c4ff00718ee0faad1",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "105337935d8b262b71eb29cd1316316ccceb309908c54decec672d3824b887c1",
+  "source_manifest": "experiments/2026-10-16_370_causal-retention-quality6/config/source-manifest.json",
+  "frozen_source_directory": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-teaching-source-v15",
+  "source_files": 295,
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "cv_v2 and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Registration"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Declared privileged teaching"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "ebddd4816d66d90d7a8324b8ca36df0a3bc6ff9af9384b2ae996b541bdda5d82",
+      "purpose": "Component contract"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "679dcb91729d0c0dad9d0b3f3e7d4d1f05af08ec249920534d84214ca68f6039",
+      "purpose": "Current human-directed gate"
+    }
+  ],
+  "harness": {
+    "binding_status": "Before execution freeze actual Python/SDK/runtime, task snapshots/evidence/images, tokenizer files, full server identity/health/model and owned cleanup. No model weight hash inferred."
+  },
+  "effective_config": {
+    "generation_temperature": 0.2,
+    "structured_critic_temperature": 0.1,
+    "student": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "virtual_l4_seconds": 360,
+      "command_seconds": 60
+    },
+    "generation_settings": {
+      "schema_version": "natural_reasoning_factory_v1",
+      "public_attempts": 2,
+      "response_tokens": 4096,
+      "reasoning_effort": "high",
+      "reasoning_allocation": "fixed",
+      "response_candidates": 1,
+      "factual_response_selection": false,
+      "factual_review_granularity": "trajectory",
+      "independent_evidence_brief": false,
+      "independent_assertion_review": false,
+      "independent_prefix_scope": false,
+      "native_preparation_profile": "legacy",
+      "thought_retention": "all",
+      "protect_documented_options": true,
+      "attempt_seconds": 1800,
+      "minimum_reasoning_characters": 0,
+      "minimum_trajectory_reasoning_tokens": 64,
+      "teaching_mode": "reference_solution"
+    },
+    "quality_contract_sha256": "0fd350ce3fe688f40eeb615bbea2ec13cad52cd431096883bca5848c3986f1af",
+    "native_preparation_profile": "bounded_native_v1",
+    "quality_profiles": [
+      "all",
+      "causal_whole_field_v1"
+    ],
+    "task_workers": 2,
+    "selector": {
+      "maximum_calls_per_source": 60,
+      "response_tokens_including_reasoning": 2048,
+      "per_field_seconds": 120,
+      "whole_selection_seconds": 1800,
+      "temperature": 0.1,
+      "reasoning_effort": "low",
+      "automatic_retries": 0,
+      "decision_schema": "keep/omit, fixed reason enum, original nonblank line index or null; exact field-dependent schema captured per actual request",
+      "quote_text": "Controller copies the selected original full line including line endings; model writes no replacement quote or reasoning.",
+      "order": "Original field order; earlier fixed omissions applied before selecting the next field; all choices fixed before either quality view."
+    }
+  },
+  "budget": {
+    "source_tasks": 6,
+    "projection_outcomes": 12,
+    "maximum_fresh_source_attempts": 12,
+    "maximum_source_model_requests": 732,
+    "maximum_total_model_requests": 7000,
+    "source_attempt_seconds": 1800,
+    "quality_variant_seconds": 1800,
+    "maximum_whole_wall_seconds": 21600,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "no_automatic_attempt_restart": true,
+    "maximum_selector_model_requests": 360,
+    "selector_field_seconds": 120,
+    "selector_total_seconds": 1800,
+    "request_bound_basis": "At most732 source requests,360 selector requests and finite60-message prefix/factual/full review stages for12views; every actual overshoot/unknown remains failure and fully costed."
+  },
+  "prerequisites": {
+    "quality_calibration_v4_complete_strict_failed": true,
+    "quality_calibration_compact_sha256": "1d1fbebfb2df69996697b0ff9197d5b7f5ca4ebbf0c222b07e1279c66e6420e8",
+    "quality_calibration_decision_sha256": "5889591a9a39e515d51ea2c5a5f458cfc947876f3d36b258efafdb28cc4d89a8",
+    "quality_prerequisites_waived": false,
+    "fresh_diagnostic_only_never_qualified": true,
+    "official_route_cpu_result_sha256": "541320eb2bd4e5ba8dbde07d75161bb27c9f3dab330ce2530f6a2ce04424ac7b",
+    "critic_policy_wire_validator_bytes_unchanged_from_cal4_source10": true,
+    "official_route_cpu_registration_sha256": "4d73e88f50db4a62b97f3eb3ea9f056230f50367ff2728fdf4ada3cd61272500",
+    "completed369_compact_sha256": "371456ed8781a2b835bfad2dbeb6e0adb7b2d62607cf7e0efb1ca3261a1416bd",
+    "completed369_decision_sha256": "1398955f5e05e4a0aa754e4125842406f63ee5a9cccfc5cbe3c7ff8386819186",
+    "mac_check": "2576 passed,3 skipped;50newtests; split-check/precommit passed",
+    "critic_policy_wire_validator_bytes_unchanged_from_source14": true
+  },
+  "selection_rule": "Never select training records or promote old raw data. Complete all6new source outcomes/12paired views, every selector/cost/context/provider/native/replay/mask/budget audit and owned cleanup, then separately register completed exact-source analysis and inspect every gain/loss/rejection/pass. Keep the candidate only as a future research method if concrete correct omissions remove unavailable claims while useful original reasoning and issue coverage survive, with no matched native/replay or quality loss. An unchanged projection receiving a different fallible critic verdict is not a demonstrated selection gain. Small adaptive measurements do not forecast1000 yield or student benefit.",
+  "authorization": {
+    "source": "Latest direct human request to improve teacher/traces/admission continuously, followed by continue. One new bounded registered permanently quarantined data-method comparison; no old calibration approval reused.",
+    "old_consumed_approvals_reused": false,
+    "qualification_gate_waiver": false,
+    "training_publishing_submission_or_full1000_scale_authorized": false
+  },
+  "training_qualified_records": 0,
+  "training_authorized": false,
+  "publishing_or_submission_authorized": false,
+  "results": null,
+  "method_sources": [
+    {
+      "url": "https://aclanthology.org/2023.emnlp-main.741/",
+      "scope": "Primary abstract motivation: long text mixes supported and unsupported factual pieces. This whole-field selection is a local adaptation, not FActScore reproduction, its numerical results or an external knowledge-source oracle."
+    },
+    {
+      "url": "https://aclanthology.org/2024.findings-emnlp.552/",
+      "scope": "Primary abstract motivation: generated content includes verifiable and other content. Preserve legitimate intentions/questions/hypotheses as nonfactual; no permission to accept unsupported factual claims, and no reproduction or claimed paper result."
+    }
+  ],
+  "config_sha256": {
+    "config/generation-settings.json": "769694d5373398e1684ddf1f2847747f2eb582b12a9db5ad7355c6550bf2a59d",
+    "config/quality-contract.json": "0fd350ce3fe688f40eeb615bbea2ec13cad52cd431096883bca5848c3986f1af",
+    "config/scripts/trajectories/causal_retention_diagnostics.py": "190d25a56b5d5a46af99dc1b559b8773df15adc14d6f95d5ec0f5507b5f46393",
+    "config/source-manifest.json": "105337935d8b262b71eb29cd1316316ccceb309908c54decec672d3824b887c1",
+    "config/src/gemma4_agent/trajectories/causal_quality_diagnostics.py": "4e6f8ec48205ab6e2c21e8dd0adea14d8eee5a42953925a4082e866472f23d1f",
+    "config/src/gemma4_agent/trajectories/causal_retention.py": "7614e55aac372498f954853cbacd62973a1ec64514580b9914168e7b717297ff",
+    "config/src/gemma4_agent/trajectories/causal_retention_stage.py": "36ab0d8944fba37eb87472476aad847d7bf2bed5654755217dc0bd000356d4e0",
+    "config/src/gemma4_agent/trajectories/guided_diagnostics.py": "f792011af94eb2e829a3cb276aaa4ef5e4575e0879651668e19958d6df5fdcfb",
+    "config/src/gemma4_agent/trajectories/guided_quality_diagnostics.py": "c1056b7546476f6bbf7f8c0e481032c01cc219fba6238294357849b93ad879b1",
+    "config/src/gemma4_agent/trajectories/prompts/causal_thought_retention.md": "9e4e59d0419f11ca13b1999f455980e310beec2d3b03e9e41e2f827183158268",
+    "config/src/gemma4_agent/trajectories/prompts/natural_factual_review.md": "7a0999101e6cc0ede971811463832ff4908dda560ccd1ec19dd9dea7a368b558",
+    "config/src/gemma4_agent/trajectories/prompts/natural_prefix_review.md": "cee208e94089d19e188f9ba70b73fb2774d9f0aef3cbedf58158d20807688941",
+    "config/src/gemma4_agent/trajectories/prompts/natural_rollout.md": "d47fa06e0a6833886c100268284b65492d787feb8e25bf37c11fd570110e7b84",
+    "config/src/gemma4_agent/trajectories/prompts/natural_trace_review.md": "15fc0324c85c7a01a76ff98b78acc0f35c8f41942612d9fb990820905940efde"
+  }
+}
