@@ -1,9 +1,15 @@
 {
-  "status": "registered_unstarted",
+  "status": "running_permanently_quarantined",
   "planned_task_arm_outcomes": 12,
   "completed_task_arm_outcomes": 0,
   "native_outcomes": null,
   "all_measured_checks": null,
   "qualified_records": 0,
-  "cost": null
+  "cost": null,
+  "execution_registration_sha256": "6a22402973c1ec4bef86560e53a6307906730c44ecbe453e69c94176f06e35d7",
+  "dispatch_registration_sha256": "05f5eeadb2947dbc7428aadd136f10828bb3e8b0ce0cf1229cf78883726e5b77",
+  "controller_pid": 3888977,
+  "preparer_pid": 3888888,
+  "source_commit": "7f32c0b99cca543c3bf36b9ce856872890dad9df",
+  "started_compact_sha256": "44845088543ba7e6776c2e0212c0881d04c38cfdda62d7a62d7f335dfd0436ff"
 }

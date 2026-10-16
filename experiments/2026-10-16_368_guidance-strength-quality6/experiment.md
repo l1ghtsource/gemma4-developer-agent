@@ -48,6 +48,8 @@ policy cannot be inferred from that paper. [PSP](https://arxiv.org/abs/2609.2905
 provides a caution about privileged token imitation under an information gap;
 local student benefit and any RL/training method remain unmeasured and unauthorized.
 
-Current status: registered, unstarted. Model usage and all comparison outcomes are
-unknown. The CPU route controls and repository checks establish technical behavior
-only, not native success, data quality or student benefit.
+Current status: running under execution registration
+`6a22402973c1ec4bef86560e53a6307906730c44ecbe453e69c94176f06e35d7`.
+All12 planned outcomes remain in the denominator; no completed comparison, quality
+yield or student benefit is claimed. The technical CPU controls are not model
+semantic judgments.
