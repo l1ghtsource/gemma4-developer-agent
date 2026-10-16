@@ -393,3 +393,32 @@ def test_empty_original_scope_has_no_invented_fragment(
         ).claims
         == []
     )
+
+
+@pytest.mark.parametrize("count", [128, 129, 143, 256])
+def test_complete_projection_retains_every_refused_fragment_up_to_scope_limit(
+    count: int, compilation_messages: list[dict[str, Any]]
+) -> None:
+    compilation_messages[4]["content"] = "\n".join(
+        f"The original assertion number {i} is unestablished." for i in range(count)
+    )
+    identifiers = [
+        row["source_id"]
+        for row in indexed_assertions(compilation_messages)
+        if row["message_index"] == 4
+    ]
+    value = {
+        "compiled_assertions": [
+            {"claim_source_id": identifier, "disposition": "unsupported"}
+            for identifier in identifiers
+        ],
+        "extraction_notes": "Every original fragment is explicitly refused.",
+    }
+    inventory = parse_factual_inventory(
+        json.dumps(value), compilation_messages, message_index=4, complete_compilation=True
+    )
+    assert inventory.unsupported_claim_ids == identifiers
+    assert len(inventory.unsupported_claim_ids) == count
+    if count > 128:
+        with pytest.raises(ValidationError):
+            FactualInventory.model_validate(inventory.model_dump())

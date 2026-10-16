@@ -42,6 +42,12 @@ class FactualCompilation(StrictRecord):
     extraction_notes: str = Field(max_length=2400)
 
 
+class CompiledFactualInventory(FactualInventory):
+    claims: list[FactualClaim] = Field(max_length=256 * 8)
+    unsupported_claim_ids: list[str] = Field(default_factory=list, max_length=256)
+    supported_nonprobeable: list[SupportedPublicFact] = Field(default_factory=list, max_length=256)
+
+
 def complete_compilation_request(
     config: CollectionConfig, request: list[dict[str, str]]
 ) -> list[dict[str, str]]:
@@ -180,7 +186,7 @@ def parse_factual_inventory(
             facts.append(row.fact)
         elif row.disposition == "unsupported":
             unsupported.append(row.claim_source_id)
-    return FactualInventory(
+    return CompiledFactualInventory(
         claims=claims,
         supported_nonprobeable=facts,
         unsupported_claim_ids=unsupported,

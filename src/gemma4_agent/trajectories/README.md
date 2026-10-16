@@ -115,6 +115,9 @@ main probes or supported facts; a nonfactual label cannot satisfy that requireme
 Existing unsupported, contradicted and unestablished refusals remain vetoes. Intentions
 and hypotheses retain a nonfactual disposition rather than being forced into facts.
 The legacy profile without independent assertion review retains its original wire.
+The complete profile has the same256-fragment scope limit as independent review;
+its derived inventory retains up to256 unsupported IDs/facts and eight probes per
+fragment. The legacy inventory keeps its original128-item limits.
 This changes representation and the wire contract, not semantic certainty: complete
 entries and matching metadata do not prove every clause or repair a mistaken reviewer.
 Review call counts, original assertion/evidence values and deterministic checks stay
