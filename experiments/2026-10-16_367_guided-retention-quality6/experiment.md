@@ -49,4 +49,48 @@ or false-positive mechanisms. Do not manually select records. Report native succ
 replay preservation, retained reasoning, critic behavior and cost separately; a
 mechanical diagnostic pass is not a qualified trace or population-yield estimate.
 
-Current status: running under execution registration `8e1866b5832f5604a813d74bee07475ee993f1ff3dba3a18a1ecf4cb8b955af9`. All diagnostic outputs remain quarantined; no complete comparison or training yield is claimed.
+The study completed all6 source tasks and12 projection outcomes. Eight fresh source
+attempts produced6 complete student-budget paths that passed both original native
+repetitions. Selected paths used1975–8068 generated tokens,9108–27585 sequence tokens,
+13–40 tools and70.79–358.92 estimatedL4 seconds. These are fitted costs, not measured
+student runtime or a comparison with compression.
+
+Both projections completed fresh replay, encoding and double native checks for5/6
+tasks. Shelfmark reached the same60-second timeout already present in its source
+trajectory; the unchanged replay checker explicitly refuses timeouts even when the
+original error type matches. Later actions, reviews and replay-native checks were
+unstarted for that task. This is a replay-policy boundary, not a newly introduced
+error or a proven wrong teacher patch. No completed output was repaired or retried.
+
+Neither projection passed all measured checks:0/6 versus0/6, with no gains or losses.
+Each passed public trace review for1/6, but factual review passed0/6 in both views.
+Django and code-review-graph retain private-reference claims outside the six fixed
+literal phrases. Websocket omission exposes an unobserved SimpleCookie behavior
+claim. Guardrails claims a specific baseline failure cause after filtered output hid
+it, and also asserts unobserved rc.py behavior. Roborock states fixture definitions
+before its pending first file read. Preserve separate possible plan over-reading and
+the two empty-rationale prefix refusals; do not invent their causes. Guardrails and
+roborock omit no fields, so their differing fresh public verdicts are not evidence of
+an omission effect. Factual refusals remain in both views.
+
+Complete cost is746 known requests/responses, zero unknown or uncosted usage:
+8,572,666 prompt and253,302 completion tokens, including26,187 reported reasoning
+tokens. Shared source generation is counted once:222 calls,2,879,550 prompt and34,818
+completion. All-thought reviews use260 calls,3,067,946 prompt and110,417 completion;
+omission reviews use264 calls,2,625,170 prompt and108,067 completion. Model-call wall
+sums include concurrency and queue time; they are not GPU-hours or API prices.
+
+A separately registered read-only completed audit verified3460 input pins before and
+after, every actual source/request/provider, native result, retained projection,
+fresh observation/action, mask/budget/terminal and private preparation binding, with
+producer agreement and no structural errors. A second registered inspection covered
+all6 sources and12 projections and preserved every failure. The controller and owned
+process groups exited, and owned container labels are empty. Full journals and
+reports remain on the node; compact evidence and exact hashes are mirrored locally.
+
+Reject fixed literal thought omission as a sufficient collection method. Keep full
+reference guidance as the native-capacity control, and investigate a separately
+recorded short private investigation instruction followed by a fresh actual online
+solve. Guidance stays separate from public factual evidence, with no rewritten
+reasoning or changed quality gate. Every record in this study remains permanently
+unqualified; no population yield,500–600/1000 forecast or SFT readiness follows.
