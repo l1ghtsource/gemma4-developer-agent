@@ -50,3 +50,10 @@ Count all source, instruction and review calls/costs, with unknown usage explici
 Keep the method only as a future research candidate if it retains native capacity and
 improves self-contained quality. This small adaptive cohort cannot establish a
 500–600/1000 forecast, real L4 throughput, superiority to compression or student benefit.
+
+The single owned attempt started at2026-10-16T17:36:06Z after actual server process,
+CUDA4–7, runtime hashes, health and served-model checks passed. Registration retains
+511 source/config/environment pins. Launcher2286729, preparer2286730 and controller
+2286737 identify this attempt. All final counts, cost and quality conclusions remain
+pending actual completion, cleanup and a separate exact-source audit. The historical
+368 outputs and consumed approvals remain unchanged.
