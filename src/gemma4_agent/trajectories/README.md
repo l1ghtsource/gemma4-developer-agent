@@ -227,9 +227,10 @@ and ordinary assistant content, which whole-thinking-field omission cannot remov
 [teaching_handoff.py](teaching_handoff.py) implements its pure phase ledger, closed
 control, exact request construction, whole-field projection and combined source
 budgets. [teaching_handoff_rollout.py](teaching_handoff_rollout.py) implements the
-single-context SDK route and a source-specific provider/action audit. The ordinary
-factory and existing diagnostic drivers do not call it. The method has no qualified
-export path or measured model/native comparison. Its contract is:
+single-context SDK route and a source-specific provider/action audit. The new
+[handoff quality diagnostic](handoff_quality_diagnostics.py) compares it with fresh
+full-reference joint generation. The ordinary factory remains unchanged. The method
+has no qualified export path or measured model/native comparison. Its contract is:
 
 - One reference-aware builder and one reference-free continuation share one actual
   sandbox and execution context. The builder receives the original issue and the
@@ -296,9 +297,21 @@ Local behavioral tests cover phase/dispatch refusal, whole private-field omissio
 exact public requests, pending/duplicate/late events, reserve/turn/action ceilings,
 unknown usage/truncation, single SDK-context routing and provider/SDK journal audits.
 Their SDK, HTTP and tokenizer results are imitations, not model/native evidence.
-A new quarantined fixed-method comparison driver and official frozen CPU/context,
-provider/serving-tokenizer, encoding/mask/stop and replay checks remain required before
-fresh model/native research. No old generation auditor silently handles this method.
+The quarantined driver fixes both source methods, the first one to six original
+source-order tasks, two global workers and at most two attempts per method/task.
+Both have the same8192 actual provider-completion cap, including all thinking,
+arguments and final; the baseline clamps each request to its remaining cap and its
+auditor recomputes every ceiling. This source cap is distinct from the unchanged8192
+Gemma-tokenized student target cap. A native-positive partial path over either limit
+remains invalid. First complete in-budget/native sources are fixed before quality;
+failed sources leave replay/quality unstarted. The selected public projection then
+uses existing fresh replay, encoding, double-native, public and factual checks.
+Every source/quality result stays permanently accepted=false/training_qualified=false.
+CLI: python -m scripts.trajectories.handoff_quality_diagnostics --root PARENT
+--output FROZEN_STUDY --policies POLICIES. An existing/partial controller cannot resume.
+
+Official frozen CPU/context, provider/serving-tokenizer, encoding/mask/stop and replay
+checks remain required before fresh model/native research. No old generation auditor silently handles this method.
 Substantive new public reasoning and all unchanged admission gates remain mandatory.
 The method may teach too little initial diagnosis, produce shallow validation or
 need more budget; neither causal context correctness nor native success proves

@@ -3,7 +3,7 @@ import json
 import time
 import traceback
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from gemma4_agent.trajectories.audit import check_provider_lineage
 from gemma4_agent.trajectories.contracts import digest, write_json
@@ -19,7 +19,7 @@ from gemma4_agent.trajectories.natural import (
 )
 from gemma4_agent.trajectories.pipeline import validate_inputs
 from gemma4_agent.trajectories.sandbox import NativeSandbox
-from gemma4_agent.trajectories.teaching_hints import build_teaching_hint
+from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, build_teaching_hint
 from gemma4_agent.trajectories.verifier import verify
 
 
@@ -52,18 +52,27 @@ async def diagnose_guided_native_task(
     policies: Path,
     *,
     native_preparation: NativePreparationProfile = "legacy",
+    source_method: Literal["joint", "online_handoff_v1"] = "joint",
+    source_completion_limit: Literal[8192] | None = None,
 ) -> dict[str, Any]:
     """Measure guided patch generation and budget loss; never export accepted training data."""
     started = time.monotonic()
     from transformers import AutoTokenizer
 
     require_guided_diagnostic_settings(settings)
+    if source_method not in {"joint", "online_handoff_v1"} or (
+        source_method == "online_handoff_v1"
+        and (settings.teaching_mode != "reference_solution" or source_completion_limit != 8192)
+    ):
+        raise ValueError("Handoff diagnostics require full reference and the shared8192 source cap")
     native_preparation = preparation_profile(native_preparation)
     output.mkdir(parents=True, exist_ok=False)
     result: dict[str, Any] = {
         "schema": "quarantined_guided_native_diagnostic_v1",
         "instance_id": task["instance_id"],
         "teaching_mode": settings.teaching_mode,
+        "source_method": source_method,
+        "source_completion_limit": source_completion_limit,
         "native_preparation_profile": native_preparation,
         "diagnostic_only": True,
         "training_qualified": False,
@@ -110,6 +119,17 @@ async def diagnose_guided_native_task(
         tokenizer = AutoTokenizer.from_pretrained(config.gemma_tokenizer, local_files_only=True)
         if tokenizer is None:
             raise ValueError("Pinned Gemma tokenizer is unavailable")
+        teacher_tokenizer = None
+        if source_method == "online_handoff_v1":
+            if not isinstance(hint, ReferenceSolutionHint) or not config.teacher_tokenizer:
+                raise ValueError(
+                    "Handoff requires its complete reference and actual teacher tokenizer"
+                )
+            teacher_tokenizer = AutoTokenizer.from_pretrained(
+                config.teacher_tokenizer, local_files_only=True
+            )
+            if teacher_tokenizer is None:
+                raise ValueError("Pinned handoff teacher tokenizer is unavailable")
         owner = digest(output.parent.parent / "registration.json")[:16]
         sandbox = (
             NativeSandbox(config.docker_host, owner)
@@ -140,17 +160,44 @@ async def diagnose_guided_native_task(
                     await asyncio.to_thread(
                         sandbox.prepare, container, profile.get("prepare_commands", [])
                     )
-                    generated = await public_rollout(
-                        config,
-                        settings,
-                        sandbox,
-                        container,
-                        task,
-                        policy,
-                        directory,
-                        tokenizer,
-                        teaching_hint=hint,
-                    )
+                    if source_method == "online_handoff_v1":
+                        from gemma4_agent.trajectories.teaching_handoff_rollout import (
+                            handoff_rollout,
+                        )
+
+                        if not isinstance(hint, ReferenceSolutionHint):
+                            raise ValueError("Handoff reference type changed")
+                        generated = await handoff_rollout(
+                            config,
+                            settings,
+                            sandbox,
+                            container,
+                            task,
+                            policy,
+                            (policies / "handoff_builder.md").read_text(),
+                            directory,
+                            tokenizer,
+                            teacher_tokenizer,
+                            teaching_hint=hint,
+                        )
+                    else:
+                        cap: dict[str, Any] = (
+                            {}
+                            if source_completion_limit is None
+                            else {"source_completion_limit": source_completion_limit}
+                        )
+                        generated = await public_rollout(
+                            config,
+                            settings,
+                            sandbox,
+                            container,
+                            task,
+                            policy,
+                            directory,
+                            tokenizer,
+                            teaching_hint=hint,
+                            **cap,
+                        )
                 finally:
                     await asyncio.to_thread(sandbox.stop, container)
                 row["solver_error"] = generated["error"]
@@ -159,16 +206,37 @@ async def diagnose_guided_native_task(
                 if not generated["error"]:
                     messages = json.loads((directory / "messages.json").read_text())
                     tools = json.loads((directory / "declared-tools.json").read_text())
-                    check_generation_lineage(
-                        directory,
-                        messages,
-                        tools,
-                        policy,
-                        task,
-                        settings,
-                        config=config,
-                        teaching_hint=hint,
-                    )
+                    if source_method == "online_handoff_v1":
+                        from gemma4_agent.trajectories.teaching_handoff_rollout import (
+                            audit_handoff_generation,
+                        )
+
+                        if not isinstance(hint, ReferenceSolutionHint):
+                            raise ValueError("Handoff reference type changed before audit")
+                        proof = audit_handoff_generation(
+                            config,
+                            settings,
+                            task,
+                            policy,
+                            (policies / "handoff_builder.md").read_text(),
+                            hint,
+                            directory,
+                            tokenizer,
+                            teacher_tokenizer,
+                        )
+                        write_json(directory / "handoff-audit.json", proof)
+                    else:
+                        check_generation_lineage(
+                            directory,
+                            messages,
+                            tools,
+                            policy,
+                            task,
+                            settings,
+                            config=config,
+                            teaching_hint=hint,
+                            source_completion_limit=source_completion_limit,
+                        )
                     encoded = encode_natural(
                         tokenizer, messages, tools, config, generated["tool_wall_s"]
                     )

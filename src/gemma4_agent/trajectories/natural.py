@@ -339,9 +339,14 @@ async def public_rollout(
     prefix_policy: str | None = None,
     factual_policy: str | None = None,
     teaching_hint: TeachingHint | None = None,
+    source_completion_limit: Literal[8192] | None = None,
 ) -> dict[str, Any]:
     """Generate reasoning jointly with actions online, before observing their results."""
     require_teaching_mode(settings, teaching_hint)
+    if source_completion_limit is not None and (
+        source_completion_limit != 8192 or settings.response_candidates != 1
+    ):
+        raise ValueError("Source completion cap requires8192 tokens and one actual response")
     if teaching_hint is not None:
         require_hint_task(teaching_hint, task)
     if settings.response_candidates > 1 and not prefix_policy:
@@ -383,6 +388,11 @@ async def public_rollout(
                 request = public_generation_request(
                     config, settings, messages, tools, final=final, teaching_hint=teaching_hint
                 )
+                if source_completion_limit is not None:
+                    remaining = remaining_source_completion(capture.calls, source_completion_limit)
+                    if not remaining:
+                        raise ValueError("Source completion budget exhausted before final answer")
+                    request["max_tokens"] = min(settings.response_tokens, remaining)
 
                 def normalize(raw: dict[str, Any], *, final: bool = final) -> dict[str, Any]:
                     return normalize_response(
@@ -433,6 +443,8 @@ async def public_rollout(
                         config.endpoint + "/chat/completions", json=request
                     )
                     response.raise_for_status()
+                    if source_completion_limit is not None:
+                        remaining_source_completion(capture.calls, source_completion_limit)
                     message = normalize(response.json())
                     validate(message)
                 if not capture.summary()["usage_complete"]:
@@ -491,6 +503,27 @@ async def public_rollout(
         }
         write_json(directory / "solve.json", summary)
     return summary
+
+
+def remaining_source_completion(calls: list[dict[str, Any]], limit: Literal[8192]) -> int:
+    """Count all actual provider completions, including private thinking, without token conversion."""
+    if limit != 8192:
+        raise ValueError("Only the registered8192 source completion cap is supported")
+    used = 0
+    for call in calls:
+        response = call.get("response")
+        usage = response.get("usage") if isinstance(response, dict) else None
+        if not isinstance(usage, dict) or type(usage.get("completion_tokens")) is not int:
+            raise ValueError("Source completion usage is unknown")
+        if usage["completion_tokens"] < 0:
+            raise ValueError("Source completion usage is negative")
+        ceiling = call.get("request", {}).get("max_tokens")
+        if type(ceiling) is not int or usage["completion_tokens"] > ceiling:
+            raise ValueError("Source completion exceeded its actual response ceiling")
+        used += usage["completion_tokens"]
+    if used > limit:
+        raise ValueError("Actual source completion cap exceeded")
+    return limit - used
 
 
 def actions_plan(messages: list[dict[str, Any]]) -> CompactPlan:
@@ -565,9 +598,12 @@ def check_generation_lineage(
     prefix_policy: str | None = None,
     factual_policy: str | None = None,
     teaching_hint: TeachingHint | None = None,
+    source_completion_limit: Literal[8192] | None = None,
 ) -> None:
     """Bind every original thought/action to a response to exactly its public prefix."""
     require_teaching_mode(settings, teaching_hint)
+    if source_completion_limit is not None and settings.response_candidates != 1:
+        raise ValueError("Source completion lineage requires one actual response")
     if teaching_hint is not None:
         require_hint_task(teaching_hint, task)
     if messages[:2] != public_prefix(task, policy):
@@ -655,7 +691,12 @@ def check_generation_lineage(
     if len(calls) != len(assistant_indices):
         raise ValueError("Generated assistant/provider count differs")
     names = {tool["function"]["name"] for tool in tools}
-    for index, call in zip(assistant_indices, calls, strict=True):
+    for ordinal, (index, call) in enumerate(zip(assistant_indices, calls, strict=True)):
+        if source_completion_limit is not None:
+            remaining = remaining_source_completion(calls[:ordinal], source_completion_limit)
+            if call["request"].get("max_tokens") != min(settings.response_tokens, remaining):
+                raise ValueError("Actual source response ceiling differs from its remaining budget")
+            remaining_source_completion(calls[: ordinal + 1], source_completion_limit)
         final = not messages[index].get("tool_calls")
         if call["request"]["messages"] != teacher_generation_messages(
             messages[:index], teaching_hint

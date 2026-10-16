@@ -460,7 +460,7 @@ def rollout_route(
                 thinking="The behavior check completed.",
             ),
         ]
-        payload = payloads[index]
+        payload = getattr(setup, "payloads", payloads)[index]
         if setup.failure == "builder_submit":
             payload = response("submit_patch")
         if setup.failure == "control" and index == 1:
@@ -581,3 +581,78 @@ def test_failed_rollout_preserves_calls_without_dispatch_fallback_or_context_lea
     assert s.contexts == 1
     assert s.stopped == 1
     assert not json.loads((s.directory / "solve.json").read_bytes())["training_qualified"]
+
+
+def run_joint(s: SimpleNamespace, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    import asyncio
+
+    from gemma4_agent.trajectories import natural
+    from gemma4_agent.trajectories import teaching_handoff_rollout as route
+
+    for name in ["context", "instrument_tools", "public_tool_declarations"]:
+        monkeypatch.setattr(natural, name, getattr(route, name))
+    return asyncio.run(
+        natural.public_rollout(
+            s.config,
+            s.settings,
+            s.sandbox,
+            "same-offline-runtime",
+            s.task,
+            s.ledger.public_prefix[0]["content"],
+            s.directory,
+            s.tokenizer,
+            teaching_hint=s.ledger.private_hint,
+            source_completion_limit=8192,
+        )
+    )
+
+
+def test_joint_control_uses_same_actual_source_cap_and_accounts_final_tokens(
+    rollout_route: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gemma4_agent.trajectories.natural import check_generation_lineage
+
+    s = rollout_route
+    s.payloads = [
+        response(used=8000),
+        response("submit_patch", identifier="submit", used=100),
+        response(None, content="Actual final answer.", used=92),
+    ]
+    summary = run_joint(s, monkeypatch)
+    assert summary["error"] is None
+    assert [request["max_tokens"] for request in s.requests] == [8192, 192, 92]
+    assert s.executed == ["read_file", "submit_patch"]
+    messages = json.loads((s.directory / "messages.json").read_bytes())
+    check_generation_lineage(
+        s.directory,
+        messages,
+        s.ledger.public_tools,
+        s.ledger.public_prefix[0]["content"],
+        s.task,
+        s.settings,
+        config=s.config,
+        teaching_hint=s.ledger.private_hint,
+        source_completion_limit=8192,
+    )
+
+
+@pytest.mark.parametrize("failure", ["overshoot", "no_final_room", "usage"])
+def test_joint_source_cap_retains_invalid_partial_costs_and_never_invents_final(
+    rollout_route: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    s = rollout_route
+    if failure == "overshoot":
+        s.payloads = [response(used=8193)]
+    elif failure == "no_final_room":
+        s.payloads = [response(used=8000), response("submit_patch", identifier="submit", used=192)]
+    else:
+        s.failure = "usage"
+    summary = run_joint(s, monkeypatch)
+    assert summary["error"]
+    assert summary["provider"]["n_requests"] == (2 if failure == "no_final_room" else 1)
+    assert s.executed == (["read_file", "submit_patch"] if failure == "no_final_room" else [])
+    assert s.stopped == 1
+    messages = json.loads((s.directory / "messages.json").read_bytes())
+    assert not any(
+        message.get("role") == "assistant" and not message.get("tool_calls") for message in messages
+    )

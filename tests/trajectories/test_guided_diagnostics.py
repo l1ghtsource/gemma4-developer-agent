@@ -273,3 +273,63 @@ def test_new_preparation_profile_stays_private_and_does_not_qualify_raw_output(
     assert result["accepted"] is False
     assert result["training_qualified"] is False
     assert str(selected["preparation_directory"]) not in json.dumps(raw_diagnostic.state.calls)
+
+
+def test_raw_handoff_dispatch_uses_its_phase_auditor_and_never_legacy_lineage(
+    raw_diagnostic: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gemma4_agent.trajectories import teaching_handoff_rollout as handoff
+
+    f = raw_diagnostic
+    config, manifest = subject.validate_inputs(f.root)
+    config.teacher_tokenizer = "fixture-teacher-tokenizer"
+    (f.policies / "handoff_builder.md").write_text("private explicit handoff policy")
+    f.state.handoff = []
+    f.state.audits = []
+
+    async def rollout(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        directory = args[7]
+        directory.mkdir(parents=True)
+        f.state.handoff.append(
+            {
+                "task": args[4],
+                "builder_policy": args[6],
+                "hint": kwargs["teaching_hint"].model_dump(),
+            }
+        )
+        (directory / "messages.json").write_text("[]")
+        (directory / "declared-tools.json").write_text("[]")
+        (directory / "patch.diff").write_text(
+            "--- a/value.py\n+++ b/value.py\n@@ -1 +1 @@\n-value = 0\n+value = 1\n"
+        )
+        return {"error": None, "provider": {"usage_complete": True}, "tool_wall_s": 1.0}
+
+    def audit(*args: Any) -> dict[str, Any]:
+        f.state.audits.append(args[2])
+        return {"training_qualified": False, "phase_provenance": "mock"}
+
+    monkeypatch.setattr(subject, "validate_inputs", lambda _: (config, manifest))
+    monkeypatch.setattr(handoff, "handoff_rollout", rollout)
+    monkeypatch.setattr(handoff, "audit_handoff_generation", audit)
+    settings = NaturalSettings(
+        public_attempts=1, attempt_seconds=1800, teaching_mode="reference_solution"
+    )
+    result = asyncio.run(
+        subject.diagnose_guided_native_task(
+            f.root,
+            f.task,
+            settings,
+            f.output,
+            f.policies,
+            source_method="online_handoff_v1",
+            source_completion_limit=8192,
+        )
+    )
+    assert result["complete_budget_native"]
+    assert result["source_method"] == "online_handoff_v1"
+    assert result["source_completion_limit"] == 8192
+    assert f.state.lineage == []
+    assert f.state.calls == []
+    assert len(f.state.handoff) == len(f.state.audits) == 1
+    assert "PRIVATE_TEST_MARKER" not in json.dumps(f.state.handoff)
+    assert not result["training_qualified"]

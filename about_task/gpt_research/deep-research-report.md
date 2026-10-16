@@ -194,8 +194,9 @@ historically failed. The human approved proposal8b685f30 for the strict future69
 contract, preserving all original negatives and other quality gates; it does not
 relabel371 or silently repair additional fixture limitations. Qualified corpus is0.
 The next core method now has phase/request/projection contracts and a single-context
-SDK runtime with behavioral tests. Complete its quarantined comparison driver and
-official frozen technical route/encoding checks before fresh model/native research.
+SDK runtime and a quarantined fixed-method comparison driver with behavioral tests.
+Freeze official technical route/context/encoding checks before fresh model/native
+research, keeping the common8192 actual source cap in addition to student budgets.
 It uses an online privileged-construction/public-continuation handoff, with actual
 phase-specific model contexts, original actions/results, declared masking and genuine
 new diagnosis/check/correction/final reasoning. Do not reconstruct explanations or
