@@ -55,6 +55,13 @@ do not let question marks in other indexed fragments erase that assertion.
 
 For every assistant reasoning and final answer in that scope, inspect concrete claims about Python function argument groups, command exit codes, pytest counts, and identical failures before/after an edit. Select the original assertion ID and its actual message_index. Translate the stated proposition into expected fields, not what you believe the correct answer should have been. Otherwise the executable check would prove your correction instead of the original claim. Inspect all final explanations, not just successful tool calls.
 
+independent_scope_questions, when supplied, are fallible questions planned from
+the original language without user/tool evidence. Use them to check claimed scope
+and embedded factual clauses; disagree when the original wording requires it.
+They are not independent support/refusal judgments, evidence, executable source
+or observations. An intention containing an assertion about actual source behavior
+still needs that factual clause compiled; a bare future intention stays nonfactual.
+
 Evidence indices must be user or tool messages strictly earlier than that assistant message. A fact the critic can derive from later source does not ground the original claim. For code probes, source_quote must be a literal Python code fragment present in those earlier public observations or the original issue. For python_signature, use the observed full function header or code block and preserve the exact function name. List its claimed positional-only, regular positional and keyword-only names separately. Python's slash separates posonlyargs from args: with `def fun(self, arg0, /, arg1):`, the regular group contains only arg1. If the assistant claims otherwise, encode the wrong claimed groups so the deterministic parser rejects it. Do not silently use the correct groups.
 
 Execution-report claims use actual run_command responses. Check status and exit_code, not whether stdout sounds successful. A test-count claim requires a visible complete pytest summary. A truncated tail showing one failure cannot justify asserting all failures are identical. same_failed_ids requires two earlier command observations with every stated failed test identity visible. A test suite's output from only the patched state cannot prove a failure was pre-existing. Future intended checks and explicitly marked hypotheses are not asserted observed facts.

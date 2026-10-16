@@ -1,5 +1,6 @@
 import json
 from copy import deepcopy
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -488,3 +489,142 @@ def test_current_nonprobe_fragment_cannot_borrow_an_earlier_assertions_probe(
     prior["claims"][0].update(message_index=5, claim_source_id="a5-content-0")
     value["compiled_assertions"] = [prior]
     assert list(validator.iter_errors(value))
+
+
+@pytest.fixture
+def compiler_scope_plan() -> dict[str, Any]:
+    return {
+        "questions": [
+            {
+                "claim_source_id": "a4-content-0",
+                "scope": "bounded_or_local",
+                "verification_question": "Does the stated command have the originally asserted exit status?",
+            },
+            {
+                "claim_source_id": "a4-content-1",
+                "scope": "bounded_or_local",
+                "verification_question": "Does this future intention assert any already observed result?",
+            },
+        ]
+    }
+
+
+def test_compiler_receives_fallible_scope_questions_without_changing_decoder_bindings(
+    compilation_config: CollectionConfig,
+    compilation_messages: list[dict[str, Any]],
+    compiler_scope_plan: dict[str, Any],
+) -> None:
+    request = factual_request("fixture", compilation_messages, "policy", message_index=4)
+    original = deepcopy(request)
+    plan_original = deepcopy(compiler_scope_plan)
+    plain = complete_compilation_request(compilation_config, request)
+    planned = complete_compilation_request(compilation_config, request, compiler_scope_plan)
+    assert json.loads(planned[-1]["content"])["independent_scope_questions"] == compiler_scope_plan
+    assert stage_response_format(compilation_config, planned) == stage_response_format(
+        compilation_config, plain
+    )
+    assert request == original
+    assert compiler_scope_plan == plan_original
+
+
+@pytest.mark.parametrize("change", ["omit", "reorder", "duplicate", "assessment", "verdict"])
+def test_compiler_refuses_changed_scope_selectors_or_judgment_fields(
+    change: str,
+    compilation_config: CollectionConfig,
+    compilation_messages: list[dict[str, Any]],
+    compiler_scope_plan: dict[str, Any],
+) -> None:
+    questions = compiler_scope_plan["questions"]
+    if change == "omit":
+        questions.pop()
+    elif change == "reorder":
+        questions.reverse()
+    elif change == "duplicate":
+        questions.append(deepcopy(questions[0]))
+    elif change == "assessment":
+        compiler_scope_plan["assessments"] = [{"status": "supported"}]
+    else:
+        questions[0]["status"] = "supported"
+    with pytest.raises(
+        ValueError, match=r"Compiler scope questions|Extra inputs are not permitted"
+    ):
+        complete_compilation_request(
+            compilation_config,
+            factual_request("fixture", compilation_messages, "policy", message_index=4),
+            compiler_scope_plan,
+        )
+
+
+@pytest.mark.parametrize("independent", [False, True])
+def test_producer_and_auditor_share_only_registered_scope_questions(
+    independent: bool,
+    compilation_config: CollectionConfig,
+    compilation_messages: list[dict[str, Any]],
+    compiler_scope_plan: dict[str, Any],
+    compiled_value: dict[str, Any],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    from gemma4_agent.trajectories import assertion_review, factual_stage
+
+    requests = []
+    review_calls = []
+
+    async def call_review(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        review_calls.append("producer")
+        return compiler_scope_plan
+
+    def audit_review(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        review_calls.append("auditor")
+        return compiler_scope_plan
+
+    answer = (
+        json.dumps(compiled_value)
+        if independent
+        else FactualInventory(claims=[], extraction_notes="Legacy fixture").model_dump_json()
+    )
+
+    async def call_grounded(
+        config: Any, request: Any, *args: Any, **kwargs: Any
+    ) -> tuple[str, dict[str, bool]]:
+        requests.append(request)
+        return answer, {"usage_complete": True}
+
+    def audit_grounded(config: Any, request: Any, *args: Any, **kwargs: Any) -> str:
+        requests.append(request)
+        return answer
+
+    monkeypatch.setattr(assertion_review, "call_assertion_review", call_review)
+    monkeypatch.setattr(assertion_review, "audit_assertion_review", audit_review)
+    monkeypatch.setattr(factual_stage, "call_grounded_stage", call_grounded)
+    monkeypatch.setattr(factual_stage, "audit_grounded_stage", audit_grounded)
+    asyncio.run(
+        factual_stage.call_factual_stage(
+            compilation_config,
+            "fixture",
+            compilation_messages,
+            "policy",
+            tmp_path,
+            message_index=4,
+            assertion_review=independent,
+        )
+    )
+    factual_stage.audit_factual_stage(
+        compilation_config,
+        "fixture",
+        compilation_messages,
+        "policy",
+        tmp_path,
+        message_index=4,
+        assertion_review=independent,
+    )
+    assert requests[0] == requests[1]
+    payload = json.loads(requests[0][-1]["content"])
+    if independent:
+        assert payload["independent_scope_questions"] == compiler_scope_plan
+        assert review_calls == ["producer", "auditor"]
+    else:
+        assert "independent_scope_questions" not in payload
+        assert review_calls == []

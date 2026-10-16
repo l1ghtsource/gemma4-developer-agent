@@ -195,15 +195,16 @@ async def call_factual_stage(
     evidence_brief: bool = False,
     assertion_review: bool = False,
 ) -> tuple[str, dict[str, Any]]:
+    scope_plan = None
     if assertion_review:
         from gemma4_agent.trajectories.assertion_review import call_assertion_review
 
-        await call_assertion_review(
+        scope_plan = await call_assertion_review(
             config, messages, directory / "assertion-review", message_index=message_index
         )
     request = factual_request(issue, messages, policy, message_index=message_index)
     if assertion_review:
-        request = complete_compilation_request(config, request)
+        request = complete_compilation_request(config, request, scope_plan)
     return await call_grounded_stage(
         config,
         request,
@@ -226,15 +227,18 @@ def audit_factual_stage(
     assertion_review: bool = False,
 ) -> FactualInventory:
     independent = directory / "assertion-review"
+    scope_plan = None
     if assertion_review:
         from gemma4_agent.trajectories.assertion_review import audit_assertion_review
 
-        audit_assertion_review(config, messages, independent, message_index=message_index)
+        scope_plan = audit_assertion_review(
+            config, messages, independent, message_index=message_index
+        )
     elif independent.exists():
         raise ValueError("Unregistered independent assertion review")
     request = factual_request(issue, messages, policy, message_index=message_index)
     if assertion_review:
-        request = complete_compilation_request(config, request)
+        request = complete_compilation_request(config, request, scope_plan)
     text = audit_grounded_stage(
         config,
         request,

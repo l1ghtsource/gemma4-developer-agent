@@ -146,6 +146,10 @@ The review policies require separate support for an explicit execution-revision
 qualification; the expected base and absence of visible edits are insufficient.
 This policy adds no revision collector, authenticated receipt or execution binding,
 and its semantic reliability needs fresh qualification.
+The main compiler also receives the already validated evidence-blind scope questions.
+Producer and auditor bind those questions to the same original ordered fragments;
+independent support/refusal judgments and explanations remain withheld. Questions
+are fallible language metadata, never proof or student targets. This adds no calls.
 Review call counts, original assertion/evidence values and deterministic checks stay
 unchanged. The new format requires separate serving and fresh semantic qualification.
 These probes cover declared fact types, not complete semantic truth. CLI:

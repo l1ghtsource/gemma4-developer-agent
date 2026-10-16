@@ -49,7 +49,9 @@ class CompiledFactualInventory(FactualInventory):
 
 
 def complete_compilation_request(
-    config: CollectionConfig, request: list[dict[str, str]]
+    config: CollectionConfig,
+    request: list[dict[str, str]],
+    scope_plan: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Describe the output shape without copying the expanded decoder grammar into context."""
     if config.structured_output != "json_schema":
@@ -60,6 +62,15 @@ def complete_compilation_request(
         raise ValueError("Complete factual compilation exceeds the fragment limit")
     payload["output_schema"] = FactualCompilation.model_json_schema()
     payload["complete_assertion_compilation"] = True
+    if scope_plan is not None:
+        from gemma4_agent.trajectories.assertion_scope import AssertionScopePlan
+
+        plan = AssertionScopePlan.model_validate(scope_plan)
+        if [row.claim_source_id for row in plan.questions] != [
+            row["source_id"] for row in payload["indexed_assertions"]
+        ]:
+            raise ValueError("Compiler scope questions differ from its original fragments")
+        payload["independent_scope_questions"] = plan.model_dump()
     payload["compilation_scope"] = (
         "Return exactly one ordered disposition per indexed original fragment. Put its complete "
         "probe or evidence/derivation inside that same entry. Unsupported and nonfactual are "

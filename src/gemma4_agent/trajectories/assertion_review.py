@@ -137,7 +137,7 @@ async def call_assertion_review(
     directory: Path,
     *,
     message_index: int | None,
-) -> None:
+) -> dict[str, Any]:
     from gemma4_agent.trajectories.assertion_scope import call_assertion_scope
 
     plan = await call_assertion_scope(
@@ -149,6 +149,7 @@ async def call_assertion_review(
     if not usage["usage_complete"]:
         raise ValueError("Independent assertion review has incomplete usage")
     validate_assertion_review(parse_stage_record(AssertionReview, text), messages, message_index)
+    return plan
 
 
 def audit_assertion_review(
@@ -157,7 +158,7 @@ def audit_assertion_review(
     directory: Path,
     *,
     message_index: int | None,
-) -> None:
+) -> dict[str, Any]:
     from gemma4_agent.trajectories.assertion_scope import audit_assertion_scope
     from gemma4_agent.trajectories.natural_factory import audit_review_answer
 
@@ -176,6 +177,7 @@ def audit_assertion_review(
         messages,
         message_index,
     )
+    return plan
 
 
 def assertion_refusals(
