@@ -32,7 +32,7 @@ class ReferenceSolutionHint(StrictRecord):
 
 
 class StrategyInstructionHint(StrictRecord):
-    schema_version: Literal["reference_strategy_hint_v1"] = "reference_strategy_hint_v1"
+    schema_version: Literal["reference_strategy_hint_v2"] = "reference_strategy_hint_v2"
     instance_id: str
     repo: str
     base_commit: str
@@ -41,6 +41,7 @@ class StrategyInstructionHint(StrictRecord):
     instruction: str = Field(min_length=1, max_length=1400)
     generator_request_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     generator_answer_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    instruction_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
 type TeachingHint = LocalizationHint | ReferenceSolutionHint | StrategyInstructionHint

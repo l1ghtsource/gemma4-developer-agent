@@ -58,15 +58,22 @@ or rewrite generated reasoning.
 The diagnostic-only `reference_strategy` profile uses one separate recorded model
 call to produce a short private investigation instruction from the original issue
 and production reference. [The generator](strategy_hints.py) sends neither hidden
-tests, verifier results, old attempts nor critic feedback. Its output is retained
-verbatim, bound to the original task/reference/request/answer and supplied to the
+tests, verifier results, old attempts nor critic feedback. Its complete original JSON
+response and exact decoded instruction field have separate digests in hint schema v2.
+The one-field schema uses an ASCII word pattern with at most120 space-separated words;
+the prompt targets40–60 words. It does not combine a pattern with a separately assumed
+serving maxLength bound. Runtime validation independently enforces the word pattern,
+1400-character cap, exact field/type and refusal of duplicate decoded keys or non-finite
+constants. JSON decoding never trims, rewrites or repairs the instruction. Fresh
+exact-serving-format checks remain necessary before a new data-method comparison.
+The instruction is bound to the original task/reference/request/answer and supplied to the
 online teacher in place of the full patch. Producer thinking is not a solver input
 or student target. The original student prefix stays unchanged; the instruction is
 private guidance, never public factual evidence. All actual solve thinking, actions
 and final text are retained, with no thought omission or rewriting. Instruction
 generation is limited to one2048-token call and120 seconds per task, without retry;
 failed or uncosted calls remain in the diagnostic cost and do not yield a substitute
-instruction. The plain-paragraph/120-word/1400-character checks are shape limits,
+instruction. The ASCII-paragraph/120-word/1400-character checks are shape limits,
 not semantic or privacy certification. The full factory explicitly refuses this
 mode until a separate admission protocol exists. Native capacity, self-contained
 factual reasoning, whole-issue quality, student benefit and the eventual training

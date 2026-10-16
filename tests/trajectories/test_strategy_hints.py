@@ -1,5 +1,6 @@
 import asyncio
 import gzip
+import hashlib
 import json
 import sys
 from copy import deepcopy
@@ -33,7 +34,7 @@ def fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         "hints_text": "UNREGISTERED_HINT_MARKER",
     }
     patch = "--- a/value.py\n+++ b/value.py\n@@ -1 +1 @@\n-value = 123456\n+value = 987654\n"
-    instruction = "Inspect value.py and its callers; consider which input determines the return value, then check that behavior with an issue-derived assertion.\n"
+    instruction = "Inspect value.py and its callers; consider which input determines the return value, then check that behavior with an issue-derived assertion."
     config = CollectionConfig(
         docker_host="unused",
         gemma_tokenizer="unused",
@@ -53,7 +54,10 @@ def fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
             "choices": [
                 {
                     "finish_reason": "stop",
-                    "message": {"content": instruction, "reasoning_content": "PRIVATE_PLAN"},
+                    "message": {
+                        "content": json.dumps({"instruction": instruction}, indent=2),
+                        "reasoning_content": "PRIVATE_PLAN",
+                    },
                 }
             ],
             "usage": {"prompt_tokens": 100, "completion_tokens": 40},
@@ -103,11 +107,20 @@ def test_separate_costed_instruction_preserves_answer_and_keeps_reference_out_of
 ) -> None:
     hint = generate(fixture)
     assert hint.instruction == fixture.instruction
+    raw_answer = fixture.payload["choices"][0]["message"]["content"]
+    assert hint.generator_answer_sha256 == hashlib.sha256(raw_answer.encode()).hexdigest()
+    assert hint.instruction_sha256 == hashlib.sha256(fixture.instruction.encode()).hexdigest()
+    assert (fixture.output / "answer.txt").read_text() == raw_answer
+    assert (fixture.output / "instruction.txt").read_text() == fixture.instruction
+    assert hint.schema_version == "reference_strategy_hint_v2"
     assert hint_mode(hint) == "reference_strategy"
     assert len(fixture.requests) == 1
     request = fixture.requests[0]
     assert request["max_tokens"] == 2048
     assert request["chat_template_kwargs"] == {"reasoning_effort": "low"}
+    assert (
+        request["response_format"]["json_schema"]["schema"] == strategy.strategy_response_schema()
+    )
     assert fixture.patch in json.loads(request["messages"][1]["content"]).values()
     assert all(
         text not in json.dumps(request)
@@ -136,7 +149,8 @@ def test_separate_costed_instruction_preserves_answer_and_keeps_reference_out_of
 
 
 @pytest.mark.parametrize(
-    "mutation", ["task", "issue", "patch", "policy", "answer", "hint", "request", "provider"]
+    "mutation",
+    ["task", "issue", "patch", "policy", "answer", "hint", "request", "provider", "decoded"],
 )
 def test_instruction_audit_refuses_changed_source_context_or_original_text(
     fixture: SimpleNamespace, mutation: str
@@ -152,6 +166,8 @@ def test_instruction_audit_refuses_changed_source_context_or_original_text(
         fixture.policy += " Extra private information."
     elif mutation == "answer":
         (fixture.output / "answer.txt").write_text("Rewritten instruction.")
+    elif mutation == "decoded":
+        (fixture.output / "instruction.txt").write_text("Rewritten instruction.")
     elif mutation == "hint":
         path = fixture.output / "hint.json"
         value = json.loads(path.read_bytes())
@@ -186,8 +202,10 @@ def test_failed_instruction_is_costed_preserved_and_never_retried(
     elif failure == "two_choices":
         fixture.payload["choices"].append(deepcopy(fixture.payload["choices"][0]))
     else:
-        fixture.payload["choices"][0]["message"]["content"] = "First.\nSecond."
-    with pytest.raises(ValueError, match=r"incomplete|completed|bounded plain paragraph"):
+        fixture.payload["choices"][0]["message"]["content"] = json.dumps(
+            {"instruction": "First.\nSecond."}
+        )
+    with pytest.raises(ValueError, match=r"incomplete|completed|bounded ASCII word paragraph"):
         generate(fixture)
     assert len(fixture.requests) == 1
     assert (fixture.output / "usage.json").exists()
@@ -215,7 +233,7 @@ def test_instruction_shape_does_not_certify_truth_or_private_independence(
         fixture.task,
         fixture.patch,
         strategy.strategy_request(fixture.config, fixture.task, fixture.patch, fixture.policy),
-        answer,
+        json.dumps({"instruction": answer}),
     )
     assert hint.instruction == answer  # The ordinary downstream semantic reviews remain required.
 
@@ -233,3 +251,70 @@ def test_strategy_cannot_silently_enter_full_training_factory(fixture: SimpleNam
                 fixture.output,
             )
         )
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Check the implementation.",
+        "{}",
+        "[]",
+        '{"instruction": 1}',
+        '{"instruction": true}',
+        '{"instruction": NaN}',
+        '{"instruction": "Check value", "extra": "unregistered"}',
+        '{"instruction": "Check value", "instr\\u0075ction": "Changed value"}',
+        json.dumps({"instruction": " "}),
+        json.dumps({"instruction": " Leading space"}),
+        json.dumps({"instruction": "Trailing space "}),
+        json.dumps({"instruction": "Check  double spaces"}),
+        json.dumps({"instruction": "Check\tvalue"}),
+        json.dumps({"instruction": "Check\nvalue"}),
+        json.dumps({"instruction": "Check value — perhaps"}),
+        json.dumps({"instruction": 'Check "value"'}),
+        json.dumps({"instruction": "Check `value`"}),
+        json.dumps({"instruction": "Check \\value"}),
+        json.dumps({"instruction": " ".join(["Check"] * 121)}),
+        json.dumps({"instruction": "A" * 1401}),
+        " " * 16385,
+    ],
+)
+def test_json_instruction_refuses_ambiguous_or_unbounded_format(
+    fixture: SimpleNamespace, answer: str
+) -> None:
+    with pytest.raises(ValueError, match=r"Strategy"):
+        strategy.strategy_hint_from_answer(
+            fixture.task,
+            fixture.patch,
+            strategy.strategy_request(fixture.config, fixture.task, fixture.patch, fixture.policy),
+            answer,
+        )
+
+
+def test_instruction_preserves_exact_decoded_field_and_separate_raw_response_digest(
+    fixture: SimpleNamespace,
+) -> None:
+    request = strategy.strategy_request(fixture.config, fixture.task, fixture.patch, fixture.policy)
+    plain = '{"instruction": "Check value"}'
+    escaped = '{"instruction": "Check\\u0020value"}'
+    first = strategy.strategy_hint_from_answer(fixture.task, fixture.patch, request, plain)
+    second = strategy.strategy_hint_from_answer(fixture.task, fixture.patch, request, escaped)
+    assert first.instruction == second.instruction == "Check value"
+    assert first.instruction_sha256 == second.instruction_sha256
+    assert first.generator_answer_sha256 != second.generator_answer_sha256
+
+
+def test_word_bound_is_in_pattern_and_does_not_claim_a_combined_length_constraint(
+    fixture: SimpleNamespace,
+) -> None:
+    schema = strategy.strategy_response_schema()["properties"]["instruction"]
+    assert "maxLength" not in schema
+    assert schema["pattern"] == strategy.STRATEGY_INSTRUCTION_PATTERN
+    text = " ".join(["Check"] * 120)
+    hint = strategy.strategy_hint_from_answer(
+        fixture.task,
+        fixture.patch,
+        strategy.strategy_request(fixture.config, fixture.task, fixture.patch, fixture.policy),
+        json.dumps({"instruction": text}),
+    )
+    assert hint.instruction == text
