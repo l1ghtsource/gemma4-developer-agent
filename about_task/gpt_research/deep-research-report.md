@@ -193,8 +193,10 @@ separate admission limits. The three identical-input/opposite-label pairs remain
 historically failed. The human approved proposal8b685f30 for the strict future69/30
 contract, preserving all original negatives and other quality gates; it does not
 relabel371 or silently repair additional fixture limitations. Qualified corpus is0.
-Separately design an online
-privileged-construction/public-continuation handoff in one workspace, with actual
+The next core method now has phase/request/projection contracts and a single-context
+SDK runtime with behavioral tests. Complete its quarantined comparison driver and
+official frozen technical route/encoding checks before fresh model/native research.
+It uses an online privileged-construction/public-continuation handoff, with actual
 phase-specific model contexts, original actions/results, declared masking and genuine
 new diagnosis/check/correction/final reasoning. Do not reconstruct explanations or
 splice completed traces. Freeze and test its closed handoff/budget contract before a

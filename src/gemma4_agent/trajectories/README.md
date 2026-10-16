@@ -222,10 +222,14 @@ Every source/view is permanently unqualified, with no SFT export or later promot
 Completed raw records cannot be inputs. CLI:
 `python -m scripts.trajectories.causal_retention_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
 
-The next online construction/continuation method is a design, not an implemented
-profile or a qualified export path. It addresses private claims in both thinking
+The online construction/continuation method addresses private claims in both thinking
 and ordinary assistant content, which whole-thinking-field omission cannot remove.
-Its closed contract must be implemented and frozen before a fresh comparison:
+[teaching_handoff.py](teaching_handoff.py) implements its pure phase ledger, closed
+control, exact request construction, whole-field projection and combined source
+budgets. [teaching_handoff_rollout.py](teaching_handoff_rollout.py) implements the
+single-context SDK route and a source-specific provider/action audit. The ordinary
+factory and existing diagnostic drivers do not call it. The method has no qualified
+export path or measured model/native comparison. Its contract is:
 
 - One reference-aware builder and one reference-free continuation share one actual
   sandbox and execution context. The builder receives the original issue and the
@@ -276,13 +280,29 @@ Its closed contract must be implemented and frozen before a fresh comparison:
   critics remain factory cost. Compare fresh contemporaneous full-reference paths
   against the handoff method, preserving all failures and quarantining all outputs.
 
-CPU checks must cover phase transition/dispatch refusal, exact public continuation
-requests, missing/private/future context, retained SDK ordering and replay closure,
-reserved budgets, genuine final/stop supervision and failures. A new registered
-fresh model/native comparison follows those checks. The method may still teach too
-little initial diagnosis, produce shallow validation or need more budget; neither
-causal context correctness nor native success proves student benefit. No code,
-model run, corpus yield or permission for training follows from this design.
+Use new_handoff to bind the original task/policy, actual SDK declarations and a
+full-reference hint; handoff_request and record_handoff_response bind each actual
+phase request/response. record_handoff_result records the real SDK observation.
+The runtime handoff_rollout calls only the existing guarded SDK functions inside
+one existing NativeSandbox context. It records a private-handoff-ledger.json and
+original provider journals separately from messages.json, the public projection.
+Its solve summary always retains accepted=false and training_qualified=false.
+audit_handoff_generation requires the independent original task/policies/hint,
+recomputes all successful requests and matches every retained action/result to the
+actual SDK ledger. Self-consistent invented data can pass pure consistency checks;
+these are not origin authentication, semantic truth or training admission.
+
+Local behavioral tests cover phase/dispatch refusal, whole private-field omission,
+exact public requests, pending/duplicate/late events, reserve/turn/action ceilings,
+unknown usage/truncation, single SDK-context routing and provider/SDK journal audits.
+Their SDK, HTTP and tokenizer results are imitations, not model/native evidence.
+A new quarantined fixed-method comparison driver and official frozen CPU/context,
+provider/serving-tokenizer, encoding/mask/stop and replay checks remain required before
+fresh model/native research. No old generation auditor silently handles this method.
+Substantive new public reasoning and all unchanged admission gates remain mandatory.
+The method may teach too little initial diagnosis, produce shallow validation or
+need more budget; neither causal context correctness nor native success proves
+student benefit. No corpus yield or training authority follows from implementation.
 
 The [guidance-strength diagnostic](../../../scripts/trajectories/guidance_strength_diagnostics.py)
 compares full-reference and generated-instruction teaching on at most six common
