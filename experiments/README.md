@@ -27,7 +27,7 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
-| [2026-10-16_368_guidance-strength-quality6](2026-10-16_368_guidance-strength-quality6/experiment.md) | external_dev; first6, paired guidance forms | 12 task-arm outcomes planned | Running; permanently quarantined | pending |
+| [2026-10-16_368_guidance-strength-quality6](2026-10-16_368_guidance-strength-quality6/experiment.md) | external_dev; first6, paired guidance forms | Full reference5/6 native-budget; short guidance6/6 producer refusals | 522 known calls; permanently quarantined | done; reject free-form producer, short-guidance efficacy unmeasured |
 | [2026-10-16_367_guided-retention-quality6](2026-10-16_367_guided-retention-quality6/experiment.md) | external_dev; fresh source6, paired projections | 6/6 source native;5/6 replay native per view;0/6 complete checks both | 746 known calls; permanently quarantined | done; reject literal omission as sufficient |
 | [2026-10-14_362_baseline-action-sft360-sft60-regression](2026-10-14_362_baseline-action-sft360-sft60-regression/experiment.md) | cv_v2 fixed60,360s; final old-action LoRA | 12/60 =20.00% | 2 gains/12 losses; one unknown-usage case | done; reject |
 | [2026-10-14_361_baseline-control360-sft60-regression](2026-10-14_361_baseline-control360-sft60-regression/experiment.md) | cv_v2 fixed60,360s; contemporaneous no-LoRA | 22/60 =36.67% | Complete measured usage; H200 only | done; reference |
