@@ -1,0 +1,104 @@
+{
+  "schema_version": "experiment_v2",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "model": "glm-5-3-flash",
+  "model_revision": "Existing local server-v6 model directory; upstream weight revision/checksum not inferred.",
+  "hardware": {
+    "host": "stage-h200-node2",
+    "gpu": "H200",
+    "gpu_count": 4,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "effective_http_seed": null,
+  "exp_id": "2026-10-16_371_semantic-assessment-input",
+  "parent_exp": "2026-10-16_370_causal-retention-quality6",
+  "registered_at_utc": "2026-10-16T20:06:12.344700+00:00",
+  "eval_protocol": "none",
+  "split_id": "frozen_original56_23_current63_30_plus6_input_mechanisms",
+  "dataset_sha256": "c9b632869e4c7954e123e2b8799d64749ab6bb73eb3e9bd369432580935f7d43",
+  "split_manifest_sha256": "491242ed7ba90adf3111332be3505b8eb3ea43b0ef15e01fc23fea3574381201",
+  "health_manifest_sha256": null,
+  "health_scope": "No task execution or health selection; frozen calibration inputs and six declared synthetic contexts.",
+  "task_ids_sha256": "e96b7115d1ddb986f50f6c7f4720ce17f015c6dcd269c24f03eb9b1efeff8249",
+  "git_commit": "d9db4dba7291511e09c29271c64b5fea66e14140",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "d57d43763742aadf55982120a6428bd612167434e54b8de1e11f91e21909379d",
+  "hypothesis": "Withholding deterministic probe eligibility from the independent semantic assessor reduces refusals of questions, marked hypotheses and plans without increasing unsupported factual acceptance.",
+  "single_change": "Independent assessor input drops eligible_kinds only. Same exact original assertions, evidence, scope planner, system policies, response wire, compiler, validators, vetoes, inputs, budgets and server in both arms. Public reviews are an unchanged-input stochastic control.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "cv_v2 and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Registration"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Declared privileged teaching"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "277f659a3a30baace6d130a0e6f84094df445c379aecfa38d312b349c85e6ac1",
+      "purpose": "Component contract"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "77ba016298db3dddde09df1d7e2bfb1c54d2b51e33880bc33db1a9c388f536cc",
+      "purpose": "Current human-directed gate"
+    }
+  ],
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Fresh critic calibration only; no solver, expert, task, native execution or training records.",
+  "harness": {
+    "binding_status": "Before first request pin actual official Python, SDK/dependencies, source15/16, all exact controls/workers and server argv/shebang/executable/UID/CUDA4-7/runtime3/health/model. Response wire is CPU-proven identical; no serving matcher rerun."
+  },
+  "effective_config": {
+    "temperature": 0.1,
+    "reasoning_effort": "low",
+    "completion_tokens_including_reasoning": 32768,
+    "context_tokens": 131072,
+    "global_workers": 4,
+    "same_http_seed_not_claimed": true,
+    "independent_scope_question_and_assessment_and_evidence_brief": true,
+    "request_actual_config_must_be_audited": true
+  },
+  "budget": {
+    "fresh_request_maximum": 890,
+    "maximum_controller_seconds": 7200,
+    "worker_seconds": 1900,
+    "outcomes": 204,
+    "automatic_retries": 0
+  },
+  "decision_rule": "Require all original56/23 and current63/30 target gates without technical/unrelated-refusal substitution, all six new controls, full causal/citation/provider/cost audits. Compare matched target outcomes and raw nonfactual/factual judgments; stochastic paired disagreement alone does not establish reliability. No task launch, old-record promotion or training follows. No positive-refusal exception.",
+  "protocol_path": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/semantic-assessment-input-calibration-protocol-v1.json",
+  "official_cpu_result_sha256": "7a896f0d82420a405e50edfba643450cdd267df23938f4b09ef21d22db3bf1ff",
+  "training_authorized": false,
+  "full1000_scale_authorized": false,
+  "prelaunch_registration_correction": {
+    "recorded_at_utc": "2026-10-16T20:08:49.869030+00:00",
+    "superseded_sha256": "8dc640d204853212c21d4f571913caa4424b2c26653684733d2721c758d99d03",
+    "reason": "Read-only actual parent CollectionConfig and unchanged structured_call show low effort and32768 cap for these existing worker templates. Preserve the actual settings in both arms; do not assume high/8192 from the separate guided trace quality driver. No preparer/worker/controller/model request for371 has executed.",
+    "superseded_path": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/semantic-assessment-input-superseded-prelaunch-run-v1.json"
+  }
+}

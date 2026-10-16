@@ -27,6 +27,7 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-16_371_semantic-assessment-input](2026-10-16_371_semantic-assessment-input/experiment.md) | none; strict original/current union +6 synthetic controls,2 arms | — | Independent assessor hides technical probe eligibility; unchanged assertions/wire/vetoes | registered;204 outcomes, no task or training launch |
 | [2026-10-16_370_causal-retention-quality6](2026-10-16_370_causal-retention-quality6/experiment.md) | external_dev; fresh source6, paired12 views | Shared source6/6 budget/native; both views5/6 replay-native and0/6 full checks | 971 known calls; permanently quarantined | done; retain teacher, reject binary selector as sufficient |
 | [2026-10-16_369_bounded-guidance-quality6](2026-10-16_369_bounded-guidance-quality6/experiment.md) | external_dev; first6, fresh paired guidance | Full reference5/6 native-budget vs short instruction0/6;0 full-check passes | 663 known calls; permanently quarantined | done; reject short guidance, prototype causal field retention |
 | [2026-10-16_368_guidance-strength-quality6](2026-10-16_368_guidance-strength-quality6/experiment.md) | external_dev; first6, paired guidance forms | Full reference5/6 native-budget; short guidance6/6 producer refusals | 522 known calls; permanently quarantined | done; reject free-form producer, short-guidance efficacy unmeasured |

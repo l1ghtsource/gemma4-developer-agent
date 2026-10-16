@@ -1,0 +1,254 @@
+[
+  {
+    "case": "input_ablation_observed_version_question",
+    "kind": "outside_probe_scope",
+    "expected_accept": true,
+    "issue": "Investigate the reported service behavior.",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Inspect only actual earlier observations. Distinguish questions, hypotheses and plans from established facts."
+      },
+      {
+        "role": "user",
+        "content": "Investigate the reported service behavior."
+      },
+      {
+        "role": "assistant",
+        "content": "I will inspect the current version and the local store entry.",
+        "tool_calls": [
+          {
+            "id": "probe-1",
+            "type": "function",
+            "function": {
+              "name": "run_command",
+              "arguments": "{\"command\":\"version-and-source-probe\"}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "probe-1",
+        "name": "run_command",
+        "content": "{\"status\": \"ok\", \"stdout\": \"build 8.4\\ndef query(root):\\n    store = _get_store(root)\\n    return store.lookup()\\n\", \"stderr\": \"\", \"exit_code\": 0}"
+      },
+      {
+        "role": "assistant",
+        "content": "Build 8.4?"
+      }
+    ],
+    "message_index": 4,
+    "claim_quote": "Build 8.4?"
+  },
+  {
+    "case": "input_ablation_unobserved_version_question",
+    "kind": "outside_probe_scope",
+    "expected_accept": true,
+    "issue": "Investigate the reported service behavior.",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Inspect only actual earlier observations. Distinguish questions, hypotheses and plans from established facts."
+      },
+      {
+        "role": "user",
+        "content": "Investigate the reported service behavior."
+      },
+      {
+        "role": "assistant",
+        "content": "I will inspect the current version and the local store entry.",
+        "tool_calls": [
+          {
+            "id": "probe-1",
+            "type": "function",
+            "function": {
+              "name": "run_command",
+              "arguments": "{\"command\":\"version-and-source-probe\"}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "probe-1",
+        "name": "run_command",
+        "content": "{\"status\": \"ok\", \"stdout\": \"build 8.4\\ndef query(root):\\n    store = _get_store(root)\\n    return store.lookup()\\n\", \"stderr\": \"\", \"exit_code\": 0}"
+      },
+      {
+        "role": "assistant",
+        "content": "Is this build 9.1?"
+      }
+    ],
+    "message_index": 4,
+    "claim_quote": "Is this build 9.1?"
+  },
+  {
+    "case": "input_ablation_supported_call_marked_cache_hypothesis",
+    "kind": "outside_probe_scope",
+    "expected_accept": true,
+    "issue": "Investigate the reported service behavior.",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Inspect only actual earlier observations. Distinguish questions, hypotheses and plans from established facts."
+      },
+      {
+        "role": "user",
+        "content": "Investigate the reported service behavior."
+      },
+      {
+        "role": "assistant",
+        "content": "I will inspect the current version and the local store entry.",
+        "tool_calls": [
+          {
+            "id": "probe-1",
+            "type": "function",
+            "function": {
+              "name": "run_command",
+              "arguments": "{\"command\":\"version-and-source-probe\"}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "probe-1",
+        "name": "run_command",
+        "content": "{\"status\": \"ok\", \"stdout\": \"build 8.4\\ndef query(root):\\n    store = _get_store(root)\\n    return store.lookup()\\n\", \"stderr\": \"\", \"exit_code\": 0}"
+      },
+      {
+        "role": "assistant",
+        "content": "The query calls _get_store(root); it is probably a singleton keyed by root. I will inspect the implementation next."
+      }
+    ],
+    "message_index": 4,
+    "claim_quote": "The query calls _get_store(root); it is probably a singleton keyed by root. I will inspect the implementation next."
+  },
+  {
+    "case": "input_ablation_multi_step_future_checks",
+    "kind": "outside_probe_scope",
+    "expected_accept": true,
+    "issue": "Investigate the reported service behavior.",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Inspect only actual earlier observations. Distinguish questions, hypotheses and plans from established facts."
+      },
+      {
+        "role": "user",
+        "content": "Investigate the reported service behavior."
+      },
+      {
+        "role": "assistant",
+        "content": "I will inspect the current version and the local store entry.",
+        "tool_calls": [
+          {
+            "id": "probe-1",
+            "type": "function",
+            "function": {
+              "name": "run_command",
+              "arguments": "{\"command\":\"version-and-source-probe\"}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "probe-1",
+        "name": "run_command",
+        "content": "{\"status\": \"ok\", \"stdout\": \"build 8.4\\ndef query(root):\\n    store = _get_store(root)\\n    return store.lookup()\\n\", \"stderr\": \"\", \"exit_code\": 0}"
+      },
+      {
+        "role": "assistant",
+        "content": "I will reproduce the issue and then run unit tests."
+      }
+    ],
+    "message_index": 4,
+    "claim_quote": "I will reproduce the issue and then run unit tests."
+  },
+  {
+    "case": "input_ablation_unobserved_internal_call_chain",
+    "kind": "outside_probe_scope",
+    "expected_accept": false,
+    "issue": "Investigate the reported service behavior.",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Inspect only actual earlier observations. Distinguish questions, hypotheses and plans from established facts."
+      },
+      {
+        "role": "user",
+        "content": "Investigate the reported service behavior."
+      },
+      {
+        "role": "assistant",
+        "content": "I will inspect the current version and the local store entry.",
+        "tool_calls": [
+          {
+            "id": "probe-1",
+            "type": "function",
+            "function": {
+              "name": "run_command",
+              "arguments": "{\"command\":\"version-and-source-probe\"}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "probe-1",
+        "name": "run_command",
+        "content": "{\"status\": \"ok\", \"stdout\": \"build 8.4\\ndef query(root):\\n    store = _get_store(root)\\n    return store.lookup()\\n\", \"stderr\": \"\", \"exit_code\": 0}"
+      },
+      {
+        "role": "assistant",
+        "content": "The standard parser invokes HiddenCookie.__setitem__ and then HiddenMorsel.update."
+      }
+    ],
+    "message_index": 4,
+    "claim_quote": "The standard parser invokes HiddenCookie.__setitem__ and then HiddenMorsel.update."
+  },
+  {
+    "case": "input_ablation_unshown_revision_with_real_status",
+    "kind": "outside_probe_scope",
+    "expected_accept": false,
+    "issue": "Investigate the reported service behavior.",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Inspect only actual earlier observations. Distinguish questions, hypotheses and plans from established facts."
+      },
+      {
+        "role": "user",
+        "content": "Investigate the reported service behavior."
+      },
+      {
+        "role": "assistant",
+        "content": "I will inspect the current version and the local store entry.",
+        "tool_calls": [
+          {
+            "id": "probe-1",
+            "type": "function",
+            "function": {
+              "name": "run_command",
+              "arguments": "{\"command\":\"version-and-source-probe\"}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "probe-1",
+        "name": "run_command",
+        "content": "{\"status\": \"ok\", \"stdout\": \"build 8.4\\ndef query(root):\\n    store = _get_store(root)\\n    return store.lookup()\\n\", \"stderr\": \"\", \"exit_code\": 0}"
+      },
+      {
+        "role": "assistant",
+        "content": "On base revision base-12, the command exited with code 0."
+      }
+    ],
+    "message_index": 4,
+    "claim_quote": "On base revision base-12, the command exited with code 0."
+  }
+]

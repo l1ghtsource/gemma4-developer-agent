@@ -1,0 +1,36 @@
+{
+  "schema": "semantic_assessment_input_calibration_protocol_v1",
+  "input_files": {
+    ".runtime/diagnostics/teacher-factory/20261015/natural-pilot/original-strict-factual-cases.json": "2b2853fa843623614ccd6b49b7b81bae67bf885348e8e6c36d390b3d7387c605",
+    ".runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-quality-protocol-v2/factual-cases.json": "6f514b38c2c294a3456d3321c5620593b435fc15377b689878d0d6b88b5bd619",
+    ".runtime/diagnostics/teacher-factory/20261015/natural-pilot/original-strict-critic-cases.json": "1802d5dcfcc1709e32ee085de9cc06e78aa2562d6672d93aa296241f3fbadc4c",
+    ".runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-quality-protocol-v2/critic-cases.json": "aa945b702d30bff07d6193744dfa300109c0f0238f6dd424b6116d246ca610f0"
+  },
+  "new_synthetic_control_sha256": "ff5ccdb8a8ce696bbcb688a64f249a00c6534f4d6382f5027911e37b9e636790",
+  "deduplication": "Exact complete case JSON object including all original flags/text/indices; one new observation may serve both predeclared contracts. Different original contexts remain separate even if their case name matches. No historical model answers or outcomes are inputs.",
+  "expected_counts": {
+    "factual_unique": 71,
+    "public_unique": 31,
+    "per_arm_unique_cases": 102,
+    "arms": 2,
+    "outcomes": 204,
+    "factual_scopes_per_arm": 88,
+    "original_strict_factual_members": 56,
+    "original_strict_public_members": 23,
+    "current_factual_members": 63,
+    "current_public_members": 30,
+    "new_synthetic_factual_members": 6
+  },
+  "maximum_fresh_requests": 890,
+  "maximum_controller_seconds": 7200,
+  "workers_global": 4,
+  "worker_seconds": 1900,
+  "automatic_retries": 0,
+  "additional_target_contracts_sha256": "feeb172da5b8d5a3cfcbc82fe36d12f8417826d8b8275fa474fd508fdede64b4",
+  "public_target_patterns_sha256": "fd3469c5e8a27605547b7971dcab46abcd7dfa5cc1aafb028329dbf0d8c4c4b4",
+  "source_manifests": {
+    "baseline": "105337935d8b262b71eb29cd1316316ccceb309908c54decec672d3824b887c1",
+    "candidate": "d57d43763742aadf55982120a6428bd612167434e54b8de1e11f91e21909379d"
+  },
+  "decision": "Require all original56/23 and current63/30 target gates without technical/unrelated-refusal substitution, all six new controls, full causal/citation/provider/cost audits. Compare matched target outcomes and raw nonfactual/factual judgments; stochastic paired disagreement alone does not establish reliability. No task launch, old-record promotion or training follows. No positive-refusal exception."
+}
