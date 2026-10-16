@@ -14,6 +14,10 @@ from gemma4_agent.trajectories.factual import (
     inventory_observations,
     selected_fact_quote,
 )
+from gemma4_agent.trajectories.factual_compilation import (
+    complete_compilation_request,
+    parse_factual_inventory,
+)
 from gemma4_agent.trajectories.provider import structured_call
 from gemma4_agent.trajectories.structured import check_structured_request, parse_stage_record
 
@@ -197,9 +201,12 @@ async def call_factual_stage(
         await call_assertion_review(
             config, messages, directory / "assertion-review", message_index=message_index
         )
+    request = factual_request(issue, messages, policy, message_index=message_index)
+    if assertion_review:
+        request = complete_compilation_request(config, request)
     return await call_grounded_stage(
         config,
-        factual_request(issue, messages, policy, message_index=message_index),
+        request,
         messages,
         directory,
         message_index=message_index,
@@ -225,15 +232,23 @@ def audit_factual_stage(
         audit_assertion_review(config, messages, independent, message_index=message_index)
     elif independent.exists():
         raise ValueError("Unregistered independent assertion review")
+    request = factual_request(issue, messages, policy, message_index=message_index)
+    if assertion_review:
+        request = complete_compilation_request(config, request)
     text = audit_grounded_stage(
         config,
-        factual_request(issue, messages, policy, message_index=message_index),
+        request,
         messages,
         directory,
         message_index=message_index,
         evidence_brief=evidence_brief,
     )
-    return parse_stage_record(FactualInventory, text)
+    return parse_factual_inventory(
+        text,
+        messages,
+        message_index=message_index,
+        complete_compilation=assertion_review,
+    )
 
 
 def factual_stage_observations(

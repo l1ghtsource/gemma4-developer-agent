@@ -199,6 +199,17 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             }
             if state.accepting_factual:
                 answer["claims"] = []
+            if payload.get("complete_assertion_compilation"):
+                answer = {
+                    "compiled_assertions": [
+                        {
+                            "claim_source_id": row["source_id"],
+                            "disposition": "nonfactual",
+                        }
+                        for row in payload["indexed_assertions"]
+                    ],
+                    "extraction_notes": answer["extraction_notes"],
+                }
             result = {
                 "choices": [
                     {"message": {"content": "{" if state.malformed_factual else json.dumps(answer)}}
@@ -508,7 +519,10 @@ def test_independent_assertion_refusal_vetoes_an_accepting_compiler_without_feed
     assert audit(selected) == [0, 1]
     for index in [0, 1]:
         stage = directory / f"candidate-{index}/factual"
-        assert not json.loads((stage / "answer.txt").read_text())["unsupported_claim_ids"]
+        assert all(
+            row["disposition"] == "nonfactual"
+            for row in json.loads((stage / "answer.txt").read_text())["compiled_assertions"]
+        )
         assert json.loads((stage / "assertion-review/usage.json").read_text())["usage_complete"]
         scope_usage = json.loads((stage / "assertion-review/scope-plan/usage.json").read_text())
         assert scope_usage["usage_complete"]

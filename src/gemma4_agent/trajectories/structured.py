@@ -85,7 +85,11 @@ def stage_response_format(
                 for row in payload["assertions"]
             ]
             assessments["items"] = False
-    if "FactualClaim" in definitions and "public_trajectory" in payload:
+    if (
+        "FactualClaim" in definitions
+        and "public_trajectory" in payload
+        and not payload.get("complete_assertion_compilation")
+    ):
         from gemma4_agent.trajectories.factual import (
             asserted_exit_codes,
             possible_probe_kinds,

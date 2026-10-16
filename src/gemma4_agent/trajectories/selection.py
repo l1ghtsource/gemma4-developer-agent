@@ -8,10 +8,8 @@ from pydantic import Field
 
 from gemma4_agent.trajectories.contracts import StrictRecord, json_digest, write_json
 from gemma4_agent.trajectories.evidence_compression import PrefixVerdict, require_prefix_acceptance
-from gemma4_agent.trajectories.factual import (
-    FactualInventory,
-    FactualRejection,
-)
+from gemma4_agent.trajectories.factual import FactualRejection
+from gemma4_agent.trajectories.factual_compilation import parse_factual_inventory
 from gemma4_agent.trajectories.factual_stage import (
     audit_factual_stage,
     audit_grounded_stage,
@@ -99,7 +97,12 @@ async def select_public_response(
                 )
                 if not usage["usage_complete"]:
                     raise RuntimeError("Factual selection critic has incomplete usage")
-                inventory = parse_stage_record(FactualInventory, text)
+                inventory = parse_factual_inventory(
+                    text,
+                    messages,
+                    message_index=message_index,
+                    complete_compilation=independent_assertion_review,
+                )
                 try:
                     factual_stage_observations(
                         inventory,

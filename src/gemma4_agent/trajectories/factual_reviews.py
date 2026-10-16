@@ -3,13 +3,12 @@ from pathlib import Path
 from typing import Any, Literal
 
 from gemma4_agent.trajectories.contracts import CollectionConfig, write_json
-from gemma4_agent.trajectories.factual import FactualInventory
+from gemma4_agent.trajectories.factual_compilation import parse_factual_inventory
 from gemma4_agent.trajectories.factual_stage import (
     audit_factual_stage,
     call_factual_stage,
     factual_stage_observations,
 )
-from gemma4_agent.trajectories.structured import parse_stage_record
 
 
 def factual_scopes(
@@ -59,7 +58,12 @@ async def review_facts(
         )
         if not usage["usage_complete"]:
             raise ValueError("Factual review has incomplete provider usage")
-        inventory = parse_stage_record(FactualInventory, text)
+        inventory = parse_factual_inventory(
+            text,
+            messages,
+            message_index=index,
+            complete_compilation=assertion_review,
+        )
         prefix = messages if index is None else messages[: index + 1]
         observations = factual_stage_observations(
             inventory, prefix, stage, message_index=index, assertion_review=assertion_review

@@ -64,7 +64,9 @@ def bind_exception_sources(
     fields = variant["properties"]
     quotes = asserted_exception_quotes(assertion_text)
     if fields["kind"]["const"] != "tool_exception" or not quotes:
-        return [variant]
+        selected = deepcopy(variant)
+        selected["properties"]["execution_source_id"] = {"type": "string", "const": ""}
+        return [selected]
     index = fields["message_index"]["const"]
     evidence = [
         number for number, row in enumerate(messages[:index]) if row["role"] in {"user", "tool"}

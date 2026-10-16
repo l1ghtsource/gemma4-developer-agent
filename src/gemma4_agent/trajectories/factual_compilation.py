@@ -1,0 +1,188 @@
+import json
+from copy import deepcopy
+from typing import Annotated, Any, Literal
+
+from pydantic import Field
+
+from gemma4_agent.trajectories.contracts import CollectionConfig, StrictRecord
+from gemma4_agent.trajectories.factual import (
+    FactualClaim,
+    FactualInventory,
+    SupportedPublicFact,
+    indexed_assertions,
+)
+from gemma4_agent.trajectories.structured import parse_stage_record, stage_response_format
+
+
+class CompiledProbe(StrictRecord):
+    claim_source_id: str
+    disposition: Literal["probe"]
+    claims: list[FactualClaim] = Field(min_length=1, max_length=8)
+    fact: SupportedPublicFact | None = None
+
+
+class CompiledSupport(StrictRecord):
+    claim_source_id: str
+    disposition: Literal["supported_nonprobeable"]
+    fact: SupportedPublicFact
+
+
+class CompiledRefusal(StrictRecord):
+    claim_source_id: str
+    disposition: Literal["unsupported", "nonfactual"]
+
+
+class FactualCompilation(StrictRecord):
+    compiled_assertions: list[
+        Annotated[
+            CompiledProbe | CompiledSupport | CompiledRefusal,
+            Field(discriminator="disposition"),
+        ]
+    ] = Field(max_length=256)
+    extraction_notes: str = Field(max_length=2400)
+
+
+def complete_compilation_request(
+    config: CollectionConfig, request: list[dict[str, str]]
+) -> list[dict[str, str]]:
+    """Require one explicit disposition per original fragment without deciding its truth."""
+    if config.structured_output != "json_schema":
+        raise ValueError("Complete factual compilation requires the bound JSON schema profile")
+    result = deepcopy(request)
+    payload = json.loads(result[-1]["content"])
+    assertions = payload["indexed_assertions"]
+    if len(assertions) > 256:
+        raise ValueError("Complete factual compilation exceeds the fragment limit")
+    schema = stage_response_format(config, request)["json_schema"]["schema"]
+    properties = schema["properties"]
+    probes = properties["claims"].get("items", {}).get("anyOf", [])
+    supported = properties["supported_nonprobeable"].get("items", {}).get("anyOf", [])
+    positions = []
+    for assertion in assertions:
+        identifier = assertion["source_id"]
+        variants = []
+        for disposition in ["unsupported", "nonfactual", "probe", "supported_nonprobeable"]:
+            body = {
+                "claim_source_id": {"type": "string", "const": identifier},
+                "disposition": {"type": "string", "const": disposition},
+            }
+            if disposition in {"probe", "supported_nonprobeable"}:
+                options = probes if disposition == "probe" else supported
+                matches = [
+                    item
+                    for item in options
+                    if item["properties"]["claim_source_id"]["const"] == identifier
+                ]
+                if not matches:
+                    continue
+                body["claims" if disposition == "probe" else "fact"] = (
+                    {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 8,
+                        "items": {"anyOf": matches},
+                    }
+                    if disposition == "probe"
+                    else {"anyOf": matches}
+                )
+                if disposition == "probe":
+                    body["fact"] = {
+                        "anyOf": [
+                            {"type": "null"},
+                            *[
+                                item
+                                for item in supported
+                                if item["properties"]["claim_source_id"]["const"] == identifier
+                            ],
+                        ]
+                    }
+            variants.append(
+                {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": body,
+                    "required": list(body),
+                }
+            )
+        positions.append({"anyOf": variants})
+    entries: dict[str, Any] = {
+        "type": "array",
+        "minItems": len(positions),
+        "maxItems": len(positions),
+        "items": False,
+    }
+    if positions:
+        entries["prefixItems"] = positions
+    payload["output_schema"] = {
+        "title": "CompleteFactualCompilation",
+        "type": "object",
+        "additionalProperties": False,
+        "$defs": schema["$defs"],
+        "properties": {
+            "compiled_assertions": entries,
+            "extraction_notes": properties["extraction_notes"],
+        },
+        "required": ["compiled_assertions", "extraction_notes"],
+    }
+    payload["complete_assertion_compilation"] = True
+    payload["compilation_scope"] = (
+        "Return exactly one ordered disposition per indexed original fragment. Put its complete "
+        "probe or evidence/derivation inside that same entry. Unsupported and nonfactual are "
+        "separate dispositions; do not classify intentions or questions as observed facts. "
+        "An entry is metadata, not proof of every clause. Independent semantic vetoes remain."
+    )
+    result[-1]["content"] = json.dumps(payload, ensure_ascii=False)
+    return result
+
+
+def parse_factual_inventory(
+    text: str,
+    messages: list[dict[str, Any]],
+    *,
+    message_index: int | None,
+    complete_compilation: bool,
+) -> FactualInventory:
+    """Project actual structured metadata without rewriting any provider or assistant bytes."""
+    if not complete_compilation:
+        return parse_stage_record(FactualInventory, text)
+    compiled = parse_stage_record(FactualCompilation, text)
+    prefix = messages if message_index is None else messages[: message_index + 1]
+    expected = [
+        row
+        for row in indexed_assertions(prefix)
+        if message_index is None or row["message_index"] == message_index
+    ]
+    if [row.claim_source_id for row in compiled.compiled_assertions] != [
+        row["source_id"] for row in expected
+    ]:
+        raise ValueError("Main compilation omitted, duplicated or reordered an original fragment")
+    claims = []
+    facts = []
+    unsupported = []
+    for row, assertion in zip(compiled.compiled_assertions, expected, strict=True):
+        bodies = (
+            [*row.claims, *([row.fact] if row.fact is not None else [])]
+            if isinstance(row, CompiledProbe)
+            else ([row.fact] if isinstance(row, CompiledSupport) else [])
+        )
+        for body in bodies:
+            if (
+                body.claim_source_id != row.claim_source_id
+                or body.message_index != assertion["message_index"]
+                or body.claim_quote
+            ):
+                raise ValueError("Compiled body differs from its original fragment identity")
+        if isinstance(row, CompiledProbe):
+            claims.extend(row.claims)
+            if row.fact is not None:
+                facts.append(row.fact)
+        elif isinstance(row, CompiledSupport):
+            facts.append(row.fact)
+        elif row.disposition == "unsupported":
+            unsupported.append(row.claim_source_id)
+    return FactualInventory(
+        claims=claims,
+        supported_nonprobeable=facts,
+        unsupported_claim_ids=unsupported,
+        extraction_notes=compiled.extraction_notes,
+    )

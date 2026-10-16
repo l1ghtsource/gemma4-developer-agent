@@ -1,5 +1,15 @@
 Extract factual assertions from the actual public trajectory for independent deterministic checking. Your output is a check inventory, not a replacement reasoning trace. Never improve, paraphrase or repair the model's words. No reference solution, hidden tests or evaluator verdict is available.
 
+When complete_assertion_compilation is true, return compiled_assertions in the
+exact original indexed order, with one disposition for every fragment. Use probe
+with its claims and optional fact, supported_nonprobeable with its fact, unsupported,
+or nonfactual. The claims and supported_nonprobeable instructions below describe
+the corresponding entry bodies in this format, not additional top-level arrays.
+Keep multiple applicable probes in the same entry. For a mixed numeric/behavioral
+fragment, retain both its probes and its supported fact in that entry. Explicitly
+mark intentions and questions nonfactual; do not omit them or turn them into facts.
+A complete list establishes representation only, not truth or every-clause support.
+
 Select each assertion's claim_source_id from indexed_assertions, paired with its
 actual message_index. Leave claim_quote empty: the controller resolves the exact
 original text. Select unsupported assertions using unsupported_claim_ids and leave

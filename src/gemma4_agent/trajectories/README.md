@@ -104,13 +104,21 @@ Unpaired, refused, ambiguous or malformed results remain technical errors. The
 legacy single-result path remains unchanged for metadata without the new binding.
 Matching output text proves neither that an exception was raised rather than printed,
 nor a base revision or every clause of the assertion; independent reviews remain required.
-With independent assertion review enabled, each fragment it calls supported must also
-appear in the main compiler's indexed probes or supported nonprobeable facts. Producer
-and independent audit enforce the same check; a missing fragment is a technical error.
-Nonfactual assessments need no factual entry, so intentions and hypotheses are not
-forced into facts. Existing unsupported, contradicted and unestablished refusals remain
-vetoes. This is conditional selector coverage, not proof of every clause or a correction
-of a mistaken independent assessment. The wire, prompts and review calls are unchanged.
+With independent assertion review enabled, the main compiler emits one ordered
+`compiled_assertions` entry per original fragment. The wire binds each position and
+identity. A probe entry retains its checks and optional supported fact; other entries
+declare supported nonprobeable evidence, unsupported assertions or nonfactual language.
+The parser checks complete coverage and body identities, then projects this actual
+metadata into the existing inventory without rewriting provider or assistant bytes.
+Both producer and auditor use that parser. Independent supported fragments still need
+main probes or supported facts; a nonfactual label cannot satisfy that requirement.
+Existing unsupported, contradicted and unestablished refusals remain vetoes. Intentions
+and hypotheses retain a nonfactual disposition rather than being forced into facts.
+The legacy profile without independent assertion review retains its original wire.
+This changes representation and the wire contract, not semantic certainty: complete
+entries and matching metadata do not prove every clause or repair a mistaken reviewer.
+Review call counts, original assertion/evidence values and deterministic checks stay
+unchanged. The new format requires separate serving and fresh semantic qualification.
 These probes cover declared fact types, not complete semantic truth. CLI:
 `python -m scripts.trajectories.natural --root PARENT --output FROZEN_RUN --policies POLICIES`.
 The output registration pins source/policy bytes, settings, parent manifest, IDs and
