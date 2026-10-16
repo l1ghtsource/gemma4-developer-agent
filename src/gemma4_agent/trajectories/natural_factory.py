@@ -121,8 +121,16 @@ async def collect_natural_task(
         if row["instance_id"] == iid
     )
     profile = json.loads((evidence / "config.json").read_text())["repositories"][0]
+    if diagnostic_expert is not None and settings.native_preparation_profile != "legacy":
+        raise ValueError("Bounded native preparation requires a fresh private expert")
+    owner = digest(output.parent.parent / "registration.json")[:16]
     sandbox = NativeSandbox(
-        config.docker_host, digest(output.parent.parent / "registration.json")[:16]
+        config.docker_host,
+        owner,
+        preparation=settings.native_preparation_profile,
+        preparation_directory=output / "native-preparations"
+        if settings.native_preparation_profile != "legacy"
+        else None,
     )
     result: dict[str, Any] = {
         "instance_id": iid,
@@ -407,6 +415,20 @@ async def collect_natural_task(
                         teacher_only_guidance_removed=True,
                         training_method=hint_training_method(hint),
                     )
+                if settings.native_preparation_profile != "legacy":
+                    from gemma4_agent.trajectories.preparation_receipts import (
+                        natural_preparation_provenance,
+                    )
+
+                    sft["native_preparation"] = natural_preparation_provenance(
+                        output,
+                        directory,
+                        expert_dir,
+                        snapshot,
+                        binding["snapshot_sha256"],
+                        owner,
+                        profile.get("prepare_commands", []),
+                    )
                 write_json(directory / "sft.json", sft)
                 await asyncio.to_thread(
                     audit_natural_record, root, task, settings, directory, policies
@@ -584,6 +606,27 @@ def audit_natural_record(
         "expert_verification_sha256"
     ] != digest(expert / "verification/result.json"):
         raise ValueError("Natural private expert lineage changed")
+    if settings.native_preparation_profile != "legacy":
+        from gemma4_agent.trajectories.preparation_receipts import (
+            natural_preparation_provenance,
+        )
+
+        if reused:
+            raise ValueError("Bounded native preparation cannot reuse a legacy private expert")
+        profile = json.loads((evidence / "config.json").read_text())["repositories"][0]
+        expected = natural_preparation_provenance(
+            directory.parent,
+            directory,
+            expert,
+            Path(binding["snapshot"]),
+            binding["snapshot_sha256"],
+            digest(directory.parent.parent.parent / "registration.json")[:16],
+            profile.get("prepare_commands", []),
+        )
+        if sft.get("native_preparation") != expected:
+            raise ValueError("Natural preparation provenance changed")
+    elif "native_preparation" in sft:
+        raise ValueError("Unregistered bounded native preparation provenance")
     expert_solve = json.loads((expert / "solve.json").read_text())
     if expert_solve["error"] or not expert_solve["provider"]["usage_complete"]:
         raise ValueError("Natural record has an unfinished private expert")

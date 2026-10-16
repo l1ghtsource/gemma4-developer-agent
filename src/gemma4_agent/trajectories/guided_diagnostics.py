@@ -32,6 +32,7 @@ def require_guided_diagnostic_settings(settings: NaturalSettings) -> None:
         or settings.independent_assertion_review
         or settings.independent_evidence_brief
         or settings.independent_prefix_scope
+        or settings.native_preparation_profile != "legacy"
         or settings.public_attempts > 2
         or settings.attempt_seconds > 1800
         or settings.response_tokens > 4096

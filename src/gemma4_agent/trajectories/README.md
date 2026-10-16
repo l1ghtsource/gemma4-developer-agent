@@ -71,8 +71,10 @@ and cannot be promoted after checker changes. Use a fresh collection for trainin
 CLI: `python -m scripts.trajectories.guided_diagnostics --root PARENT --output FROZEN_ARM --policies POLICIES`.
 
 The raw diagnostic registration may select `native_preparation_profile=bounded_native_v1`.
-The default remains `legacy`; full training-factory admission does not yet select the
-new profile. It limits xdist automatic workers to two, matching the existing container
+The default remains `legacy`. The qualified factory can separately opt in through
+`NaturalSettings.native_preparation_profile`; raw diagnostics keep their preparation
+choice in the top-level registration and require the settings field to stay at its
+default. The profile limits xdist automatic workers to two, matching the existing container
 CPU allocation, without changing tests or process limits. Explicit worker arguments or
 project hooks can still override automatic allocation. Before solving or verification,
 the profile honors an explicit Python `version_file` or legacy `write_to` declaration
@@ -85,6 +87,15 @@ original TOML bytes and generated-file hashes stay in private per-container rece
 These receipts are preparation provenance, not solver observations, revision witnesses
 or proof of atomic program state. Local SCM version metadata is not an inferred upstream
 release identity. The syntax profile and recipes are in [native_preparation.py](native_preparation.py).
+For a future qualified-factory record, [the receipt audit](preparation_receipts.py)
+binds nine private preparation receipts to the selected fresh expert, online solve,
+unchanged replay and their six native repetitions. It compares original project
+bytes against the pinned snapshot and checks exact recipe commands, outputs and
+completion. Export provenance pins the receipt digests; the independent auditor
+recomputes the same binding. Copied legacy experts cannot use the new profile.
+These are consistency/provenance checks, not source authentication, general
+confinement or proof that generated reasoning is true. No completed raw record is
+promoted, and opt-in implementation does not pass the pending quality gates.
 
 The actual compact path is replayed from clean base with unchanged reasoning/actions
 and newly executed observations. Original compact and replay patches each require

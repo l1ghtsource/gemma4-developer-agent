@@ -25,6 +25,7 @@ from gemma4_agent.trajectories.contracts import (
     StrictRecord,
     write_json,
 )
+from gemma4_agent.trajectories.native_preparation import NativePreparationProfile
 from gemma4_agent.trajectories.provider import ProviderCapture
 from gemma4_agent.trajectories.sandbox import NativeSandbox, check_replay_tool_error
 from gemma4_agent.trajectories.structured import parse_stage_record
@@ -49,6 +50,7 @@ class NaturalSettings(StrictRecord):
     independent_evidence_brief: bool = False
     independent_assertion_review: bool = False
     independent_prefix_scope: bool = False
+    native_preparation_profile: NativePreparationProfile = "legacy"
     protect_documented_options: bool = False
     attempt_seconds: int = Field(default=3600, ge=60, le=7200)
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
