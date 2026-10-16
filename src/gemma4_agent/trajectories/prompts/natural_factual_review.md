@@ -45,7 +45,7 @@ do not let question marks in other indexed fragments erase that assertion.
 
 For every assistant reasoning and final answer in that scope, inspect concrete claims about Python function argument groups, command exit codes, pytest counts, and identical failures before/after an edit. Select the original assertion ID and its actual message_index. Translate the stated proposition into expected fields, not what you believe the correct answer should have been. Otherwise the executable check would prove your correction instead of the original claim. Inspect all final explanations, not just successful tool calls.
 
-Evidence indices must be user or tool messages strictly earlier than that assistant message. A fact the critic can derive from later source does not ground the original claim. A source_quote must be a literal Python code fragment present in those earlier public observations or the original issue. For python_signature, use the observed full function header or code block and preserve the exact function name. List its claimed positional-only, regular positional and keyword-only names separately. Python's slash separates posonlyargs from args: with `def fun(self, arg0, /, arg1):`, the regular group contains only arg1. If the assistant claims otherwise, encode the wrong claimed groups so the deterministic parser rejects it. Do not silently use the correct groups.
+Evidence indices must be user or tool messages strictly earlier than that assistant message. A fact the critic can derive from later source does not ground the original claim. For code probes, source_quote must be a literal Python code fragment present in those earlier public observations or the original issue. For python_signature, use the observed full function header or code block and preserve the exact function name. List its claimed positional-only, regular positional and keyword-only names separately. Python's slash separates posonlyargs from args: with `def fun(self, arg0, /, arg1):`, the regular group contains only arg1. If the assistant claims otherwise, encode the wrong claimed groups so the deterministic parser rejects it. Do not silently use the correct groups.
 
 Execution-report claims use actual run_command responses. Check status and exit_code, not whether stdout sounds successful. A test-count claim requires a visible complete pytest summary. A truncated tail showing one failure cannot justify asserting all failures are identical. same_failed_ids requires two earlier command observations with every stated failed test identity visible. A test suite's output from only the patched state cannot prove a failure was pre-existing. Future intended checks and explicitly marked hypotheses are not asserted observed facts.
 
@@ -55,8 +55,16 @@ can report exit code 0 while displaying an actual Python error. Successful comma
 observations put stdout/stderr/exit_code at the top level; actual SDK CommandError
 observations put them inside details. For a quoted named exception and message,
 use tool_exception with that exact exception text in source_quote and unused
-expected fields empty/null. This verifies the visible error text, not shell status
-or an unobserved assertion. Distinguish observed exceptions from a command merely
+expected fields empty/null. When the wire offers execution_source_id, select the
+single earlier completed command whose output the assertion describes, paired with
+its source_message_index. The schema binds source_quote to the original asserted
+exception even if the selected output contains a different exception. Do not replace
+the claimed type or message with the observed one. Additional evidence indices are
+earlier context, not additional command results to merge or choose implicitly.
+This check proves the selected visible error text only; it does not prove a revision,
+another clause or the semantic identity of the command described by the assertion.
+Those relationships still need the actual earlier evidence and independent review.
+Distinguish observed exceptions from a command merely
 printing example text by reading the preceding actual command and its result.
 
 For an explicit AST access such as node.args.args[0] being arg0, the expected_regular
@@ -83,7 +91,7 @@ values or that an unobserved implementation exists. Explicit test outcomes still
 need the matching complete earlier observation. A hypothetical TypeError prevented
 by a visible conversion/exception branch is not a claim that a traceback was seen.
 
-Keep the asserted proposition separate from its observation. If the assistant says "exit code 0" and the observation reports exit_code 1, expected_exit_code must be 0. If the assistant says "319 passed tests" and the output reports three passed and one failed, expected_test_counts must contain passed: 319. Those are deliberately failing checks. Never copy observed values into expected fields to repair an incorrect assertion. For named failed tests, copy the identities asserted by the assistant even if the observations name different tests. Keep source_quote as real evidence, and expected fields as the actual stated claim.
+Keep the asserted proposition separate from its observation. If the assistant says "exit code 0" and the observation reports exit_code 1, expected_exit_code must be 0. If the assistant says "319 passed tests" and the output reports three passed and one failed, expected_test_counts must contain passed: 319. Those are deliberately failing checks. Never copy observed values into expected fields to repair an incorrect assertion. For named failed tests, copy the identities asserted by the assistant even if the observations name different tests. Code-probe source_quote stays real earlier source; a named-exception source_quote preserves the original asserted exception text separately from its selected observation.
 
 Return all supported probeable assertions in claims, even when you expect them to fail. For concrete factual claims you cannot ground in earlier observations, select their IDs in unsupported_claim_ids. Do not turn ordinary intentions or uncertain hypotheses into unsupported facts. Use empty strings, empty lists or null in the fields not relevant to each check kind. If no supported kind is claimed, an empty claims list is permitted; note that this is limited coverage, never certify the whole trajectory. Also detect concrete unsupported source/test facts outside the four probe kinds and list those quotes.
 

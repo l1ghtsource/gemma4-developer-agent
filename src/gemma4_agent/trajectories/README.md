@@ -70,6 +70,14 @@ Exit-code eligibility and claimed-value extraction share one grammar, including
 "exited with code/status". Decimal, exponent and identifier suffixes cannot become
 truncated integer claims. This recognizes literal wording; it does not establish
 which command ran or that its result supports the assertion.
+For a named exception with a complete quoted message, the wire separately binds the
+original asserted text and one explicitly selected completed command/result pair.
+Other earlier evidence stays context; it is not merged into that command's output.
+Wrong asserted exception text is refused semantically after result identity checks.
+Unpaired, refused, ambiguous or malformed results remain technical errors. The
+legacy single-result path remains unchanged for metadata without the new binding.
+Matching output text proves neither that an exception was raised rather than printed,
+nor a base revision or every clause of the assertion; independent reviews remain required.
 These probes cover declared fact types, not complete semantic truth. CLI:
 `python -m scripts.trajectories.natural --root PARENT --output FROZEN_RUN --policies POLICIES`.
 The output registration pins source/policy bytes, settings, parent manifest, IDs and

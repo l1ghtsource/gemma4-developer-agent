@@ -34,6 +34,7 @@ class FactualClaim(StrictRecord):
     ]
     source_quote: str
     source_message_index: int | None = Field(default=None, ge=1)
+    execution_source_id: str = ""
     function_name: str
     expected_posonly: list[str]
     expected_regular: list[str]
@@ -264,6 +265,10 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
     ):
         raise ValueError("Fact cites unavailable, future or assistant evidence")
     evidence = [messages[index] for index in claim.evidence_indices]
+    if claim.execution_source_id:
+        from gemma4_agent.trajectories.execution_facts import validate_exception_result
+
+        return validate_exception_result(claim, messages)
     source_text = claim.source_quote
     if claim.kind in {"python_signature", "tool_exception", "python_prefix_order"}:
         source_evidence = evidence
