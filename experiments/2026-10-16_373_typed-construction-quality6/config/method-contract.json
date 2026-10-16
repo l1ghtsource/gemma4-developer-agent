@@ -1,0 +1,47 @@
+{
+  "schema": "quarantined_typed_construction_method_contract_v1",
+  "source_methods": [
+    "joint",
+    "online_handoff_v2"
+  ],
+  "common_source_completion_limit": 8192,
+  "builder_completion_limit": 6144,
+  "reserved_public_completion": 2048,
+  "builder_SDK_limit": 40,
+  "combined_model_turns_and_SDK_limit": 60,
+  "one_actual_SDK_context_per_attempt": true,
+  "private_control": "ONE actual builder-only handoff_to_public function call with original empty JSON-object argument string and nonempty unique ID; no SDK dispatch, fabricated result, exported control or public declaration. Text/prose JSON, malformed/pending/repeated/parallel/uncosted/truncated controls refuse.",
+  "builder": "Full private production reference, closed SDK allowlist read_file/edit_file/write_file/get_status/get_code_neighbors/search_similar_code; run_command and submit unavailable/refused. Construct production change then hand off before behavioral verification. Withhold whole builder thinking/content and typed control; retain every actual SDK action/ID/args/result and declare privileged conditioning.",
+  "public_continuation": "New actual requests equal exact projected public prefix; no reference, private control, native/critic labels or synthetic earlier reasoning. Original SDK actions remain privileged-conditioned and declared.",
+  "first_source_selection": "First complete original student-budget/double-native source before quality feedback, max2attempts/task-method. Invalid/partial/native-positive traces stay invalid.",
+  "retention_profile": "all",
+  "native_preparation_profile": "bounded_native_v1",
+  "student": {
+    "context_tokens": 32768,
+    "sequence_tokens": 32768,
+    "generated_tokens": 8192,
+    "tool_calls": 60,
+    "turns": 60,
+    "virtual_l4_seconds": 360,
+    "command_seconds": 60
+  },
+  "minimum_genuine_public_reasoning_tokens": 64,
+  "replay": "Fresh base per source-quality view, same actions/arguments/final and fresh actual observations, double native, masks/lineage/cost/terminal106+107.",
+  "quality_review_settings": {
+    "independent_evidence_brief": true,
+    "independent_prefix_scope": true,
+    "independent_assertion_review": true,
+    "factual_granularity": "message"
+  },
+  "quality_stages": "Replay/encoding/double-native then independent public and factual stages, each retained even if the other refuses; later scopes after refusal remain honestly unstarted.",
+  "encoding": "Common final_reasoning_field_v1 template-copy adapter, original installed Gemma assets unchanged; not stock-render byte equivalence.",
+  "all_raw_records_permanently_accepted_false": true,
+  "all_raw_records_permanently_training_qualified_false": true,
+  "no_SFT_export_or_later_promotion": true,
+  "full_admission_calibration_passed": false,
+  "future_69_30_contract_authorization_sha256": "aedf91225123dd380783b193f2530a2afa24e028acfb8ce8ae61bfe7ef870336",
+  "future_69_30_contract_sha256": "804991df7fe5e73b93347e83007bd742874572ce45ae3c059f60cbbf485e2fc5",
+  "all_other_admission_gates_required": true,
+  "private_control_counts": "Counts as one model turn and actual provider completion; not an SDK action. At40builderSDKactions only private transition declaration remains. No inferred handoff at a limit.",
+  "bundled_system_change_not_component_ablation": true
+}

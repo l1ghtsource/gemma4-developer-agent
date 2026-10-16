@@ -1,0 +1,20 @@
+{
+  "schema_version": "natural_reasoning_factory_v1",
+  "public_attempts": 2,
+  "response_tokens": 4096,
+  "reasoning_effort": "high",
+  "reasoning_allocation": "fixed",
+  "response_candidates": 1,
+  "factual_response_selection": false,
+  "factual_review_granularity": "trajectory",
+  "independent_evidence_brief": false,
+  "independent_assertion_review": false,
+  "independent_prefix_scope": false,
+  "native_preparation_profile": "legacy",
+  "thought_retention": "all",
+  "protect_documented_options": true,
+  "attempt_seconds": 1800,
+  "minimum_reasoning_characters": 0,
+  "minimum_trajectory_reasoning_tokens": 64,
+  "teaching_mode": "reference_solution"
+}

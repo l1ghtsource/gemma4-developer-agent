@@ -27,6 +27,7 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-16_373_typed-construction-quality6](2026-10-16_373_typed-construction-quality6/experiment.md) | external_dev; same first6 tasks, fresh joint/typed construction | — | Typed private transition and construction-only builder; genuine public checks/reasoning | planned12 outcomes after new CPU proof; permanently quarantined |
 | [2026-10-16_372_online-handoff-quality6](2026-10-16_372_online-handoff-quality6/experiment.md) | external_dev; same first6 tasks, two fresh methods | Complete budget/native5/6 vs0/6; full checks0/6 each | 638 known calls;7 malformed transitions,3 public continuations without reasoning | done12/12; reject current handoff method, all records quarantined |
 | [2026-10-16_371_semantic-assessment-input](2026-10-16_371_semantic-assessment-input/experiment.md) | none; strict original/current union +6 synthetic controls,2 arms | Current61/63+29/30 vs60/63+28/30; new6/6 each | 838 known calls; raw direction/compiler errors persist | done204/204; strict failed, no demonstrated winner or qualified data |
 | [2026-10-16_370_causal-retention-quality6](2026-10-16_370_causal-retention-quality6/experiment.md) | external_dev; fresh source6, paired12 views | Shared source6/6 budget/native; both views5/6 replay-native and0/6 full checks | 971 known calls; permanently quarantined | done; retain teacher, reject binary selector as sufficient |
