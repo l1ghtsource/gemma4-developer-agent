@@ -8,6 +8,11 @@ from pydantic import Field
 
 from gemma4_agent.trajectories.contracts import StrictRecord
 
+_EXIT_CODE_PATTERN = (
+    r"\b(?:exit[_\s]+(?:code|status)|return[_\s]*code|exited\s+with\s+(?:code|status))"
+    r"\s*(?:(?:of|is|was)\s+)?[:=]?\s*(-?\d+)(?!\w|\.\d)"
+)
+
 
 class FactualRejection(ValueError):
     """A bound public claim is unsupported or disagrees with an executable observation."""
@@ -83,7 +88,7 @@ def possible_probe_kinds(messages: list[dict[str, Any]]) -> list[str]:
     cues = {
         "python_expression": r"(?:\b(?:int|float|bool)\([^\n()]{1,80}\)|(?<![\w.])[-+]?\d+(?:\.\d+)?)\s*(?:==|!=|<=|>=|<|>)\s*(?:[-+]?\d+(?:\.\d+)?|True|False)\b",
         "python_signature": r"\b(?:posonlyargs|kwonlyargs|arguments?|parameters?|args|\w+_arg)\b",
-        "tool_exit": r"\b(?:exit[_\s]+(?:code|status)|return[_\s]*code)\s*(?:(?:of|is|was)\s+)?[:=]?\s*(-?\d+)",
+        "tool_exit": _EXIT_CODE_PATTERN,
         "tool_exception": r"\b[A-Za-z_]\w*(?:Error|Exception):[^\n]+",
         "pytest_summary": r"\b\d+\s+(?:tests?\s+)?(?:passed|failed|skipped|errors?|xfailed|xpassed)\b|\b\d+\s+(?:(?:ext|unit|integration|focused|existing|selected|pytest)\s+){0,2}tests?[^\n]{0,50}\bpass(?:es|ed)?\b",
         "same_failed_ids": r"\b(?:same|identical(?:ly)?|unchanged)\b[^\n]{0,160}\bfail\w*\b|\bfail\w*\b[^\n]{0,160}\b(?:same|identical(?:ly)?|unchanged)\b",
@@ -134,16 +139,7 @@ def literal_quote(quote: str, values: list[str], label: str) -> str:
 
 def asserted_exit_codes(text: str) -> list[int]:
     """Read explicit stated values without consulting the command observation."""
-    return sorted(
-        {
-            int(value)
-            for value in re.findall(
-                r"\b(?:exit[_\s]+(?:code|status)|return[_\s]*code)\s*(?:(?:of|is|was)\s+)?[:=]?\s*(-?\d+)",
-                text,
-                re.I,
-            )
-        }
-    )
+    return sorted({int(value) for value in re.findall(_EXIT_CODE_PATTERN, text, re.I)})
 
 
 def require_quote_fidelity(claim: FactualClaim) -> None:

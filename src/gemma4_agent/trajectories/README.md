@@ -66,6 +66,10 @@ runtime range-order, source-identity and same-call result checks remain required
 Explicit quoted numbers, AST accesses/aliases and test identities must match the
 compiled expected fields before observations are
 checked; a critic's silent correction cannot validate the original wrong words.
+Exit-code eligibility and claimed-value extraction share one grammar, including
+"exited with code/status". Decimal, exponent and identifier suffixes cannot become
+truncated integer claims. This recognizes literal wording; it does not establish
+which command ran or that its result supports the assertion.
 These probes cover declared fact types, not complete semantic truth. CLI:
 `python -m scripts.trajectories.natural --root PARENT --output FROZEN_RUN --policies POLICIES`.
 The output registration pins source/policy bytes, settings, parent manifest, IDs and
