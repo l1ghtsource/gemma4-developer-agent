@@ -356,6 +356,7 @@ async def collect_natural_task(
                     (policies / "natural_prefix_review.md").read_text(),
                     (policies / "natural_trace_review.md").read_text(),
                     evidence_brief=settings.independent_evidence_brief,
+                    prefix_scope=settings.independent_prefix_scope,
                 )
                 from gemma4_agent.trajectories.factual_reviews import review_facts
 
@@ -622,6 +623,7 @@ def audit_natural_record(
             stage,
             message_index=index,
             evidence_brief=settings.independent_evidence_brief,
+            prefix_scope=settings.independent_prefix_scope,
         )
         require_prefix_acceptance(
             parse_stage_record(PrefixVerdict, (stage / "answer.txt").read_text())

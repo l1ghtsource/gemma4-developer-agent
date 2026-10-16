@@ -84,11 +84,37 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         scope_requests=[],
         scope_usage=True,
         accepting_factual=False,
+        prefix_scope=False,
+        prefix_scope_requests=[],
     )
 
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
-        if body["messages"][0]["content"].startswith("Plan verification questions"):
+        if body["messages"][0]["content"].startswith("Read only the supplied original language"):
+            state.prefix_scope_requests.append(body)
+            payload = json.loads(body["messages"][-1]["content"])
+            result = {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "questions": [
+                                        {
+                                            "claim_source_id": row["source_id"],
+                                            "claimed_time": "unclear",
+                                            "verification_question": "What does this original fragment actually claim?",
+                                        }
+                                        for row in payload["prefix_scope_assertions"]
+                                    ]
+                                }
+                            )
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 120, "completion_tokens": 25},
+            }
+        elif body["messages"][0]["content"].startswith("Plan verification questions"):
             state.scope_requests.append(body)
             payload = json.loads(body["messages"][-1]["content"])
             result = {
@@ -298,6 +324,7 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
                 factual_policy="FACTUAL_POLICY",
                 independent_evidence_brief=state.evidence_brief,
                 independent_assertion_review=state.assertion_review,
+                independent_prefix_scope=state.prefix_scope,
             )
 
     def audit(
@@ -319,6 +346,7 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             factual_policy="FACTUAL_POLICY",
             independent_evidence_brief=state.evidence_brief,
             independent_assertion_review=state.assertion_review,
+            independent_prefix_scope=state.prefix_scope,
         )
 
     return state, capture, directory, run, audit
@@ -590,4 +618,29 @@ def test_scope_planner_context_and_original_answer_are_independently_audited(
         with gzip.open(path, "wt") as stream:
             stream.write(json.dumps(row) + "\n")
     with pytest.raises(ValueError, match=r"context|answer|usage|provider|Provider|cost"):
+        audit(selected)
+
+
+def test_prefix_scope_is_private_costed_metadata_with_the_same_selection_vetoes(selection_run):
+    state, _capture, directory, run, audit = selection_run
+    state.prefix_scope = True
+    selected = asyncio.run(run())
+    assert selected == normalize_response(
+        state.payloads[2], {"read_file"}, final=False, minimum_reasoning=0
+    )
+    assert len(state.prefix_scope_requests) == len(state.critic_requests) == 2
+    assert all(
+        "independent_prefix_scope_questions" in json.loads(request["messages"][-1]["content"])
+        for request in state.critic_requests
+    )
+    for request in state.prefix_scope_requests:
+        payload = json.loads(request["messages"][-1]["content"])
+        assert "pending_generated_message" not in payload
+        assert "prior_actual_messages" not in payload
+        assert "core.py" not in json.dumps(payload)
+    assert all("prefix_scope" not in json.dumps(request) for request in state.solver_requests)
+    assert audit(selected) == [0, 1, 2]
+    answer = directory / "candidate-1/review/prefix-scope/answer.txt"
+    answer.write_text(answer.read_text().replace('"unclear"', '"future_goal"'))
+    with pytest.raises(ValueError, match=r"(?i)answer|provider|response"):
         audit(selected)

@@ -48,6 +48,7 @@ class NaturalSettings(StrictRecord):
     factual_review_granularity: Literal["trajectory", "message"] = "trajectory"
     independent_evidence_brief: bool = False
     independent_assertion_review: bool = False
+    independent_prefix_scope: bool = False
     protect_documented_options: bool = False
     attempt_seconds: int = Field(default=3600, ge=60, le=7200)
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
@@ -416,6 +417,7 @@ async def public_rollout(
                         factual_issue=public_task["problem_statement"],
                         factual_policy=factual_policy or "",
                         independent_evidence_brief=settings.independent_evidence_brief,
+                        independent_prefix_scope=settings.independent_prefix_scope,
                         independent_assertion_review=settings.independent_assertion_review,
                     )
                 else:
@@ -635,6 +637,7 @@ def check_generation_lineage(
                     factual_issue=task["problem_statement"],
                     factual_policy=factual_policy or "",
                     independent_evidence_brief=settings.independent_evidence_brief,
+                    independent_prefix_scope=settings.independent_prefix_scope,
                     independent_assertion_review=settings.independent_assertion_review,
                 )
             )
@@ -831,6 +834,7 @@ async def review_natural(
     quality_policy: str,
     *,
     evidence_brief: bool = False,
+    prefix_scope: bool = False,
 ) -> None:
     from gemma4_agent.trajectories.evidence_compression import (
         PrefixVerdict,
@@ -852,6 +856,7 @@ async def review_natural(
             directory / f"prefix-{index}",
             message_index=index,
             evidence_brief=evidence_brief,
+            prefix_scope=prefix_scope,
         )
         require_prefix_acceptance(parse_stage_record(PrefixVerdict, text))
     for repeat in range(2):

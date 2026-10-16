@@ -96,6 +96,22 @@ from semantic errors. Independent audits bind original responses to exact public
 requests, replay observations to tool ledgers, critic answers to provider bytes,
 native verdicts to JUnit and masks/budgets to Gemma's actual tokenizer. Observations
 stay masked; original generated reasoning and actions receive loss.
+
+The opt-in `independent_prefix_scope` adds one language-only planning call before
+each prefix critic, including pending-response selection. It sees exact indexed
+target fragments, earlier untrusted assistant discourse and passive original
+instructions; user/tool evidence, tool arguments, future messages and critic
+judgments are withheld. Its ordered questions distinguish a future multi-step goal,
+an explicit claim about the pending action and a completed observation. Identity
+and complete ordered coverage are bound in both wire and runtime. The main critic
+still receives the unchanged response, actual action and earlier evidence, with the
+plan labeled fallible metadata. An incorrect plan label never supplies acceptance,
+discards a factual clause, authorizes an action or overrides any original veto.
+The independent auditor reconstructs both requests and rejects unregistered plans.
+Extra calls remain factory cost; no questions or judgments enter the solver or
+student targets. The default and full-trace/factual stages retain their prior path.
+The [implementation](prefix_scope.py) and [planner policy](prompts/natural_prefix_scope.md)
+do not establish semantic reliability; fresh quality calibration is required.
 An exported natural path submits exactly once, executes no later tools and ends in
 a real assistant final answer. Its final closing token must also receive loss.
 The independent encoder rejects tool-ending paths and masked terminal completions.

@@ -129,7 +129,15 @@ async def call_grounded_stage(
     *,
     message_index: int | None,
     evidence_brief: bool = False,
+    prefix_scope: bool = False,
 ) -> tuple[str, dict[str, Any]]:
+    from gemma4_agent.trajectories.prefix_scope import call_prefix_scope, with_prefix_scope
+
+    plan = None
+    if prefix_scope:
+        plan = await call_prefix_scope(
+            config, messages, directory / "prefix-scope", message_index=message_index
+        )
     notes = None
     if evidence_brief:
         text, usage = await structured_call(
@@ -143,7 +151,7 @@ async def call_grounded_stage(
     return await structured_call(
         config,
         directory,
-        with_evidence_notes(request, notes),
+        with_prefix_scope(with_evidence_notes(request, notes), plan),
     )
 
 
@@ -155,9 +163,18 @@ def audit_grounded_stage(
     *,
     message_index: int | None,
     evidence_brief: bool = False,
+    prefix_scope: bool = False,
 ) -> str:
     from gemma4_agent.trajectories.natural_factory import audit_review_answer
+    from gemma4_agent.trajectories.prefix_scope import audit_prefix_scope, with_prefix_scope
 
+    plan = None
+    if prefix_scope:
+        plan = audit_prefix_scope(
+            config, messages, directory / "prefix-scope", message_index=message_index
+        )
+    elif (directory / "prefix-scope").exists():
+        raise ValueError("Unregistered independent prefix scope")
     notes = None
     stage = directory / "evidence-brief"
     if evidence_brief:
@@ -173,7 +190,7 @@ def audit_grounded_stage(
         notes = brief.model_dump()
     elif stage.exists():
         raise ValueError("Unregistered independent evidence brief")
-    expected = with_evidence_notes(request, notes)
+    expected = with_prefix_scope(with_evidence_notes(request, notes), plan)
     if json.loads((directory / "effective_request.json").read_text()) != expected:
         raise ValueError(
             "Public critic received altered or non-public inputs, including future evidence"

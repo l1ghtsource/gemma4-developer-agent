@@ -55,6 +55,7 @@ async def select_public_response(
     factual_policy: str = "",
     independent_evidence_brief: bool = False,
     independent_assertion_review: bool = False,
+    independent_prefix_scope: bool = False,
 ) -> dict[str, Any]:
     """Select unchanged online text from identical public requests without critic feedback."""
     if not 2 <= attempts <= 4:
@@ -124,6 +125,7 @@ async def select_public_response(
                 stage,
                 message_index=message_index,
                 evidence_brief=independent_evidence_brief,
+                prefix_scope=independent_prefix_scope,
             )
             if not usage["usage_complete"]:
                 raise RuntimeError("Prefix selection critic has incomplete usage")
@@ -160,6 +162,7 @@ def audit_response_selection(
     factual_policy: str = "",
     independent_evidence_brief: bool = False,
     independent_assertion_review: bool = False,
+    independent_prefix_scope: bool = False,
 ) -> list[int]:
     """Recompute every decision, including a fully rejected sequence with no executed action."""
     if factual_prefix is not None and (not factual_policy or len(factual_prefix) != message_index):
@@ -243,6 +246,7 @@ def audit_response_selection(
             stage,
             message_index=message_index,
             evidence_brief=independent_evidence_brief,
+            prefix_scope=independent_prefix_scope,
         )
         verdict = parse_stage_record(PrefixVerdict, text)
         try:
