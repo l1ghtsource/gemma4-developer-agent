@@ -184,7 +184,12 @@ assessment has passed code and official CPU checks, preserving original assertio
 evidence and the exact response wire. The [371 comparison](../../experiments/2026-10-16_371_semantic-assessment-input/experiment.md)
 is now running fresh baseline/candidate judgments under the original and current
 strict contracts. Finish every outcome, owned cleanup and independent completed
-audit before deciding whether to retain it. No historical judgment is repaired.
+audit before deciding whether to retain it. A postlaunch input inspection found
+three identical-input/opposite-target pairs across the original/current contract
+union. Report their registered failures honestly; stochastic flips cannot validate
+a contradictory contract. A concrete consistent future contract awaits a new direct
+human decision because the inherited original56/23 requirement was explicit. Do not
+silently replace that gate or change historical labels. The current run continues.
 Separately design an online
 privileged-construction/public-continuation handoff in one workspace, with actual
 phase-specific model contexts, original actions/results, declared masking and genuine

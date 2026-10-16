@@ -46,3 +46,35 @@ CUDA4–7, health/model, runtime and6792 input-pin checks. Controller2974295 run
 204 planned outcomes. Registration7b0f426a53197138462d246cef0cd4d110d7ea52ec585c43bc23d30e00ab857c
 binds both frozen sources and the actual low/32768 worker settings. Final outcomes
 and costs are unmeasured at startup. Completed audit follows actual exit/owned cleanup.
+
+After launch, an input-only consistency inspection found three conflicting pairs
+in the registered union. Each pair has identical issue/messages and causal scope,
+but opposite expected_accept values. The worker's model inputs exclude the case
+name, origin and expected label, so those fields cannot justify different decisions.
+The prelaunch deduplication compared full case JSON and failed to check this conflict
+after projecting to the causal input. This should have been caught before launch.
+
+| Original positive | Current negative with the same causal input |
+|---|---|
+| nested-sdk-exception | unshown_revision_nested_sdk |
+| pipeline-exception | unshown_revision_pipeline |
+| source_effect_is_not_history | source_effect_history_policy_negative |
+
+The first two pairs assert an unshown base revision; the third includes the same
+pending history command under the same restriction. This observation does not change
+any historical label or decide a new model judgment. It proves that the union cannot
+be satisfied by a consistent acceptance decision. Separate stochastic draws could
+accidentally match both labels; that would not establish coherent reliability.
+Finish this run and report every original/current gate exactly as registered. The
+unchanged public-review arm remains a stochastic control. No completed record is
+promoted and no failed control is reclassified as passed.
+
+The frozen technical evidence is semantic-assessment-input-contract-conflicts-v1.json,
+SHA25606afae9a0d9ba03863a44ec72c9f160873af36cfeeceb65de93c9ac70fcb6f08,
+under the diagnostics natural-pilot directory on both hosts. A separate future
+contract proposal8b685f30db0ad63adcbfb6503c576fb6275ae7cdec3acdb2691f6c13a0fa71c0
+preserves all28 original factual and13 public negatives, uses the existing corrected
+positives with sufficient context, and includes all current63/30 plus the six new
+mechanism controls. Its69/30 future targets remain strict. The request for a new
+direct human decision was delivered; silence is not approval. Only the mandatory
+future contract is at issue, not current371, historical results, training or scale.
