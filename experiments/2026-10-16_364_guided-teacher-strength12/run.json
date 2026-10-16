@@ -1,0 +1,174 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-16_364_guided-teacher-strength12",
+  "status": "preparation_not_live_ready",
+  "registered_at_utc": "2026-10-16T10:07:18.624501+00:00",
+  "parent_exp": "2026-10-15_363_natural-causal-selection24",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "eval_protocol": "external_dev",
+  "split_id": "training1000_v1_source_order12",
+  "hypothesis": "Reference-derived guidance improves useful compact native trajectories; compare weak filename guidance with full production-reference guidance under identical quality and budget gates.",
+  "single_change": "teaching_mode reference_localization versus reference_solution; same committed online generator/auditor, private expert stage, policies, tools, original issues/bases, budgets and complete admission.",
+  "dataset_sha256": "24197e568cf61ef410d76ce7867f4ce071a94ceb1e77bf7aae32c908903ae51a",
+  "split_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "task_ids_sha256": "53179bd6ec7e421423dd7b3cfaa752aa1a7585f01f61f19ce80221c8dfd5641a",
+  "health_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "health_scope": "Original fixed cohort, no result-based environment exclusion.",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "arm_and_instance_id",
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": "Existing local server-v6 model directory; upstream weight revision/checksum not inferred.",
+  "git_commit": "567b3737fdf43ba64e78de9d08481f194eeaa8cd",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "01d85998db943e7ce6aa499c2ff476f0e358e925df6ac78ce448169660b829b6",
+  "source_manifest": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-teaching-source-v1/manifest.json",
+  "source_files": 275,
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Offline teaching data-method comparison, not deployable solver evaluation.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "cv_v2 and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Registration"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Declared privileged teaching"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "d721f8df5c368157fcbd606aed9c1e3ef760dff00f40ec4e88e2643d3efe19a1",
+      "purpose": "Component contract"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "6d3ac23ed53e777ddb2a899f2e65dd47a2fed2872712ba157d0d2f67d9e1047e",
+      "purpose": "Current human-directed gate"
+    }
+  ],
+  "harness": {
+    "binding_status": "Actual SDK, installed runtime hashes, image identities and server argv/CUDA/health must be frozen in execution-registration.json before live work; no live readiness claimed."
+  },
+  "hardware": {
+    "host": "stage-h200-node2",
+    "gpu": "H200",
+    "gpu_count": 4,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "effective_config": {
+    "temperature": 0.2,
+    "student": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "virtual_l4_seconds": 360,
+      "command_seconds": 60
+    },
+    "common_settings": {
+      "schema_version": "natural_reasoning_factory_v1",
+      "public_attempts": 3,
+      "response_tokens": 4096,
+      "reasoning_effort": "high",
+      "reasoning_allocation": "fixed",
+      "response_candidates": 1,
+      "factual_response_selection": false,
+      "factual_review_granularity": "message",
+      "independent_evidence_brief": true,
+      "independent_assertion_review": true,
+      "protect_documented_options": true,
+      "attempt_seconds": 3600,
+      "minimum_reasoning_characters": 0,
+      "minimum_trajectory_reasoning_tokens": 64
+    },
+    "arms": {
+      "reference_localization": {
+        "schema_version": "natural_reasoning_factory_v1",
+        "public_attempts": 3,
+        "response_tokens": 4096,
+        "reasoning_effort": "high",
+        "reasoning_allocation": "fixed",
+        "response_candidates": 1,
+        "factual_response_selection": false,
+        "factual_review_granularity": "message",
+        "independent_evidence_brief": true,
+        "independent_assertion_review": true,
+        "protect_documented_options": true,
+        "attempt_seconds": 3600,
+        "minimum_reasoning_characters": 0,
+        "minimum_trajectory_reasoning_tokens": 64,
+        "teaching_mode": "reference_localization"
+      },
+      "reference_solution": {
+        "schema_version": "natural_reasoning_factory_v1",
+        "public_attempts": 3,
+        "response_tokens": 4096,
+        "reasoning_effort": "high",
+        "reasoning_allocation": "fixed",
+        "response_candidates": 1,
+        "factual_response_selection": false,
+        "factual_review_granularity": "message",
+        "independent_evidence_brief": true,
+        "independent_assertion_review": true,
+        "protect_documented_options": true,
+        "attempt_seconds": 3600,
+        "minimum_reasoning_characters": 0,
+        "minimum_trajectory_reasoning_tokens": 64,
+        "teaching_mode": "reference_solution"
+      }
+    }
+  },
+  "planned_tasks_per_arm": 12,
+  "planned_task_arm_outcomes": 24,
+  "research_input_freeze_and_live_execution_registration": null,
+  "strict_prerequisites": {
+    "factual": 56,
+    "public": 23,
+    "all_targets_required": true,
+    "technical_or_unrelated_refusal_not_semantic_detection": true,
+    "old_positive_refusal_exemptions_reused": false
+  },
+  "selection_rule": "Automatic first complete qualified replay per task/arm; complete matched quality/yield/cost/diversity evidence, no manual record selection. Inspect every acceptance for shared automation calibration.",
+  "runtime_reserve_seconds": 7200,
+  "qualification_target_not_result": {
+    "full_cohort_tasks": 1000,
+    "desired_qualified_records": [
+      500,
+      600
+    ],
+    "small_pilot_target_per_arm": 6,
+    "population_yield_or_student_benefit_proven": false
+  },
+  "teacher_student_context_difference": "Private localization/reference is retained in exact teacher journals and removed from student projection; exports explicitly label privileged distillation. Factual evidence credit comes only from issue/actual observations. Utility remains unmeasured.",
+  "cost_planning": "Actual complete costs must include fresh private experts, guided attempts and every rejected/critic/calibration call. No dollar/GPU-hour or fixed yield forecast. No full1000 scale from this registration.",
+  "authorization": {
+    "source": "Direct human chat instruction on2026-10-16 to improve teacher, source trajectories and acceptance continuously toward50\u201360percent of1000; no training/publishing/submission.",
+    "old_v41_v42_v43_v4_approvals_reused": false
+  },
+  "training_authorized": false,
+  "publishing_or_submission_authorized": false,
+  "results": null
+}
