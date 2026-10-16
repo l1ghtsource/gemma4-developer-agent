@@ -9,6 +9,50 @@ from gemma4_agent.trajectories.natural import NaturalSettings
 from gemma4_agent.trajectories.natural_factory import audit_natural_record
 from gemma4_agent.trajectories.pipeline import validate_inputs
 
+NATURAL_STAGES = (
+    "generation",
+    "source_lineage",
+    "retained_reasoning",
+    "source_actions",
+    "source_native",
+    "replay",
+    "trace_quality",
+    "factual_quality",
+    "replay_native",
+    "student_encoding",
+    "preparation_provenance",
+    "independent_audit",
+)
+
+
+def natural_stage_funnel(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Count attempts and distinct tasks separately, preserving unknown legacy metadata."""
+    attempts: Counter[str] = Counter()
+    tasks: Counter[str] = Counter()
+    unknown = 0
+    for row in rows:
+        reached = set()
+        for attempt in row.get("public_attempts", []):
+            stages = attempt.get("completed_stages")
+            if stages is None:
+                unknown += 1
+                continue
+            if not isinstance(stages, list) or any(stage not in NATURAL_STAGES for stage in stages):
+                raise ValueError("Unknown natural collection stage")
+            positions = [NATURAL_STAGES.index(stage) for stage in stages]
+            if positions != sorted(set(positions)):
+                raise ValueError("Natural collection stages repeat or change order")
+            attempts.update(stages)
+            reached.update(stages)
+        tasks.update(reached)
+    return {
+        "attempts_without_stage_metadata": unknown,
+        "stages": {
+            stage: {"attempts": attempts[stage], "tasks": tasks[stage]} for stage in NATURAL_STAGES
+        },
+        "scope": "Recorded completed stages, not independent evidence or an acceptance rule. Missing legacy stage metadata stays unknown.",
+    }
+
 
 def natural_provider_cost(output: Path) -> dict[str, Any]:
     """Distinguish a costed local rejection from an unfinished model request."""
@@ -169,6 +213,10 @@ def finalize_natural(
         "additional_rejections": rejected,
         "yield_all_planned": len(accepted) / len(ids) if ids else 0,
         "funnel": dict(funnel),
+        "collection_stages": natural_stage_funnel(rows),
+        "teaching_mode": settings.teaching_mode,
+        "thought_retention": settings.thought_retention,
+        "native_preparation_profile": settings.native_preparation_profile,
         "sft_sha256": digest(export),
         "source_registration_sha256": digest(output / "registration.json"),
         "fresh_provider_cost": natural_provider_cost(output),
@@ -176,7 +224,7 @@ def finalize_natural(
         "scope": (
             "Diagnostic capability only; copied expert costs/outcomes are separate and no record is training data."
             if diagnostic
-            else "Fresh reference-aware expert followed by independent public re-solving. Retries are not pass@1. No Gemma benefit or real L4 qualification is established."
+            else "Fresh private expert followed by the declared compact teaching variant. Retries are not pass@1. No Gemma benefit or real L4 qualification is established."
         ),
     }
     write_json(destination / "report.json", report)

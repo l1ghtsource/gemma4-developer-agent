@@ -103,7 +103,7 @@ async def collect_natural_task(
     diagnostic_expert: Path | None = None,
     diagnostic_only: bool = False,
 ) -> dict[str, Any]:
-    """Filter, establish expert solvability, then collect a shorter independent public rollout."""
+    """Filter, establish expert solvability, then collect the declared compact teaching variant."""
     from transformers import AutoTokenizer
 
     config, manifest = validate_inputs(root)
@@ -217,7 +217,11 @@ async def collect_natural_task(
         policy = (policies / "natural_rollout.md").read_text()
         for attempt in range(settings.public_attempts):
             directory = output / f"public-{attempt}"
-            record: dict[str, Any] = {"attempt": attempt, "accepted": False}
+            record: dict[str, Any] = {
+                "attempt": attempt,
+                "accepted": False,
+                "completed_stages": [],
+            }
             result["public_attempts"].append(record)
             try:
                 container = await asyncio.to_thread(
@@ -245,6 +249,7 @@ async def collect_natural_task(
                 record["solver_error"] = public["error"]
                 if public["error"]:
                     continue
+                record["completed_stages"].append("generation")
                 tools = json.loads((directory / "declared-tools.json").read_text())
                 messages = json.loads((directory / "messages.json").read_text())
                 check_generation_lineage(
@@ -260,6 +265,7 @@ async def collect_natural_task(
                     teaching_hint=hint,
                 )
                 check_provider_lineage(directory, public["provider"])
+                record["completed_stages"].append("source_lineage")
                 ledger = [
                     json.loads(line)
                     for line in (directory / "tools.jsonl").read_text().splitlines()
@@ -268,6 +274,7 @@ async def collect_natural_task(
                 check_trajectory_reasoning(tokenizer, retained, settings)
                 if retention is not None:
                     write_json(directory / "thought-retention.json", retention)
+                record["completed_stages"].append("retained_reasoning")
                 from gemma4_agent.trajectories.tool_guards import check_argument_guard_ledger
 
                 check_argument_guard_ledger(ledger, tools)
@@ -288,6 +295,7 @@ async def collect_natural_task(
                     guarded_source_edits=True,
                     argument_declarations=tools,
                 )
+                record["completed_stages"].append("source_actions")
                 native = await asyncio.to_thread(
                     verify,
                     sandbox,
@@ -302,6 +310,7 @@ async def collect_natural_task(
                 record["public_native_passed"] = native["passed"]
                 if not native["passed"]:
                     continue
+                record["completed_stages"].append("source_native")
                 replay = directory / "replay"
                 replay.mkdir()
                 container = await asyncio.to_thread(
@@ -361,6 +370,7 @@ async def collect_natural_task(
                     guarded_source_edits=True,
                     argument_declarations=tools,
                 )
+                record["completed_stages"].append("replay")
                 await review_natural(
                     config,
                     task,
@@ -371,6 +381,7 @@ async def collect_natural_task(
                     evidence_brief=settings.independent_evidence_brief,
                     prefix_scope=settings.independent_prefix_scope,
                 )
+                record["completed_stages"].append("trace_quality")
                 from gemma4_agent.trajectories.factual_reviews import review_facts
 
                 await review_facts(
@@ -383,6 +394,7 @@ async def collect_natural_task(
                     assertion_review=settings.independent_assertion_review,
                     evidence_brief=settings.independent_evidence_brief,
                 )
+                record["completed_stages"].append("factual_quality")
                 repeated = await asyncio.to_thread(
                     verify,
                     sandbox,
@@ -397,7 +409,9 @@ async def collect_natural_task(
                 record["replay_native_passed"] = repeated["passed"]
                 if not repeated["passed"]:
                     continue
+                record["completed_stages"].append("replay_native")
                 sft = encode_natural(tokenizer, fresh, tools, config, seconds)
+                record["completed_stages"].append("student_encoding")
                 sft.update(
                     instance_id=iid,
                     repo=task["repo"],
@@ -439,10 +453,12 @@ async def collect_natural_task(
                         owner,
                         profile.get("prepare_commands", []),
                     )
+                    record["completed_stages"].append("preparation_provenance")
                 write_json(directory / "sft.json", sft)
                 await asyncio.to_thread(
                     audit_natural_record, root, task, settings, directory, policies
                 )
+                record["completed_stages"].append("independent_audit")
                 result.update(
                     accepted=True, sft=str(directory / "sft.json"), final_independent_audit=True
                 )

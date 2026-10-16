@@ -70,6 +70,14 @@ cannot substitute for the qualified factory's gates, research yield or student b
 and cannot be promoted after checker changes. Use a fresh collection for training data.
 CLI: `python -m scripts.trajectories.guided_diagnostics --root PARENT --output FROZEN_ARM --policies POLICIES`.
 
+Fresh qualified-factory attempts record each completed collection stage, from online
+generation and source lineage through retained reasoning, native checks, replay,
+trace/factual reviews, encoding, preparation provenance and independent audit.
+The [report](natural_report.py) counts attempts and distinct tasks separately at each
+stage and declares the actual teaching, retention and preparation profiles. These
+progress markers do not replace artifact audits or grant acceptance. Missing stage
+metadata in older records remains unknown; no historical result is reconstructed.
+
 The raw diagnostic registration may select `native_preparation_profile=bounded_native_v1`.
 The default remains `legacy`. The qualified factory can separately opt in through
 `NaturalSettings.native_preparation_profile`; raw diagnostics keep their preparation
