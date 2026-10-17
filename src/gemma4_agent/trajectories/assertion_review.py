@@ -72,7 +72,10 @@ def assertion_review_request(
     scope_plan: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Separate original evidence from untrusted discourse and compiler decisions."""
-    from gemma4_agent.trajectories.assertion_language import literal_navigation_hypothesis
+    from gemma4_agent.trajectories.assertion_language import (
+        assertion_grounding_policy,
+        literal_navigation_hypothesis,
+    )
     from gemma4_agent.trajectories.factual_stage import evidence_brief_request
 
     context = assertion_scope_context(messages, message_index)
@@ -90,7 +93,9 @@ def assertion_review_request(
     return [
         {
             "role": "system",
-            "content": (Path(__file__).parent / "prompts/natural_assertion_review.md").read_text(),
+            "content": (Path(__file__).parent / "prompts/natural_assertion_review.md").read_text()
+            + "\n\n"
+            + assertion_grounding_policy(),
         },
         {
             "role": "user",

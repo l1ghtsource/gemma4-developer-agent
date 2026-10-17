@@ -142,7 +142,11 @@ def test_assessor_context_and_main_compiler_probe_binding_remain_independent(
             -1
         ]["content"]
     )
-    assert main["indexed_assertions"] == context["assertions"]
+    assert main["indexed_assertions"] == [
+        {key: row[key] for key in ["source_id", "message_index", "text"]}
+        for row in context["assertions"]
+    ]
+    assert "eligible_kinds" not in json.dumps(main)
     assert main["indexed_assertions"][0]["text"] == "The command exited with code 7."
     payload = json.loads(assertion_review_request(review_messages, 4)[-1]["content"])
     assert "eligible_kinds" not in json.dumps(payload["assertions"])

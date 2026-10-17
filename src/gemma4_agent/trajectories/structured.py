@@ -109,6 +109,7 @@ def stage_response_format(
     ):
         from gemma4_agent.trajectories.factual import (
             asserted_exit_codes,
+            assertion_probe_kinds,
             possible_probe_kinds,
             probe_quote_options,
         )
@@ -175,7 +176,12 @@ def stage_response_format(
             indexed_variants = []
             supported_variants = []
             for row in assertions:
-                for kind in row["eligible_kinds"]:
+                earlier = [
+                    message
+                    for message in payload["public_trajectory"]
+                    if message["message_index"] < row["message_index"]
+                ]
+                for kind in assertion_probe_kinds(row["text"], earlier):
                     variant = deepcopy(definitions["FactualClaim"])
                     fields = variant["properties"]
                     fields["message_index"] = {"type": "integer", "const": row["message_index"]}

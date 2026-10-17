@@ -282,6 +282,17 @@ fresh controls and the approved strict69/30 admission contract; no positive-refu
 exception or old-record repair follows. No completed record is reused or promoted;
 qualified corpus remains0 and training remains unauthorized.
 
+The shared assertion-grounding input/policy candidate is now implemented. Both
+independent assessment and main compilation receive the same scope instructions;
+the main model no longer sees executable probe eligibility, while its decoder
+recomputes the unchanged constraints from original language and earlier evidence.
+Local checks pass2829 tests with3skips, including20 new behavioral cases. Freeze a
+new official Python3.12 request/wire proof before any new bounded calibration.
+Use the approved exact69/30 contract plus new synthetic mechanism controls and check
+canonical causal inputs for conflicting labels before launch. Existing public
+review inputs and all vetoes remain unchanged; no semantic reliability or task-launch
+readiness follows from these engineering checks.
+
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,
 4/6 versus3/6 and4/6 versus2/6 for fixed/adaptive respectively. These are diagnostic

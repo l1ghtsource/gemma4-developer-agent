@@ -693,10 +693,27 @@ already withholds that list. Deterministic probe availability supplies no semant
 disposition: a fragment with no probe can be a question, a supported source deduction
 or an unsupported factual claim. Original fragmentation/order/text, causal evidence,
 the bounded path-only navigation marker, advisory scope questions and response wire
-remain unchanged. The main compiler still receives its original probe eligibility,
-and all citation, coverage and refusal checks remain active. Raw assessments are
-never corrected from their explanations. This input ablation has no measured
-semantic benefit until a new strict fresh calibration and quality comparison.
+remain unchanged. The main compiler now also withholds probe eligibility from model
+input. The decoder recomputes it from each unchanged fragment and its earlier public
+prefix; the internal index, mandatory probe mechanisms, response alternatives and
+all citation, coverage and refusal checks remain active. Raw assessments are never
+corrected from their explanations. The earlier independent-only input ablation in
+[371](../../../experiments/2026-10-16_371_semantic-assessment-input/experiment.md)
+did not establish a semantic benefit.
+
+Both independent assessment and main compilation append the same
+[grounding instructions](prompts/natural_assertion_grounding.md). These distinguish
+evidence of an attributed original issue report from evidence of its actual local
+reproduction, and questions/causal hypotheses/action announcements from observed
+facts. Every declarative clause still needs its own causal support, including in a
+mixed fragment. Current private conditioning, remembered source/history, literal
+constants and revision claims gain no evidence from these instructions. The scope
+planner, original assertion text/order, evidence sources, wire and both vetoes remain
+unchanged. A factual nonfactual disposition does not certify actual action compliance
+or useful reasoning; public reviews retain those checks. This is an unmeasured
+shared input/policy candidate. Behavioral and CPU consistency tests cannot establish
+semantic reliability; a new frozen strict69/30 calibration and all other gates remain
+required. No completed trace or verdict is repaired or promoted.
 
 Before that independent assessment, `assertion_scope.py` now plans one concise
 verification question and fallible scope classification per original fragment.

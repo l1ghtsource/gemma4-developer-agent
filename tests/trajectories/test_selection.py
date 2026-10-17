@@ -196,7 +196,7 @@ def selection_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
                     else {}
                 ),
             }
-        elif body["messages"][0]["content"] == "FACTUAL_POLICY":
+        elif body["messages"][0]["content"].startswith("FACTUAL_POLICY\n\n"):
             state.factual_requests.append(body)
             payload = json.loads(body["messages"][-1]["content"])
             assertion = payload["indexed_assertions"][0]

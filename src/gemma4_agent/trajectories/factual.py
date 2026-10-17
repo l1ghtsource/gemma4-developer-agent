@@ -411,6 +411,7 @@ def validate_fact(claim: FactualClaim, messages: list[dict[str, Any]]) -> dict[s
 def factual_request(
     issue: str, messages: list[dict[str, Any]], policy: str, *, message_index: int | None = None
 ) -> list[dict[str, str]]:
+    from gemma4_agent.trajectories.assertion_language import assertion_grounding_policy
     from gemma4_agent.trajectories.factual_schema import literal_python_headers
     from gemma4_agent.trajectories.prefix_facts import observed_prefix_operations
 
@@ -419,7 +420,7 @@ def factual_request(
             raise ValueError("Factual request scope must identify an actual assistant response")
         messages = messages[: message_index + 1]
     return [
-        {"role": "system", "content": policy},
+        {"role": "system", "content": policy + "\n\n" + assertion_grounding_policy()},
         {
             "role": "user",
             "content": json.dumps(
@@ -433,7 +434,7 @@ def factual_request(
                     "indexed_python_headers": literal_python_headers(messages),
                     "indexed_prefix_operations": observed_prefix_operations(messages),
                     "indexed_assertions": [
-                        row
+                        {key: row[key] for key in ["source_id", "message_index", "text"]}
                         for row in indexed_assertions(messages)
                         if message_index is None or row["message_index"] == message_index
                     ],

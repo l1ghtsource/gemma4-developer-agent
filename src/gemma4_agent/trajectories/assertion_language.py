@@ -1,5 +1,10 @@
 import re
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
+
+
+def assertion_grounding_policy() -> str:
+    """Share semantic scope instructions without changing evidence or forcing a verdict."""
+    return (Path(__file__).parent / "prompts/natural_assertion_grounding.md").read_text()
 
 
 def literal_navigation_hypothesis(text: str) -> bool:
