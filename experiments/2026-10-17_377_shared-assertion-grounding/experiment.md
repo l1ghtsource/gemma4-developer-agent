@@ -1,7 +1,8 @@
 # Shared assertion grounding calibration
 
-Status: running once since2026-10-17T04:41:34Z. Phase C, critic calibration only. No task, native,
-expert, training or full1000 collection is part of this comparison.
+Status: all222 model outcomes and exact-source audit completed once. Strict target
+gates failed. The v2 context inventory completed after a preserved v1 data-reader
+failure; whole-context semantic decision remains pending. Phase C only, no qualified data.
 
 ## Hypothesis and change
 
@@ -62,14 +63,12 @@ permission follows from calibration. Qualified corpus remains0.
 
 ## Results
 
-The222-outcome comparison is in progress. Actual registration214c09e0 pins6887
-files; controller3894850/start90364385 and outer launcher3893739/start90364311
-were verified with the registered argv and UID. The preparer verified persistent
-server identity/runtime/health/served root before any model call. The new completed
-analysis reader is prepared and unexecuted; it may enter only after actual full
-closure and owned cleanup.
+One dispatch completed all222 outcomes from2026-10-17T04:41:34.081785Z to05:24:17.863500Z, with controller/preparer/outer exit and owned groups absent. Both arms pass68/69 factual,28/30 public and12/12 new targets. Baseline loses corrected direction20 while candidate loses the apostrophe-literal case; unchanged public inputs have offsetting stochastic target flips. Equal totals do not establish semantic equivalence, truth accuracy or a treatment winner. Strict69/30 remains failed.
 
-Pending. Immutable settings, source hashes, CPU proof and authorization are in
-[run.json](run.json) and [config/protocol.json](config/protocol.json). Actual provider
-journals and complete analysis stay on the node; compact reproducibility evidence
-is mirrored locally after completion.
+The separate source24/source25 isolated-import audit completed once, exit0 in77.750 seconds, with12020 stable input pins, producer agreement and no structural audit errors. Full report364ec63a8a3ded99f7f2f03982e7ebb2886c94c9cd2604e127b55e37ecc2e95a and compact5d1d9013c8b585412f83dc1e074818a1ec665d8f541c337f1bfe604faf2c0a8b preserve every request, context, wire, citation, coverage and target-specific contract. The audit imported/executed maintained Python with network denied and CUDA empty, making no new model/native/fixture calls.
+
+All918 requests have918 unique costed responses, zero unknown/uncosted/non-success calls:8,267,125 prompt and540,700 completion tokens, including100,654 reported reasoning tokens. Baseline459 calls use4,076,879/266,574; candidate459 calls use4,190,246/274,126. Summed call latency8046.716 seconds includes queue/concurrency and is not GPU-hours, API price or measured L4 cost.
+
+The first stdlib context-inventory reader failed once on treating the saved effective request role-message list as an object; registration0540aa63 and exitddd63acb remain immutable. New v2 explicitly decodes the final original user JSON content and completed once: registration2304023e9a3a9c3814d8bbad4e39b1323703bfb3f270b82f0ce2b63334883ad6, full20fb67452bdf8dbfab24df055a296f6cf144737fb0d4a19af3ea545ba66aca64, compact777c0cb1e5dcd3f2f0cef27e050c75eb7f4fe260f4cfff1bc8ebc823b9ad2f79, exitbf33b4bf63a3af696dec70c73cb05f8f3aaecbd0ed195caf0cd24f9dd7cd5b17. It inventories111 paired cases/222 outcomes/196 factual scopes/1040 assessor fragments. Inventory flags are routing metadata, not clause truth labels. Whole-context semantic inspection and a new decision remain pending; no method winner, readiness or old-record promotion follows.
+
+The later direct human instruction independently requests [a50-task current-method pilot](../2026-10-17_378_current-guided-pipeline50/experiment.md). Its current-source diagnostic scope and unchanged failed admission gates are separately registered. Immutable settings and inputs remain in [run.json](run.json) and [config/protocol.json](config/protocol.json); no completed model input, answer or expected label is changed.

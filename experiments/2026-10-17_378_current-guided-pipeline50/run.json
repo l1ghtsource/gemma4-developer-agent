@@ -1,0 +1,135 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-17_378_current-guided-pipeline50",
+  "parent_exp": "2026-10-17_377_shared-assertion-grounding",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "hypothesis": "The retained joint full-reference teacher may yield useful complete compact reasoning paths across a predetermined50-task cohort; measure its bottlenecks before any scale or SFT.",
+  "single_change": "New bounded50-task cohort measurement of existing joint teacher/source25 reviews, no new solver method or policy.",
+  "split_id": "training1000_development_exposed",
+  "eval_protocol": "external_dev",
+  "dataset_sha256": "24197e568cf61ef410d76ce7867f4ce071a94ceb1e77bf7aae32c908903ae51a",
+  "split_manifest_sha256": "22142a510366bc5f3b8818fd7b1ae9acca17d07c6a9a206ac3874ffcd2391f67",
+  "task_ids_sha256": "fc6bc2f847d3c60a8d22755e94a768e08ee6718d4e163026009327d6bbba0042",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "replicate_id",
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": null,
+  "model_revision_reason": "Local assets pinned by actual server runtime and tokenizer; upstream weight revision not inferred.",
+  "git_commit": "905a6cbf8f26f9c22af7c3d96bdaeda8de10119c",
+  "source_manifest_sha256": "d6b40cc04666ac91b98ea9b2246624ae8bb7931e62cfeea0ba3430bc72106d52",
+  "source_archive_sha256": "cefd6c145cb5d6da09e906a99dcab372e5e8eba7ddd4f91ef0dd43aad037d6c3",
+  "config_sha256": {
+    "config/controller.py": "93f0ea3da46f8e9ee514aed02aa1c288ab769c9bf8453eaf7f5e9ab3c7f6b38c",
+    "config/frozen-source-manifest.json": "d6b40cc04666ac91b98ea9b2246624ae8bb7931e62cfeea0ba3430bc72106d52",
+    "config/generation-settings.json": "769694d5373398e1684ddf1f2847747f2eb582b12a9db5ad7355c6550bf2a59d",
+    "config/human-scope.json": "c1849d41cdf477a7117953ad6d5b4d847a10c9c6253074721b4ced062e364875",
+    "config/protocol.json": "8d83d0ffdc75e3f56fe1f474ddfff8454bee8efa8e0d27c7dac822b301580c8a",
+    "config/research-basis.json": "922ca8f931edd5207303e614c33a55fede9c7211e6632219427e269e9bb27d46"
+  },
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Current gate, source contract, validation or research basis; never injected into solver"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Current gate, source contract, validation or research basis; never injected into solver"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Current gate, source contract, validation or research basis; never injected into solver"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Current gate, source contract, validation or research basis; never injected into solver"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/training.md",
+      "sha256": "6912517bc7791fd660cc8ec9b23b43afc7cf12db525d2701356e1aa8b75d0be9",
+      "purpose": "Current gate, source contract, validation or research basis; never injected into solver"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/reference.md",
+      "sha256": "382d9c441e18effff5e8dd1e1ec3ae3f3ac5296d4b6ae048fbe9d6189ca21901",
+      "purpose": "Current gate, source contract, validation or research basis; never injected into solver"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "949a3e892413f27055dd497afcfaecf5934f5f80f7e74ffd30f8051aaa81f69c",
+      "purpose": "Current gate, source contract, validation or research basis; never injected into solver"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "7436b260a40ba046be28729aff634d80686d7d2ef01307609c54afd171d4b036",
+      "purpose": "Current gate, source contract, validation or research basis; never injected into solver"
+    }
+  ],
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Offline teacher-method study using exact frozen source25 public policy/tools and declared private production reference; no deployment package.",
+  "effective_config": {
+    "source_method": "joint",
+    "generation_settings": {
+      "schema_version": "natural_reasoning_factory_v1",
+      "public_attempts": 2,
+      "response_tokens": 4096,
+      "reasoning_effort": "high",
+      "reasoning_allocation": "fixed",
+      "response_candidates": 1,
+      "factual_response_selection": false,
+      "factual_review_granularity": "trajectory",
+      "independent_evidence_brief": false,
+      "independent_assertion_review": false,
+      "independent_prefix_scope": false,
+      "native_preparation_profile": "legacy",
+      "thought_retention": "all",
+      "protect_documented_options": true,
+      "attempt_seconds": 1800,
+      "minimum_reasoning_characters": 0,
+      "minimum_trajectory_reasoning_tokens": 64,
+      "teaching_mode": "reference_solution"
+    },
+    "source_completion_limit": 8192,
+    "critic_temperature": 0.1,
+    "critic_reasoning_effort": "low",
+    "critic_max_tokens": 32768,
+    "critic_context_tokens": 131072,
+    "workers": 2,
+    "native_preparation_profile": "bounded_native_v1",
+    "quality_profiles": [
+      "all"
+    ]
+  },
+  "search_budget": {
+    "tasks": 50,
+    "maximum_source_attempts": 100,
+    "maximum_total_requests_conservative": 100000,
+    "controller_seconds": 43200,
+    "outer_seconds": 43500
+  },
+  "selection_rule": {
+    "working_scale_signal_at_least_all_measured_passes": 25,
+    "manual_read_every_selected_complete_path_and_all_measured_pass_candidates": true,
+    "critical_semantic_defects_allowed_among_measured_passes": 0,
+    "report_Wilson95_interval": true,
+    "no_population_or_student_benefit_claim_from_point_estimate": true,
+    "scale_training_followup": "Conditional on good pilot yield, actual trace quality, all outstanding full-admission prerequisites and exact later execution readiness. This run launches neither1000 tasks nor training."
+  },
+  "training_qualified_records": 0,
+  "no_sft_export_or_later_promotion": true,
+  "prerequisites": {
+    "approved_strict69_30_calibration_passed": false,
+    "eligibility_and_private_expert_unassessed_in_this_current_method_diagnostic": true,
+    "quality_gates_waived": false,
+    "measured_pass_is_not_training_admission": true
+  },
+  "registered_at_utc": "2026-10-17T17:36:03.115522+00:00"
+}

@@ -290,12 +290,33 @@ Local checks pass2829 tests with3skips, including20 new behavioral cases. Its ne
 official Python3.12 proof completed18 synthetic request pairs and3 matching technical
 refusals with926 unchanged pins. Seven output-wire comparisons and scope/brief/public
 requests are identical; deliberately wrong support can still pass citation consistency.
-The new [377 calibration](../../experiments/2026-10-17_377_shared-assertion-grounding/experiment.md)
-is registered on the approved exact69/30 contract plus12 new synthetic mechanisms.
-Its actual causal-input preflight finds111 unique cases and0 conflicting labels;
-the222-outcome comparison is running in one dispatch since04:41:34Z. Existing public review inputs and all vetoes
-remain unchanged. No semantic reliability or task-launch readiness follows from
-these engineering checks.
+The [377 calibration](../../experiments/2026-10-17_377_shared-assertion-grounding/experiment.md)
+closed all222 outcomes and its exact-source audit: both arms pass68/69 factual,
+28/30 public and12/12 new target checks, so strict readiness remains failed. All918
+requests are fully costed; equal totals do not establish a semantic winner. A first
+data-only context inventory failed on decoding the saved message-list request; its
+separately registered v2 succeeded without changing original answers or targets.
+Whole-context semantic inspection remains explicitly pending.
+
+The latest direct human instruction requests a50-task measurement of the current
+pipeline, followed by trace inspection, and conditionally1000-task collection and
+SFT if yield and actual data quality justify it. The new [378 pilot](../../experiments/2026-10-17_378_current-guided-pipeline50/experiment.md)
+freezes the existing joint full-reference teacher and source25 reviews on50
+hash-selected original training1000 tasks spanning50 repositories. All generation is
+fresh; two sampled tasks overlap earlier diagnostic cohorts and remain development
+exposed. No solver or quality policy changes during the pilot. Report budget/native,
+replay, public/factual and all-measured-check yield separately over50, whole retained
+reasoning, costs and uncertainty. A working scale signal is25/50 measured passes
+with no serious defects in their inspected traces; this is a research decision rule,
+not a predicted500-record yield. The pilot remains permanently quarantined because
+strict calibration and other full-factory admission requirements are unpassed or
+unassessed. Conditional scale/training follow-up depends on real qualified data and
+all outstanding gates; neither is launched by this pilot. If traces or yield are
+poor, use the recorded primary P2T, SWE-Gym, SWE-smith, SWE-Prime and SWE-Master
+mechanisms for a new frozen method comparison, preserving this control and every
+failed outcome. The latest instruction authorizes this bounded current-method
+measurement independently of the unfinished377 semantic decision; no old record
+is promoted and no quality gate is waived.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,

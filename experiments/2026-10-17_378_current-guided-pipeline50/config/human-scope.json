@@ -1,0 +1,9 @@
+{
+  "schema": "current_guided_pipeline50_human_scope_v1",
+  "source": "Latest direct human instruction in this chat on2026-10-17, not a heartbeat or consumed historical approval",
+  "instruction_English": "Measure current pipeline on50 tasks, inspect yield and actual traces. If yield and traces are good, consider scale to1000 and subsequent SFT. If traces are poor, improve or change the pipeline using relevant P2T, SWE-Gym and other primary research.",
+  "immediate_scope": "One fresh bounded fixed-current-method50 task pilot plus complete cost/artifact and whole retained-reasoning assessment.",
+  "conditional_scale_and_training_depend_on_results": true,
+  "no_training_or_1000_launch_in_this_run": true,
+  "no_historical_record_promotion_or_gate_waiver": true
+}

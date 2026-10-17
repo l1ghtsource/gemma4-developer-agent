@@ -1,0 +1,33 @@
+{
+  "schema": "current_guided_pipeline50_research_basis_v1",
+  "current_pilot_method_unchanged": true,
+  "not_an_exhaustive_SOTA_review": true,
+  "future_candidates_require_new_frozen_comparison_after_current_pilot": true,
+  "papers": [
+    {
+      "title": "Patches-to-Trajectories",
+      "url": "https://arxiv.org/abs/2605.21996",
+      "candidate_mechanism": "Reference patch as private process-graph supervision; executed prefix-grounded segment construction and efficiency selection. Not implemented by this pilot."
+    },
+    {
+      "title": "SWE-Gym",
+      "url": "https://arxiv.org/abs/2412.21139",
+      "candidate_mechanism": "Executable tasks, successful teacher demonstrations and filtered behavior cloning; initial student weakness need not prevent bootstrap."
+    },
+    {
+      "title": "SWE-smith",
+      "url": "https://arxiv.org/abs/2504.21798",
+      "candidate_mechanism": "Environment-grounded task and trajectory collection; diverse repositories. No new task synthesis in this pilot."
+    },
+    {
+      "title": "SWE-Prime",
+      "url": "https://arxiv.org/abs/2608.27449",
+      "candidate_mechanism": "Trajectory and segment selection; requires separate original-prefix/provenance contract before any use."
+    },
+    {
+      "title": "SWE-Master",
+      "url": "https://arxiv.org/abs/2602.03411",
+      "candidate_mechanism": "Teacher-trajectory curation and post-training system comparison; long trajectories do not override student limits."
+    }
+  ]
+}

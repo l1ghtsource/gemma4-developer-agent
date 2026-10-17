@@ -65,6 +65,8 @@ does not bypass reproduction, applicability, exact-runtime or data-isolation gat
 | Work / primary source | Mechanism | Realistic transfer |
 |---|---|---|
 | [Kimi-Dev](https://arxiv.org/abs/2509.23045), [code](https://github.com/MoonshotAI/Kimi-Dev) | Skill priors → agentic adaptation | Localization/edit/reflection, then full loop; not early SFT now |
+| [Patches-to-Trajectories](https://arxiv.org/abs/2605.21996) | Private reference-derived process graph and executed prefix-grounded segment curation | Candidate mechanism; no Gemma/student-budget transfer established; never reconstruct observations or rewrite completed traces |
+| [SWE-Prime](https://arxiv.org/abs/2608.27449) | Trajectory and segment selection for SFT | New prefix/provenance contract and measured downstream transfer required; no old quarantined record promotion |
 | [SWE-Master](https://arxiv.org/abs/2602.03411), [code](https://github.com/RUCAIBox/SWE-Master) | Long SFT + exec RL + context/LSP + TTS | Paper Qwen2.5-Coder-32B 61.4 pass@1 / 70.8 TTS@8; Gemma port unverified, TTS cost gate |
 | [DeepSWE / rllm](https://github.com/agentica-project/rllm) | Outcome RL agent loop | Rollout infrastructure candidate, exact Gemma/tool/LoRA support to test |
 | [SWE-RL](https://arxiv.org/abs/2502.18449), [code](https://github.com/facebookresearch/swe-rl) | Evolution data + similarity reward | Execution primary; code CC BY-NC is not commercial-permissive default |
