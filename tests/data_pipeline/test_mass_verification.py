@@ -484,6 +484,43 @@ def test_environment_retries_keep_accepted_results(tmp_path: Path, candidate: Ca
     assert queue.claim() is None
 
 
+@pytest.mark.parametrize("retry_state", ["pending", "environment_blocked", "internal_error"])
+def test_explicit_environment_retry_clears_scheduling_without_losing_evidence(
+    tmp_path: Path, candidate: Candidate, retry_state: str
+) -> None:
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    states = [retry_state, "native_accepted", "functional_quarantine"]
+    evidence = tmp_path / "prior.json"
+    evidence.write_text('{"prior": "preserved"}')
+    for index, state in enumerate(states):
+        task = candidate.model_copy(update={"task_id": f"owner__repo-{index}"})
+        queue.add(task)
+        with queue.connect() as db:
+            db.execute(
+                "UPDATE jobs SET state=?,attempts=17,ready_after=?,deferrals=8,"
+                "budget_deferrals=2,infrastructure_deferrals=7,result_path=?,detail=? "
+                "WHERE task_id=?",
+                (state, mass_verification.time.time() + 3600, str(evidence), "prior", task.task_id),
+            )
+    before = queue.rows()
+    queue.retry_environments()
+    after = queue.rows()
+    assert after[1:] == before[1:]
+    assert after[0] == {
+        **before[0],
+        "state": "pending",
+        "ready_after": 0,
+        "deferrals": 0,
+        "budget_deferrals": 0,
+        "infrastructure_deferrals": 0,
+    }
+    job = queue.claim(lane="normal")
+    assert job is not None
+    assert job["task_id"] == "owner__repo-0"
+    assert job["attempts"] == 18
+    assert evidence.read_text() == '{"prior": "preserved"}'
+
+
 def test_new_test_file_uses_predeclared_existing_baseline(
     tmp_path: Path, candidate: Candidate
 ) -> None:

@@ -162,6 +162,27 @@ MODULE_PACKAGES = {
     "anthropic": "anthropic",
     "rdkit": "rdkit",
     "tzlocal": "tzlocal",
+    "networkx": "networkx",
+    "ruamel": "ruamel.yaml",
+    "sanic_testing": "sanic-testing",
+    "hjson": "hjson",
+    "onnxruntime": "onnxruntime",
+    "shapely": "shapely",
+    "jwt": "PyJWT",
+    "tzdata": "tzdata",
+    "fasteners": "fasteners",
+    "diffusers": "diffusers",
+    "qtpy": "QtPy",
+    "docformatter": "docformatter",
+    "httpretty": "httpretty",
+    "statsmodels": "statsmodels",
+    "websockets": "websockets",
+    "neo4j": "neo4j",
+    "cryptography": "cryptography",
+    "phonenumbers": "phonenumbers",
+    "duckdb": "duckdb",
+    "injector": "injector",
+    "huggingface_hub": "huggingface-hub",
 }
 TERMINAL = {"native_accepted", "functional_quarantine", "environment_blocked", "internal_error"}
 INFRASTRUCTURE_RETRY_DETAIL = "Retry after transient environment infrastructure failure"
@@ -301,7 +322,9 @@ class VerificationQueue:
     def retry_environments(self) -> None:
         with self.connect() as db:
             db.execute(
-                "UPDATE jobs SET state='pending' WHERE state IN ('environment_blocked','internal_error')"
+                "UPDATE jobs SET state='pending',ready_after=0,deferrals=0,"
+                "budget_deferrals=0,infrastructure_deferrals=0 "
+                "WHERE state IN ('pending','environment_blocked','internal_error')"
             )
 
     def claim(

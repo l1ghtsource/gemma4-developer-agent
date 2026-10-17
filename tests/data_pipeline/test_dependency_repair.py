@@ -60,6 +60,71 @@ dev = ["library[tests]"]
     assert all(not value.startswith("library") for value in plan.requirements)
 
 
+def test_workspace_dependencies_install_base_members_without_unrelated_packages(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    path = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        path,
+        {
+            "pyproject.toml": b"""[project]
+name = "library"
+dependencies = ["requests"]
+[dependency-groups]
+dev = ["library-server", "windows-member; sys_platform == 'win32'"]
+[tool.uv.sources]
+library-server = {workspace = true}
+library-sdk = {workspace = true}
+library = {workspace = true}
+windows-member = {workspace = true}
+[tool.uv.workspace]
+members = ["packages/*"]
+""",
+            "packages/server/pyproject.toml": b"""[project]
+name = "library-server"
+dependencies = ["library-sdk", "fastapi"]
+""",
+            "packages/sdk/pyproject.toml": b"""[project]
+name = "library-sdk"
+dependencies = ["library", "httpx"]
+""",
+            "packages/unrelated/pyproject.toml": b"""[project]
+name = "unrelated"
+dependencies = ["poison-package"]
+""",
+            "tests/test_api.py": b"def test_api(): pass",
+        },
+    )
+    candidate.test_paths = ["tests/test_api.py"]
+    candidate.production_paths = ["library/api.py"]
+    plan = infer_environment(path, candidate)
+    assert plan.install_paths == [".", "packages/sdk", "packages/server"]
+    assert {"requests", "fastapi", "httpx"} <= set(plan.requirements)
+    assert not any(value.startswith(("library", "poison-package")) for value in plan.requirements)
+    assert any(value.startswith("windows-member;") for value in plan.requirements)
+
+
+def test_missing_declared_workspace_member_is_not_replaced_from_registry(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    path = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        path,
+        {
+            "pyproject.toml": b"""[project]
+name = "library"
+dependencies = ["missing-member"]
+[tool.uv.sources]
+missing-member = {workspace = true}
+[tool.uv.workspace]
+members = ["packages/*"]
+"""
+        },
+    )
+    with pytest.raises(ValueError, match="Workspace dependency requires one base package"):
+        infer_environment(path, candidate)
+
+
 def test_self_extra_cycles_terminate_and_preserve_conditional_dependencies() -> None:
     result = expand_project_extras(
         ["library[a]; sys_platform == 'linux'"],

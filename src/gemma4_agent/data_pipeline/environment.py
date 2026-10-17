@@ -6,8 +6,10 @@ import re
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
 from math import prod
 from pathlib import Path, PurePosixPath
+from typing import Any
 from urllib.parse import unquote, urlparse
 
 from packaging.markers import Marker
@@ -414,6 +416,86 @@ def metadata_requirements(value: str, texts: Mapping[str, str], root: PurePosixP
     return lines
 
 
+def workspace_dependency_roots(
+    projects: Mapping[str, dict[str, Any]],
+    selected: set[PurePosixPath],
+    python_version: str,
+) -> set[PurePosixPath]:
+    result = set(selected)
+    pending = list(selected)
+    while pending:
+        root = pending.pop()
+        project = projects.get(str(root / "pyproject.toml"), {})
+        owner = next(
+            (
+                parent
+                for parent in [root, *root.parents]
+                if "workspace"
+                in projects.get(str(parent / "pyproject.toml"), {}).get("tool", {}).get("uv", {})
+            ),
+            None,
+        )
+        if owner is None:
+            continue
+        uv = projects[str(owner / "pyproject.toml")]["tool"]["uv"]
+        workspace = uv["workspace"]
+        sources = {
+            **uv.get("sources", {}),
+            **project.get("tool", {}).get("uv", {}).get("sources", {}),
+        }
+        declarations = list(project.get("project", {}).get("dependencies", []))
+        for groups in (
+            project.get("project", {}).get("optional-dependencies", {}),
+            project.get("dependency-groups", {}),
+        ):
+            for name, values in groups.items():
+                if name.lower() in TEST_GROUPS:
+                    declarations.extend(value for value in values if isinstance(value, str))
+        for value in declarations:
+            requirement = Requirement(value)
+            source = sources.get(requirement.name, sources.get(canonicalize_name(requirement.name)))
+            if not isinstance(source, dict) or source.get("workspace") is not True:
+                continue
+            if requirement.marker and not requirement.marker.evaluate(
+                {
+                    "sys_platform": "linux",
+                    "platform_system": "Linux",
+                    "platform_machine": "x86_64",
+                    "python_version": python_version,
+                    "python_full_version": python_version + ".0",
+                }
+            ):
+                continue
+            matches = []
+            for path, metadata in projects.items():
+                member = PurePosixPath(path).parent
+                name = metadata.get("project", {}).get("name")
+                if not name or canonicalize_name(name) != canonicalize_name(requirement.name):
+                    continue
+                if not member.is_relative_to(owner):
+                    continue
+                relative = str(member.relative_to(owner))
+                if member != owner and (
+                    not any(
+                        fnmatchcase(relative, pattern) for pattern in workspace.get("members", [])
+                    )
+                    or any(
+                        fnmatchcase(relative, pattern) for pattern in workspace.get("exclude", [])
+                    )
+                ):
+                    continue
+                matches.append(member)
+            if len(matches) != 1:
+                raise ValueError(
+                    f"Workspace dependency requires one base package: {requirement.name}"
+                )
+            member = matches[0]
+            if member not in result:
+                result.add(member)
+                pending.append(member)
+    return result
+
+
 def infer_environment(
     snapshot: Path,
     candidate: Candidate,
@@ -465,6 +547,7 @@ def infer_environment(
         selected_roots.add(PurePosixPath("."))
     if not selected_roots and len(package_roots) == 1:
         selected_roots = package_roots
+    selected_roots = workspace_dependency_roots(parsed_projects, selected_roots, python_version)
     if selected_roots:
         texts = {
             name: text
