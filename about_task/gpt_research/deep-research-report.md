@@ -255,9 +255,16 @@ The new closed current-proposal/actual-actor-action binding is now implemented w
 It retains native reasoning before real execution, with no guide dispatch, response
 rewrite or fallback. This changes action-selection freedom and may teach less
 independent diagnosis; preserve substantive reasoning quality and every strict69/30
-and other admission requirement. Freeze the new source and verify its actual GLM
-structural tool-call grammar, contexts, route/encoding/masks before any fresh bounded
-comparison. No new model/native comparison has started. No completed record is reused or promoted;
+and other admission requirement. Frozen source22 completed its official CPU route:
+15 data,14 installed GLM XML grammar/parser and2 mocked-route controls,6237 unchanged
+pins, actual GLM/Gemma context/encoding/masks/final106107. Required grammar can admit
+multiple guide calls; runtime refusal remains mandatory. No actual model/native/SDK
+or task fixture ran. The fresh [375 comparison](../../experiments/2026-10-17_375_bound-action-quality6/experiment.md)
+registers joint/full-reference versus the new bound-action method on the same first6
+development-exposed tasks. All original actor fields remain, with actor8192 plus
+additional guide16384 completion and all prior student/quality gates. This changes
+action selection and private tool constraints as a bundled system; native thinking,
+useful diagnosis and semantic quality are unmeasured. No completed record is reused or promoted;
 qualified corpus remains0 and training remains unauthorized.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes

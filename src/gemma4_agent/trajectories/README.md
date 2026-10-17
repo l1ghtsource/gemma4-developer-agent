@@ -1355,7 +1355,17 @@ This method supplies no training, full1000-scale, publishing or submission autho
 
 The diagnostic bound_action_guidance_v1 now implements a closed action-binding
 profile in the same pure ledger/runtime and a separate thin comparison CLI. Its
-official frozen CPU and model/native behavior are not measured. Keep a private
+official frozen CPU route completed15 data,14 installed GLM XML grammar/parser and
+2 mocked-route controls, with6237 unchanged pins. Correct literal values including
+embedded CRLF/Unicode survive native parsing; changed names/values and extra/missing
+keys refuse in the tested forms. Required grammar permits multiple guide calls;
+the runtime still refuses them. The named actor form refuses a second call.
+Actual GLM/Gemma CPU context/encoding/masks/final106107 passed, with9 mocked HTTP
+requests,3 mocked SDK calls and2 contexts. Official3.12.15 and serving3.12.11 Python
+imported/executed; no actual model/native/SDK/task/fixture ran. A denied import-time
+price-map request used the local fallback. These finite synthetic checks establish
+neither model compliance nor semantic or training quality. Model/native behavior
+remains unmeasured. Keep a private
 reference-aware guide and an actor generating native thinking online from the exact
 public prefix plus the current declared privileged action. Require the actor's actual
 existing SDK function and type-preserving decoded argument values to match that

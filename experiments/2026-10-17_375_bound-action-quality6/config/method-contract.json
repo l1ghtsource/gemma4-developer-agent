@@ -1,0 +1,24 @@
+{
+  "source_methods": [
+    "joint",
+    "bound_action_guidance_v1"
+  ],
+  "common_actor_completion_limit": 8192,
+  "candidate_guide_completion_limit": 16384,
+  "guide_response_tokens": 2048,
+  "guide_call_limit": 60,
+  "guide_seconds": 120,
+  "prospective_proposals_never_execute": true,
+  "reference_derived_code_in_proposal_is_declared": true,
+  "all_actual_actor_outputs_and_results_retained": true,
+  "permanent_quarantine": true,
+  "future69_30_not_passed_or_waived": true,
+  "actor_action_binding": "current_proposal_v1",
+  "guide_tool_choice": "required_strict",
+  "actor_tool_choice": "named_strict_bound",
+  "typed_actual_action_mismatch_refuses_before_dispatch": true,
+  "all_original_actor_reasoning_retained": true,
+  "privileged_action_conditioned_reasoning_not_independent_action_choice": true,
+  "no_guide_execution_actor_rewrite_or_fallback": true,
+  "required_guide_multiple_call_allowance_not_runtime_waiver": true
+}
