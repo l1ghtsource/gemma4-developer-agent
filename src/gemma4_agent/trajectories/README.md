@@ -283,8 +283,10 @@ native-parser separation, mocked routes and deliberately corrupted masks/stop ta
 with actual GLM/Gemma tokenizers. Native thinking, usage and observations there are
 synthetic. This verifies finite format/context/mask and causal routing consistency,
 not model compliance, semantic truth, useful trajectories or student benefit. The
-new diagnostic dispatcher requires its own official routing check and a fresh
-model/native comparison after its source freezes. Do not rerun old CPU controls.
+source27 diagnostic dispatcher also passed its separate official routing check with
+four mocked method outcomes. Both technical receipts remain synthetic evidence;
+the fresh registered model/native comparison must measure actual generation quality.
+Do not rerun old CPU controls.
 
 This is a limited selection-before-execution adaptation of the blind-continuation
 principle in [P2T](https://arxiv.org/abs/2605.21996), not a reproduction of its process

@@ -316,9 +316,15 @@ reject both, but cannot rewrite either. See the
 The source26 route is frozen and its new official CPU/tokenizer/selector-wire proof
 completed once with all declared finite checks and unchanged pins. These are
 synthetic consistency checks, not model quality. The new quarantined diagnostic
-dispatcher adds common source/native preparation and fresh quality views; finish its
-local validation, freeze the extended source and check its routing under official
-Python before a small registered model/native study.
+dispatcher adds common source/native preparation and fresh quality views. Source27
+is frozen; local2901passed3skipped and its new official Python routing check passed.
+The [379 comparison](../../experiments/2026-10-17_379_public-curation-quality6/experiment.md)
+registers fresh joint/full-reference versus blind public actor pairs with private
+whole-pair selection on the same first6 tasks. At most2 attempts/task-method,
+12 outcomes and2 global workers; extra candidate/selector compute is declared.
+Execution and semantic outcomes are pending. Complete actual source/replay/native,
+causal context, mask/stop and full cost audits plus whole retained reasoning
+inspection before selecting the next method; CPU mocks do not establish quality.
 Do not launch another50 or1000 until an actual fresh comparison supports it.
 Strict69/30 and all full-admission requirements remain unwaived. The377 whole-context
 semantic decision remains pending; engineering does not claim that audit is done.

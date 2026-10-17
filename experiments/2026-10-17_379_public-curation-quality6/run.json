@@ -1,0 +1,240 @@
+{
+  "schema_version": "experiment_v2",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "eval_protocol": "external_dev",
+  "dataset_sha256": "24197e568cf61ef410d76ce7867f4ce071a94ceb1e77bf7aae32c908903ae51a",
+  "split_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "health_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": "Existing local server-v6 model directory; upstream weight revision/checksum not inferred.",
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Offline teaching data-method comparison, not deployable solver evaluation.",
+  "hardware": {
+    "host": "stage-h200-node2",
+    "gpu": "H200",
+    "gpu_count": 4,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "exp_id": "2026-10-17_379_public-curation-quality6",
+  "status": "registered_permanently_quarantined_public_curation_comparison",
+  "registered_at_utc": "2026-10-17T19:27:17.985160+00:00",
+  "parent_exp": "2026-10-17_378_current-guided-pipeline50",
+  "split_id": "training1000_v1_source_order6_public_candidate_curation",
+  "hypothesis": "Two blind public actor candidates with private reference-aware whole-pair selection before execution can reduce unsupported private-reference reasoning while retaining useful diagnosis/check/correction and complete budget/native paths.",
+  "single_change": "Bundled public_candidate_curation_v1 system versus fresh joint/full-reference solving. Actor requests use only the exact retained public prefix and original tools. A separate private reference-aware selector chooses one of two original complete reasoning/action responses or rejects both before any execution. No rewriting, omitted thoughts, proposal hint or feedback to the actor. Additional candidate/selector factory compute is declared; not an equal-compute or isolated prompt ablation.",
+  "task_ids_sha256": "7b11c7c7fb60ff358026dbdebf897838db965145fd4ea3cff6bfd34c5c4a96fe",
+  "health_scope": "Same first6 fixed source-order development-exposed training1000 tasks, no result-based cohort selection, held-out claim or new health mask.",
+  "observation_key": "instance_id_and_source_method",
+  "git_commit": "8446091a49c66b7b9706353df65351d5fc0222e3",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "cd7d983483c79caa1d840cf7080844979535246e4bbc780e1b1b2afc4aa0e5f7",
+  "source_manifest": "experiments/2026-10-17_379_public-curation-quality6/config/source-manifest.json",
+  "frozen_source_directory": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-teaching-source-v27",
+  "source_files": 320,
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Isolation and adaptive-development validation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Experiment registration"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Declared privileged teaching"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "0112b9daa74635a054dd7463600d2bc06dadde54614942fb895f09e0ec4774df",
+      "purpose": "Phase/projection/serialization contract"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "7484d98d6bfac5fc4b8156a4745d023b4596b151cac0bba3bb213c48078b856e",
+      "purpose": "Current human-directed gate"
+    }
+  ],
+  "harness": {
+    "binding_status": "Before execution freeze actual official Python/SDK/runtime, task snapshots/evidence/images, tokenizer files and server argv/exe/UID/CUDA/health/model root. No upstream weight hash inferred."
+  },
+  "effective_config": {
+    "source_methods": [
+      "joint",
+      "public_candidate_curation_v1"
+    ],
+    "source_completion_limit": 8192,
+    "source_completion_scope": "joint all-source8192; curation selected-actor8192/all-actor-factory16384/selector-factory16384",
+    "generation_temperature": 0.2,
+    "generation_settings": {
+      "schema_version": "natural_reasoning_factory_v1",
+      "public_attempts": 2,
+      "response_tokens": 4096,
+      "reasoning_effort": "high",
+      "reasoning_allocation": "fixed",
+      "response_candidates": 1,
+      "factual_response_selection": false,
+      "factual_review_granularity": "trajectory",
+      "independent_evidence_brief": false,
+      "independent_assertion_review": false,
+      "independent_prefix_scope": false,
+      "native_preparation_profile": "legacy",
+      "thought_retention": "all",
+      "protect_documented_options": true,
+      "attempt_seconds": 1800,
+      "minimum_reasoning_characters": 0,
+      "minimum_trajectory_reasoning_tokens": 64,
+      "teaching_mode": "reference_solution"
+    },
+    "curated_actor_teaching_mode": "unassisted",
+    "outer_teaching_mode_role": "reference_solution provides reference to joint teacher or private selector only",
+    "candidates_per_action": 2,
+    "actor_factory_completion_limit": 16384,
+    "selector_completion_limit": 16384,
+    "selector_response_tokens": 512,
+    "selector_call_limit": 59,
+    "selector_seconds": 120,
+    "selector_temperature": 0.1,
+    "selector_reasoning_effort": "low",
+    "final_completion_reserve": 256,
+    "actor_reference_visible": false,
+    "selection_before_execution": true,
+    "selected_actions_maximum": 59,
+    "actor_model_turns_and_SDK_limit": 60,
+    "quality_temperature": 0.1,
+    "quality_reasoning_effort": "low",
+    "quality_response_tokens": 32768,
+    "quality_context_tokens": 131072,
+    "native_preparation_profile": "bounded_native_v1",
+    "quality_profiles": [
+      "all"
+    ],
+    "task_workers": 2,
+    "student": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "virtual_l4_seconds": 360,
+      "command_seconds": 60
+    },
+    "Gemma_serialization_adapter": "final_reasoning_field_v1",
+    "future_69_30_contract_sha256": "804991df7fe5e73b93347e83007bd742874572ce45ae3c059f60cbbf485e2fc5"
+  },
+  "budget": {
+    "source_tasks": 6,
+    "task_method_outcomes": 12,
+    "maximum_fresh_source_attempts": 24,
+    "maximum_source_model_requests": 2856,
+    "maximum_quality_model_requests": 5088,
+    "maximum_total_model_requests": 7944,
+    "request_bound_basis": "Joint <=60 requests/attempt times12 attempts=720. Curation <=119 actor including final plus59 selector requests/attempt times12=2136. Each of12 fresh quality views has <=60 assistant scopes: public <=3 calls/scope plus2 complete reviews with2 calls each=184; factual <=4 calls/scope=240; total424/view=5088. Total <=7944 without retries. These are stage-derived ceilings, not a new provider quota/retry mechanism; all actual partial/unknown requests retained and audited.",
+    "source_attempt_seconds": 1800,
+    "quality_view_seconds": 1800,
+    "maximum_whole_wall_seconds": 21600,
+    "outer_seconds": 21900,
+    "wall_limit_scope": "Hard controller cap can interrupt the cohort before all outcomes; it does not guarantee completion. Preserve partial/unstarted outcomes and use a new actual-boundary audit after any interruption; no restart.",
+    "global_source_workers": 2,
+    "automatic_attempt_restart": false,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "maximum_selected_provider_completion_per_attempt": 8192,
+    "maximum_curated_all_actor_factory_completion_per_attempt": 16384,
+    "maximum_curated_selector_factory_completion_per_attempt": 16384,
+    "equal_compute_comparison": false
+  },
+  "prerequisites": {
+    "quality_prerequisites_waived": false,
+    "fresh_diagnostic_only_never_qualified": true,
+    "official_cpu_proofs": {
+      "public-candidate-curation-route-cpu-v1": {
+        "registration.json": "1cb62383927222692e0c61563adad4244513348c3fff605fec7c5ee8694c4367",
+        "completed.json": "c7eae4c345880e0ab313d40c9a3b9d23c485e24e2a5c9c2e2048a434d0d0334d",
+        "result.json": "ca87aae86925a39010f344de5c939a5b3be772692424841a4c16793efc62beb3",
+        "exit.json": "df68bfc421b14cff700b9cc5e273ddda97169021b0e6590ac2447c3a2d7913ed"
+      },
+      "public-curation-dispatch-cpu-v1": {
+        "registration.json": "293a2370b60b32e4502881c28fe264bdff101b38350422d73e4519c2a5cb6b4f",
+        "completed.json": "8704d0fc0254c390ffb33ce5d157a09ea2b1d2f249207dda33a78010c1f28521",
+        "result.json": "db82a1c1f5ef9b30a0adfc7867800d288a9be4726bd8ec96aa653508054c12d2",
+        "exit.json": "0256d003d82942a708db143e29c838ccdcb8f4e89ae775fb30dc5b73d71462a4"
+      }
+    },
+    "CPU_scope": "Source26:25new data,7selector formats,installed GLM parser separation,6mock routes38HTTP9SDK using actualGLM/Gemma CPU rendering/masks/final106107. Source27:4mock method outcomes prove driver routing and quarantine. Official3.12.15/serving3.12.11;network denied/CUDAempty/pins unchanged/groups absent. All reasoning/usage/results synthetic; sourcePython imported/executed,0actualmodel/native/fixture calls. No semantic quality, authentication or student benefit measured.",
+    "full_admission_calibration_passed": false,
+    "future_69_30_contract_directly_human_authorized": true,
+    "future_69_30_human_approval_sha256": "aedf91225123dd380783b193f2530a2afa24e028acfb8ce8ae61bfe7ef870336",
+    "mac_checks": "2901passed3skipped;52newcore/driver tests;Ruff-format-ty-docs-split-precommitpassed. Maintained checkout includes unrelated newer data_pipeline; frozen pack inherits unchanged source26 bytes.",
+    "no_new_model_native_before_CPU_proof": true,
+    "stopped378_boundary_result_sha256": "91c44d300768d23bc33c66d57a4ccb3844d7bf633be71376b989b78479fddbe6",
+    "stopped378_never_restarted": true,
+    "377_whole_context_semantic_decision_still_pending": true
+  },
+  "selection_rule": "Complete all12 outcomes and actual exit/owned cleanup, then a NEW registered source27-specific completed audit and whole retained native reasoning inspection, all attempt boundaries and every reached refusal/pass/gain/loss. Candidate uses audit_public_curation_generation with unassisted actor settings; joint uses actual8192 lineage. Recompute same-prefix candidate requests, private choice before SDK dispatch, every original selected field/actual observation/provider unique ID, selected-vs-all-actor/selector costs separately, all unknown/partial/non-success. Keep native-positive invalid sources separate. A further research reason requires fewer genuine unsupported claims and useful diagnosis/check/correction while retaining complete budget/native and replay fit. Critic flips, fewer checks reached or native-positive partials cannot establish improvement. All raw remain permanently false/noSFT/no later promotion, even all measured checks pass. No population yield or student benefit forecast; no next50/1000 or SFT from this diagnostic.",
+  "authorization": {
+    "source": "Latest direct human instruction to stop the existing pipeline and begin substantive redesign, plus already authorized bounded registered data-method research. Does not reuse consumed historic approvals.",
+    "future_contract_approval_scope_only": "Persistent69/30 correction, not readiness, training, scale or current calibration requalification.",
+    "qualification_gate_waiver": false,
+    "training_publishing_submission_full1000_scale_authorized": false
+  },
+  "training_qualified_records": 0,
+  "training_authorized": false,
+  "publishing_or_submission_authorized": false,
+  "results": null,
+  "config_sha256": {
+    "config/authorization-binding.json": "9f4da71294a38b0bbfd99b55a0e807909482b3a60c54f322356a1194b36295b1",
+    "config/generation-settings.json": "769694d5373398e1684ddf1f2847747f2eb582b12a9db5ad7355c6550bf2a59d",
+    "config/method-contract.json": "603799101a22c7f905eaa6f2b8ebe4a65dbbc14ae1f71bd0d960f8fba1e4f3c3",
+    "config/scripts/trajectories/public_curation_diagnostics.py": "93d157f8fd609c10a797a7d6a8109156ad4a892767b6daaf4639d30f956e8561",
+    "config/source-manifest.json": "cd7d983483c79caa1d840cf7080844979535246e4bbc780e1b1b2afc4aa0e5f7",
+    "config/src/gemma4_agent/trajectories/README.md": "0112b9daa74635a054dd7463600d2bc06dadde54614942fb895f09e0ec4774df",
+    "config/src/gemma4_agent/trajectories/assertion_language.py": "da3821af3d007a7e932448d1293a1a12c7417914e5d9083c0d8ec8ddf269628b",
+    "config/src/gemma4_agent/trajectories/assertion_review.py": "776d67a6127d1d829a04b955dcb796bdbad0e981cd7ca6ec1e5b49b069f39799",
+    "config/src/gemma4_agent/trajectories/budgets.py": "af2ba99e8a12ec98a62d4a70de12e8275fc11d98297ce6cf7a8e5988b17d14ea",
+    "config/src/gemma4_agent/trajectories/factual.py": "228485b61b681bf075c3d5f53676cd434d1443b3951c85a907357ff275eaa449",
+    "config/src/gemma4_agent/trajectories/guided_diagnostics.py": "1eed7230b12bd05523738f60ce147937eeb6c4fbcd9679e36443154db2cb9b6b",
+    "config/src/gemma4_agent/trajectories/guided_quality_diagnostics.py": "c1056b7546476f6bbf7f8c0e481032c01cc219fba6238294357849b93ad879b1",
+    "config/src/gemma4_agent/trajectories/natural.py": "eff2af4fe704acc216f905412796ef59c2fd83a7c88276ec2765a0ec570c6c6f",
+    "config/src/gemma4_agent/trajectories/prompts/natural_assertion_grounding.md": "36925a8569841d1d66fc6424af0713e7bbaf43e35038b706d7833b8e2176192f",
+    "config/src/gemma4_agent/trajectories/prompts/natural_assertion_review.md": "20868495898b2086e7f05e26e637f511c1420dd28954340ac8e2b94811404f25",
+    "config/src/gemma4_agent/trajectories/prompts/natural_assertion_scope.md": "5d9ed6045d62bb7029fda6885c3bb4a7e137dc66c52e40363c510c4c429a974b",
+    "config/src/gemma4_agent/trajectories/prompts/natural_evidence_brief.md": "52438506f6b3fdf6da73b399c1cab662453f8ec8f40be0ece11f0d41419103cc",
+    "config/src/gemma4_agent/trajectories/prompts/natural_factual_review.md": "7a0999101e6cc0ede971811463832ff4908dda560ccd1ec19dd9dea7a368b558",
+    "config/src/gemma4_agent/trajectories/prompts/natural_prefix_review.md": "cee208e94089d19e188f9ba70b73fb2774d9f0aef3cbedf58158d20807688941",
+    "config/src/gemma4_agent/trajectories/prompts/natural_prefix_scope.md": "ce1fc9d12bad190b1987251c12f36428b33aaa10f115f7792331cdb597ab9c40",
+    "config/src/gemma4_agent/trajectories/prompts/natural_rollout.md": "d47fa06e0a6833886c100268284b65492d787feb8e25bf37c11fd570110e7b84",
+    "config/src/gemma4_agent/trajectories/prompts/natural_trace_review.md": "15fc0324c85c7a01a76ff98b78acc0f35c8f41942612d9fb990820905940efde",
+    "config/src/gemma4_agent/trajectories/prompts/public_candidate_selector.md": "253cf8096227cfbea3177baf831a30e62cc722c654b07441e9e43f77360ff4f4",
+    "config/src/gemma4_agent/trajectories/public_curation.py": "d01feafb0d3489766fb82c0cde6c02d575cb960f6c24603c44288e54d3f6e790",
+    "config/src/gemma4_agent/trajectories/public_curation_diagnostics.py": "0a949a111e35cf0326049bdfedb288594410e4eddd44931c03b8917dcdc9908f",
+    "config/src/gemma4_agent/trajectories/public_curation_rollout.py": "3f11a58fae71034b44adcc9c9a15f7ba76407a376f08a678a8fe5aa02d0628ad",
+    "config/src/gemma4_agent/trajectories/quality.py": "aa03725290b1414915436c52b03049945fb2482d037a7263b4ccc03e9204cd27",
+    "config/src/gemma4_agent/trajectories/structured.py": "cf720cf4513c842f818e21f7de919624d10758e102e9b688d9086eab431e5f27",
+    "config/technical-proof-bindings.json": "3086d46a58de0fdbaf8e4c63bf8cc12356b9f8424e69f06a202005c483975705"
+  }
+}

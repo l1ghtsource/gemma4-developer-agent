@@ -1,0 +1,14 @@
+{
+  "public-candidate-curation-route-cpu-v1": {
+    "registration.json": "1cb62383927222692e0c61563adad4244513348c3fff605fec7c5ee8694c4367",
+    "completed.json": "c7eae4c345880e0ab313d40c9a3b9d23c485e24e2a5c9c2e2048a434d0d0334d",
+    "result.json": "ca87aae86925a39010f344de5c939a5b3be772692424841a4c16793efc62beb3",
+    "exit.json": "df68bfc421b14cff700b9cc5e273ddda97169021b0e6590ac2447c3a2d7913ed"
+  },
+  "public-curation-dispatch-cpu-v1": {
+    "registration.json": "293a2370b60b32e4502881c28fe264bdff101b38350422d73e4519c2a5cb6b4f",
+    "completed.json": "8704d0fc0254c390ffb33ce5d157a09ea2b1d2f249207dda33a78010c1f28521",
+    "result.json": "db82a1c1f5ef9b30a0adfc7867800d288a9be4726bd8ec96aa653508054c12d2",
+    "exit.json": "0256d003d82942a708db143e29c838ccdcb8f4e89ae775fb30dc5b73d71462a4"
+  }
+}
