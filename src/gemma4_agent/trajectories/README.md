@@ -1395,3 +1395,43 @@ genuine or correct reasoning. New frozen source/provider/SDK/budget/route proof 
 a separate fresh comparison are required; no semantic or student gain is established.
 Local mocked controls do not establish actual serving grammar support or genuine
 model reasoning.
+
+The fresh [375 comparison](../../../experiments/2026-10-17_375_bound-action-quality6/experiment.md)
+closed all12 outcomes and independent audits. Joint6/6 complete budget/native sources
+versus4/6 bound, replay/native6/6 versus3/6, full measured checks0/6 both. All896 calls
+are known. Four live actor boundaries change literal whitespace despite named-strict
+requests; runtime refusal preserves the original action constraint. Accepted binding
+does not align rationale with execution: current private enums are narrated as public
+facts, earlier argument histories are misdescribed and intended next reads can differ
+from bound reads. Matching original/replay timeout and critic scope/input errors stay
+separate from those real gaps. Do not retry the same profile or repair its records.
+
+The next design is a closed JSON action wire with a bounded public-read deferral,
+not implemented or qualified. Use explicit existing serving JSON-schema constraints
+to parse one actual actor-selected existing SDK function/typed argument object,
+rather than assuming universal GLM XML literal enforcement. The guide never executes.
+An execution branch must contain the actor's own complete function/argument values
+matching the current proposal; never fill missing actor arguments from the guide,
+trim strings or dispatch a guide response. A separate explicit branch may choose an
+existing read_file call to obtain missing public evidence before acting. This is a
+predeclared choice, not an unassisted fallback or a new generic solver tool. All actual
+SDK execution remains in one existing NativeSandbox/context.
+
+Define the private JSON framing and deterministic call parsing before implementation.
+Retain raw provider wire privately and preserve genuine native HTTP reasoning exactly;
+never create thinking from a JSON reasoning field or final prose. Public SDK calls
+must come from the actual actor object and real results. Declare structural-wire
+normalization rather than claiming ordinary-content byte identity; no real actor
+prose may be silently removed. Final generation after actual submit remains unhinted,
+with real final106107, no later tools and all observations masked. Source/student
+budgets and every admission gate remain unchanged.
+
+Guide/actor policies must distinguish a current private proposal from earlier actual
+arguments, avoid private-schema/reference/history narration and unshown provenance,
+and explain the actual next action. Public-read deferral should let the actor obtain
+grounding instead of rationalizing a premature mutation. This trades tool freedom and
+additional guide work under declared conditioning; it proves neither independent
+decision learning nor useful diagnosis. Freeze the full source/phase/wire/provider/
+SDK/native-reasoning/budget contract, run a new official CPU proof, then register a
+fresh bounded comparison before model/native execution. Strict future69/30 and all
+other gates stay mandatory, with no old-record input/promotion or training authority.

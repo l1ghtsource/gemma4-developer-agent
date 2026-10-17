@@ -260,11 +260,17 @@ and other admission requirement. Frozen source22 completed its official CPU rout
 pins, actual GLM/Gemma context/encoding/masks/final106107. Required grammar can admit
 multiple guide calls; runtime refusal remains mandatory. No actual model/native/SDK
 or task fixture ran. The fresh [375 comparison](../../experiments/2026-10-17_375_bound-action-quality6/experiment.md)
-started once at2026-10-17T01:07:10.860537Z: joint/full-reference versus the new bound-action method on the same first6
-development-exposed tasks. All original actor fields remain, with actor8192 plus
-additional guide16384 completion and all prior student/quality gates. This changes
-action selection and private tool constraints as a bundled system; native thinking,
-useful diagnosis and semantic quality are unmeasured. No completed record is reused or promoted;
+closed all12 outcomes, owned cleanup, exact-source analysis and separate inspection:
+joint6/6 complete budget/native sources versus4/6 bound, replay/native6/6 versus3/6,
+full checks0/6 both;896 calls are fully known. Four live literal-whitespace mismatches
+refuse before dispatch. Accepted binding still permits rationale/action disagreement,
+private-schema narration and wrong earlier-argument histories. Matching original
+timeout and fallible critic scope/input readings remain separate. Reject this profile
+as the collection winner and retain the strong teacher. The next closed JSON action
+wire/public-read-deferral design is specified in the trajectory guide, unimplemented.
+It must preserve genuine native reasoning and actor-selected actual SDK actions,
+with new source/official CPU proof and fresh registration before inference. Strict
+future69/30 and all other gates remain mandatory. No completed record is reused or promoted;
 qualified corpus remains0 and training remains unauthorized.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes

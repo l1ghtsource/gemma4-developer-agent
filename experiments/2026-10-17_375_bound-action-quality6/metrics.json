@@ -1,13 +1,147 @@
 {
-  "status": "running_permanently_quarantined",
+  "status": "completed_permanently_quarantined",
+  "incomplete": false,
   "planned_task_method_outcomes": 12,
-  "completed_task_method_outcomes": null,
+  "completed_task_method_outcomes": 12,
+  "source_attempts": 18,
+  "complete_original_actor_paths": 10,
+  "complete_original_actor_fields_inspected": 243,
   "qualified_records": 0,
-  "results": null,
-  "unknown_requests": null,
-  "complete_costs": null,
   "started_at_utc": "2026-10-17T01:07:10.860537+00:00",
-  "execution_registration_sha256": "438bd4c10d4b258015fccc4f4fd147d617037d166ce2270a5706942038dcd41d",
-  "actual_started_receipt_sha256": "ee166b389c7c42c6849792b9579e9209c416cafad9ce014a2ff500c22a72e9d4",
-  "results_pending": true
+  "finished_at_utc": "2026-10-17T01:49:01.599063+00:00",
+  "results": {
+    "source_counts": {
+      "joint": {
+        "planned": 6,
+        "attempts": 8,
+        "native_checked_attempts": 8,
+        "native_passed_attempts": 8,
+        "complete_budget_native_sources": 6,
+        "complete_budget_native_first": 4,
+        "native_any_including_partial": 6
+      },
+      "bound_action_guidance_v1": {
+        "planned": 6,
+        "attempts": 10,
+        "native_checked_attempts": 9,
+        "native_passed_attempts": 5,
+        "complete_budget_native_sources": 4,
+        "complete_budget_native_first": 2,
+        "native_any_including_partial": 4
+      }
+    },
+    "quality_counts": {
+      "joint": {
+        "planned": 6,
+        "started": 6,
+        "all_measured_checks_passed": 0,
+        "native_checked": 6,
+        "native_passed": 6,
+        "replay_completed": 6,
+        "student_encoding_passed": 6,
+        "trace_review_passed": 0,
+        "factual_review_passed": 0
+      },
+      "bound_action_guidance_v1": {
+        "planned": 6,
+        "started": 4,
+        "all_measured_checks_passed": 0,
+        "native_checked": 3,
+        "native_passed": 3,
+        "replay_completed": 3,
+        "student_encoding_passed": 3,
+        "trace_review_passed": 0,
+        "factual_review_passed": 0
+      }
+    },
+    "cost_total": {
+      "requests": 896,
+      "responses": 896,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 896,
+      "prompt_tokens": 9988485,
+      "completion_tokens": 217736,
+      "reasoning_tokens_included_in_completion": 42698,
+      "sum_model_call_wall_seconds": 2694.6361955320463
+    },
+    "cost_by_method": {
+      "bound_action_guidance_v1": {
+        "requests": 490,
+        "responses": 490,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 490,
+        "prompt_tokens": 5919901,
+        "completion_tokens": 102737,
+        "reasoning_tokens_included_in_completion": 28040,
+        "sum_model_call_wall_seconds": 1231.4788646887755
+      },
+      "joint": {
+        "requests": 406,
+        "responses": 406,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 406,
+        "prompt_tokens": 4068584,
+        "completion_tokens": 114999,
+        "reasoning_tokens_included_in_completion": 14658,
+        "sum_model_call_wall_seconds": 1463.1573308432708
+      }
+    },
+    "cost_by_stage": {
+      "bound_action_guidance_v1/source": {
+        "requests": 386,
+        "responses": 386,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 386,
+        "prompt_tokens": 5080479,
+        "completion_tokens": 62533,
+        "reasoning_tokens_included_in_completion": 24796,
+        "sum_model_call_wall_seconds": 810.65443195845
+      },
+      "bound_action_guidance_v1/review": {
+        "requests": 104,
+        "responses": 104,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 104,
+        "prompt_tokens": 839422,
+        "completion_tokens": 40204,
+        "reasoning_tokens_included_in_completion": 3244,
+        "sum_model_call_wall_seconds": 420.8244327303255
+      },
+      "joint/source": {
+        "requests": 186,
+        "responses": 186,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 186,
+        "prompt_tokens": 2178769,
+        "completion_tokens": 29381,
+        "reasoning_tokens_included_in_completion": 7121,
+        "sum_model_call_wall_seconds": 374.54532205080613
+      },
+      "joint/review": {
+        "requests": 220,
+        "responses": 220,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 220,
+        "prompt_tokens": 1889815,
+        "completion_tokens": 85618,
+        "reasoning_tokens_included_in_completion": 7537,
+        "sum_model_call_wall_seconds": 1088.6120087924646
+      }
+    }
+  },
+  "decision": "reject_current_XML_bound_action_profile_as_collection_winner_retain_strong_teacher_and_actual_action_consistency_evidence",
+  "completed_analysis_sha256": "14bc2063f79e61e7f18d09e4c3f9d0cd532f89b0a5df15f9e255386901b3aeea",
+  "completed_analysis_full_sha256": "da1eb82a93e31a7d00aab081b8ba3e98e3e6465bc38ccc273dcfd92e86ef3b75",
+  "inspection_sha256": "89a5886c9663e2023e06ba88a8fe5f73b3c000295abc5cc85047eadf0ce2f9ba",
+  "inspection_full_sha256": "35b6d48f9601cd313bf776a6cd836e2cbde80b1c8f9b880ad9c68dac5bfdd2e0",
+  "decision_sha256": "122256b8da19702d3a17b9ae800b0a2c27e3dafdcb937c18122f8b3662d92c50",
+  "source_and_original_verdicts_unchanged": true,
+  "no_later_promotion_or_training": true
 }

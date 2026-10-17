@@ -78,7 +78,97 @@ No old trace, answer or critic label is an input. No training, publishing/submis
 full1000 scale, qualified corpus,500–600 yield forecast, compression superiority or
 student benefit follows.
 
-One launch actually started at2026-10-17T01:07:10.860537Z after the CPU proof,
-immutable registration and actual server identity/runtime/health checks. All12
-outcomes and completed cost/quality analysis remain pending. Do not restart this
-comparison, change its frozen inputs or treat interim findings as final yield.
+One launch ran from2026-10-17T01:07:10.860537Z to01:49:01.599063Z after the CPU
+proof, immutable registration and actual server identity/runtime/health checks.
+All12 outcomes, owned cleanup, independent exact-source analysis and separate
+semantic inspection completed. All study process groups exited and its container
+label is empty. Original inputs and results remain unchanged; never restart it.
+
+## Completed result
+
+The independent analysis verified8517 before/after pins, producer agreement and no
+structural errors. The separate data-only inspection covers all12 outcomes,18 source
+attempt boundaries and243 original assistant fields across10 complete actor paths.
+No diagnostic full-check acceptance exists.
+
+| Measurement | Joint full reference | Bound action guidance |
+|---|---:|---:|
+| Source attempts | 8 | 10 |
+| Native-positive / checked patches | 8/8 | 5/9 |
+| Complete student-budget/native sources | 6/6 | 4/6 |
+| First-attempt complete sources | 4/6 | 2/6 |
+| Fresh replay, encoding and double native | 6/6 | 3/6 |
+| Full measured quality checks | 0/6 | 0/6 |
+
+The2 invalid joint sources retain native-positive patches: generated8254>8192 and
+an unobserved quoted-stdlib implementation guard. Candidate6 invalid/partial sources
+include4 actual actor/proposal literal mismatches,1 actor length4096 response and
+1 context32817>32768. One invalid Shelfmark partial has a native-positive patch;
+it is not a usable source. Across both methods8/18 sources are invalid/partial.
+Only9 candidate patches were checked; the remaining native check is unstarted.
+
+All4 binding mismatches change whitespace/indentation in original edit strings:
+Django and Shelfmark add trailing newline/spaces; Codegraph and Guardrails change
+leading indentation. Named-strict requests contain the original value enums, but
+live responses still differ. Runtime refusal before dispatch works. The earlier CPU
+canonical controls remain unchanged; they never established universal live behavior.
+Source whitespace is significant, so trimming arguments is not an acceptable repair.
+Every accepted actor call satisfies the typed current-proposal data audit, which
+does not prove useful reasoning or semantic correctness.
+
+The fourth complete candidate, Websocket, repeats the original60s TimeoutExceeded
+at toolindex23 (the24th call) with the same command and result. The replay checker
+refuses this matching error; encoding/native/critic stages after it are unstarted.
+Candidate Django/Codegraph have no quality view; the other3 candidates reach critics
+and refuse. These are not6 critic refusals or a new Websocket patch divergence.
+
+New native reasoning can still contradict actual actions. Guardrails plans to read
+token.py while the bound action reads validator_base.py. Shelfmark plans150-280 but
+the bound call supplies only end_line423, then falsely describes earlier calls as
+using start_line150. Several paths narrate private enum constraints as public tool
+facts. Shelfmark explicitly recognizes making an edit before its intended caller
+investigation. Roborock preserves unobserved old-library/protocol claims and later
+calls an untested base failure pre-existing. These are real student-context gaps.
+Literal-action consistency alone did not produce grounded teaching reasoning.
+
+Fallible critic scope/input handling remains separate. Codegraph's navigation
+parenthetical is factualized by the independent assessment while the main compiler
+calls it a plan. Guardrails' normative no-token expectation is also overread; the
+issue traceback supports the reported invalid-token instance, not universal missing/
+blank-token behavior. Roborock's quoted actual test policy and /tmp plan encounter
+the source-only critic's omission of normative system policy. Shelfmark's hedged
+clamping hypothesis is refused separately from its genuinely wrong argument history.
+Raw reference-denial wording is wrong about teacher history: the teacher actually
+received the reference, while the student prefix did not. No raw verdict changes.
+
+Useful checks and recovery remain in the original paths. Codegraph repairs an
+INNER JOIN regression with a LEFT JOIN after existing tests fail. Guardrails reruns
+a lost-stderr/pipeline-status base check and later captures the actual exception.
+Joint Shelfmark captures and diffs all4 base/patched failure identities. Candidate
+Shelfmark only shows2 patched identities plus a count of4, so its claim of all4
+matching identities remains unestablished. No base URL-cycling run supports the
+candidate Roborock final pre-existing-failure claim. Later unstarted factual scopes
+are not qualified by manual inspection or by native success.
+
+All896 unique requests/responses are fully known, with0 unknown, uncosted or
+non-success responses:9,988,485 prompt and217,736 completion tokens, including42,698
+reported reasoning tokens. Joint source/review costs are186/220 calls. Candidate
+source costs are191 guide calls (28,428 completion) plus195 actor calls (34,105
+completion);104 review calls add40,204 completion. Source is counted once and guide
+work remains additional factory cost. Summed call latency2694.636s includes queue
+and concurrency, not GPU-hours, API price or realL4. Controller2508.102s and
+outer2510.712s are recorded separately.
+
+Analysis imported/executed frozen source22 Python; inspection used stdlib data reads.
+Neither made new model/native/fixture calls. Exact compact evidence and registrations
+are mirrored; full journals, encodings and original thinking stay on the node.
+
+Reject this XML bound-action profile as the collection winner:0 complete-source
+gains and2 losses,0 replay/native gains and3 losses, with no full-quality gain.
+Retain the strong teacher and runtime consistency evidence. The next unimplemented
+closed JSON action-wire/read-deferral design is owned by the
+[trajectory guide](../../src/gemma4_agent/trajectories/README.md). It needs new source,
+native-reasoning/SDK/projection contracts, official CPU proof and fresh registration.
+No completed record is repaired/promoted, no future69/30 or other gate is waived,
+and no qualified corpus,500–600 forecast or student benefit follows. Training remains
+unauthorized.
