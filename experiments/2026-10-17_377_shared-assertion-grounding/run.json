@@ -1,0 +1,102 @@
+{
+  "schema_version": "experiment_v2",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "model": "glm-5-3-flash",
+  "model_revision": "Existing local server-v6 model directory; upstream weight revision/checksum not inferred.",
+  "hardware": {
+    "host": "stage-h200-node2",
+    "gpu": "H200",
+    "gpu_count": 4,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "effective_http_seed": null,
+  "effective_config": {
+    "temperature": 0.1,
+    "reasoning_effort": "low",
+    "completion_tokens_including_reasoning": 32768,
+    "context_tokens": 131072,
+    "global_workers": 4,
+    "same_http_seed_not_claimed": true,
+    "independent_scope_question_and_assessment_and_evidence_brief": true,
+    "request_actual_config_must_be_audited": true
+  },
+  "exp_id": "2026-10-17_377_shared-assertion-grounding",
+  "parent_exp": "2026-10-17_376_json-action-quality6",
+  "registered_at_utc": "2026-10-17T04:37:05.676045+00:00",
+  "eval_protocol": "none",
+  "split_id": "approved_strict69_30_plus12_new_grounding_mechanisms",
+  "dataset_sha256": "180147716982d41400e9cab32935b215f82f36e44e201d2cdb18ae422de47ee2",
+  "split_manifest_sha256": "4af4b0cf6a361215c3c9d7e0bf4bb4bae07af40d666409fa3957056b76b4c1f4",
+  "task_ids_sha256": "9ca35395fe75fc51a8e9e21b9cdfc71486df85bfbbf5fa6b37848297bc88b1c1",
+  "health_manifest_sha256": null,
+  "health_scope": "Synthetic/frozen calibration contexts only; no task execution or selection.",
+  "git_commit": "905a6cbf8f26f9c22af7c3d96bdaeda8de10119c",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "d6b40cc04666ac91b98ea9b2246624ae8bb7931e62cfeea0ba3430bc72106d52",
+  "baseline_sha256": "65fbbf3b321fe9e98bb9038e8444584ef0b5190cf84bd474222bef40266477a8",
+  "hypothesis": "Shared instructions for attributed issue reports, clause-specific uncertainty and action discourse plus withholding main-model technical probe eligibility reduce factual false refusals while preserving genuine unsupported-source/history/revision detection.",
+  "single_change": "Bundled shared semantic input/policy candidate source25 versus source24. Shared grounding instructions appended to independent and main factual judges, and main model probe metadata withheld while decoder recomputes identical constraints. This is not an isolated ablation of either component. Original assertions/evidence, planner, response wire, validators, vetoes and public reviews unchanged.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Project workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "cv_v2 isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "experiment_v2 registration"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "949a3e892413f27055dd497afcfaecf5934f5f80f7e74ffd30f8051aaa81f69c",
+      "purpose": "Component and strict admission contract"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "abed72fa18b68f858004dc0d18396d01ca9a6552e575526d4925e2a595f2c99b",
+      "purpose": "Current research gate"
+    }
+  ],
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Fresh critic calibration only; no solver/task/expert/native/training collection.",
+  "harness": {
+    "binding_status": "Before first request pin actual official Python/SDK/dependencies/source24+25/all controls+workers and actual persistent server argv/shebang/exe/UID/CUDA4-7/runtime3/health/servedroot. Seven exact CPU wire comparisons passed; no serving matcher rerun."
+  },
+  "budget": {
+    "fresh_request_maximum": 950,
+    "maximum_controller_seconds": 7200,
+    "outer_seconds": 7350,
+    "worker_seconds": 1900,
+    "outcomes": 222,
+    "automatic_retries": 0
+  },
+  "decision_rule": "Strict all approved69factual/30public gates plus all12 supplemental mechanisms and target-specific contracts, full exact-source/provider/cost audit. Report all raw false support/false refusal and independent-main disagreements. Public inputs unchanged: their stochastic flips are not treatment effects. No positive-refusal exception, historical requalification, task/native/training/scale launch or automatic retries.",
+  "protocol_path": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/shared-assertion-grounding-calibration-protocol-v1.json",
+  "official_cpu_registration_sha256": "9ddd05b7ea4ed4944dabe97f1f8bff0ae18a08756d79f152f94b4945de49c036",
+  "official_cpu_result_sha256": "10ab1131388b80fb30825e6bbb22a0a2856c1aefa55ac05d546adfc496d16103",
+  "canonical_causal_preflight_sha256": "4af4b0cf6a361215c3c9d7e0bf4bb4bae07af40d666409fa3957056b76b4c1f4",
+  "canonical_conflicts": 0,
+  "future69_30_human_approval_sha256": "aedf91225123dd380783b193f2530a2afa24e028acfb8ce8ae61bfe7ef870336",
+  "strict_all_original_negative_case_data_retained": true,
+  "no_completed376_record_or_model_answer_as_input": true,
+  "public_unchanged_input_stochastic_flips_not_treatment_effects": true,
+  "training_authorized": false,
+  "full1000_scale_authorized": false
+}

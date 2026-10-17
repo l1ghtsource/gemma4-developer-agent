@@ -1,0 +1,15 @@
+{
+  "schema": "shared_grounding_causal_input_preflight_v1",
+  "created_at_utc": "2026-10-17T04:36:04.837659+00:00",
+  "contract_sha256": "804991df7fe5e73b93347e83007bd742874572ce45ae3c059f60cbbf485e2fc5",
+  "approval_sha256": "aedf91225123dd380783b193f2530a2afa24e028acfb8ce8ae61bfe7ef870336",
+  "new_controls_sha256": "d350154364d7ff5770bea8f3cbd93fdef4cf9877d98254771aea2199b06055a5",
+  "all_approved69_30_case_data_unchanged": true,
+  "all_case_memberships": 111,
+  "unique_causal_cases": 111,
+  "opposite_label_conflicts": [],
+  "same_label_duplicates": [],
+  "canonicalization": "Exact actual source25 main/independent/scope/brief/public request construction at every causal boundary, excluding evaluator case IDs/expected labels/claim selectors from model context. Includes issue and public guard inputs. Canonical JSON sort-key serialization only; no semantic paraphrase.",
+  "source_python_imported_executed": true,
+  "actual_model_native_fixture_calls": 0
+}

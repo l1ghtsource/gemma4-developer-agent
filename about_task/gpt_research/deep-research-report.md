@@ -286,12 +286,16 @@ The shared assertion-grounding input/policy candidate is now implemented. Both
 independent assessment and main compilation receive the same scope instructions;
 the main model no longer sees executable probe eligibility, while its decoder
 recomputes the unchanged constraints from original language and earlier evidence.
-Local checks pass2829 tests with3skips, including20 new behavioral cases. Freeze a
-new official Python3.12 request/wire proof before any new bounded calibration.
-Use the approved exact69/30 contract plus new synthetic mechanism controls and check
-canonical causal inputs for conflicting labels before launch. Existing public
-review inputs and all vetoes remain unchanged; no semantic reliability or task-launch
-readiness follows from these engineering checks.
+Local checks pass2829 tests with3skips, including20 new behavioral cases. Its new
+official Python3.12 proof completed18 synthetic request pairs and3 matching technical
+refusals with926 unchanged pins. Seven output-wire comparisons and scope/brief/public
+requests are identical; deliberately wrong support can still pass citation consistency.
+The new [377 calibration](../../experiments/2026-10-17_377_shared-assertion-grounding/experiment.md)
+is registered on the approved exact69/30 contract plus12 new synthetic mechanisms.
+Its actual causal-input preflight finds111 unique cases and0 conflicting labels;
+all222 paired outcomes are unstarted. Existing public review inputs and all vetoes
+remain unchanged. No semantic reliability or task-launch readiness follows from
+these engineering checks.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,

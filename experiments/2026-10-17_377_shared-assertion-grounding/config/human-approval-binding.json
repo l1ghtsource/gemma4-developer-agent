@@ -1,0 +1,9 @@
+{
+  "schema": "human_contract_approval_binding_v1",
+  "source_path": ".runtime/diagnostics/teacher-factory/20261015/natural-pilot/guided-quality-contract-human-approval-v1.json",
+  "source_sha256": "aedf91225123dd380783b193f2530a2afa24e028acfb8ce8ae61bfe7ef870336",
+  "proposal_sha256": "8b685f30db0ad63adcbfb6503c576fb6275ae7cdec3acdb2691f6c13a0fa71c0",
+  "contract_sha256": "804991df7fe5e73b93347e83007bd742874572ce45ae3c059f60cbbf485e2fc5",
+  "direct_human_approved": true,
+  "scope": "Future strict69 factual/30 public contract correction only. Original approval bytes remain immutable at the source path on both hosts. No historical relabel, task qualification, training or scale authorization."
+}
