@@ -398,3 +398,63 @@ def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
         )
     assert "PRIVATE_TEST_MARKER" not in json.dumps(f.state.handoff)
     assert not result["training_qualified"]
+
+
+@pytest.mark.parametrize("native", [[True], [False, True]])
+def test_public_curation_dispatch_uses_unassisted_actor_and_its_own_source_auditor(
+    raw_diagnostic: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, native: list[bool]
+) -> None:
+    from gemma4_agent.trajectories import public_curation_rollout as curated
+
+    f = raw_diagnostic
+    config, manifest = subject.validate_inputs(f.root)
+    config = config.model_copy(update={"teacher_tokenizer": "new-mocked-teacher-tokenizer"})
+    monkeypatch.setattr(subject, "validate_inputs", lambda _: (config, manifest))
+    (f.policies / "public_candidate_selector.md").write_text("NEW_PRIVATE_SELECTOR_POLICY")
+    f.state.native = native
+    routes = []
+    audits = []
+
+    async def generate(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        routes.append({"settings": args[1].model_dump(), "selector": args[6]})
+        return await subject.public_rollout(*args[:6], *args[7:9], **kwargs)
+
+    def audit(*args: Any) -> dict[str, Any]:
+        audits.append({"settings": args[1].model_dump(), "selector": args[4], "directory": args[6]})
+        return {"complete": True, "accepted": False, "training_qualified": False}
+
+    monkeypatch.setattr(curated, "public_curation_rollout", generate)
+    monkeypatch.setattr(curated, "audit_public_curation_generation", audit)
+    settings = NaturalSettings(
+        public_attempts=2,
+        attempt_seconds=1800,
+        teaching_mode="reference_solution",
+        response_tokens=4096,
+    )
+    result = asyncio.run(
+        subject.diagnose_guided_native_task(
+            f.root,
+            f.task,
+            settings,
+            f.output,
+            f.policies,
+            source_method="public_candidate_curation_v1",
+            source_completion_limit=8192,
+        )
+    )
+    assert result["complete_budget_native"]
+    assert result["first_complete_budget_native_attempt"] == len(native) - 1
+    assert result["actor_teaching_mode"] == "unassisted"
+    assert (
+        result["source_completion_scope"]
+        == "selected_actor8192_all_actor_factory16384_selector16384"
+    )
+    assert all(row["settings"]["teaching_mode"] == "unassisted" for row in routes)
+    assert all(row["settings"]["response_tokens"] == 4096 for row in routes)
+    assert routes[0]["selector"] == "NEW_PRIVATE_SELECTOR_POLICY"
+    assert len(routes) == len(audits) == len(native)
+    assert not f.state.lineage
+    assert not result["accepted"]
+    assert settings.teaching_mode == "reference_solution"
+    assert all((row["directory"] / "public-curation-audit.json").exists() for row in audits)
+    assert "PRIVATE_TEST_MARKER" not in json.dumps(f.state.calls)

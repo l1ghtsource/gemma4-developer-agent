@@ -59,6 +59,7 @@ async def diagnose_guided_native_task(
         "prospective_action_guidance_v1",
         "bound_action_guidance_v1",
         "json_action_guidance_v1",
+        "public_candidate_curation_v1",
     ] = "joint",
     source_completion_limit: Literal[8192] | None = None,
 ) -> dict[str, Any]:
@@ -74,6 +75,7 @@ async def diagnose_guided_native_task(
         "prospective_action_guidance_v1",
         "bound_action_guidance_v1",
         "json_action_guidance_v1",
+        "public_candidate_curation_v1",
     } or (
         source_method != "joint"
         and (settings.teaching_mode != "reference_solution" or source_completion_limit != 8192)
@@ -84,6 +86,10 @@ async def diagnose_guided_native_task(
         "bound_action_guidance_v1",
         "json_action_guidance_v1",
     }
+    curated = source_method == "public_candidate_curation_v1"
+    actor_settings = (
+        settings.model_copy(update={"teaching_mode": "unassisted"}) if curated else settings
+    )
     native_preparation = preparation_profile(native_preparation)
     output.mkdir(parents=True, exist_ok=False)
     result: dict[str, Any] = {
@@ -93,8 +99,13 @@ async def diagnose_guided_native_task(
         "source_method": source_method,
         "source_completion_limit": source_completion_limit,
         "source_completion_scope": (
-            "actor_only_separate_private_guide16384" if action_guided else "all_source_completions"
+            "selected_actor8192_all_actor_factory16384_selector16384"
+            if curated
+            else "actor_only_separate_private_guide16384"
+            if action_guided
+            else "all_source_completions"
         ),
+        "actor_teaching_mode": actor_settings.teaching_mode,
         "native_preparation_profile": native_preparation,
         "diagnostic_only": True,
         "training_qualified": False,
@@ -148,7 +159,9 @@ async def diagnose_guided_native_task(
             builder_policy = (
                 policies
                 / (
-                    "json_action_guide.md"
+                    "public_candidate_selector.md"
+                    if curated
+                    else "json_action_guide.md"
                     if source_method == "json_action_guidance_v1"
                     else "bound_action_guide.md"
                     if source_method == "bound_action_guidance_v1"
@@ -209,7 +222,29 @@ async def diagnose_guided_native_task(
                     await asyncio.to_thread(
                         sandbox.prepare, container, profile.get("prepare_commands", [])
                     )
-                    if action_guided:
+                    if curated:
+                        from gemma4_agent.trajectories.public_curation_rollout import (
+                            public_curation_rollout,
+                        )
+
+                        if not isinstance(hint, ReferenceSolutionHint) or builder_policy is None:
+                            raise ValueError(
+                                "Public curation lacks its private selection reference/policy"
+                            )
+                        generated = await public_curation_rollout(
+                            config,
+                            actor_settings,
+                            sandbox,
+                            container,
+                            task,
+                            policy,
+                            builder_policy,
+                            directory,
+                            tokenizer,
+                            teacher_tokenizer,
+                            teaching_hint=hint,
+                        )
+                    elif action_guided:
                         from gemma4_agent.trajectories.action_guidance_rollout import (
                             action_guidance_rollout,
                         )
@@ -290,7 +325,26 @@ async def diagnose_guided_native_task(
                 if not generated["error"]:
                     messages = json.loads((directory / "messages.json").read_text())
                     tools = json.loads((directory / "declared-tools.json").read_text())
-                    if action_guided:
+                    if curated:
+                        from gemma4_agent.trajectories.public_curation_rollout import (
+                            audit_public_curation_generation,
+                        )
+
+                        if not isinstance(hint, ReferenceSolutionHint) or builder_policy is None:
+                            raise ValueError("Public curation binding changed before source audit")
+                        proof = audit_public_curation_generation(
+                            config,
+                            actor_settings,
+                            task,
+                            policy,
+                            builder_policy,
+                            hint,
+                            directory,
+                            tokenizer,
+                            teacher_tokenizer,
+                        )
+                        write_json(directory / "public-curation-audit.json", proof)
+                    elif action_guided:
                         from gemma4_agent.trajectories.action_guidance_rollout import (
                             audit_guided_action_generation,
                         )

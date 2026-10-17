@@ -264,10 +264,27 @@ inspection. Factory selection time is not student time.
 The source-specific auditor reconstructs every phase request, complete public prefix,
 raw response selection, actual SDK binding and cost split. Self-consistent supplied
 data is not source authentication or semantic truth. This opt-in route is not
-integrated into the ordinary factory and has no SFT export. It still needs frozen
-source, a new official CPU/tokenizer/selector-wire proof, a separately registered
-fresh small comparison, all unchanged quality gates and whole retained-reasoning
-inspection. Local mocked HTTP/SDK/tokenizer controls do not establish model quality.
+integrated into the ordinary factory and has no SFT export. The separate
+[quarantined diagnostic](public_curation_diagnostics.py) compares it with fresh joint
+generation, using bounded native preparation and only the first complete original
+budget/native attempt before quality. It retains incomplete source and unstarted
+quality stages, then performs fresh unchanged-action replay, encoding, double native
+verification and unchanged public/factual reviews. All source/view acceptance stays
+false, even if measured checks pass. The common8192 cap covers the joint source or
+the curated selected path; extra rejected candidates and selectors are declared
+factory work. The source dispatcher uses an explicit unassisted actor profile and
+`audit_public_curation_generation`, never the ordinary single-hint lineage auditor.
+It requires a new frozen registration, one to six fixed source-order tasks, at most
+two attempts per task/method and two global workers; partial runs cannot resume.
+CLI: `python -m scripts.trajectories.public_curation_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
+
+The source26 official CPU receipt covers finite phase/cost controls, selector grammar,
+native-parser separation, mocked routes and deliberately corrupted masks/stop targets
+with actual GLM/Gemma tokenizers. Native thinking, usage and observations there are
+synthetic. This verifies finite format/context/mask and causal routing consistency,
+not model compliance, semantic truth, useful trajectories or student benefit. The
+new diagnostic dispatcher requires its own official routing check and a fresh
+model/native comparison after its source freezes. Do not rerun old CPU controls.
 
 This is a limited selection-before-execution adaptation of the blind-continuation
 principle in [P2T](https://arxiv.org/abs/2605.21996), not a reproduction of its process

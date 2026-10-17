@@ -313,8 +313,12 @@ before execution. The actor never sees the reference, selector instructions or
 rejected responses; the curator may choose a generated reasoning/action pair or
 reject both, but cannot rewrite either. See the
 [component contract](../../src/gemma4_agent/trajectories/README.md#public-candidate-curation).
-Complete engineering and local validation, then freeze source and run a new official
-CPU/tokenizer/selector-wire proof before a new small registered model/native study.
+The source26 route is frozen and its new official CPU/tokenizer/selector-wire proof
+completed once with all declared finite checks and unchanged pins. These are
+synthetic consistency checks, not model quality. The new quarantined diagnostic
+dispatcher adds common source/native preparation and fresh quality views; finish its
+local validation, freeze the extended source and check its routing under official
+Python before a small registered model/native study.
 Do not launch another50 or1000 until an actual fresh comparison supports it.
 Strict69/30 and all full-admission requirements remain unwaived. The377 whole-context
 semantic decision remains pending; engineering does not claim that audit is done.
