@@ -1,9 +1,13 @@
 {
-  "status": "registered_not_started",
+  "status": "running_permanently_quarantined",
   "planned_task_method_outcomes": 12,
-  "completed_task_method_outcomes": 0,
+  "completed_task_method_outcomes": null,
   "qualified_records": 0,
   "results": null,
   "unknown_requests": null,
-  "complete_costs": null
+  "complete_costs": null,
+  "started_at_utc": "2026-10-17T01:07:10.860537+00:00",
+  "execution_registration_sha256": "438bd4c10d4b258015fccc4f4fd147d617037d166ce2270a5706942038dcd41d",
+  "actual_started_receipt_sha256": "ee166b389c7c42c6849792b9579e9209c416cafad9ce014a2ff500c22a72e9d4",
+  "results_pending": true
 }
