@@ -68,6 +68,78 @@ Strict future69factual/30public and all other quality gates remain mandatory; th
 raw method diagnostic waives none and claims no readiness. No training, publishing,
 submission or full1000scale is authorized. No old record/answer/critic label is a
 new model input. No qualified corpus,500–600/1000 yield, compression superiority or
-student benefit follows. Execution and results are pending.
+student benefit follows.
 
-One launch started at2026-10-16T23:47:35.727493+00:00 after actual server identity/health and544 input pins passed. Results remain pending; finish all12 outcomes/exit/cleanup and the new exact-source audit. No restart, parallel inference or active frozen input changes.
+One launch ran from2026-10-16T23:47:35.727493Z to2026-10-17T00:24:10.603970Z.
+All12 outcomes, owned cleanup, independent exact-source analysis and separate
+semantic inspection completed. Original source/policies/config/run and results stay
+unchanged; every owned study group exited and its container label is empty.
+
+## Completed result
+
+Independent analysis verifies1573 before/after pins, provider agreement and no
+structural errors. Separate data-only inspection covers all12 outcomes,19 source
+attempt boundaries and218 original assistant fields across8 complete actor paths.
+Three of those complete paths fail native; only5 are selected for quality.
+
+| Measurement | Joint full reference | Prospective action guidance |
+|---|---:|---:|
+| Source attempts | 7 | 12 |
+| Native-positive / checked patches | 7/7 | 0/6 |
+| Complete student-budget/native sources | 5/6 | 0/6 |
+| Fresh replay, encoding and double native | 5/6 | 0/6; all unstarted |
+| Full measured quality checks | 0/6 | 0/6; all unstarted |
+
+The2 native-positive joint codegraph attempts exceed student budgets. Candidate
+failures include4 prefix overflows,1 generated-budget overrun,1 truncated actor
+response with repeated reasoning,1 quoted-unobserved-stdlib guard refusal and2
+ordinary-prose guide responses instead of SDK calls. Three complete candidate actor
+paths fail native. Across both methods11/19 source attempts are invalid/partial;
+native success on a partial path is not usable reasoning data. Candidate quality was
+never started, so these are not6 critic refusals.
+
+Concrete guide/actor divergences explain lost capacity. Django's guide proposes
+the reference natural-key order and repeatedly suggests correcting it, but the
+actor writes and keeps a different tuple including path. Websocket's guide proposes
+the plain warning text; the actor adds exception details, failing the frozen exact
+logging contract while the invalid-cookie catch itself works. Guardrails' actor
+implements conditional token validation instead of following the proposed removal
+of eager fetch, and omits the reference RC quote handling. Its native failures are
+the4 quoted-value cases. Exact action identity is only a syntax measure: some
+different edit contexts are harmless, and equality does not prove correctness.
+
+All5 joint paths pass fresh replay/native but fail reached public/factual reviews.
+Private-reference narration and unobserved implementation claims are real student
+context gaps. The teacher actually received the reference; raw critic wording that
+it never existed is wrong about teacher history. A Guardrails public refusal
+overreads a multi-edit plan as a promise about one current call. Roborock's independent
+assessment assumes IntEnum inheritance from type names while the main critic refuses
+that unsupported inference. Later actual checks and recoveries remain separate from
+unobserved claims, final suite exclusions and unshown e2e limitation causes. Inspection
+does not qualify later unstarted factual scopes or prove every positive fragment.
+
+All940 unique requests/responses are fully known, with0 unknown, uncosted or
+non-success responses:12,444,836 prompt and205,897 completion tokens, including63,972
+reported reasoning tokens. Joint source/review costs are205/120 calls. Candidate
+source costs are307 guide calls (77,727 completion) plus308 actor calls (54,308
+completion), with no quality calls. Guide compute is additional factory cost;
+reasoning is included in completion. Summed call latency2574.184s includes queue and
+concurrency, not GPU-hours, API price or realL4.
+
+Analysis imported/executed frozen source21 Python; inspection used stdlib data
+reads. Neither made new model/native/fixture calls. A local prelaunch shasum command
+failed on the Mac locale, and the generator initially failed to check its exit code.
+The unentered inspection preparer with an invalid hash stays preserved; a separate
+v2 uses the verified hashlib value and entered once. No registration, helper/model
+entry or transfer occurred from the bad version before correction; no completed job
+was rerun. Exact failure and compact evidence are mirrored; full journals stay node.
+
+Reject advisory action guidance as the collection winner:0 complete-source gains,
+5 losses and no full-quality gain. The next unimplemented hypothesis binds the
+actual actor call to the guide's current proposed SDK action while generating native
+thinking online before real execution. It needs a new closed contract, serving/route
+proof and fresh registration. This may teach less independent action selection;
+native reasoning and substantive diagnosis/check/correction still require assessment.
+No historical record is repaired/promoted, no strict69/30 gate is waived, and no
+qualified corpus,500–600/1000 forecast, compression superiority or student benefit
+follows. Training remains unauthorized.

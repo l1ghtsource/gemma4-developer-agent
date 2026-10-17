@@ -1,14 +1,176 @@
 {
-  "status": "running_permanently_quarantined",
-  "incomplete": true,
+  "status": "completed_permanently_quarantined",
+  "incomplete": false,
   "planned_task_method_outcomes": 12,
-  "completed_task_method_outcomes": 0,
+  "completed_task_method_outcomes": 12,
   "qualified_records": 0,
   "started_at_utc": "2026-10-16T23:47:35.727493+00:00",
-  "finished_at_utc": null,
-  "results": null,
-  "decision": "pending",
+  "finished_at_utc": "2026-10-17T00:24:10.603970+00:00",
+  "results": {
+    "source_counts": {
+      "joint": {
+        "planned": 6,
+        "attempts": 7,
+        "native_checked_attempts": 7,
+        "native_passed_attempts": 7,
+        "complete_budget_native_sources": 5,
+        "complete_budget_native_first": 5,
+        "native_any_including_partial": 6
+      },
+      "prospective_action_guidance_v1": {
+        "planned": 6,
+        "attempts": 12,
+        "native_checked_attempts": 6,
+        "native_passed_attempts": 0,
+        "complete_budget_native_sources": 0,
+        "complete_budget_native_first": 0,
+        "native_any_including_partial": 0
+      }
+    },
+    "quality_counts": {
+      "joint": {
+        "planned": 6,
+        "started": 5,
+        "all_measured_checks_passed": 0,
+        "native_checked": 5,
+        "native_passed": 5,
+        "replay_completed": 5,
+        "student_encoding_passed": 5,
+        "trace_review_passed": 0,
+        "factual_review_passed": 0
+      },
+      "prospective_action_guidance_v1": {
+        "planned": 6,
+        "started": 0,
+        "all_measured_checks_passed": 0,
+        "native_checked": 0,
+        "native_passed": 0,
+        "replay_completed": 0,
+        "student_encoding_passed": 0,
+        "trace_review_passed": 0,
+        "factual_review_passed": 0
+      }
+    },
+    "cost_total": {
+      "requests": 940,
+      "responses": 940,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 940,
+      "prompt_tokens": 12444836,
+      "completion_tokens": 205897,
+      "reasoning_tokens_included_in_completion": 63972,
+      "sum_model_call_wall_seconds": 2574.184488506755
+    },
+    "cost_by_method": {
+      "joint": {
+        "requests": 325,
+        "responses": 325,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 325,
+        "prompt_tokens": 3467237,
+        "completion_tokens": 73862,
+        "reasoning_tokens_included_in_completion": 10831,
+        "sum_model_call_wall_seconds": 994.5501696860883
+      },
+      "prospective_action_guidance_v1": {
+        "requests": 615,
+        "responses": 615,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 615,
+        "prompt_tokens": 8977599,
+        "completion_tokens": 132035,
+        "reasoning_tokens_included_in_completion": 53141,
+        "sum_model_call_wall_seconds": 1579.6343188206665
+      }
+    },
+    "cost_by_stage": {
+      "joint/source": {
+        "requests": 205,
+        "responses": 205,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 205,
+        "prompt_tokens": 2659885,
+        "completion_tokens": 33392,
+        "reasoning_tokens_included_in_completion": 7953,
+        "sum_model_call_wall_seconds": 398.6228978271829
+      },
+      "joint/review": {
+        "requests": 120,
+        "responses": 120,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 120,
+        "prompt_tokens": 807352,
+        "completion_tokens": 40470,
+        "reasoning_tokens_included_in_completion": 2878,
+        "sum_model_call_wall_seconds": 595.9272718589054
+      },
+      "prospective_action_guidance_v1/source": {
+        "requests": 615,
+        "responses": 615,
+        "unknown_requests": 0,
+        "non_success_responses": 0,
+        "known_calls": 615,
+        "prompt_tokens": 8977599,
+        "completion_tokens": 132035,
+        "reasoning_tokens_included_in_completion": 53141,
+        "sum_model_call_wall_seconds": 1579.6343188206665
+      }
+    },
+    "cost_by_source_phase": {
+      "joint/joint": {
+        "requests": 205,
+        "responses": 205,
+        "non_success_responses": 0,
+        "known_calls": 205,
+        "prompt_tokens": 2659885,
+        "completion_tokens": 33392,
+        "reasoning_tokens_included_in_completion": 7953
+      },
+      "prospective_action_guidance_v1/guide": {
+        "requests": 307,
+        "responses": 307,
+        "non_success_responses": 0,
+        "known_calls": 307,
+        "prompt_tokens": 4936353,
+        "completion_tokens": 77727,
+        "reasoning_tokens_included_in_completion": 19494
+      },
+      "prospective_action_guidance_v1/actor": {
+        "requests": 308,
+        "responses": 308,
+        "non_success_responses": 0,
+        "known_calls": 308,
+        "prompt_tokens": 4041246,
+        "completion_tokens": 54308,
+        "reasoning_tokens_included_in_completion": 33647
+      }
+    },
+    "complete_original_actor_paths": 8,
+    "invalid_or_partial_source_attempts": 11,
+    "matched_complete_source_gains": 0,
+    "matched_complete_source_losses": 5,
+    "full_quality_gains": 0,
+    "full_quality_losses": 0,
+    "candidate_quality_views_started": 0
+  },
+  "decision": "reject_advisory_per_action_guidance_v1_as_current_collection_winner_retain_full_reference_teacher_capacity",
   "study_registration_sha256": "b03234af735db8f3ee83c8b15037917194f87c1bebfee02d6a60ad0842a98f2b",
   "execution_registration_pins": 544,
-  "started_report_sha256": "83af4a1fcf33c392479ddb47ef63c885ec2da662d2280b785cc08b5b588b6bd8"
+  "started_report_sha256": "83af4a1fcf33c392479ddb47ef63c885ec2da662d2280b785cc08b5b588b6bd8",
+  "independent_analysis_full_sha256": "c9812f1a23ccc2a78c23da809f05dc6acdfd193ecac48804822a559f7dd05afc",
+  "independent_analysis_compact_sha256": "3045137dfdd8b2c5f31640f95696f75407a366e153cb8ad63cf825928925276a",
+  "analysis_pins_before_after": 1573,
+  "producer_agreement": true,
+  "structural_audit_errors": [],
+  "inspection_full_sha256": "4580a315057b5c5bd7d57c313db951b567307f88b3b862b0db74052beef6c484",
+  "decision_sha256": "728ac2d236f5eef85a67a4cd0a52666d4cb300abd0f42e6feb68c3620de42db5",
+  "inspection_prelaunch_hash_failure_sha256": "94cec718f6e43165bbd1a95ecbc6607d5742d84ec061c41a991f59c40989738c",
+  "unentered_bad_hash_preparer_preserved": true,
+  "owned_groups_exited": true,
+  "owned_container_labels_empty": true
 }

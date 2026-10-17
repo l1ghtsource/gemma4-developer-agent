@@ -1290,8 +1290,10 @@ The completed [373 comparison](../../../experiments/2026-10-16_373_typed-constru
 retains reference-guided patch capacity but rejects static construction/public
 continuation as the current collection winner. The new diagnostic-only
 prospective_action_guidance_v1 is implemented in [action_guidance.py](action_guidance.py)
-and [action_guidance_rollout.py](action_guidance_rollout.py). Its semantic efficacy,
-actual-serving route and qualified yield are unmeasured.
+and [action_guidance_rollout.py](action_guidance_rollout.py). The new actual-tokenizer
+CPU route completed before the [374 comparison](../../../experiments/2026-10-16_374_prospective-action-quality6/experiment.md),
+which rejects this advisory version as the collection winner. Qualified yield and
+student benefit remain unestablished.
 
 One actor starts from the clean base in one existing NativeSandbox/SDK context.
 Before each actual action, a separate private guide receives the original reference
@@ -1350,3 +1352,27 @@ CPU tests with actual serving tokenizers and source/provider/SDK/encoding audits
 precede a new real-model/native comparison. Freeze those technical results and a
 fresh bounded experiment before inference.
 This method supplies no training, full1000-scale, publishing or submission authority.
+
+The next closed action-binding design is not implemented or launched. Keep a private
+reference-aware guide and an actor generating native thinking online from the exact
+public prefix plus the current declared privileged action. Require the actor's actual
+existing SDK function and type-preserving decoded argument values to match that
+current proposal. Preserve the original guide argument string privately and all
+original actor fields/public observations. A mismatch refuses before dispatch;
+neither a guide response nor a rewritten actor call can execute. After actual submit,
+the final request remains unhinted and no later tools are allowed.
+
+The proposed private request may narrow the current existing SDK declaration and
+argument schema to that action. Its real serving grammar, full-context counting and
+original response parsing require fresh frozen CPU proof before inference; support
+must be measured rather than assumed. Public/exported SDK declarations, source and
+student limits, genuine thinking>=64, final106107, observation masks and admission
+gates stay unchanged. Do not supply reference text, guide rationale or critic/native
+feedback to the actor. No old path becomes an input or receives a new qualification.
+
+This trades free actor action choice for action-conditioned online reasoning. It
+could preserve literal patch details and reduce repeated exploration, but may teach
+less independent action selection or yield rationalization. Useful diagnosis/check
+interpretation/correction must still be assessed; forced tool syntax does not prove
+genuine or correct reasoning. New code/source/provider/SDK/budget/route contracts and
+a separate fresh comparison are required; no semantic or student gain is established.

@@ -245,11 +245,18 @@ source21 proof completed22 synthetic controls and a7mockHTTP/3mockSDK/1context r
 with actual GLM/Gemma CPU encoding/masks/106107 and3319 unchanged pins. Local2731
 tests passed with3skips. These technical checks establish no model/native efficacy.
 The fresh [374 comparison](../../experiments/2026-10-16_374_prospective-action-quality6/experiment.md)
-is running once on the same first6 tasks,12 outcomes and permanent quarantine, with
-common actor completion8192 and separately counted candidate guide factory16384.
-Finish every started outcome, cleanup and new exact-source audit/semantic inspection
-before any next method decision. No completed record is reused or promoted;
-qualified corpus remains0.
+completed all12 outcomes, owned cleanup, exact-source analysis and semantic inspection.
+Complete budget/native sources are5/6 joint versus0/6 candidate; all5 joint replay/native
+checks pass but full quality is0/6 each. All940 calls are known. Correct proposed
+literal edits can be changed or repeatedly ignored by the actor, while context and
+control failures add losses. Reject advisory guidance as the collection winner.
+Next, specify and implement a closed current-proposal/actual-actor-action binding,
+with genuine native reasoning before real execution and no guide dispatch, response
+rewrite or fallback. This changes action-selection freedom and may teach less
+independent diagnosis; preserve substantive reasoning quality and every strict69/30
+and other admission requirement. A new frozen serving/route/encoding proof must
+precede any fresh bounded comparison. No completed record is reused or promoted;
+qualified corpus remains0 and training remains unauthorized.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,
