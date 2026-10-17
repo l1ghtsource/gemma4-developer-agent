@@ -1,11 +1,30 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-17_378_current-guided-pipeline50",
-  "status": "planned",
+  "status": "running",
   "incomplete": true,
-  "started_at_utc": null,
+  "started_at_utc": "2026-10-17T17:39:15.666610Z",
   "finished_at_utc": null,
   "derived": null,
   "decision": "pending",
-  "training_qualified_records": 0
+  "training_qualified_records": 0,
+  "execution_registration_sha256": "3fe8de407a33ab82da6aae5b8dd46fd68453bf9560448d80c565a6604ebc5b0b",
+  "execution_input_pins": 823,
+  "actual_launcher": {
+    "pid": 3922484,
+    "start_ticks": "95030469"
+  },
+  "actual_preparer_pid": 3922485,
+  "actual_controller": {
+    "pid": 3923744,
+    "pgid": 3923744,
+    "start_ticks": "95030649"
+  },
+  "dispatch_sha256": "04c7815a774207fc9b3d51c58085b5914973c40705d299063c796318e42e32cb",
+  "started_report_sha256": "47d81b76b69b385c53b033e22f92a046e2be3c2127b16173532db31459c8cdff",
+  "completed_analysis_prepared_only": {
+    "reader_sha256": "6ae2c3d9f58ee1937c77d834b72834f908ced45e9c9727ab408bf7c150de660b",
+    "preparer_sha256": "7cc7ddcfc6273d9665142b74c547d50fcf9af04daa185e12ae7ee80bc6681b91",
+    "registered_or_executed": false
+  }
 }
