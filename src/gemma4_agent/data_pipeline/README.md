@@ -285,7 +285,9 @@ workers use its last result without waiting for the network probe lock.
 The resolver defaults to Linux Python 3.12 wheels, freezes exact versions and
 validates CDN hashes. Test/dev requirements that reference the repository's own
 PEP 621 extras expand recursively from the base snapshot, preserving markers and
-stopping cycles. Declared uv workspace dependencies add their matching base-snapshot
+stopping cycles. PEP 735 test/development dependency groups recursively expand
+`include-group` entries; missing groups and cycles remain unresolved rather than
+silently omitting packages. Declared uv workspace dependencies add their matching base-snapshot
 members and transitive workspace dependencies to local installation paths. Unrelated
 members remain excluded; missing or ambiguous members require repair rather than
 being replaced by registry packages. The project itself still installs only from

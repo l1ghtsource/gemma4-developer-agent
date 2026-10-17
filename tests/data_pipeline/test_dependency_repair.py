@@ -38,6 +38,56 @@ def make_snapshot(path: Path, files: dict[str, bytes]) -> None:
             archive.addfile(member, io.BytesIO(data))
 
 
+def test_nested_dependency_groups_preserve_pins_and_local_workspace_sources(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    path = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        path,
+        {
+            "pyproject.toml": b"""[project]
+name = "library"
+[dependency-groups]
+dev = [{include-group = "unit_test"}]
+unit-test = ["pytest>=9,<10", "dj-database-url>=3", {include-group = "shared"}]
+shared = ["library-helper", "httpx; python_version>='3.12'"]
+docs = ["unrelated-documentation-package"]
+[tool.uv.sources]
+library-helper = {workspace = true}
+[tool.uv.workspace]
+members = ["packages/*"]
+""",
+            "packages/helper/pyproject.toml": b'[project]\nname="library-helper"\ndependencies=["requests"]',
+        },
+    )
+    plan = infer_environment(path, candidate)
+    assert {"pytest<10,>=9", "dj-database-url>=3", "requests"} <= set(plan.requirements)
+    assert any(value.startswith("httpx;") for value in plan.requirements)
+    assert plan.install_paths == [".", "packages/helper"]
+    assert "pytest>=7,<9" not in plan.requirements
+    assert "library-helper" not in plan.requirements
+    assert "unrelated-documentation-package" not in plan.requirements
+
+
+@pytest.mark.parametrize(
+    ("groups", "error"),
+    [
+        ('dev=[{include-group="missing"}]', "Missing dependency group"),
+        ('dev=[{include-group="other"}]\nother=[{include-group="dev"}]', "Cyclic dependency group"),
+    ],
+)
+def test_invalid_nested_dependency_groups_remain_unresolved(
+    tmp_path: Path, candidate: Candidate, groups: str, error: str
+) -> None:
+    path = tmp_path / "snapshot.tgz"
+    make_snapshot(
+        path,
+        {"pyproject.toml": ('[project]\nname="library"\n[dependency-groups]\n' + groups).encode()},
+    )
+    with pytest.raises(ValueError, match=error):
+        infer_environment(path, candidate)
+
+
 def test_self_referencing_test_extras_include_runtime_dependencies_without_pypi_self(
     tmp_path: Path, candidate: Candidate
 ) -> None:

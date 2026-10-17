@@ -19,7 +19,9 @@ SYSTEM_LIBRARIES = {
 
 
 def local_module_paths(root: Path, candidate: Candidate, text: str) -> list[str]:
-    modules = set(re.findall(r"ModuleNotFoundError: No module named ['\"]([\w.]+)", text))
+    modules = set(
+        re.findall(r"(?:ModuleNotFoundError|ImportError): No module named ['\"]([\w.]+)", text)
+    )
     snapshot = root / "candidates" / candidate.task_id / "snapshot.tgz"
     if not modules or not snapshot.exists():
         return []

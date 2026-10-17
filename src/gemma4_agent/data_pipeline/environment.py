@@ -122,6 +122,35 @@ def expand_project_extras(
     return result
 
 
+def test_group_requirements(groups: Mapping[str, list[Any]]) -> list[str]:
+    normalized: dict[str, list[Any]] = {
+        canonicalize_name(name): values for name, values in groups.items()
+    }
+
+    def expand(name: str, ancestors: frozenset[str]) -> list[str]:
+        if name in ancestors:
+            raise ValueError(f"Cyclic dependency group: {name}")
+        if name not in normalized:
+            raise ValueError(f"Missing dependency group: {name}")
+        result = []
+        for value in normalized[name]:
+            if isinstance(value, str):
+                result.append(value)
+            elif (
+                isinstance(value, dict)
+                and set(value) == {"include-group"}
+                and isinstance(value["include-group"], str)
+            ):
+                result.extend(expand(canonicalize_name(value["include-group"]), ancestors | {name}))
+            else:
+                raise ValueError(f"Unsupported dependency group entry: {name}")
+        return result
+
+    return [
+        value for name in normalized if name in TEST_GROUPS for value in expand(name, frozenset())
+    ]
+
+
 def clean_requirement(value: str, *, required_tools: set[str] | None = None) -> str:
     value = value.strip()
     value = value.replace("git+git://github.com/", "git+https://github.com/")
@@ -444,13 +473,10 @@ def workspace_dependency_roots(
             **project.get("tool", {}).get("uv", {}).get("sources", {}),
         }
         declarations = list(project.get("project", {}).get("dependencies", []))
-        for groups in (
-            project.get("project", {}).get("optional-dependencies", {}),
-            project.get("dependency-groups", {}),
-        ):
-            for name, values in groups.items():
-                if name.lower() in TEST_GROUPS:
-                    declarations.extend(value for value in values if isinstance(value, str))
+        for name, values in project.get("project", {}).get("optional-dependencies", {}).items():
+            if name.lower() in TEST_GROUPS:
+                declarations.extend(values)
+        declarations.extend(test_group_requirements(project.get("dependency-groups", {})))
         for value in declarations:
             requirement = Requirement(value)
             source = sources.get(requirement.name, sources.get(canonicalize_name(requirement.name)))
@@ -625,9 +651,7 @@ def infer_environment(
             for group, items in project.get("optional-dependencies", {}).items():
                 if group.lower() in TEST_GROUPS:
                     requirements.extend(items)
-            for group, items in metadata.get("dependency-groups", {}).items():
-                if group.lower() in TEST_GROUPS:
-                    requirements.extend(item for item in items if isinstance(item, str))
+            requirements.extend(test_group_requirements(metadata.get("dependency-groups", {})))
             poetry = metadata.get("tool", {}).get("poetry", {})
             if poetry:
                 if "python" in poetry.get("dependencies", {}):

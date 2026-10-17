@@ -183,6 +183,10 @@ MODULE_PACKAGES = {
     "duckdb": "duckdb",
     "injector": "injector",
     "huggingface_hub": "huggingface-hub",
+    "dj_email_url": "dj-email-url",
+    "django_cache_url": "django-cache-url",
+    "rest_framework": "djangorestframework",
+    "django_filters": "django-filter",
 }
 TERMINAL = {"native_accepted", "functional_quarantine", "environment_blocked", "internal_error"}
 INFRASTRUCTURE_RETRY_DETAIL = "Retry after transient environment infrastructure failure"
@@ -537,7 +541,11 @@ def missing_packages(root: Path, *, baseline_only: bool = False) -> list[str]:
         for tool in re.findall(r"Command `([a-zA-Z0-9_-]+)` not found", text):
             if tool in {"flake8", "mypy", "ruff", "pylint", "black", "isort"}:
                 packages.add(tool)
-        for module in re.findall(r"ModuleNotFoundError: No module named ['\"]([^'\"]+)", text):
+        modules = re.findall(
+            r"(?:ModuleNotFoundError|ImportError): No module named ['\"]([^'\"]+)", text
+        )
+        modules += re.findall(r"requires the ([\w.]+) package (?:be |to be )?installed", text)
+        for module in modules:
             package = MODULE_PACKAGES.get(module.split(".")[0])
             if package:
                 packages.add(package)
