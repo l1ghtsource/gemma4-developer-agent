@@ -48,6 +48,47 @@ def local_module_paths(root: Path, candidate: Candidate, text: str) -> list[str]
     return sorted({next(iter(paths)) for paths in parents.values() if len(paths) == 1})
 
 
+def declared_django_settings(root: Path, candidate: Candidate) -> list[str]:
+    snapshot = root / "candidates" / candidate.task_id / "snapshot.tgz"
+    if not snapshot.exists():
+        return []
+    plan = root / "environment-plan.json"
+    install_paths = (
+        json.loads(plan.read_text()).get("install_paths", ["."]) if plan.exists() else ["."]
+    )
+    config_roots = {PurePosixPath(path) for path in install_paths}
+    declarations: set[str] = set()
+    modules: set[str] = set()
+    with tarfile.open(snapshot) as archive:
+        for member in archive:
+            path = PurePosixPath(member.name.removeprefix("./"))
+            if not member.isfile() or path.is_absolute() or ".." in path.parts:
+                continue
+            if path.suffix == ".py":
+                modules.add(str(path.with_suffix("")))
+            if path.parent not in config_roots or path.name not in {
+                "tox.ini",
+                "pytest.ini",
+                "setup.cfg",
+                "pyproject.toml",
+            }:
+                continue
+            source = archive.extractfile(member) if member.size <= 1024 * 1024 else None
+            if source is not None:
+                declarations.update(
+                    re.findall(
+                        r"(?:\bDJANGO_SETTINGS_MODULE\s*[:=]\s*['\"]?|--settings(?:=|\s+))"
+                        r"([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)",
+                        source.read().decode(errors="replace"),
+                    )
+                )
+    if len(declarations) != 1:
+        return []
+    name = next(iter(declarations))
+    module = name.replace(".", "/")
+    return [name] if module in modules or module + "/__init__" in modules else []
+
+
 def observed_runtime_repairs(
     root: Path, candidate: Candidate, missing_requirements: list[str]
 ) -> dict[str, list[str]]:
@@ -66,6 +107,11 @@ def observed_runtime_repairs(
         requirements.add("python<3.12")
     if "ForwardRef._evaluate() missing 1 required keyword-only argument: 'recursive_guard'" in text:
         requirements.add("python<3.11")
+    django_settings = (
+        declared_django_settings(root, candidate) if "settings are not configured" in text else []
+    )
+    if django_settings:
+        requirements.add("pytest-django")
     packages = {package for marker, package in SYSTEM_LIBRARIES.items() if marker in text}
     for executable, package in {"rsync": "rsync", "ffmpeg": "ffmpeg", "dot": "graphviz"}.items():
         if re.search(r"No such file or directory: ['\"]" + executable + r"['\"]", text):
@@ -104,6 +150,7 @@ def observed_runtime_repairs(
         "services": sorted(services),
         "python_paths": local_module_paths(root, candidate, text),
         "database_url": database_url,
+        "django_settings": django_settings,
     }
 
 
@@ -118,7 +165,16 @@ def apply_runtime_repairs(
     if additions != sorted(extras):
         write_json(extras_path, additions)
         changed = True
-    if any(repairs[key] for key in ["system_packages", "services", "python_paths", "database_url"]):
+    if any(
+        repairs[key]
+        for key in [
+            "system_packages",
+            "services",
+            "python_paths",
+            "database_url",
+            "django_settings",
+        ]
+    ):
         runtime_path = output / "runtime-profiles" / (candidate.task_id + ".json")
         runtime = json.loads(runtime_path.read_text()) if runtime_path.exists() else {}
         repository = runtime.setdefault("repository", {})
@@ -137,6 +193,10 @@ def apply_runtime_repairs(
         if repairs["database_url"]:
             repository.setdefault("environment", {}).setdefault(
                 "DATABASE_URL", repairs["database_url"][0]
+            )
+        if repairs["django_settings"]:
+            repository.setdefault("environment", {}).setdefault(
+                "DJANGO_SETTINGS_MODULE", repairs["django_settings"][0]
             )
         if repairs["python_paths"]:
             environment = repository.setdefault("environment", {})

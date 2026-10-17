@@ -511,7 +511,9 @@ all workers; followers wait for its result instead of interpreting an in-flight
 check as an outage. Health requests allow 45 seconds and publish recovery state.
 Baseline evidence also repairs known pytest fixture plugins, local source import
 paths, Python API incompatibilities and isolated Redis/PostgreSQL services before
-retrying the task. These changes do not modify source snapshots, hidden tests or
+retrying the task. Django setup uses an unambiguous settings module declared in the
+base package's test configuration and present in that snapshot, preserving explicit
+runtime settings. These changes do not modify source snapshots, hidden tests or
 functional acceptance criteria. Nonrecoverable profiles remain recorded for repair;
 they do not prevent independent tasks from reaching full verification in per-task mode.
 Workers remain available while unresolved tasks exist. Batch mode still requires

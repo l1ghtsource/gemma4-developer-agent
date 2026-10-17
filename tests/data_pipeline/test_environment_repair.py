@@ -375,6 +375,53 @@ def test_local_source_import_repair_never_replaces_or_modifies_source(
     assert not environment_repair.apply_observed_repairs(tmp_path, candidate, tmp_path / "attempt")
 
 
+@pytest.mark.parametrize(
+    ("declaration", "expected"),
+    [
+        ("[testenv]\ncommands=python -m django test --settings=tests.settings", True),
+        ("[testenv]\nsetenv=DJANGO_SETTINGS_MODULE=tests.settings", True),
+        ("[testenv]\nsetenv=DJANGO_SETTINGS_MODULE=missing.settings", False),
+        (
+            "[testenv]\nsetenv=DJANGO_SETTINGS_MODULE=tests.settings\n OTHER=--settings=other.settings",
+            False,
+        ),
+    ],
+)
+def test_django_repair_uses_unambiguous_base_config_and_existing_settings(
+    tmp_path: Path, candidate: Candidate, declaration: str, expected: bool
+) -> None:
+    import json
+
+    from tests.data_pipeline.test_mass_verification import snapshot
+
+    root = tmp_path / "attempt"
+    folder = root / "candidates" / candidate.task_id
+    log = folder / "verification/base-0/run.log"
+    log.parent.mkdir(parents=True)
+    log.write_text("settings are not configured. Define DJANGO_SETTINGS_MODULE")
+    archive = folder / "snapshot.tgz"
+    snapshot(
+        archive,
+        {
+            "tox.ini": declaration,
+            "tests/settings.py": "SECRET_KEY='original-test-setting'",
+            "tests/fixtures/tox.ini": "DJANGO_SETTINGS_MODULE=fixture.settings",
+        },
+    )
+    before = archive.read_bytes()
+    assert environment_repair.apply_observed_repairs(tmp_path, candidate, root) == expected
+    if expected:
+        runtime = tmp_path / "runtime-profiles" / (candidate.task_id + ".json")
+        assert json.loads(runtime.read_text())["repository"]["environment"] == {
+            "DJANGO_SETTINGS_MODULE": "tests.settings"
+        }
+        assert json.loads(
+            (tmp_path / "extra-dependencies" / (candidate.task_id + ".json")).read_text()
+        ) == ["pytest-django"]
+        assert not environment_repair.apply_observed_repairs(tmp_path, candidate, root)
+    assert archive.read_bytes() == before
+
+
 def test_postgresql_url_repair_requires_driver_and_preserves_explicit_settings(
     tmp_path: Path, candidate: Candidate
 ) -> None:
