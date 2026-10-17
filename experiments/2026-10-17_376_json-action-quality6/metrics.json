@@ -1,5 +1,5 @@
 {
-  "status": "registered_unstarted",
+  "status": "running_once_no_training",
   "planned_task_method_outcomes": 12,
   "source_methods": [
     "joint",
@@ -7,5 +7,8 @@
   ],
   "complete": false,
   "measured_results": null,
-  "training_qualified_records": 0
+  "training_qualified_records": 0,
+  "dispatched_at_utc": "2026-10-17T02:46:32.751122+00:00",
+  "actual_registration_sha256": "aae47a3bcc8e3960d2b6d2dff4e778f32d5d5314dc6ed74607ac948235308c4a",
+  "actual_controller_pid": 3783114
 }
