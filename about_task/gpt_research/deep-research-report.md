@@ -322,7 +322,8 @@ The [379 comparison](../../experiments/2026-10-17_379_public-curation-quality6/e
 registers fresh joint/full-reference versus blind public actor pairs with private
 whole-pair selection on the same first6 tasks. At most2 attempts/task-method,
 12 outcomes and2 global workers; extra candidate/selector compute is declared.
-Execution and semantic outcomes are pending. Complete actual source/replay/native,
+The comparison launched once; complete outcomes and semantic results are pending.
+Complete actual source/replay/native,
 causal context, mask/stop and full cost audits plus whole retained reasoning
 inspection before selecting the next method; CPU mocks do not establish quality.
 Do not launch another50 or1000 until an actual fresh comparison supports it.

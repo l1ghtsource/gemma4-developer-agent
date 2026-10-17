@@ -89,4 +89,19 @@ decision is still pending. The latest human stopped378; do not restart it or use
 old traces/answers/judgments as new model inputs. No training, publishing,
 submission, another50 or full1000 launch follows. Qualified corpus remains0.
 
-Execution, complete costs and semantic outcomes are pending.
+Actual one-time dispatch started at2026-10-17T19:30:48.681869Z. Controller724282,
+preparer718997 and launcher718938 were verified by original argv/UID/start ticks;
+9082 execution pins and actual GLM server health/runtime bindings passed before
+calls. Execution registrationedd8e7bf5e66906e9c685bb288bb9de52c9c46f9017063afa14376822e02a523
+and actual-start receipt5c56f614031313c41dfa8fff0ad95b33d7b970b9d3bc87d7dff35b34e553384e
+are mirrored exactly in local technical evidence. All12 outcomes, full costs and
+semantic conclusions remain pending. No completed analysis has entered.
+
+A read-only preentry check caught the historical source26 CPU progress-state pin:
+authorized writer53 had advanced it after completed CPU proof. All other CPU source,
+dependency and tokenizer pins matched. Before any new helper/model entry, exclude
+only that historical progress-state path from future runtime pins and require actual
+state53 separately. Preserve original CPU inputs/receipts and the superseded new
+preentry helper bytes in technical evidence; finding9b05dc039008b6b50bee284353ea29585bb16ed9fa675e044ad09b7d4e042ea6.
+Python executed in that check, but no dispatch/preparer/controller module or model/
+native call entered. This was not a model/controller retry or a CPU proof repair.

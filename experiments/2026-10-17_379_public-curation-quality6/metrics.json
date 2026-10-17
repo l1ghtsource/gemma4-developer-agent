@@ -1,11 +1,33 @@
 {
-  "status": "registered_unstarted_permanently_quarantined",
+  "status": "running_permanently_quarantined",
   "incomplete": true,
   "planned_task_method_outcomes": 12,
   "completed_task_method_outcomes": 0,
   "qualified_records": 0,
-  "started_at_utc": null,
+  "started_at_utc": "2026-10-17T19:30:48.681869+00:00",
   "finished_at_utc": null,
   "results": null,
-  "decision": "pending"
+  "decision": "pending",
+  "actual_started_receipt_sha256": "5c56f614031313c41dfa8fff0ad95b33d7b970b9d3bc87d7dff35b34e553384e",
+  "execution_registration_sha256": "edd8e7bf5e66906e9c685bb288bb9de52c9c46f9017063afa14376822e02a523",
+  "execution_input_pins": 9082,
+  "actual_controller": {
+    "pid": 724282,
+    "pgid": 724282,
+    "start_ticks": "95700073",
+    "uid": 1517,
+    "argv": [
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+      "-B",
+      "-m",
+      "scripts.trajectories.public_curation_diagnostics",
+      "--root",
+      "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1",
+      "--output",
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261014/natural-restart/public-curation-quality6-v1/measurement",
+      "--policies",
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-teaching-source-v27/src/gemma4_agent/trajectories/prompts"
+    ]
+  },
+  "no_completed_cohort_quality_or_cost_claim": true
 }
