@@ -58,6 +58,7 @@ async def diagnose_guided_native_task(
         "online_handoff_v2",
         "prospective_action_guidance_v1",
         "bound_action_guidance_v1",
+        "json_action_guidance_v1",
     ] = "joint",
     source_completion_limit: Literal[8192] | None = None,
 ) -> dict[str, Any]:
@@ -72,12 +73,17 @@ async def diagnose_guided_native_task(
         "online_handoff_v2",
         "prospective_action_guidance_v1",
         "bound_action_guidance_v1",
+        "json_action_guidance_v1",
     } or (
         source_method != "joint"
         and (settings.teaching_mode != "reference_solution" or source_completion_limit != 8192)
     ):
         raise ValueError("Handoff diagnostics require full reference and the shared8192 source cap")
-    action_guided = source_method in {"prospective_action_guidance_v1", "bound_action_guidance_v1"}
+    action_guided = source_method in {
+        "prospective_action_guidance_v1",
+        "bound_action_guidance_v1",
+        "json_action_guidance_v1",
+    }
     native_preparation = preparation_profile(native_preparation)
     output.mkdir(parents=True, exist_ok=False)
     result: dict[str, Any] = {
@@ -142,7 +148,9 @@ async def diagnose_guided_native_task(
             builder_policy = (
                 policies
                 / (
-                    "bound_action_guide.md"
+                    "json_action_guide.md"
+                    if source_method == "json_action_guidance_v1"
+                    else "bound_action_guide.md"
                     if source_method == "bound_action_guidance_v1"
                     else "action_guide.md"
                     if action_guided
@@ -155,7 +163,9 @@ async def diagnose_guided_native_task(
                 actor_policy = (
                     policies
                     / (
-                        "bound_action_actor.md"
+                        "json_action_actor.md"
+                        if source_method == "json_action_guidance_v1"
+                        else "bound_action_actor.md"
                         if source_method == "bound_action_guidance_v1"
                         else "action_guided_actor.md"
                     )
@@ -226,7 +236,9 @@ async def diagnose_guided_native_task(
                             teacher_tokenizer,
                             teaching_hint=hint,
                             action_binding=(
-                                "current_proposal_v1"
+                                "json_proposal_or_read_v1"
+                                if source_method == "json_action_guidance_v1"
+                                else "current_proposal_v1"
                                 if source_method == "bound_action_guidance_v1"
                                 else "advisory"
                             ),
@@ -303,7 +315,9 @@ async def diagnose_guided_native_task(
                             tokenizer,
                             teacher_tokenizer,
                             action_binding=(
-                                "current_proposal_v1"
+                                "json_proposal_or_read_v1"
+                                if source_method == "json_action_guidance_v1"
+                                else "current_proposal_v1"
                                 if source_method == "bound_action_guidance_v1"
                                 else "advisory"
                             ),

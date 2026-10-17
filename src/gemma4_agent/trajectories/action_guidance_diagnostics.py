@@ -15,7 +15,7 @@ from gemma4_agent.trajectories.natural import NaturalSettings
 from gemma4_agent.trajectories.natural_report import natural_provider_cost
 
 type ActionGuidanceMethod = Literal[
-    "joint", "prospective_action_guidance_v1", "bound_action_guidance_v1"
+    "joint", "prospective_action_guidance_v1", "bound_action_guidance_v1", "json_action_guidance_v1"
 ]
 ACTION_GUIDANCE_METHODS: tuple[ActionGuidanceMethod, ...] = (
     "joint",
@@ -24,6 +24,10 @@ ACTION_GUIDANCE_METHODS: tuple[ActionGuidanceMethod, ...] = (
 BOUND_ACTION_GUIDANCE_METHODS: tuple[ActionGuidanceMethod, ...] = (
     "joint",
     "bound_action_guidance_v1",
+)
+JSON_ACTION_GUIDANCE_METHODS: tuple[ActionGuidanceMethod, ...] = (
+    "joint",
+    "json_action_guidance_v1",
 )
 
 
@@ -38,7 +42,12 @@ async def diagnose_action_guidance_quality_task(
     """Measure one fresh source method with all quality stages; never admit a record."""
     require_guided_diagnostic_settings(settings)
     if (
-        method not in {*ACTION_GUIDANCE_METHODS, *BOUND_ACTION_GUIDANCE_METHODS}
+        method
+        not in {
+            *ACTION_GUIDANCE_METHODS,
+            *BOUND_ACTION_GUIDANCE_METHODS,
+            *JSON_ACTION_GUIDANCE_METHODS,
+        }
         or settings.teaching_mode != "reference_solution"
     ):
         raise ValueError(
@@ -58,7 +67,9 @@ async def diagnose_action_guidance_quality_task(
     )
     result: dict[str, Any] = {
         "schema": (
-            "quarantined_bound_action_guidance_quality_v1"
+            "quarantined_json_action_guidance_quality_v1"
+            if method == "json_action_guidance_v1"
+            else "quarantined_bound_action_guidance_quality_v1"
             if method == "bound_action_guidance_v1"
             else "quarantined_prospective_action_guidance_quality_v1"
         ),
@@ -112,12 +123,21 @@ async def run_action_guidance_quality(
 ) -> None:
     """Run one frozen source-order comparison; no historical records or full-factory admission."""
     registration = json.loads((output / "registration.json").read_bytes())
-    if action_binding not in {"advisory", "current_proposal_v1"}:
+    if action_binding not in {"advisory", "current_proposal_v1", "json_proposal_or_read_v1"}:
         raise ValueError("Unknown closed action-guidance comparison")
     bound = action_binding == "current_proposal_v1"
-    methods = BOUND_ACTION_GUIDANCE_METHODS if bound else ACTION_GUIDANCE_METHODS
+    json_wire = action_binding == "json_proposal_or_read_v1"
+    methods = (
+        JSON_ACTION_GUIDANCE_METHODS
+        if json_wire
+        else BOUND_ACTION_GUIDANCE_METHODS
+        if bound
+        else ACTION_GUIDANCE_METHODS
+    )
     scope = (
-        "quarantined_bound_action_guidance_comparison"
+        "quarantined_json_action_guidance_comparison"
+        if json_wire
+        else "quarantined_bound_action_guidance_comparison"
         if bound
         else "quarantined_prospective_action_guidance_comparison"
     )
@@ -135,6 +155,17 @@ async def run_action_guidance_quality(
         or (bound and registration.get("actor_action_binding") != "current_proposal_v1")
         or (bound and registration.get("guide_tool_choice") != "required_strict")
         or (bound and registration.get("actor_tool_choice") != "named_strict_bound")
+        or (json_wire and registration.get("actor_action_binding") != "json_proposal_or_read_v1")
+        or (
+            json_wire and registration.get("guide_response_format") != "original_sdk_json_schema_v1"
+        )
+        or (
+            json_wire
+            and registration.get("actor_response_format")
+            != "current_proposal_or_public_read_json_schema_v1"
+        )
+        or (json_wire and registration.get("native_reasoning_only") is not True)
+        or (json_wire and registration.get("structural_wire_projection_declared") is not True)
     ):
         raise ValueError(
             "Action guidance comparison registration changed its methods or quarantine contract"
@@ -208,7 +239,9 @@ async def run_action_guidance_quality(
         output / "summary.json",
         {
             "schema": (
-                "quarantined_bound_action_guidance_summary_v1"
+                "quarantined_json_action_guidance_summary_v1"
+                if json_wire
+                else "quarantined_bound_action_guidance_summary_v1"
                 if bound
                 else "quarantined_prospective_action_guidance_summary_v1"
             ),

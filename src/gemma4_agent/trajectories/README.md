@@ -1406,10 +1406,11 @@ facts, earlier argument histories are misdescribed and intended next reads can d
 from bound reads. Matching original/replay timeout and critic scope/input errors stay
 separate from those real gaps. Do not retry the same profile or repair its records.
 
-The next design is a closed JSON action wire with a bounded public-read deferral,
-not implemented or qualified. Use explicit existing serving JSON-schema constraints
-to parse one actual actor-selected existing SDK function/typed argument object,
-rather than assuming universal GLM XML literal enforcement. The guide never executes.
+The next diagnostic-only profile, json_action_guidance_v1, is implemented in
+[action_wire.py](action_wire.py) and the shared action-guidance runtime and driver.
+Official frozen CPU proof and a fresh model/native comparison remain pending.
+It uses an explicit JSON response schema to parse one actual actor-selected existing
+SDK function/typed argument object. The guide never executes.
 An execution branch must contain the actor's own complete function/argument values
 matching the current proposal; never fill missing actor arguments from the guide,
 trim strings or dispatch a guide response. A separate explicit branch may choose an
@@ -1417,14 +1418,33 @@ existing read_file call to obtain missing public evidence before acting. This is
 predeclared choice, not an unassisted fallback or a new generic solver tool. All actual
 SDK execution remains in one existing NativeSandbox/context.
 
-Define the private JSON framing and deterministic call parsing before implementation.
-Retain raw provider wire privately and preserve genuine native HTTP reasoning exactly;
-never create thinking from a JSON reasoning field or final prose. Public SDK calls
-must come from the actual actor object and real results. Declare structural-wire
-normalization rather than claiming ordinary-content byte identity; no real actor
-prose may be silently removed. Final generation after actual submit remains unhinted,
-with real final106107, no later tools and all observations masked. Source/student
-budgets and every admission gate remain unchanged.
+The guide emits exactly function and arguments. The actor emits exactly operation,
+function and arguments, with operation execute_proposal or read_public_source.
+Both requests omit native tool declarations/choice and carry an explicit JSON-schema
+response format. Private guide input includes the original SDK declarations; actor
+input includes only its current proposal, temporary policy and read_file parameter
+declaration alongside the complete public prefix. The execution branch constrains
+the entire typed proposed argument object; the read branch uses the original public
+read_file schema. Private inline SDK schema copies translate nullable, close unknown
+properties and require actual JSON integers rather than integral floats or booleans.
+Original public declarations remain unchanged. Schema references, duplicate JSON
+keys, nonfinite numbers, extra framing fields, prose/fences and incomplete responses
+refuse before dispatch, with no extraction or retry.
+
+Captured decoded provider objects and their original structural content strings stay
+private, alongside the phase ledger. This does not claim raw HTTP transport-byte
+capture. Native reasoning/reasoning_content is preserved verbatim; conflicting or
+non-string native fields refuse. Missing native thinking remains missing. A JSON
+reasoning field is invalid, and neither JSON call framing nor final prose can become
+thinking. The actual actor frame deterministically supplies its SDK function and
+arguments, with a response-derived call identity; structural content becomes empty
+in the public SDK message. This declared call-wire projection is not ordinary-content
+byte identity or proof of source authenticity. No ordinary generated prose is silently
+discarded: nonfinal prose refuses, and the real post-submit final remains ordinary
+content. An action frame cannot replace that final. Final generation is unhinted,
+with final106107, no later tools and masked observations. Actor8192 actual completion,
+additional guide16384/2048 per call/60 calls,60 actor turns/tools and every original
+student budget/native-thinking gate remain unchanged.
 
 Guide/actor policies must distinguish a current private proposal from earlier actual
 arguments, avoid private-schema/reference/history narration and unshown provenance,

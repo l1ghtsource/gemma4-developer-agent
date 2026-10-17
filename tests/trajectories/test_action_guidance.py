@@ -368,6 +368,22 @@ def mock_route(
             )
         if s.failure == "usage":
             raw["usage"] = None
+        if s.binding == "json_proposal_or_read_v1" and i < 6:
+            actor = i % 2 == 1
+            name = "edit_file" if i < 4 else "submit_patch"
+            if i == 1:
+                name = "read_file"
+            frame = {"function": name, "arguments": {}}
+            if actor:
+                frame["operation"] = "read_public_source" if i == 1 else "execute_proposal"
+            raw["choices"][0]["message"].pop("tool_calls", None)
+            raw["choices"][0]["message"]["content"] = json.dumps(frame)
+            raw["choices"][0]["finish_reason"] = "stop"
+            if s.failure == "wire_prose" and i == 1:
+                raw["choices"][0]["message"]["content"] = "I will read.\n" + json.dumps(frame)
+            if s.failure == "wire_extra" and i == 1:
+                frame["reasoning"] = "Unacceptable reconstructed reasoning."
+                raw["choices"][0]["message"]["content"] = json.dumps(frame)
         return httpx.Response(200, json=raw)
 
     class Tokenizer:
@@ -455,6 +471,53 @@ def test_mocked_online_actor_executes_its_own_actions_once_with_every_provider_b
     assert proof["private_guide_completion_tokens"] == 30
     assert not summary["accepted"]
     assert not proof["training_qualified"]
+
+
+def test_json_mock_route_dispatches_actor_read_and_execution_not_private_guide(
+    mock_route: SimpleNamespace,
+) -> None:
+    s = mock_route
+    s.binding = "json_proposal_or_read_v1"
+    summary = rollout(s)
+    assert summary["error"] is None
+    assert s.contexts == s.stopped == 1
+    assert s.executed == ["read_file", "edit_file", "submit_patch"]
+    assert len(s.requests) == 7
+    assert all("response_format" in request for request in s.requests[:6])
+    assert all("tools" not in request for request in s.requests)
+    assert "response_format" not in s.requests[-1]
+    proof = audit(s)
+    assert proof["schema"] == "json_action_guidance_audit_v1"
+    assert proof["sdk_actions"] == 3
+    assert proof["actor_turns"] == 4
+    assert proof["all_actor_fields_and_actual_actions_results_retained"] is False
+    assert proof["native_reasoning_preserved_without_JSON_or_prose_reconstruction"]
+    ledger = json.loads((s.directory / "private-action-guidance-ledger.json").read_bytes())
+    guide, actor = ledger["events"][:2]
+    assert guide["message"]["tool_calls"][0]["function"]["name"] == "edit_file"
+    assert actor["message"]["tool_calls"][0]["function"]["name"] == "read_file"
+    assert "operation" in actor["response"]["choices"][0]["message"]["content"]
+    assert "tool_calls" not in actor["response"]["choices"][0]["message"]
+    assert not summary["accepted"]
+    assert not summary["training_qualified"]
+
+
+@pytest.mark.parametrize("failure", ["wire_prose", "wire_extra", "zero_native"])
+def test_json_mock_failures_never_repair_wire_or_create_reasoning(
+    mock_route: SimpleNamespace,
+    failure: str,
+) -> None:
+    s = mock_route
+    s.binding, s.failure = "json_proposal_or_read_v1", failure
+    summary = rollout(s)
+    assert summary["error"] is not None
+    assert not summary["training_qualified"]
+    if failure == "zero_native":
+        assert "insufficient actual native reasoning" in summary["error"]
+        assert s.executed == ["read_file", "edit_file", "submit_patch"]
+    else:
+        assert s.executed == []
+        assert len(s.requests) == 2
 
 
 @pytest.fixture

@@ -8,6 +8,12 @@ from typing import Any, Literal
 from jsonschema import Draft202012Validator, SchemaError, ValidationError
 from pydantic import ConfigDict, Field
 
+from gemma4_agent.trajectories.action_wire import (
+    action_wire_response_format,
+    parse_action_wire,
+    require_actor_wire_choice,
+    sdk_argument_schema,
+)
 from gemma4_agent.trajectories.agent import TOOLS
 from gemma4_agent.trajectories.contracts import CollectionConfig, StrictRecord
 from gemma4_agent.trajectories.natural import (
@@ -20,7 +26,7 @@ from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, requ
 
 GUIDE_COMPLETION_LIMIT = 16384
 ACTOR_COMPLETION_LIMIT = 8192
-type ActionBinding = Literal["advisory", "current_proposal_v1"]
+type ActionBinding = Literal["advisory", "current_proposal_v1", "json_proposal_or_read_v1"]
 
 
 class GuidanceEvent(StrictRecord):
@@ -35,9 +41,9 @@ class GuidanceEvent(StrictRecord):
 class ActionGuidanceLedger(StrictRecord):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    schema_version: Literal["prospective_action_guidance_v1", "bound_action_guidance_v1"] = (
-        "prospective_action_guidance_v1"
-    )
+    schema_version: Literal[
+        "prospective_action_guidance_v1", "bound_action_guidance_v1", "json_action_guidance_v1"
+    ] = "prospective_action_guidance_v1"
     public_prefix: list[dict[str, Any]] = Field(min_length=2, max_length=2)
     public_tools: list[dict[str, Any]] = Field(min_length=2, max_length=len(TOOLS))
     private_hint: ReferenceSolutionHint
@@ -76,11 +82,13 @@ def new_action_guidance(
         != hint.reference_patch_sha256
     ):
         raise ValueError("Private guide reference bytes differ from their declared digest")
-    if action_binding not in {"advisory", "current_proposal_v1"}:
+    if action_binding not in {"advisory", "current_proposal_v1", "json_proposal_or_read_v1"}:
         raise ValueError("Unknown closed action-guidance binding")
     ledger = ActionGuidanceLedger(
         schema_version=(
-            "bound_action_guidance_v1"
+            "json_action_guidance_v1"
+            if action_binding == "json_proposal_or_read_v1"
+            else "bound_action_guidance_v1"
             if action_binding == "current_proposal_v1"
             else "prospective_action_guidance_v1"
         ),
@@ -169,7 +177,14 @@ def _same_proposed_action(actual: dict[str, Any], proposal: dict[str, str] | Non
     )
 
 
-def _message(response: dict[str, Any], names: set[str], *, final: bool) -> dict[str, Any]:
+def _message(
+    response: dict[str, Any],
+    names: set[str],
+    *,
+    final: bool,
+    wire_tools: list[dict[str, Any]] | None = None,
+    actor: bool = False,
+) -> dict[str, Any]:
     choices = response.get("choices")
     if (
         not isinstance(choices, list)
@@ -180,6 +195,22 @@ def _message(response: dict[str, Any], names: set[str], *, final: bool) -> dict[
         or choices[0]["message"].get("role") != "assistant"
     ):
         raise ValueError("Guided response is missing, truncated or not an assistant response")
+    if wire_tools is not None and not final:
+        return parse_action_wire(response, wire_tools, actor=actor).message
+    if wire_tools is not None and final:
+        content = choices[0]["message"].get("content")
+        if isinstance(content, str):
+            try:
+                frame = json.loads(content)
+            except json.JSONDecodeError:
+                frame = None
+            if (
+                isinstance(frame, dict)
+                and isinstance(frame.get("function"), str)
+                and frame["function"] in names
+                and "arguments" in frame
+            ):
+                raise ValueError("JSON action wire cannot replace a real post-submit final answer")
     if not final:
         calls = choices[0]["message"].get("tool_calls")
         if not isinstance(calls, list) or len(calls) != 1 or not isinstance(calls[0], dict):
@@ -253,7 +284,14 @@ def guidance_view(ledger: ActionGuidanceLedger) -> GuidanceView:
         if event.response is None:
             raise ValueError("Guidance model event has no original provider response")
         final = phase == "actor" and submitted
-        actual = _message(event.response, set(names), final=final)
+        json_wire = ledger.schema_version == "json_action_guidance_v1"
+        actual = _message(
+            event.response,
+            set(names),
+            final=final,
+            wire_tools=ledger.public_tools if json_wire else None,
+            actor=phase == "actor",
+        )
         if actual != event.message:
             raise ValueError("Guidance event differs from its original provider response")
         used = _completion(event)
@@ -268,10 +306,18 @@ def guidance_view(ledger: ActionGuidanceLedger) -> GuidanceView:
             function = actual["tool_calls"][0]["function"]
             # Only this original prospective action is supplied to the actor. Guide
             # reasoning/content/IDs and the full reference remain private.
-            original = event.response["choices"][0]["message"]["tool_calls"][0]["function"]
+            original = (
+                function
+                if json_wire
+                else event.response["choices"][0]["message"]["tool_calls"][0]["function"]
+            )
             proposal = {"name": function["name"], "arguments": original["arguments"]}
             phase = "actor"
         else:
+            if json_wire and not final:
+                require_actor_wire_choice(
+                    parse_action_wire(event.response, ledger.public_tools, actor=True), proposal
+                )
             if (
                 ledger.schema_version == "bound_action_guidance_v1"
                 and not final
@@ -335,7 +381,7 @@ def guidance_request(
         if bound:
             for tool in private_tools:
                 tool["function"]["strict"] = True
-        return {
+        request = {
             "model": config.model,
             "messages": [
                 {"role": "system", "content": ledger.guide_policy},
@@ -359,6 +405,15 @@ def guidance_request(
             "stream": False,
             "chat_template_kwargs": {"reasoning_effort": "low"},
         }
+        if ledger.schema_version == "json_action_guidance_v1":
+            request.pop("tools")
+            request.pop("tool_choice")
+            request.pop("parallel_tool_calls")
+            request["response_format"] = action_wire_response_format(ledger.public_tools)
+            payload = json.loads(request["messages"][1]["content"])
+            payload["existing_sdk_declarations"] = deepcopy(ledger.public_tools)
+            request["messages"][1]["content"] = json.dumps(payload, ensure_ascii=False)
+        return request
     remaining = ACTOR_COMPLETION_LIMIT - view.actor_completion_tokens
     if not remaining:
         raise ValueError("Actor completion budget exhausted without a real final answer")
@@ -385,6 +440,18 @@ def guidance_request(
                 "type": "function",
                 "function": {"name": view.proposal["name"]},
             }
+        elif ledger.schema_version == "json_action_guidance_v1":
+            for key in ["tools", "tool_choice", "parallel_tool_calls"]:
+                request.pop(key, None)
+            request["response_format"] = action_wire_response_format(
+                ledger.public_tools, proposal=view.proposal
+            )
+            request["messages"][0]["content"] += (
+                "\nOriginal public read_file parameter declaration for an explicit public read:\n"
+                + json.dumps(
+                    sdk_argument_schema(ledger.public_tools, "read_file"), ensure_ascii=False
+                )
+            )
     return request
 
 
@@ -405,6 +472,10 @@ def record_guidance_response(
         response,
         {t["function"]["name"] for t in ledger.public_tools},
         final=view.phase == "actor" and view.submitted,
+        wire_tools=(
+            ledger.public_tools if ledger.schema_version == "json_action_guidance_v1" else None
+        ),
+        actor=view.phase == "actor",
     )
     event = GuidanceEvent(
         phase=view.phase, message=message, request=deepcopy(request), response=deepcopy(response)
@@ -464,4 +535,12 @@ def audit_action_guidance(
         proof["schema"] = "bound_action_guidance_audit_v1"
         proof["every_actual_actor_call_matches_current_private_proposal"] = True
         proof["action_conditioned_reasoning_not_independent_action_selection"] = True
+    elif ledger.schema_version == "json_action_guidance_v1":
+        proof["schema"] = "json_action_guidance_audit_v1"
+        proof["all_actor_fields_and_actual_actions_results_retained"] = False
+        proof["decoded_provider_response_and_original_structural_content_retained_privately"] = True
+        proof["structural_JSON_content_parsed_into_actual_actor_selected_SDK_call"] = True
+        proof["native_reasoning_preserved_without_JSON_or_prose_reconstruction"] = True
+        proof["mutating_calls_match_current_proposal_public_read_deferral_explicit"] = True
+        proof["genuine_native_reasoning_and_all_quality_gates_still_required"] = True
     return proof

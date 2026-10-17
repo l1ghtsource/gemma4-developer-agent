@@ -282,6 +282,7 @@ def test_new_preparation_profile_stays_private_and_does_not_qualify_raw_output(
         "online_handoff_v2",
         "prospective_action_guidance_v1",
         "bound_action_guidance_v1",
+        "json_action_guidance_v1",
     ],
 )
 def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
@@ -294,9 +295,16 @@ def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
     config, manifest = subject.validate_inputs(f.root)
     config.teacher_tokenizer = "fixture-teacher-tokenizer"
     is_bound = method == "bound_action_guidance_v1"
-    is_prospective = method in {"prospective_action_guidance_v1", "bound_action_guidance_v1"}
+    is_json = method == "json_action_guidance_v1"
+    is_prospective = method in {
+        "prospective_action_guidance_v1",
+        "bound_action_guidance_v1",
+        "json_action_guidance_v1",
+    }
     name = (
-        "bound_action_guide.md"
+        "json_action_guide.md"
+        if is_json
+        else "bound_action_guide.md"
         if is_bound
         else "action_guide.md"
         if is_prospective
@@ -306,7 +314,14 @@ def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
     )
     if is_prospective:
         (
-            f.policies / ("bound_action_actor.md" if is_bound else "action_guided_actor.md")
+            f.policies
+            / (
+                "json_action_actor.md"
+                if is_json
+                else "bound_action_actor.md"
+                if is_bound
+                else "action_guided_actor.md"
+            )
         ).write_text("private action-only proposal instruction")
     (f.policies / name).write_text("private explicit handoff policy")
     f.state.handoff = []
@@ -373,7 +388,13 @@ def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
         assert (
             f.state.handoff[0]["action_binding"]
             == f.state.audits[0]["action_binding"]
-            == ("current_proposal_v1" if is_bound else "advisory")
+            == (
+                "json_proposal_or_read_v1"
+                if is_json
+                else "current_proposal_v1"
+                if is_bound
+                else "advisory"
+            )
         )
     assert "PRIVATE_TEST_MARKER" not in json.dumps(f.state.handoff)
     assert not result["training_qualified"]

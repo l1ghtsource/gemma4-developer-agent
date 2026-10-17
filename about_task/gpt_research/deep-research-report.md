@@ -267,9 +267,9 @@ refuse before dispatch. Accepted binding still permits rationale/action disagree
 private-schema narration and wrong earlier-argument histories. Matching original
 timeout and fallible critic scope/input readings remain separate. Reject this profile
 as the collection winner and retain the strong teacher. The next closed JSON action
-wire/public-read-deferral design is specified in the trajectory guide, unimplemented.
-It must preserve genuine native reasoning and actor-selected actual SDK actions,
-with new source/official CPU proof and fresh registration before inference. Strict
+wire/public-read-deferral profile is now implemented with behavioral tests. Its
+projection and native-reasoning contract are specified in the trajectory guide.
+Freeze new source/official CPU proof and fresh registration before inference. Strict
 future69/30 and all other gates remain mandatory. No completed record is reused or promoted;
 qualified corpus remains0 and training remains unauthorized.
 
