@@ -222,6 +222,59 @@ Every source/view is permanently unqualified, with no SFT export or later promot
 Completed raw records cannot be inputs. CLI:
 `python -m scripts.trajectories.causal_retention_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
 
+### Public candidate curation
+
+This opt-in method separates private whole-pair selection from public actor
+generation. It has no qualified collection or training export path.
+
+[public_curation.py](public_curation.py) implements `public_candidate_curation_v1`:
+two complete native actor responses are generated from the **same exact public
+prefix**, with original SDK declarations and no private reference, selection policy,
+rejected response or curator feedback. The private
+[selector policy](prompts/public_candidate_selector.md) sees the original production
+reference, that prefix and both whole unexecuted pairs. Its sole response is
+candidate_0, candidate_1 or reject_all. It cannot write or modify reasoning,
+arguments, actions or observations. Selection is privileged conditioning of the
+dataset, even though actor requests are public-only. Blind generation can still
+recall unseen code or make unsupported claims; this is no truth or leakage guarantee.
+
+[public_curation_rollout.py](public_curation_rollout.py) executes only the selected
+pair in one existing NativeSandbox/SDK context. No candidate runs before selection.
+Retain original native thinking, commentary, SDK action IDs and real observations;
+only existing declared JSON-argument canonicalization applies. Rejected pairs,
+original decoded provider objects, selection responses and costs remain private.
+There is no reference-aware builder, actor proposal hint, posthoc thought rewrite,
+invented observation or context compaction. After one real submit, one ordinary
+unhinted final response must finish the trajectory; empty finals and later tools
+refuse. Malformed or truncated responses, unknown usage and reject_all end the
+attempt without a repaired response, alternative dispatch or feedback to the actor.
+
+Selected actual provider completion has an8192 cap; all actor candidates plus final
+have a separate16384 factory cap. Selector completion has another16384 cap,
+512 per call and120 seconds per call. Two candidates per SDK action, at most59
+selected actions plus one real final, and256 provider completion tokens reserved
+for final define finite bounds:119 actor calls and59 selector calls. All native
+thinking, action arguments, final and rejected responses count in their respective
+caps. These are proposed budgets, not measured optimal settings or an equal-compute
+ablation. Original student32768 context/sequence,8192 Gemma generated,60 tools/turns,
+60-second commands,360 estimated L4 seconds and64 genuine native thinking tokens
+remain mandatory. Substantive diagnosis/check/correction still requires semantic
+inspection. Factory selection time is not student time.
+
+The source-specific auditor reconstructs every phase request, complete public prefix,
+raw response selection, actual SDK binding and cost split. Self-consistent supplied
+data is not source authentication or semantic truth. This opt-in route is not
+integrated into the ordinary factory and has no SFT export. It still needs frozen
+source, a new official CPU/tokenizer/selector-wire proof, a separately registered
+fresh small comparison, all unchanged quality gates and whole retained-reasoning
+inspection. Local mocked HTTP/SDK/tokenizer controls do not establish model quality.
+
+This is a limited selection-before-execution adaptation of the blind-continuation
+principle in [P2T](https://arxiv.org/abs/2605.21996), not a reproduction of its process
+graph, windowed branch realization or reported gains. Outcome-filtered teacher
+demonstrations in [SWE-Gym](https://arxiv.org/abs/2412.21139) provide another research
+baseline; neither paper predicts this method's yield or Gemma transfer.
+
 The online construction/continuation method addresses private claims in both thinking
 and ordinary assistant content, which whole-thinking-field omission cannot remove.
 [teaching_handoff.py](teaching_handoff.py) implements its pure phase ledger, closed

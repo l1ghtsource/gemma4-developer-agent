@@ -1,12 +1,49 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-17_378_current-guided-pipeline50",
-  "status": "running",
+  "status": "human_stopped",
   "incomplete": true,
   "started_at_utc": "2026-10-17T17:39:15.666610Z",
-  "finished_at_utc": null,
-  "derived": null,
-  "decision": "pending",
+  "finished_at_utc": "2026-10-17T18:35:10.545683Z",
+  "derived": {
+    "schema": "aborted_pipeline50_boundary_v1",
+    "actual_human_stop": true,
+    "planned": 50,
+    "closed": 16,
+    "interrupted": 2,
+    "unstarted": 32,
+    "closed_stage_counts": {
+      "source_complete_budget_native": 11,
+      "replay_encoding_native_passed": 10,
+      "public_passed": 1,
+      "factual_passed": 0,
+      "all_measured_checks_passed": 0
+    },
+    "saved_provider_journal_costs": {
+      "requests": 854,
+      "responses": 854,
+      "costed_responses": 854,
+      "uncosted_responses": 0,
+      "non_success_responses": 0,
+      "unknown_requests": 0,
+      "prompt_tokens": 9834254,
+      "completion_tokens": 245743,
+      "reported_reasoning_tokens_included_in_completion": 44920,
+      "missing_response_ids": 0,
+      "unique_response_ids": 854,
+      "duplicate_response_ids": 0
+    },
+    "journal_errors": [],
+    "complete_cost": true,
+    "qualification_records": 0,
+    "full_exact_source_semantic_audit_completed": false,
+    "boundary_is_not_complete50_yield_or_a_method_comparison": true,
+    "old_complete_only_reader_executed": false,
+    "new_model_native_fixture_calls": 0,
+    "permanent_no_sft_export_or_later_promotion": true,
+    "whole_wall_seconds": 0.9876165010500699
+  },
+  "decision": "cancel_current_pipeline_and_redesign",
   "training_qualified_records": 0,
   "execution_registration_sha256": "3fe8de407a33ab82da6aae5b8dd46fd68453bf9560448d80c565a6604ebc5b0b",
   "execution_input_pins": 823,
@@ -25,6 +62,18 @@
   "completed_analysis_prepared_only": {
     "reader_sha256": "6ae2c3d9f58ee1937c77d834b72834f908ced45e9c9727ab408bf7c150de660b",
     "preparer_sha256": "7cc7ddcfc6273d9665142b74c547d50fcf9af04daa185e12ae7ee80bc6681b91",
-    "registered_or_executed": false
+    "registered_or_executed": false,
+    "must_not_execute_on_interrupted_study": true,
+    "reason": "The all50 completion precondition is unsatisfied; a new aborted-boundary inventory ran once instead."
+  },
+  "stop_evidence": {
+    "human_stop_request": "a9252c163c2fabfc8baec7b6820fcbf05ebfc9791947a451855d875f92b1b753",
+    "human_stop_result": "feb0ce6f81a04639370ac9cf155a3cd8fa3b2905c02193a8f2917d27af2c5d9d",
+    "controller_exit": "e5d06185a1a698378546a56d91ef78fa1d149d440ea9de58e838682ea4b666ec",
+    "owned_cleanup": "df8e0e2504b2f5b4333a3007ee4c7ae7700f6356484940a9d0d013d99a69338c",
+    "outer_exit": "0c7e2ce414fb5c2e285ad5844db42e6eb964165f03905e04022d5037c4b61ae0",
+    "boundary_registration": "a6a6983daed6457d8013b574dfaf6ed0dce03f101bea694068b4702b96930ecc",
+    "boundary_result": "91c44d300768d23bc33c66d57a4ccb3844d7bf633be71376b989b78479fddbe6",
+    "boundary_completed": "f7b57d18f98b590dabb1ef7913e70806b287833a612cd5f64c0850838afa86e4"
   }
 }

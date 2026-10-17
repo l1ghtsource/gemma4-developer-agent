@@ -298,25 +298,34 @@ data-only context inventory failed on decoding the saved message-list request; i
 separately registered v2 succeeded without changing original answers or targets.
 Whole-context semantic inspection remains explicitly pending.
 
-The latest direct human instruction requests a50-task measurement of the current
-pipeline, followed by trace inspection, and conditionally1000-task collection and
-SFT if yield and actual data quality justify it. The new [378 pilot](../../experiments/2026-10-17_378_current-guided-pipeline50/experiment.md)
-freezes the existing joint full-reference teacher and source25 reviews on50
-hash-selected original training1000 tasks spanning50 repositories. All generation is
-fresh; two sampled tasks overlap earlier diagnostic cohorts and remain development
-exposed. No solver or quality policy changes during the pilot. Report budget/native,
-replay, public/factual and all-measured-check yield separately over50, whole retained
-reasoning, costs and uncertainty. A working scale signal is25/50 measured passes
-with no serious defects in their inspected traces; this is a research decision rule,
-not a predicted500-record yield. The pilot remains permanently quarantined because
-strict calibration and other full-factory admission requirements are unpassed or
-unassessed. Conditional scale/training follow-up depends on real qualified data and
-all outstanding gates; neither is launched by this pilot. If traces or yield are
-poor, use the recorded primary P2T, SWE-Gym, SWE-smith, SWE-Prime and SWE-Master
-mechanisms for a new frozen method comparison, preserving this control and every
-failed outcome. The latest instruction authorizes this bounded current-method
-measurement independently of the unfinished377 semantic decision; no old record
-is promoted and no quality gate is waived.
+The latest direct human instruction stops the existing pipeline and requests a
+substantive redesign. Pilot378 is terminated once at its actual boundary:16 closed,
+2 interrupted and32 unstarted tasks. The saved-data boundary inventory records11
+complete budget/native sources,10 replay/encoding/native paths,1 public pass and0
+factual or combined passes among the16 closed outcomes. All854 saved requests have
+costed responses; full source/semantic audit is not claimed. Preserve the experiment,
+raw partials, two owned-container emergency cleanups and all unstarted tasks. Never
+restart378 or enter its old complete-only analysis helper. No scale/training decision
+can be derived from this interrupted pilot.
+
+The new core uses public-only actor candidates with private whole-pair selection
+before execution. The actor never sees the reference, selector instructions or
+rejected responses; the curator may choose a generated reasoning/action pair or
+reject both, but cannot rewrite either. See the
+[component contract](../../src/gemma4_agent/trajectories/README.md#public-candidate-curation).
+Complete engineering and local validation, then freeze source and run a new official
+CPU/tokenizer/selector-wire proof before a new small registered model/native study.
+Do not launch another50 or1000 until an actual fresh comparison supports it.
+Strict69/30 and all full-admission requirements remain unwaived. The377 whole-context
+semantic decision remains pending; engineering does not claim that audit is done.
+
+The interrupted [378 pilot](../../experiments/2026-10-17_378_current-guided-pipeline50/experiment.md)
+owns the fixed cohort, original scale decision rule, actual stop receipts, reached
+stage counts, saved request costs and per-item boundaries. Its conditional scale/SFT
+follow-up is cancelled by the latest direct stop instruction. New method research
+uses fresh generation and a new registration; no completed raw record is an input
+or a future qualified record. P2T, SWE-Gym and the other registered primary sources
+inform concrete mechanisms, not an assumed SOTA result or population yield.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes
 with zero qualified records. Native-positive families across retries were3/6 versus2/6,
