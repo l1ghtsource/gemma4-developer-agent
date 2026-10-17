@@ -53,7 +53,11 @@ async def diagnose_guided_native_task(
     *,
     native_preparation: NativePreparationProfile = "legacy",
     source_method: Literal[
-        "joint", "online_handoff_v1", "online_handoff_v2", "prospective_action_guidance_v1"
+        "joint",
+        "online_handoff_v1",
+        "online_handoff_v2",
+        "prospective_action_guidance_v1",
+        "bound_action_guidance_v1",
     ] = "joint",
     source_completion_limit: Literal[8192] | None = None,
 ) -> dict[str, Any]:
@@ -67,11 +71,13 @@ async def diagnose_guided_native_task(
         "online_handoff_v1",
         "online_handoff_v2",
         "prospective_action_guidance_v1",
+        "bound_action_guidance_v1",
     } or (
         source_method != "joint"
         and (settings.teaching_mode != "reference_solution" or source_completion_limit != 8192)
     ):
         raise ValueError("Handoff diagnostics require full reference and the shared8192 source cap")
+    action_guided = source_method in {"prospective_action_guidance_v1", "bound_action_guidance_v1"}
     native_preparation = preparation_profile(native_preparation)
     output.mkdir(parents=True, exist_ok=False)
     result: dict[str, Any] = {
@@ -81,9 +87,7 @@ async def diagnose_guided_native_task(
         "source_method": source_method,
         "source_completion_limit": source_completion_limit,
         "source_completion_scope": (
-            "actor_only_separate_private_guide16384"
-            if source_method == "prospective_action_guidance_v1"
-            else "all_source_completions"
+            "actor_only_separate_private_guide16384" if action_guided else "all_source_completions"
         ),
         "native_preparation_profile": native_preparation,
         "diagnostic_only": True,
@@ -138,15 +142,24 @@ async def diagnose_guided_native_task(
             builder_policy = (
                 policies
                 / (
-                    "action_guide.md"
-                    if source_method == "prospective_action_guidance_v1"
+                    "bound_action_guide.md"
+                    if source_method == "bound_action_guidance_v1"
+                    else "action_guide.md"
+                    if action_guided
                     else "construction_builder.md"
                     if source_method == "online_handoff_v2"
                     else "handoff_builder.md"
                 )
             ).read_text()
-            if source_method == "prospective_action_guidance_v1":
-                actor_policy = (policies / "action_guided_actor.md").read_text()
+            if action_guided:
+                actor_policy = (
+                    policies
+                    / (
+                        "bound_action_actor.md"
+                        if source_method == "bound_action_guidance_v1"
+                        else "action_guided_actor.md"
+                    )
+                ).read_text()
             if not isinstance(hint, ReferenceSolutionHint) or not config.teacher_tokenizer:
                 raise ValueError(
                     "Handoff requires its complete reference and actual teacher tokenizer"
@@ -186,7 +199,7 @@ async def diagnose_guided_native_task(
                     await asyncio.to_thread(
                         sandbox.prepare, container, profile.get("prepare_commands", [])
                     )
-                    if source_method == "prospective_action_guidance_v1":
+                    if action_guided:
                         from gemma4_agent.trajectories.action_guidance_rollout import (
                             action_guidance_rollout,
                         )
@@ -212,6 +225,11 @@ async def diagnose_guided_native_task(
                             tokenizer,
                             teacher_tokenizer,
                             teaching_hint=hint,
+                            action_binding=(
+                                "current_proposal_v1"
+                                if source_method == "bound_action_guidance_v1"
+                                else "advisory"
+                            ),
                         )
                     elif source_method != "joint":
                         from gemma4_agent.trajectories.teaching_handoff_rollout import (
@@ -260,7 +278,7 @@ async def diagnose_guided_native_task(
                 if not generated["error"]:
                     messages = json.loads((directory / "messages.json").read_text())
                     tools = json.loads((directory / "declared-tools.json").read_text())
-                    if source_method == "prospective_action_guidance_v1":
+                    if action_guided:
                         from gemma4_agent.trajectories.action_guidance_rollout import (
                             audit_guided_action_generation,
                         )
@@ -284,6 +302,11 @@ async def diagnose_guided_native_task(
                             directory,
                             tokenizer,
                             teacher_tokenizer,
+                            action_binding=(
+                                "current_proposal_v1"
+                                if source_method == "bound_action_guidance_v1"
+                                else "advisory"
+                            ),
                         )
                         write_json(directory / "action-guidance-audit.json", proof)
                     elif source_method != "joint":

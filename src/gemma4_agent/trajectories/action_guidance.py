@@ -5,6 +5,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from jsonschema import Draft202012Validator, SchemaError, ValidationError
 from pydantic import ConfigDict, Field
 
 from gemma4_agent.trajectories.agent import TOOLS
@@ -19,6 +20,7 @@ from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, requ
 
 GUIDE_COMPLETION_LIMIT = 16384
 ACTOR_COMPLETION_LIMIT = 8192
+type ActionBinding = Literal["advisory", "current_proposal_v1"]
 
 
 class GuidanceEvent(StrictRecord):
@@ -33,7 +35,9 @@ class GuidanceEvent(StrictRecord):
 class ActionGuidanceLedger(StrictRecord):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    schema_version: Literal["prospective_action_guidance_v1"] = "prospective_action_guidance_v1"
+    schema_version: Literal["prospective_action_guidance_v1", "bound_action_guidance_v1"] = (
+        "prospective_action_guidance_v1"
+    )
     public_prefix: list[dict[str, Any]] = Field(min_length=2, max_length=2)
     public_tools: list[dict[str, Any]] = Field(min_length=2, max_length=len(TOOLS))
     private_hint: ReferenceSolutionHint
@@ -62,6 +66,8 @@ def new_action_guidance(
     hint: ReferenceSolutionHint,
     guide_policy: str,
     actor_policy: str,
+    *,
+    action_binding: ActionBinding = "advisory",
 ) -> ActionGuidanceLedger:
     """Bind the private action guide to the original task without executing a proposal."""
     require_hint_task(hint, task)
@@ -70,7 +76,14 @@ def new_action_guidance(
         != hint.reference_patch_sha256
     ):
         raise ValueError("Private guide reference bytes differ from their declared digest")
+    if action_binding not in {"advisory", "current_proposal_v1"}:
+        raise ValueError("Unknown closed action-guidance binding")
     ledger = ActionGuidanceLedger(
+        schema_version=(
+            "bound_action_guidance_v1"
+            if action_binding == "current_proposal_v1"
+            else "prospective_action_guidance_v1"
+        ),
         public_prefix=public_prefix(task, policy),
         public_tools=deepcopy(tools),
         private_hint=hint,
@@ -102,6 +115,58 @@ def _finite(value: Any) -> bool:
     if isinstance(value, list):
         return all(_finite(v) for v in value)
     return True
+
+
+def _inline_schema(value: Any) -> None:
+    if isinstance(value, dict):
+        if any(key in value for key in ["$ref", "$dynamicRef", "$recursiveRef"]):
+            raise ValueError("Bound action requires an inline existing SDK argument schema")
+        for child in value.values():
+            _inline_schema(child)
+    elif isinstance(value, list):
+        for child in value:
+            _inline_schema(child)
+
+
+def bound_action_tool(tools: list[dict[str, Any]], proposal: dict[str, str]) -> dict[str, Any]:
+    """Narrow a private request to one validated SDK action; never alter public declarations."""
+    matches = [tool for tool in tools if tool["function"]["name"] == proposal["name"]]
+    if len(matches) != 1:
+        raise ValueError("Bound proposal has no unique original SDK function")
+    arguments = json.loads(
+        proposal["arguments"], object_pairs_hook=_unique, parse_constant=_nonfinite
+    )
+    if not isinstance(arguments, dict) or not _finite(arguments):
+        raise ValueError("Bound proposal requires one finite original JSON object")
+    schema = matches[0]["function"]["parameters"]
+    _inline_schema(schema)
+    try:
+        Draft202012Validator.check_schema(schema)
+        Draft202012Validator(schema).validate(arguments)
+    except (SchemaError, ValidationError) as exc:
+        raise ValueError("Bound proposal does not satisfy its original SDK schema") from exc
+    tool = deepcopy(matches[0])
+    tool["function"]["strict"] = True
+    tool["function"]["parameters"] = {
+        "type": "object",
+        "properties": {key: {"enum": [value]} for key, value in arguments.items()},
+        "required": list(arguments),
+        "additionalProperties": False,
+    }
+    return tool
+
+
+def _same_proposed_action(actual: dict[str, Any], proposal: dict[str, str] | None) -> bool:
+    if proposal is None or actual["name"] != proposal["name"]:
+        return False
+    values = [
+        json.loads(value["arguments"], object_pairs_hook=_unique, parse_constant=_nonfinite)
+        for value in [actual, proposal]
+    ]
+    # JSON serialization preserves boolean/numeric/string types unlike Python ==.
+    return json.dumps(values[0], sort_keys=True, allow_nan=False) == json.dumps(
+        values[1], sort_keys=True, allow_nan=False
+    )
 
 
 def _message(response: dict[str, Any], names: set[str], *, final: bool) -> dict[str, Any]:
@@ -207,6 +272,12 @@ def guidance_view(ledger: ActionGuidanceLedger) -> GuidanceView:
             proposal = {"name": function["name"], "arguments": original["arguments"]}
             phase = "actor"
         else:
+            if (
+                ledger.schema_version == "bound_action_guidance_v1"
+                and not final
+                and not _same_proposed_action(actual["tool_calls"][0]["function"], proposal)
+            ):
+                raise ValueError("Actual actor action differs from the current bound proposal")
             actor_turns += 1
             actor_tokens += used
             messages.append(deepcopy(actual))
@@ -259,6 +330,11 @@ def guidance_request(
         remaining = GUIDE_COMPLETION_LIMIT - view.guide_completion_tokens
         if not remaining or view.guide_calls >= 60:
             raise ValueError("Private guide budget exhausted without fallback")
+        private_tools = deepcopy(ledger.public_tools)
+        bound = ledger.schema_version == "bound_action_guidance_v1"
+        if bound:
+            for tool in private_tools:
+                tool["function"]["strict"] = True
         return {
             "model": config.model,
             "messages": [
@@ -275,8 +351,8 @@ def guidance_request(
                     ),
                 },
             ],
-            "tools": deepcopy(ledger.public_tools),
-            "tool_choice": "auto",
+            "tools": private_tools,
+            "tool_choice": "required" if bound else "auto",
             "parallel_tool_calls": False,
             "temperature": 0.1,
             "max_tokens": min(2048, remaining),
@@ -303,6 +379,12 @@ def guidance_request(
             + "\nPrivate prospective action suggestion:\n"
             + json.dumps(view.proposal, ensure_ascii=False)
         )
+        if ledger.schema_version == "bound_action_guidance_v1":
+            request["tools"] = [bound_action_tool(ledger.public_tools, view.proposal)]
+            request["tool_choice"] = {
+                "type": "function",
+                "function": {"name": view.proposal["name"]},
+            }
     return request
 
 
@@ -364,7 +446,7 @@ def audit_action_guidance(
     view = guidance_view(before)
     if view.phase != "finished":
         raise ValueError("Guidance source is incomplete")
-    return {
+    proof = {
         "schema": "prospective_action_guidance_audit_v1",
         "actor_turns": view.actor_turns,
         "sdk_actions": sum(e.phase == "result" for e in ledger.events),
@@ -378,3 +460,8 @@ def audit_action_guidance(
         "fresh_replay_native_mask_stop_budget_and_full_quality_gates_required": True,
         "training_qualified": False,
     }
+    if ledger.schema_version == "bound_action_guidance_v1":
+        proof["schema"] = "bound_action_guidance_audit_v1"
+        proof["every_actual_actor_call_matches_current_private_proposal"] = True
+        proof["action_conditioned_reasoning_not_independent_action_selection"] = True
+    return proof

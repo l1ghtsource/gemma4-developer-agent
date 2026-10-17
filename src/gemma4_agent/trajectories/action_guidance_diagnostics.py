@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from typing import Any, Literal
 
+from gemma4_agent.trajectories.action_guidance import ActionBinding
 from gemma4_agent.trajectories.contracts import digest, write_json
 from gemma4_agent.trajectories.guided_diagnostics import (
     diagnose_guided_native_task,
@@ -13,10 +14,16 @@ from gemma4_agent.trajectories.native_preparation import preparation_profile
 from gemma4_agent.trajectories.natural import NaturalSettings
 from gemma4_agent.trajectories.natural_report import natural_provider_cost
 
-type ActionGuidanceMethod = Literal["joint", "prospective_action_guidance_v1"]
+type ActionGuidanceMethod = Literal[
+    "joint", "prospective_action_guidance_v1", "bound_action_guidance_v1"
+]
 ACTION_GUIDANCE_METHODS: tuple[ActionGuidanceMethod, ...] = (
     "joint",
     "prospective_action_guidance_v1",
+)
+BOUND_ACTION_GUIDANCE_METHODS: tuple[ActionGuidanceMethod, ...] = (
+    "joint",
+    "bound_action_guidance_v1",
 )
 
 
@@ -30,7 +37,10 @@ async def diagnose_action_guidance_quality_task(
 ) -> dict[str, Any]:
     """Measure one fresh source method with all quality stages; never admit a record."""
     require_guided_diagnostic_settings(settings)
-    if method not in ACTION_GUIDANCE_METHODS or settings.teaching_mode != "reference_solution":
+    if (
+        method not in {*ACTION_GUIDANCE_METHODS, *BOUND_ACTION_GUIDANCE_METHODS}
+        or settings.teaching_mode != "reference_solution"
+    ):
         raise ValueError(
             "Action guidance comparison supports only its two frozen full-reference methods"
         )
@@ -47,7 +57,11 @@ async def diagnose_action_guidance_quality_task(
         source_completion_limit=8192,
     )
     result: dict[str, Any] = {
-        "schema": "quarantined_prospective_action_guidance_quality_v1",
+        "schema": (
+            "quarantined_bound_action_guidance_quality_v1"
+            if method == "bound_action_guidance_v1"
+            else "quarantined_prospective_action_guidance_quality_v1"
+        ),
         "instance_id": task["instance_id"],
         "source_method": method,
         "source": source,
@@ -93,12 +107,23 @@ async def diagnose_action_guidance_quality_task(
     return result
 
 
-async def run_action_guidance_quality(root: Path, output: Path, policies: Path) -> None:
+async def run_action_guidance_quality(
+    root: Path, output: Path, policies: Path, *, action_binding: ActionBinding = "advisory"
+) -> None:
     """Run one frozen source-order comparison; no historical records or full-factory admission."""
     registration = json.loads((output / "registration.json").read_bytes())
+    if action_binding not in {"advisory", "current_proposal_v1"}:
+        raise ValueError("Unknown closed action-guidance comparison")
+    bound = action_binding == "current_proposal_v1"
+    methods = BOUND_ACTION_GUIDANCE_METHODS if bound else ACTION_GUIDANCE_METHODS
+    scope = (
+        "quarantined_bound_action_guidance_comparison"
+        if bound
+        else "quarantined_prospective_action_guidance_comparison"
+    )
     if (
-        registration["scope"] != "quarantined_prospective_action_guidance_comparison"
-        or registration["source_methods"] != list(ACTION_GUIDANCE_METHODS)
+        registration["scope"] != scope
+        or registration["source_methods"] != list(methods)
         or registration["diagnostic_only"] is not True
         or registration["training_export_authorized"] is not False
         or registration["no_later_promotion"] is not True
@@ -107,11 +132,13 @@ async def run_action_guidance_quality(root: Path, output: Path, policies: Path) 
         or registration["guide_completion_limit"] != 16384
         or registration["guide_response_tokens"] != 2048
         or registration["guide_call_limit"] != 60
+        or (bound and registration.get("actor_action_binding") != "current_proposal_v1")
+        or (bound and registration.get("guide_tool_choice") != "required_strict")
+        or (bound and registration.get("actor_tool_choice") != "named_strict_bound")
     ):
         raise ValueError(
             "Action guidance comparison registration changed its methods or quarantine contract"
         )
-    methods = ACTION_GUIDANCE_METHODS
     preparation_profile(registration["native_preparation_profile"])
     pins = registration["source_hashes"]
     for name, expected in pins.items():
@@ -180,7 +207,11 @@ async def run_action_guidance_quality(root: Path, output: Path, policies: Path) 
     write_json(
         output / "summary.json",
         {
-            "schema": "quarantined_prospective_action_guidance_summary_v1",
+            "schema": (
+                "quarantined_bound_action_guidance_summary_v1"
+                if bound
+                else "quarantined_prospective_action_guidance_summary_v1"
+            ),
             "complete": len(outcomes) == 2 * len(ids),
             "planned_task_method_outcomes": 2 * len(ids),
             "source_methods": list(methods),

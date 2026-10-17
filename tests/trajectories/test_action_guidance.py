@@ -13,6 +13,7 @@ import pytest
 from gemma4_agent.trajectories import action_guidance_rollout as route
 from gemma4_agent.trajectories.action_guidance import (
     audit_action_guidance,
+    bound_action_tool,
     guidance_request,
     guidance_view,
     new_action_guidance,
@@ -287,6 +288,7 @@ def mock_route(
     s.requests, s.executed = [], []
     s.contexts = s.stopped = 0
     s.failure = None
+    s.binding = "advisory"
     s.ctx = SimpleNamespace(patch_submitted=False, submitted_patch=None)
     s.patch = "diff --git a/module.py b/module.py\n--- a/module.py\n+++ b/module.py\n@@ -1 +1 @@\n-return 1\n+return 2\n"
 
@@ -347,6 +349,17 @@ def mock_route(
             response(None, "a3", thinking=thought, content="Original final answer. " * 20),
         ]
         raw = payloads[i]
+        if s.binding == "current_proposal_v1" and i == 0:
+            raw = response(
+                "read_file",
+                "g0",
+                thinking="PRIVATE_GUIDE_REASONING",
+                content="PRIVATE_GUIDE_CONTENT",
+            )
+        if s.failure == "bound_drift" and i == 1:
+            raw = response("run_command", "a0", thinking=thought)
+        if s.failure == "guide_prose" and i == 0:
+            raw = response(None, "g0", content="Here is a suggested command, not an SDK call.")
         if s.failure == "zero_native" and i in [1, 3, 5, 6]:
             raw["choices"][0]["message"]["reasoning_content"] = ""
         if s.failure == "private_claim" and i == 1:
@@ -398,6 +411,7 @@ def rollout(s: SimpleNamespace) -> dict[str, Any]:
             s.tokenizer,
             s.tokenizer,
             teaching_hint=s.ledger.private_hint,
+            action_binding=s.binding,
         )
     )
 
@@ -414,6 +428,7 @@ def audit(s: SimpleNamespace) -> dict[str, Any]:
         s.directory,
         s.tokenizer,
         s.tokenizer,
+        action_binding=s.binding,
     )
 
 
@@ -440,6 +455,203 @@ def test_mocked_online_actor_executes_its_own_actions_once_with_every_provider_b
     assert proof["private_guide_completion_tokens"] == 30
     assert not summary["accepted"]
     assert not proof["training_qualified"]
+
+
+@pytest.fixture
+def bound_guided(guided: SimpleNamespace) -> SimpleNamespace:
+    s = guided
+    s.ledger = new_action_guidance(
+        s.task,
+        s.ledger.public_prefix[0]["content"],
+        s.ledger.public_tools,
+        s.ledger.private_hint,
+        s.ledger.guide_policy,
+        s.ledger.actor_policy,
+        action_binding="current_proposal_v1",
+    )
+    return s
+
+
+def test_bound_request_uses_one_strict_named_action_without_changing_public_tools(
+    bound_guided: SimpleNamespace,
+) -> None:
+    s = bound_guided
+    public = deepcopy(s.ledger.public_tools)
+    first = guidance_request(s.config, s.settings, s.ledger)
+    assert first["tool_choice"] == "required"
+    assert all(t["function"]["strict"] for t in first["tools"])
+    raw_args = '{ "command": "printf \\u03b1\\r\\n" }'
+    generate(s, response("run_command", "guide-bound", arguments=raw_args))
+    request = guidance_request(s.config, s.settings, s.ledger)
+    assert request["tool_choice"] == {"type": "function", "function": {"name": "run_command"}}
+    assert len(request["tools"]) == 1
+    function = request["tools"][0]["function"]
+    assert function["strict"]
+    assert function["parameters"] == {
+        "type": "object",
+        "properties": {"command": {"enum": ["printf \u03b1\r\n"]}},
+        "required": ["command"],
+        "additionalProperties": False,
+    }
+    assert s.ledger.public_tools == public
+    assert guidance_view(s.ledger).proposal == {"name": "run_command", "arguments": raw_args}
+    assert len(guidance_view(s.ledger).messages) == 2
+
+
+@pytest.mark.parametrize(
+    ("proposed", "actual"),
+    [
+        ('{ "command": "check" }', '{"command":"check"}'),
+        ('{"a":1,"b":false}', '{"b":false,"a":1}'),
+        ('{"command":"\\u03b1\\r\\n"}', '{"command":"\u03b1\\r\\n"}'),
+        ('{"x":[1,null,{"y":"ok"}]}', '{ "x": [1, null, {"y": "ok"}] }'),
+    ],
+)
+def test_bound_actor_preserves_decoded_values_with_original_native_fields(
+    bound_guided: SimpleNamespace, proposed: str, actual: str
+) -> None:
+    s = bound_guided
+    generate(s, response("run_command", "g", arguments=proposed))
+    payload = response(
+        "run_command",
+        "a",
+        arguments=actual,
+        thinking="Actual online diagnosis.",
+        content="A check.",
+    )
+    before = deepcopy(payload)
+    generate(s, payload)
+    assert payload == before
+    assert guidance_view(s.ledger).messages[-1]["reasoning_content"] == "Actual online diagnosis."
+    assert s.ledger.events[-1].response == payload
+    assert guidance_view(s.ledger).phase == "result"
+
+
+@pytest.mark.parametrize(
+    ("name", "arguments"),
+    [
+        ("read_file", '{"x":1}'),
+        ("run_command", '{"x":2}'),
+        ("run_command", '{"x":1.0}'),
+        ("run_command", '{"x":true}'),
+        ("run_command", '{"x":"1"}'),
+        ("run_command", '{"x":null}'),
+        ("run_command", '{"x":1,"extra":0}'),
+    ],
+)
+def test_bound_actor_cannot_replace_the_function_or_change_argument_types_values_or_keys(
+    bound_guided: SimpleNamespace, name: str, arguments: str
+) -> None:
+    s = bound_guided
+    generate(s, response("run_command", "g", arguments='{"x":1}'))
+    before = s.ledger.model_dump()
+    with pytest.raises(ValueError, match="differs from the current bound proposal"):
+        generate(s, response(name, "a", arguments=arguments))
+    assert s.ledger.model_dump() == before
+    assert guidance_view(s.ledger).phase == "actor"
+
+
+@pytest.mark.parametrize("arguments", ["{}", '{"command":1}', '{"command":"x","extra":0}'])
+def test_bound_proposal_must_first_satisfy_the_original_sdk_argument_schema(arguments: str) -> None:
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "run_command",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"command": {"type": "string"}},
+                    "required": ["command"],
+                    "additionalProperties": False,
+                },
+            },
+        }
+    ]
+    with pytest.raises(ValueError, match="original SDK schema"):
+        bound_action_tool(tools, {"name": "run_command", "arguments": arguments})
+
+
+@pytest.mark.parametrize("reference", ["#/local", "https://unavailable.invalid/schema"])
+def test_bound_schema_validation_has_no_reference_resolution_path(reference: str) -> None:
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "run_command",
+                "parameters": {
+                    "type": "object",
+                    "$ref": reference,
+                },
+            },
+        }
+    ]
+    with pytest.raises(ValueError, match="inline existing SDK"):
+        bound_action_tool(tools, {"name": "run_command", "arguments": "{}"})
+
+
+@pytest.mark.parametrize("change", ["name", "schema", "strict", "choice"])
+def test_bound_private_wire_cannot_silently_relax_the_current_proposal(
+    bound_guided: SimpleNamespace, change: str
+) -> None:
+    s = bound_guided
+    generate(s, response("run_command", "g", arguments='{"command":"check"}'))
+    request = guidance_request(s.config, s.settings, s.ledger)
+    if change == "name":
+        request["tools"][0]["function"]["name"] = "read_file"
+    elif change == "schema":
+        request["tools"][0]["function"]["parameters"] = {"type": "object"}
+    elif change == "strict":
+        request["tools"][0]["function"]["strict"] = False
+    else:
+        request["tool_choice"] = "auto"
+    with pytest.raises(ValueError, match="exact task/prefix/proposal"):
+        record_guidance_response(
+            s.config,
+            s.settings,
+            s.ledger,
+            request,
+            response("run_command", "a", arguments='{"command":"check"}'),
+        )
+
+
+def test_mocked_bound_route_keeps_native_fields_final_and_independent_sdk_provider_audit(
+    mock_route: SimpleNamespace,
+) -> None:
+    s = mock_route
+    s.binding = "current_proposal_v1"
+    result = rollout(s)
+    assert result["error"] is None
+    assert result["method"] == "bound_action_guidance_v1"
+    assert s.executed == ["read_file", "edit_file", "submit_patch"]
+    assert s.contexts == s.stopped == 1
+    proof = audit(s)
+    assert proof["every_actual_actor_call_matches_current_private_proposal"]
+    assert proof["all_actor_fields_and_actual_actions_results_retained"]
+    assert proof["actor_turns"] == 4
+    assert proof["guide_calls"] == 3
+    assert s.requests[0]["tool_choice"] == "required"
+    assert s.requests[1]["tool_choice"]["function"]["name"] == "read_file"
+    final = s.requests[-1]
+    assert "Private prospective action suggestion" not in final["messages"][0]["content"]
+    assert not final.get("tools")
+    assert not proof["training_qualified"]
+
+
+@pytest.mark.parametrize("failure", ["bound_drift", "guide_prose", "zero_native"])
+def test_mocked_bound_route_never_dispatches_a_changed_call_or_repairs_missing_thinking(
+    mock_route: SimpleNamespace, failure: str
+) -> None:
+    s = mock_route
+    s.binding, s.failure = "current_proposal_v1", failure
+    result = rollout(s)
+    assert result["error"]
+    assert not result["training_qualified"]
+    assert s.contexts == s.stopped == 1
+    if failure != "zero_native":
+        assert s.executed == []
+        assert len(s.requests) == (2 if failure == "bound_drift" else 1)
+    else:
+        assert s.executed == ["read_file", "edit_file", "submit_patch"]
 
 
 @pytest.mark.parametrize("failure", ["zero_native", "private_claim", "usage", "context"])

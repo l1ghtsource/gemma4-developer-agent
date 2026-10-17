@@ -250,12 +250,14 @@ Complete budget/native sources are5/6 joint versus0/6 candidate; all5 joint repl
 checks pass but full quality is0/6 each. All940 calls are known. Correct proposed
 literal edits can be changed or repeatedly ignored by the actor, while context and
 control failures add losses. Reject advisory guidance as the collection winner.
-Next, specify and implement a closed current-proposal/actual-actor-action binding,
-with genuine native reasoning before real execution and no guide dispatch, response
+The new closed current-proposal/actual-actor-action binding is now implemented with
+33 new behavioral cases; local2764 tests pass with3skips and split checks pass.
+It retains native reasoning before real execution, with no guide dispatch, response
 rewrite or fallback. This changes action-selection freedom and may teach less
 independent diagnosis; preserve substantive reasoning quality and every strict69/30
-and other admission requirement. A new frozen serving/route/encoding proof must
-precede any fresh bounded comparison. No completed record is reused or promoted;
+and other admission requirement. Freeze the new source and verify its actual GLM
+structural tool-call grammar, contexts, route/encoding/masks before any fresh bounded
+comparison. No new model/native comparison has started. No completed record is reused or promoted;
 qualified corpus remains0 and training remains unauthorized.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes

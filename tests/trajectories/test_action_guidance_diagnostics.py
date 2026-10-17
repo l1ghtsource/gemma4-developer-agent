@@ -89,7 +89,9 @@ def diagnostic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespa
     return state
 
 
-@pytest.mark.parametrize("method", ["joint", "prospective_action_guidance_v1"])
+@pytest.mark.parametrize(
+    "method", ["joint", "prospective_action_guidance_v1", "bound_action_guidance_v1"]
+)
 def test_source_method_routes_are_fixed_and_quality_cannot_promote_raw_outputs(
     diagnostic: SimpleNamespace,
     method: subject.ActionGuidanceMethod,
@@ -151,13 +153,23 @@ def test_quality_cannot_rewrite_the_fresh_original_source(diagnostic: SimpleName
         )
 
 
-@pytest.mark.parametrize("methods", [subject.ACTION_GUIDANCE_METHODS])
+@pytest.mark.parametrize(
+    "methods", [subject.ACTION_GUIDANCE_METHODS, subject.BOUND_ACTION_GUIDANCE_METHODS]
+)
 def test_controller_keeps_both_methods_first_source_order_and_global_worker_bound(
     diagnostic: SimpleNamespace,
     monkeypatch: pytest.MonkeyPatch,
     methods: tuple[subject.ActionGuidanceMethod, ...],
 ) -> None:
     f = diagnostic
+    bound = methods == subject.BOUND_ACTION_GUIDANCE_METHODS
+    if bound:
+        f.registration.update(
+            scope="quarantined_bound_action_guidance_comparison",
+            actor_action_binding="current_proposal_v1",
+            guide_tool_choice="required_strict",
+            actor_tool_choice="named_strict_bound",
+        )
     f.registration["source_methods"] = list(methods)
     (f.output / "registration.json").write_text(json.dumps(f.registration))
     active = peak = 0
@@ -178,7 +190,14 @@ def test_controller_keeps_both_methods_first_source_order_and_global_worker_boun
         }
 
     monkeypatch.setattr(subject, "diagnose_action_guidance_quality_task", collect)
-    asyncio.run(subject.run_action_guidance_quality(f.root, f.output, f.policies))
+    asyncio.run(
+        subject.run_action_guidance_quality(
+            f.root,
+            f.output,
+            f.policies,
+            action_binding="current_proposal_v1" if bound else "advisory",
+        )
+    )
     assert peak == 2
     rows = json.loads((f.output / "outcomes.json").read_bytes())
     assert [(row["instance_id"], row["source_method"]) for row in rows] == [
@@ -216,4 +235,36 @@ def test_changed_registration_is_refused_before_any_source_call(
     (f.output / "registration.json").write_text(json.dumps(f.registration))
     with pytest.raises(ValueError, match=r"registration|workers|source-order"):
         asyncio.run(subject.run_action_guidance_quality(f.root, f.output, f.policies))
+    assert f.sources == []
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("actor_action_binding", "advisory"),
+        ("guide_tool_choice", "auto"),
+        ("actor_tool_choice", "auto"),
+        ("source_methods", ["joint", "prospective_action_guidance_v1"]),
+        ("scope", "quarantined_prospective_action_guidance_comparison"),
+    ],
+)
+def test_bound_controller_cannot_relax_its_wire_or_mix_in_the_advisory_profile(
+    diagnostic: SimpleNamespace, field: str, value: Any
+) -> None:
+    f = diagnostic
+    f.registration.update(
+        scope="quarantined_bound_action_guidance_comparison",
+        source_methods=list(subject.BOUND_ACTION_GUIDANCE_METHODS),
+        actor_action_binding="current_proposal_v1",
+        guide_tool_choice="required_strict",
+        actor_tool_choice="named_strict_bound",
+    )
+    f.registration[field] = value
+    (f.output / "registration.json").write_text(json.dumps(f.registration))
+    with pytest.raises(ValueError, match="registration"):
+        asyncio.run(
+            subject.run_action_guidance_quality(
+                f.root, f.output, f.policies, action_binding="current_proposal_v1"
+            )
+        )
     assert f.sources == []

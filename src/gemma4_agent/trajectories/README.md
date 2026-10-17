@@ -1353,7 +1353,9 @@ precede a new real-model/native comparison. Freeze those technical results and a
 fresh bounded experiment before inference.
 This method supplies no training, full1000-scale, publishing or submission authority.
 
-The next closed action-binding design is not implemented or launched. Keep a private
+The diagnostic bound_action_guidance_v1 now implements a closed action-binding
+profile in the same pure ledger/runtime and a separate thin comparison CLI. Its
+official frozen CPU and model/native behavior are not measured. Keep a private
 reference-aware guide and an actor generating native thinking online from the exact
 public prefix plus the current declared privileged action. Require the actor's actual
 existing SDK function and type-preserving decoded argument values to match that
@@ -1362,10 +1364,15 @@ original actor fields/public observations. A mismatch refuses before dispatch;
 neither a guide response nor a rewritten actor call can execute. After actual submit,
 the final request remains unhinted and no later tools are allowed.
 
-The proposed private request may narrow the current existing SDK declaration and
-argument schema to that action. Its real serving grammar, full-context counting and
-original response parsing require fresh frozen CPU proof before inference; support
-must be measured rather than assumed. Public/exported SDK declarations, source and
+The private guide request uses required strict calls on the existing SDK functions.
+The actor request names one existing function and narrows a private declaration to
+per-argument value enums, all proposed keys required and no additional keys. Original
+arguments first validate against the original SDK schema; only inline schemas are
+supported, with no schema-reference resolution. Boolean/number/string values are
+compared with type-preserving JSON serialization. Original public declarations and
+advisory v1 defaults stay unchanged. Its real serving grammar, full-context counting
+and original response parsing require fresh frozen CPU proof before inference;
+support must be measured rather than assumed. Public/exported SDK declarations, source and
 student limits, genuine thinking>=64, final106107, observation masks and admission
 gates stay unchanged. Do not supply reference text, guide rationale or critic/native
 feedback to the actor. No old path becomes an input or receives a new qualification.
@@ -1374,5 +1381,7 @@ This trades free actor action choice for action-conditioned online reasoning. It
 could preserve literal patch details and reduce repeated exploration, but may teach
 less independent action selection or yield rationalization. Useful diagnosis/check
 interpretation/correction must still be assessed; forced tool syntax does not prove
-genuine or correct reasoning. New code/source/provider/SDK/budget/route contracts and
+genuine or correct reasoning. New frozen source/provider/SDK/budget/route proof and
 a separate fresh comparison are required; no semantic or student gain is established.
+Local mocked controls do not establish actual serving grammar support or genuine
+model reasoning.

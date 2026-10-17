@@ -276,7 +276,13 @@ def test_new_preparation_profile_stays_private_and_does_not_qualify_raw_output(
 
 
 @pytest.mark.parametrize(
-    "method", ["online_handoff_v1", "online_handoff_v2", "prospective_action_guidance_v1"]
+    "method",
+    [
+        "online_handoff_v1",
+        "online_handoff_v2",
+        "prospective_action_guidance_v1",
+        "bound_action_guidance_v1",
+    ],
 )
 def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
     raw_diagnostic: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, method: Any
@@ -287,18 +293,21 @@ def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
     f = raw_diagnostic
     config, manifest = subject.validate_inputs(f.root)
     config.teacher_tokenizer = "fixture-teacher-tokenizer"
-    is_prospective = method == "prospective_action_guidance_v1"
+    is_bound = method == "bound_action_guidance_v1"
+    is_prospective = method in {"prospective_action_guidance_v1", "bound_action_guidance_v1"}
     name = (
-        "action_guide.md"
+        "bound_action_guide.md"
+        if is_bound
+        else "action_guide.md"
         if is_prospective
         else "construction_builder.md"
         if method == "online_handoff_v2"
         else "handoff_builder.md"
     )
     if is_prospective:
-        (f.policies / "action_guided_actor.md").write_text(
-            "private action-only proposal instruction"
-        )
+        (
+            f.policies / ("bound_action_actor.md" if is_bound else "action_guided_actor.md")
+        ).write_text("private action-only proposal instruction")
     (f.policies / name).write_text("private explicit handoff policy")
     f.state.handoff = []
     f.state.audits = []
@@ -312,6 +321,7 @@ def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
                 "builder_policy": args[6],
                 "hint": kwargs["teaching_hint"].model_dump(),
                 "method": kwargs.get("method", method),
+                "action_binding": kwargs.get("action_binding"),
             }
         )
         (directory / "messages.json").write_text("[]")
@@ -322,7 +332,13 @@ def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
         return {"error": None, "provider": {"usage_complete": True}, "tool_wall_s": 1.0}
 
     def audit(*args: Any, **kwargs: Any) -> dict[str, Any]:
-        f.state.audits.append({"task": args[2], "method": kwargs.get("method", method)})
+        f.state.audits.append(
+            {
+                "task": args[2],
+                "method": kwargs.get("method", method),
+                "action_binding": kwargs.get("action_binding"),
+            }
+        )
         return {"training_qualified": False, "phase_provenance": "mock"}
 
     monkeypatch.setattr(subject, "validate_inputs", lambda _: (config, manifest))
@@ -353,5 +369,11 @@ def test_raw_guided_dispatch_uses_its_source_auditor_and_never_legacy_lineage(
     assert f.state.calls == []
     assert len(f.state.handoff) == len(f.state.audits) == 1
     assert f.state.handoff[0]["method"] == f.state.audits[0]["method"] == method
+    if is_prospective:
+        assert (
+            f.state.handoff[0]["action_binding"]
+            == f.state.audits[0]["action_binding"]
+            == ("current_proposal_v1" if is_bound else "advisory")
+        )
     assert "PRIVATE_TEST_MARKER" not in json.dumps(f.state.handoff)
     assert not result["training_qualified"]

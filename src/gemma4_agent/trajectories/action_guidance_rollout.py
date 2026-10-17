@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from gemma4_agent.trajectories.action_guidance import (
+    ActionBinding,
     ActionGuidanceLedger,
     audit_action_guidance,
     guidance_request,
@@ -100,6 +101,7 @@ async def action_guidance_rollout(
     teacher_tokenizer: Any,
     *,
     teaching_hint: ReferenceSolutionHint,
+    action_binding: ActionBinding = "advisory",
 ) -> dict[str, Any]:
     """Guide one actual actor from clean base; proposals never dispatch or create observations."""
     require_handoff_budgets(config)
@@ -126,7 +128,13 @@ async def action_guidance_rollout(
         )
         tools = public_tool_declarations(functions)
         ledger = new_action_guidance(
-            public_task, policy, tools, teaching_hint, guide_policy, actor_policy
+            public_task,
+            policy,
+            tools,
+            teaching_hint,
+            guide_policy,
+            actor_policy,
+            action_binding=action_binding,
         )
         if {t["function"]["name"] for t in tools} != set(functions):
             raise ValueError("Guidance declarations differ from the actual SDK executor")
@@ -236,6 +244,8 @@ def audit_guided_action_generation(
     directory: Path,
     tokenizer: Any,
     teacher_tokenizer: Any,
+    *,
+    action_binding: ActionBinding = "advisory",
 ) -> dict[str, Any]:
     """Recompute guide/actor contexts and bind all original messages to provider and SDK journals."""
     require_handoff_budgets(config)
@@ -243,7 +253,9 @@ def audit_guided_action_generation(
         (directory / "private-action-guidance-ledger.json").read_bytes()
     )
     tools = json.loads((directory / "declared-tools.json").read_bytes())
-    expected = new_action_guidance(task, policy, tools, hint, guide_policy, actor_policy)
+    expected = new_action_guidance(
+        task, policy, tools, hint, guide_policy, actor_policy, action_binding=action_binding
+    )
     if ledger.model_copy(update={"events": []}) != expected:
         raise ValueError("Guidance task, hint, policies or tools changed")
     summary = json.loads((directory / "solve.json").read_bytes())
