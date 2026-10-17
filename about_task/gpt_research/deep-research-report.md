@@ -269,7 +269,10 @@ timeout and fallible critic scope/input readings remain separate. Reject this pr
 as the collection winner and retain the strong teacher. The next closed JSON action
 wire/public-read-deferral profile is now implemented with behavioral tests. Its
 projection and native-reasoning contract are specified in the trajectory guide.
-Freeze new source/official CPU proof and fresh registration before inference. Strict
+The first official CPU job preserved a failed exact-action formatting expectation;
+a new per-key-constant schema passed its finite technical route/tokenizer/mask proof.
+The fresh [376 comparison](../../experiments/2026-10-17_376_json-action-quality6/experiment.md)
+is registered for the same first six source-order tasks before inference. Strict
 future69/30 and all other gates remain mandatory. No completed record is reused or promoted;
 qualified corpus remains0 and training remains unauthorized.
 

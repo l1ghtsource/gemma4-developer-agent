@@ -1,0 +1,22 @@
+{
+  "source_methods": [
+    "joint",
+    "json_action_guidance_v1"
+  ],
+  "actor_action_binding": "json_proposal_or_read_v1",
+  "guide_response_format": "original_sdk_json_schema_v1",
+  "actor_response_format": "current_proposal_or_public_read_json_schema_v1",
+  "native_reasoning_only": true,
+  "structural_wire_projection_declared": true,
+  "typed_actor_object_required_before_dispatch": true,
+  "guide_never_executes": true,
+  "no_argument_fill_trim_or_repair": true,
+  "only_existing_read_file_deferral": true,
+  "raw_decoded_provider_object_structural_content_private_native_reasoning_verbatim": true,
+  "no_ordinary_content_byte_identity_claim": true,
+  "actor8192_guide16384_factory_cost_separate": true,
+  "all_quality_gates_still_required": true,
+  "first_complete_budget_double_native_before_quality": true,
+  "permanent_quarantine_even_all_checks_pass": true,
+  "no_training_or_old_record_input_promotion": true
+}

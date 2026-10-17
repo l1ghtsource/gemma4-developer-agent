@@ -1416,8 +1416,18 @@ pins stayed unchanged. Preserve that failed study and its raw expectation. No mo
 or native task ran. A new private schema representation now binds each argument value
 separately, with required original keys and closed extras, instead of a whole-object
 const. This retains the exact runtime typed-value comparison without rewriting actor
-JSON. Its lexical compatibility still needs a new frozen CPU comparison before
-model/native research; the formatter mechanism remains a hypothesis until measured.
+JSON. The new source24 CPU study completed six construction/refusal controls,
+all16 required actor-format expectations, native reasoning/JSON parser separation
+and three mocked routes with actual GLM/Gemma context, encoding, masks and106107.
+Its6246 pins stayed unchanged. A new exploratory compact-inner-object control
+accepts under the whole-object-const representation and refuses under per-key
+default-spaced formatting. This supports a finite lexical-format boundary; the two
+exploratory results were not required gates and do not requalify the failed source23
+expectation. The completed24 data/five guide-format controls are linked without
+rerunning their helpers. All CPU thinking, usage and results are synthetic;16 mocked
+HTTP requests and six mocked SDK actions establish no real model/native quality,
+source authenticity, collection yield or student benefit. Fresh registered method
+research remains necessary; ordinary full-factory admission stays unqualified.
 It uses an explicit JSON response schema to parse one actual actor-selected existing
 SDK function/typed argument object. The guide never executes.
 An execution branch must contain the actor's own complete function/argument values

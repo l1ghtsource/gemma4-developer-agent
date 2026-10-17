@@ -1,0 +1,11 @@
+{
+  "status": "registered_unstarted",
+  "planned_task_method_outcomes": 12,
+  "source_methods": [
+    "joint",
+    "json_action_guidance_v1"
+  ],
+  "complete": false,
+  "measured_results": null,
+  "training_qualified_records": 0
+}
