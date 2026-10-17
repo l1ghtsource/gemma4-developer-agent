@@ -272,8 +272,14 @@ projection and native-reasoning contract are specified in the trajectory guide.
 The first official CPU job preserved a failed exact-action formatting expectation;
 a new per-key-constant schema passed its finite technical route/tokenizer/mask proof.
 The fresh [376 comparison](../../experiments/2026-10-17_376_json-action-quality6/experiment.md)
-is running once on the same first six source-order tasks after its frozen registration. Strict
-future69/30 and all other gates remain mandatory. No completed record is reused or promoted;
+closed all outcomes, owned cleanup, exact-source audit and whole retained-reasoning
+inspection. Reject this JSON profile as the collection winner and retain the strong
+teacher. The next priority is shared assertion classification/evidence routing for
+issue-attributed reports, marked hypotheses and action discourse, alongside purposeful
+reasoning that matches actual actions. Keep real unsupported histories and missing
+checks distinct from fallible critic refusals. Any repair needs a new frozen revision,
+fresh controls and the approved strict69/30 admission contract; no positive-refusal
+exception or old-record repair follows. No completed record is reused or promoted;
 qualified corpus remains0 and training remains unauthorized.
 
 Technical comparisons v12, v15 and v16 each completed all twelve diagnostic outcomes

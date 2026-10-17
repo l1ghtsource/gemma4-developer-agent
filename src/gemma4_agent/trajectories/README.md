@@ -1475,3 +1475,13 @@ decision learning nor useful diagnosis. Freeze the full source/phase/wire/provid
 SDK/native-reasoning/budget contract, run a new official CPU proof, then register a
 fresh bounded comparison before model/native execution. Strict future69/30 and all
 other gates stay mandatory, with no old-record input/promotion or training authority.
+
+The fresh [376 comparison](../../../experiments/2026-10-17_376_json-action-quality6/experiment.md)
+and its independent audits are complete. Reject this profile as the collection
+winner; exact action binding and native thinking preservation do not align rationale
+with execution or establish supported reasoning. Public-read deferral can repeat failed
+reads. The inspection also separates real private-context/action gaps from critic
+overreading of attributed issues, hypotheses and action announcements. Future shared
+review-input repairs require new frozen tests and the approved strict69/30 contract.
+Every completed raw record stays quarantined; this profile is not integrated into
+ordinary full-factory admission.
