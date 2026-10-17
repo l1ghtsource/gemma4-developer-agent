@@ -1,6 +1,6 @@
 # Shared assertion grounding calibration
 
-Status: registered, unstarted. Phase C, critic calibration only. No task, native,
+Status: running once since2026-10-17T04:41:34Z. Phase C, critic calibration only. No task, native,
 expert, training or full1000 collection is part of this comparison.
 
 ## Hypothesis and change
@@ -61,6 +61,13 @@ reevaluated, repaired or promoted. No task/native collection, training or scale
 permission follows from calibration. Qualified corpus remains0.
 
 ## Results
+
+The222-outcome comparison is in progress. Actual registration214c09e0 pins6887
+files; controller3894850/start90364385 and outer launcher3893739/start90364311
+were verified with the registered argv and UID. The preparer verified persistent
+server identity/runtime/health/served root before any model call. The new completed
+analysis reader is prepared and unexecuted; it may enter only after actual full
+closure and owned cleanup.
 
 Pending. Immutable settings, source hashes, CPU proof and authorization are in
 [run.json](run.json) and [config/protocol.json](config/protocol.json). Actual provider

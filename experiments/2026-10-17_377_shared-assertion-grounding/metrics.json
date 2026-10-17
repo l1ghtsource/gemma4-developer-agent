@@ -1,13 +1,67 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-17_377_shared-assertion-grounding",
-  "status": "planned",
+  "status": "running",
   "incomplete": true,
-  "started_at_utc": null,
+  "started_at_utc": "2026-10-17T04:41:34.081785+00:00",
   "finished_at_utc": null,
   "derived": null,
   "paired_comparison": null,
   "decision": "pending",
   "decision_reason": null,
-  "qualified_records": 0
+  "qualified_records": 0,
+  "actual_registration_sha256": "214c09e0abfe90bcce37b6da2c34e080280588a6a538c0aa79d9b21b9baccf7f",
+  "actual_registration_pins": 6887,
+  "actual_dispatch_sha256": "f72326a7e1a5199030bfa69c2c6c356f1644ccaa8b1a223dbc1a51bcde9cf749",
+  "actual_started_sha256": "e96e6dcfe3663ea1e1e982229acb6584aac5eb3b80b9043e77b515fedecb64dd",
+  "actual_owned_processes": [
+    {
+      "name": "launcher",
+      "pid": 3893739,
+      "pgid": 3893739,
+      "start_ticks": "90364311",
+      "argv": [
+        "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+        "-B",
+        "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261014/natural-restart/launch_shared_assertion_grounding_calibration_once_v1.py"
+      ],
+      "uid": 1517
+    },
+    {
+      "name": "preparer",
+      "pid": 3893740,
+      "pgid": 3893740,
+      "start_ticks": "90364313",
+      "argv": [
+        "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+        "-B",
+        "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261014/natural-restart/prepare_shared_assertion_grounding_calibration_v1.py"
+      ],
+      "uid": 1517
+    },
+    {
+      "name": "controller",
+      "pid": 3894850,
+      "pgid": 3894850,
+      "start_ticks": "90364385",
+      "argv": [
+        "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+        "-B",
+        "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261014/natural-restart/shared-assertion-grounding-calibration-v1/controller.py"
+      ],
+      "uid": 1517
+    }
+  ],
+  "actual_settings": {
+    "temperature": 0.1,
+    "reasoning_effort": "low",
+    "completion_tokens_including_reasoning": 32768,
+    "context_tokens": 131072
+  },
+  "outcomes_planned": 222,
+  "completed_analysis_prepared_not_executed": {
+    "reader_sha256": "d724685532482ea539b9b520c182885b0aaa4604c998e838d8a6c62a6a9925bd",
+    "preparer_sha256": "21c1c844a186a069bbb3bc7c6d64370bd4bb792c8b95d93b4bac2103d1d030fb",
+    "registration_and_entry_only_after_actual_full_closure": true
+  }
 }

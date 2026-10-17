@@ -293,7 +293,7 @@ requests are identical; deliberately wrong support can still pass citation consi
 The new [377 calibration](../../experiments/2026-10-17_377_shared-assertion-grounding/experiment.md)
 is registered on the approved exact69/30 contract plus12 new synthetic mechanisms.
 Its actual causal-input preflight finds111 unique cases and0 conflicting labels;
-all222 paired outcomes are unstarted. Existing public review inputs and all vetoes
+the222-outcome comparison is running in one dispatch since04:41:34Z. Existing public review inputs and all vetoes
 remain unchanged. No semantic reliability or task-launch readiness follows from
 these engineering checks.
 
