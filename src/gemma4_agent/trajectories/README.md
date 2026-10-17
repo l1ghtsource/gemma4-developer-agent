@@ -1408,7 +1408,16 @@ separate from those real gaps. Do not retry the same profile or repair its recor
 
 The next diagnostic-only profile, json_action_guidance_v1, is implemented in
 [action_wire.py](action_wire.py) and the shared action-guidance runtime and driver.
-Official frozen CPU proof and a fresh model/native comparison remain pending.
+The first frozen official CPU study completed all24 data controls, then stopped
+when its exact actor edit body was unexpectedly refused by the JSON grammar.
+Five preceding guide-format controls matched;16 later format controls, the native
+reasoning-parser control and all three mocked routes remained unstarted. Its6241
+pins stayed unchanged. Preserve that failed study and its raw expectation. No model
+or native task ran. A new private schema representation now binds each argument value
+separately, with required original keys and closed extras, instead of a whole-object
+const. This retains the exact runtime typed-value comparison without rewriting actor
+JSON. Its lexical compatibility still needs a new frozen CPU comparison before
+model/native research; the formatter mechanism remains a hypothesis until measured.
 It uses an explicit JSON response schema to parse one actual actor-selected existing
 SDK function/typed argument object. The guide never executes.
 An execution branch must contain the actor's own complete function/argument values
@@ -1424,7 +1433,8 @@ Both requests omit native tool declarations/choice and carry an explicit JSON-sc
 response format. Private guide input includes the original SDK declarations; actor
 input includes only its current proposal, temporary policy and read_file parameter
 declaration alongside the complete public prefix. The execution branch constrains
-the entire typed proposed argument object; the read branch uses the original public
+each proposed argument value, requires every original key and closes extra keys;
+the read branch uses the original public
 read_file schema. Private inline SDK schema copies translate nullable, close unknown
 properties and require actual JSON integers rather than integral floats or booleans.
 Original public declarations remain unchanged. Schema references, duplicate JSON

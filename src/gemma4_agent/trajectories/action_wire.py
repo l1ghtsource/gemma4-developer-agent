@@ -130,7 +130,16 @@ def action_wire_schema(
     _validate_arguments(tools, proposal["name"], arguments)
     return {
         "oneOf": [
-            _frame_schema(proposal["name"], {"const": arguments}, "execute_proposal"),
+            _frame_schema(
+                proposal["name"],
+                {
+                    "type": "object",
+                    "properties": {key: {"const": value} for key, value in arguments.items()},
+                    "required": list(arguments),
+                    "additionalProperties": False,
+                },
+                "execute_proposal",
+            ),
             _frame_schema(
                 "read_file", sdk_argument_schema(tools, "read_file"), "read_public_source"
             ),

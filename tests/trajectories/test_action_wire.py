@@ -112,8 +112,29 @@ def test_actor_can_choose_real_read_before_proposed_mutation(
         "read_public_source",
     }
     assert schema["oneOf"][0]["properties"]["arguments"] == {
-        "const": json.loads(proposal["arguments"])
+        "type": "object",
+        "properties": {
+            key: {"const": value} for key, value in json.loads(proposal["arguments"]).items()
+        },
+        "required": list(json.loads(proposal["arguments"])),
+        "additionalProperties": False,
     }
+
+
+def test_current_action_schema_binds_each_value_and_requires_every_original_key(
+    wire_tools: list[dict[str, Any]],
+) -> None:
+    from jsonschema import Draft202012Validator
+
+    args = {"filepath": "a.py", "old_string": " old\r\n", "new_string": " new\r\n"}
+    schema = action_wire_schema(
+        wire_tools, proposal={"name": "edit_file", "arguments": json.dumps(args)}
+    )
+    validator = Draft202012Validator(schema)
+    original = {"operation": "execute_proposal", "function": "edit_file", "arguments": args}
+    assert validator.is_valid(original)
+    for changed in [{"filepath": "a.py"}, {**args, "extra": 0}, {**args, "old_string": "old\r\n"}]:
+        assert not validator.is_valid({**original, "arguments": changed})
 
 
 def test_exact_wire_literals_native_reasoning_and_raw_body_are_preserved(
