@@ -1,11 +1,15 @@
 {
-  "status": "registered_not_launched",
+  "status": "running_once",
   "planned_task_method_outcomes": 12,
-  "completed_task_method_outcomes": 0,
+  "completed_task_method_outcomes": null,
   "source_counts": null,
   "quality_counts": null,
   "cost_total": null,
   "training_qualified_records": 0,
   "no_sft_export": true,
-  "no_later_promotion": true
+  "no_later_promotion": true,
+  "dispatch_at_utc": "2026-10-18T10:07:20.822668+00:00",
+  "actual_started_report_sha256": "b32f1de95bced9abedefd54fc47550fe9753808fcf381b3eb19a7b7136546f7a",
+  "study_registration_sha256": "548053a7a6ad87285407aec8d2aafef633de290033907613fa2fe6b8bb584c62",
+  "registered_input_pins": 9426
 }

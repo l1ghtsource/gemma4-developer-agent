@@ -361,7 +361,7 @@ Local3012tests pass. Official data controls and the new grammar/tokenizer/mock r
 proof are complete, with two failed test-expectation revisions preserved. All CPU
 reasoning/results are synthetic; no semantic quality follows. The fresh
 [381 comparison](../../experiments/2026-10-18_381_indexed-process-graph-quality6/experiment.md)
-is registered on the same six development tasks, joint versus v2, unchanged quality
+is running once on the same six development tasks, joint versus v2, unchanged quality
 and student limits. It must complete its new source-specific audit and whole retained
 reasoning/reached judgment inspection before method selection. Old traces/results
 are immutable non-inputs and cannot be promoted.

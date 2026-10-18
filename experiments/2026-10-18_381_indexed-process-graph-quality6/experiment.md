@@ -68,4 +68,9 @@ Critic flips, fewer reached gates or passing invalid partials are not a gain. No
 
 ## Results
 
-Not launched at registration. No model quality or qualified records claimed.
+One dispatch2026-10-18T10:07:20.822668Z. Actual controller619954, preparer619922
+and launcher619916 UID/argv/start ticks verified. Source30 registration binds9426
+inputs; actual GLM identity/runtime/health/model root passed before calls. The cohort
+is running once; no final quality comparison or qualified records claimed. The new
+completed reader and context inventory are prepared/AST-checked only and cannot enter
+before actual closure and their stated prerequisites. Frozen run/config/IDs unchanged.
