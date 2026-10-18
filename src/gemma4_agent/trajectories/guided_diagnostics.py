@@ -60,6 +60,7 @@ async def diagnose_guided_native_task(
         "bound_action_guidance_v1",
         "json_action_guidance_v1",
         "public_candidate_curation_v1",
+        "process_graph_realization_v1",
     ] = "joint",
     source_completion_limit: Literal[8192] | None = None,
 ) -> dict[str, Any]:
@@ -76,6 +77,7 @@ async def diagnose_guided_native_task(
         "bound_action_guidance_v1",
         "json_action_guidance_v1",
         "public_candidate_curation_v1",
+        "process_graph_realization_v1",
     } or (
         source_method != "joint"
         and (settings.teaching_mode != "reference_solution" or source_completion_limit != 8192)
@@ -87,8 +89,11 @@ async def diagnose_guided_native_task(
         "json_action_guidance_v1",
     }
     curated = source_method == "public_candidate_curation_v1"
+    graph_guided = source_method == "process_graph_realization_v1"
     actor_settings = (
-        settings.model_copy(update={"teaching_mode": "unassisted"}) if curated else settings
+        settings.model_copy(update={"teaching_mode": "unassisted"})
+        if curated or graph_guided
+        else settings
     )
     native_preparation = preparation_profile(native_preparation)
     output.mkdir(parents=True, exist_ok=False)
@@ -99,7 +104,9 @@ async def diagnose_guided_native_task(
         "source_method": source_method,
         "source_completion_limit": source_completion_limit,
         "source_completion_scope": (
-            "selected_actor8192_all_actor_factory16384_selector16384"
+            "selected_actor8192_all_actor_factory24576_private_factory32768"
+            if graph_guided
+            else "selected_actor8192_all_actor_factory16384_selector16384"
             if curated
             else "actor_only_separate_private_guide16384"
             if action_guided
@@ -155,11 +162,23 @@ async def diagnose_guided_native_task(
         teacher_tokenizer = None
         builder_policy = None
         actor_policy = None
+        graph_policies = None
+        if graph_guided:
+            graph_policies = {
+                stage: (policies / filename).read_text()
+                for stage, filename in {
+                    "graph": "process_graph_plan.md",
+                    "critique": "process_graph_critique.md",
+                    "assessment": "process_graph_assess.md",
+                }.items()
+            }
         if source_method != "joint":
             builder_policy = (
                 policies
                 / (
-                    "public_candidate_selector.md"
+                    "process_graph_plan.md"
+                    if graph_guided
+                    else "public_candidate_selector.md"
                     if curated
                     else "json_action_guide.md"
                     if source_method == "json_action_guidance_v1"
@@ -222,7 +241,32 @@ async def diagnose_guided_native_task(
                     await asyncio.to_thread(
                         sandbox.prepare, container, profile.get("prepare_commands", [])
                     )
-                    if curated:
+                    if graph_guided:
+                        from gemma4_agent.trajectories.process_graph_rollout import (
+                            process_graph_rollout,
+                        )
+
+                        if not isinstance(hint, ReferenceSolutionHint) or graph_policies is None:
+                            raise ValueError(
+                                "Graph generation lacks its original private reference/policies"
+                            )
+                        generated = await process_graph_rollout(
+                            config,
+                            actor_settings,
+                            sandbox,
+                            container,
+                            task,
+                            policy,
+                            graph_policies,
+                            directory,
+                            tokenizer,
+                            teacher_tokenizer,
+                            teaching_hint=hint,
+                            image=image,
+                            snapshot=snapshot,
+                            prepare_commands=profile.get("prepare_commands", []),
+                        )
+                    elif curated:
                         from gemma4_agent.trajectories.public_curation_rollout import (
                             public_curation_rollout,
                         )
@@ -325,7 +369,28 @@ async def diagnose_guided_native_task(
                 if not generated["error"]:
                     messages = json.loads((directory / "messages.json").read_text())
                     tools = json.loads((directory / "declared-tools.json").read_text())
-                    if curated:
+                    if graph_guided:
+                        from gemma4_agent.trajectories.process_graph_audit import (
+                            audit_process_graph_generation,
+                        )
+
+                        if not isinstance(hint, ReferenceSolutionHint) or graph_policies is None:
+                            raise ValueError(
+                                "Graph source binding changed before independent audit"
+                            )
+                        proof = audit_process_graph_generation(
+                            config,
+                            actor_settings,
+                            task,
+                            policy,
+                            graph_policies,
+                            hint,
+                            directory,
+                            tokenizer,
+                            teacher_tokenizer,
+                        )
+                        write_json(directory / "process-graph-audit.json", proof)
+                    elif curated:
                         from gemma4_agent.trajectories.public_curation_rollout import (
                             audit_public_curation_generation,
                         )

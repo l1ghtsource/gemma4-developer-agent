@@ -222,6 +222,66 @@ Every source/view is permanently unqualified, with no SFT export or later promot
 Completed raw records cannot be inputs. CLI:
 `python -m scripts.trajectories.causal_retention_diagnostics --root PARENT --output FROZEN_STUDY --policies POLICIES`.
 
+### Process graph realization
+
+`process_graph.py`, `process_graph_rollout.py` and `process_graph_audit.py` implement
+the new `process_graph_realization_v1` collector component. The literature comparison
+and adoption boundaries are owned by the
+[reference registry](../../../skills/gemma4-developer-agent/reference.md#swe-trajectory-construction-review--2026-10-18).
+This is an explicit P2T/HHD adaptation, not a reproduction of their reported scores.
+
+A private planner receives only the original public task and production reference.
+It proposes5-16 topologically ordered inspection, reproduction/check, diagnosis,
+edit and validation nodes. A separate critique may reject the graph; it cannot
+silently rewrite it. Targets are private hypotheses until real public evidence
+establishes them. The actor receives the complete original public history, existing
+SDK tools, and at most one short temporary investigation goal at a window boundary.
+It never receives the reference, full graph, graph criteria, rejected responses,
+assessor text, hidden tests or native verification feedback. Goal conditioning is
+declared privilege, not an information-leakage or semantic-truth guarantee.
+
+Each window executes up to four original native actor responses/actions. A private
+prefix-only assessor checks every whole new assistant response and binds newly
+established nodes to literal actual tool observations, with prerequisites at earlier
+observation indices. Blind branches receive identical grounding requirements.
+Among grounded windows reaching a new node, choose the shortest by actual generated
+completion tokens. Permit one zero-progress exploration window; terminate a second
+stall. Commit the whole actual selected window. Assessments are model judgments,
+not truth certificates or replacements for the unchanged full quality gates.
+
+The guided live context stays available. A blind comparison branch starts in a
+fresh existing NativeSandbox/SDK context and actually re-executes the complete
+selected SDK prefix. It can sample a continuation only when every original result
+matches exactly. Nondeterministic/missing replay rejects that branch, preserving
+the actual mismatching result, partial replay and native factory work. No old
+observation is injected into an unmatched state. If a branch wins, its real context
+continues; selected rows retain explicit original provider/SDK ancestry. Native
+reasoning, content, action IDs and results are never rewritten. Ordinary existing
+JSON-argument canonicalization and Gemma serialization remain declared projections.
+
+Selected provider completion is8192 including reasoning, arguments and final;
+all actor branches share24576 factory completion, private planning/critique/assessment
+share32768. The real final reserves256 selected provider tokens. Actor requests use
+the common4096 response ceiling; planner6144 and other private stages4096. Fifteen
+windows, at most two candidates/window,59 selected SDK actions plus one real final,
+and the original32768 sequence/8192 Gemma generation/60s command/360 estimated-L4
+limits apply. Replay and rejected-branch compute are additional factory cost, not
+equal compute or a real L4 measurement. After a real submit, generate one ordinary
+unhinted final; empty finals and missing native thinking remain failures.
+
+The source-specific auditor reconstructs every actual phase request, all factory
+caps, selected ancestry, whole original responses, replay/results, progress/length
+selection, terminal path and source encoding budget. Self-consistent synthetic data
+can pass these checks; consistency does not authenticate origin or establish truth.
+The quarantined `process_graph_diagnostics` CLI compares only fresh joint/reference
+and graph sources on the first1-6 fixed source-order development tasks, at most two
+attempts/task-method and two global workers. It fixes the first complete budget/native
+source before fresh replay/encoding/double-native/public/factual review. Every raw
+record remains permanently false for admission, with no SFT export or later promotion.
+Eligibility/private expert and strict69/30 readiness remain unqualified. Local mocked
+controls do not authorize inference without a new frozen official CPU/wire proof
+and separately registered bounded comparison.
+
 ### Public candidate curation
 
 This opt-in method separates private whole-pair selection from public actor

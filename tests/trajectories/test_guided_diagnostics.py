@@ -458,3 +458,60 @@ def test_public_curation_dispatch_uses_unassisted_actor_and_its_own_source_audit
     assert settings.teaching_mode == "reference_solution"
     assert all((row["directory"] / "public-curation-audit.json").exists() for row in audits)
     assert "PRIVATE_TEST_MARKER" not in json.dumps(f.state.calls)
+
+
+@pytest.mark.parametrize("native", [[True], [False, True]])
+def test_process_graph_dispatch_uses_new_runtime_and_ancestry_auditor(
+    raw_diagnostic: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, native: list[bool]
+) -> None:
+    from gemma4_agent.trajectories import process_graph_audit, process_graph_rollout
+
+    f = raw_diagnostic
+    config, manifest = subject.validate_inputs(f.root)
+    config = config.model_copy(update={"teacher_tokenizer": "new-mocked-teacher-tokenizer"})
+    monkeypatch.setattr(subject, "validate_inputs", lambda _: (config, manifest))
+    for name in ("plan", "critique", "assess"):
+        (f.policies / f"process_graph_{name}.md").write_text("New private graph " + name)
+    f.state.native = native
+    routes = []
+    audits = []
+
+    async def generate(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        routes.append({"settings": args[1].model_dump(), "policies": args[6], "task": args[4]})
+        return await subject.public_rollout(
+            *args[:6], *args[7:9], teaching_hint=kwargs["teaching_hint"]
+        )
+
+    def audit(*args: Any) -> dict[str, Any]:
+        audits.append({"settings": args[1].model_dump(), "policies": args[4], "directory": args[6]})
+        return {"complete": True, "accepted": False, "training_qualified": False}
+
+    monkeypatch.setattr(process_graph_rollout, "process_graph_rollout", generate)
+    monkeypatch.setattr(process_graph_audit, "audit_process_graph_generation", audit)
+    result = asyncio.run(
+        subject.diagnose_guided_native_task(
+            f.root,
+            f.task,
+            NaturalSettings(
+                public_attempts=2, attempt_seconds=1800, teaching_mode="reference_solution"
+            ),
+            f.output,
+            f.policies,
+            source_method="process_graph_realization_v1",
+            source_completion_limit=8192,
+        )
+    )
+    assert result["complete_budget_native"]
+    assert result["first_complete_budget_native_attempt"] == len(native) - 1
+    assert result["actor_teaching_mode"] == "unassisted"
+    assert (
+        result["source_completion_scope"]
+        == "selected_actor8192_all_actor_factory24576_private_factory32768"
+    )
+    assert len(routes) == len(audits) == len(native)
+    assert set(routes[0]["policies"]) == {"graph", "critique", "assessment"}
+    assert all(row["settings"]["teaching_mode"] == "unassisted" for row in routes)
+    assert all((row["directory"] / "process-graph-audit.json").exists() for row in audits)
+    assert not f.state.lineage
+    assert not result["accepted"]
+    assert "PRIVATE_TEST_MARKER" not in json.dumps(routes)

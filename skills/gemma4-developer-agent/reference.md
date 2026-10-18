@@ -90,6 +90,37 @@ Default plan and data gates — [training.md](training.md). Start with reproduci
 SFT/action baseline **after** A+B+C; compare branches rather than force every method
 into one long chain. Recovery is central research priority, not a preclaimed gain.
 
+### SWE trajectory construction review — 2026-10-18
+
+The primary-source review compared collection mechanisms, not leaderboard scores.
+It read the method/collection sections of twelve papers and inspected pinned
+SWE-Gym, SWE-smith, R2E-Gym and SWE-Master code or collection instructions. Download
+hashes and inspected revisions are in ignored
+`.runtime/diagnostics/trajectory-literature/20261018/`. This is a targeted review,
+not a claim to have exhaustively evaluated every published method.
+
+| Recipe | What actually becomes supervision | Adoption boundary |
+|---|---|---|
+| [SWE-Gym](https://arxiv.org/html/2412.21139v1), [R2E-Gym](https://arxiv.org/html/2504.07164v1), [SWE-smith](https://arxiv.org/html/2504.21798v1) | Real teacher interactions, terminal execution filtering, bounded resampling | Necessary executable baseline; passing patches alone do not certify reasoning. R2E-Gym used a32K trajectory bound, but different tools and action/time caps |
+| [SWE-Master](https://arxiv.org/html/2602.03411v1) | Teacher native reasoning and calls, success/format/length/difficulty filters, observation loss masking | Its80K context extension and LSP scaffold do not transfer automatically to our32K/8K contract; do not copy its format-repair turns |
+| [HHD](https://arxiv.org/html/2605.11556v1), [SWE-Bench++](https://arxiv.org/html/2512.17419v1) | Fresh actual rollouts under private strategic/localization guidance | Guidance can rescue discovery. Removing the guidance from training input does not itself establish causal grounding of the retained reasoning |
+| [FailForge](https://arxiv.org/html/2608.08570v1) | New skill-guided teacher rollouts; the injected skill is removed while original actions/reasoning remain | Adds procedural recovery and leakage filtering. Its diagnostic use of hidden test outputs is outside our solving-feedback contract; do not reproduce that channel |
+| [P2T](https://arxiv.org/html/2605.21996v1) | Private prerequisite DAG, real continuation windows, targeted alternatives, progress/length selection | The closest collection mechanism. Its reported method permits localized mutation and treats blind seed grounding as automatically satisfied; our adaptation generates new native alternatives and assesses every branch |
+| [SWE-Prime](https://arxiv.org/html/2608.27449v1) | Full successful context retained, only selected semantic segments contribute loss | A new masking objective would need a separately registered training contract. It cannot manufacture missing successful paths or promote quarantined records |
+| [Kimi-Dev](https://arxiv.org/html/2509.23045v1) | Localization/repair/check skill priors, then agent adaptation | Supports staged acquisition rather than relying on long wandering episodes; not a task-plus-patch trace converter |
+| [Privileged Self-Practice](https://arxiv.org/html/2609.29051v1), [SWE-MILE](https://arxiv.org/html/2609.32631v1) | Privileged sampling or isolated milestone credit for execution-based RL | Relevant warnings/process signals; neither is permission to start RL/SFT or feed private evaluation back into our actor |
+
+Engineering choice: a declared P2T/HHD adaptation with a private graph and fresh
+native four-action windows. Keep a live goal-conditioned path, compare a blind
+branch only after real prefix replay matches every original observation, and choose
+the shortest grounded window that establishes a new prerequisite. One exploration
+window without progress is allowed; repeated stalls terminate the attempt. Replay
+divergence rejects that comparison branch and retains its actual outputs and cost.
+Commit the whole actual chosen window; do not edit thoughts, splice observations,
+invent rollback state or claim stock P2T reproduction. Terminal success, useful
+reasoning and student transfer remain separately measured requirements. Component
+usage and exact limits belong to the trajectory README.
+
 ## Frameworks / compatibility candidates
 
 [TRL SFT/tool support](https://huggingface.co/docs/trl/en/sft_trainer),

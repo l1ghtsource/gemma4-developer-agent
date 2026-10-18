@@ -327,15 +327,23 @@ complete native receipts. Three reached public/factual reviews failed; no candid
 quality stage started. All1282 requests fully costed;0 qualified records. Reject the
 one-step selector as collection method, preserve every failure and all raw quarantine.
 
-Next design uses private patch-to-prerequisite graphs and short real continuation
-windows, with information progress and length measured before branch selection.
-Any targeted alternative must be a fresh actual native response with declared private
-grounding goal and real suffix regeneration, never rewritten saved thoughts. Ground
-all seed/alternative claims; blind inputs do not establish truth. This is a concrete
-unmeasured P2T-informed proposal, not an implemented source or a promised gain.
-Freeze source/new synthetic controls/official CPU proof and a new bounded registration
-before inference. Retain joint as patch-solvability control, use original tasks and
-production references only, never old traces/answers/judgments as model inputs.
+The new direct human request is to research established SWE trajectory recipes and
+build a substantive collector. The targeted primary-source review and its adoption
+boundaries are in the [reference registry](../../skills/gemma4-developer-agent/reference.md#swe-trajectory-construction-review--2026-10-18).
+Private prerequisite graphs, real four-action windows, prefix-only node/whole-response
+assessment and progress/length selection are now implemented. A live goal-conditioned
+actor can be compared with a blind real replay branch. Replay divergence rejects
+that branch; it never substitutes old observations. Every alternative is a fresh
+native model response; all original thinking/actions/results remain unchanged.
+The new source-specific ancestry/provider/SDK auditor and quarantined first1-6
+comparison driver are implemented with behavioral controls. This is a declared
+P2T/HHD adaptation, with neither stock-paper reproduction nor local model gain yet
+established. Exact limits and usage belong to the
+[component contract](../../src/gemma4_agent/trajectories/README.md#process-graph-realization).
+Next freeze the source and new synthetic official CPU/tokenizer/JSON-wire controls,
+then register one bounded fresh comparison before inference. Retain joint as
+patch-solvability control. Use original tasks and production references only, never
+old traces/answers/judgments as new model inputs.
 Do not launch another50 or1000 until an actual fresh comparison supports it.
 Strict69/30 and all full-admission requirements remain unwaived. The377 whole-context
 semantic decision remains pending; engineering does not claim that audit is done.
