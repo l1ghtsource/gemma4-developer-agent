@@ -110,6 +110,23 @@ not a claim to have exhaustively evaluated every published method.
 | [Kimi-Dev](https://arxiv.org/html/2509.23045v1) | Localization/repair/check skill priors, then agent adaptation | Supports staged acquisition rather than relying on long wandering episodes; not a task-plus-patch trace converter |
 | [Privileged Self-Practice](https://arxiv.org/html/2609.29051v1), [SWE-MILE](https://arxiv.org/html/2609.32631v1) | Privileged sampling or isolated milestone credit for execution-based RL | Relevant warnings/process signals; neither is permission to start RL/SFT or feed private evaluation back into our actor |
 
+Additional primary method sections were read after381 registration; they do not
+change that active comparison. Their raw inputs are in the same cache under
+`additional-primary-reads-v1.json`. SWE-RL v2 HTML is incomplete after its reward
+section, so this review does not claim to have read its missing experimental details.
+
+| Additional recipe | Supervision or objective | Boundary for this collector |
+|---|---|---|
+| [SWE-Fixer](https://arxiv.org/html/2501.05040v3) | Separate retrieval/editing SFT; gold patch conditions retrospective rationale generation | A useful editing baseline, not an actual online SDK trajectory. Its retrospective explanation cannot substitute for our original native reasoning; its64K context and oracle-file training differ from our agent inputs |
+| [SWE-RL](https://arxiv.org/html/2502.18449v2) | Policy sees issue/code; oracle patch supplies format/patch-similarity reward | This is GRPO on code edits rather than an SFT rollout collector. Patch similarity is not execution correctness; no RL/training authority follows |
+| [SWE-Playground](https://arxiv.org/html/2512.12216v2) | Generated projects/tasks/checklists, actual test-writing and implementation interactions | Supports skill diversity and execution-rich data; it does not convert our fixed task-plus-patch set automatically. Its reported704 trajectories and longer interaction density are not a local yield or fit guarantee |
+
+These mechanisms solve different training problems. Outcome-filtered interaction,
+privileged continuation and retrospective code-edit rationalization are distinct
+supervision distributions. No source guarantees that every fixed task yields a
+useful online trace within this harness, or that a given SFT corpus improves Gemma.
+The current graph component must establish that locally before any scale decision.
+
 Engineering choice: a declared P2T/HHD adaptation with a private graph and fresh
 native four-action windows. Keep a live goal-conditioned path, compare a blind
 branch only after real prefix replay matches every original observation, and choose
