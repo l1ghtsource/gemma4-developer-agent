@@ -349,12 +349,18 @@ import-guard failures remain frozen; its separately registered serving revision
 passed all three new JSON grammars before the source29 delta. All CPU thoughts,
 usage and SDK results are synthetic; no actual model/native task ran in these proofs.
 The [380 comparison](../../experiments/2026-10-18_380_process-graph-quality6/experiment.md)
-is registered and actually running once on the first six fixed development tasks,
-with joint as patch-solvability control. Actual server identity/runtime/health and
-source29 inputs passed before calls. Complete all twelve outcomes, owned cleanup,
-a new exact-source audit and whole retained-reasoning inspection before selecting
-a method. Use original tasks and production references only, never old
-traces/answers/judgments as new model inputs.
+closed all12 outcomes, owned cleanup, exact-source audit and saved-data semantic review.
+Joint produced5/6 complete budget/native paths in7 attempts and4/6 fresh replay/native;
+graph v1 produced0/6 in12 attempts. All460 calls are known and costed; no full or
+qualified passes. Its internal wire caused19 citation refusals, one coverage refusal
+and one truncated assessment; original actor reasoning also contains genuine gaps.
+Do not select that wire as a ready collector or count early refusals as task quality.
+The next engineering change reuses indexed original user/tool sources and line ranges,
+requiring each actual assistant row and its earlier evidence in the response schema.
+Original native fields, all node/budget/public/factual constraints and failed records
+remain intact. Freeze a new source and complete a new official CPU/grammar/tokenizer
+proof before another separately registered fresh bounded comparison. No old trace,
+answer or judgment becomes a new model input or a future qualified record.
 Do not launch another50 or1000 until an actual fresh comparison supports it.
 Strict69/30 and all full-admission requirements remain unwaived. The377 whole-context
 semantic decision remains pending; engineering does not claim that audit is done.
