@@ -1,0 +1,16 @@
+{
+  "official_cpu_proofs": {
+    "process-graph-target-goal-saved-cpu-v2": {
+      "registration.json": "c7a6129bcb16bc39d18a663db80d645a19216b3b85785b59e60e8bcd39930447",
+      "completed.json": "91a8d91e6a9a55f7a4672c62a00fcaee824aa3847e0887f3e4fe093c0062791a",
+      "result.json": "fd4521ea1c52f37db5917749b0b8ca54fbf640df7988a5d65bbdac5afefbffbe",
+      "exit.json": "0ab2afee0892983811e9f79e4199fc80d91426bd20c79ef043e6fdd345a05996"
+    }
+  },
+  "prior_whole_CPU_remains_failed": {
+    "registration.json": "9103e080153af716ee1b318073ccd6255b4c0b77d4c21424e2a329b22445c56b",
+    "failure.json": "cf6631abfe7ed837a13da58cd2ef52e467774d0e4766902aef4292c6f27f5ab4",
+    "exit.json": "26167dfba159f19269017c111114a272fe6846ed7ab67343a0c64a2f73b43140"
+  },
+  "scope": "Seven new official3.12.15 data controls plus two new actual GLM/Gemma CPU mock routes. V1 whole helper failed assembling unknown-request audit; V2 only audits saved journals/encoding, no old helper/mock route/matcher/parser rerun. All data/thoughts/usage synthetic, source imported/executed, no actual model/native/SDK/task/fixture or semantic qualification."
+}
