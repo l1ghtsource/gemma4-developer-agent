@@ -36,8 +36,8 @@
   "hidden_reasoning_requested_or_exported": false,
   "private_evaluation_plan_sha256": "fe90f2c51d7cdb15fcb3294a07f44e9420dfa230036729028caec91752e3648c",
   "prelaunch_status": "Ready after exact source/SDK/image/tokenizer/policy bindings; no solver started yet",
-  "registration_revision": 2,
-  "registered_at_utc": "2026-10-18T15:21:56.418686+00:00",
+  "registration_revision": 4,
+  "registered_at_utc": "2026-10-18T15:24:17.659234+00:00",
   "selected_source_archive_preparation_sha256": "02d486d1f920cc5d25e9b3d9dffe7575ae6323e9395af133dee6f36f6917e34e",
   "source_preparation_ready": 49,
   "quarantined_task_ids": [
@@ -46,8 +46,8 @@
   "original50denominator_unchanged": true,
   "no_training_or_scale_authority": true,
   "internal_model_http_requests_and_prices": "Not exposed; preserve actual reported usage or unknown, no inferred request/price claims",
-  "supersedes_prelaunch_registration_sha256": "a5f5b468861d8f6f50e9e270470718fbc51cc35f2e93359b6f64148408e6beb5",
-  "revision_reason": "Freeze exact tested runtime, safe symlink decoding, actual SDK route proof, verified task dependency image metadata and sanitized per-task packets before first solver",
+  "supersedes_prelaunch_registration_sha256": "794628e30441ade513b92dd3aab8a6ac4e65898616a31076df21fc987ebd3143",
+  "revision_reason": "Bind bounded per-task owner launcher before its first entry; runtime/source/policies/SDK/images/tokenizer/selection unchanged",
   "dirty_diff_sha256": null,
   "collector_source_manifest_sha256": "1ee302a7e0b3fdcbae6c652e2fa8f34431c7714352349c9e587784f5c8985328",
   "sdk_source_binding_sha256": "693a8588d138b013b00f99612739c244daec06355dec87b2d3c117d2de30ddcb",
@@ -105,5 +105,11 @@
     "native_private_candidate_repeats": 2,
     "semantic_judgment": "Whole original causal public context; no claim old calibrated critic readiness",
     "no_automatic_resume_or_retry": true
+  },
+  "collector_runtime_root": "config/upstream/collector-source",
+  "owner_launcher": {
+    "path": ".runtime/diagnostics/codex-teacher/20261018/launch_codex_dev_task_v1.py",
+    "sha256": "94f54e9a550935319d1c529cad006e44775431f0a3eaba53619d0b228cce07fc",
+    "preentry_checks": "Source/SDK/policy/snapshot/hash/task/image bindings, absent task output/dispatch receipt and maximum2unfinished owner receipts; childagents separately limited2"
   }
 }
