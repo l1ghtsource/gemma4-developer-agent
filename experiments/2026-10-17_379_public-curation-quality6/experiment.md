@@ -94,8 +94,10 @@ preparer718997 and launcher718938 were verified by original argv/UID/start ticks
 9082 execution pins and actual GLM server health/runtime bindings passed before
 calls. Execution registrationedd8e7bf5e66906e9c685bb288bb9de52c9c46f9017063afa14376822e02a523
 and actual-start receipt5c56f614031313c41dfa8fff0ad95b33d7b970b9d3bc87d7dff35b34e553384e
-are mirrored exactly in local technical evidence. All12 outcomes, full costs and
-semantic conclusions remain pending. No completed analysis has entered.
+are mirrored exactly in local technical evidence. All12 outcomes closed at
+2026-10-17T20:30:13.266015Z after3564.557 outer seconds; controller, preparer and
+launcher groups are absent. Owned-container cleanup was empty with no emergency
+removal. The new completed audit and separate semantic inspection completed once.
 
 A read-only preentry check caught the historical source26 CPU progress-state pin:
 authorized writer53 had advanced it after completed CPU proof. All other CPU source,
@@ -105,3 +107,82 @@ state53 separately. Preserve original CPU inputs/receipts and the superseded new
 preentry helper bytes in technical evidence; finding9b05dc039008b6b50bee284353ea29585bb16ed9fa675e044ad09b7d4e042ea6.
 Python executed in that check, but no dispatch/preparer/controller module or model/
 native call entered. This was not a model/controller retry or a CPU proof repair.
+
+
+## Results and decision
+
+Reject public_candidate_curation_v1 as the collection method. On these fixed6
+adaptive-development tasks it produced0/6 complete student-budget/native sources
+in12 attempts, versus5/6 in9 attempts for the contemporaneous joint teacher.
+Joint had9/9 native-positive checked patches, including4 invalid/partial sources;
+none of the candidate's6 checked patches passed. Six other candidate attempts had
+no native check. Native-positive partials are not usable trajectories.
+
+| Measured stage | Joint/reference | Blind pair curation |
+|---|---:|---:|
+| Complete original budget/native source | 5/6 | 0/6 |
+| Fresh replay and encoding | 5/6 | 0/6 |
+| Completed fresh double-native pass | 3/6 | 0/6 |
+| Fresh-native infrastructure incomplete | 2/6 | 0/6 |
+| Public/factual/full measured passes | 0/6 | 0/6 |
+| Source requests | 230 | 912 |
+| Source completion tokens including thinking | 35904 | 120556 |
+
+Two joint fresh-native verifications aborted on Docker removal-in-progress. Django
+has two saved JUnit repeats and Guardrails one, but no complete native result
+receipt; they are not functional patch failures, critic refusals or complete passes.
+Both public/factual reviews on those paths were unstarted. Three other joint fresh
+paths reached both reviews and failed. The candidate's quality stages were all
+unstarted because no complete source passed native verification.
+
+The candidate produced genuine online native reasoning, including real reproducer
+corrections on WebSocket. Its two completed WebSocket attempts reproduced the
+reported connection issue, but both failed the frozen test's exact logging contract:
+ERROR with exception text instead of the required generic WARNING. Connection,101
+status and existing-cookie assertions passed before that assertion. This does not
+show that the whole behavioral patch failed; it remains a registered native failure.
+Other candidate boundaries were5 context/sequence overflows,3 estimatedL4 overruns,
+1 malformed/truncated response and1 reject_all. Codegraph/Roborock/Shelfmark often
+spent the budget on broad exploration before editing; exact duplicate read windows
+were not observed. The selector can choose only among its two supplied actions,
+which did not provide sufficient directed progress in this cohort.
+
+The exact-source27 audit recomputed all complete/partial curation requests, same-prefix
+candidate inputs, selection-before-execution, original field/SDK/provider bindings,
+selected-vs-factory caps/cost, native/preparation/replay/encoding/masks/final106107 and
+causal critic scopes. Producer agreement true, zero structural audit errors,
+10240 pinned inputs unchanged; official source Python imported/executed under
+network denial/CUDAempty,0new model/native/fixture calls. Audit ran once, exit0.
+The separate stdlib semantic inspection covered all21 attempt boundaries and whole
+reasoning/content in all7 complete online paths:182 assistant fields,85 nonblank
+native reasoning fields. It preserves every reached refusal and technical boundary;
+this is not an independent proof of every positive or partial-source fragment.
+
+Joint reference-specific claims are unavailable to its student prefix even though
+the actual teacher received the reference. Reviewers denying teacher reference
+history are wrong about that history. Shelfmark also contains definitive unobserved
+historical cause claims; Roborock loses pytest exit status and asserts unshown fixture
+locations. Useful probe corrections, legitimate hypotheses, referent errors and
+unsupported facts remain separate; no blanket endorsement of raw reviewer labels.
+Blind actor inputs likewise did not prevent unobserved CPython implementation recall.
+All original responses and labels remain unchanged.
+
+All1282 requests have unique costed successful responses:17222936 prompt tokens,
+230471 completion INCLUDING90474 reported reasoning. Joint source230 calls plus
+140 review calls; candidate912 source calls and0 review calls. Source cost counted
+once; candidate actor/selector phases are separately audited. Summed latency2786.282s
+includes queue/concurrency, not GPU-hours, API price or realL4 runtime. No unknown or
+uncosted usage was dropped. Qualified records remain0; every raw source/view remains
+permanently false/noSFT/no later promotion.
+
+Next engineering: a private patch-to-prerequisite process graph, short real sandboxed
+continuation windows and selection for information progress plus length. Any targeted
+alternative must be a NEW native model response from the actual prefix with declared
+private grounding goal, followed by genuinely regenerated execution/suffix; never
+rewrite saved reasoning. All seed/alternative reasoning still needs grounding;
+blind generation is not assumed true. This is an unmeasured P2T-informed proposal,
+not full P2T reproduction or a local gain. Freeze its concrete contract/source/new
+controls and official CPU proof before a new bounded study. No new50/1000 or SFT.
+The strong joint teacher remains the diagnostic patch-solvability control. Old379
+records are never future model inputs or qualified records. Strict69/30 and all other
+admission gates remain unwaived;377 whole-context semantic decision is still pending.

@@ -319,13 +319,23 @@ synthetic consistency checks, not model quality. The new quarantined diagnostic
 dispatcher adds common source/native preparation and fresh quality views. Source27
 is frozen; local2901passed3skipped and its new official Python routing check passed.
 The [379 comparison](../../experiments/2026-10-17_379_public-curation-quality6/experiment.md)
-registers fresh joint/full-reference versus blind public actor pairs with private
-whole-pair selection on the same first6 tasks. At most2 attempts/task-method,
-12 outcomes and2 global workers; extra candidate/selector compute is declared.
-The comparison launched once; complete outcomes and semantic results are pending.
-Complete actual source/replay/native,
-causal context, mask/stop and full cost audits plus whole retained reasoning
-inspection before selecting the next method; CPU mocks do not establish quality.
+closed all12 outcomes plus exact-source audit and whole complete-path reasoning
+inspection. Joint produced5/6 complete budget/native sources in9 attempts; blind
+pair curation0/6 in12, using912 source calls versus230. Joint fresh replay/encoding
+passed5/6, completed fresh-native3/6; two separate Docker cleanup aborts prevented
+complete native receipts. Three reached public/factual reviews failed; no candidate
+quality stage started. All1282 requests fully costed;0 qualified records. Reject the
+one-step selector as collection method, preserve every failure and all raw quarantine.
+
+Next design uses private patch-to-prerequisite graphs and short real continuation
+windows, with information progress and length measured before branch selection.
+Any targeted alternative must be a fresh actual native response with declared private
+grounding goal and real suffix regeneration, never rewritten saved thoughts. Ground
+all seed/alternative claims; blind inputs do not establish truth. This is a concrete
+unmeasured P2T-informed proposal, not an implemented source or a promised gain.
+Freeze source/new synthetic controls/official CPU proof and a new bounded registration
+before inference. Retain joint as patch-solvability control, use original tasks and
+production references only, never old traces/answers/judgments as model inputs.
 Do not launch another50 or1000 until an actual fresh comparison supports it.
 Strict69/30 and all full-admission requirements remain unwaived. The377 whole-context
 semantic decision remains pending; engineering does not claim that audit is done.

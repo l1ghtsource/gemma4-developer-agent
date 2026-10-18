@@ -1,13 +1,24 @@
 {
-  "status": "running_permanently_quarantined",
-  "incomplete": true,
+  "status": "closed_rejected_public_curator_no_training",
+  "incomplete": false,
   "planned_task_method_outcomes": 12,
-  "completed_task_method_outcomes": 0,
+  "completed_task_method_outcomes": 12,
   "qualified_records": 0,
   "started_at_utc": "2026-10-17T19:30:48.681869+00:00",
-  "finished_at_utc": null,
-  "results": null,
-  "decision": "pending",
+  "finished_at_utc": "2026-10-17T20:30:13.266015+00:00",
+  "results": {
+    "complete_budget_native": {
+      "joint": 5,
+      "public_candidate_curation_v1": 0
+    },
+    "all_measured_checks_passed": {
+      "joint": 0,
+      "public_candidate_curation_v1": 0
+    },
+    "joint_fresh_native_infrastructure_incomplete": 2,
+    "qualified_records": 0
+  },
+  "decision": "reject_public_candidate_curation_v1_as_collection_method",
   "actual_started_receipt_sha256": "5c56f614031313c41dfa8fff0ad95b33d7b970b9d3bc87d7dff35b34e553384e",
   "execution_registration_sha256": "edd8e7bf5e66906e9c685bb288bb9de52c9c46f9017063afa14376822e02a523",
   "execution_input_pins": 9082,
@@ -29,5 +40,119 @@
       "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-teaching-source-v27/src/gemma4_agent/trajectories/prompts"
     ]
   },
-  "no_completed_cohort_quality_or_cost_claim": true
+  "no_completed_cohort_quality_or_cost_claim": false,
+  "source_counts": {
+    "joint": {
+      "planned": 6,
+      "attempts": 9,
+      "native_checked_attempts": 9,
+      "native_passed_attempts": 9,
+      "complete_budget_native_sources": 5,
+      "complete_budget_native_first": 3,
+      "native_any_including_partial": 6
+    },
+    "public_candidate_curation_v1": {
+      "planned": 6,
+      "attempts": 12,
+      "native_checked_attempts": 6,
+      "native_passed_attempts": 0,
+      "complete_budget_native_sources": 0,
+      "complete_budget_native_first": 0,
+      "native_any_including_partial": 0
+    }
+  },
+  "quality_counts": {
+    "joint": {
+      "planned": 6,
+      "started": 5,
+      "all_measured_checks_passed": 0,
+      "native_checked": 3,
+      "native_passed": 3,
+      "replay_completed": 5,
+      "student_encoding_passed": 5,
+      "trace_review_passed": 0,
+      "factual_review_passed": 0
+    },
+    "public_candidate_curation_v1": {
+      "planned": 6,
+      "started": 0,
+      "all_measured_checks_passed": 0,
+      "native_checked": 0,
+      "native_passed": 0,
+      "replay_completed": 0,
+      "student_encoding_passed": 0,
+      "trace_review_passed": 0,
+      "factual_review_passed": 0
+    }
+  },
+  "cost_total": {
+    "requests": 1282,
+    "responses": 1282,
+    "unknown_requests": 0,
+    "non_success_responses": 0,
+    "known_calls": 1282,
+    "prompt_tokens": 17222936,
+    "completion_tokens": 230471,
+    "reasoning_tokens_included_in_completion": 90474,
+    "sum_model_call_wall_seconds": 2786.2817266457714
+  },
+  "cost_by_stage": {
+    "joint/source": {
+      "requests": 230,
+      "responses": 230,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 230,
+      "prompt_tokens": 2744197,
+      "completion_tokens": 35904,
+      "reasoning_tokens_included_in_completion": 9355,
+      "sum_model_call_wall_seconds": 528.7467988946009
+    },
+    "joint/review": {
+      "requests": 140,
+      "responses": 140,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 140,
+      "prompt_tokens": 1588104,
+      "completion_tokens": 74011,
+      "reasoning_tokens_included_in_completion": 9568,
+      "sum_model_call_wall_seconds": 787.5255087489495
+    },
+    "public_candidate_curation_v1/source": {
+      "requests": 912,
+      "responses": 912,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 912,
+      "prompt_tokens": 12890635,
+      "completion_tokens": 120556,
+      "reasoning_tokens_included_in_completion": 71551,
+      "sum_model_call_wall_seconds": 1470.009419002221
+    }
+  },
+  "cost_complete": true,
+  "analysis_registration_sha256": "75df95fc90fda16e9cfb427a7ded2f112c75f45e5e3572181e8715b127ca84fd",
+  "analysis_full_sha256": "1c14e56490325ff18e6d9e9c868247132d7e26ff8b7366e64682a70c7beb258a",
+  "analysis_compact_sha256": "052755f481371369c6780892c69f49f22846a09d4b7d22ffb64c39f4d0940d87",
+  "analysis_exit": {
+    "group_absent": true,
+    "pid": 3085083,
+    "pgid": 3085083,
+    "returncode": 0,
+    "timed_out": false,
+    "proc_absent": true,
+    "whole_wall_seconds": 171.85007913503796
+  },
+  "semantic_inspection_registration_sha256": "7a71155f1426c6382ba2f97dc4fd888608df4d9153745700bba6dedc4a485195",
+  "semantic_inspection_full_sha256": "8d6f53ea7f1f8ea98b7958e301fc6ff46283f7b990b31363fd3bb5e9b8a73c2a",
+  "semantic_inspection_compact_sha256": "b9a1a6343e0a85ed01a561ffa2dc1ad98ae55ab6d3829dfaf6f42b3e6e2efb25",
+  "semantic_decision_sha256": "6f909e008ec121e376aeebd78c03f4e345f07eab9c5dd6a6e114acf25b7b57b8",
+  "semantic_inspection_counts": {
+    "complete_online_paths": 7,
+    "assistant_fields": 182,
+    "nonblank_native_R_fields": 85
+  },
+  "all_raw_permanently_unqualified": true,
+  "no_SFT_export_or_later_promotion": true
 }
