@@ -1,6 +1,7 @@
 import json
 import subprocess
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -57,6 +58,24 @@ def native_debian_repository(output: Path, image: str, fallback: Path) -> Path:
                 raise ValueError("Native Debian repository has no package index")
             return repository
     raise ValueError("No system package profile matches the selected native image")
+
+
+def conflicting_inferred_defaults(
+    requirements: list[str], fallbacks: list[str], error: Exception
+) -> dict[str, str]:
+    message = " ".join(str(error).lower().split())
+    if not any(marker in message for marker in ["no solution found", "unsatisfiable"]):
+        return {}
+    return {
+        value: replacement
+        for value, replacement in {
+            "pytest>=7,<9": "pytest>=7",
+            "setuptools<81": "setuptools",
+        }.items()
+        if value in fallbacks
+        and value in requirements
+        and Requirement(value).name.lower() in message
+    }
 
 
 def prepare_native_environment(
@@ -142,7 +161,8 @@ def prepare_native_environment(
                     {"input_sha256": progress_key, "version": version, "branch": branch},
                 )
             try:
-                for retry in range(3):
+                retry = 0
+                while True:
                     check_dependency_budget()
                     try:
                         wheels, pins = prepare_wheelhouse(
@@ -159,6 +179,35 @@ def prepare_native_environment(
                         raise
                     except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
                         check_dependency_budget()
+                        adjustments = conflicting_inferred_defaults(
+                            requirements, plan.fallback_requirements, error
+                        )
+                        if adjustments:
+                            failures.append(
+                                {
+                                    "version": version,
+                                    "branch": branch,
+                                    "reason": str(error),
+                                    "relaxed_inferred_defaults": adjustments,
+                                }
+                            )
+                            requirements = sorted(
+                                adjustments.get(value, value) for value in requirements
+                            )
+                            plan = replace(
+                                plan,
+                                requirements=[
+                                    adjustments.get(value, value) for value in plan.requirements
+                                ],
+                                fallback_requirements=[
+                                    adjustments.get(value, value)
+                                    for value in plan.fallback_requirements
+                                ],
+                            )
+                            write_json(
+                                receipt, {"state": "retrying_dependencies", "attempts": failures}
+                            )
+                            continue
                         if not transient_dependency_failure(error) or retry == 2:
                             raise
                         failures.append(
@@ -173,6 +222,7 @@ def prepare_native_environment(
                             receipt, {"state": "retrying_dependencies", "attempts": failures}
                         )
                         time.sleep(remaining_timeout(retry + 1))
+                        retry += 1
             except DependencyDeferred:
                 raise
             except (RuntimeError, ValueError) as error:

@@ -19,6 +19,7 @@ from packaging.version import Version
 
 from gemma4_agent.data_pipeline.models import Candidate, sha256
 from gemma4_agent.data_pipeline.snapshot_metadata import snapshot_metadata
+from gemma4_agent.data_pipeline.tox_dependencies import tox_test_requirements
 
 TEST_GROUPS = {"test", "tests", "testing", "dev", "development"}
 SOURCE_HOSTS = {
@@ -731,6 +732,17 @@ def infer_environment(
                             value,
                         )
                         requirements.extend(metadata_requirements(value, texts, root))
+    for root in sorted(selected_roots or {PurePosixPath(".")}, key=str):
+        tox_path = str(root / "tox.ini")
+        if tox_path in texts:
+            variants = tox_test_requirements(texts[tox_path], texts, root, python_version)
+            if variants:
+                selected = branches.choose(
+                    "tox:" + str(root), [json.dumps(value) for value in variants]
+                )
+                environment, dependencies = json.loads(selected)
+                requirements.extend(dependencies)
+                warnings.append("tox_environment:" + environment)
     for name, text in texts.items():
         path = PurePosixPath(name)
         if path.suffix not in {".txt", ".in"}:

@@ -9,6 +9,7 @@ def environment_implementation_hash(directory: Path | None = None) -> str:
     directory = directory or Path(__file__).parent
     names = [
         "environment.py",
+        "tox_dependencies.py",
         "snapshot_metadata.py",
         "native_environment.py",
         "wheelhouse.py",
@@ -36,7 +37,8 @@ def environment_implementation_hash(directory: Path | None = None) -> str:
     inference = [
         ast.dump(node, include_attributes=False)
         for node in module.body
-        if isinstance(node, ast.FunctionDef) and node.name == "missing_packages"
+        if isinstance(node, ast.FunctionDef)
+        and node.name in {"missing_packages", "observed_module_packages"}
     ]
     recipes = []
     for function in module.body:

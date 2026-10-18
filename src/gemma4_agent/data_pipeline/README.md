@@ -291,7 +291,10 @@ silently omitting packages. Declared uv workspace dependencies add their matchin
 members and transitive workspace dependencies to local installation paths. Unrelated
 members remain excluded; missing or ambiguous members require repair rather than
 being replaced by registry packages. The project itself still installs only from
-its base checkout.
+its base checkout. Static Tox test-environment dependencies support bounded brace
+matrices, Python/factor selectors, inherited dependency lists and snapshot-local
+requirement files. Lint/docs environments stay excluded. Matrix alternatives resolve
+separately; Tox commands and host environment substitutions are never executed.
 Pytest temporary fixtures live on the workspace filesystem, so atomic moves between
 repository files and `tmp_path` do not cross the separate `/tmp` mount.
 An optional `native-python-images.json` in the verification
@@ -501,7 +504,12 @@ them without resetting attempts or deleting evidence. The environment implementa
 fingerprint covers preparation, test execution and missing-package inference;
 reporting and image cleanup changes do not trigger dependency retries. Older full-code
 receipts are compared with their saved implementation snapshots without rewriting
-attempt evidence. Routine restarts omit `--retry-environments` unless an explicit
+attempt evidence. An optional `environment-retry-scope.json` lists reviewed task IDs
+and its `environment_implementation_sha256`. For that implementation only, automatic
+retries are restricted to the reviewed cohort; other failures retain their state and
+evidence. A different implementation uses the ordinary retry policy. Explicit scoped
+queue retries clear scheduling counters only for the selected unfinished tasks.
+Routine restarts omit `--retry-environments` unless an explicit
 retry of every environment failure is intended. Failed image deletion is recorded
 for bounded background retries and cannot replace a verification outcome. Accepted
 image backups must still succeed before the task is published. Newly observed missing
@@ -592,7 +600,10 @@ settings module and test package paths. Per-task runtime profiles may override
 `repository.environment`, `prepare_commands`, `pytest_args`, or `base_pytest_args`;
 repository identity and installation pins remain controlled by the native resolver.
 Explicit supplemental tool pins replace inferred fallbacks while preserving
-requirements declared by the original repository.
+requirements declared by the original repository. On a proven unsatisfiable resolver
+conflict, inferred pytest/setuptools upper bounds can be retried without those bounds.
+Declared constraints remain intact, successful plans record the effective requirements,
+and the receipt retains the rejected inferred defaults and their replacements.
 
 A native runtime profile may select `auxiliary_python_image`, pinned by digest,
 for tests that need a second genuine interpreter. The primary Python executable

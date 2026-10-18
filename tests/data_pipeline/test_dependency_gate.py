@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from gemma4_agent.data_pipeline.dependency_gate import (
     environment_implementation_hash,
     environment_inputs_hash,
@@ -57,6 +59,49 @@ def test_reporting_and_cleanup_changes_do_not_change_environment_fingerprint(
     assert environment_implementation_hash(tmp_path) == original
     (tmp_path / "environment.py").write_text("REQUIREMENTS=['corrected-package']\n")
     assert environment_implementation_hash(tmp_path) != original
+
+
+@pytest.mark.parametrize("version_matches", [False, True])
+def test_reviewed_retry_scope_keeps_unaffected_failures_with_evidence(
+    tmp_path: Path, candidate: Candidate, version_matches: bool
+) -> None:
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    other = candidate.model_copy(update={"task_id": "owner__unaffected-1"})
+    for task in [candidate, other]:
+        queue.add(task)
+        queue.finish(task.task_id, "environment_blocked", Path("/prior-evidence"), "prior failure")
+    before = {row["task_id"]: row for row in queue.rows()}
+    write_json(
+        tmp_path / "environment-retry-scope.json",
+        {
+            "environment_implementation_sha256": "new" if version_matches else "different-version",
+            "task_ids": [candidate.task_id],
+        },
+    )
+    assert retry_changed_environments(queue, tmp_path, "new") == (1 if version_matches else 2)
+    after = {row["task_id"]: row for row in queue.rows()}
+    if version_matches:
+        assert after[other.task_id] == before[other.task_id]
+    assert after[candidate.task_id]["attempts"] == before[candidate.task_id]["attempts"]
+    assert after[candidate.task_id]["result_path"] == "/prior-evidence"
+
+
+def test_explicit_scoped_retry_only_resets_selected_unfinished_jobs(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    queue = VerificationQueue(tmp_path / "queue.sqlite3")
+    other = candidate.model_copy(update={"task_id": "owner__unaffected-1"})
+    for task in [candidate, other]:
+        queue.add(task)
+        queue.finish(task.task_id, "environment_blocked", Path("/prior"), "prior")
+    before = {row["task_id"]: row for row in queue.rows()}
+    queue.retry_environments(set())
+    assert {row["task_id"]: row for row in queue.rows()} == before
+    queue.retry_environments({candidate.task_id})
+    after = {row["task_id"]: row for row in queue.rows()}
+    assert after[other.task_id] == before[other.task_id]
+    assert after[candidate.task_id]["state"] == "pending"
+    assert after[candidate.task_id]["attempts"] == before[candidate.task_id]["attempts"]
 
 
 def test_legacy_full_code_receipt_does_not_replay_unchanged_dependency_failure(

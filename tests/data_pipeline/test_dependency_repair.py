@@ -3,6 +3,7 @@ import json
 import subprocess
 import tarfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 from packaging.requirements import Requirement
@@ -691,6 +692,64 @@ def test_unrelated_example_lock_does_not_override_runtime_lock(
     candidate.test_paths = ["examples/test_client.py"]
     example_plan = infer_environment(archive, candidate)
     assert "pre-commit==4.3.0" in example_plan.requirements
+
+
+@pytest.mark.parametrize(
+    ("fallback", "relaxed", "package"),
+    [("pytest>=7,<9", "pytest>=7", "pytest"), ("setuptools<81", "setuptools", "setuptools")],
+)
+@pytest.mark.parametrize("inferred", [False, True])
+def test_resolver_relaxes_only_conflicting_inferred_defaults(
+    tmp_path: Path,
+    candidate: Candidate,
+    monkeypatch: pytest.MonkeyPatch,
+    fallback: str,
+    relaxed: str,
+    package: str,
+    inferred: bool,
+) -> None:
+    plan = EnvironmentPlan(
+        [fallback, "plugin"],
+        ["tests"],
+        {},
+        [],
+        fallback_requirements=[fallback] if inferred else [],
+    )
+    monkeypatch.setattr(native_environment, "infer_environment", lambda *_args, **_kwargs: plan)
+    calls = []
+
+    def resolve(requirements: list[str], *_args: object, **_kwargs: object):
+        calls.append(list(requirements))
+        if fallback in requirements:
+            raise RuntimeError(
+                f"dependency_resolution_failed: No solution found: {package} conflicts"
+            )
+        return tmp_path, [f"{package}==99", "plugin==1"]
+
+    monkeypatch.setattr(native_environment, "prepare_wheelhouse", resolve)
+    arguments: dict[str, Any] = {
+        "output": tmp_path,
+        "default_image": "python@sha256:abc",
+        "proxy": "proxy",
+        "extras": [],
+        "receipt": tmp_path / "receipt.json",
+    }
+    if inferred:
+        result = native_environment.prepare_native_environment(
+            tmp_path / "snapshot.tgz", candidate, **arguments
+        )
+        assert calls == [sorted([fallback, "plugin"]), sorted([relaxed, "plugin"])]
+        assert relaxed in result[0].requirements
+        record = json.loads((tmp_path / "receipt.json").read_text())
+        assert record["attempts"][0]["relaxed_inferred_defaults"] == {fallback: relaxed}
+        assert relaxed in record["requirements"]
+    else:
+        with pytest.raises(ValueError, match="No prepared native Python profile"):
+            native_environment.prepare_native_environment(
+                tmp_path / "snapshot.tgz", candidate, **arguments
+            )
+        assert len(calls) == 1
+    assert plan.requirements == [fallback, "plugin"]
 
 
 def test_supplemental_legacy_pip_replaces_only_inferred_fallback(

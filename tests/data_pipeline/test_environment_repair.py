@@ -324,6 +324,20 @@ def test_required_baseline_gate_cannot_be_bypassed_by_per_task_mode(
         ("ImportError: No module named 'dj_database_url'", "dj-database-url"),
         ("The widget requires the babel package be installed.", "Babel"),
         ("ImportError: No module named 'unknown_private_module'", None),
+        ("from google import genai\nModuleNotFoundError: No module named 'google'", "google-genai"),
+        (
+            "from google.cloud import storage\nModuleNotFoundError: No module named 'google'",
+            "google-cloud-storage",
+        ),
+        (
+            "import google.generativeai as genai\nModuleNotFoundError: No module named 'google.generativeai'",
+            "google-generativeai",
+        ),
+        (
+            "from azure import identity\nModuleNotFoundError: No module named 'azure'",
+            "azure-identity",
+        ),
+        ("from google import private_library\nModuleNotFoundError: No module named 'google'", None),
         ("fixture 'unknown_private_fixture' not found", None),
         ("ModuleNotFoundError: No module named 'unknown_private_module'", None),
     ],

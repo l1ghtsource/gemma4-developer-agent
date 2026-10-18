@@ -187,6 +187,24 @@ MODULE_PACKAGES = {
     "django_cache_url": "django-cache-url",
     "rest_framework": "djangorestframework",
     "django_filters": "django-filter",
+    "cirq": "cirq-core",
+    "multidict": "multidict",
+    "slugify": "python-slugify",
+    "psutil": "psutil",
+    "email_validator": "email-validator",
+    "pydantic_ai": "pydantic-ai",
+    "decorator": "decorator",
+    "webob": "WebOb",
+    "netCDF4": "netCDF4",
+    "Crypto": "pycryptodome",
+    "browserforge": "browserforge",
+    "google.genai": "google-genai",
+    "google.generativeai": "google-generativeai",
+    "google.cloud.storage": "google-cloud-storage",
+    "google.cloud.bigquery": "google-cloud-bigquery",
+    "google.protobuf": "protobuf",
+    "azure.identity": "azure-identity",
+    "azure.storage.blob": "azure-storage-blob",
 }
 TERMINAL = {"native_accepted", "functional_quarantine", "environment_blocked", "internal_error"}
 INFRASTRUCTURE_RETRY_DETAIL = "Retry after transient environment infrastructure failure"
@@ -323,13 +341,22 @@ class VerificationQueue:
                 "UPDATE jobs SET state='pending',detail='Recovered interrupted worker' WHERE state='running'"
             )
 
-    def retry_environments(self) -> None:
+    def retry_environments(self, task_ids: set[str] | None = None) -> None:
+        query = (
+            "UPDATE jobs SET state='pending',ready_after=0,deferrals=0,"
+            "budget_deferrals=0,infrastructure_deferrals=0 "
+            "WHERE state IN ('pending','environment_blocked','internal_error')"
+        )
         with self.connect() as db:
-            db.execute(
-                "UPDATE jobs SET state='pending',ready_after=0,deferrals=0,"
-                "budget_deferrals=0,infrastructure_deferrals=0 "
-                "WHERE state IN ('pending','environment_blocked','internal_error')"
-            )
+            if task_ids is None:
+                db.execute(query)
+            else:
+                selected = sorted(task_ids)
+                for start in range(0, len(selected), 500):
+                    batch = selected[start : start + 500]
+                    db.execute(
+                        query + " AND task_id IN (" + ",".join("?" for _ in batch) + ")", batch
+                    )
 
     def claim(
         self,
@@ -474,8 +501,18 @@ def retry_changed_environments(
     queue: VerificationQueue, output: Path, code_hash: str, *, legacy_hashes: tuple[str, ...] = ()
 ) -> int:
     retried = 0
+    scope_path = output / "environment-retry-scope.json"
+    scope = json.loads(scope_path.read_text()) if scope_path.exists() else {}
+    eligible = None
+    if scope.get("environment_implementation_sha256") == code_hash:
+        task_ids = scope.get("task_ids")
+        if not isinstance(task_ids, list) or any(not isinstance(task, str) for task in task_ids):
+            raise ValueError("Environment retry scope requires explicit task IDs")
+        eligible = set(task_ids)
     for job in queue.rows():
         if job["state"] not in {"environment_blocked", "internal_error"}:
+            continue
+        if eligible is not None and job["task_id"] not in eligible:
             continue
         receipt = (
             output / "attempts" / job["task_id"] / str(job["attempts"]) / "environment-inputs.json"
@@ -504,6 +541,31 @@ def stage_environment_failure(record: Verification) -> bool:
     return any(s.exit_code != 0 or not s.tests for s in base) or any(
         s.exit_code >= 2 or "error" in s.tests.values() for s in record.stages
     )
+
+
+def observed_module_packages(text: str) -> set[str]:
+    missing = re.findall(
+        r"(?:ModuleNotFoundError|ImportError): No module named ['\"]([^'\"]+)", text
+    )
+    missing += re.findall(r"requires the ([\w.]+) package (?:be |to be )?installed", text)
+    imports = re.findall(r"(?m)^\s*(?:E\s+)?import ([\w.]+)", text)
+    for parent, names in re.findall(r"(?m)^\s*(?:E\s+)?from ([\w.]+) import ([^\n]+)", text):
+        imports.extend(
+            parent + "." + name.strip().split()[0]
+            for name in names.split(",")
+            if re.match(r"\w", name.strip())
+        )
+    packages = set()
+    for module in missing:
+        candidates = [module, *(name for name in imports if name.startswith(module + "."))]
+        for name in candidates:
+            parts = name.split(".")
+            for end in range(len(parts), 0, -1):
+                package = MODULE_PACKAGES.get(".".join(parts[:end]))
+                if package:
+                    packages.add(package)
+                    break
+    return packages
 
 
 def missing_packages(root: Path, *, baseline_only: bool = False) -> list[str]:
@@ -541,14 +603,7 @@ def missing_packages(root: Path, *, baseline_only: bool = False) -> list[str]:
         for tool in re.findall(r"Command `([a-zA-Z0-9_-]+)` not found", text):
             if tool in {"flake8", "mypy", "ruff", "pylint", "black", "isort"}:
                 packages.add(tool)
-        modules = re.findall(
-            r"(?:ModuleNotFoundError|ImportError): No module named ['\"]([^'\"]+)", text
-        )
-        modules += re.findall(r"requires the ([\w.]+) package (?:be |to be )?installed", text)
-        for module in modules:
-            package = MODULE_PACKAGES.get(module.split(".")[0])
-            if package:
-                packages.add(package)
+        packages.update(observed_module_packages(text))
     return sorted(packages)
 
 
