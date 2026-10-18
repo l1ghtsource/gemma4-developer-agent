@@ -242,8 +242,12 @@ declared privilege, not an information-leakage or semantic-truth guarantee.
 
 Each window executes up to four original native actor responses/actions. A private
 prefix-only assessor checks every whole new assistant response and binds newly
-established nodes to literal actual tool observations, with prerequisites at earlier
-observation indices. Blind branches receive identical grounding requirements.
+established nodes to actual public evidence, with prerequisites at earlier message
+boundaries. Blind branches receive identical grounding requirements.
+Diagnosis is an actual assistant reasoning artifact supported by earlier observations;
+it can precede an edit in the same response. It never needs a redundant extra tool
+call and cannot borrow that edit's later result. Inspection/reproduction/edit/validation
+milestones still require their actual tool observations.
 Among grounded windows reaching a new node, choose the shortest by actual generated
 completion tokens. Permit one zero-progress exploration window; terminate a second
 stall. Commit the whole actual selected window. Assessments are model judgments,

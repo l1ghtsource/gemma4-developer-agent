@@ -265,6 +265,71 @@ def test_assessment_is_not_a_truth_certificate(
     assert result["semantic_truth_proven"] is False
 
 
+@pytest.mark.parametrize(
+    "fault", [None, "future_edit_evidence", "tool_as_diagnosis", "empty_diagnosis"]
+)
+def test_diagnosis_precedes_edit_without_an_extra_tool_call(
+    graph_data: dict[str, Any], fault: str | None
+) -> None:
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": "Policy"},
+        {"role": "user", "content": "Reported issue"},
+        {"role": "assistant", "reasoning_content": "Inspect the implementation."},
+        {"role": "tool", "content": "source evidence"},
+        {"role": "assistant", "reasoning_content": "Probe that behavior."},
+        {"role": "tool", "content": "probe evidence"},
+        {
+            "role": "assistant",
+            "reasoning_content": "The earlier source and probe identify the cause. Apply the bounded correction.",
+        },
+        {"role": "tool", "content": "edit evidence"},
+    ]
+    data = {
+        "grounding": [
+            {
+                "assistant_index": i,
+                "grounded": True,
+                "reason": "Synthetic original reasoning",
+                "evidence": [],
+            }
+            for i in [2, 4, 6]
+        ],
+        "established": [
+            {
+                "node_id": node,
+                "after_message": boundary,
+                "evidence": [{"message_index": evidence, "quote": messages[evidence]["content"]}],
+            }
+            for node, boundary, evidence in [("n0", 3, 3), ("n1", 5, 5), ("n2", 6, 5), ("n3", 7, 7)]
+        ],
+    }
+    if fault == "future_edit_evidence":
+        data["established"][2]["evidence"] = [{"message_index": 7, "quote": "edit evidence"}]
+    elif fault == "tool_as_diagnosis":
+        data["established"][2]["after_message"] = 7
+    elif fault == "empty_diagnosis":
+        messages[6]["reasoning_content"] = ""
+    if fault is not None:
+        with pytest.raises(ValueError, match=r"Diagnosis|Graph evidence"):
+            assess_window(
+                ProcessGraph.model_validate(graph_data),
+                {},
+                messages,
+                2,
+                WindowAssessment.model_validate(data),
+            )
+    else:
+        result = assess_window(
+            ProcessGraph.model_validate(graph_data),
+            {},
+            messages,
+            2,
+            WindowAssessment.model_validate(data),
+        )
+        assert result["established"] == {"n0": 3, "n1": 5, "n2": 6, "n3": 7}
+        assert not result["semantic_truth_proven"]
+
+
 def test_select_shortest_progress_with_one_bounded_exploration() -> None:
     def row(name: str, progress: int, cost: int, grounded: bool = True) -> dict[str, Any]:
         return {
@@ -407,24 +472,32 @@ def simulation(
                 for number, index in enumerate(
                     i for i, m in enumerate(messages) if m["role"] == "tool"
                 ):
-                    identifier = "n" + str(number)
-                    if (
-                        number < 5
-                        and identifier not in data["previously_established"]
-                        and index >= data["new_messages_start"]
-                    ):
-                        established.append(
-                            {
-                                "node_id": identifier,
-                                "after_message": index,
-                                "evidence": [
-                                    {
-                                        "message_index": index,
-                                        "quote": "Actual synthetic observation:",
-                                    }
-                                ],
-                            }
-                        )
+                    identifiers = (
+                        ["n2", "n3"]
+                        if number == 2
+                        else ["n" + str(number if number < 2 else 4)]
+                        if number < 4
+                        else []
+                    )
+                    for identifier in identifiers:
+                        boundary = index - 1 if identifier == "n2" else index
+                        if (
+                            identifier not in data["previously_established"]
+                            and boundary >= data["new_messages_start"]
+                        ):
+                            evidence_index = index - 2 if identifier == "n2" else index
+                            established.append(
+                                {
+                                    "node_id": identifier,
+                                    "after_message": boundary,
+                                    "evidence": [
+                                        {
+                                            "message_index": evidence_index,
+                                            "quote": "Actual synthetic observation:",
+                                        }
+                                    ],
+                                }
+                            )
                 content = {
                     "established": established,
                     "grounding": [
@@ -445,22 +518,15 @@ def simulation(
                 s.injected = True
                 raise httpx.ReadTimeout("Synthetic unanswered request", request=request)
             count = sum(m["role"] == "tool" for m in value["messages"])
-            names = [
-                "read_file",
-                "run_command",
-                "get_status",
-                "edit_file",
-                "run_command",
-                "submit_patch",
-            ]
+            names = ["read_file", "run_command", "edit_file", "run_command", "submit_patch"]
             raw = {
                 "role": "assistant",
-                "content": "Original final λ\r\n" if count == 6 else "",
+                "content": "Original final λ\r\n" if count == 5 else "",
                 "reasoning": ""
                 if s.fault == "zero_thinking"
                 else "I will inspect the actual public evidence and perform the next bounded check before drawing a conclusion. λ\r\n",
             }
-            if count < 6:
+            if count < 5:
                 raw["tool_calls"] = [
                     {
                         "id": "call-" + str(s.request_count),
@@ -468,13 +534,21 @@ def simulation(
                         "function": {"name": names[count], "arguments": "{}"},
                     }
                 ]
-            if s.fault == "empty_final" and count == 6:
+            if s.fault == "empty_final" and count == 5:
                 raw["content"] = None
+        used = (
+            10
+            if s.fault == "blind_wins"
+            and "response_format" not in value
+            and "Private collection goal" not in value["messages"][0]["content"]
+            and raw.get("tool_calls")
+            else 20
+        )
         body = {
             "id": "response-" + str(s.request_count),
             "usage": {
                 "prompt_tokens": 100,
-                "completion_tokens": 20,
+                "completion_tokens": used,
                 "completion_tokens_details": {"reasoning_tokens": 10},
             },
             "choices": [
@@ -555,8 +629,8 @@ def test_real_control_flow_and_source_specific_audit(simulation: SimpleNamespace
         s.tokenizer,
     )
     assert proof["complete"] is True
-    assert proof["selected_completion_tokens"] == 140
-    assert proof["all_actor_completion_tokens"] == 280
+    assert proof["selected_completion_tokens"] == 120
+    assert proof["all_actor_completion_tokens"] == 240
     assert s.sandbox.containers == set()
     messages = json.loads((directory / "messages.json").read_bytes())
     assert messages[-1]["content"] == "Original final λ\r\n"
@@ -605,6 +679,32 @@ def test_nondeterministic_replay_never_becomes_an_observation(simulation: Simple
         s.tokenizer,
     )
     assert proof["complete"] is True
+
+
+def test_blind_branch_can_win_and_keep_actual_multi_context_ancestry(
+    simulation: SimpleNamespace,
+) -> None:
+    s = simulation
+    s.fault = "blind_wins"
+    directory, result = run_simulation(s)
+    assert result["error"] is None
+    manifest = json.loads((directory / "private-process-graph.json").read_bytes())
+    assert manifest["windows"][0]["selected"] == "branch-1-w0"
+    assert manifest["windows"][1]["selected"] == "branch-2-w1"
+    assert {r["branch"] for r in manifest["selected_origins"]} == {"branch-1", "branch-2"}
+    proof = audit_module.audit_process_graph_generation(
+        s.config,
+        s.settings,
+        s.task,
+        "Original public policy",
+        s.policies,
+        s.hint,
+        directory,
+        s.tokenizer,
+        s.tokenizer,
+    )
+    assert proof["complete"] is True
+    assert proof["selected_completion_tokens"] == 70
 
 
 @pytest.mark.parametrize(

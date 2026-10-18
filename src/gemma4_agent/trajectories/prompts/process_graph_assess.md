@@ -22,13 +22,17 @@ Action plans must agree with the actual emitted SDK call. Preserve ambiguous sco
 in the reason; do not invent a definite contradiction or use later output as proof
 of earlier knowledge. An empty native thought is not filled in by this assessment.
 
-established lists ONLY newly established nodes. For each node give after_message
-pointing to the ACTUAL new tool observation that completes it and quote that output.
-Prerequisites must already have been established at EARLIER observation indices.
+established lists ONLY newly established nodes. For inspect/reproduce/edit/validate,
+after_message points to the ACTUAL new tool observation that completes the node;
+quote that output. For diagnose, after_message instead points to the ACTUAL assistant
+reasoning/content that explains the mechanism using ALREADY observed facts. Cite
+only issue/tool evidence STRICTLY BEFORE that assistant message. Diagnosis does not
+need a redundant extra command and cannot use the following edit/result as evidence.
+Prerequisites must already have been established at EARLIER message indices.
 Additional evidence may quote the original issue or earlier actual tool output.
 Merely repeating a graph statement or speculating about the fix establishes nothing.
 Inspection needs displayed source, reproduction needs an actual public command/probe,
-diagnosis needs the observed evidence behind the mechanism, an edit needs a real SDK
+diagnosis needs actual explanatory reasoning grounded in earlier evidence, an edit needs a real SDK
 edit result, and validation needs an actual meaningful check after that edit. A
 command's output/status must belong to that command; a pipe's final exit status is
 not automatically the test runner's exit status. No observation means no milestone.

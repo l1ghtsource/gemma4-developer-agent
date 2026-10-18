@@ -254,20 +254,29 @@ def assess_window(
         if row.node_id not in by_id or row.node_id in result:
             raise ValueError("Window establishes an unknown or previously established graph node")
         node = by_id[row.node_id]
-        if (
-            not start <= row.after_message < len(messages)
-            or messages[row.after_message]["role"] != "tool"
-        ):
+        if not start <= row.after_message < len(messages):
+            raise ValueError("Node establishment requires an actual new causal boundary")
+        boundary = messages[row.after_message]
+        diagnosis = node.kind == "diagnose"
+        if diagnosis:
+            if (
+                boundary["role"] != "assistant"
+                or not (boundary.get("reasoning_content", "") + boundary.get("content", "")).strip()
+            ):
+                raise ValueError(
+                    "Diagnosis milestone requires an actual nonempty assistant artifact"
+                )
+        elif boundary["role"] != "tool":
             raise ValueError("Node establishment requires an actual new SDK observation")
         if any(
             parent not in result or result[parent] >= row.after_message
             for parent in node.prerequisites
         ):
             raise ValueError("Node is established before its actual prerequisites")
-        if not any(e.message_index == row.after_message for e in row.evidence):
+        if not diagnosis and not any(e.message_index == row.after_message for e in row.evidence):
             raise ValueError("Node establishment must bind its actual observation boundary")
         for quote in row.evidence:
-            _quote(quote, messages, row.after_message + 1)
+            _quote(quote, messages, row.after_message if diagnosis else row.after_message + 1)
         result[row.node_id] = row.after_message
     return {
         "grounded": all(row.grounded for row in assessment.grounding),
