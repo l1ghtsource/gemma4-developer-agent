@@ -375,9 +375,13 @@ semantic milestone judgments remain fallible. Old traces/results are immutable
 non-inputs and cannot be promoted.
 The v3 implementation now supplies those exact target objects/index maps and keeps
 the current goal on every nonfinal guided-window request; blind/final remain
-unhinted. Local behavioral and full checks passed. New frozen official CPU proof
-and a separately registered fresh comparison remain required; no model gain is
-claimed from these changes.
+unhinted. Local3022tests and full checks passed. Frozen source31 official data and
+saved-route technical proof completed, preserving the first report-assembly failure.
+All CPU thoughts/results/usage are synthetic and no old mock/matcher was reentered.
+The fresh [382 comparison](../../experiments/2026-10-18_382_target-goal-process-graph-quality6/experiment.md)
+is running once, same six tasks/12outcomes/global2workers. No model gain is claimed;
+finish source-specific completed analysis and whole retained reasoning/reached
+judgment inspection before any next method or scale choice.
 Do not launch another50 or1000 until an actual fresh comparison supports it.
 Strict69/30 and all full-admission requirements remain unwaived. The377 whole-context
 semantic decision remains pending; engineering does not claim that audit is done.

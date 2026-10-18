@@ -127,6 +127,53 @@ supervision distributions. No source guarantees that every fixed task yields a
 useful online trace within this harness, or that a given SFT corpus improves Gemma.
 The current graph component must establish that locally before any scale decision.
 
+### Further SFT recipes and their actual acceptance targets
+
+Read the primary method sections below after382 registration; they did not change
+its frozen inputs. Text/hash receipts are in
+`.runtime/diagnostics/trajectory-literature/20261018/sft-generation-primary-reads-v2.json`.
+This extends the review, without claiming exhaustive coverage or local reproduction.
+
+- [SWE-Lego](https://arxiv.org/html/2601.01426v1), sections2.3/3.1/3.3: Qwen3-Coder-480B
+  runs in OpenHands0.53 for up to100turns, followed by execution/behavior filtering.
+  Its18.1k mixture includes14.1k resolved and4k localization-only semi-resolved traces.
+  Error masking keeps the whole history but removes loss on malformed/error actions;
+  reproduction and test failures are explicitly exempt. Training uses128K context.
+  Its tool-argument repairs and partial targets differ from our immutable-action,
+  full-path32K/8K contract; neither silently transfers to old records.
+- [Open-SWE-Traces](https://arxiv.org/html/2606.16038v1), sections2/4.3/AppendixA:
+  real OpenHands/SWE-agent rollouts use MiniMax-M2.5 native thinking and Qwen3.5-122B
+  non-thinking. Filtering rejects runtime-incomplete, empty/test-editing and malformed
+  interactions, then normalizes roles/actions while retaining native reasoning.
+  The training mixture includes unresolved cases, not only successful solutions;
+  SFT context131072 and inference256K/250turns differ substantially from our limits.
+  The [pinned dataset card](https://huggingface.co/datasets/nvidia/Open-SWE-Traces/blob/ad4805a5aa7de70d99cab0bb8f99b15304c76de0/README.md)
+  separately records resolved, unresolved and unknown status. Dataset size is not
+  qualified solve yield; its narrative40.6% does not equal65244/207489, so do not
+  transfer that percentage or silently choose a denominator. No rows were downloaded.
+- [SERA](https://arxiv.org/html/2601.20789v1), sections3/5.1/5.2/5.4: GLM teachers
+  perform a change rollout, convert it to a synthetic PR, then independently replay
+  the requested change. Selection uses line-level patch recall rather than functional
+  tests; even its term hard-verified means recall1, not passing behavior. Native
+  reasoning is retained. Its32K training ablations favor complete/minimally truncated
+  data and do not establish a benefit from stricter recall thresholds. This supports
+  a distinct skill-imitation research target, not automatic qualification of our
+  fixed issues or permission to truncate/promote failed historical traces. Static
+  [source review](https://github.com/allenai/SERA/tree/1ca8673bd527b164dc9eb89841c96416ec8ce1a7)
+  pins README, config, distillation and postprocessing files. Its formatting code
+  can keep only think-tag text and wrap commentary in think tags when missing;
+  that projection cannot substitute for our original native-reasoning quota.
+  Downloaded code was not executed and no dataset/evaluation rows were read.
+- [DeepSWE's official recipe](https://huggingface.co/agentica-org/DeepSWE-Preview)
+  uses outcome RL without SFT,64K evaluation and100environment steps. It is not an
+  SFT collector reproduction or evidence of fit within this student's constraints.
+
+These sources distinguish task-solution supervision from broader skill imitation.
+Any different partial-target/loss policy needs its own fresh data contract and
+measured downstream experiment. The current complete-path gates and raw-record
+quarantine stay unchanged; no training, scale choice or new method follows from
+reading a paper while382 runs.
+
 Engineering choice: a declared P2T/HHD adaptation with a private graph and fresh
 native four-action windows. Keep a live goal-conditioned path, compare a blind
 branch only after real prefix replay matches every original observation, and choose

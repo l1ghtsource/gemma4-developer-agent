@@ -67,5 +67,10 @@ cost; routing shape alone is not useful reasoning or a winning collector.
 
 ## Results
 
-Registered after completed finite technical proof. Not launched at registration;
-metrics stay null until actual outcomes. Frozen run/config/IDs will remain unchanged.
+One dispatch2026-10-18T11:13:12.205339Z; controller2772168, preparer2772071 and
+launcher2772070 actual UID/argv/start ticks verified. Registration binds9794inputs;
+actual persistent GLM identity/runtime/health/model root passed before calls. Running
+once; no final method comparison, cost total or qualified record claimed. New
+source31 completed reader/preparer are AST/F821-checked only and MUST NOT enter until
+all12actual outcomes/owned process exit/cleanup. A partial abort requires a new
+actual-boundary reader. Run/config/IDs remain unchanged.
