@@ -90,5 +90,39 @@ applicable training authorization and matched downstream execution evaluation.
 
 ## Results
 
-Pending; no solving agent has been launched at creation. Exact immutable run and
-source/config/image/tokenizer bindings must be complete before first execution.
+Execution is in progress. The immutable fourth registration binds the exact
+runtime, SDK, dependency images, original clean snapshots and tokenizer before the
+first solver. Advancing counts and all50 fixed outcomes are in `metrics.json` and
+`per_item.jsonl`; partial counts are not a complete cohort yield.
+
+The first Requests7205 demonstration completed10SDK actions,1714 generated Gemma
+tokens and7251 total sequence tokens. Independent original-action replay passed;
+fresh base/gold controls established1assertion F2P and205P2P tests, and both fresh
+candidate repeats passed. Its observable explanations still need a separate
+whole-context quality/provenance review. This is a concrete candidate example,
+not a qualified SFT record or measured Gemma benefit.
+
+The first FastAPI12942 source and replay passed, but private base/gold controls
+failed test collection because an installed Starlette/AnyIO deprecation became an
+error under repository warning settings. Candidate stages were unstarted. Keep
+this environment failure in the denominator; it does not establish a wrong patch.
+
+Original dataset gold/test diff strings lacked terminal LF, so the first two
+exact-wire private audits stopped before tests. Preserve those failures. A new
+opt-in private wire profile matches the existing SDK's single terminal-LF framing,
+retains original bytes and separate applied-wire digests, and refuses truncated
+hunks. Five new actual NativeSandbox Git-check controls passed before separately
+registered native audits. It changes no candidate, test, dependency, command or
+acceptance threshold. Saved successful replay/encoding evidence was reused rather
+than executed again. Earlier technical reader/report failures remain preserved.
+
+Some source attempts stopped on malformed bridge JSON or a malformed host client
+command. They remain failed original attempts. Later task owners bind a short
+fixed stdin-only client wrapper to the same SDK CLI and use normal JSON serialization
+for original arguments and requests. The wrapper adds no executor, SDK function,
+feedback or source repair. Exactly one original SDK action is permitted per request.
+
+The initial Requests7205 owner was interrupted before any model/bridge request when
+Docker stopped. Its exit code remains unknown; verified owned-container cleanup and
+a separately registered infrastructure-only owner retain this history. No failed
+model attempt was restarted. All raw qualification/export flags remain false.

@@ -1745,3 +1745,11 @@ P2P requirements. Freeze commands and image dependencies before candidate feedba
 Collection errors, missing tests, new skips, protected changes and failed cleanup
 remain failures. No private verification output is returned to the solving agent.
 Native success does not certify the explanation or downstream learning benefit.
+
+The optional private `git_apply_terminal_lf_v1` patch wire profile preserves each
+original diff and binds a separate application copy that adds one terminal LF only
+when absent. This matches the existing SDK's patch transport. Default `exact_v1`
+keeps original application bytes. Neither profile repairs hunks, context, line
+endings or candidate content; a truncated hunk still refuses. Every application
+records original and applied digests. Preserve earlier exact-wire failures and
+register a separate audit before using the framing adapter.

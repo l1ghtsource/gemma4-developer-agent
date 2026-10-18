@@ -6,7 +6,7 @@ import time
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Literal
 
 from defusedxml import ElementTree
 from unidiff import PatchSet
@@ -19,6 +19,39 @@ from gemma4_agent.trajectories.verifier import accepted_tests, production_patch
 
 def _text_digest(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _patch_wires(
+    paths: Mapping[str, Path],
+    profile: Literal["exact_v1", "git_apply_terminal_lf_v1"],
+) -> tuple[dict[str, Path], dict[Path, dict[str, Any]]]:
+    if profile not in {"exact_v1", "git_apply_terminal_lf_v1"}:
+        raise ValueError("Unknown private patch wire profile")
+    applied_paths = {}
+    records = {}
+    for name, original in paths.items():
+        raw = original.read_bytes()
+        added_lf = profile == "git_apply_terminal_lf_v1" and not raw.endswith(b"\n")
+        applied_bytes = raw + b"\n" if added_lf else raw
+        applied = original
+        if profile == "git_apply_terminal_lf_v1":
+            applied = original.with_name(name + ".applied-wire.diff")
+            applied.write_bytes(applied_bytes)
+        applied_paths[name] = applied
+        records[applied] = {
+            "profile": profile,
+            "original_path": str(original),
+            "original_sha256": digest(original),
+            "original_bytes": len(raw),
+            "applied_path": str(applied),
+            "applied_sha256": digest(applied),
+            "applied_bytes": len(applied_bytes),
+            "terminal_lf_added": added_lf,
+            "declared_framing": "append_one_terminal_lf_if_absent"
+            if profile == "git_apply_terminal_lf_v1"
+            else "exact_original_bytes",
+        }
+    return applied_paths, records
 
 
 def _test_paths(patch: str) -> set[str]:
@@ -86,6 +119,7 @@ def _run_stage(
     command: str,
     prepare_commands: list[list[str]],
     timeout_seconds: int,
+    patch_wire_records: Mapping[Path, Mapping[str, Any]],
 ) -> dict[str, Any]:
     directory.mkdir(exist_ok=False)
     record: dict[str, Any] = {
@@ -114,6 +148,7 @@ def _run_stage(
             applied = sandbox.exec(container, apply_command, timeout=timeout_seconds)
             application = {
                 "patch_sha256": digest(patch),
+                "patch_wire": deepcopy(dict(patch_wire_records[patch])),
                 "command": apply_command,
                 "exit_code": applied.exit_code,
                 "stdout": applied.stdout,
@@ -203,6 +238,7 @@ def verify_codex_candidate(
     protected_paths: set[str] | None = None,
     profile: Mapping[str, Any] | None = None,
     timeout_seconds: int = 120,
+    patch_wire_profile: Literal["exact_v1", "git_apply_terminal_lf_v1"] = "exact_v1",
 ) -> dict[str, Any]:
     """Produce private native evidence without granting semantic or training qualification."""
     directory.mkdir(parents=True, exist_ok=False)
@@ -215,6 +251,7 @@ def verify_codex_candidate(
         "training_qualified": False,
         "semantic_truth_verified": False,
         "private_evaluator_evidence_only": True,
+        "patch_wire_profile": patch_wire_profile,
         "planned_stages": ["base", "gold", "candidate_0", "candidate_1"],
         "stages": [],
         "reasons": [],
@@ -239,9 +276,16 @@ def verify_codex_candidate(
             "timeout_seconds": timeout_seconds,
             "protected_paths": sorted(protected_paths or ()),
             "profile": deepcopy(dict(profile or {})),
+            "patch_wire_profile": patch_wire_profile,
         }
         write_json(directory / "submitted-inputs.json", submitted)
         result["submitted_inputs_sha256"] = digest(directory / "submitted-inputs.json")
+        applied_paths, patch_wire_records = _patch_wires(paths, patch_wire_profile)
+        patch_wire_manifest = {
+            name: patch_wire_records[path] for name, path in applied_paths.items()
+        }
+        write_json(directory / "patch-wire.json", patch_wire_manifest)
+        result["patch_wire_sha256"] = digest(directory / "patch-wire.json")
         if re.fullmatch(r"(?:sha256:|.+@sha256:)[0-9a-f]{64}", image) is None:
             raise ValueError("Native verification requires an immutable image digest")
         if digest(snapshot) != snapshot_sha256:
@@ -296,10 +340,15 @@ def verify_codex_candidate(
             "profile_sha256": _text_digest(json.dumps(dict(profile or {}), sort_keys=True)),
             "sandbox_preparation_profile": getattr(sandbox, "preparation_profile", None),
             "implementation_sha256": digest(Path(__file__)),
+            "patch_wire_profile": patch_wire_profile,
+            "patch_wire": patch_wire_manifest,
         }
         write_json(directory / "inputs.json", inputs)
         result["inputs_sha256"] = digest(directory / "inputs.json")
-        for stage, patches in (("base", [paths["test"]]), ("gold", [paths["gold"], paths["test"]])):
+        for stage, patches in (
+            ("base", [applied_paths["test"]]),
+            ("gold", [applied_paths["gold"], applied_paths["test"]]),
+        ):
             row = _run_stage(
                 sandbox,
                 image,
@@ -311,6 +360,7 @@ def verify_codex_candidate(
                 command,
                 preparation,
                 timeout_seconds,
+                patch_wire_records,
             )
             result["stages"].append(row)
             if row.get("cleanup_error"):
@@ -333,11 +383,12 @@ def verify_codex_candidate(
                     snapshot,
                     task,
                     stage,
-                    [paths["candidate"], paths["test"]],
+                    [applied_paths["candidate"], applied_paths["test"]],
                     directory / stage,
                     command,
                     preparation,
                     timeout_seconds,
+                    patch_wire_records,
                 )
                 passed, candidate_reasons = accepted_tests(row["tests"], row["exit_code"], original)
                 if row.get("technical_error") or row.get("cleanup_error") or row.get("timed_out"):

@@ -333,3 +333,129 @@ def test_same_output_directory_cannot_resume(inputs: dict[str, Any]) -> None:
     with pytest.raises(FileExistsError):
         verify_codex_candidate(sandbox, **inputs)
     assert len(sandbox.started) == 4
+
+
+def test_default_wire_profile_applies_exact_original_bytes_without_terminal_lf(
+    inputs: dict[str, Any],
+) -> None:
+    sandbox = FakeSandbox()
+    for name in ("gold_patch", "test_patch", "candidate_patch"):
+        inputs[name] = inputs[name].removesuffix("\n")
+    result = verify_codex_candidate(sandbox, **inputs)
+    assert result["patch_wire_profile"] == "exact_v1"
+    assert sandbox.patches["base"] == [inputs["test_patch"].encode()]
+    assert sandbox.patches["gold"] == [
+        inputs["gold_patch"].encode(),
+        inputs["test_patch"].encode(),
+    ]
+    directory = inputs["directory"]
+    assert list(directory.glob("*.applied-wire.diff")) == []
+    manifest = json.loads((directory / "patch-wire.json").read_text())
+    assert all(row["terminal_lf_added"] is False for row in manifest.values())
+    assert all(row["original_sha256"] == row["applied_sha256"] for row in manifest.values())
+
+
+@pytest.mark.parametrize(
+    ("line_ending", "has_terminal_lf"),
+    [("\n", False), ("\n", True), ("\r\n", False), ("\r\n", True)],
+)
+def test_optional_wire_profile_only_appends_absent_terminal_lf_and_keeps_raw_bytes(
+    inputs: dict[str, Any], line_ending: str, has_terminal_lf: bool
+) -> None:
+    sandbox = FakeSandbox()
+    for name in ("gold_patch", "test_patch", "candidate_patch"):
+        patch = inputs[name].replace("\n", line_ending)
+        inputs[name] = patch if has_terminal_lf else patch.removesuffix("\n")
+    result = verify_codex_candidate(
+        sandbox, **inputs, patch_wire_profile="git_apply_terminal_lf_v1"
+    )
+    assert result["native_passed"] is True
+    assert result["accepted"] is False
+    assert result["training_qualified"] is False
+    directory = inputs["directory"]
+    manifest = json.loads((directory / "patch-wire.json").read_text())
+    for name in ("gold", "test", "candidate"):
+        original = inputs[name + "_patch"].encode()
+        expected = original if has_terminal_lf else original + b"\n"
+        assert (directory / (name + ".diff")).read_bytes() == original
+        assert (directory / (name + ".applied-wire.diff")).read_bytes() == expected
+        record = manifest[name]
+        assert record["original_sha256"] == digest(directory / (name + ".diff"))
+        assert record["applied_sha256"] == digest(directory / (name + ".applied-wire.diff"))
+        assert record["original_bytes"] == len(original)
+        assert record["applied_bytes"] == len(expected)
+        assert record["terminal_lf_added"] is not has_terminal_lf
+        assert record["declared_framing"] == "append_one_terminal_lf_if_absent"
+    expected_test = inputs["test_patch"].encode() + (b"" if has_terminal_lf else b"\n")
+    assert sandbox.patches["base"] == [expected_test]
+    base_application = result["stages"][0]["patch_applications"][0]
+    assert base_application["patch_wire"] == manifest["test"]
+    assert base_application["patch_sha256"] == manifest["test"]["applied_sha256"]
+    frozen = json.loads((directory / "inputs.json").read_text())
+    assert frozen["patch_wire_profile"] == "git_apply_terminal_lf_v1"
+    assert frozen["patch_wire"] == manifest
+
+
+def test_optional_wire_profile_preserves_no_final_newline_marker(
+    inputs: dict[str, Any],
+) -> None:
+    sandbox = FakeSandbox()
+    marker = "\\ No newline at end of file"
+    inputs["candidate_patch"] = PRODUCTION + marker
+    result = verify_codex_candidate(
+        sandbox, **inputs, patch_wire_profile="git_apply_terminal_lf_v1"
+    )
+    assert result["native_passed"] is True
+    raw = inputs["candidate_patch"].encode()
+    assert (inputs["directory"] / "candidate.diff").read_bytes() == raw
+    assert sandbox.patches["candidate_0"][0] == raw + b"\n"
+    assert (
+        (inputs["directory"] / "candidate.applied-wire.diff")
+        .read_bytes()
+        .endswith(marker.encode() + b"\n")
+    )
+
+
+def test_optional_wire_profile_does_not_repair_truncated_hunk(
+    inputs: dict[str, Any],
+) -> None:
+    sandbox = FakeSandbox()
+    inputs["candidate_patch"] = PRODUCTION.replace("@@ -1 +1 @@", "@@ -1,2 +1,2 @@").rstrip("\n")
+    result = verify_codex_candidate(
+        sandbox, **inputs, patch_wire_profile="git_apply_terminal_lf_v1"
+    )
+    assert result["native_passed"] is False
+    assert sandbox.started == []
+    assert result["error"]["type"] == "UnidiffParseError"
+    raw = inputs["candidate_patch"].encode()
+    assert (inputs["directory"] / "candidate.diff").read_bytes() == raw
+    assert (inputs["directory"] / "candidate.applied-wire.diff").read_bytes() == raw + b"\n"
+
+
+def test_optional_wire_profile_preserves_actual_git_application_failure(
+    inputs: dict[str, Any],
+) -> None:
+    sandbox = FakeSandbox()
+    sandbox.failed_apply.add("base")
+    inputs["test_patch"] = TEST_PATCH.removesuffix("\n")
+    result = verify_codex_candidate(
+        sandbox, **inputs, patch_wire_profile="git_apply_terminal_lf_v1"
+    )
+    assert result["native_passed"] is False
+    application = result["stages"][0]["patch_applications"][0]
+    assert application["exit_code"] == 1
+    assert application["patch_wire"]["terminal_lf_added"] is True
+    assert not any(
+        stage == "base" and "-m pytest" in command for stage, command, _ in sandbox.commands
+    )
+    assert (inputs["directory"] / "test.diff").read_bytes() == inputs["test_patch"].encode()
+
+
+def test_unknown_wire_profile_refuses_before_native_execution(inputs: dict[str, Any]) -> None:
+    sandbox = FakeSandbox()
+    inputs["patch_wire_profile"] = "unknown"
+    result = verify_codex_candidate(sandbox, **inputs)
+    assert result["native_passed"] is False
+    assert sandbox.started == []
+    assert result["error"]["message"] == "Unknown private patch wire profile"
+    assert (inputs["directory"] / "candidate.diff").read_bytes() == PRODUCTION.encode()

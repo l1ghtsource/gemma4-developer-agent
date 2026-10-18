@@ -1,11 +1,27 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-18_383_codex-observable-dev50",
-  "status": "planned",
+  "status": "in_progress",
   "incomplete": true,
-  "started_at_utc": null,
+  "started_at_utc": "2026-10-18T15:26:48.414202+00:00",
+  "updated_at_utc": "2026-10-18T17:26:01.767862+00:00",
   "finished_at_utc": null,
-  "derived": null,
-  "decision": "pending",
-  "qualified_records": 0
+  "derived": {
+    "fixed_denominator": 50,
+    "closed": 10,
+    "running": 2,
+    "source_blocked": 1,
+    "unstarted": 37,
+    "complete_source": 7,
+    "replay_passed": 2,
+    "native_passed": 1,
+    "semantic_review_completed": 0,
+    "native_reasoning_quota_satisfied": 0,
+    "qualified_records": 0,
+    "scope": "Advancing saved-file progress inventory; no native rerun, semantic truth audit or downstream learning measurement."
+  },
+  "decision": "pending_fixed50_completion_and_independent_reviews",
+  "qualified_records": 0,
+  "codex_complete_provider_usage_known": false,
+  "native_rationale_profile": "observable_action_rationale_v1; no recovered private reasoning"
 }
