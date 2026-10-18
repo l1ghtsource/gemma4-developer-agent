@@ -28,14 +28,18 @@ def selected_lines(value: str, factors: set[str]) -> list[str]:
         line = re.split(r"\s+#", line, maxsplit=1)[0].strip()
         if not line or line.startswith("#"):
             continue
-        condition = re.match(r"^([\w.!,-]+(?:\s*,\s*[\w.!,-]+)*):\s*(.*)$", line)
-        if condition and condition[1] not in {"https", "http", "git"}:
+        condition = re.match(r"^([\w.!{},\s-]+):\s*(.*)$", line)
+        if (
+            condition
+            and condition[1] not in {"https", "http", "git"}
+            and condition[1].count("{") == condition[1].count("}")
+        ):
             if not any(
                 all(
                     (factor[1:] not in factors) if factor.startswith("!") else factor in factors
                     for factor in group.strip().split("-")
                 )
-                for group in condition[1].split(",")
+                for group in expand_environments(condition[1])
             ):
                 continue
             line = condition[2]
@@ -55,8 +59,11 @@ def tox_test_requirements(
     config.read_string(text)
     if not config.has_section("testenv"):
         return []
+    declared_names = config.get(
+        "tox", "envlist", fallback=config.get("tox", "env_list", fallback="")
+    )
     names = expand_environments(
-        config.get("tox", "envlist", fallback=config.get("tox", "env_list", fallback=""))
+        "\n".join(line.split("#", 1)[0] for line in declared_names.splitlines())
     )
     names = names or ["py" + python_version.replace(".", "")]
     target = "py" + python_version.replace(".", "")
@@ -103,9 +110,14 @@ def tox_test_requirements(
         dependencies = config.get(
             section, "deps", fallback=config.get("testenv", "deps", fallback="")
         )
-        extras = config.get(
-            section, "extras", fallback=config.get("testenv", "extras", fallback="")
-        ).strip()
+        extras = ",".join(
+            selected_lines(
+                config.get(
+                    section, "extras", fallback=config.get("testenv", "extras", fallback="")
+                ),
+                factors,
+            )
+        )
         if extras:
             if not project_name or not re.fullmatch(r"[\w.,\s-]+", extras):
                 raise ValueError("Tox extras require explicit base project metadata")

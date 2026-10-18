@@ -126,3 +126,40 @@ def test_tox_editable_extras_expand_declared_base_dependencies(
     plan = infer_environment(path, candidate)
     assert "cx-Oracle" in plan.requirements
     assert not any("library" in value for value in plan.requirements)
+
+
+def test_tox_brace_factor_extras_preserve_repository_constraints(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    path = tmp_path / "snapshot.tgz"
+    snapshot(
+        path,
+        {
+            "setup.py": 'from setuptools import setup\nsetup(name="library")',
+            "setup.cfg": "[metadata]\nname=library\n[options.extras_require]\nredis=redis>=4\nspeedup=bitarray<3\ntests=pytest==8.2.0",
+            "tox.ini": """[tox]
+envlist=py312-redis # py311-redis and docs are comments
+[testenv]
+deps=
+    .[tests]
+    {py311,py312}-redis: redis!=5.0.1
+extras=
+    {py311,py312}-redis: redis,speedup
+commands=pytest
+""",
+            "tests/test_api.py": "def test_api(): pass",
+        },
+    )
+    plan = infer_environment(path, candidate)
+    assert {"redis>=4", "redis!=5.0.1", "bitarray<3", "pytest==8.2.0"} <= set(plan.requirements)
+    assert plan.dependency_branches == 1
+
+
+def test_tox_environment_variable_is_not_interpreted_as_factor() -> None:
+    with pytest.raises(ValueError, match="explicit variable profile"):
+        tox_test_requirements(
+            "[testenv]\ndeps={env:PACKAGE:pytest}\ncommands=pytest",
+            {},
+            PurePosixPath("."),
+            "3.12",
+        )
