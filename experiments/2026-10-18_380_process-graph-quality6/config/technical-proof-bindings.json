@@ -1,0 +1,31 @@
+{
+  "official_cpu_proofs": {
+    "process-graph-diagnosis-cpu-v1": {
+      "registration.json": "1762c68dcbed303c88e74a60e625ba48eb9ba4a0369063bf8dfe7329d0948d44",
+      "completed.json": "589fd56307ae09c175a5e110a77bb6c5a148482ccf43c5b088bf840438b4d8a0",
+      "exit.json": "b49eedd83c80f24872cd6c3a98c2697fc63db940b8af1bc710a0cf11dbc5eff5",
+      "result.json": "6277be685f326d31fce3bb8b65ca5f0a208565f44d826319e93d9f470a16e829"
+    },
+    "process-graph-serving-cpu-v3": {
+      "registration.json": "0fd6ef7d589ccc6fe6a4cc77a1d966e514a8fc3ee2931ee78049378af54caaf1",
+      "completed.json": "967136059e2c6af12d9f47a2fc4b4225963ccc0f8698857584cbea20806d82e5",
+      "exit.json": "1d56eefa405f2a02781d907ce13f8afb30201975230142cddf83922e197fbd0e",
+      "result.json": "b5e2ceb64315154b191d43d44e32a3cca302e1093cd426cb8967f9bb0aa86414"
+    }
+  },
+  "source28_import_guard_failures_preserved": {
+    "process-graph-route-cpu-v1": {
+      "registration.json": "081735680b750cc36177a97eaf3a40ae6e3df76464e7a0e039054e8ea21db6c6",
+      "failure.json": "bcafb28b6ef93ef3dda2b678721c2df25675bd6d8ced95a891870b89100ee5fb",
+      "exit.json": "a4d7baff7572d603940b1a18be6872a951a8a0036a76812ca04365633e2ecd3d"
+    },
+    "process-graph-serving-cpu-v2": {
+      "registration.json": "67678290d637b67dbd0bc271edfff8d6baed1a0e372ed004c5a2c1a5f12a174f",
+      "failure.json": "023817540c7704c4dfc9d150bedb2f474d639ec761b3b92558d0b7e262b05a78",
+      "exit.json": "7f7ab5ded06a36b3b856e2d27f867ae40da6146dcea2be76d0909f0862d33881"
+    }
+  },
+  "new_source29_controls": "4causal/3wire fingerprints/5mock routes/1actual-tokenizer mocked route/3mask corruption refusals",
+  "all_CPU_reasoning_usage_results_synthetic": true,
+  "model_native_quality_not_established_by_CPU": true
+}

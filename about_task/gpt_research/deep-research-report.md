@@ -340,8 +340,15 @@ comparison driver are implemented with behavioral controls. This is a declared
 P2T/HHD adaptation, with neither stock-paper reproduction nor local model gain yet
 established. Exact limits and usage belong to the
 [component contract](../../src/gemma4_agent/trajectories/README.md#process-graph-realization).
-Next freeze the source and new synthetic official CPU/tokenizer/JSON-wire controls,
-then register one bounded fresh comparison before inference. Retain joint as
+Source29 is frozen after the diagnosis-artifact correction; local checks pass2992
+tests with3skips, including66 new component/routing tests. The official Python3.12
+proof passed four new causal controls, three unchanged response-wire fingerprints,
+five mocked routes and a new real-tokenizer route where a blind branch wins across
+multiple contexts. Actual Gemma masks/final106107 passed. The original source28 CPU
+import-guard failures remain frozen; its separately registered serving revision
+passed all three new JSON grammars before the source29 delta. All CPU thoughts,
+usage and SDK results are synthetic; no actual model/native task ran in these proofs.
+Next register one bounded fresh comparison before inference. Retain joint as
 patch-solvability control. Use original tasks and production references only, never
 old traces/answers/judgments as new model inputs.
 Do not launch another50 or1000 until an actual fresh comparison supports it.
