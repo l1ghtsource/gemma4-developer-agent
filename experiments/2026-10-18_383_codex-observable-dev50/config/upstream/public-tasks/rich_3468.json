@@ -1,0 +1,1 @@
+{"instance_id": "rich_3468", "repo": "Textualize/rich", "base_commit": "ae15db600976a7999d21653002f338d0761b180c", "problem_statement": "handle broken pipe\n\nHandle BrokenPipe exceptions\r\n\r\nFixes https://github.com/Textualize/rich/issues/1591\r\n\r\nThanks to @lmmx for doing the legwork."}

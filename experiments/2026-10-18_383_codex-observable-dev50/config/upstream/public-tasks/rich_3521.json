@@ -1,0 +1,1 @@
+{"instance_id": "rich_3521", "repo": "Textualize/rich", "base_commit": "66074922edabeac684434b4d87ee994fb97b0627", "problem_statement": "Segment.split_cells fix\n\nFixes https://github.com/Textualize/textual/issues/5090"}

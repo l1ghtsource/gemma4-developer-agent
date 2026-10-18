@@ -1,0 +1,1 @@
+{"instance_id": "rich_3471", "repo": "Textualize/rich", "base_commit": "e2a982d5ea747f0deb7f78e8eaa5b4be7d9194cf", "problem_statement": "Fixed exception in append_tokens\n\nFixes https://github.com/Textualize/rich/issues/3014"}

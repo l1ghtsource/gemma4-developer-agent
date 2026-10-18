@@ -1,0 +1,1 @@
+{"instance_id": "fastapi_14349", "repo": "fastapi/fastapi", "base_commit": "eaf611f9ee56de4f16c837d4f487a4b9fca507c4", "problem_statement": "🐛 Fix handling of JSON Schema attributes named \"$ref\"\n\nFix handling of JSON Schema attributes named \"$ref\"\r\n\r\nRelated to: https://github.com/fastapi/fastapi/issues/14344"}

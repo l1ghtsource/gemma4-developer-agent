@@ -1,0 +1,1 @@
+{"instance_id": "rich_3486", "repo": "Textualize/rich", "base_commit": "d0de442c08df8793c5ff36d9ad322ca5c47fc38c", "problem_statement": "report fine grained error locations\n\nAdds PEP 657 finely grained error locations to rich.traceback"}

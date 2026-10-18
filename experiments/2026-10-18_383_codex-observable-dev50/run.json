@@ -16,7 +16,7 @@
   "replicates": [
     0
   ],
-  "git_commit": "f5d3bb4e3f8cac9f5d750396cdf5b248a0a1ae19",
+  "git_commit": "032a76f3c43a3be7ca60cc4543ef6359c644197b",
   "model": "Codex subagent inherited default; actual model/effort metadata captured after execution",
   "model_revision": null,
   "max_global_solver_workers": 2,
@@ -35,9 +35,9 @@
   "profile": "observable_action_rationale_v1",
   "hidden_reasoning_requested_or_exported": false,
   "private_evaluation_plan_sha256": "fe90f2c51d7cdb15fcb3294a07f44e9420dfa230036729028caec91752e3648c",
-  "prelaunch_status": "Pending actual SDK route proof and final source/image/config manifest; no solver may launch until separately frozen final prelaunch revision",
-  "registration_revision": 1,
-  "registered_at_utc": "2026-10-18T15:04:37.774359+00:00",
+  "prelaunch_status": "Ready after exact source/SDK/image/tokenizer/policy bindings; no solver started yet",
+  "registration_revision": 2,
+  "registered_at_utc": "2026-10-18T15:21:56.418686+00:00",
   "selected_source_archive_preparation_sha256": "02d486d1f920cc5d25e9b3d9dffe7575ae6323e9395af133dee6f36f6917e34e",
   "source_preparation_ready": 49,
   "quarantined_task_ids": [
@@ -45,5 +45,65 @@
   ],
   "original50denominator_unchanged": true,
   "no_training_or_scale_authority": true,
-  "internal_model_http_requests_and_prices": "Not exposed; preserve actual reported usage or unknown, no inferred request/price claims"
+  "internal_model_http_requests_and_prices": "Not exposed; preserve actual reported usage or unknown, no inferred request/price claims",
+  "supersedes_prelaunch_registration_sha256": "a5f5b468861d8f6f50e9e270470718fbc51cc35f2e93359b6f64148408e6beb5",
+  "revision_reason": "Freeze exact tested runtime, safe symlink decoding, actual SDK route proof, verified task dependency image metadata and sanitized per-task packets before first solver",
+  "dirty_diff_sha256": null,
+  "collector_source_manifest_sha256": "1ee302a7e0b3fdcbae6c652e2fa8f34431c7714352349c9e587784f5c8985328",
+  "sdk_source_binding_sha256": "693a8588d138b013b00f99612739c244daec06355dec87b2d3c117d2de30ddcb",
+  "task_image_bindings_sha256": "0fd1b7242f687feb53a15c336173f6eb64b34fac9293172993ddc657f1ba0ea5",
+  "technical_bindings_sha256": "2f137c3177c785abdba5a4d300067d8b67049ee5e3fc4d5b6425f840df9973ed",
+  "snapshot_extraction_profile": "preserve_safe_original_symlinks_v1",
+  "selection_rule": "One fresh attempt on each fixed source-ready task,2 global workers; keep every blocked/partial/failure in denominator50, no replacement. No scale or training promotion from interim outcomes",
+  "hardware": {
+    "teacher": "Codex app inherited model, no local teacher weights or GPU",
+    "native": "Docker Desktop Linux/amd64 emulation on Apple arm64",
+    "H200_server_used": false
+  },
+  "solver_artifacts": [
+    {
+      "snapshot_path": "config/prompts/public_policy.md",
+      "sha256": "cf8df9ae9f8548c2a8673445ebaf73c1ca310e722a2fa59a3c95112190242599",
+      "purpose": "Public policy"
+    },
+    {
+      "snapshot_path": "config/prompts/worker_transport.md",
+      "sha256": "7d80c7f68bacac4044d616be13e3705eb11a1ce1d0bd506c7383b97e762e7330",
+      "purpose": "Teacher bridge transport only, not extra task knowledge"
+    }
+  ],
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Validation, registration or trajectory collection contract actually read"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Validation, registration or trajectory collection contract actually read"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Validation, registration or trajectory collection contract actually read"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Validation, registration or trajectory collection contract actually read"
+    }
+  ],
+  "effective_config": {
+    "teacher_sampling_parameters": "App internal; not asserted, capture actual exposed model/effort/usage",
+    "teacher_context_and_hidden_compute": "App internal; not student token identity",
+    "selected_target_profile": "observable_action_rationale_to_thought_v1",
+    "SDK_context_factory_seconds": 1800,
+    "student_fitted_seconds": 360,
+    "max_selected_actions": 59,
+    "exactly_one_actual_submit_then_real_final": true,
+    "native_private_candidate_repeats": 2,
+    "semantic_judgment": "Whole original causal public context; no claim old calibrated critic readiness",
+    "no_automatic_resume_or_retry": true
+  }
 }

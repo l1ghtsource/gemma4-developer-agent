@@ -1,0 +1,1 @@
+{"instance_id": "rich_3469", "repo": "Textualize/rich", "base_commit": "c478588f3c228a4e86741a057c42b452d7bc6bce", "problem_statement": "fix superfluous space\n\nFixes https://github.com/Textualize/rich/issues/3027"}

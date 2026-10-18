@@ -1,0 +1,1 @@
+{"instance_id": "rich_3472", "repo": "Textualize/rich", "base_commit": "b6f2f7aa5b27f612f391cd28212aff51ad0d42d1", "problem_statement": "fix for missing field in dataclass\n\nFixes https://github.com/Textualize/rich/issues/3417"}

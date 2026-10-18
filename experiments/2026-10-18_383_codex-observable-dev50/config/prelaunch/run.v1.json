@@ -1,0 +1,49 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-18_383_codex-observable-dev50",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "hypothesis": "Fresh strong Codex subagents can produce compact useful public-only observable action demonstrations under the fixed SDK and selected Gemma budgets; measure the fixed50 feasibility funnel",
+  "single_change": "New local Codex observable-demonstration collector, no contemporaneous model control; distinct public dev corpus",
+  "split_id": "cv_v1",
+  "eval_protocol": "dev",
+  "dataset_sha256": "e4b3fd60f69dbc2b9213e54eeb9636db78aefe92c1d06269d73d9f5f8f3c8ad6",
+  "task_ids_sha256": "53c41e0d37ea605a3c81c46fb2e9fed889e25be247340aaba71f14ea3a3e2b47",
+  "public_packets_sha256": "131cf436e370cc3f8b47022695149edaffbe2a17b4f22e5edeee99352bf117c4",
+  "tasks": 50,
+  "seed": null,
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "git_commit": "f5d3bb4e3f8cac9f5d750396cdf5b248a0a1ae19",
+  "model": "Codex subagent inherited default; actual model/effort metadata captured after execution",
+  "model_revision": null,
+  "max_global_solver_workers": 2,
+  "attempts_per_task": 1,
+  "factory_wall_seconds_per_task": 1800,
+  "selected_student_limits": {
+    "sequence_tokens": 32768,
+    "context_tokens": 32768,
+    "generated_tokens": 8192,
+    "tool_calls": 60,
+    "turns": 60,
+    "command_seconds": 60,
+    "virtual_l4_seconds": 360
+  },
+  "historical_native_reasoning_quota_satisfied": false,
+  "profile": "observable_action_rationale_v1",
+  "hidden_reasoning_requested_or_exported": false,
+  "private_evaluation_plan_sha256": "fe90f2c51d7cdb15fcb3294a07f44e9420dfa230036729028caec91752e3648c",
+  "prelaunch_status": "Pending actual SDK route proof and final source/image/config manifest; no solver may launch until separately frozen final prelaunch revision",
+  "registration_revision": 1,
+  "registered_at_utc": "2026-10-18T15:04:37.774359+00:00",
+  "selected_source_archive_preparation_sha256": "02d486d1f920cc5d25e9b3d9dffe7575ae6323e9395af133dee6f36f6917e34e",
+  "source_preparation_ready": 49,
+  "quarantined_task_ids": [
+    "httpx_3672"
+  ],
+  "original50denominator_unchanged": true,
+  "no_training_or_scale_authority": true,
+  "internal_model_http_requests_and_prices": "Not exposed; preserve actual reported usage or unknown, no inferred request/price claims"
+}

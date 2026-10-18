@@ -1,0 +1,1 @@
+{"instance_id": "rich_3535", "repo": "Textualize/rich", "base_commit": "0f2f51b872d14588de3a65968f5cdde6fb5694a3", "problem_statement": "Regex error\n\nFixes an issue with the regex used to select the fast path for strings with single-width characters.\r\n\r\nThis may have had a detrimental effect on performance for some operations.\r\n"}

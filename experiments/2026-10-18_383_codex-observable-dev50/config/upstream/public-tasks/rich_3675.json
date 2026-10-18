@@ -1,0 +1,1 @@
+{"instance_id": "rich_3675", "repo": "Textualize/rich", "base_commit": "edc6b0a39b6df1c0e26d409bb5c5eda7149b2de6", "problem_statement": "TTY_COMPATIBLE\n\nImplement new `TTY_COMPATIBLE` environment variable\r\n\r\n@ofek @webknjaz @hugovk \r\n\r\nRelevant discussion: https://github.com/Textualize/rich/issues/2924\r\n"}

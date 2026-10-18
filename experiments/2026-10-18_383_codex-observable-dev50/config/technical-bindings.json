@@ -1,0 +1,26 @@
+{
+  "files": {
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/encoding-cpu-v1/registration.json": "9236b1929be8c1e72501d16c19fe7ff6157579d5fcee163655be65b013160657",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/encoding-cpu-v1/result.json": "473fdeed73866575487e441c4b81e39526219face59d44691558cfe42b6b2476",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/sdk-route-smoke-v4/registration.json": "284a6a5cd823db75165c095cc9e4e1c1a7c70d095d01b90be96ae6d9a83d6c1c",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/sdk-route-smoke-v4/session/summary.json": "1aceb835b3c3f7556b6d3e080efa54be3ec771ce3183906c27fcb1e144f413fe",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/sdk-route-smoke-v4/session/encoding-review.json": "66bfaea5b5a37dd1dd0040bd11db48162f3263fda18674bd565802f4ca8a37ce",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/sdk-route-smoke-v4/session/cleanup.json": "2f620cdd11028b13c3b7fac350edf518a1d8e1f3bb7d22aa40aea127404f22bd",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/mac-check-v4.log": "4977994a1136c771b7ad1728b5c5211cc6d6e537360486c7c28283d76ecfb882",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/mac-split-check-v2.log": "4369a629261e1b2445dbf1a320d80ceb57e769bce4f807b51477671f16ed97a3",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/private-evaluation-plan-v1.json": "fe90f2c51d7cdb15fcb3294a07f44e9420dfa230036729028caec91752e3648c",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/sdk-runtime/pyproject.toml": "2f53d673bc43c2c8e2607a836c9555e1100a6ce2407bd6b7c60ecf9acff018bd",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/sdk-runtime/uv.lock": "e06d797eb117f9850ceddf84de0c009975140d621601fe15ce311f4ff4ffd475",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/prepared-authoritative-bases-v2/summary.json": "02d486d1f920cc5d25e9b3d9dffe7575ae6323e9395af133dee6f36f6917e34e",
+    ".runtime/diagnostics/codex-teacher/20261018/local-dev50-v1/source-preparation-v2-verification.json": "0fcfb9d8f91fb49ba3a3b8811e4be92a4e1ca14c4d1b8f390e87d65cde0104b8"
+  },
+  "source_python": "3.13.13",
+  "native_python": "3.13.16",
+  "source_tests": {
+    "passed": 3146,
+    "skipped": 3
+  },
+  "technical_route_synthetic_only": true,
+  "no_model_or_tasktest_in_proofs": true,
+  "native_extraction_profile": "preserve_safe_original_symlinks_v1"
+}

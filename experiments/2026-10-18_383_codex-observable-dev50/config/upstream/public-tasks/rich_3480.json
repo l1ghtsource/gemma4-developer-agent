@@ -1,0 +1,1 @@
+{"instance_id": "rich_3480", "repo": "Textualize/rich", "base_commit": "9ec419154102acce7363e3958bec6c261864d7fb", "problem_statement": "fix infinite loop in append\n\nFixes https://github.com/Textualize/rich/issues/3479"}
