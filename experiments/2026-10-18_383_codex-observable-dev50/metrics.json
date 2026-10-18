@@ -1,27 +1,131 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-18_383_codex-observable-dev50",
-  "status": "in_progress",
-  "incomplete": true,
+  "status": "done",
+  "incomplete": false,
   "started_at_utc": "2026-10-18T15:26:48.414202+00:00",
-  "updated_at_utc": "2026-10-18T17:26:01.767862+00:00",
-  "finished_at_utc": null,
+  "updated_at_utc": "2026-10-18T18:40:05.703059+00:00",
+  "finished_at_utc": "2026-10-18T18:39:13.726531+00:00",
   "derived": {
     "fixed_denominator": 50,
-    "closed": 10,
-    "running": 2,
+    "closed": 49,
+    "running": 0,
     "source_blocked": 1,
-    "unstarted": 37,
-    "complete_source": 7,
-    "replay_passed": 2,
-    "native_passed": 1,
-    "semantic_review_completed": 0,
+    "unstarted": 0,
+    "complete_source": 44,
+    "incomplete_source": 5,
+    "replay_passed": 44,
+    "native_health_passed": 16,
+    "native_passed": 13,
+    "healthy_candidate_failed": 3,
+    "native_candidate_unstarted": 28,
+    "semantic_review_completed": 44,
     "native_reasoning_quota_satisfied": 0,
     "qualified_records": 0,
-    "scope": "Advancing saved-file progress inventory; no native rerun, semantic truth audit or downstream learning measurement."
+    "scope": "Completed fixed50 saved-data inventory supported by separate per-case original-source binding, fresh replay, encoding, native controls/candidate attempts and full retained-context/static visible-wire reviews. Observable rationale is distinct from native/private reasoning; no downstream learning benefit measured."
   },
-  "decision": "pending_fixed50_completion_and_independent_reviews",
+  "decision": "retain_observable_method_for_fresh_research_no_scale_or_training",
   "qualified_records": 0,
   "codex_complete_provider_usage_known": false,
-  "native_rationale_profile": "observable_action_rationale_v1; no recovered private reasoning"
+  "native_rationale_profile": "observable_action_rationale_v1; no recovered private reasoning",
+  "reported_solver_usage": {
+    "tasks_with_counts": 49,
+    "counts": {
+      "input_tokens": 54765614,
+      "cached_input_tokens": 52552832,
+      "output_tokens": 237079,
+      "reasoning_output_tokens": 43503,
+      "total_tokens": 55002693
+    },
+    "complete_http_factory_usage_known": false,
+    "scope": "Last original solver cumulative runtime-reported counters only. Cached input is a subset. Reasoning counts do not expose reasoning text. Reviewer/factory cost and authenticated HTTP usage/API price remain unknown."
+  },
+  "decision_reason": "44 compact complete replayed demonstrations;13 independently native-positive and manually reviewed.28 native controls refused and3 actual target failures remain. No current raw record is admitted or promoted; downstream model benefit is unmeasured.",
+  "by_repo": {
+    "Textualize/rich": {
+      "planned": 21,
+      "source_blocked": 0,
+      "complete_source": 20,
+      "native_health_passed": 14,
+      "native_passed": 11
+    },
+    "encode/httpx": {
+      "planned": 1,
+      "source_blocked": 1,
+      "complete_source": 0,
+      "native_health_passed": 0,
+      "native_passed": 0
+    },
+    "fastapi/fastapi": {
+      "planned": 21,
+      "source_blocked": 0,
+      "complete_source": 19,
+      "native_health_passed": 0,
+      "native_passed": 0
+    },
+    "psf/requests": {
+      "planned": 7,
+      "source_blocked": 0,
+      "complete_source": 5,
+      "native_health_passed": 2,
+      "native_passed": 2
+    }
+  },
+  "complete_source_budget_distributions": {
+    "generated_tokens": {
+      "count": 44,
+      "min": 956,
+      "median": 2081.5,
+      "max": 5096,
+      "sum": 97004
+    },
+    "sequence_tokens": {
+      "count": 44,
+      "min": 6247,
+      "median": 12120.0,
+      "max": 24512,
+      "sum": 578548
+    },
+    "tool_calls": {
+      "count": 44,
+      "min": 8,
+      "median": 14.0,
+      "max": 25,
+      "sum": 655
+    },
+    "turns": {
+      "count": 44,
+      "min": 9,
+      "median": 15.0,
+      "max": 26,
+      "sum": 699
+    },
+    "virtual_l4_s": {
+      "count": 44,
+      "min": 38.27178799799957,
+      "median": 82.06510531250358,
+      "max": 187.782707374999,
+      "sum": 3826.5644622180102
+    }
+  },
+  "completed_analysis": {
+    "path": "artifacts/completed-cohort-analysis.json",
+    "sha256": "b0ce6514936002f48b816242db798383c5dcdc6faceb126a0fbb8c8e85db13ef",
+    "saved_data_only": true
+  },
+  "research_native_positive_reviewed_ids": [
+    "requests_7205",
+    "requests_6644",
+    "rich_3180",
+    "rich_3468",
+    "rich_3296",
+    "rich_3675",
+    "rich_3518",
+    "rich_3521",
+    "rich_3506",
+    "rich_3454",
+    "rich_3278",
+    "rich_2943",
+    "rich_2725"
+  ]
 }

@@ -1,0 +1,12 @@
+{
+  "recorded_at_utc": "2026-10-18T18:39:07.376219+00:00",
+  "helper_sha256": "84fad7ccfb347c28fbf8e41a13f836589a441d00585a8df084f6f92e534ddf6f",
+  "interpreter_exit": 1,
+  "error": "FileNotFoundError while pinning solver-completions/fastapi_11355.json; earlier failed original attempts requests_7309 and fastapi_14512 also lack that newer bookkeeping receipt.",
+  "entry_count": 1,
+  "registration_created": false,
+  "result_created": false,
+  "model_native_replay_or_source_import_calls": 0,
+  "all_existing_inputs_unchanged": true,
+  "next_revision_scope": "Use original closed-owner exit/summary/cleanup and visible capture boundaries for the three incomplete original sources. Require actual completion receipts for every complete source. Do not invent missing old acknowledgements, rerun sources or change any native/semantic judgment."
+}

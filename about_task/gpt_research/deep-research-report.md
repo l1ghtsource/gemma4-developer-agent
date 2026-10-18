@@ -118,9 +118,14 @@ NativeSandbox. Record short observable explanations before actions. These are
 explicit demonstrations, not recovered private reasoning. Measure source readiness,
 completed paths, Gemma length/masks/final supervision, fresh replay, independent
 native verification, visible-context provenance and semantic quality separately.
-The50-task trial does not establish Gemma improvement, native-thinking equivalence,
-training readiness or permission to scale or train. Its registration owns actual
-inputs, execution budget and all blocked, partial and completed outcomes.
+The50-task trial is now complete; its [results and decision](../../experiments/2026-10-18_383_codex-observable-dev50/experiment.md#results)
+own the measured funnel and reviewed examples. It does not establish Gemma
+improvement, native-thinking equivalence, training readiness or permission to scale
+or train. The next collection design must first establish task-independent image
+and evaluation health, complete original issue context, and a separately registered
+functional-failure verifier profile. Preserve this raw pilot without promotion or
+SFT export; compare any future observable-rationale training through matched actual
+execution. Its registration owns all blocked, partial and completed outcomes.
 
 On2026-10-14 the user rejected the old-action SFT adapter and returned all authorized
 GPUs4–7 to reasoning-trajectory development. No further SFT is allowed before a
@@ -137,13 +142,13 @@ in3257 calls and frequently continued after submit. These observations do not is
 the causal contribution of each defect. Never repeat training or the failed prelaunch
 benchmark60-v2. Benchmark60-v3 completed and cleaned up its owned processes.
 
-The active work is the natural reasoning factory. Read actual
-`.runtime/diagnostics/teacher-factory/20261014/natural-restart/state.json` before any
-launch and follow its advancing immutable registrations. The component workflow and
-export contract are owned by [the trajectory guide](../../src/gemma4_agent/trajectories/README.md).
-The user explicitly authorizes continuous sequential iterations and forbids new SFT
-until useful new reasoning data exists. Use only GPUs4–7. No training, publishing or
-submission is part of the current phase.
+The older server natural reasoning factory remains paused. If the user resumes
+that branch, read its actual
+`.runtime/diagnostics/teacher-factory/20261014/natural-restart/state.json` before a
+launch and follow its immutable registrations. The component workflow and export
+contract are owned by [the trajectory guide](../../src/gemma4_agent/trajectories/README.md).
+Its GPU authority remains limited to4–7. No training, publishing or submission is
+part of the current local research phase.
 
 On2026-10-16 the user redirected the collection method toward guided teachers and
 requested a target of500–600 qualified reasoning trajectories from the fixed1000
