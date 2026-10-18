@@ -355,12 +355,16 @@ graph v1 produced0/6 in12 attempts. All460 calls are known and costed; no full o
 qualified passes. Its internal wire caused19 citation refusals, one coverage refusal
 and one truncated assessment; original actor reasoning also contains genuine gaps.
 Do not select that wire as a ready collector or count early refusals as task quality.
-The next engineering change reuses indexed original user/tool sources and line ranges,
-requiring each actual assistant row and its earlier evidence in the response schema.
-Original native fields, all node/budget/public/factual constraints and failed records
-remain intact. Freeze a new source and complete a new official CPU/grammar/tokenizer
-proof before another separately registered fresh bounded comparison. No old trace,
-answer or judgment becomes a new model input or a future qualified record.
+Source30 implements indexed original user/tool sources and line ranges, requiring
+all actual assistant rows and only their earlier observations in the response schema.
+Local3012tests pass. Official data controls and the new grammar/tokenizer/mock route
+proof are complete, with two failed test-expectation revisions preserved. All CPU
+reasoning/results are synthetic; no semantic quality follows. The fresh
+[381 comparison](../../experiments/2026-10-18_381_indexed-process-graph-quality6/experiment.md)
+is registered on the same six development tasks, joint versus v2, unchanged quality
+and student limits. It must complete its new source-specific audit and whole retained
+reasoning/reached judgment inspection before method selection. Old traces/results
+are immutable non-inputs and cannot be promoted.
 Do not launch another50 or1000 until an actual fresh comparison supports it.
 Strict69/30 and all full-admission requirements remain unwaived. The377 whole-context
 semantic decision remains pending; engineering does not claim that audit is done.

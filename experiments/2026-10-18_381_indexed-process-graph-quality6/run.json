@@ -1,0 +1,252 @@
+{
+  "schema_version": "experiment_v2",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "eval_protocol": "external_dev",
+  "dataset_sha256": "24197e568cf61ef410d76ce7867f4ce071a94ceb1e77bf7aae32c908903ae51a",
+  "split_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "health_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "effective_http_seed": null,
+  "model": "glm-5-3-flash",
+  "model_revision": "Existing local server-v6 model directory; upstream weight revision/checksum not inferred.",
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Offline teaching data-method comparison, not deployable solver evaluation.",
+  "hardware": {
+    "host": "stage-h200-node2",
+    "gpu": "H200",
+    "gpu_count": 4,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "harness": {
+    "binding_status": "Before execution freeze actual official Python/SDK/runtime, task snapshots/evidence/images, tokenizer files and server argv/exe/UID/CUDA/health/model root. No upstream weight hash inferred."
+  },
+  "exp_id": "2026-10-18_381_indexed-process-graph-quality6",
+  "status": "registered_permanently_quarantined_indexed_graph_comparison",
+  "registered_at_utc": "2026-10-18T10:03:54.545888+00:00",
+  "parent_exp": "2026-10-18_380_process-graph-quality6",
+  "split_id": "training1000_v1_source_order6_indexed_process_graph",
+  "hypothesis": "Indexed original observation IDs/line spans and schema-complete causal assistant rows remove the v1 assessment-wire bottleneck and permit genuine short graph-guided reasoning to retain complete budget/native paths. Fresh joint/full-reference remains the solvability control; useful grounded process and all costs, not wire acceptance alone, decide.",
+  "single_change": "Bundled process_graph_realization_v2 versus fresh joint/full-reference under source30/common critics/native preparation/student limits. Relative to closed380 v1, only indexed private evidence/full-response coverage wire changes; original actor fields, node causality, goal privilege, branches, budgets and full quality gates unchanged. Fresh unseeded runs are not paired RNG or an isolated semantic model ablation.",
+  "task_ids_sha256": "7b11c7c7fb60ff358026dbdebf897838db965145fd4ea3cff6bfd34c5c4a96fe",
+  "health_scope": "Same first6 fixed source-order development-exposed training1000 tasks; adaptive repeated development, no held-out or population-yield claim.",
+  "observation_key": "instance_id_and_source_method",
+  "git_commit": "f0b61e78b7a88553cf860e93d4c428506007010f",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "2840b17500201a095c4a3533b67a329f446411692443a40f6b5030a3822be1a0",
+  "source_manifest": "experiments/2026-10-18_381_indexed-process-graph-quality6/config/source-manifest.json",
+  "frozen_source_directory": ".runtime/diagnostics/teacher-factory/20261014/natural-restart/guided-teaching-source-v30",
+  "source_files": 329,
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Registration"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Privileged teaching boundaries"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/reference.md",
+      "sha256": "bb697816bafd765f709df86b30455870e821291975e7b5580459abfa899000a9",
+      "purpose": "Primary-source method comparison"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "5079ef0793548c423bd3c0953d249b38759d58a9e29930cd152b810611c2b04c",
+      "purpose": "Collector and serialization contract"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "da6e241977e6cd0e9f10f01133591401bf9e8de74d7a03130fdf62833ce27bec",
+      "purpose": "Current human-directed gate"
+    }
+  ],
+  "effective_config": {
+    "source_methods": [
+      "joint",
+      "process_graph_realization_v2"
+    ],
+    "source_completion_limit": 8192,
+    "source_completion_scope": "joint all-source8192; graph selected8192/allactor24576/private32768",
+    "generation_temperature": 0.2,
+    "generation_settings": {
+      "schema_version": "natural_reasoning_factory_v1",
+      "public_attempts": 2,
+      "response_tokens": 4096,
+      "reasoning_effort": "high",
+      "reasoning_allocation": "fixed",
+      "response_candidates": 1,
+      "factual_response_selection": false,
+      "factual_review_granularity": "trajectory",
+      "independent_evidence_brief": false,
+      "independent_assertion_review": false,
+      "independent_prefix_scope": false,
+      "native_preparation_profile": "legacy",
+      "thought_retention": "all",
+      "protect_documented_options": true,
+      "attempt_seconds": 1800,
+      "minimum_reasoning_characters": 0,
+      "minimum_trajectory_reasoning_tokens": 64,
+      "teaching_mode": "reference_solution"
+    },
+    "graph_actor_teaching_mode": "unassisted",
+    "actor_full_reference_visible": false,
+    "temporary_goal_privilege_declared": true,
+    "native_preparation_profile": "bounded_native_v1",
+    "quality_profiles": [
+      "all"
+    ],
+    "quality_workers": {
+      "temperature": 0.1,
+      "reasoning_effort": "low",
+      "completion_limit": 32768,
+      "context_limit": 131072,
+      "public_evidence_brief_and_prefix_scope": true,
+      "factual_message_granularity_assertion_review_and_evidence_brief": true
+    },
+    "student_limits": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "command_seconds": 60,
+      "virtual_l4_seconds": 360
+    },
+    "window_actions": 4,
+    "maximum_windows": 15,
+    "maximum_branches_per_window": 2,
+    "actor_factory_completion_limit": 24576,
+    "private_factory_completion_limit": 32768,
+    "final_completion_reserve": 256,
+    "whole_window_commit": true,
+    "replay_mismatch_rejects_branch": true,
+    "private_assessment_wire": "process_graph_assessment_v2; indexed source IDs and inclusive line ranges; exact mN object coverage including empty-thinking rows, earlier observation source choices only"
+  },
+  "budget": {
+    "source_tasks": 6,
+    "task_method_outcomes": 12,
+    "maximum_fresh_source_attempts": 24,
+    "maximum_source_model_requests": 2904,
+    "maximum_quality_model_requests": 5088,
+    "maximum_total_model_requests": 7992,
+    "request_bound_basis": "Joint <=60calls/attempt times12=720. Graph <=15windows*2branches*(4actions+1boundary final)=150actor plus1planner+1critique+30assessments=182calls/attempt times12=2184; total source2904. Each of12 quality views <=60assistant scopes: public<=3/scope+4complete-review calls=184; factual<=4/scope=240;424/view=5088. Total7992. Conservative phase ceiling, not a retry quota; all unknown/partial/non-success retained.",
+    "source_attempt_seconds": 1800,
+    "quality_view_seconds": 1800,
+    "maximum_whole_wall_seconds": 21600,
+    "outer_seconds": 21900,
+    "wall_limit_scope": "Hard cap may interrupt cohort; preserve partial/unstarted and use NEW actual-boundary audit, no restart.",
+    "global_source_workers": 2,
+    "automatic_attempt_restart": false,
+    "gpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "maximum_selected_provider_completion_per_attempt": 8192,
+    "maximum_graph_all_actor_factory_completion_per_attempt": 24576,
+    "maximum_graph_private_factory_completion_per_attempt": 32768,
+    "equal_compute_comparison": false
+  },
+  "prerequisites": {
+    "quality_prerequisites_waived": false,
+    "fresh_diagnostic_only_never_qualified": true,
+    "official_cpu_proofs": {
+      "process-graph-indexed-route-cpu-v3": {
+        "registration.json": "8723744ee92dc0653800462784678117ed0a4bf06e1abb910ad73c99ae36e907",
+        "completed.json": "32feb0205c076f5949ed0b09d9b935efcda4d491bc1a3b2ec2191fee0e70587b",
+        "exit.json": "5d3d2cc9d3013e5b2a72b88d47fb13985a1d6081824ad67795233135e3597263",
+        "result.json": "9877cb2ef61cf51e4b388779598fd534fd906dec82dd71bf2d8460b9056a0332"
+      }
+    },
+    "CPU_scope": "Source30 official3.12.15 data16 controls/9mock routes linked unchanged from v1; installed GLM eight new required grammar formats pass in v2 with2 exploratory refusals. Both whole CPU attempts remain failed: v1 test root-key order and v2 test trailing-native-whitespace identity. New v3 passed2 declared native-parser projection controls,1 previously unstarted mocked blind-winning actual GLM/Gemma route plus3 mask/terminal corruptions. All synthetic,0 actual model/native/SDK/task/fixture;9289 unchanged pins/network denied/CUDAempty/ownedgroups absent; pinned host metadata queries declared. No old helper/matcher reentry.",
+    "full_admission_calibration_passed": false,
+    "future_69_30_contract_directly_human_authorized": true,
+    "future_69_30_human_approval_sha256": "aedf91225123dd380783b193f2530a2afa24e028acfb8ce8ae61bfe7ef870336",
+    "mac_checks": "3012passed3skipped;20new behavioral tests since source29; Ruff/format/ty/docs/split/precommit passed. No dependency change. Frozen30 inherits frozen29 unrelated files; six newer maintained data_pipeline differences not overlaid.",
+    "no_new_model_native_before_CPU_proof": true,
+    "stopped378_never_restarted": true,
+    "377_whole_context_semantic_decision_still_pending": true,
+    "preserved_CPU_failures": {
+      "process-graph-indexed-evidence-cpu-v1": {
+        "registration.json": "25bcabff2f2ccf122108f7a140955b901f0a09ac9736ad674354e0bfb0923961",
+        "failure.json": "d4108900407e1ab4a498cccbc7d6d4eb659a8320dc445b8e0329f345f0edc874",
+        "exit.json": "dabcacfdae7b4404c59519892f540fae3bad9abf6d76ca2f266f5d34a3f8874f"
+      },
+      "process-graph-indexed-serving-cpu-v2": {
+        "registration.json": "36438dbac23d8ec7e65894847c773434f15d1de49b6052108ec6ddf00fdcd9e6",
+        "failure.json": "9ef5e7da059e827f1b3313a9da797515606bd17f0dd746eae2632be3c349dbcb",
+        "exit.json": "97f3b83e280b67fac8f6910eac0e5a1a1c98597d70c2348ccc5b6428661cf669"
+      }
+    }
+  },
+  "selection_rule": "Complete all12 outcomes/actual controller,preparer,launcherexit/ownedcleanup. Then NEW registered exact-source30 completed audit of every original indexed graph/private/actor request, actual replay/context/SDK ancestry, selected-vs-all factory budgets/costs, native/preparation/replay/encoding/masks/final and original public/factual causal scopes. Inspect whole retained native reasoning, all attempt boundaries, every reached refusal/pass and paired gain/loss before deciding. Do not infer semantic improvement from critic flips, fewer gates reached, passing partial patches or target-match calibration. Keep joint as solvability control. All raw foreverfalse/noSFT/no laterpromotion even all measured checks pass. No next50/1000 or training from this diagnostic.",
+  "diagnostic_only": true,
+  "training_qualified_records": 0,
+  "no_sft_export": true,
+  "no_later_promotion": true,
+  "new_training_authorized": false,
+  "config_sha256": {
+    "config/authorization-binding.json": "1d7576e2c13744c043a37d708c2d14f56081c13f92dabe2e9afa9d23506207b9",
+    "config/generation-settings.json": "769694d5373398e1684ddf1f2847747f2eb582b12a9db5ad7355c6550bf2a59d",
+    "config/method-contract.json": "e5709c9fac7ad4df7ec757a0979d3eef2575330a1e9ee0099f90364c5fedd7c1",
+    "config/scripts/trajectories/process_graph_diagnostics.py": "0cc3004c87848ed4a12300e5f64e43151ef674fd2e1ff2e778a5f488c6b53138",
+    "config/scripts/trajectories/public_curation_diagnostics.py": "93d157f8fd609c10a797a7d6a8109156ad4a892767b6daaf4639d30f956e8561",
+    "config/source-manifest.json": "2840b17500201a095c4a3533b67a329f446411692443a40f6b5030a3822be1a0",
+    "config/src/gemma4_agent/trajectories/README.md": "5079ef0793548c423bd3c0953d249b38759d58a9e29930cd152b810611c2b04c",
+    "config/src/gemma4_agent/trajectories/assertion_language.py": "da3821af3d007a7e932448d1293a1a12c7417914e5d9083c0d8ec8ddf269628b",
+    "config/src/gemma4_agent/trajectories/assertion_review.py": "776d67a6127d1d829a04b955dcb796bdbad0e981cd7ca6ec1e5b49b069f39799",
+    "config/src/gemma4_agent/trajectories/budgets.py": "af2ba99e8a12ec98a62d4a70de12e8275fc11d98297ce6cf7a8e5988b17d14ea",
+    "config/src/gemma4_agent/trajectories/factual.py": "228485b61b681bf075c3d5f53676cd434d1443b3951c85a907357ff275eaa449",
+    "config/src/gemma4_agent/trajectories/guided_diagnostics.py": "72eb27b9cc82bc70fbce5974650c116079a753776c63352a6a4634cdaae7c518",
+    "config/src/gemma4_agent/trajectories/guided_quality_diagnostics.py": "c1056b7546476f6bbf7f8c0e481032c01cc219fba6238294357849b93ad879b1",
+    "config/src/gemma4_agent/trajectories/natural.py": "eff2af4fe704acc216f905412796ef59c2fd83a7c88276ec2765a0ec570c6c6f",
+    "config/src/gemma4_agent/trajectories/process_graph.py": "8cb743cc5dd24d525680ba6296e21ed9e1e7731e2d655c1a98775ae589168370",
+    "config/src/gemma4_agent/trajectories/process_graph_audit.py": "0ca8253c7ede80b62eae7d93b1d25fe00f37854b8cd35bfc130c9ca75474edb8",
+    "config/src/gemma4_agent/trajectories/process_graph_diagnostics.py": "6e3021698414a09212859866400a0efe73b145a12e22d5353bfe592bf78ff0f2",
+    "config/src/gemma4_agent/trajectories/process_graph_evidence.py": "7e0eeb40b12baec7e9798dbbc3a2d506f7a0543218d85d8d8ce03f7f97342466",
+    "config/src/gemma4_agent/trajectories/process_graph_rollout.py": "931dbbc7d2a8a19396c78b19e2461a5a6e8cb526d813844143ae04a423d043e4",
+    "config/src/gemma4_agent/trajectories/prompts/natural_assertion_grounding.md": "36925a8569841d1d66fc6424af0713e7bbaf43e35038b706d7833b8e2176192f",
+    "config/src/gemma4_agent/trajectories/prompts/natural_assertion_review.md": "20868495898b2086e7f05e26e637f511c1420dd28954340ac8e2b94811404f25",
+    "config/src/gemma4_agent/trajectories/prompts/natural_assertion_scope.md": "5d9ed6045d62bb7029fda6885c3bb4a7e137dc66c52e40363c510c4c429a974b",
+    "config/src/gemma4_agent/trajectories/prompts/natural_evidence_brief.md": "52438506f6b3fdf6da73b399c1cab662453f8ec8f40be0ece11f0d41419103cc",
+    "config/src/gemma4_agent/trajectories/prompts/natural_factual_review.md": "7a0999101e6cc0ede971811463832ff4908dda560ccd1ec19dd9dea7a368b558",
+    "config/src/gemma4_agent/trajectories/prompts/natural_prefix_review.md": "cee208e94089d19e188f9ba70b73fb2774d9f0aef3cbedf58158d20807688941",
+    "config/src/gemma4_agent/trajectories/prompts/natural_prefix_scope.md": "ce1fc9d12bad190b1987251c12f36428b33aaa10f115f7792331cdb597ab9c40",
+    "config/src/gemma4_agent/trajectories/prompts/natural_rollout.md": "d47fa06e0a6833886c100268284b65492d787feb8e25bf37c11fd570110e7b84",
+    "config/src/gemma4_agent/trajectories/prompts/natural_trace_review.md": "15fc0324c85c7a01a76ff98b78acc0f35c8f41942612d9fb990820905940efde",
+    "config/src/gemma4_agent/trajectories/prompts/process_graph_assess.md": "e99789bb7cb9ae7b5fea255375e5be09f65992ae1d9147a075eb0f9f3756c719",
+    "config/src/gemma4_agent/trajectories/prompts/process_graph_critique.md": "1abc70b3238a1cbdd9240e88752c45edda196657d1d6a0e9e40c6ee2a108cf0c",
+    "config/src/gemma4_agent/trajectories/prompts/process_graph_plan.md": "8516bd30a39e3d20d07be10fc66dcad56a0e3ce17a03071f44927d0eb02c906f",
+    "config/src/gemma4_agent/trajectories/prompts/public_candidate_selector.md": "253cf8096227cfbea3177baf831a30e62cc722c654b07441e9e43f77360ff4f4",
+    "config/src/gemma4_agent/trajectories/public_curation.py": "d01feafb0d3489766fb82c0cde6c02d575cb960f6c24603c44288e54d3f6e790",
+    "config/src/gemma4_agent/trajectories/public_curation_diagnostics.py": "0a949a111e35cf0326049bdfedb288594410e4eddd44931c03b8917dcdc9908f",
+    "config/src/gemma4_agent/trajectories/public_curation_rollout.py": "3f11a58fae71034b44adcc9c9a15f7ba76407a376f08a678a8fe5aa02d0628ad",
+    "config/src/gemma4_agent/trajectories/quality.py": "aa03725290b1414915436c52b03049945fb2482d037a7263b4ccc03e9204cd27",
+    "config/src/gemma4_agent/trajectories/structured.py": "cf720cf4513c842f818e21f7de919624d10758e102e9b688d9086eab431e5f27",
+    "config/technical-proof-bindings.json": "fded68877d4985f7b45186eb344aa94bcb7d53bf45838e4cad503a8e31f64b0a"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": "registered_not_launched",
+  "planned_task_method_outcomes": 12,
+  "completed_task_method_outcomes": 0,
+  "source_counts": null,
+  "quality_counts": null,
+  "cost_total": null,
+  "training_qualified_records": 0,
+  "no_sft_export": true,
+  "no_later_promotion": true
+}

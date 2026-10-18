@@ -1,0 +1,37 @@
+{
+  "official_cpu_proofs": {
+    "process-graph-indexed-route-cpu-v3": {
+      "registration.json": "8723744ee92dc0653800462784678117ed0a4bf06e1abb910ad73c99ae36e907",
+      "completed.json": "32feb0205c076f5949ed0b09d9b935efcda4d491bc1a3b2ec2191fee0e70587b",
+      "exit.json": "5d3d2cc9d3013e5b2a72b88d47fb13985a1d6081824ad67795233135e3597263",
+      "result.json": "9877cb2ef61cf51e4b388779598fd534fd906dec82dd71bf2d8460b9056a0332"
+    }
+  },
+  "preserved_CPU_failures": {
+    "process-graph-indexed-evidence-cpu-v1": {
+      "registration.json": "25bcabff2f2ccf122108f7a140955b901f0a09ac9736ad674354e0bfb0923961",
+      "failure.json": "d4108900407e1ab4a498cccbc7d6d4eb659a8320dc445b8e0329f345f0edc874",
+      "exit.json": "dabcacfdae7b4404c59519892f540fae3bad9abf6d76ca2f266f5d34a3f8874f"
+    },
+    "process-graph-indexed-serving-cpu-v2": {
+      "registration.json": "36438dbac23d8ec7e65894847c773434f15d1de49b6052108ec6ddf00fdcd9e6",
+      "failure.json": "9ef5e7da059e827f1b3313a9da797515606bd17f0dd746eae2632be3c349dbcb",
+      "exit.json": "97f3b83e280b67fac8f6910eac0e5a1a1c98597d70c2348ccc5b6428661cf669"
+    }
+  },
+  "linked_official_data_result_sha256": "542899c264b77853dbe7e7d1f7cd72473eb820d491d163677a1679a4ffcfade2",
+  "new_v2_required_grammar_rows": {
+    "indexed-grammar-NEW_v2_canonical.json": "d57d00e1a5ea435cd13044158cb422c0a91d30377ffa934428f03034015eaf90",
+    "indexed-grammar-NEW_v2_unknown_source.json": "82f934e25b51397bb59d83d318c544f2f6bd3e6eae01c25ec6462061112ad33a",
+    "indexed-grammar-NEW_v2_out_of_range.json": "3146e528e81ecdadc4a465179211aca4becd33c71680ff68694cb01f5d1fe46e",
+    "indexed-grammar-NEW_v2_wrong_index.json": "9288a4eca621c6248511d5c907a082cc0ecdb9a7b29cde0dac275131361e805b",
+    "indexed-grammar-NEW_v2_future_source.json": "bca22cc1f4ff86b47e1e1275ee854122d5864427cfcb1788fd96323954ab30c7",
+    "indexed-grammar-NEW_v2_extra_row.json": "0db73b5c8ab558bb22d32a2238443535b09f7b3b1d3d6ee166ecaa17fe139ca4",
+    "indexed-grammar-NEW_v2_reverse_key_order.json": "9c13d71ba767fcd37ab0a0dd195d51d21ca0c6e39036903bcb9f0c5aa3b1a807",
+    "indexed-grammar-NEW_v2_missing_row.json": "082d8ebaac7a5e0df6e7a28ddb270048f6296814b5ed1315460fbfbdb5c26c19",
+    "indexed-grammar-NEW_v2_empty_evidence.json": "1c556d418eef6273668fe22282e9fe8a9b05ad1cf598f360e3865c7fc3f7d336",
+    "indexed-grammar-NEW_v2_retyped_quote.json": "d61b0d6ac74a435d3d2d704edb94a66f7168ec64e3411c42559e04461900f10e"
+  },
+  "all_thoughts_usage_results_synthetic": true,
+  "actual_model_native_quality_not_established": true
+}
