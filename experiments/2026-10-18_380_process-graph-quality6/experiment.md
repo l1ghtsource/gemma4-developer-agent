@@ -71,4 +71,11 @@ remains pending; this registration does not claim it finished. Stopped378 stays 
 
 ## Results
 
-Registered, not dispatched. All twelve outcomes unstarted; no model/native result.
+Dispatched once at2026-10-18T08:50:26.628662Z after actual server identity/runtime/health
+and all frozen input checks. Actual controller4110930/start100498053 uses official
+Python and source29; launcher4110521 and preparer4110522 are independently owned.
+Registration60c6c624c199edccec63e42da3a85196b0096c25cd4d0c925c11d6aa103a9bfa
+binds the actual inputs. The cohort is running; no final comparison or cost result.
+The first Django graph attempts stopped at window validation. Preserve both the
+raw actor reasoning and assessor answers for completed inspection; a technical
+citation refusal does not establish semantic correctness or incorrectness.

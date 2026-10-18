@@ -1,9 +1,14 @@
 {
-  "status": "registered_not_dispatched",
+  "status": "running_once_no_training",
   "planned_task_method_outcomes": 12,
-  "complete_outcomes": 0,
+  "complete_outcomes": null,
   "qualified_records": 0,
   "source_budget_native": null,
   "quality_funnel": null,
-  "cost": null
+  "cost": null,
+  "actual_dispatch_at_utc": "2026-10-18T08:50:26.628662+00:00",
+  "controller_pid": 4110930,
+  "controller_start_ticks": "100498053",
+  "registration_sha256": "60c6c624c199edccec63e42da3a85196b0096c25cd4d0c925c11d6aa103a9bfa",
+  "actual_started_sha256": "39080f40aa16716bc64c6d9091090f6b4cfc331dbc8ea62ee899bb585ba8c284"
 }

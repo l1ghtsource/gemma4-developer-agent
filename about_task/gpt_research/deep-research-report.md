@@ -348,9 +348,13 @@ multiple contexts. Actual Gemma masks/final106107 passed. The original source28 
 import-guard failures remain frozen; its separately registered serving revision
 passed all three new JSON grammars before the source29 delta. All CPU thoughts,
 usage and SDK results are synthetic; no actual model/native task ran in these proofs.
-Next register one bounded fresh comparison before inference. Retain joint as
-patch-solvability control. Use original tasks and production references only, never
-old traces/answers/judgments as new model inputs.
+The [380 comparison](../../experiments/2026-10-18_380_process-graph-quality6/experiment.md)
+is registered and actually running once on the first six fixed development tasks,
+with joint as patch-solvability control. Actual server identity/runtime/health and
+source29 inputs passed before calls. Complete all twelve outcomes, owned cleanup,
+a new exact-source audit and whole retained-reasoning inspection before selecting
+a method. Use original tasks and production references only, never old
+traces/answers/judgments as new model inputs.
 Do not launch another50 or1000 until an actual fresh comparison supports it.
 Strict69/30 and all full-admission requirements remain unwaived. The377 whole-context
 semantic decision remains pending; engineering does not claim that audit is done.
