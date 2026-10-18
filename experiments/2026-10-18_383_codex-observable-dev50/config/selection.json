@@ -1,0 +1,21 @@
+{
+  "schema": "codex_local_dev50_selection_v1",
+  "created_at_utc": "2026-10-18T14:15:12.077708+00:00",
+  "human_dataset_choice": "50 local permitted dev tasks; direct response to async question",
+  "selection": "Round-robin sorted repository names; preserve original source order within each repository; then restore original source order for dispatch. Uses only dev membership/ID/repo/base/date; no outcomes/patch/test labels.",
+  "pool": "public_cv_v1_dev",
+  "tasks": 50,
+  "by_repo": {
+    "psf/requests": 7,
+    "fastapi/fastapi": 21,
+    "encode/httpx": 1,
+    "Textualize/rich": 21
+  },
+  "source_dataset_sha256": "e4b3fd60f69dbc2b9213e54eeb9636db78aefe92c1d06269d73d9f5f8f3c8ad6",
+  "dev_ids_sha256": "ae11c920205f8ccdf17d8ece2e59127fc950db9e860b6625711af0378a7c5927",
+  "ids_sha256": "53c41e0d37ea605a3c81c46fb2e9fed889e25be247340aaba71f14ea3a3e2b47",
+  "public_packets_sha256": "131cf436e370cc3f8b47022695149edaffbe2a17b4f22e5edeee99352bf117c4",
+  "not_original_training1000_or_new2000": true,
+  "no_new_training_authority": true,
+  "native_reasoning_or_Gemma_benefit_not_established": true
+}

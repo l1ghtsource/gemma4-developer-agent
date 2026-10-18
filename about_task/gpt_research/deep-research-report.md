@@ -108,6 +108,20 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+On2026-10-18 the user paused the server pipeline, then explicitly authorized a new
+local Codex-subagent experiment on50 permitted public development tasks while the
+server is unavailable. This is the current branch. The older pipeline and its
+unfinished manual reviews remain paused; the heartbeat is not resumed. Select the
+fixed cohort without outcome labels, start fresh isolated solver histories, keep
+reference patches and withheld tests evaluator-only, and execute actual tools in
+NativeSandbox. Record short observable explanations before actions. These are
+explicit demonstrations, not recovered private reasoning. Measure source readiness,
+completed paths, Gemma length/masks/final supervision, fresh replay, independent
+native verification, visible-context provenance and semantic quality separately.
+The50-task trial does not establish Gemma improvement, native-thinking equivalence,
+training readiness or permission to scale or train. Its registration owns actual
+inputs, execution budget and all blocked, partial and completed outcomes.
+
 On2026-10-14 the user rejected the old-action SFT adapter and returned all authorized
 GPUs4–7 to reasoning-trajectory development. No further SFT is allowed before a
 qualified new dataset exists. [Training360](../../experiments/2026-10-14_360_gemma-action-sft643/experiment.md)

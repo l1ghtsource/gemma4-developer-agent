@@ -1665,3 +1665,83 @@ overreading of attributed issues, hypotheses and action announcements. Future sh
 review-input repairs require new frozen tests and the approved strict69/30 contract.
 Every completed raw record stays quarantined; this profile is not integrated into
 ordinary full-factory admission.
+
+## Observable Codex demonstrations
+
+[codex_demonstrations.py](codex_demonstrations.py) is a journal-only adapter for a
+separate `observable_action_rationale_v1` research profile. The worker supplies a
+concise public explanation in its original assistant `content` before its actual
+SDK call. This is observable action rationale, not captured hidden thinking or
+genuine native reasoning. The adapter rejects native-reasoning fields rather than
+relabeling commentary or generating retrospective explanations. Its declared
+character bound controls commentary length; it does not measure token budgets.
+
+Create a journal with `new_demonstration`, binding the frozen task-packet hash,
+agent run identifier, exact public system/user prefix and original SDK declarations.
+Append the original whole message with `record_demonstration_action`, the separately
+captured actual SDK result with `record_demonstration_result`, and the real final
+answer with `record_demonstration_final`. Every append requires an external capture
+reference and returns a new journal. The module contains no model, shell, Python,
+SDK or filesystem executor. Existing NativeSandbox/SDK execution must supply real
+observations; a worker summary of a command is not an SDK result.
+
+`demonstration_view` verifies event digests, each complete preceding public prefix,
+unique call IDs and one pending call/result binding. It refuses a further action
+after `submit_patch`, a final before the actual submit result, empty finals and any
+later event. Argument strings and original rationale/results remain unchanged;
+duplicate JSON keys, non-object arguments and nonfinite numbers refuse without
+repair. The existing SDK must separately validate the complete parameter schema.
+These checks establish internal consistency only. Matching self-written JSON,
+timestamps or capture references cannot authenticate an agent/runtime or prove an
+observation, supported reasoning, absence of leakage or a correct solution.
+
+`prepare_demonstration_review` requires a complete path and produces provisional
+message-level loss choices: system/user/tool observations are masked, original
+assistant rationale/actions/final are selected. This is not a tokenized SFT export.
+Actual Gemma rendering, observation token masks, final106+newline107, complete
+student budgets, complete provider usage and runtime accounting, independent action
+replay, double native verification, provenance, terms/data rights and public/factual
+semantic checks remain external and unpassed.
+The native-thinking quota remains explicitly false; accepting a different rationale
+profile would require its own declared contract. Every prepared research candidate
+stays unaccepted, training-unqualified and ineligible for SFT export or later
+promotion. The adapter has no admission or training path.
+
+`codex_bridge` connects that journal to an explicitly supplied set of existing SDK
+functions. Its private local socket accepts one original action message at a time,
+captures it before dispatch, and records the actual SDK result separately. It never
+offers an additional executor. A failed dispatch remains pending and blocks further
+actions; a known result is preserved even if later accounting fails. A source guard
+still requires displayed file content before an edit. The transport is a declared
+Codex-to-SDK projection, not a claim that Codex used the native Gemma protocol.
+
+`codex_local_session` owns one new sandbox/context, socket, selected-token budget
+and final capture. Its explicit `preserve_safe_original_symlinks_v1` extraction
+profile retains safe original symlink text after the standard tar data filter and
+an additional original-target containment check. Default sandbox extraction stays
+unchanged. The exact base commit, complete Git object isolation and clean working
+tree are still required; no reset or dirty-base exception is used.
+
+`codex_encoding` makes an explicit copy for the
+`observable_action_rationale_to_thought_v1` serialization profile: move the original
+pre-action explanation into the thought field so the pinned Gemma template renders
+it before the action and observation. Preserve the original journal and final.
+This never supplies missing reasoning. Bind the actual tokenizer assets, inspect
+observation masks and supervise the real final106+newline107. Count the complete
+serialized sequence and all selected generated tokens without truncation. Fitted
+Gemma timing is separate from actual Codex generation time and usage.
+
+`codex_capture` accepts one known child rollout with its exact parent and agent path.
+It exports visible commentary/final messages, tool wire and reported usage only;
+private reasoning and analysis channels are excluded. A matching journal does not
+by itself authenticate model origin. Audit the visible host actions against the
+declared bridge transport and preserve unknown usage. Shared-host tool capability
+is a limitation even when the executed repository is isolated in NativeSandbox.
+
+`codex_native_verification` runs evaluator-only base+withheld-tests and
+gold+withheld-tests controls in fresh sandboxes, then tests the submitted production
+patch twice fresh when those controls establish nonempty assertion F2P and stable
+P2P requirements. Freeze commands and image dependencies before candidate feedback.
+Collection errors, missing tests, new skips, protected changes and failed cleanup
+remain failures. No private verification output is returned to the solving agent.
+Native success does not certify the explanation or downstream learning benefit.

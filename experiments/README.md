@@ -23,10 +23,12 @@ index. Unit tests and documentation checks also do not create experiments.
 ## Run index
 
 Registered research evaluations are listed below. Partial runs cannot establish gains.
+
 Setup and environment differences are in the [runtime guide](../runtime/README.md).
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
+| [2026-10-18_383_codex-observable-dev50](2026-10-18_383_codex-observable-dev50/experiment.md) | dev; fixed50 permitted public cv_v1 tasks | — | Fresh Codex agents, real SDK actions and observable pre-action explanations | planned; no solver launched |
 | [2026-10-17_379_public-curation-quality6](2026-10-17_379_public-curation-quality6/experiment.md) | external_dev; first6 fixed training tasks, two fresh methods | — | Blind actor pairs, private whole-pair selection before execution; extra factory cost | closed; joint5/6 vs curation0/6 budget/native,0 full both; reject selector |
 | [2026-10-18_382_target-goal-process-graph-quality6](2026-10-18_382_target-goal-process-graph-quality6/experiment.md) | external_dev; same first6, fresh joint/graph v3 | Pending | Source31 exact assistant target routing and repeated guided-window goals; unchanged gates | running once; permanently quarantined |
 | [2026-10-18_381_indexed-process-graph-quality6](2026-10-18_381_indexed-process-graph-quality6/experiment.md) | external_dev; same first6, fresh joint/indexed graph v2 | — | Source30 indexed observation/full-row wire; unchanged gates and complete source-specific audit | closed; joint5/6 vs graph0/6 budget/native,0 full; input routing and goal persistence next |

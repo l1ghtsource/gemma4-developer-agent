@@ -1,6 +1,8 @@
 import asyncio
 import base64
+import copy
 import hashlib
+import inspect
 import json
 import os
 import shlex
@@ -10,7 +12,7 @@ import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from gemma4_agent.data_pipeline.image_archive_store import materialized_archive
 from gemma4_agent.trajectories.contracts import json_digest
@@ -31,6 +33,45 @@ class CommandResult:
     stdout: str
     stderr: str
     timed_out: bool = False
+
+
+type SnapshotExtractionProfile = Literal["data_v1", "preserve_safe_original_symlinks_v1"]
+
+
+def preserve_safe_original_symlink(
+    member: tarfile.TarInfo, destination: str
+) -> tarfile.TarInfo | None:
+    """Keep original safe symbolic-link text after the standard data filter's restrictions."""
+    filtered = tarfile.data_filter(member, destination)
+    if filtered is None or not member.issym():
+        return filtered
+    original = member.linkname
+    if os.path.isabs(original):
+        raise tarfile.AbsoluteLinkError(member)
+    root = os.path.realpath(destination)
+    target = os.path.realpath(os.path.join(root, os.path.dirname(filtered.name), original))
+    if os.path.commonpath([root, target]) != root:
+        raise tarfile.LinkOutsideDestinationError(member, target)
+    preserved = copy.copy(filtered)
+    preserved.linkname = original
+    return preserved
+
+
+def snapshot_extraction_source(profile: SnapshotExtractionProfile = "data_v1") -> str:
+    """Render fixed bootstrap source for execution only inside the existing NativeSandbox."""
+    if profile == "data_v1":
+        return (
+            "import tarfile; a=tarfile.open('/tmp/snapshot.tgz'); "
+            "a.extractall('/workspace',filter='data')"
+        )
+    if profile == "preserve_safe_original_symlinks_v1":
+        return (
+            "import copy, os, tarfile\n"
+            + inspect.getsource(preserve_safe_original_symlink)
+            + "\nwith tarfile.open('/tmp/snapshot.tgz') as archive:\n"
+            + "    archive.extractall('/workspace', filter=preserve_safe_original_symlink)\n"
+        )
+    raise ValueError("Unsupported snapshot extraction profile")
 
 
 def pinned_oci_identity(path: Path, config_identity: str) -> str | None:
@@ -73,6 +114,7 @@ class NativeSandbox:
     shared_archive_storage = True
     preparation_profile: NativePreparationProfile = "legacy"
     preparation_directory: Path | None = None
+    extraction_profile: SnapshotExtractionProfile = "data_v1"
 
     def __init__(
         self,
@@ -81,6 +123,7 @@ class NativeSandbox:
         *,
         preparation: NativePreparationProfile = "legacy",
         preparation_directory: Path | None = None,
+        extraction_profile: SnapshotExtractionProfile = "data_v1",
     ) -> None:
         if not docker_host.startswith("unix://"):
             raise ValueError("A dedicated local Docker daemon is required")
@@ -91,6 +134,8 @@ class NativeSandbox:
         if self.preparation_profile != "legacy" and preparation_directory is None:
             raise ValueError("Bounded native preparation requires a private receipt directory")
         self.preparation_directory = preparation_directory
+        snapshot_extraction_source(extraction_profile)
+        self.extraction_profile = extraction_profile
 
     def docker(self, *args: str, timeout: float = 900) -> subprocess.CompletedProcess[str]:
         result = subprocess.run(
@@ -172,10 +217,7 @@ class NativeSandbox:
             self.copy_to(name, snapshot, "/tmp/snapshot.tgz", bootstrap=True)
             command = (
                 "python -c "
-                + shlex.quote(
-                    "import tarfile; a=tarfile.open('/tmp/snapshot.tgz'); "
-                    "a.extractall('/workspace',filter='data')"
-                )
+                + shlex.quote(snapshot_extraction_source(self.extraction_profile))
                 + " && mkdir -p /home/teacher"
             )
             result = self._exec(name, command, user="65534:65534", timeout=120)

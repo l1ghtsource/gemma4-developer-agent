@@ -1,0 +1,11 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-18_383_codex-observable-dev50",
+  "status": "planned",
+  "incomplete": true,
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "derived": null,
+  "decision": "pending",
+  "qualified_records": 0
+}
