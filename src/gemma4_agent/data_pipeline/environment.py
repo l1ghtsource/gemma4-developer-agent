@@ -1,4 +1,3 @@
-import ast
 import configparser
 import json
 import posixpath
@@ -18,6 +17,7 @@ from packaging.utils import canonicalize_name
 from packaging.version import Version
 
 from gemma4_agent.data_pipeline.models import Candidate, sha256
+from gemma4_agent.data_pipeline.setup_metadata import setup_keywords
 from gemma4_agent.data_pipeline.snapshot_metadata import snapshot_metadata
 from gemma4_agent.data_pipeline.tox_dependencies import tox_test_requirements
 
@@ -227,45 +227,24 @@ def requirement_lines(text: str) -> list[str]:
 
 
 def setup_requirements(text: str, *, fields: set[str] | None = None) -> list[str]:
-    tree = ast.parse(text.lstrip("\ufeff"))
-    values: dict[str, object] = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign):
-            try:
-                value = ast.literal_eval(node.value)
-            except (ValueError, TypeError):
-                continue
-            for target in node.targets:
-                if isinstance(target, ast.Name):
-                    values[target.id] = value
     result = []
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        name = node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
-        if name != "setup":
-            continue
-        for keyword in node.keywords:
-            if keyword.arg not in {
+    for keywords in setup_keywords(text):
+        for name, value in keywords.items():
+            if name not in {
                 "install_requires",
                 "setup_requires",
                 "tests_require",
                 "extras_require",
             }:
                 continue
-            if fields is not None and keyword.arg not in fields:
-                continue
-            try:
-                value = (
-                    values.get(keyword.value.id)
-                    if isinstance(keyword.value, ast.Name)
-                    else ast.literal_eval(keyword.value)
-                )
-            except (ValueError, TypeError):
+            if fields is not None and name not in fields:
                 continue
             if isinstance(value, dict):
                 value = [
-                    item for group, items in value.items() if group in TEST_GROUPS for item in items
+                    item
+                    for group, items in value.items()
+                    if group in TEST_GROUPS and isinstance(items, (list, tuple))
+                    for item in items
                 ]
             if isinstance(value, (list, tuple)):
                 result.extend(item for item in value if isinstance(item, str))
@@ -273,23 +252,11 @@ def setup_requirements(text: str, *, fields: set[str] | None = None) -> list[str
 
 
 def setup_identity(text: str) -> tuple[str | None, str | None]:
-    tree = ast.parse(text.lstrip("\ufeff"))
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        name = node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
-        if name != "setup":
-            continue
-        values = {}
-        for keyword in node.keywords:
-            if keyword.arg in {"name", "python_requires"}:
-                try:
-                    value = ast.literal_eval(keyword.value)
-                except (ValueError, TypeError):
-                    continue
-                if isinstance(value, str):
-                    values[keyword.arg] = value
-        return values.get("name"), values.get("python_requires")
+    for keywords in setup_keywords(text):
+        name, version = keywords.get("name"), keywords.get("python_requires")
+        return name if isinstance(name, str) else None, version if isinstance(
+            version, str
+        ) else None
     return None, None
 
 
@@ -710,6 +677,17 @@ def infer_environment(
             project_name, python_spec = setup_identity(metadata_texts["setup.py"])
             if project_name:
                 project_names.add(project_name.lower().replace("_", "-"))
+                for keywords in setup_keywords(metadata_texts["setup.py"]):
+                    extras = keywords.get("extras_require")
+                    if isinstance(extras, dict):
+                        project_extras.setdefault(canonicalize_name(project_name), {}).update(
+                            {
+                                canonicalize_name(group): items
+                                for group, items in extras.items()
+                                if isinstance(items, list)
+                                and all(isinstance(item, str) for item in items)
+                            }
+                        )
             if python_spec:
                 requires_python.append(python_spec)
         if "setup.cfg" in metadata_texts:
@@ -725,17 +703,35 @@ def infer_environment(
                 mandatory.extend(declared)
             if cfg.has_section("options.extras_require"):
                 for group, value in cfg.items("options.extras_require"):
+                    value = re.sub(
+                        r"%\(([^)]+)\)s",
+                        lambda match, cfg=cfg: cfg.get("options.extras_require", match[1]),
+                        value,
+                    )
+                    declared = metadata_requirements(value, texts, root)
+                    project_name = cfg.get("metadata", "name", fallback=None)
+                    if project_name:
+                        project_extras.setdefault(canonicalize_name(project_name), {})[
+                            canonicalize_name(group)
+                        ] = declared
                     if group.lower() in TEST_GROUPS:
-                        value = re.sub(
-                            r"%\(([^)]+)\)s",
-                            lambda match, cfg=cfg: cfg.get("options.extras_require", match[1]),
-                            value,
-                        )
-                        requirements.extend(metadata_requirements(value, texts, root))
+                        requirements.extend(declared)
     for root in sorted(selected_roots or {PurePosixPath(".")}, key=str):
         tox_path = str(root / "tox.ini")
         if tox_path in texts:
-            variants = tox_test_requirements(texts[tox_path], texts, root, python_version)
+            metadata = parsed_projects.get(str(root / "pyproject.toml"), {})
+            project_name = metadata.get("project", {}).get("name") or metadata.get("tool", {}).get(
+                "poetry", {}
+            ).get("name")
+            if not project_name and str(root / "setup.py") in texts:
+                project_name, _ = setup_identity(texts[str(root / "setup.py")])
+            if not project_name and str(root / "setup.cfg") in texts:
+                cfg = configparser.ConfigParser(interpolation=None)
+                cfg.read_string(texts[str(root / "setup.cfg")])
+                project_name = cfg.get("metadata", "name", fallback=None)
+            variants = tox_test_requirements(
+                texts[tox_path], texts, root, python_version, project_name=project_name
+            )
             if variants:
                 selected = branches.choose(
                     "tox:" + str(root), [json.dumps(value) for value in variants]

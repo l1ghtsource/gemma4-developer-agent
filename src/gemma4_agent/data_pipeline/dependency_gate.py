@@ -10,6 +10,7 @@ def environment_implementation_hash(directory: Path | None = None) -> str:
     names = [
         "environment.py",
         "tox_dependencies.py",
+        "setup_metadata.py",
         "snapshot_metadata.py",
         "native_environment.py",
         "wheelhouse.py",

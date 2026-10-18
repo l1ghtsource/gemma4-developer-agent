@@ -92,3 +92,37 @@ commands=python -m django test
     variants = tox_test_requirements(text, {}, PurePosixPath("."), "3.12")
     assert variants[0] == ("dj50", ["Babel", "Django>=5,<5.1"])
     assert variants[-1][0] == "djmain"
+
+
+def test_tox_spaced_factor_selectors_and_safe_parent_references() -> None:
+    text = """[tox]
+envlist=py312-django42
+[testenv]
+deps=
+    django32, django40, django41, django42: cx-Oracle
+    -r ../requirements/test.txt
+commands=pytest
+"""
+    assert tox_test_requirements(
+        text,
+        {"requirements/test.txt": "pytest\n"},
+        PurePosixPath("package"),
+        "3.12",
+    ) == [("py312-django42", ["cx-Oracle", "pytest"])]
+
+
+def test_tox_editable_extras_expand_declared_base_dependencies(
+    tmp_path: Path, candidate: Candidate
+) -> None:
+    path = tmp_path / "snapshot.tgz"
+    snapshot(
+        path,
+        {
+            "pyproject.toml": '[project]\nname="library"\n[project.optional-dependencies]\noracle=["cx-Oracle"]',
+            "tox.ini": "[testenv]\ndeps=-e .[oracle]\ncommands=pytest",
+            "tests/test_api.py": "def test_api(): pass",
+        },
+    )
+    plan = infer_environment(path, candidate)
+    assert "cx-Oracle" in plan.requirements
+    assert not any("library" in value for value in plan.requirements)

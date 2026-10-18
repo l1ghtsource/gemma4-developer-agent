@@ -294,7 +294,12 @@ being replaced by registry packages. The project itself still installs only from
 its base checkout. Static Tox test-environment dependencies support bounded brace
 matrices, Python/factor selectors, inherited dependency lists and snapshot-local
 requirement files. Lint/docs environments stay excluded. Matrix alternatives resolve
-separately; Tox commands and host environment substitutions are never executed.
+separately. Editable self extras and `extras` select dependencies declared in the
+base package metadata. Tox commands and host environment substitutions are never
+executed. Static setup metadata supports literal variables, bounded concatenation,
+dictionary unpacking and keyword-dictionary assignments such as
+`setup_kwargs["install_requires"] = requirements; setup(**setup_kwargs)` without
+executing repository Python code. Dynamic function calls remain unresolved.
 Pytest temporary fixtures live on the workspace filesystem, so atomic moves between
 repository files and `tmp_path` do not cross the separate `/tmp` mount.
 An optional `native-python-images.json` in the verification

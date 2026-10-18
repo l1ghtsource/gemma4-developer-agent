@@ -1,4 +1,5 @@
 import configparser
+import posixpath
 import re
 from collections.abc import Mapping
 from pathlib import PurePosixPath
@@ -27,12 +28,12 @@ def selected_lines(value: str, factors: set[str]) -> list[str]:
         line = re.split(r"\s+#", line, maxsplit=1)[0].strip()
         if not line or line.startswith("#"):
             continue
-        condition = re.match(r"^([\w.!,-]+):\s*(.*)$", line)
+        condition = re.match(r"^([\w.!,-]+(?:\s*,\s*[\w.!,-]+)*):\s*(.*)$", line)
         if condition and condition[1] not in {"https", "http", "git"}:
             if not any(
                 all(
                     (factor[1:] not in factors) if factor.startswith("!") else factor in factors
-                    for factor in group.split("-")
+                    for factor in group.strip().split("-")
                 )
                 for group in condition[1].split(",")
             ):
@@ -43,7 +44,12 @@ def selected_lines(value: str, factors: set[str]) -> list[str]:
 
 
 def tox_test_requirements(
-    text: str, texts: Mapping[str, str], root: PurePosixPath, python_version: str
+    text: str,
+    texts: Mapping[str, str],
+    root: PurePosixPath,
+    python_version: str,
+    *,
+    project_name: str | None = None,
 ) -> list[tuple[str, list[str]]]:
     config = configparser.ConfigParser(interpolation=None)
     config.read_string(text)
@@ -97,6 +103,15 @@ def tox_test_requirements(
         dependencies = config.get(
             section, "deps", fallback=config.get("testenv", "deps", fallback="")
         )
+        extras = config.get(
+            section, "extras", fallback=config.get("testenv", "extras", fallback="")
+        ).strip()
+        if extras:
+            if not project_name or not re.fullmatch(r"[\w.,\s-]+", extras):
+                raise ValueError("Tox extras require explicit base project metadata")
+            dependencies += (
+                "\n" + project_name + "[" + ",".join(extras.replace(",", " ").split()) + "]"
+            )
         for _ in range(16):
             replaced = re.sub(
                 r"\{\[([^]]+)\]([\w-]+)\}",
@@ -116,7 +131,10 @@ def tox_test_requirements(
             reference = re.fullmatch(r"(?:-r\s*|--requirement(?:=|\s+))(.+)", line)
             if reference:
                 raw = PurePosixPath(reference[1].strip())
+                if raw.is_absolute():
+                    raise ValueError(f"Missing or unsafe Tox requirement file: {raw}")
                 path = raw if reference[1].startswith(str(root) + "/") else parent / raw
+                path = PurePosixPath(posixpath.normpath(str(path)))
                 if path.is_absolute() or ".." in path.parts or str(path) not in texts:
                     raise ValueError(f"Missing or unsafe Tox requirement file: {path}")
                 if str(path) in ancestors:
@@ -127,6 +145,12 @@ def tox_test_requirements(
                 )
                 continue
             if line in {".", "-e .", "--editable ."}:
+                continue
+            editable = re.fullmatch(r"(?:-e\s*|--editable\s+)?\.(\[[\w.,-]+\])", line)
+            if editable:
+                if not project_name:
+                    raise ValueError("Tox editable extras require the base project identity")
+                requirements.append(project_name + editable[1])
                 continue
             if "{" in line or "}" in line:
                 raise ValueError("Tox dependency requires an explicit variable profile")
