@@ -225,7 +225,7 @@ Completed raw records cannot be inputs. CLI:
 ### Process graph realization
 
 `process_graph.py`, `process_graph_rollout.py` and `process_graph_audit.py` implement
-the new `process_graph_realization_v1` collector component. The literature comparison
+the `process_graph_realization_v2` collector component. The literature comparison
 and adoption boundaries are owned by the
 [reference registry](../../../skills/gemma4-developer-agent/reference.md#swe-trajectory-construction-review--2026-10-18).
 This is an explicit P2T/HHD adaptation, not a reproduction of their reported scores.
@@ -244,6 +244,14 @@ Each window executes up to four original native actor responses/actions. A priva
 prefix-only assessor checks every whole new assistant response and binds newly
 established nodes to actual public evidence, with prerequisites at earlier message
 boundaries. Blind branches receive identical grounding requirements.
+`process_graph_evidence.py` reuses the existing public source index. The assessor
+returns source IDs and inclusive line ranges, never model-retyped quote strings.
+Its request-specific JSON schema requires an object row for every actual assistant
+index, including empty-thinking navigation, and permits that row to cite only earlier
+original user/tool observations. Unknown sources, future evidence, omitted/extra
+rows and out-of-range lines are refused; the runtime also checks references and
+node boundaries. Original public messages and actor fields remain unchanged.
+Line references establish consistency, not semantic entailment or source authenticity.
 Diagnosis is an actual assistant reasoning artifact supported by earlier observations;
 it can precede an edit in the same response. It never needs a redundant extra tool
 call and cannot borrow that edit's later result. Inspection/reproduction/edit/validation
@@ -285,6 +293,10 @@ record remains permanently false for admission, with no SFT export or later prom
 Eligibility/private expert and strict69/30 readiness remain unqualified. Local mocked
 controls do not authorize inference without a new frozen official CPU/wire proof
 and separately registered bounded comparison.
+The closed source29/v1 comparison is retained in
+[experiment380](../../../experiments/2026-10-18_380_process-graph-quality6/experiment.md).
+The current CLI accepts only v2 and joint; it cannot reopen the old v1 wire. V2 needs
+its own new frozen source and official CPU/grammar/tokenizer proof before model calls.
 
 ### Public candidate curation
 

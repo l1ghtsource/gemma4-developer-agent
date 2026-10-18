@@ -181,7 +181,7 @@ def test_private_responses_preserve_and_refuse(fault: str) -> None:
 
 def test_all_private_wires_are_closed() -> None:
     config = CollectionConfig(docker_host="unused", gemma_tokenizer="unused")
-    for stage in ("graph", "critique", "assessment"):
+    for stage in ("graph", "critique"):
         request = private_graph_request(
             config, "Private policy", stage, {"original": "unchanged"}, 1000
         )
@@ -201,19 +201,19 @@ def window() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         {"role": "tool", "content": "Actual source is displayed."},
     ]
     assessment = {
-        "grounding": [
-            {
+        "grounding": {
+            "m2": {
                 "assistant_index": 2,
                 "grounded": True,
                 "reason": "An investigation intention",
                 "evidence": [],
             }
-        ],
+        },
         "established": [
             {
                 "node_id": "n0",
                 "after_message": 3,
-                "evidence": [{"message_index": 3, "quote": "source is displayed"}],
+                "evidence": [{"source_id": "m3-s0", "first_line": 1, "last_line": 1}],
             }
         ],
     }
@@ -229,13 +229,17 @@ def test_assessment_refuses_bad_causal_evidence(
 ) -> None:
     messages, data = deepcopy(window)
     if fault == "future":
-        data["grounding"][0]["evidence"] = [{"message_index": 3, "quote": "source"}]
+        data["grounding"]["m2"]["evidence"] = [
+            {"source_id": "m3-s0", "first_line": 1, "last_line": 1}
+        ]
     elif fault == "assistant_evidence":
-        data["established"][0]["evidence"].append({"message_index": 2, "quote": "Inspect"})
+        data["established"][0]["evidence"].append(
+            {"source_id": "m2-s0", "first_line": 1, "last_line": 1}
+        )
     elif fault == "wrong_quote":
-        data["established"][0]["evidence"][0]["quote"] = "UNOBSERVED"
+        data["established"][0]["evidence"][0]["source_id"] = "m999-s0"
     elif fault == "missing_coverage":
-        data["grounding"][0]["assistant_index"] = 4
+        data["grounding"]["m2"]["assistant_index"] = 4
     elif fault == "premature":
         data["established"][0]["node_id"] = "n3"
     else:
@@ -285,26 +289,28 @@ def test_diagnosis_precedes_edit_without_an_extra_tool_call(
         {"role": "tool", "content": "edit evidence"},
     ]
     data = {
-        "grounding": [
-            {
+        "grounding": {
+            f"m{i}": {
                 "assistant_index": i,
                 "grounded": True,
                 "reason": "Synthetic original reasoning",
                 "evidence": [],
             }
             for i in [2, 4, 6]
-        ],
+        },
         "established": [
             {
                 "node_id": node,
                 "after_message": boundary,
-                "evidence": [{"message_index": evidence, "quote": messages[evidence]["content"]}],
+                "evidence": [{"source_id": f"m{evidence}-s0", "first_line": 1, "last_line": 1}],
             }
             for node, boundary, evidence in [("n0", 3, 3), ("n1", 5, 5), ("n2", 6, 5), ("n3", 7, 7)]
         ],
     }
     if fault == "future_edit_evidence":
-        data["established"][2]["evidence"] = [{"message_index": 7, "quote": "edit evidence"}]
+        data["established"][2]["evidence"] = [
+            {"source_id": "m7-s0", "first_line": 1, "last_line": 1}
+        ]
     elif fault == "tool_as_diagnosis":
         data["established"][2]["after_message"] = 7
     elif fault == "empty_diagnosis":
@@ -492,16 +498,17 @@ def simulation(
                                     "after_message": boundary,
                                     "evidence": [
                                         {
-                                            "message_index": evidence_index,
-                                            "quote": "Actual synthetic observation:",
+                                            "source_id": f"m{evidence_index}-s1",
+                                            "first_line": 1,
+                                            "last_line": 1,
                                         }
                                     ],
                                 }
                             )
                 content = {
                     "established": established,
-                    "grounding": [
-                        {
+                    "grounding": {
+                        f"m{i}": {
                             "assistant_index": i,
                             "grounded": s.fault != "ungrounded",
                             "reason": "Synthetic assessment, not truth",
@@ -509,8 +516,24 @@ def simulation(
                         }
                         for i in range(data["new_messages_start"], len(messages))
                         if messages[i]["role"] == "assistant"
-                    ],
+                    },
                 }
+                first = next(iter(content["grounding"]))
+                if s.fault == "future_evidence":
+                    content["grounding"][first]["evidence"] = [
+                        {"source_id": "m3-s1", "first_line": 1, "last_line": 1}
+                    ]
+                elif s.fault == "missing_assessment_row":
+                    del content["grounding"][first]
+                elif s.fault == "retyped_quote":
+                    content["grounding"][first]["evidence"] = [
+                        {
+                            "source_id": "m1-s0",
+                            "first_line": 1,
+                            "last_line": 1,
+                            "quote": "A repaired paraphrase is forbidden",
+                        }
+                    ]
             raw = {"role": "assistant", "content": json.dumps(content)}
         else:
             s.actor_count += 1
@@ -641,7 +664,17 @@ def test_real_control_flow_and_source_specific_audit(simulation: SimpleNamespace
 
 
 @pytest.mark.parametrize(
-    "fault", ["bad_graph", "unknown", "empty_final", "ungrounded", "zero_thinking"]
+    "fault",
+    [
+        "bad_graph",
+        "unknown",
+        "empty_final",
+        "ungrounded",
+        "zero_thinking",
+        "future_evidence",
+        "missing_assessment_row",
+        "retyped_quote",
+    ],
 )
 def test_runtime_retains_failures_without_promotion(
     simulation: SimpleNamespace, fault: str

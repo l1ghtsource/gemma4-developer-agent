@@ -70,7 +70,7 @@ def audit_process_graph_generation(
     manifest = _read(directory / "private-process-graph.json")
     public_task = {k: task[k] for k in ("instance_id", "repo", "base_commit", "problem_statement")}
     if (
-        manifest["schema"] != "process_graph_realization_v1"
+        manifest["schema"] != "process_graph_realization_v2"
         or manifest["public_task"] != public_task
         or manifest["public_policy"] != policy
         or manifest["private_policies"] != policies
@@ -214,7 +214,7 @@ def audit_process_graph_generation(
         index += 2 if "tool_row_index" in origin else 1
     thinking = check_trajectory_reasoning(tokenizer, public, settings)
     return {
-        "method": "process_graph_realization_v1",
+        "method": "process_graph_realization_v2",
         "complete": True,
         "actual_requests": len(calls),
         "selected_completion_tokens": used,

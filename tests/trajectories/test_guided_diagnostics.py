@@ -497,7 +497,7 @@ def test_process_graph_dispatch_uses_new_runtime_and_ancestry_auditor(
             ),
             f.output,
             f.policies,
-            source_method="process_graph_realization_v1",
+            source_method="process_graph_realization_v2",
             source_completion_limit=8192,
         )
     )

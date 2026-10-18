@@ -7,11 +7,15 @@ Return the declared JSON schema. Do not propose a correction, replacement though
 action, hint or answer. This assessment stays private and is never feedback text to
 the actor. Citation consistency is necessary but does not prove entailment.
 
-grounding MUST contain one row for EVERY assistant message at or after
-new_messages_start, in original index order, including ordinary content, complete
+grounding MUST be an object with every required m<index> key in grounding_scopes,
+one row for EVERY assistant message at or after new_messages_start, including ordinary content, complete
 native reasoning, action arguments and final answer. Judge their declarative factual
 clauses against earlier original issue/tool output, respecting their actual referents.
-Quote public evidence at indices STRICTLY BEFORE that assistant message. Never cite
+Use indexed_public_evidence source_id and inclusive first_line/last_line references.
+Never retype a quote, summarize source as a quote, insert ellipses or change punctuation.
+Each grounding row's schema permits only its earlier_source_ids, STRICTLY BEFORE
+that assistant message. Empty evidence is appropriate for a purely nonfactual row.
+Never cite
 assistant discourse as independent evidence. Earlier thoughts are fallible context.
 Questions, bounded hypotheses, proposed probes, edit intentions and action
 announcements need not already be outcomes. They do not shield other declarative
@@ -24,12 +28,12 @@ of earlier knowledge. An empty native thought is not filled in by this assessmen
 
 established lists ONLY newly established nodes. For inspect/reproduce/edit/validate,
 after_message points to the ACTUAL new tool observation that completes the node;
-quote that output. For diagnose, after_message instead points to the ACTUAL assistant
+cite that output's actual source and line range. For diagnose, after_message instead points to the ACTUAL assistant
 reasoning/content that explains the mechanism using ALREADY observed facts. Cite
 only issue/tool evidence STRICTLY BEFORE that assistant message. Diagnosis does not
 need a redundant extra command and cannot use the following edit/result as evidence.
 Prerequisites must already have been established at EARLIER message indices.
-Additional evidence may quote the original issue or earlier actual tool output.
+Additional evidence may reference the original issue or earlier actual tool output.
 Merely repeating a graph statement or speculating about the fix establishes nothing.
 Inspection needs displayed source, reproduction needs an actual public command/probe,
 diagnosis needs actual explanatory reasoning grounded in earlier evidence, an edit needs a real SDK

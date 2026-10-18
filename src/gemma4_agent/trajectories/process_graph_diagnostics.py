@@ -13,10 +13,10 @@ from gemma4_agent.trajectories.native_preparation import preparation_profile
 from gemma4_agent.trajectories.natural import NaturalSettings
 from gemma4_agent.trajectories.natural_report import natural_provider_cost
 
-type ProcessGraphMethod = Literal["joint", "process_graph_realization_v1"]
+type ProcessGraphMethod = Literal["joint", "process_graph_realization_v2"]
 PROCESS_GRAPH_METHODS: tuple[ProcessGraphMethod, ...] = (
     "joint",
-    "process_graph_realization_v1",
+    "process_graph_realization_v2",
 )
 
 

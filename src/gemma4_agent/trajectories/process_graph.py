@@ -6,6 +6,11 @@ from pydantic import ConfigDict, Field, model_validator
 
 from gemma4_agent.trajectories.contracts import CollectionConfig, StrictRecord, json_digest
 from gemma4_agent.trajectories.natural import NaturalSettings, public_generation_request
+from gemma4_agent.trajectories.process_graph_evidence import (
+    IndexedGraphEvidence,
+    graph_assessment_schema,
+    resolve_graph_evidence,
+)
 
 ACTOR_FACTORY_LIMIT = 24576
 PRIVATE_FACTORY_LIMIT = 32768
@@ -75,19 +80,12 @@ class GraphCritique(StrictRecord):
     reason: str = Field(min_length=1, max_length=2400)
 
 
-class EvidenceQuote(StrictRecord):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    message_index: int = Field(ge=1)
-    quote: str = Field(min_length=1, max_length=1600)
-
-
 class Establishment(StrictRecord):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     node_id: str
     after_message: int = Field(ge=2)
-    evidence: list[EvidenceQuote] = Field(min_length=1, max_length=6)
+    evidence: list[IndexedGraphEvidence] = Field(min_length=1, max_length=6)
 
 
 class GroundingJudgment(StrictRecord):
@@ -96,14 +94,14 @@ class GroundingJudgment(StrictRecord):
     assistant_index: int = Field(ge=2)
     grounded: bool
     reason: str = Field(min_length=1, max_length=1000)
-    evidence: list[EvidenceQuote] = Field(max_length=6)
+    evidence: list[IndexedGraphEvidence] = Field(max_length=6)
 
 
 class WindowAssessment(StrictRecord):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     established: list[Establishment] = Field(max_length=16)
-    grounding: list[GroundingJudgment] = Field(min_length=1, max_length=5)
+    grounding: dict[str, GroundingJudgment] = Field(min_length=1, max_length=5)
 
 
 def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -162,6 +160,9 @@ def private_graph_request(
     ceiling = min(4096 if stage != "graph" else 6144, remaining)
     if not policy.strip() or ceiling < 512:
         raise ValueError("Private graph policy or remaining factory budget is unavailable")
+    schema = models[stage].model_json_schema()
+    if stage == "assessment":
+        schema = graph_assessment_schema(schema, payload)
     return {
         "model": config.model,
         "messages": [
@@ -175,9 +176,9 @@ def private_graph_request(
         "response_format": {
             "type": "json_schema",
             "json_schema": {
-                "name": "process_graph_" + stage + "_v1",
+                "name": "process_graph_" + stage + ("_v2" if stage == "assessment" else "_v1"),
                 "strict": True,
-                "schema": models[stage].model_json_schema(),
+                "schema": schema,
             },
         },
     }
@@ -226,14 +227,6 @@ def frontier(graph: ProcessGraph, established: dict[str, int]) -> list[GraphNode
     ]
 
 
-def _quote(evidence: EvidenceQuote, messages: list[dict[str, Any]], before: int) -> None:
-    if evidence.message_index >= before or evidence.message_index >= len(messages):
-        raise ValueError("Graph evidence is future information or an invalid index")
-    message = messages[evidence.message_index]
-    if message["role"] not in {"user", "tool"} or evidence.quote not in message.get("content", ""):
-        raise ValueError("Graph evidence must quote original issue or actual tool output")
-
-
 def assess_window(
     graph: ProcessGraph,
     previous: dict[str, int],
@@ -243,11 +236,13 @@ def assess_window(
 ) -> dict[str, Any]:
     """Validate causal citations and dependencies; a model's entailment still needs review."""
     indices = [i for i in range(start, len(messages)) if messages[i]["role"] == "assistant"]
-    if [row.assistant_index for row in assessment.grounding] != indices:
+    if set(assessment.grounding) != {f"m{i}" for i in indices} or any(
+        assessment.grounding[f"m{i}"].assistant_index != i for i in indices
+    ):
         raise ValueError("Window grounding does not cover every whole original assistant response")
-    for row in assessment.grounding:
-        for quote in row.evidence:
-            _quote(quote, messages, row.assistant_index)
+    for row in assessment.grounding.values():
+        for evidence in row.evidence:
+            resolve_graph_evidence(evidence, messages, row.assistant_index)
     result = deepcopy(previous)
     by_id = {node.id: node for node in graph.nodes}
     for row in sorted(assessment.established, key=lambda r: (r.after_message, r.node_id)):
@@ -273,13 +268,17 @@ def assess_window(
             for parent in node.prerequisites
         ):
             raise ValueError("Node is established before its actual prerequisites")
-        if not diagnosis and not any(e.message_index == row.after_message for e in row.evidence):
+        bound = [
+            resolve_graph_evidence(
+                evidence, messages, row.after_message if diagnosis else row.after_message + 1
+            )
+            for evidence in row.evidence
+        ]
+        if not diagnosis and not any(index == row.after_message for index, _ in bound):
             raise ValueError("Node establishment must bind its actual observation boundary")
-        for quote in row.evidence:
-            _quote(quote, messages, row.after_message if diagnosis else row.after_message + 1)
         result[row.node_id] = row.after_message
     return {
-        "grounded": all(row.grounded for row in assessment.grounding),
+        "grounded": all(row.grounded for row in assessment.grounding.values()),
         "established": result,
         "progress": len(result) - len(previous),
         "assessment_sha256": json_digest(assessment.model_dump()),

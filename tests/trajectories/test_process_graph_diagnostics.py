@@ -32,7 +32,7 @@ def diagnostic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespa
     )
     registration = {
         "scope": "quarantined_process_graph_comparison",
-        "source_methods": ["joint", "process_graph_realization_v1"],
+        "source_methods": ["joint", "process_graph_realization_v2"],
         "diagnostic_only": True,
         "training_export_authorized": False,
         "no_later_promotion": True,
@@ -206,8 +206,9 @@ def test_controller_keeps_both_methods_first_source_order_and_global_worker_boun
         ("workers", True),
         ("ids", ["task-1"]),
         ("source_methods", ["joint", "arbitrary"]),
-        ("source_methods", ["process_graph_realization_v1", "online_handoff_v2"]),
-        ("source_methods", ["joint", "process_graph_realization_v1", "online_handoff_v2"]),
+        ("source_methods", ["joint", "process_graph_realization_v1"]),
+        ("source_methods", ["process_graph_realization_v2", "online_handoff_v2"]),
+        ("source_methods", ["joint", "process_graph_realization_v2", "online_handoff_v2"]),
         ("source_completion_limit", 9000),
         ("training_export_authorized", True),
     ],
