@@ -1,15 +1,159 @@
 {
-  "status": "running_once",
+  "status": "closed_audited_semantically_reviewed",
   "planned_task_method_outcomes": 12,
-  "completed_task_method_outcomes": null,
-  "source_counts": null,
-  "quality_counts": null,
-  "cost_total": null,
+  "completed_task_method_outcomes": 12,
+  "source_counts": {
+    "joint": {
+      "planned": 6,
+      "attempts": 7,
+      "native_checked_attempts": 7,
+      "native_passed_attempts": 7,
+      "complete_budget_native_sources": 5,
+      "complete_budget_native_first": 5,
+      "native_any_including_partial": 6
+    },
+    "process_graph_realization_v2": {
+      "planned": 6,
+      "attempts": 12,
+      "native_checked_attempts": 0,
+      "native_passed_attempts": 0,
+      "complete_budget_native_sources": 0,
+      "complete_budget_native_first": 0,
+      "native_any_including_partial": 0
+    }
+  },
+  "quality_counts": {
+    "joint": {
+      "planned": 6,
+      "started": 5,
+      "all_measured_checks_passed": 0,
+      "native_checked": 5,
+      "native_passed": 5,
+      "replay_completed": 5,
+      "student_encoding_passed": 5,
+      "trace_review_passed": 1,
+      "factual_review_passed": 0
+    },
+    "process_graph_realization_v2": {
+      "planned": 6,
+      "started": 0,
+      "all_measured_checks_passed": 0,
+      "native_checked": 0,
+      "native_passed": 0,
+      "replay_completed": 0,
+      "student_encoding_passed": 0,
+      "trace_review_passed": 0,
+      "factual_review_passed": 0
+    }
+  },
+  "cost_total": {
+    "requests": 660,
+    "responses": 660,
+    "unknown_requests": 0,
+    "non_success_responses": 0,
+    "known_calls": 660,
+    "prompt_tokens": 7407565,
+    "completion_tokens": 189268,
+    "reasoning_tokens_included_in_completion": 57073,
+    "sum_model_call_wall_seconds": 2151.90416753327
+  },
   "training_qualified_records": 0,
   "no_sft_export": true,
   "no_later_promotion": true,
   "dispatch_at_utc": "2026-10-18T10:07:20.822668+00:00",
   "actual_started_report_sha256": "b32f1de95bced9abedefd54fc47550fe9753808fcf381b3eb19a7b7136546f7a",
   "study_registration_sha256": "548053a7a6ad87285407aec8d2aafef633de290033907613fa2fe6b8bb584c62",
-  "registered_input_pins": 9426
+  "registered_input_pins": 9426,
+  "cost_by_method": {
+    "joint": {
+      "requests": 338,
+      "responses": 338,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 338,
+      "prompt_tokens": 3489560,
+      "completion_tokens": 93866,
+      "reasoning_tokens_included_in_completion": 14228,
+      "sum_model_call_wall_seconds": 1065.8551269777818
+    },
+    "process_graph_realization_v2": {
+      "requests": 322,
+      "responses": 322,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "known_calls": 322,
+      "prompt_tokens": 3918005,
+      "completion_tokens": 95402,
+      "reasoning_tokens_included_in_completion": 42845,
+      "sum_model_call_wall_seconds": 1086.0490405554883
+    }
+  },
+  "cost_by_source_phase": {
+    "joint/joint": {
+      "requests": 188,
+      "responses": 188,
+      "non_success_responses": 0,
+      "known_calls": 188,
+      "prompt_tokens": 2368401,
+      "completion_tokens": 31306,
+      "reasoning_tokens_included_in_completion": 7720
+    },
+    "process_graph_realization_v2/graph": {
+      "requests": 12,
+      "responses": 12,
+      "non_success_responses": 0,
+      "known_calls": 12,
+      "prompt_tokens": 18336,
+      "completion_tokens": 11525,
+      "reasoning_tokens_included_in_completion": 56
+    },
+    "process_graph_realization_v2/critique": {
+      "requests": 12,
+      "responses": 12,
+      "non_success_responses": 0,
+      "known_calls": 12,
+      "prompt_tokens": 28341,
+      "completion_tokens": 2547,
+      "reasoning_tokens_included_in_completion": 790
+    },
+    "process_graph_realization_v2/actor": {
+      "requests": 239,
+      "responses": 239,
+      "non_success_responses": 0,
+      "known_calls": 239,
+      "prompt_tokens": 1939784,
+      "completion_tokens": 24685,
+      "reasoning_tokens_included_in_completion": 14026
+    },
+    "process_graph_realization_v2/assessment": {
+      "requests": 59,
+      "responses": 59,
+      "non_success_responses": 0,
+      "known_calls": 59,
+      "prompt_tokens": 1931544,
+      "completion_tokens": 56645,
+      "reasoning_tokens_included_in_completion": 27973
+    }
+  },
+  "cost_qualification_complete": true,
+  "full_measured_passes": 0,
+  "semantic_decision_sha256": "70cf46e48db3f95c981f09017cfe074020b1027f8722d3024db2947354bf48f3",
+  "completed_analysis_sha256": "7cd041292771e87beecc19163ec1576b60cced680d0b6ce9c2f592f7d77b02ba",
+  "context_inventory_sha256": "2c1e70650cbea9355ae931cf8bea7c501e8c1072d2e1cb192d79fbdcd48ca834",
+  "manual_scope": {
+    "all_12_outcomes_and_19_attempt_boundaries_reviewed": true,
+    "original_actor_responses_read": 427,
+    "nonempty_native_reasoning_fields": 201,
+    "nonempty_native_or_ordinary_text_fields": 218,
+    "whole_native_and_ordinary_text_read": true,
+    "private_planner_responses_read": 12,
+    "private_critique_verdicts_read": 12,
+    "private_assessment_responses_read": 59,
+    "reached_public_main_and_factual_main_independent_judgments_reviewed": true,
+    "needed_original_causal_observations_checked": true,
+    "all_original_action_arguments_independently_read": false,
+    "exhaustive_independent_truth_proof_of_every_positive_fragment": false,
+    "all_quarantined_records_remain_false": true,
+    "notes_do_not_relabel_or_waive_any_gate": true
+  }
 }

@@ -361,10 +361,23 @@ Local3012tests pass. Official data controls and the new grammar/tokenizer/mock r
 proof are complete, with two failed test-expectation revisions preserved. All CPU
 reasoning/results are synthetic; no semantic quality follows. The fresh
 [381 comparison](../../experiments/2026-10-18_381_indexed-process-graph-quality6/experiment.md)
-is running once on the same six development tasks, joint versus v2, unchanged quality
-and student limits. It must complete its new source-specific audit and whole retained
-reasoning/reached judgment inspection before method selection. Old traces/results
-are immutable non-inputs and cannot be promoted.
+closed its source-specific audit, saved-context inventory and semantic decision.
+Joint produced5/6complete budget/native and fresh replay paths; graph v2 produced0/6
+in12attempts. All660calls are known, no full or qualified passes. Indexed evidence
+repaired the literal wire but private assessments still misroute original reasoning,
+overread some hypotheses and inconsistently credit observed milestones. Actual actor
+reasoning also contains genuine unsupported claims and goal drift. About74.1%of the
+graph completion tokens went to private planning/assessment, with no complete source.
+Reject v2 as ready. Next test exact original assistant target objects/index maps and
+persistent current goals within guided windows, with blind/final requests unhinted.
+This is an engineering hypothesis, not a selected winner; planner criteria and
+semantic milestone judgments remain fallible. Old traces/results are immutable
+non-inputs and cannot be promoted.
+The v3 implementation now supplies those exact target objects/index maps and keeps
+the current goal on every nonfinal guided-window request; blind/final remain
+unhinted. Local behavioral and full checks passed. New frozen official CPU proof
+and a separately registered fresh comparison remain required; no model gain is
+claimed from these changes.
 Do not launch another50 or1000 until an actual fresh comparison supports it.
 Strict69/30 and all full-admission requirements remain unwaived. The377 whole-context
 semantic decision remains pending; engineering does not claim that audit is done.

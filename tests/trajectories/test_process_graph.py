@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import json
 from copy import deepcopy
@@ -661,6 +662,67 @@ def test_real_control_flow_and_source_specific_audit(simulation: SimpleNamespace
     manifest = json.loads((directory / "private-process-graph.json").read_bytes())
     assert len(manifest["windows"]) == 2
     assert manifest["branches"][2]["replay"][0]["matches"] is True
+
+
+def test_goal_persists_in_guided_windows_but_never_in_blind_or_final_requests(
+    simulation: SimpleNamespace,
+) -> None:
+    directory, result = run_simulation(simulation)
+    assert result["error"] is None
+    manifest = json.loads((directory / "private-process-graph.json").read_bytes())
+    records = {row["id"]: row for row in manifest["branches"]}
+    with gzip.open(directory / "provider.jsonl.gz", "rt") as stream:
+        calls = list(map(json.loads, stream))
+    continued_guided = blind = final = 0
+    for event, call in zip(manifest["model_events"], calls, strict=True):
+        if event["kind"] != "actor":
+            continue
+        meta = event["context"]
+        segment = records[meta["segment"]]
+        messages = json.loads((directory / event["branch"] / "messages.json").read_bytes())
+        prefix = messages[: meta["message_index"]]
+        is_final = prefix[-1].get("name") == "submit_patch"
+        expected = segment["mode"] == "goal" and not is_final
+        assert (meta["goal"] is not None) == expected
+        assert ("Private collection goal" in call["request"]["messages"][0]["content"]) == expected
+        assert all("Private collection goal" not in json.dumps(m) for m in messages)
+        continued_guided += expected and meta["message_index"] > segment["start"]
+        blind += segment["mode"] == "blind" and not is_final
+        final += is_final
+    assert continued_guided > 0
+    assert blind > 0
+    assert final > 0
+
+
+def test_independent_auditor_refuses_goal_omission_after_window_first_response(
+    simulation: SimpleNamespace,
+) -> None:
+    directory, result = run_simulation(simulation)
+    assert result["error"] is None
+    path = directory / "private-process-graph.json"
+    manifest = json.loads(path.read_bytes())
+    records = {row["id"]: row for row in manifest["branches"]}
+    event = next(
+        event
+        for event in manifest["model_events"]
+        if event["kind"] == "actor"
+        and event["context"]["goal"] is not None
+        and event["context"]["message_index"] > records[event["context"]["segment"]]["start"]
+    )
+    event["context"]["goal"] = None
+    path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="unregistered/private feedback goal"):
+        audit_module.audit_process_graph_generation(
+            simulation.config,
+            simulation.settings,
+            simulation.task,
+            "Original public policy",
+            simulation.policies,
+            simulation.hint,
+            directory,
+            simulation.tokenizer,
+            simulation.tokenizer,
+        )
 
 
 @pytest.mark.parametrize(

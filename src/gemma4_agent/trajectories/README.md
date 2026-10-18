@@ -225,7 +225,7 @@ Completed raw records cannot be inputs. CLI:
 ### Process graph realization
 
 `process_graph.py`, `process_graph_rollout.py` and `process_graph_audit.py` implement
-the `process_graph_realization_v2` collector component. The literature comparison
+the `process_graph_realization_v3` collector component. The literature comparison
 and adoption boundaries are owned by the
 [reference registry](../../../skills/gemma4-developer-agent/reference.md#swe-trajectory-construction-review--2026-10-18).
 This is an explicit P2T/HHD adaptation, not a reproduction of their reported scores.
@@ -235,7 +235,8 @@ It proposes5-16 topologically ordered inspection, reproduction/check, diagnosis,
 edit and validation nodes. A separate critique may reject the graph; it cannot
 silently rewrite it. Targets are private hypotheses until real public evidence
 establishes them. The actor receives the complete original public history, existing
-SDK tools, and at most one short temporary investigation goal at a window boundary.
+SDK tools, and the same short temporary investigation goal on every nonfinal
+request within its guided four-action window. Blind requests receive no goal.
 It never receives the reference, full graph, graph criteria, rejected responses,
 assessor text, hidden tests or native verification feedback. Goal conditioning is
 declared privilege, not an information-leakage or semantic-truth guarantee.
@@ -250,7 +251,12 @@ Its request-specific JSON schema requires an object row for every actual assista
 index, including empty-thinking navigation, and permits that row to cite only earlier
 original user/tool observations. Unknown sources, future evidence, omitted/extra
 rows and out-of-range lines are refused; the runtime also checks references and
-node boundaries. Original public messages and actor fields remain unchanged.
+node boundaries. Each scope also contains a deep copy of its exact original assistant
+object, including empty/absent native thinking and original action arguments. A
+lightweight all-message index/role map disambiguates indices without duplicating
+all observations. Both additions are checked against the unchanged original public
+messages; target metadata is not evidence or a semantic truth certificate. Original
+public messages and actor fields remain unchanged.
 Line references establish consistency, not semantic entailment or source authenticity.
 Diagnosis is an actual assistant reasoning artifact supported by earlier observations;
 it can precede an edit in the same response. It never needs a redundant extra tool
@@ -295,8 +301,17 @@ controls do not authorize inference without a new frozen official CPU/wire proof
 and separately registered bounded comparison.
 The closed source29/v1 comparison is retained in
 [experiment380](../../../experiments/2026-10-18_380_process-graph-quality6/experiment.md).
-The current CLI accepts only v2 and joint; it cannot reopen the old v1 wire. V2 needs
-its own new frozen source and official CPU/grammar/tokenizer proof before model calls.
+Source30/v2 and its first-response-only goal contract remain frozen in
+[experiment381](../../../experiments/2026-10-18_381_indexed-process-graph-quality6/experiment.md).
+V3 changes the private target routing and guided-window goal persistence together;
+it does not isolate their individual effects. Response fields, evidence rules,
+planner/critique, branch selection, source/student/factory budgets and full quality
+gates stay the same. The source-specific auditor reconstructs the repeated goal on
+every actual guided request and refuses one on blind/final requests. The current CLI
+accepts only v3 and joint; old v1/v2 registrations cannot enter. V3 needs its own new
+frozen source and official finite technical proof before separately registered model
+calls. Correct target binding does not establish entailment, useful progress or
+planner criterion feasibility; those remain actual comparison questions.
 
 ### Public candidate curation
 

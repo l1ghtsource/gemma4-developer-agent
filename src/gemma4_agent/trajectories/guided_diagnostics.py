@@ -60,7 +60,7 @@ async def diagnose_guided_native_task(
         "bound_action_guidance_v1",
         "json_action_guidance_v1",
         "public_candidate_curation_v1",
-        "process_graph_realization_v2",
+        "process_graph_realization_v3",
     ] = "joint",
     source_completion_limit: Literal[8192] | None = None,
 ) -> dict[str, Any]:
@@ -77,7 +77,7 @@ async def diagnose_guided_native_task(
         "bound_action_guidance_v1",
         "json_action_guidance_v1",
         "public_candidate_curation_v1",
-        "process_graph_realization_v2",
+        "process_graph_realization_v3",
     } or (
         source_method != "joint"
         and (settings.teaching_mode != "reference_solution" or source_completion_limit != 8192)
@@ -89,7 +89,7 @@ async def diagnose_guided_native_task(
         "json_action_guidance_v1",
     }
     curated = source_method == "public_candidate_curation_v1"
-    graph_guided = source_method == "process_graph_realization_v2"
+    graph_guided = source_method == "process_graph_realization_v3"
     actor_settings = (
         settings.model_copy(update={"teaching_mode": "unassisted"})
         if curated or graph_guided

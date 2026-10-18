@@ -144,7 +144,7 @@ class GraphRollout:
         self.actor_used = self.private_used = 0
         self.graph: ProcessGraph | None = None
         self.manifest: dict[str, Any] = {
-            "schema": "process_graph_realization_v2",
+            "schema": "process_graph_realization_v3",
             "public_task": self.task,
             "public_policy": policy,
             "private_policies": policies,
@@ -375,7 +375,7 @@ class GraphRollout:
             if len(branch.origins) >= 60 or (not final and len(branch.origins) >= 59):
                 raise ValueError("Graph selected turn/action ceiling exhausted before real final")
             self.check_prefix(branch)
-            current_goal = goal if step == 0 and not final else None
+            current_goal = goal if not final else None
             request = graph_actor_request(
                 self.config,
                 self.settings,
@@ -654,7 +654,7 @@ async def process_graph_rollout(
                 error = error or f"Owned graph branch cleanup failed: {type(exc).__name__}: {exc}"
         session.save()
         summary = {
-            "method": "process_graph_realization_v2",
+            "method": "process_graph_realization_v3",
             "submitted": bool(chosen and chosen.ctx.patch_submitted),
             "error": error,
             "provider": session.capture.summary(),

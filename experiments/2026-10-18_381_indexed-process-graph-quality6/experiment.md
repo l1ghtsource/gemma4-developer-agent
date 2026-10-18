@@ -68,9 +68,53 @@ Critic flips, fewer reached gates or passing invalid partials are not a gain. No
 
 ## Results
 
-One dispatch2026-10-18T10:07:20.822668Z. Actual controller619954, preparer619922
-and launcher619916 UID/argv/start ticks verified. Source30 registration binds9426
-inputs; actual GLM identity/runtime/health/model root passed before calls. The cohort
-is running once; no final quality comparison or qualified records claimed. The new
-completed reader and context inventory are prepared/AST-checked only and cannot enter
-before actual closure and their stated prerequisites. Frozen run/config/IDs unchanged.
+Closed once at2026-10-18T10:34:41.284871Z after one dispatch10:07:20.822668Z;
+controller1637.728seconds. All controller/preparer/outer groups exited and owned
+containers are empty, with no emergency removal. Persistent serving was preserved.
+Source30 registration, run/config/IDs and raw results remain unchanged.
+
+| Stage, denominator six per method | Joint/full reference | Indexed graph v2 |
+|---|---:|---:|
+| Fresh attempts |7|12|
+| Complete original budget/native path |5|0|
+| Fresh replay/encoding/double-native |5|0|
+| Public review pass |1|0 unstarted|
+| Factual/full measured pass |0|0 unstarted|
+
+All seven joint checked patches passed native tests, including two invalid Codegraph
+paths with9643/8198Gemma generated tokens. Native-any6/6 is not six usable traces.
+Graph v2 produced no submitted native-checked path: eleven attempts stopped without
+a grounded progress window and one private critique refused the plan. Its indexed
+wire removed literal quote/range and row-coverage failures; that is not a task gain.
+Private assessments still misattribute reasoning to empty/neighboring rows, disagree
+about bounded hypotheses and inconsistently credit observed inspection. Actual actor
+reasoning also retains unseen code/history claims and can drift from the current goal.
+The goal is supplied only on the first request of each guided window in this version.
+
+The exact-source audit completed once with10736unchanged pins, producer agreement
+and zero structural errors. Separate saved-data inventory and semantic decision also
+completed once. Root read all427original actor responses,12plans,12critiques and59
+assessments, every reached main public/factual and independent factual judgment, and
+needed original causal observations. This is not an exhaustive independent truth
+proof of every positive clause or every action argument. Per-item findings preserve
+real unsupported claims separately from false/ambiguous refusals. Websocket's public
+reviews missed actual private-reference claims despite the scope planner surfacing
+them; factual vetoes still refused the record. Roborock's first factual refusal
+misreads a bounded hypothesis, but later private-reference/public failures remain.
+
+All660requests/responses have unique known usage:7,407,565prompt and189,268completion,
+including57,073reported reasoning tokens. Joint338calls versus graph322calls. Graph
+private planning/critique/assessment used70,717of95,402completion tokens, about74.1%.
+Summed call latency2151.904seconds includes queues/concurrency, not GPU-hours, API
+price or real L4/student speed. Detailed costs and exact hashes are in metrics and
+artifacts/completed-evidence.json; model journals/full reports stay on the node.
+
+Retain joint as a solvability control; reject v2 as a ready collector. The next
+engineering hypothesis binds each assessment row to the exact original assistant
+object/index map and keeps the current bounded goal on every nonfinal guided-window
+request. Blind branches and final requests remain unhinted. This needs new source,
+technical proof and fresh registration; no measured benefit is inferred. Planner
+criteria and semantic milestone judgments remain fallible. Both methods have zero
+full measured passes and zero qualified records; all raw outputs remain permanently
+false, with no export, later promotion, historical repair, gate waiver or scale/SFT
+authority. The repeated six development tasks do not forecast1000-task yield.

@@ -8,6 +8,11 @@ action, hint or answer. This assessment stays private and is never feedback text
 the actor. Citation consistency is necessary but does not prove entailment.
 
 grounding MUST be an object with every required m<index> key in grounding_scopes,
+whose original_assistant_message is the exact target for THAT row, including an
+absent or empty native reasoning field. Use public_message_index to locate the same
+message in public_messages. Do not count only assistant messages, shift an index to
+a neighboring response, or borrow reasoning from another row. These target copies
+and the index map are routing metadata, not independent factual evidence. Assess
 one row for EVERY assistant message at or after new_messages_start, including ordinary content, complete
 native reasoning, action arguments and final answer. Judge their declarative factual
 clauses against earlier original issue/tool output, respecting their actual referents.

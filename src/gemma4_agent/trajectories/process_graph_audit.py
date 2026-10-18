@@ -70,7 +70,7 @@ def audit_process_graph_generation(
     manifest = _read(directory / "private-process-graph.json")
     public_task = {k: task[k] for k in ("instance_id", "repo", "base_commit", "problem_statement")}
     if (
-        manifest["schema"] != "process_graph_realization_v2"
+        manifest["schema"] != "process_graph_realization_v3"
         or manifest["public_task"] != public_task
         or manifest["public_policy"] != policy
         or manifest["private_policies"] != policies
@@ -214,7 +214,7 @@ def audit_process_graph_generation(
         index += 2 if "tool_row_index" in origin else 1
     thinking = check_trajectory_reasoning(tokenizer, public, settings)
     return {
-        "method": "process_graph_realization_v2",
+        "method": "process_graph_realization_v3",
         "complete": True,
         "actual_requests": len(calls),
         "selected_completion_tokens": used,
@@ -302,11 +302,7 @@ def _actor_request(
         raise ValueError("Graph actor actual public prefix changed")
     final = prefix[-1].get("name") == "submit_patch" and prefix[-1]["role"] == "tool"
     previous = manifest["windows"][segment["window"]]["established_before"]
-    goal = (
-        _node_goal(graph, previous)
-        if segment["mode"] == "goal" and meta["message_index"] == segment["start"] and not final
-        else None
-    )
+    goal = _node_goal(graph, previous) if segment["mode"] == "goal" and not final else None
     if meta["goal"] != goal:
         raise ValueError("Graph actor received an unregistered/private feedback goal")
     count = sum(m["role"] == "assistant" for m in prefix)

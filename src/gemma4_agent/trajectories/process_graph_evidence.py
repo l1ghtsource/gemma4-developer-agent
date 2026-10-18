@@ -34,9 +34,14 @@ def graph_assessment_context(messages: list[dict[str, Any]], start: int) -> dict
     ]
     return {
         "indexed_public_evidence": sources,
+        "public_message_index": [
+            {"message_index": index, "role": message["role"]}
+            for index, message in enumerate(messages)
+        ],
         "grounding_scopes": {
             f"m{index}": {
                 "assistant_index": index,
+                "original_assistant_message": deepcopy(messages[index]),
                 "earlier_source_ids": [
                     row["source_id"] for row in sources if row["message_index"] < index
                 ],

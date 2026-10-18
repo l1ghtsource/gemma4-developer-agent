@@ -100,7 +100,50 @@ def test_schema_requires_empty_thinking_rows_and_preserves_original_fields(
     assert all(row["source_kind"] == "observation" for row in context["indexed_public_evidence"])
     assert "m5-command" not in json.dumps(context)
     assert "Private instructions" not in json.dumps(context)
-    assert "proposed interpretation" not in json.dumps(context)
+    assert "proposed interpretation" not in json.dumps(context["indexed_public_evidence"])
+
+
+def test_assessment_routes_exact_assistant_objects_including_empty_native_fields(
+    evidence_messages: list[dict[str, Any]],
+) -> None:
+    evidence_messages[4]["reasoning_content"] = ""
+    original = deepcopy(evidence_messages)
+    context = graph_assessment_context(evidence_messages, 2)
+    assert context["public_message_index"] == [
+        {"message_index": i, "role": m["role"]} for i, m in enumerate(original)
+    ]
+    for index in [2, 4]:
+        target = context["grounding_scopes"][f"m{index}"]
+        assert target["original_assistant_message"] == original[index]
+        assert target["original_assistant_message"] is not evidence_messages[index]
+    context["grounding_scopes"]["m2"]["original_assistant_message"]["tool_calls"][0]["function"][
+        "arguments"
+    ] = "invented"
+    assert evidence_messages == original
+
+
+@pytest.mark.parametrize("fault", ["neighbor", "filled_empty_reasoning", "index_role", "extra_row"])
+def test_target_metadata_cannot_borrow_neighboring_reasoning_or_change_original_indices(
+    evidence_messages: list[dict[str, Any]], fault: str
+) -> None:
+    payload = json.loads(assessment_request(evidence_messages)["messages"][1]["content"])
+    scopes = payload["grounding_scopes"]
+    if fault == "neighbor":
+        scopes["m4"]["original_assistant_message"] = scopes["m2"]["original_assistant_message"]
+    elif fault == "filled_empty_reasoning":
+        scopes["m4"]["original_assistant_message"]["reasoning_content"] = "Borrowed reasoning"
+    elif fault == "index_role":
+        payload["public_message_index"][3]["role"] = "assistant"
+    else:
+        scopes["m3"] = deepcopy(scopes["m4"])
+    with pytest.raises(ValueError, match="differs from original"):
+        private_graph_request(
+            CollectionConfig(docker_host="unused", gemma_tokenizer="unused"),
+            "Private assessment policy",
+            "assessment",
+            payload,
+            4096,
+        )
 
 
 @pytest.mark.parametrize(

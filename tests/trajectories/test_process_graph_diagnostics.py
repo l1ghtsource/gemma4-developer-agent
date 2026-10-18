@@ -32,7 +32,7 @@ def diagnostic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespa
     )
     registration = {
         "scope": "quarantined_process_graph_comparison",
-        "source_methods": ["joint", "process_graph_realization_v2"],
+        "source_methods": ["joint", "process_graph_realization_v3"],
         "diagnostic_only": True,
         "training_export_authorized": False,
         "no_later_promotion": True,
@@ -47,6 +47,8 @@ def diagnostic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespa
         "temporary_goal_privilege_declared": True,
         "whole_window_commit": True,
         "replay_mismatch_rejects_branch": True,
+        "guided_goal_scope": "every_nonfinal_guided_window_request",
+        "assessment_target_binding": "exact_original_assistant_and_index_v1",
         "native_preparation_profile": "bounded_native_v1",
         "source_hashes": {
             str(root / name): digest(root / name) for name in ["manifest.json", "tasks.jsonl"]
@@ -207,8 +209,9 @@ def test_controller_keeps_both_methods_first_source_order_and_global_worker_boun
         ("ids", ["task-1"]),
         ("source_methods", ["joint", "arbitrary"]),
         ("source_methods", ["joint", "process_graph_realization_v1"]),
-        ("source_methods", ["process_graph_realization_v2", "online_handoff_v2"]),
-        ("source_methods", ["joint", "process_graph_realization_v2", "online_handoff_v2"]),
+        ("source_methods", ["joint", "process_graph_realization_v2"]),
+        ("source_methods", ["process_graph_realization_v3", "online_handoff_v2"]),
+        ("source_methods", ["joint", "process_graph_realization_v3", "online_handoff_v2"]),
         ("source_completion_limit", 9000),
         ("training_export_authorized", True),
     ],
@@ -235,6 +238,8 @@ def test_changed_registration_is_refused_before_any_source_call(
         ("final_completion_reserve", 0),
         ("actor_full_reference_visible", True),
         ("whole_window_commit", False),
+        ("guided_goal_scope", "first_request_only"),
+        ("assessment_target_binding", "flat_messages_only"),
     ],
 )
 def test_undeclared_search_or_actor_conditioning_is_refused_before_any_source(

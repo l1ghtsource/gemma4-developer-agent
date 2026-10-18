@@ -13,10 +13,10 @@ from gemma4_agent.trajectories.native_preparation import preparation_profile
 from gemma4_agent.trajectories.natural import NaturalSettings
 from gemma4_agent.trajectories.natural_report import natural_provider_cost
 
-type ProcessGraphMethod = Literal["joint", "process_graph_realization_v2"]
+type ProcessGraphMethod = Literal["joint", "process_graph_realization_v3"]
 PROCESS_GRAPH_METHODS: tuple[ProcessGraphMethod, ...] = (
     "joint",
-    "process_graph_realization_v2",
+    "process_graph_realization_v3",
 )
 
 
@@ -116,6 +116,8 @@ async def run_process_graph_quality(root: Path, output: Path, policies: Path) ->
         or registration["temporary_goal_privilege_declared"] is not True
         or registration["whole_window_commit"] is not True
         or registration["replay_mismatch_rejects_branch"] is not True
+        or registration["guided_goal_scope"] != "every_nonfinal_guided_window_request"
+        or registration["assessment_target_binding"] != "exact_original_assistant_and_index_v1"
     ):
         raise ValueError(
             "Process graph comparison registration changed its methods or quarantine contract"
