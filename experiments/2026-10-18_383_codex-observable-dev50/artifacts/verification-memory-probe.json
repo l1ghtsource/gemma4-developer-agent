@@ -1,0 +1,91 @@
+{
+  "stage": "base",
+  "tests": {},
+  "assertion_failures": [],
+  "test_call_failures": [],
+  "exit_code": 137,
+  "command": "python -m pytest -o addopts= -p no:cacheprovider tests/test_text.py -q -o junit_family=legacy --junitxml=/tmp/codex-private-junit.xml",
+  "patch_applications": [
+    {
+      "patch_sha256": "76c03a369d1045d79810ce5c84b9ae189ecc342264b6d7b98b644cca1faf8155",
+      "patch_wire": {
+        "profile": "git_apply_terminal_lf_v1",
+        "original_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/codex-teacher/20261019/native-revalidation24-v1/memory-probe-v2/rich_3480/native/test.diff",
+        "original_sha256": "ba3b739fdd7a97613957d275284707a0fce275c5b1c625b98bd41c8b5452db35",
+        "original_bytes": 530,
+        "applied_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/codex-teacher/20261019/native-revalidation24-v1/memory-probe-v2/rich_3480/native/test.applied-wire.diff",
+        "applied_sha256": "76c03a369d1045d79810ce5c84b9ae189ecc342264b6d7b98b644cca1faf8155",
+        "applied_bytes": 531,
+        "terminal_lf_added": true,
+        "declared_framing": "append_one_terminal_lf_if_absent"
+      },
+      "command": "git apply --check /tmp/codex-private-patch-0.diff && git apply /tmp/codex-private-patch-0.diff",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false
+    }
+  ],
+  "container": "gemma4-teacher-d9d86e5569193d181c4f2a",
+  "cleanup_completed": true,
+  "preparation_completed": true,
+  "resources_before": {
+    "state": {
+      "Running": true,
+      "OOMKilled": false,
+      "ExitCode": 0,
+      "Error": ""
+    },
+    "limits": {
+      "Memory": 4294967296,
+      "MemorySwap": 8589934592,
+      "NanoCpus": 2000000000,
+      "PidsLimit": 256
+    },
+    "cgroup": {
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "memory.current": "95883264\n",
+      "memory.peak": "97603584\n",
+      "memory.max": "4294967296\n"
+    }
+  },
+  "command_wall_s": 33.3702240829989,
+  "timed_out": true,
+  "resources_after": {
+    "state": {
+      "Running": true,
+      "OOMKilled": true,
+      "ExitCode": 0,
+      "Error": ""
+    },
+    "limits": {
+      "Memory": 4294967296,
+      "MemorySwap": 8589934592,
+      "NanoCpus": 2000000000,
+      "PidsLimit": 256
+    },
+    "cgroup": {
+      "memory.events": "low 0\nhigh 0\nmax 6408\noom 1\noom_kill 1\noom_group_kill 0\n",
+      "memory.current": "23502848\n",
+      "memory.peak": "4294967296\n",
+      "memory.max": "4294967296\n"
+    }
+  },
+  "termination_diagnosis": {
+    "cause": "cgroup_oom_kill",
+    "memory_event_delta": {
+      "low": 0,
+      "high": 0,
+      "max": 6408,
+      "oom": 1,
+      "oom_kill": 1,
+      "oom_group_kill": 0
+    },
+    "exit_code": 137
+  },
+  "technical_error": {
+    "type": "FileNotFoundError",
+    "message": "cat: /tmp/codex-private-junit.xml: No such file or directory\n"
+  },
+  "wall_s": 35.54374783300227
+}

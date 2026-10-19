@@ -5,6 +5,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 
 import pytest
 
+from gemma4_agent.trajectories import codex_native_verification as native_verifier
 from gemma4_agent.trajectories.codex_native_verification import verify_codex_candidate
 from gemma4_agent.trajectories.contracts import digest
 from gemma4_agent.trajectories.sandbox import CommandResult, NativeSandbox
@@ -459,3 +460,137 @@ def test_unknown_wire_profile_refuses_before_native_execution(inputs: dict[str, 
     assert sandbox.started == []
     assert result["error"]["message"] == "Unknown private patch wire profile"
     assert (inputs["directory"] / "candidate.diff").read_bytes() == PRODUCTION.encode()
+
+
+@pytest.mark.parametrize("exception", ["TypeError", "AttributeError", "IndexError", "ValueError"])
+def test_optional_health_accepts_reached_test_exception_fixed_by_gold(
+    inputs: dict[str, Any], exception: str
+) -> None:
+    sandbox = FakeSandbox()
+    xml = junit({"test_target": "non_assertion", "test_existing": "pass"}).replace(
+        'type="TypeError"', f'type="{exception}"'
+    )
+    sandbox.results["base"] = (1, xml)
+    result = verify_codex_candidate(sandbox, **inputs, health_profile="test_call_failures_v1")
+    assert result["health_passed"] is True
+    assert result["native_passed"] is True
+    assert result["required_f2p"] == [TARGET]
+    assert result["required_p2p"] == [EXISTING]
+    assert result["stages"][0]["assertion_failures"] == []
+    assert result["stages"][0]["test_call_failures"] == [TARGET]
+    assert result["accepted"] is False
+    assert result["training_qualified"] is False
+    frozen = json.loads((inputs["directory"] / "inputs.json").read_text())
+    assert frozen["health_profile"] == "test_call_failures_v1"
+
+
+@pytest.mark.parametrize(
+    "exception",
+    ["ImportError", "ModuleNotFoundError", "MemoryError", "SystemExit", "KeyboardInterrupt"],
+)
+def test_optional_health_still_refuses_infrastructure_and_process_failures(
+    inputs: dict[str, Any], exception: str
+) -> None:
+    sandbox = FakeSandbox()
+    xml = (
+        junit({"test_target": "non_assertion", "test_existing": "pass"})
+        .replace('type="TypeError"', f'type="{exception}"')
+        .replace("unexpected argument", exception + ": failure")
+    )
+    sandbox.results["base"] = (1, xml)
+    result = verify_codex_candidate(sandbox, **inputs, health_profile="test_call_failures_v1")
+    assert result["health_passed"] is False
+    assert result["unstarted_stages"] == ["candidate_0", "candidate_1"]
+    assert result["stages"][0]["test_call_failures"] == []
+
+
+@pytest.mark.parametrize("stage", ["base", "gold"])
+def test_optional_health_refuses_junit_setup_or_collection_error(
+    inputs: dict[str, Any], stage: str
+) -> None:
+    sandbox = FakeSandbox()
+    sandbox.results[stage] = (1, junit({"test_target": "error", "test_existing": "pass"}))
+    result = verify_codex_candidate(sandbox, **inputs, health_profile="test_call_failures_v1")
+    assert result["health_passed"] is False
+    assert stage + "_collection_or_environment_error" in result["reasons"]
+    assert result["unstarted_stages"] == ["candidate_0", "candidate_1"]
+
+
+def test_optional_health_preserves_real_candidate_failure(inputs: dict[str, Any]) -> None:
+    sandbox = FakeSandbox()
+    sandbox.results["base"] = (1, junit({"test_target": "non_assertion", "test_existing": "pass"}))
+    sandbox.results["candidate_0"] = sandbox.results["base"]
+    result = verify_codex_candidate(sandbox, **inputs, health_profile="test_call_failures_v1")
+    assert result["health_passed"] is True
+    assert result["native_passed"] is False
+    assert result["stages"][2]["passed"] is False
+
+
+def test_registered_test_body_timeout_is_a_failure_not_a_process_kill(
+    inputs: dict[str, Any],
+) -> None:
+    sandbox = FakeSandbox()
+    xml = (
+        junit({"test_target": "non_assertion", "test_existing": "pass"})
+        .replace('type="TypeError"', 'type="Failed"')
+        .replace("unexpected argument", "Timeout (&gt;2.0s) from pytest-timeout.")
+    )
+    sandbox.results["base"] = (1, xml)
+    result = verify_codex_candidate(sandbox, **inputs, health_profile="test_call_failures_v1")
+    assert result["health_passed"] is True
+    assert result["required_f2p"] == [TARGET]
+    assert result["native_passed"] is True
+
+
+def test_unknown_health_profile_refuses_before_execution(inputs: dict[str, Any]) -> None:
+    sandbox = FakeSandbox()
+    inputs["health_profile"] = "unknown"
+    result = verify_codex_candidate(sandbox, **inputs)
+    assert result["error"]["message"] == "Unknown private native health profile"
+    assert sandbox.started == []
+
+
+@pytest.mark.parametrize(
+    ("exit_code", "oom_delta", "cause"),
+    [
+        (137, 1, "cgroup_oom_kill"),
+        (137, 0, "sigkill_cause_unestablished"),
+        (124, 0, "command_timeout"),
+        (0, 0, "ordinary_exit"),
+    ],
+)
+def test_termination_diagnosis_does_not_infer_timeout_from_sigkill(
+    exit_code: int, oom_delta: int, cause: str
+) -> None:
+    before = {"state": {"OOMKilled": False}, "cgroup": {"memory.events": "oom_kill 3\n"}}
+    after = {
+        "state": {"OOMKilled": False},
+        "cgroup": {"memory.events": f"oom_kill {3 + oom_delta}\n"},
+    }
+    result = native_verifier._termination_diagnosis(before, after, exit_code)
+    assert result["cause"] == cause
+    assert result["memory_event_delta"]["oom_kill"] == oom_delta
+
+
+def test_optional_resources_survive_missing_junit_and_preserve_refusal(
+    inputs: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sandbox = FakeSandbox()
+    sandbox.results["base"] = (137, "")
+    sandbox.missing_junit.add("base")
+    calls = []
+
+    def snapshot(_sandbox: NativeSandbox, container: str) -> dict[str, Any]:
+        calls.append(container)
+        return {
+            "state": {"OOMKilled": False},
+            "cgroup": {"memory.events": f"oom_kill {int(len(calls) == 2)}\n"},
+        }
+
+    monkeypatch.setattr(native_verifier, "_resource_snapshot", snapshot)
+    result = verify_codex_candidate(sandbox, **inputs, collect_resources=True)
+    assert result["health_passed"] is False
+    assert result["stages"][0]["termination_diagnosis"]["cause"] == "cgroup_oom_kill"
+    assert result["stages"][0]["technical_error"]["message"] == "No JUnit file"
+    assert result["unstarted_stages"] == ["candidate_0", "candidate_1"]
+    assert calls == ["base", "base", "gold", "gold"]

@@ -1753,3 +1753,33 @@ keeps original application bytes. Neither profile repairs hunks, context, line
 endings or candidate content; a truncated hunk still refuses. Every application
 records original and applied digests. Preserve earlier exact-wire failures and
 register a separate audit before using the framing adapter.
+
+The optional private health profile `test_call_failures_v1` recognizes reached
+pytest test-call failures such as TypeError, AttributeError and IndexError when
+the identical test passes with the gold patch. Default `assertion_only_v1` retains
+the historical behavior. Both profiles still require a nonempty FAIL_TO_PASS set,
+clean gold, stable PASS_TO_PASS, complete JUnit, no collection/setup/import errors,
+no process/resource failure, no new skips and two clean candidate repeats. Import,
+memory and process-control exceptions do not become functional evidence. A changed
+profile requires a separate registered audit; it never rewrites an earlier result
+or grants training qualification.
+
+Private verification can additionally set `collect_resources=True` to save Docker
+state/limits and cgroup memory counters before and after each command, before owned
+cleanup. An increased `oom_kill` counter establishes a cgroup OOM event; exit137
+alone leaves the SIGKILL cause unestablished. The original command timeout flag is
+retained alongside this diagnosis. Missing telemetry or JUnit stays a technical
+failure. These reads are evaluator-only and add no solver tool or feedback.
+
+A separately registered per-test signal timeout may bound a nonterminating test
+body and report an ordinary failed test while preserving JUnit. Apply the same
+body limit to base, gold and both candidates. A stage watchdog, missing JUnit or
+OOM kill still fails health; changing a timeout never makes a killed run pass.
+
+The opt-in `pytest_snapshot_reports_v1` JUnit profile handles one exact duplicate
+format: an assertion failure followed by the same identity's known inline-snapshot
+incorrect-value teardown report. Keep the assertion failed, retain the extra raw
+report as evidence, and parse a separately hashed normalized copy. Original XML
+is unchanged. Unknown duplicates, setup errors and unrelated teardown failures
+still refuse. Default `strict_v1` keeps the original parser. This corrects report
+identity accounting, not a test, expected value or candidate verdict.

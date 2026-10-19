@@ -11,10 +11,12 @@ from typing import Any, Literal
 from defusedxml import ElementTree
 from unidiff import PatchSet
 
-from gemma4_agent.data_pipeline.junit import parse_junit
+from gemma4_agent.trajectories.codex_native_junit import NativeJunitProfile, read_native_junit
 from gemma4_agent.trajectories.contracts import digest, write_json
 from gemma4_agent.trajectories.sandbox import NativeSandbox
 from gemma4_agent.trajectories.verifier import accepted_tests, production_patch
+
+type NativeHealthProfile = Literal["assertion_only_v1", "test_call_failures_v1"]
 
 
 def _text_digest(value: str) -> str:
@@ -108,6 +110,76 @@ def _assertion_failures(junit: Path) -> set[str]:
     return failures
 
 
+def _test_call_failures(junit: Path) -> set[str]:
+    """Read pytest call failures, excluding setup/collection and infrastructure exceptions."""
+    failures = set()
+    for case in ElementTree.parse(junit).iter("testcase"):
+        failure = case.find("failure")
+        if failure is None or case.find("error") is not None:
+            continue
+        details = "\n".join(
+            [failure.get("type", ""), failure.get("message", ""), failure.text or ""]
+        )
+        if re.search(
+            r"\b(?:ImportError|ModuleNotFoundError|MemoryError|SystemExit|KeyboardInterrupt)\b",
+            details,
+        ):
+            continue
+        failures.add(
+            "::".join((case.get("file", ""), case.get("classname", ""), case.get("name", "")))
+        )
+    return failures
+
+
+def _resource_snapshot(sandbox: NativeSandbox, container: str) -> dict[str, Any]:
+    inspected = sandbox.docker("inspect", container, timeout=10)
+    if inspected.returncode:
+        raise ValueError("Cannot inspect owned native container resources: " + inspected.stderr)
+    data = json.loads(inspected.stdout)[0]
+    command = "python -c " + shlex.quote(
+        "import json; from pathlib import Path; "
+        "names=('memory.events','memory.current','memory.peak','memory.max'); "
+        "print(json.dumps({n:(Path('/sys/fs/cgroup')/n).read_text() "
+        "if (Path('/sys/fs/cgroup')/n).exists() else None for n in names}))"
+    )
+    counters = sandbox.exec(container, command, timeout=10)
+    if counters.exit_code or counters.timed_out:
+        raise ValueError("Cannot read owned native cgroup counters: " + counters.stderr)
+    return {
+        "state": {
+            key: data["State"].get(key) for key in ["Running", "OOMKilled", "ExitCode", "Error"]
+        },
+        "limits": {
+            key: data["HostConfig"].get(key)
+            for key in ["Memory", "MemorySwap", "NanoCpus", "PidsLimit"]
+        },
+        "cgroup": json.loads(counters.stdout),
+    }
+
+
+def _termination_diagnosis(
+    before: Mapping[str, Any], after: Mapping[str, Any], exit_code: int
+) -> dict[str, Any]:
+    def events(snapshot: Mapping[str, Any]) -> dict[str, int]:
+        content = snapshot["cgroup"].get("memory.events")
+        return {
+            key: int(value)
+            for key, value in (line.split() for line in (content or "").splitlines())
+        }
+
+    initial, final = events(before), events(after)
+    delta = {key: final[key] - initial.get(key, 0) for key in final}
+    if delta.get("oom_kill", 0) > 0 or after["state"].get("OOMKilled"):
+        cause = "cgroup_oom_kill"
+    elif exit_code == 124:
+        cause = "command_timeout"
+    elif exit_code == 137:
+        cause = "sigkill_cause_unestablished"
+    else:
+        cause = "ordinary_exit"
+    return {"cause": cause, "memory_event_delta": delta, "exit_code": exit_code}
+
+
 def _run_stage(
     sandbox: NativeSandbox,
     image: str,
@@ -120,12 +192,15 @@ def _run_stage(
     prepare_commands: list[list[str]],
     timeout_seconds: int,
     patch_wire_records: Mapping[Path, Mapping[str, Any]],
+    collect_resources: bool = False,
+    junit_profile: NativeJunitProfile = "strict_v1",
 ) -> dict[str, Any]:
     directory.mkdir(exist_ok=False)
     record: dict[str, Any] = {
         "stage": stage,
         "tests": {},
         "assertion_failures": [],
+        "test_call_failures": [],
         "exit_code": None,
         "command": command,
         "patch_applications": [],
@@ -159,15 +234,25 @@ def _run_stage(
             write_json(directory / f"patch-{index}.json", application)
             if applied.exit_code or applied.timed_out:
                 raise ValueError("Private verification patch application failed")
+        if collect_resources:
+            record["resources_before"] = _resource_snapshot(sandbox, container)
+        command_started = time.monotonic()
         result = sandbox.exec(container, command, timeout=timeout_seconds)
+        record["command_wall_s"] = time.monotonic() - command_started
         record.update({"exit_code": result.exit_code, "timed_out": result.timed_out})
         (directory / "stdout.log").write_text(result.stdout)
         (directory / "stderr.log").write_text(result.stderr)
+        if collect_resources:
+            record["resources_after"] = _resource_snapshot(sandbox, container)
+            record["termination_diagnosis"] = _termination_diagnosis(
+                record["resources_before"], record["resources_after"], result.exit_code
+            )
         junit = directory / "junit.xml"
         sandbox.copy_from(container, "/tmp/codex-private-junit.xml", junit)
         record["junit_sha256"] = digest(junit)
-        record["tests"] = parse_junit(junit)
+        record["tests"], record["junit_interpretation"] = read_native_junit(junit, junit_profile)
         record["assertion_failures"] = sorted(_assertion_failures(junit))
+        record["test_call_failures"] = sorted(_test_call_failures(junit))
     except Exception as error:
         record["technical_error"] = {"type": type(error).__name__, "message": str(error)}
     finally:
@@ -182,7 +267,11 @@ def _run_stage(
     return record
 
 
-def _health(base: dict[str, Any], gold: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+def _health(
+    base: dict[str, Any],
+    gold: dict[str, Any],
+    health_profile: NativeHealthProfile = "assertion_only_v1",
+) -> tuple[dict[str, Any], list[str]]:
     reasons = []
     for row in (base, gold):
         if row.get("technical_error") or row.get("cleanup_error") or row.get("timed_out"):
@@ -194,17 +283,29 @@ def _health(base: dict[str, Any], gold: dict[str, Any]) -> tuple[dict[str, Any],
     if base["exit_code"] != 1:
         reasons.append("base_not_functional_pytest_failure")
     failed = {key for key, status in base["tests"].items() if status == "fail"}
-    assertions = set(base["assertion_failures"])
-    if failed - assertions:
-        reasons.append("base_non_assertion_failure")
-    required_f2p = sorted(key for key in failed & assertions if gold["tests"].get(key) == "pass")
+    eligible = set(
+        base["assertion_failures"]
+        if health_profile == "assertion_only_v1"
+        else base["test_call_failures"]
+    )
+    if failed - eligible:
+        reasons.append(
+            "base_non_assertion_failure"
+            if health_profile == "assertion_only_v1"
+            else "base_nonfunctional_failure"
+        )
+    required_f2p = sorted(key for key in failed & eligible if gold["tests"].get(key) == "pass")
     required_p2p = sorted(
         key
         for key, status in base["tests"].items()
         if status == "pass" and gold["tests"].get(key) == "pass"
     )
     if not required_f2p:
-        reasons.append("no_assertion_fail_to_pass")
+        reasons.append(
+            "no_assertion_fail_to_pass"
+            if health_profile == "assertion_only_v1"
+            else "no_functional_fail_to_pass"
+        )
     if set(base["tests"]) - set(gold["tests"]):
         reasons.append("test_disappeared_after_gold")
     if any(
@@ -239,6 +340,9 @@ def verify_codex_candidate(
     profile: Mapping[str, Any] | None = None,
     timeout_seconds: int = 120,
     patch_wire_profile: Literal["exact_v1", "git_apply_terminal_lf_v1"] = "exact_v1",
+    health_profile: NativeHealthProfile = "assertion_only_v1",
+    collect_resources: bool = False,
+    junit_profile: NativeJunitProfile = "strict_v1",
 ) -> dict[str, Any]:
     """Produce private native evidence without granting semantic or training qualification."""
     directory.mkdir(parents=True, exist_ok=False)
@@ -252,6 +356,9 @@ def verify_codex_candidate(
         "semantic_truth_verified": False,
         "private_evaluator_evidence_only": True,
         "patch_wire_profile": patch_wire_profile,
+        "health_profile": health_profile,
+        "collect_resources": collect_resources,
+        "junit_profile": junit_profile,
         "planned_stages": ["base", "gold", "candidate_0", "candidate_1"],
         "stages": [],
         "reasons": [],
@@ -277,9 +384,16 @@ def verify_codex_candidate(
             "protected_paths": sorted(protected_paths or ()),
             "profile": deepcopy(dict(profile or {})),
             "patch_wire_profile": patch_wire_profile,
+            "health_profile": health_profile,
+            "collect_resources": collect_resources,
+            "junit_profile": junit_profile,
         }
         write_json(directory / "submitted-inputs.json", submitted)
         result["submitted_inputs_sha256"] = digest(directory / "submitted-inputs.json")
+        if health_profile not in {"assertion_only_v1", "test_call_failures_v1"}:
+            raise ValueError("Unknown private native health profile")
+        if junit_profile not in {"strict_v1", "pytest_snapshot_reports_v1"}:
+            raise ValueError("Unknown private native JUnit profile")
         applied_paths, patch_wire_records = _patch_wires(paths, patch_wire_profile)
         patch_wire_manifest = {
             name: patch_wire_records[path] for name, path in applied_paths.items()
@@ -341,6 +455,12 @@ def verify_codex_candidate(
             "sandbox_preparation_profile": getattr(sandbox, "preparation_profile", None),
             "implementation_sha256": digest(Path(__file__)),
             "patch_wire_profile": patch_wire_profile,
+            "health_profile": health_profile,
+            "collect_resources": collect_resources,
+            "junit_profile": junit_profile,
+            "junit_implementation_sha256": digest(
+                Path(__file__).with_name("codex_native_junit.py")
+            ),
             "patch_wire": patch_wire_manifest,
         }
         write_json(directory / "inputs.json", inputs)
@@ -361,11 +481,13 @@ def verify_codex_candidate(
                 preparation,
                 timeout_seconds,
                 patch_wire_records,
+                collect_resources,
+                junit_profile,
             )
             result["stages"].append(row)
             if row.get("cleanup_error"):
                 raise ValueError("Native container cleanup failed; later stages remain unstarted")
-        original, reasons = _health(*result["stages"])
+        original, reasons = _health(*result["stages"], health_profile=health_profile)
         result.update(
             {
                 "required_f2p": original["required_f2p"],
@@ -389,6 +511,8 @@ def verify_codex_candidate(
                     preparation,
                     timeout_seconds,
                     patch_wire_records,
+                    collect_resources,
+                    junit_profile,
                 )
                 passed, candidate_reasons = accepted_tests(row["tests"], row["exit_code"], original)
                 if row.get("technical_error") or row.get("cleanup_error") or row.get("timed_out"):

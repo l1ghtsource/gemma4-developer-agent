@@ -198,3 +198,71 @@ before fixing the next cohort. Keep independent tests and full-context review;
 do not replace them with the solver's own passing checks. Any fresh training study
 needs applicable authority, an explicit observable-rationale data contract and
 matched downstream execution evaluation. The older server pipeline stays paused.
+
+## Technical verification follow-up on2026-10-19
+
+The user explicitly authorized correction of18 AnyIO collection failures,5
+assertion-only verifier refusals and1 Rich killed baseline. This is a separately
+registered technical audit of24 saved patches, without new generation or replay.
+The original383 run, metrics, individual native results, source journals and
+training/export flags remain unchanged. [Follow-up evidence](artifacts/verification-correction-followup.json)
+owns the new case bindings, outcomes and exact runtime archive.
+
+Three new FastAPI image profiles change only AnyIO4.15.1 to4.12.1. Their original
+Starlette versions and every other package stay pinned. Offline builds verify the
+actual package difference and successfully import TestClient under warning-as-error;
+no warning suppression or test edits are used. The opt-in test-call failure profile
+now recognizes reached runtime exceptions while keeping setup, collection, import,
+process and resource failures separate. Default historical profiles stay intact.
+
+A new diagnostic on Rich3480's original image/command records a cgroup OOM kill
+after33.37seconds, below its180second command cap, with a4GiB container limit. The
+original raw timeout flag is retained; the new counter evidence establishes the
+cause of this diagnostic reproduction. Its baseline nontermination occurs while
+appending a Text object to itself. A new Rich image changes only pytest-timeout2.1.0
+to2.4.0. A registered2second signal timeout applies to test bodies identically for
+base, gold and both candidates, preserving a failed-test JUnit report instead of
+killing the process. Gold and both candidates pass109 tests, with1F2P/108P2P and no
+OOM event. This is evaluator tooling, not increased student resources or a repaired
+test. The [plugin's signal method](https://github.com/pytest-dev/pytest-timeout#signal)
+describes the interruption mechanism.
+
+The initial24 new audits finish with17 double-candidate passes,4 target failures
+and3 candidate-unstarted cases. Two latter cases expose duplicate JUnit identities:
+inline-snapshot reports an assertion failure and an additional incorrect-snapshot
+teardown report for the same test. A separate opt-in parser revision coalesces only
+that exact pair while retaining the failed status and raw extra report. Original
+XML stays exact; normalized XML has a separate hash. Unknown duplicates and setup
+or unrelated teardown failures still refuse. Two new audits under this format
+correction both pass, with2F2P/6P2P and1F2P/3P2P respectively.
+
+The final correction-study partition is **19 additional double-candidate passes,
+4 target failures and1 unassessed case**. By cause,14/18 AnyIO cases,4/5 runtime
+exception cases and1/1 bounded-nontermination case pass. FastAPI14485 remains
+unassessed because its test fixture raises NameError before the test body; a clean
+gold result does not waive the required setup-error refusal.
+
+The four observed target failures are distinct. FastAPI14372 uses identity hashes
+instead of preserving equal-dependency hash behavior. FastAPI14306 misses mounted
+route prefixes and an expected endpoint-context format. FastAPI5077 still fails the
+wrapped forward-reference case. FastAPI14487 excludes endpoint internals but lacks
+the withheld test's exact "Validation errors:" prefix; that formatting failure does
+not establish that its observed disclosure fix is ineffective. All four fail both
+fresh repeats; no solver feedback or original-patch repair follows.
+
+There are now32 distinct patches with native-pass evidence across the original13
+and the separate19 corrections. This union uses explicitly different technical
+profiles; it is not a replacement383 score, a same-environment benchmark or32
+qualified SFT records. Two new positives have no P2P coverage in the frozen target
+scope. Original source observations and replay remain bound to their original
+images; fresh collection must use the corrected images and preflight before solving.
+The four originally unclean-gold cases outside the requested24 stay untouched.
+
+All new owned containers are removed, source/test/candidate bytes remain exact,
+and no model, encoding or replay call was made. The executed first verifier source
+was frozen after its run by reversing the later optional JUnit additions and
+matching its exact preregistered SHA256; the recovery receipt distinguishes this
+from a pre-execution source archive. Pre-entry plan-assembly/reader failures and a
+saved-data summary's older-schema failure are preserved, with no native rerun for
+those operational errors. The two full engineering checks pass3173 then3184 tests,
+each with3 skips; final Ruff, format, type, documentation and split checks pass.

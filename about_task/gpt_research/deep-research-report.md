@@ -127,6 +127,14 @@ functional-failure verifier profile. Preserve this raw pilot without promotion o
 SFT export; compare any future observable-rationale training through matched actual
 execution. Its registration owns all blocked, partial and completed outcomes.
 
+On2026-10-19 the user authorized the local verification corrections and a separate
+audit of the affected24 saved patches. The [technical follow-up](../../experiments/2026-10-18_383_codex-observable-dev50/experiment.md#technical-verification-follow-up-on2026-10-19)
+owns those results. New collection must explicitly bind the corrected dependency,
+health and JUnit profiles and preflight them before generation. Keep the remaining
+setup/unclean-gold cases unassessed, original source/environment differences declared,
+and all historical raw records without promotion. The server branch remains paused;
+no new generation, scaling or training follows from this technical correction.
+
 On2026-10-14 the user rejected the old-action SFT adapter and returned all authorized
 GPUs4–7 to reasoning-trajectory development. No further SFT is allowed before a
 qualified new dataset exists. [Training360](../../experiments/2026-10-14_360_gemma-action-sft643/experiment.md)
