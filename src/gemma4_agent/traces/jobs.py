@@ -10,18 +10,28 @@ import httpx
 from gemma4_agent.traces.compress import gemma_rewriter
 from gemma4_agent.traces.cost import trace_cost
 from gemma4_agent.traces.harness import BOUNDED, UNBOUNDED, run_phase1, write_submission
+from gemma4_agent.traces.hints import (
+    failed_attempt,
+    gemma_hint_writer,
+    hint_level,
+    hinted_samples,
+    is_hinted,
+    read_hints,
+    write_hints,
+)
 from gemma4_agent.traces.ladder import (
     LEVEL_NAMES,
     best_unbounded,
     climb,
     counted_cost,
+    hinted_sources,
     native_reasons,
 )
 from gemma4_agent.traces.tasks import TaskRecord, read_tasks
 from gemma4_agent.traces.trajectory import SUMMARY_KIND, exchanges, load_trajectory
 from gemma4_agent.traces.verify import gate_task, verify_patch
 
-SERVER_KINDS = frozenset({"rollout", "ladder"})
+SERVER_KINDS = frozenset({"rollout", "ladder", "hints"})
 ROLLOUT_SAMPLES = "rollout_samples.json"
 
 
@@ -84,11 +94,24 @@ def _gate(job: Job, task: TaskRecord) -> dict[str, Any]:
     return {"status": "gate_passed" if gate.passed else "gate_failed", "reason": gate.reason}
 
 
+def _rollout_hint(job: Job, task: TaskRecord) -> str:
+    """The hint a hinted sample runs with; an unhinted sample has none."""
+    if not is_hinted(job.sample):
+        return ""
+    level = hint_level(job.sample)
+    hint = read_hints(job.campaign).get(task.instance_id, {}).get(level)
+    if not hint:
+        raise ValueError(f"No {level} hint for {task.instance_id} in hints.jsonl")
+    return hint
+
+
 def _rollout(job: Job, task: TaskRecord) -> dict[str, Any]:
+    hint = _rollout_hint(job, task)
     profile = BOUNDED if job.sample == "bounded" else UNBOUNDED
     submission = job.directory / "submission"
     write_submission(job.submission, submission, profile)
-    result = asyncio.run(run_phase1(task, submission, job.directory / "audit", job.port))
+    given = {"hint": hint} if hint else {}
+    result = asyncio.run(run_phase1(task, submission, job.directory / "audit", job.port, **given))
     verification = verify_patch(task, result.patch, job.directory / "verify")
     summaries = sum(item.kind == SUMMARY_KIND for item in exchanges(job.directory / "audit"))
     # An incomplete clock may record fewer usages than the audit shows; acceptance rejects it then.
@@ -108,6 +131,23 @@ def _rollout(job: Job, task: TaskRecord) -> dict[str, Any]:
         },
         "verification": asdict(verification),
         "cost": asdict(cost),
+        **({"hint_level": hint_level(job.sample), "hint": hint} if hint else {}),
+    }
+
+
+def _hints(job: Job, task: TaskRecord) -> dict[str, Any]:
+    rollouts = job.campaign / "jobs" / "rollout" / task.instance_id
+    runs = {
+        directory.name: status
+        for directory in (sorted(rollouts.iterdir()) if rollouts.is_dir() else [])
+        if "." not in directory.name and (status := read_status(directory))
+    }
+    attempt = failed_attempt(runs)
+    records = write_hints(task, attempt, gemma_hint_writer(job.port))
+    return {
+        "status": "hints_done",
+        "failed_sample": attempt.sample if attempt else None,
+        "records": [asdict(record) for record in records],
     }
 
 
@@ -127,6 +167,10 @@ def _ladder(job: Job, task: TaskRecord) -> dict[str, Any]:
     expected = unbounded_samples(job.campaign)
     if expected is not None and any(name not in runs for name in rollout_samples(expected)):
         return incomplete
+    if any(is_hinted(name) for name in runs):
+        planned = hinted_samples(read_hints(job.campaign).get(task.instance_id, {}))
+        if any(name not in runs for name in planned):
+            return incomplete
     sources: list[tuple[str, tuple[str, ...]]] = []
     bounded = runs.get("bounded")
     if bounded is not None and bounded["resolved"]:
@@ -148,12 +192,23 @@ def _ladder(job: Job, task: TaskRecord) -> dict[str, Any]:
     if unbounded := best_unbounded(runs):
         sources.append((unbounded, LEVEL_NAMES))
     if not sources:
+        # Only hinted runs resolved it: never native, because a native run contains the hint.
+        sources = [(sample, LEVEL_NAMES) for sample in hinted_sources(runs)]
+    if not sources:
         return {"status": "no_success"}
     submission = job.directory / "submission"
     write_submission(job.submission, submission, BOUNDED)
     attempts: list[dict[str, Any]] = []
     record: dict[str, Any] = {}
     for sample, levels in sources:
+        hint = runs[sample].get("hint", "") if is_hinted(sample) else ""
+        if is_hinted(sample) and not hint:
+            return {
+                "status": "ladder_error",
+                "error": "hint_missing",
+                "sample": sample,
+                "attempts": attempts,
+            }
         record = climb(
             task,
             rollouts,
@@ -163,11 +218,14 @@ def _ladder(job: Job, task: TaskRecord) -> dict[str, Any]:
             job.port,
             gemma_rewriter(job.port),
             levels=levels,
+            **({"hint": hint} if hint else {}),
         )
         attempts += record["attempts"]
         source = load_trajectory(rollouts / sample / "audit", task.instance_id, sample)
         cost_before = asdict(counted_cost(runs[sample], source))
         record = {**record, "attempts": attempts, "cost_before": cost_before}
+        if hint:
+            record["hint_level"] = hint_level(sample)
         if record["status"] != "not_fit":
             break
     return record
@@ -177,7 +235,7 @@ def run_job(job: Job) -> dict[str, Any]:
     """Run one stage for one task in this process and record its status."""
     task = read_tasks(job.campaign / "tasks.jsonl")[job.task_id]
     archive_previous_attempt(job.directory)
-    stages = {"gate": _gate, "rollout": _rollout, "ladder": _ladder}
+    stages = {"gate": _gate, "rollout": _rollout, "ladder": _ladder, "hints": _hints}
     try:
         if job.kind in SERVER_KINDS and not server_healthy(job.port):
             record = {"status": f"{job.kind}_error", "error": "server_unhealthy"}

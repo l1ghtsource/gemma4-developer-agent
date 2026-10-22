@@ -7,11 +7,13 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 
 from gemma4_agent.traces import jobs as jobs_module
 from gemma4_agent.traces.cost import trace_cost
-from gemma4_agent.traces.harness import Phase1Result
+from gemma4_agent.traces.harness import BOUNDED, UNBOUNDED, Phase1Result
+from gemma4_agent.traces.hints import HintRecord, write_hints_file
 from gemma4_agent.traces.jobs import (
     Job,
     archive_previous_attempt,
@@ -506,3 +508,321 @@ def test_ladder_waits_for_every_configured_rollout_sample(
     write_status(rollouts / "u2", rollout_status(200.0, True))
     write_audit(rollouts / "u2" / "audit", [reading_turn()])
     assert run_job(job)["sample"] == "u2"
+
+
+HINT = "The attempt changes the wrong place and never handles the case of missing keys."
+
+
+def write_hint_file(campaign: Path, task: TaskRecord, **hints: str | None) -> None:
+    write_hints_file(
+        campaign / "hints.jsonl",
+        [HintRecord(task.instance_id, level, text, 1, ()) for level, text in hints.items()],
+    )
+
+
+def hinted_rollout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, task: TaskRecord, sample: str
+) -> tuple[Job, list[dict[str, Any]], list[Any]]:
+    """A rollout job whose run_phase1 and submission writer record what they were given."""
+    write_tasks(tmp_path / "tasks.jsonl", [task])
+    job = Job("rollout", task.instance_id, sample, 8600, tmp_path, tmp_path)
+    phase1_calls: list[dict[str, Any]] = []
+    profiles: list[Any] = []
+
+    async def run_phase1(
+        task: TaskRecord, submission: Path, output: Path, port: int, **kw: Any
+    ) -> Any:
+        phase1_calls.append(kw)
+        write_audit(output, [])
+        return Phase1Result("patch", None, 2, 3, 30.0, 20.0, True, ((1000, 100),), ())
+
+    monkeypatch.setattr(jobs_module, "server_healthy", lambda port: True)
+    monkeypatch.setattr(
+        jobs_module, "write_submission", lambda src, dst, profile: profiles.append(profile)
+    )
+    monkeypatch.setattr(jobs_module, "run_phase1", run_phase1)
+    monkeypatch.setattr(jobs_module, "verify_patch", lambda *a: Verification(False, 1, (), "", {}))
+    return job, phase1_calls, profiles
+
+
+def test_a_hinted_rollout_gets_its_levels_hint_and_the_unbounded_profile(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    task = make_task()
+    write_hint_file(tmp_path, task, h1="Other hint.", h2=HINT)
+    job, phase1_calls, profiles = hinted_rollout(tmp_path, monkeypatch, task, "h2b")
+    record = run_job(job)
+    assert record["status"] == "rollout_done"
+    assert phase1_calls == [{"hint": HINT}]
+    assert profiles == [UNBOUNDED]
+    assert (record["hint_level"], record["hint"], record["profile"]) == ("h2", HINT, "unbounded")
+
+
+def test_an_unhinted_rollout_is_run_without_a_hint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    task = make_task()
+    write_hint_file(tmp_path, task, h1=HINT)
+    job, phase1_calls, profiles = hinted_rollout(tmp_path, monkeypatch, task, "bounded")
+    record = run_job(job)
+    assert phase1_calls == [{}]
+    assert profiles == [BOUNDED]
+    assert "hint" not in record
+    assert "hint_level" not in record
+
+
+@pytest.mark.parametrize("hints", [{"h2": None}, {"h1": HINT}, {}])
+def test_a_hinted_rollout_without_a_hint_is_a_retryable_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    make_task: Callable[..., TaskRecord],
+    hints: dict[str, str | None],
+) -> None:
+    task = make_task()
+    write_hint_file(tmp_path, task, **hints)
+    job, phase1_calls, _ = hinted_rollout(tmp_path, monkeypatch, task, "h2a")
+    record = run_job(job)
+    assert record["status"] == "rollout_error"
+    assert "h2" in record["error"]
+    assert phase1_calls == []
+    assert pending([job], retry_errors=True) == [job]
+
+
+def hint_job(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, task: TaskRecord, answers: list[str]
+) -> tuple[Job, list[list[dict[str, str]]]]:
+    """A hints job over two unbounded rollouts whose writer answers from a script."""
+    write_tasks(tmp_path / "tasks.jsonl", [task])
+    rollouts = tmp_path / "jobs" / "rollout" / task.instance_id
+    for sample, seconds, patch in (("u1", 300.0, "slow patch"), ("u2", 100.0, "fast patch")):
+        status = {**rollout_status(seconds, False), "verification": {"failed_tests": ["t"]}}
+        status["phase1"] = {"patch": patch}
+        write_status(rollouts / sample, status)
+    write_status(rollouts / "h1a", {**rollout_status(1.0, False), "phase1": {"patch": "hinted"}})
+    prompts: list[list[dict[str, str]]] = []
+    replies = iter(answers)
+
+    def writer(port: int) -> Any:
+        assert port == 8601
+
+        def write(messages: list[dict[str, str]]) -> dict[str, Any]:
+            prompts.append(messages)
+            return {"message": {"content": next(replies)}, "finish_reason": "stop"}
+
+        return write
+
+    monkeypatch.setattr(jobs_module, "server_healthy", lambda port: True)
+    monkeypatch.setattr(jobs_module, "gemma_hint_writer", writer)
+    return Job("hints", task.instance_id, "all", 8601, tmp_path, tmp_path), prompts
+
+
+def test_the_hints_job_writes_every_level_from_the_cheapest_failed_unbounded_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    task = make_task()
+    job, prompts = hint_job(
+        tmp_path, monkeypatch, task, [HINT, HINT + " Again.", "x" * 700, "x" * 700, "x" * 700]
+    )
+    record = run_job(job)
+    assert record["status"] == "hints_done"
+    assert record["failed_sample"] == "u2"
+    assert [(item["level"], item["hint"] is not None) for item in record["records"]] == [
+        ("h1", True),
+        ("h2", True),
+        ("h3", False),
+    ]
+    assert record["records"][2]["attempts"] == 3
+    assert "fast patch" in prompts[0][1]["content"]
+    assert "slow patch" not in prompts[0][1]["content"]
+    assert "hinted" not in prompts[0][1]["content"]
+
+
+def test_the_hints_job_is_a_server_stage_and_a_failing_writer_is_retryable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    task = make_task()
+    job, _ = hint_job(tmp_path, monkeypatch, task, [])
+    monkeypatch.setattr(jobs_module, "server_healthy", lambda port: False)
+    assert run_job(job)["error"] == "server_unhealthy"
+
+    def broken(port: int) -> Any:
+        def write(messages: list[dict[str, str]]) -> dict[str, Any]:
+            raise httpx.ConnectError("down")
+
+        return write
+
+    monkeypatch.setattr(jobs_module, "server_healthy", lambda port: True)
+    monkeypatch.setattr(jobs_module, "gemma_hint_writer", broken)
+    record = run_job(job)
+    assert record["status"] == "hints_error"
+    assert "ConnectError" in record["error"]
+    assert pending([job], retry_errors=True) == [job]
+
+
+def hinted_status(seconds: float, resolved: bool, level: str = "h1") -> dict[str, Any]:
+    return {
+        **rollout_status(seconds, resolved),
+        "hint_level": level,
+        "hint": f"{level} hint text",
+    }
+
+
+def hinted_ladder(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    task: TaskRecord,
+    runs: dict[str, dict[str, Any]],
+    outcomes: dict[str, str] | None = None,
+    native: list[str] | None = None,
+) -> tuple[Job, list[tuple[str, tuple[str, ...], str | None]]]:
+    """A ladder job whose climbs record the source, its levels and the hint they were given."""
+    job, _, _ = ladder_job(tmp_path, monkeypatch, task, runs, native or ["verify_failed"], outcomes)
+    climbs: list[tuple[str, tuple[str, ...], str | None]] = []
+    fake = jobs_module.climb
+
+    def climb(*args: Any, hint: str | None = None, **kwargs: Any) -> dict[str, Any]:
+        climbs.append((args[2], kwargs["levels"], hint))
+        return fake(*args, **kwargs)
+
+    monkeypatch.setattr(jobs_module, "climb", climb)
+    return job, climbs
+
+
+def test_a_task_only_hinted_runs_resolved_climbs_from_l0_with_the_lowest_level_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {
+        "bounded": rollout_status(100.0, False),
+        "u1": rollout_status(100.0, False),
+        "h3a": hinted_status(10.0, True, "h3"),
+        "h2a": hinted_status(50.0, True, "h2"),
+        "h1b": hinted_status(300.0, True, "h1"),
+        "h1a": hinted_status(400.0, True, "h1"),
+    }
+    job, climbs = hinted_ladder(tmp_path, monkeypatch, make_task(), runs, {"h1b": "accepted"})
+    monkeypatch.setattr(
+        jobs_module, "native_reasons", lambda *_: pytest.fail("a hinted run is never native")
+    )
+    result = run_job(job)
+    assert climbs == [("h1b", LEVEL_NAMES, "h1 hint text")]
+    assert (result["status"], result["sample"], result["hint_level"]) == ("accepted", "h1b", "h1")
+    assert result["cost_before"] == runs["h1b"]["cost"]
+    assert result["audit"] == str(job.directory / "h1b" / "L0" / "audit")
+
+
+def test_a_rejected_hinted_run_falls_through_to_the_next_resolved_hinted_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {
+        "bounded": rollout_status(100.0, False),
+        "h1a": hinted_status(400.0, True, "h1"),
+        "h1b": hinted_status(300.0, True, "h1"),
+        "h2a": hinted_status(50.0, True, "h2"),
+        "h2b": hinted_status(60.0, False, "h2"),
+    }
+    outcomes = {"h1b": "not_fit", "h1a": "not_fit", "h2a": "accepted"}
+    job, climbs = hinted_ladder(tmp_path, monkeypatch, make_task(), runs, outcomes)
+    result = run_job(job)
+    assert [(sample, hint) for sample, _, hint in climbs] == [
+        ("h1b", "h1 hint text"),
+        ("h1a", "h1 hint text"),
+        ("h2a", "h2 hint text"),
+    ]
+    assert (result["status"], result["sample"], result["hint_level"]) == ("accepted", "h2a", "h2")
+    assert [a["sample"] for a in result["attempts"]] == ["h1b", "h1a", "h2a"]
+    assert result["cost_before"] == runs["h2a"]["cost"]
+
+
+def test_every_hinted_run_rejected_is_not_fit_and_records_the_hint_level(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {
+        "bounded": rollout_status(100.0, False),
+        "h1a": hinted_status(400.0, True, "h1"),
+        "h3b": hinted_status(50.0, True, "h3"),
+    }
+    job, climbs = hinted_ladder(tmp_path, monkeypatch, make_task(), runs)
+    result = run_job(job)
+    assert [sample for sample, _, _ in climbs] == ["h1a", "h3b"]
+    assert (result["status"], result["sample"], result["hint_level"]) == ("not_fit", "h3b", "h3")
+
+
+def test_an_infrastructure_error_on_a_hinted_run_ends_the_ladder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {
+        "bounded": rollout_status(100.0, False),
+        "h1a": hinted_status(400.0, True, "h1"),
+        "h1b": hinted_status(300.0, True, "h1"),
+    }
+    job, climbs = hinted_ladder(tmp_path, monkeypatch, make_task(), runs, {"h1b": "ladder_error"})
+    result = run_job(job)
+    assert [sample for sample, _, _ in climbs] == ["h1b"]
+    assert (result["status"], result["hint_level"]) == ("ladder_error", "h1")
+
+
+def test_a_resolved_unhinted_run_takes_precedence_over_hinted_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {
+        "bounded": rollout_status(100.0, False),
+        "u1": rollout_status(300.0, True),
+        "h1a": hinted_status(1.0, True, "h1"),
+    }
+    job, climbs = hinted_ladder(tmp_path, monkeypatch, make_task(), runs, {"u1": "not_fit"})
+    result = run_job(job)
+    assert climbs == [("u1", LEVEL_NAMES, None)]
+    assert (result["status"], result["sample"]) == ("not_fit", "u1")
+    assert "hint_level" not in result
+
+
+def test_hinted_runs_never_make_a_task_unhinted_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    runs = {
+        "bounded": rollout_status(100.0, False),
+        "u1": rollout_status(100.0, False),
+        "h1a": hinted_status(1.0, False, "h1"),
+    }
+    job, climbs = hinted_ladder(tmp_path, monkeypatch, make_task(), runs)
+    assert run_job(job)["status"] == "no_success"
+    assert climbs == []
+
+
+def test_a_hinted_run_without_its_recorded_hint_is_never_climbed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    broken = {k: v for k, v in hinted_status(1.0, True, "h1").items() if k != "hint"}
+    runs = {"bounded": rollout_status(100.0, False), "h1a": broken}
+    job, climbs = hinted_ladder(tmp_path, monkeypatch, make_task(), runs)
+    result = run_job(job)
+    assert (result["status"], result["error"]) == ("ladder_error", "hint_missing")
+    assert climbs == []
+
+
+def test_the_ladder_waits_for_started_hinted_rollouts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    task = make_task()
+    runs = {"bounded": rollout_status(100.0, False), "h1a": hinted_status(1.0, True, "h1")}
+    job, _ = hinted_ladder(tmp_path, monkeypatch, task, runs, {"h1a": "accepted"})
+    write_hint_file(tmp_path, task, h1="h1 hint text", h2=None, h3="h3 hint text")
+    result = run_job(job)
+    assert (result["status"], result["error"]) == ("ladder_error", "rollouts_incomplete")
+    rollouts = tmp_path / "jobs" / "rollout" / task.instance_id
+    for sample, level in (("h1b", "h1"), ("h3a", "h3"), ("h3b", "h3")):
+        write_status(rollouts / sample, hinted_status(5.0, False, level))
+        write_audit(rollouts / sample / "audit", [reading_turn()])
+    assert run_job(job)["status"] == "accepted"
+    write_status(rollouts / "h3b", {"status": "rollout_error"})
+    assert run_job(job)["error"] == "rollouts_incomplete"
+
+
+def test_hints_without_started_hinted_rollouts_leave_the_ladder_unchanged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    task = make_task()
+    runs = {"bounded": rollout_status(100.0, False), "u1": rollout_status(300.0, False)}
+    job, _ = hinted_ladder(tmp_path, monkeypatch, task, runs)
+    write_hint_file(tmp_path, task, h1="a hint", h2="another", h3=None)
+    assert run_job(job)["status"] == "no_success"
