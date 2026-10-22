@@ -133,8 +133,13 @@ async def run_phase1(
     output: Path,
     port: int,
     transport: httpx.AsyncBaseTransport | None = None,
+    *,
+    hint: str = "",
 ) -> Phase1Result:
-    """Run container A once through the official harness; return its patch and usage."""
+    """Run container A once through the official harness; return its patch and usage.
+
+    A hint reaches the agent only through the organizer row's `hints_text`. Replays never pass one.
+    """
     from adk_submission import ModelRegistry, validate_directory  # ty: ignore[unresolved-import]
     from google.adk.agents.context_cache_config import (  # ty: ignore[unresolved-import]
         ContextCacheConfig,
@@ -153,7 +158,7 @@ async def run_phase1(
 
     output.mkdir(parents=True, exist_ok=False)
     task_file = output / "task.jsonl"
-    task_file.write_text(json.dumps(organizer_row(task)) + "\n")
+    task_file.write_text(json.dumps(organizer_row(task, hint)) + "\n")
     swe_task = load_tasks(task_file)[0]
     snapshot = output / "snapshots" / f"{task.instance_id}.tgz"
     snapshot.parent.mkdir()
@@ -230,7 +235,7 @@ async def run_phase1(
         docker_manager=evaluator.sandbox,
         container_id="",
         problem_statement=swe_task.problem_statement,
-        hints_text="",
+        hints_text=swe_task.hints_text or "",
         task=swe_task,
         repo=swe_task.repo,
         graph_dir=config.graph_dir,

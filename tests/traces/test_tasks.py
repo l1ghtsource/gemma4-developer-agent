@@ -152,6 +152,16 @@ def test_organizer_row_hides_the_solution(make_task: Callable[..., TaskRecord]) 
     assert row["problem_statement"].startswith("Flags should")
 
 
+def test_organizer_row_carries_only_a_hint_as_hints_text(
+    make_task: Callable[..., TaskRecord],
+) -> None:
+    task = make_task()
+    row = organizer_row(task, "Look at how missing keys are handled.")
+    assert row["hints_text"] == "Look at how missing keys are handled."
+    assert row == {**organizer_row(task), "hints_text": row["hints_text"]}
+    assert row["patch"] == row["test_patch"] == ""
+
+
 def test_tasks_round_trip(tmp_path: Path, make_task: Callable[..., TaskRecord]) -> None:
     task = make_task()
     write_tasks(tmp_path / "tasks.jsonl", [task])

@@ -161,14 +161,17 @@ def excluded_repositories(manifest: Path) -> set[str]:
     return {item["repo"] for item in json.loads(manifest.read_text())["metadata"]}
 
 
-def organizer_row(task: TaskRecord) -> dict[str, str]:
-    """Solver-side row: the gold patch and tests never enter container A."""
+def organizer_row(task: TaskRecord, hint: str = "") -> dict[str, str]:
+    """Solver-side row: the gold patch and tests never enter container A.
+
+    Only a hinted rollout passes a hint; swegemma renders it as the `## Hints:` prompt section.
+    """
     return {
         "instance_id": task.instance_id,
         "repo": task.repo,
         "base_commit": task.base_commit,
         "problem_statement": task.problem_statement,
-        "hints_text": "",
+        "hints_text": hint,
         "patch": "",
         "test_patch": "",
         "created_at": task.created_at,

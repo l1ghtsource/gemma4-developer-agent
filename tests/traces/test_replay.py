@@ -227,3 +227,30 @@ def test_replay_forwards_summaries_to_the_server_it_counts_with(
     assert (result, model.summaries, model.errors) == (body, 1, [])
     assert phase1_calls == [(task, tmp_path, tmp_path / "audit", 8601)]
     assert model.messages == scripted_messages(trajectory)
+
+
+def test_replay_never_hands_the_harness_a_hint(
+    tmp_path: Path, make_task: Callable[..., TaskRecord], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[dict[str, Any]] = []
+
+    async def run_phase1(
+        task: TaskRecord,
+        submission: Path,
+        output: Path,
+        port: int,
+        transport: Any = None,
+        hint: str = "",
+    ) -> None:
+        seen.append({"hint": hint, "transport": transport})
+
+    async def count(_: dict[str, Any]) -> int:
+        return 0
+
+    monkeypatch.setattr(replay_module, "vllm_summarizer", lambda port: count)
+    monkeypatch.setattr(replay_module, "vllm_counters", lambda port: (count, count))
+    monkeypatch.setattr(replay_module, "compaction_prefix", lambda: "SUMMARIZE:")
+    monkeypatch.setattr(replay_module, "run_phase1", run_phase1)
+    asyncio.run(replay(make_task(), Trajectory("t", "s", STEPS, "Done."), tmp_path, tmp_path, 8600))
+    assert [item["hint"] for item in seen] == [""]
+    assert seen[0]["transport"] is not None

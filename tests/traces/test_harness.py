@@ -1,3 +1,4 @@
+import inspect
 import os
 import shutil
 import sys
@@ -15,6 +16,7 @@ from gemma4_agent.traces.harness import (
     declared_model,
     register_models,
     registered_names,
+    run_phase1,
     write_submission,
 )
 from scripts import ROOT
@@ -212,3 +214,9 @@ def test_write_submission_copies_the_weights_when_linking_fails(
     weights = "adapters/compact-v1/adapter_model.safetensors"
     assert (target / weights).read_bytes() == b"weights"
     assert inode(target / weights) != inode(source / weights)
+
+
+def test_a_run_has_no_hint_unless_one_is_given() -> None:
+    hint = inspect.signature(run_phase1).parameters["hint"]
+    assert hint.default == ""
+    assert hint.kind is inspect.Parameter.KEYWORD_ONLY
