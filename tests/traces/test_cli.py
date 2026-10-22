@@ -13,6 +13,7 @@ from gemma4_agent.traces import serving
 from gemma4_agent.traces.cli import build_parser, build_report, main
 from gemma4_agent.traces.cost import trace_cost
 from gemma4_agent.traces.export import package_digest
+from gemma4_agent.traces.hints import HintRecord, read_hints, write_hints_file
 from gemma4_agent.traces.jobs import Job, read_status, write_status
 from tests.traces.conftest import TEST_PATCH
 
@@ -805,3 +806,370 @@ def test_serve_defaults_to_no_adapters_at_the_ceiling_on_an_empty_gpu(
     monkeypatch.setattr(serving, "gpu_memory", lambda gpus: {6: (81000, 81559), 7: (81000, 81559)})
     main(["serve", "--campaign", str(tmp_path / "campaign")])
     assert served == {"adapters_from": None, "memory": {6: 0.9, 7: 0.9}}
+
+
+HINT = "The attempt changes the wrong place and never handles the case of missing keys."
+
+
+def pass_gate(campaign: Path, *task_ids: str) -> None:
+    for task_id in task_ids:
+        write_status(campaign / "jobs" / "gate" / task_id / "all", {"status": "gate_passed"})
+
+
+def queue_into(queued: list[Job], status: str) -> Callable[..., list[dict[str, str]]]:
+    def fake_pool(jobs: list[Job], worker: Any, *, max_workers: int) -> list[dict[str, str]]:
+        queued.extend(jobs)
+        return [{"status": status} for _ in jobs]
+
+    return fake_pool
+
+
+def test_hints_queues_the_gate_passed_tasks_without_any_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path, count=5)
+    pass_gate(campaign, "r__r-0", "r__r-1", "r__r-3", "r__r-4")
+    ladders = {"r__r-0": "no_success", "r__r-1": "accepted", "r__r-2": "no_success"}
+    ladders |= {"r__r-3": "no_success", "r__r-4": "not_fit"}
+    for task_id, status in ladders.items():
+        write_status(campaign / "jobs" / "ladder" / task_id / "all", {"status": status})
+    queued: list[Job] = []
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: True)
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", queue_into(queued, "hints_done"))
+    main(["hints", "--campaign", str(campaign), "--ports", "8600,8601"])
+    assert [(job.kind, job.task_id, job.sample, job.port) for job in queued] == [
+        ("hints", "r__r-0", "all", 8600),
+        ("hints", "r__r-3", "all", 8601),
+    ]
+
+
+def test_hints_stops_when_a_model_server_is_unhealthy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path, count=1)
+    pass_gate(campaign, "r__r-0")
+    write_status(campaign / "jobs" / "ladder" / "r__r-0" / "all", {"status": "no_success"})
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: port != 8601)
+    with pytest.raises(SystemExit, match="8601"):
+        main(["hints", "--campaign", str(campaign), "--ports", "8600,8601"])
+
+
+def test_hints_reruns_errors_only_with_retry_errors_and_skips_finished_tasks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path, count=3)
+    pass_gate(campaign, "r__r-0", "r__r-1", "r__r-2")
+    for task_id in ("r__r-0", "r__r-1", "r__r-2"):
+        write_status(campaign / "jobs" / "ladder" / task_id / "all", {"status": "no_success"})
+    done = {"status": "hints_done", "records": []}
+    write_status(campaign / "jobs" / "hints" / "r__r-0" / "all", done)
+    write_status(campaign / "jobs" / "hints" / "r__r-1" / "all", {"status": "hints_error"})
+    queued: list[Job] = []
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: True)
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", queue_into(queued, "hints_done"))
+    main(["hints", "--campaign", str(campaign)])
+    assert [job.task_id for job in queued] == ["r__r-2"]
+    queued.clear()
+    main(["hints", "--campaign", str(campaign), "--retry-errors"])
+    assert sorted(job.task_id for job in queued) == ["r__r-1", "r__r-2"]
+
+
+def test_hints_writes_hints_jsonl_from_every_finished_hints_job(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path, count=3)
+    pass_gate(campaign, "r__r-0", "r__r-1", "r__r-2")
+    for task_id in ("r__r-0", "r__r-1", "r__r-2"):
+        write_status(campaign / "jobs" / "ladder" / task_id / "all", {"status": "no_success"})
+    done = [asdict(HintRecord("r__r-0", "h1", HINT, 1, ()))]
+    done.append(asdict(HintRecord("r__r-0", "h2", None, 3, (("too_long",),) * 3)))
+    write_status(
+        campaign / "jobs" / "hints" / "r__r-0" / "all", {"status": "hints_done", "records": done}
+    )
+    write_status(campaign / "jobs" / "hints" / "r__r-1" / "all", {"status": "hints_error"})
+
+    def fake_pool(jobs: list[Job], worker: Any, *, max_workers: int) -> list[dict[str, str]]:
+        for job in jobs:
+            records = [asdict(HintRecord(job.task_id, "h3", HINT + " More.", 2, (("empty",),)))]
+            write_status(job.directory, {"status": "hints_done", "records": records})
+        return [{"status": "hints_done"} for _ in jobs]
+
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: True)
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", fake_pool)
+    main(["hints", "--campaign", str(campaign)])
+    assert read_hints(campaign) == {
+        "r__r-0": {"h1": HINT, "h2": None},
+        "r__r-2": {"h3": HINT + " More."},
+    }
+    lines = [json.loads(line) for line in (campaign / "hints.jsonl").read_text().splitlines()]
+    assert {
+        "instance_id": "r__r-0",
+        "level": "h2",
+        "hint": None,
+        "attempts": 3,
+        "rejections": [["too_long"], ["too_long"], ["too_long"]],
+    } in lines
+    assert len(lines) == 3
+
+
+def hinted_campaign(tmp_path: Path) -> Path:
+    campaign = select_campaign(tmp_path, count=3)
+    pass_gate(campaign, "r__r-0", "r__r-1", "r__r-2")
+    records = [HintRecord("r__r-0", level, hint, 1, ()) for level, hint in (("h1", HINT),)]
+    records += [HintRecord("r__r-0", "h2", None, 3, ()), HintRecord("r__r-0", "h3", HINT, 1, ())]
+    records += [HintRecord("r__r-1", level, None, 3, ()) for level in ("h1", "h2", "h3")]
+    write_hints_file(campaign / "hints.jsonl", records)
+    return campaign
+
+
+def test_hinted_rollouts_queue_only_the_samples_of_levels_with_a_hint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = hinted_campaign(tmp_path)
+    queued: list[Job] = []
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: True)
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", queue_into(queued, "rollout_done"))
+    main(["rollout", "--hinted", "--campaign", str(campaign), "--ports", "8600,8601"])
+    assert [(job.kind, job.task_id, job.sample, job.port) for job in queued] == [
+        ("rollout", "r__r-0", "h1a", 8600),
+        ("rollout", "r__r-0", "h1b", 8601),
+        ("rollout", "r__r-0", "h3a", 8600),
+        ("rollout", "r__r-0", "h3b", 8601),
+    ]
+    assert not (campaign / "rollout_samples.json").exists()
+
+
+def test_hinted_rollouts_resume_and_skip_tasks_that_did_not_pass_the_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = hinted_campaign(tmp_path)
+    write_status(campaign / "jobs" / "rollout" / "r__r-0" / "h1a", {"status": "rollout_done"})
+    write_status(campaign / "jobs" / "rollout" / "r__r-0" / "h1b", {"status": "rollout_error"})
+    queued: list[Job] = []
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: True)
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", queue_into(queued, "rollout_done"))
+    main(["rollout", "--hinted", "--campaign", str(campaign)])
+    assert [job.sample for job in queued] == ["h3a", "h3b"]
+    queued.clear()
+    main(["rollout", "--hinted", "--campaign", str(campaign), "--retry-errors"])
+    assert [job.sample for job in queued] == ["h1b", "h3a", "h3b"]
+    write_status(campaign / "jobs" / "gate" / "r__r-0" / "all", {"status": "gate_failed"})
+    queued.clear()
+    main(["rollout", "--hinted", "--campaign", str(campaign), "--retry-errors"])
+    assert queued == []
+
+
+def test_hinted_rollouts_need_healthy_servers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = hinted_campaign(tmp_path)
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: False)
+    with pytest.raises(SystemExit, match="unhealthy"):
+        main(["rollout", "--hinted", "--campaign", str(campaign)])
+
+
+def test_ladder_hinted_restricts_a_redo_to_tasks_with_hinted_rollouts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = select_campaign(tmp_path, count=3)
+    pass_gate(campaign, "r__r-0", "r__r-1", "r__r-2")
+    for task_id in ("r__r-0", "r__r-1", "r__r-2"):
+        write_status(campaign / "jobs" / "ladder" / task_id / "all", {"status": "no_success"})
+    write_status(campaign / "jobs" / "rollout" / "r__r-1" / "h2a", {"status": "rollout_done"})
+    write_status(campaign / "jobs" / "rollout" / "r__r-1" / "u1", {"status": "rollout_done"})
+    write_status(campaign / "jobs" / "rollout" / "r__r-2" / "u1", {"status": "rollout_done"})
+    queued: list[Job] = []
+    monkeypatch.setattr("gemma4_agent.traces.cli.server_healthy", lambda port: True)
+    monkeypatch.setattr("gemma4_agent.traces.cli.run_pool", queue_into(queued, "no_success"))
+    main(["ladder", "--campaign", str(campaign), "--hinted"])
+    assert queued == []
+    main(["ladder", "--campaign", str(campaign), "--hinted", "--redo"])
+    assert [job.task_id for job in queued] == ["r__r-1"]
+    queued.clear()
+    main(["ladder", "--campaign", str(campaign), "--redo"])
+    assert sorted(job.task_id for job in queued) == ["r__r-0", "r__r-1", "r__r-2"]
+
+
+def hinted_acceptance(tmp_path: Path, audit: AuditWriter, user_text: str) -> tuple[Path, Path]:
+    """An accepted hinted trajectory (sample h1a) whose first message is `user_text`."""
+    final_audit = tmp_path / "final-audit"
+    audit(
+        final_audit,
+        [
+            {
+                "request": {"messages": [{"role": "user", "content": user_text}]},
+                "message": {"role": "assistant", "content": "Done."},
+            }
+        ],
+    )
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0))
+    campaign, submission = accepted_campaign(tmp_path, final_audit, cost)
+    ladder = campaign / "jobs" / "ladder" / "r__r-0" / "all"
+    status = read_status(ladder) or {}
+    write_status(ladder, {**status, "sample": "h1a", "hint_level": "h1"})
+    write_status(
+        campaign / "jobs" / "rollout" / "r__r-0" / "h1a",
+        {"status": "rollout_done", "hint_level": "h1", "hint": HINT},
+    )
+    return campaign, submission
+
+
+def test_export_keeps_a_hint_free_hinted_trajectory_with_its_hinted_sample_id(
+    tmp_path: Path, audit: AuditWriter
+) -> None:
+    campaign, submission = hinted_acceptance(tmp_path, audit, "Fix the issue.")
+    main(["export", "--campaign", str(campaign), "--submission", str(submission)])
+    (line,) = (campaign / "dataset.jsonl").read_text().splitlines()
+    assert json.loads(line)["sample_id"] == "h1a"
+    assert json.loads((campaign / "export_rejected.json").read_text()) == []
+
+
+def test_export_refuses_rows_that_contain_the_hint_the_source_run_was_given(
+    tmp_path: Path, audit: AuditWriter
+) -> None:
+    prompt = "Fix the issue.\n\n## Hints:\n" + HINT.replace(" ", "  ")
+    campaign, submission = hinted_acceptance(tmp_path, audit, prompt)
+    main(["export", "--campaign", str(campaign), "--submission", str(submission)])
+    assert (campaign / "dataset.jsonl").read_text() == ""
+    assert json.loads((campaign / "export_rejected.json").read_text()) == [
+        {"task_id": "r__r-0", "reason": "hint_in_rows"}
+    ]
+
+
+def test_export_refuses_a_hinted_trajectory_whose_hint_is_unknown(
+    tmp_path: Path, audit: AuditWriter
+) -> None:
+    campaign, submission = hinted_acceptance(tmp_path, audit, "Fix the issue.")
+    write_status(campaign / "jobs" / "rollout" / "r__r-0" / "h1a", {"status": "rollout_done"})
+    main(["export", "--campaign", str(campaign), "--submission", str(submission)])
+    assert json.loads((campaign / "export_rejected.json").read_text()) == [
+        {"task_id": "r__r-0", "reason": "hint_unknown"}
+    ]
+
+
+def hinted_report_campaign(tmp_path: Path, audit: AuditWriter) -> Path:
+    """r0 accepted through h1, r1 hinted but not fit, r2 unsolved, r3 solved without hints."""
+    campaign = select_campaign(tmp_path, count=4)
+    jobs = campaign / "jobs"
+    cost = asdict(trace_cost([(1000, 100)], 1, 5.0))
+    pass_gate(campaign, "r__r-0", "r__r-1", "r__r-2", "r__r-3")
+    runs = {"r__r-0": ("h1a", True), "r__r-1": ("h2a", True), "r__r-2": ("h1a", False)}
+    for task_id, (sample, resolved) in runs.items():
+        write_status(
+            jobs / "rollout" / task_id / "bounded",
+            {"status": "rollout_done", "resolved": False, "cost": cost},
+        )
+        write_status(
+            jobs / "rollout" / task_id / "u1",
+            {"status": "rollout_done", "resolved": False, "cost": cost},
+        )
+        write_status(
+            jobs / "rollout" / task_id / sample,
+            {"status": "rollout_done", "resolved": resolved, "cost": cost, "hint": HINT},
+        )
+    write_status(
+        jobs / "rollout" / "r__r-3" / "bounded",
+        {"status": "rollout_done", "resolved": True, "cost": cost},
+    )
+    write_status(
+        jobs / "rollout" / "r__r-3" / "u1",
+        {"status": "rollout_done", "resolved": False, "cost": cost},
+    )
+    leak = ["hint_leak_token:step0:flush_buffer"]
+    two_leaks = ["hint_leak_token:step1:a", "hint_leak_reference:step1"]
+    accepted = {
+        "status": "accepted",
+        "level": "L1",
+        "sample": "h1a",
+        "hint_level": "h1",
+        "audit": str(tmp_path / "missing"),
+        "cost_before": cost,
+        "cost_after": cost,
+        "attempts": [{"sample": "h1a", "level": "L0", "reasons": leak}],
+    }
+    not_fit = {
+        "status": "not_fit",
+        "sample": "h2a",
+        "hint_level": "h2",
+        "attempts": [
+            {"sample": "h2a", "level": "L0", "reasons": leak},
+            {"sample": "h2a", "level": "L1", "reasons": two_leaks},
+            {"sample": "h2a", "level": "L2", "reasons": ["verify_failed"]},
+        ],
+    }
+    native = {"status": "accepted", "level": "native", "cost_before": cost, "cost_after": cost}
+    for task_id, record in (
+        ("r__r-0", accepted),
+        ("r__r-1", not_fit),
+        ("r__r-2", {"status": "no_success"}),
+        ("r__r-3", native),
+    ):
+        write_status(jobs / "ladder" / task_id / "all", record)
+    records = [HintRecord("r__r-0", "h1", HINT, 1, ()), HintRecord("r__r-0", "h2", HINT, 2, ())]
+    records += [HintRecord("r__r-0", "h3", None, 3, ()), HintRecord("r__r-1", "h1", None, 3, ())]
+    records += [HintRecord("r__r-1", "h2", HINT, 1, ()), HintRecord("r__r-1", "h3", HINT, 1, ())]
+    records += [HintRecord("r__r-2", "h1", HINT, 1, ()), HintRecord("r__r-2", "h2", None, 3, ())]
+    records += [HintRecord("r__r-2", "h3", None, 3, ())]
+    write_hints_file(campaign / "hints.jsonl", records)
+    rows = [("h1a", "agent"), ("h1a", "summary"), ("bounded", "agent")]
+    (campaign / "dataset.jsonl").write_text(
+        "".join(json.dumps({"sample_id": s, "row_kind": k}) + "\n" for s, k in rows)
+    )
+    return campaign
+
+
+def test_report_keeps_hinted_runs_out_of_headroom_and_the_main_funnel(
+    tmp_path: Path, audit: AuditWriter
+) -> None:
+    report = build_report(hinted_report_campaign(tmp_path, audit))
+    assert report["headroom"] == {
+        "tasks": 4,
+        "bounded_solve_rate": 0.25,
+        "unbounded_pass_at_1": 0.0,
+        "unbounded_pass_at_k": 0.0,
+    }
+    assert report["funnel"] == {
+        "accepted": 1,
+        "hinted_accepted": 1,
+        "hinted_not_fit": 1,
+        "no_success": 1,
+    }
+    assert (report["accepted"], report["solvable"]) == (1, 1)
+    assert report["levels"] == {"native": 1}
+    assert report["costs"]["l4_seconds"]["accepted_after"]["count"] == 1
+    assert report["costs"]["l4_seconds"]["unbounded_solved"]["count"] == 0
+    assert report["compaction"]["agent_rows"] == 1
+    assert report["compaction"]["summary_rows"] == 0
+    assert report["examples"] == []
+
+
+def test_report_hinted_funnel_counts_hints_resolutions_acceptances_and_leakage(
+    tmp_path: Path, audit: AuditWriter
+) -> None:
+    hinted = build_report(hinted_report_campaign(tmp_path, audit))["hinted"]
+    assert hinted == {
+        "tasks": 3,
+        "valid_hints": {"h1": 2, "h2": 2, "h3": 1},
+        "skipped_levels": {"h1": 1, "h2": 1, "h3": 2},
+        "resolved": {"h1": 1, "h2": 1, "h3": 0},
+        "accepted": 1,
+        "accepted_by_level": {"h1": 1, "h2": 0, "h3": 0},
+        "leakage_rejected_attempts": 3,
+        "leakage_rejected_tasks": 2,
+        "accepted_rows": {"h1": 2, "h2": 0, "h3": 0},
+    }
+
+
+def test_report_has_no_hinted_funnel_before_the_hints_stage(tmp_path: Path) -> None:
+    campaign = select_campaign(tmp_path, count=1)
+    assert build_report(campaign)["hinted"] is None
+    main(["report", "--campaign", str(campaign)])
+    assert "Hinted funnel" not in (campaign / "report.md").read_text()
+
+
+def test_the_written_report_shows_the_hinted_funnel(tmp_path: Path, audit: AuditWriter) -> None:
+    campaign = hinted_report_campaign(tmp_path, audit)
+    main(["report", "--campaign", str(campaign)])
+    markdown = (campaign / "report.md").read_text()
+    assert "## Hinted funnel" in markdown
+    assert json.loads((campaign / "metrics.json").read_text())["hinted"]["accepted"] == 1

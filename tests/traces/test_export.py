@@ -10,6 +10,7 @@ from gemma4_agent.traces.export import (
     conversation_rows,
     export_row,
     package_digest,
+    row_text,
     trained_text,
 )
 
@@ -292,3 +293,22 @@ def test_package_digest_tracks_names_and_bytes(tmp_path: Path) -> None:
     first = package_digest(tmp_path)
     (tmp_path / "a.txt").write_text("2")
     assert package_digest(tmp_path) != first
+
+
+def test_row_text_covers_content_reasoning_and_tool_call_arguments() -> None:
+    row = {
+        "messages": [
+            {"role": "user", "content": [{"type": "text", "text": "the task"}]},
+            {
+                "role": "assistant",
+                "reasoning_content": "my thought",
+                "tool_calls": [
+                    {"function": {"name": "run_command", "arguments": '{"command": "ls"}'}}
+                ],
+            },
+            {"role": "tool", "content": "listing"},
+        ]
+    }
+    text = row_text(row)
+    for part in ("the task", "my thought", '{"command": "ls"}', "listing"):
+        assert part in text

@@ -105,6 +105,18 @@ def trained_text(row: dict[str, Any]) -> str:
     )
 
 
+def row_text(row: dict[str, Any]) -> str:
+    """All text of the row's messages: content, reasoning and tool-call arguments."""
+    parts: list[str] = []
+    for message in row["messages"]:
+        parts += [
+            message_text(message.get("content")),
+            message_text(message.get("reasoning_content")),
+        ]
+        parts += [str(call["function"]["arguments"]) for call in message.get("tool_calls") or []]
+    return "\n".join(parts)
+
+
 def package_digest(directory: Path) -> str:
     digest = hashlib.sha256()
     for path in sorted(item for item in directory.rglob("*") if item.is_file()):

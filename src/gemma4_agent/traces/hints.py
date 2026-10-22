@@ -273,6 +273,11 @@ class HintRecord:
     attempts: int
     rejections: tuple[tuple[str, ...], ...]
 
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> "HintRecord":
+        rejections = tuple(tuple(reasons) for reasons in data["rejections"])
+        return cls(data["instance_id"], data["level"], data["hint"], data["attempts"], rejections)
+
 
 def write_hint(
     level: str, task: TaskRecord, attempt: FailedAttempt | None, write: HintWriter

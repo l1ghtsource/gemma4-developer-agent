@@ -13,11 +13,23 @@ from gemma4_agent.traces.export import (
     conversation_rows,
     export_row,
     package_digest,
+    row_text,
     trained_text,
 )
 from gemma4_agent.traces.harness import BOUNDED, MODEL_ALIAS, write_submission
+from gemma4_agent.traces.hints import (
+    HINT_LEVELS,
+    HINTS_FILE,
+    HintRecord,
+    hint_level,
+    hinted_samples,
+    is_hinted,
+    read_hints,
+    write_hints_file,
+)
 from gemma4_agent.traces.jobs import (
     ROLLOUT_SAMPLES,
+    SERVER_KINDS,
     Job,
     archive_previous_attempt,
     read_status,
@@ -99,7 +111,7 @@ def _dispatch(args: argparse.Namespace, kind: str, targets: list[tuple[str, str]
     print(f"{kind}: {len(todo)} of {len(jobs)} jobs pending", flush=True)
     if not todo:
         return
-    if kind in ("rollout", "ladder"):
+    if kind in SERVER_KINDS:
         for port in ports:
             if not server_healthy(port):
                 raise SystemExit(f"Model server on port {port} is unhealthy; campaign stopped")
@@ -205,7 +217,52 @@ def command_gate(args: argparse.Namespace) -> None:
     _dispatch(args, "gate", targets)
 
 
+def _finished_hints(campaign: Path) -> list[HintRecord]:
+    """The records of every task whose hints job finished, in task order."""
+    records: list[HintRecord] = []
+    for task_id in read_tasks(campaign / "tasks.jsonl"):
+        status = _status(campaign, "hints", task_id)
+        if status and status.get("status") == "hints_done":
+            records += [HintRecord.from_json(item) for item in status["records"]]
+    return records
+
+
+def command_hints(args: argparse.Namespace) -> None:
+    unsolved = [
+        task_id
+        for task_id in _passed_gate(args.campaign)
+        if (_status(args.campaign, "ladder", task_id) or {}).get("status") == "no_success"
+    ]
+    _dispatch(args, "hints", [(task_id, "all") for task_id in unsolved])
+    records = _finished_hints(args.campaign)
+    write_hints_file(args.campaign / HINTS_FILE, records)
+    summary = {
+        "tasks": len({record.instance_id for record in records}),
+        "valid": {
+            level: sum(r.level == level and r.hint is not None for r in records)
+            for level in HINT_LEVELS
+        },
+        "skipped": {
+            level: sum(r.level == level and r.hint is None for r in records)
+            for level in HINT_LEVELS
+        },
+    }
+    print(json.dumps(summary), flush=True)
+
+
 def command_rollout(args: argparse.Namespace) -> None:
+    if args.hinted:
+        hints = read_hints(args.campaign)
+        _dispatch(
+            args,
+            "rollout",
+            [
+                (task_id, sample)
+                for task_id in _passed_gate(args.campaign)
+                for sample in hinted_samples(hints.get(task_id, {}))
+            ],
+        )
+        return
     recorded = max(args.unbounded_samples, unbounded_samples(args.campaign) or 0)
     _write_json(args.campaign / ROLLOUT_SAMPLES, {"unbounded_samples": recorded})
     samples = rollout_samples(args.unbounded_samples, bounded=not args.no_bounded)
@@ -216,12 +273,22 @@ def command_rollout(args: argparse.Namespace) -> None:
     )
 
 
+def _has_hinted_rollouts(campaign: Path, task_id: str) -> bool:
+    root = campaign / "jobs" / "rollout" / task_id
+    return root.is_dir() and any(is_hinted(directory.name) for directory in root.iterdir())
+
+
 def command_ladder(args: argparse.Namespace) -> None:
     passed = _passed_gate(args.campaign)
     chosen = set(args.instance_id)
     if unknown := sorted(chosen - set(passed)):
         raise SystemExit(f"Not gate-passed tasks of this campaign: {', '.join(unknown)}")
-    targets = [(task_id, "all") for task_id in passed if not chosen or task_id in chosen]
+    targets = [
+        (task_id, "all")
+        for task_id in passed
+        if (not chosen or task_id in chosen)
+        and (not args.hinted or _has_hinted_rollouts(args.campaign, task_id))
+    ]
     _dispatch(args, "ladder", targets)
 
 
@@ -244,6 +311,21 @@ def _bounded_package_digest(campaign: Path, submission: Path) -> str:
     return digest
 
 
+def _hint_problem(campaign: Path, task_id: str, status: dict[str, Any], parts: list[Any]) -> str:
+    """Why a hinted trajectory cannot be exported, or an empty string.
+
+    Replays never receive the hint, so its text in a row means a wiring fault.
+    """
+    sample = str(status.get("sample", ""))
+    if not is_hinted(sample):
+        return ""
+    run = read_status(campaign / "jobs" / "rollout" / task_id / sample) or {}
+    if not run.get("hint"):
+        return "hint_unknown"
+    flat = " ".join(str(run["hint"]).split())
+    return "hint_in_rows" if any(flat in " ".join(row_text(p).split()) for p in parts) else ""
+
+
 def command_export(args: argparse.Namespace) -> None:
     source = json.loads((args.campaign / "source.json").read_text())
     images = json.loads((args.campaign / "images.json").read_text())
@@ -263,6 +345,9 @@ def command_export(args: argparse.Namespace) -> None:
         # Independent of acceptance: no text a row trains on may name a hidden test.
         if any(names_hidden_tests(trained_text(part), task.test_patch) for part in parts):
             rejected.append({"task_id": task_id, "reason": "hidden_test_mention"})
+            continue
+        if problem := _hint_problem(args.campaign, task_id, status, parts):
+            rejected.append({"task_id": task_id, "reason": problem})
             continue
         trajectories += 1
         before, after = TraceCost(**status["cost_before"]), TraceCost(**status["cost_after"])
@@ -344,13 +429,21 @@ def _examples(campaign: Path, accepted: dict[str, dict[str, Any]]) -> list[dict[
     return examples
 
 
+def _hinted_source(ladder: dict[str, Any] | None) -> bool:
+    return ladder is not None and is_hinted(str(ladder.get("sample", "")))
+
+
 def _outcome(
     gate: dict[str, Any] | None,
     ladder: dict[str, Any] | None,
     image: str | None,
     rollout_failed: bool,
 ) -> str:
-    """The furthest stage a task reached, or the error that stopped it."""
+    """The furthest stage a task reached, or the error that stopped it.
+
+    A ladder result that came from a hinted run is named apart (`hinted_accepted`), so tasks
+    Gemma solved only with a hint never count as solved.
+    """
     if gate is None or gate["status"] != "gate_passed":
         if image is not None and _pull_failed(image):
             return "pull_failed"
@@ -358,7 +451,61 @@ def _outcome(
     incomplete = ladder is not None and ladder.get("error") == "rollouts_incomplete"
     if rollout_failed or incomplete:
         return "rollout_error"
-    return ladder["status"] if ladder else "pending"
+    if ladder is None:
+        return "pending"
+    return ("hinted_" if _hinted_source(ladder) else "") + ladder["status"]
+
+
+def _leaked(ladder: dict[str, Any]) -> int:
+    """Replay attempts of a ladder result that the leakage check rejected."""
+    return sum(
+        any(reason.startswith("hint_leak") for reason in attempt["reasons"])
+        for attempt in ladder.get("attempts", [])
+    )
+
+
+def hinted_funnel(
+    campaign: Path,
+    resolved: dict[str, dict[str, bool]],
+    ladders: dict[str, dict[str, Any]],
+    rows: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Hints per level, resolved tasks, acceptances, leakage rejections and exported rows."""
+    hints = read_hints(campaign)
+    if not hints:
+        return None
+    accepted = {
+        task_id: ladder for task_id, ladder in ladders.items() if ladder["status"] == "accepted"
+    }
+    return {
+        "tasks": len(hints),
+        "valid_hints": {
+            level: sum(bool(levels.get(level)) for levels in hints.values())
+            for level in HINT_LEVELS
+        },
+        "skipped_levels": {
+            level: sum(level in levels and not levels[level] for levels in hints.values())
+            for level in HINT_LEVELS
+        },
+        "resolved": {
+            level: sum(
+                any(ok and hint_level(sample) == level for sample, ok in runs.items())
+                for runs in resolved.values()
+            )
+            for level in HINT_LEVELS
+        },
+        "accepted": len(accepted),
+        "accepted_by_level": {
+            level: sum(hint_level(item["sample"]) == level for item in accepted.values())
+            for level in HINT_LEVELS
+        },
+        "leakage_rejected_attempts": sum(_leaked(ladder) for ladder in ladders.values()),
+        "leakage_rejected_tasks": sum(bool(_leaked(ladder)) for ladder in ladders.values()),
+        "accepted_rows": {
+            level: sum(hint_level(row["sample_id"]) == level for row in rows)
+            for level in HINT_LEVELS
+        },
+    }
 
 
 def build_report(campaign: Path) -> dict[str, Any]:
@@ -366,6 +513,8 @@ def build_report(campaign: Path) -> dict[str, Any]:
     final: list[str] = []
     bounded: dict[str, bool] = {}
     unbounded: dict[str, list[bool]] = {}
+    hinted_resolved: dict[str, dict[str, bool]] = {}
+    hinted_ladders: dict[str, dict[str, Any]] = {}
     costs: dict[str, list[TraceCost]] = {name: [] for name in COST_SETS}
     levels: dict[str, int] = {}
     accepted_ladders: dict[str, dict[str, Any]] = {}
@@ -375,6 +524,11 @@ def build_report(campaign: Path) -> dict[str, Any]:
         for directory in sorted(rollout_root.iterdir()) if rollout_root.is_dir() else []:
             run = read_status(directory) if "." not in directory.name else None
             if not run:
+                continue
+            if is_hinted(directory.name):
+                # Hinted runs never count as bounded or unbounded runs, in headroom or in cost.
+                if run.get("status") == "rollout_done":
+                    hinted_resolved.setdefault(task_id, {})[directory.name] = bool(run["resolved"])
                 continue
             if str(run.get("status")).endswith("_error"):
                 rollout_failed = True
@@ -391,7 +545,9 @@ def build_report(campaign: Path) -> dict[str, Any]:
         gate = _status(campaign, "gate", task_id)
         ladder = _status(campaign, "ladder", task_id)
         final.append(_outcome(gate, ladder, images.get(task_id), rollout_failed))
-        if ladder is not None and ladder["status"] == "accepted":
+        if _hinted_source(ladder):
+            hinted_ladders[task_id] = ladder or {}
+        elif ladder is not None and ladder["status"] == "accepted":
             accepted_ladders[task_id] = ladder
             levels[ladder["level"]] = levels.get(ladder["level"], 0) + 1
             costs["accepted_before"].append(TraceCost(**ladder["cost_before"]))
@@ -403,11 +559,13 @@ def build_report(campaign: Path) -> dict[str, Any]:
     accepted = sum(levels.values())
     compacted_costs = [cost for cost in costs["accepted_after"] if cost.summaries]
     dataset = campaign / "dataset.jsonl"
-    kinds = Counter(
-        json.loads(line).get("row_kind", "agent")
+    rows = [
+        json.loads(line)
         for line in (dataset.read_text().splitlines() if dataset.is_file() else [])
         if line.strip()
-    )
+    ]
+    hinted_rows = [row for row in rows if is_hinted(str(row.get("sample_id", "")))]
+    kinds = Counter(row.get("row_kind", "agent") for row in rows if row not in hinted_rows)
     funnel_path = campaign / "selection_funnel.json"
     return {
         "selection": json.loads(funnel_path.read_text()) if funnel_path.is_file() else {},
@@ -432,6 +590,7 @@ def build_report(campaign: Path) -> dict[str, Any]:
         "accepted": accepted,
         "solvable": solvable,
         "scale": scale_decision(head, accepted, solvable),
+        "hinted": hinted_funnel(campaign, hinted_resolved, hinted_ladders, hinted_rows),
     }
 
 
@@ -536,6 +695,12 @@ def build_parser() -> argparse.ArgumentParser:
             sub.add_argument(
                 "--no-bounded", action="store_true", help="Skip the bounded run of each task"
             )
+            sub.add_argument(
+                "--hinted",
+                action="store_true",
+                help="Run only the hinted samples h1a..h3b of tasks with hints in hints.jsonl, "
+                "skipping levels without a hint; --unbounded-samples and --no-bounded do not apply",
+            )
         if name == "ladder":
             sub.add_argument(
                 "--redo",
@@ -545,6 +710,21 @@ def build_parser() -> argparse.ArgumentParser:
             sub.add_argument(
                 "--instance-id", action="append", default=[], help="Restrict to these task IDs"
             )
+            sub.add_argument(
+                "--hinted",
+                action="store_true",
+                help="Restrict to tasks that have hinted rollouts; use with --redo to recompute "
+                "tasks that were no_success before the hinted rollouts",
+            )
+    hints = stage(
+        "hints", command_hints, "Write hindsight hints for gate-passed tasks with no success"
+    )
+    hints.set_defaults(submission=DEFAULT_SUBMISSION)
+    hints.add_argument("--ports", default="8600,8601", help="Comma-separated replica ports")
+    hints.add_argument("--workers", type=int, default=8, help="Parallel jobs")
+    hints.add_argument(
+        "--retry-errors", action="store_true", help="Rerun jobs that ended with *_error"
+    )
     stage("report", command_report, "Write metrics.json and report.md")
     compare = commands.add_parser(
         "compare-teacher", help="Compare a teacher campaign with the student's unbounded runs"
