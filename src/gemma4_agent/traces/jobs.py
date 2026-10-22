@@ -28,11 +28,18 @@ from gemma4_agent.traces.ladder import (
     native_reasons,
 )
 from gemma4_agent.traces.tasks import TaskRecord, read_tasks
-from gemma4_agent.traces.trajectory import SUMMARY_KIND, exchanges, load_trajectory
+from gemma4_agent.traces.trajectory import (
+    AGENT_KIND,
+    SUMMARY_KIND,
+    exchanges,
+    load_trajectory,
+    message_text,
+)
 from gemma4_agent.traces.verify import gate_task, verify_patch
 
 SERVER_KINDS = frozenset({"rollout", "ladder", "hints"})
 ROLLOUT_SAMPLES = "rollout_samples.json"
+HINT_PROBE_CHARS = 40
 
 
 @dataclass(frozen=True)
@@ -105,6 +112,18 @@ def _rollout_hint(job: Job, task: TaskRecord) -> str:
     return hint
 
 
+def hint_reached_agent(audit: Path, hint: str) -> bool:
+    """The first agent request starts to carry the hint; true when no request was recorded.
+
+    Only the first 40 characters are compared, so a prompt that wraps or cuts a long hint passes.
+    """
+    agent = [item for item in exchanges(audit) if item.kind == AGENT_KIND]
+    if not agent:
+        return True
+    prompt = " ".join(message_text(m.get("content")) for m in agent[0].request["messages"])
+    return " ".join(hint.split())[:HINT_PROBE_CHARS] in " ".join(prompt.split())
+
+
 def _rollout(job: Job, task: TaskRecord) -> dict[str, Any]:
     hint = _rollout_hint(job, task)
     profile = BOUNDED if job.sample == "bounded" else UNBOUNDED
@@ -112,6 +131,11 @@ def _rollout(job: Job, task: TaskRecord) -> dict[str, Any]:
     write_submission(job.submission, submission, profile)
     given = {"hint": hint} if hint else {}
     result = asyncio.run(run_phase1(task, submission, job.directory / "audit", job.port, **given))
+    if hint and not hint_reached_agent(job.directory / "audit", hint):
+        # Without the hint in the prompt the run is an unhinted run under a hinted name.
+        raise RuntimeError(
+            "The hint is absent from the first agent request; check how swegemma renders hints_text"
+        )
     verification = verify_patch(task, result.patch, job.directory / "verify")
     summaries = sum(item.kind == SUMMARY_KIND for item in exchanges(job.directory / "audit"))
     # An incomplete clock may record fewer usages than the audit shows; acceptance rejects it then.

@@ -17,6 +17,7 @@ from gemma4_agent.traces.hints import HintRecord, write_hints_file
 from gemma4_agent.traces.jobs import (
     Job,
     archive_previous_attempt,
+    hint_reached_agent,
     read_status,
     rollout_samples,
     run_job,
@@ -521,9 +522,18 @@ def write_hint_file(campaign: Path, task: TaskRecord, **hints: str | None) -> No
 
 
 def hinted_rollout(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, task: TaskRecord, sample: str
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    task: TaskRecord,
+    sample: str,
+    *,
+    renders_hint: bool = True,
 ) -> tuple[Job, list[dict[str, Any]], list[Any]]:
-    """A rollout job whose run_phase1 and submission writer record what they were given."""
+    """A rollout job whose run_phase1 and submission writer record what they were given.
+
+    The stub audits one agent request whose prompt has a `## Hints:` section when the harness
+    was given a hint and `renders_hint` is set.
+    """
     write_tasks(tmp_path / "tasks.jsonl", [task])
     job = Job("rollout", task.instance_id, sample, 8600, tmp_path, tmp_path)
     phase1_calls: list[dict[str, Any]] = []
@@ -533,7 +543,12 @@ def hinted_rollout(
         task: TaskRecord, submission: Path, output: Path, port: int, **kw: Any
     ) -> Any:
         phase1_calls.append(kw)
-        write_audit(output, [])
+        prompt = "Fix the issue."
+        if kw.get("hint") and renders_hint:
+            prompt += "\n\n## Hints:\n" + kw["hint"].replace(" ", "\n")
+        reply = {"role": "assistant", "content": "ok"}
+        request = {"messages": [{"role": "user", "content": prompt}]}
+        write_audit(output, [{"request": request, "message": reply}])
         return Phase1Result("patch", None, 2, 3, 30.0, 20.0, True, ((1000, 100),), ())
 
     monkeypatch.setattr(jobs_module, "server_healthy", lambda port: True)
@@ -569,6 +584,40 @@ def test_an_unhinted_rollout_is_run_without_a_hint(
     assert profiles == [BOUNDED]
     assert "hint" not in record
     assert "hint_level" not in record
+
+
+def test_a_hinted_rollout_whose_first_request_lacks_the_hint_is_an_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_task: Callable[..., TaskRecord]
+) -> None:
+    task = make_task()
+    write_hint_file(tmp_path, task, h2=HINT)
+    job, _, _ = hinted_rollout(tmp_path, monkeypatch, task, "h2a", renders_hint=False)
+    record = run_job(job)
+    assert record["status"] == "rollout_error"
+    assert "hint" in record["error"]
+    assert pending([job], retry_errors=True) == [job]
+
+
+def test_the_hint_check_compares_the_start_of_the_hint_and_ignores_whitespace(
+    tmp_path: Path, audit: Callable[[Path, list[dict[str, Any]]], None]
+) -> None:
+    long_hint = "Handle the case where the key is missing.  " + "More words. " * 40
+    request = {
+        "messages": [
+            {
+                "role": "user",
+                "content": "Task.\n## Hints:\nHandle the case\nwhere the key is missing. More wor [cut]",
+            }
+        ]
+    }
+    audit(tmp_path, [{"request": request, "message": {"role": "assistant", "content": "ok"}}])
+    assert hint_reached_agent(tmp_path, long_hint)
+    assert not hint_reached_agent(tmp_path, "A different hint that is not in the prompt at all.")
+
+
+def test_the_hint_check_has_nothing_to_judge_without_an_agent_request(tmp_path: Path) -> None:
+    write_audit(tmp_path, [])
+    assert hint_reached_agent(tmp_path, HINT)
 
 
 @pytest.mark.parametrize("hints", [{"h2": None}, {"h1": HINT}, {}])
