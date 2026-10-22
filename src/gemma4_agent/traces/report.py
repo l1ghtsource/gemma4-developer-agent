@@ -113,4 +113,30 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"scale: {'yes' if report['scale'] else 'no'}.",
         "",
     ]
+    if report.get("hinted"):
+        lines += _hinted_section(report["hinted"])
     return "\n".join(lines)
+
+
+def _hinted_section(hinted: dict[str, Any]) -> list[str]:
+    lines = ["## Hinted funnel", ""]
+    lines += _table(
+        {
+            "tasks with hints": hinted["tasks"],
+            "accepted after replay": hinted["accepted"],
+            "leakage rejected attempts": hinted["leakage_rejected_attempts"],
+            "tasks with a leakage rejection": hinted["leakage_rejected_tasks"],
+        }
+    )
+    lines += [
+        "",
+        "| Level | Valid hints | Skipped | Tasks resolved | Accepted | Accepted rows |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for level, valid in hinted["valid_hints"].items():
+        lines.append(
+            f"| {level} | {valid} | {hinted['skipped_levels'][level]} | "
+            f"{hinted['resolved'][level]} | {hinted['accepted_by_level'][level]} | "
+            f"{hinted['accepted_rows'][level]} |"
+        )
+    return [*lines, ""]

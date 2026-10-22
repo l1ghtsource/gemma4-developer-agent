@@ -195,3 +195,59 @@ def test_render_markdown_cuts_long_tool_lists_and_handles_no_examples() -> None:
         }
     )
     assert "No compressed trajectories accepted (native: 2)." in text_no_examples
+
+
+HINTED = {
+    "tasks": 128,
+    "valid_hints": {"h1": 100, "h2": 90, "h3": 80},
+    "skipped_levels": {"h1": 28, "h2": 38, "h3": 48},
+    "resolved": {"h1": 12, "h2": 15, "h3": 20},
+    "accepted": 7,
+    "accepted_by_level": {"h1": 2, "h2": 2, "h3": 3},
+    "leakage_rejected_attempts": 30,
+    "leakage_rejected_tasks": 11,
+    "accepted_rows": {"h1": 3, "h2": 2, "h3": 4},
+}
+
+
+def minimal_report(**extra: object) -> dict[str, object]:
+    return {
+        "selection": {"input": 1},
+        "funnel": {"accepted": 1},
+        "headroom": {
+            "tasks": 0,
+            "bounded_solve_rate": 0.0,
+            "unbounded_pass_at_1": 0.0,
+            "unbounded_pass_at_k": 0.0,
+        },
+        "costs": {"l4_seconds": {"bounded": distribution([])}},
+        "levels": {},
+        "compaction": {
+            "accepted_compacted": 0,
+            "summarization_requests": 0,
+            "agent_rows": 0,
+            "summary_rows": 0,
+        },
+        "examples": [],
+        "accepted": 0,
+        "solvable": 0,
+        "scale": False,
+        "unbounded_samples": None,
+        **extra,
+    }
+
+
+def test_render_markdown_adds_the_hinted_funnel() -> None:
+    text = render_markdown(minimal_report(hinted=HINTED))
+    section = text.split("## Hinted funnel")[1]
+    assert "| tasks with hints | 128 |" in section
+    assert "| accepted after replay | 7 |" in section
+    assert "| leakage rejected attempts | 30 |" in section
+    assert "| tasks with a leakage rejection | 11 |" in section
+    assert "| h1 | 100 | 28 | 12 | 2 | 3 |" in section
+    assert "| h3 | 80 | 48 | 20 | 3 | 4 |" in section
+
+
+@pytest.mark.parametrize("extra", [{}, {"hinted": None}])
+def test_render_markdown_has_no_hinted_funnel_without_hints(extra: dict[str, object]) -> None:
+    assert "Hinted funnel" not in render_markdown(minimal_report(**extra))
