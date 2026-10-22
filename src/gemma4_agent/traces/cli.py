@@ -565,7 +565,9 @@ def build_report(campaign: Path) -> dict[str, Any]:
         if line.strip()
     ]
     hinted_rows = [row for row in rows if is_hinted(str(row.get("sample_id", "")))]
-    kinds = Counter(row.get("row_kind", "agent") for row in rows if row not in hinted_rows)
+    kinds = Counter(
+        row.get("row_kind", "agent") for row in rows if not is_hinted(str(row.get("sample_id", "")))
+    )
     funnel_path = campaign / "selection_funnel.json"
     return {
         "selection": json.loads(funnel_path.read_text()) if funnel_path.is_file() else {},
