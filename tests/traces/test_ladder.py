@@ -666,9 +666,11 @@ def test_replay_level_rejects_a_clock_that_missed_a_summary(
     assert (cost.turns, cost.summaries) == (0, 0)
 
 
-def write_thinking_audit(directory: Path, audit: AuditWriter, thought: str) -> None:
+def write_thinking_audit(
+    directory: Path, audit: AuditWriter, thought: str, prompt: str = "task"
+) -> None:
     """Replay audit of one command whose thought is given, then the closing text."""
-    task_message = [{"role": "user", "content": "task"}]
+    task_message = [{"role": "user", "content": prompt}]
     function = {"name": "run_command", "arguments": '{"command": "ls"}'}
     call = {"id": "c1", "type": "function", "function": function}
     turn = {
@@ -707,12 +709,16 @@ HINT = "Check how flush_buffer is called before the stream closes."
 
 
 def replayed_listing(
-    tmp_path: Path, audit: AuditWriter, monkeypatch: pytest.MonkeyPatch, thought: str
+    tmp_path: Path,
+    audit: AuditWriter,
+    monkeypatch: pytest.MonkeyPatch,
+    thought: str,
+    prompt: str = "task",
 ) -> None:
     async def fake_replay(
         task: TaskRecord, trajectory: Trajectory, submission: Path, output: Path, port: int
     ) -> tuple[Phase1Result, Any]:
-        write_thinking_audit(output, audit, thought)
+        write_thinking_audit(output, audit, thought, prompt)
         result = Phase1Result("diff", None, 1, 2, 10.0, 9.0, True, ((1000, 10), (1100, 10)), ())
         return result, SimpleNamespace(complete=True, errors=[])
 
@@ -777,3 +783,126 @@ def test_climb_hands_the_hint_to_every_replayed_level_and_only_then(
     climb(task, tmp_path / "rollout", "h1a", tmp_path / "w", tmp_path, 1, lambda _: "", hint=HINT)
     assert [args[-1] for args in seen] == [HINT] * 3
     assert all(len(args) == 7 for args in seen)
+
+
+def test_replay_level_measures_hint_tokens_against_the_replayed_initial_prompt(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    hint = "Edit `/workspace/pkgcore` for this."
+    thought = "Open /workspace and look around."
+    prompt = "Fix the issue. The repository is mounted at /workspace."
+    replayed_listing(tmp_path, audit, monkeypatch, thought, prompt)
+    verdict, _, _ = replay_level(make_task(), "L0", LISTING, tmp_path, tmp_path, 0, hint)
+    assert verdict.accepted
+    replayed_listing(tmp_path, audit, monkeypatch, thought, "Fix the issue.")
+    verdict, _, _ = replay_level(make_task(), "L0", LISTING, tmp_path, tmp_path, 0, hint)
+    assert verdict.reasons == ("hint_leak_token:step0:workspace",)
+
+
+def leaky_step(thought: str) -> Step:
+    call = ToolCall("c1", "run_command", {"command": "ls"})
+    return Step(thought, "", (call,), (command_ok("a.py"),))
+
+
+def test_climb_skips_the_replay_of_a_hinted_variant_that_refers_to_the_hint(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_reading_audit(tmp_path / "rollout" / "h1a" / "audit", audit)
+    leaky = leaky_step("Per the hint, look at parse.")
+    variants = [
+        ("L0", Trajectory("t", "s", (leaky, leaky_step("Then check.")), "Done.")),
+        ("L1", Trajectory("t", "s", (leaky,), "Done.")),
+        ("L2", Trajectory("t", "s", (leaky_step("List the files."),), "Done.")),
+    ]
+    replayed: list[str] = []
+    monkeypatch.setattr(ladder, "ladder_variants", lambda *_: iter(variants))
+    monkeypatch.setattr(ladder, "run_isolated", rejecting(replayed))
+    outcome = climb(
+        make_task(),
+        tmp_path / "rollout",
+        "h1a",
+        tmp_path / "w",
+        tmp_path,
+        1,
+        lambda _: "",
+        hint=HINT,
+    )
+    assert replayed == ["L2"]
+    assert outcome["status"] == "not_fit"
+    assert [(a["level"], a["reasons"], a["cost"]) for a in outcome["attempts"]] == [
+        ("L0", ["hint_leak_reference:step0"], None),
+        ("L1", ["hint_leak_reference:step0"], None),
+        ("L2", ["verify_failed"], {}),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("variant", "reasons"),
+    [
+        (
+            Trajectory("t", "s", (leaky_step("Check."),), "Done as hinted."),
+            ["hint_leak_reference:final"],
+        ),
+        (
+            Trajectory(
+                "t",
+                "s",
+                (
+                    Step(
+                        "",
+                        "",
+                        (ToolCall("c", "edit_file", {"new_string": "x = 1  # per the hint"}),),
+                        ("{}",),
+                    ),
+                ),
+                "Done.",
+            ),
+            ["hint_leak_reference:step0"],
+        ),
+    ],
+)
+def test_the_precheck_covers_the_closing_text_and_comments_in_arguments(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+    variant: Trajectory,
+    reasons: list[str],
+) -> None:
+    write_reading_audit(tmp_path / "rollout" / "h1a" / "audit", audit)
+    replayed: list[str] = []
+    monkeypatch.setattr(ladder, "ladder_variants", lambda *_: iter([("L0", variant)]))
+    monkeypatch.setattr(ladder, "run_isolated", rejecting(replayed))
+    outcome = climb(
+        make_task(),
+        tmp_path / "rollout",
+        "h1a",
+        tmp_path / "w",
+        tmp_path,
+        1,
+        lambda _: "",
+        hint=HINT,
+    )
+    assert replayed == []
+    assert [a["reasons"] for a in outcome["attempts"]] == [reasons]
+
+
+def test_an_unhinted_variant_is_replayed_whatever_it_says(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_reading_audit(tmp_path / "rollout" / "u1" / "audit", audit)
+    chatty = Trajectory("t", "s", (leaky_step("The hint says so."),), "Done as hinted.")
+    replayed: list[str] = []
+    monkeypatch.setattr(ladder, "ladder_variants", lambda *_: iter([("L0", chatty)]))
+    monkeypatch.setattr(ladder, "run_isolated", rejecting(replayed))
+    climb(make_task(), tmp_path / "rollout", "u1", tmp_path / "w", tmp_path, 1, lambda _: "")
+    assert replayed == ["L0"]

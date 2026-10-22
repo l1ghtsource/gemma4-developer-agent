@@ -2,8 +2,16 @@ from pathlib import Path
 
 import pytest
 
-from gemma4_agent.traces.hints import hint_only_tokens, leakage_reasons, refers_to_hint
+from gemma4_agent.traces.hints import (
+    code_comments,
+    hint_only_tokens,
+    initial_prompt,
+    leakage_reasons,
+    reference_reasons,
+    refers_to_hint,
+)
 from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory, load_trajectory
+from tests.traces.conftest import write_audit
 from tests.traces.tool_results import command_ok, read_ok
 
 COMPACTED = Path(__file__).parent / "data" / "compacted_audit"
@@ -235,9 +243,14 @@ def test_a_summary_may_repeat_what_an_observation_showed() -> None:
         "I did as hinted.",
         "Using the provided hint, I edit it.",
         "the hints point to the buffer",
+        "Based on this hint, I start with the buffer.",
+        "Following the given hint.",
+        "Per the user's hint I change it.",
+        "hint says to look at parse",
+        "I will hint at the buffer in a comment.",
     ],
 )
-def test_a_reference_to_the_hint_is_a_leak(text: str) -> None:
+def test_any_whole_word_hint_in_a_thought_is_a_reference(text: str) -> None:
     assert refers_to_hint(text)
     assert leaks(run(step(text))) == ["hint_leak_reference:step0"]
 
@@ -246,15 +259,66 @@ def test_a_reference_to_the_hint_is_a_leak(text: str) -> None:
     "text",
     [
         "Add type hints to the signature.",
+        "Add typing hints to the signature.",
+        "Use type-hints for the arguments.",
         "The Type Hints section of the docs mentions it.",
         "Python type hints are optional here.",
-        "I will hint at the buffer in a comment.",
+        "get_type_hints returns the annotations.",
+        "The typing.get_type_hints() call needs it; hinting is separate.",
         "Nothing to see here.",
     ],
 )
-def test_python_type_hints_are_not_a_reference_to_the_hint(text: str) -> None:
+def test_type_hints_and_identifiers_are_not_a_reference_to_the_hint(text: str) -> None:
     assert not refers_to_hint(text)
     assert leaks(run(step(text))) == []
+
+
+def edit(new_string: str, name: str = "edit_file") -> Step:
+    arguments = {"filepath": "core.py", "old_string": "pass", "new_string": new_string}
+    return Step("", "", (ToolCall("c", name, arguments),), ("{}",))
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "pass  # per the hint",
+        "x = 1\n# Hints: use a set\ny = 2",
+        '"""Fixed as hinted."""',
+        "'''The hint says so.'''",
+        "value = 1  # type hints are fine, but the hint is better",
+        '"""Unterminated docstring about the hint',
+    ],
+)
+def test_a_reference_in_a_code_comment_or_docstring_of_an_argument_is_a_leak(code: str) -> None:
+    assert leaks(run(edit(code))) == ["hint_leak_reference:step0"]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "hint = compute()",
+        "def f(hint: Hint) -> Hints: pass",
+        "types = get_type_hints(Foo)",
+        "# add type hints\nvalue = 1",
+        "# add typing hints",
+        'print("the hint")',
+    ],
+)
+def test_the_word_hint_in_the_code_of_an_argument_is_not_a_leak(code: str) -> None:
+    assert leaks(run(edit(code))) == []
+
+
+def test_comments_are_the_hash_lines_and_the_triple_quoted_strings() -> None:
+    text = 'a = 1  # one\nb = """two\nlines"""\nc = \'\'\'three\'\'\'\nd = "not # here"'
+    comments = code_comments(text)
+    for part in ("# one", "two\nlines", "three", "# here"):
+        assert part in comments
+    assert "a = 1" not in comments
+    assert code_comments("x = 1") == ""
+
+
+def test_a_command_with_a_comment_that_refers_to_the_hint_is_a_leak() -> None:
+    assert leaks(run(step("Look.", "ls  # the hint says so"))) == ["hint_leak_reference:step0"]
 
 
 def test_references_count_in_replies_final_texts_and_summaries() -> None:
@@ -282,3 +346,129 @@ def test_a_trajectory_can_leak_tokens_and_refer_to_the_hint() -> None:
 
 def test_without_a_hint_nothing_is_checked() -> None:
     assert leakage_reasons(run(step("The hint says flush_buffer.")), "", ISSUE) == []
+
+
+COMPOUND_HINT = "Look at FlagSet.parse again."
+
+
+def test_a_compound_token_is_seen_once_each_of_its_parts_was_observed() -> None:
+    legitimate = run(
+        step("Search for the class.", 'grep -rn "class" core.py', "core.py:12: class FlagSet:"),
+        step("Read the file.", "cat core.py", "def parse(self):\n    pass"),
+        step("FlagSet.parse sets count."),
+    )
+    assert leaks(legitimate, COMPOUND_HINT) == []
+
+
+def test_a_compound_token_named_before_its_parts_were_observed_is_a_leak() -> None:
+    assert leaks(run(step("Start with FlagSet.parse.")), COMPOUND_HINT) == [
+        "hint_leak_token:step0:FlagSet"
+    ]
+    one_part = run(
+        step("Search.", "grep -rn class core.py", "core.py:12: class FlagSet:"),
+        step("FlagSet.parse sets count."),
+    )
+    assert leaks(one_part, COMPOUND_HINT) == ["hint_leak_token:step1:FlagSet.parse"]
+
+
+def test_a_compound_token_is_also_seen_when_the_exact_compound_was_observed() -> None:
+    seen = run(
+        step("Search.", "grep -rn parse core.py", "core.py:3: FlagSet.parse()"),
+        step("FlagSet.parse sets count."),
+    )
+    assert leaks(seen, COMPOUND_HINT) == []
+
+
+def test_the_parts_of_a_path_may_be_observed_separately() -> None:
+    hint = "Open pkg/core.py for this."
+    listing = run(
+        step("List.", "ls", "pkg\nsetup.cfg"),
+        step("List the package.", "ls pkg", "core.py"),
+        step("Read pkg/core.py now."),
+    )
+    assert leaks(listing, hint) == []
+    without_pkg = run(step("List.", "ls", "core.py"), step("Read pkg/core.py now."))
+    assert leaks(without_pkg, hint) == ["hint_leak_token:step1:pkg/core.py"]
+
+
+def test_parts_shorter_than_two_characters_are_not_required() -> None:
+    hint = "Check `v.parse_all` here."
+    seen = run(
+        step("Read.", "cat core.py", "def parse_all(): pass"),
+        step("v.parse_all is called."),
+    )
+    assert leaks(seen, hint) == []
+
+
+def test_a_part_must_match_with_identifier_boundaries() -> None:
+    attempt = run(
+        step("Read.", "cat core.py", "class FlagSetter:\n    def parser(self): pass"),
+        step("FlagSet.parse sets count."),
+    )
+    assert leaks(attempt, COMPOUND_HINT) == ["hint_leak_token:step1:FlagSet"]
+
+
+def test_names_in_the_initial_prompt_are_known_context() -> None:
+    hint = "Edit `/workspace/pkgcore` for this."
+    prompt = ISSUE + "\n\nThe repository is mounted at /workspace; run commands there."
+    looking = run(step("Open /workspace and look around."))
+    assert leakage_reasons(looking, hint, ISSUE) == ["hint_leak_token:step0:workspace"]
+    assert leakage_reasons(looking, hint, ISSUE, prompt=prompt) == []
+    naming = run(step("Open /workspace/pkgcore now."))
+    assert leakage_reasons(naming, hint, ISSUE, prompt=prompt) == ["hint_leak_token:step0:pkgcore"]
+
+
+def test_the_issue_is_the_known_context_when_the_prompt_is_unavailable() -> None:
+    hint = "Look at `flush_buffer`."
+    assert leakage_reasons(run(step("Try flush_buffer.")), hint, "flush_buffer fails") == []
+    assert leakage_reasons(run(step("Try flush_buffer.")), hint, "Fix it.", prompt="") != []
+    assert leakage_reasons(run(step("Try flush_buffer.")), hint, "Fix it.", prompt=None) != []
+
+
+def test_hint_only_tokens_are_measured_against_the_given_context() -> None:
+    assert hint_only_tokens("See `flush_buffer`.", "flush_buffer is slow") == set()
+    assert hint_only_tokens("See `flush_buffer`.", "Fix it.") == {"flush_buffer"}
+
+
+def test_the_initial_prompt_is_the_user_text_of_the_first_agent_request(tmp_path: Path) -> None:
+    messages = [
+        {"role": "system", "content": "You are an agent."},
+        {"role": "user", "content": "Fix the issue at /workspace."},
+        {"role": "user", "content": [{"type": "text", "text": "Second part."}]},
+    ]
+    reply = {"role": "assistant", "content": "ok"}
+    later = {"messages": [*messages, reply, {"role": "user", "content": "later"}]}
+    write_audit(
+        tmp_path,
+        [
+            {"request": {"messages": messages}, "message": reply},
+            {"request": later, "message": reply},
+        ],
+    )
+    assert initial_prompt(tmp_path) == "Fix the issue at /workspace.\nSecond part."
+
+
+def test_there_is_no_initial_prompt_without_an_agent_request(tmp_path: Path) -> None:
+    write_audit(tmp_path, [])
+    assert initial_prompt(tmp_path) is None
+    summary = {
+        "request": {"messages": [{"role": "user", "content": "S"}]},
+        "kind": "official_compaction",
+    }
+    write_audit(
+        tmp_path / "only-summary", [{**summary, "message": {"role": "assistant", "content": "s"}}]
+    )
+    assert initial_prompt(tmp_path / "only-summary") is None
+
+
+def test_the_reference_precheck_looks_only_at_what_a_replay_would_say() -> None:
+    clean = run(step("List the files."), final="Done.")
+    assert reference_reasons(clean) == []
+    assert reference_reasons(run(step("Per the hint, parse."))) == ["hint_leak_reference:step0"]
+    assert reference_reasons(run(edit("pass  # per the hint"))) == ["hint_leak_reference:step0"]
+    assert reference_reasons(run(step("ok"), final="Done as hinted.")) == [
+        "hint_leak_reference:final"
+    ]
+    # Neither summaries nor the final reasoning of the source are replayed.
+    unplayed = run(step("ok"), summaries=("The hint.",), final_reasoning="The hint helped.")
+    assert reference_reasons(unplayed) == []

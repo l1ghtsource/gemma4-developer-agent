@@ -473,18 +473,25 @@ organizer row without `hints_text`, so every replayed request, summary and expor
 row is hint-free. Accepted records carry `hint_level`.
 
 **Leakage check.** Added to acceptance for hinted sources. Hint-only tokens are the
-code-like tokens of the hint that do not occur in the problem statement (substring check).
-A code-like token is a name of four or more characters, optionally joined by `.` or `/`, that
-contains `_`, `.` or `/`, changes case from lower to upper, is followed by `(` or lies inside
-backticks, together with its path components and dotted parts that satisfy the same rule; plain
-English words, Python keywords and builtins never count. A token matches model text
-case-sensitively with identifier boundaries. The replayed trajectory is rejected when:
+code-like tokens of the hint that the agent could not know without it: those that do not occur
+(substring check) in the replay's initial user message, or in the problem statement when that
+message is unavailable. A code-like token is a name of four or more characters, optionally
+joined by `.` or `/`, that contains `_`, `.` or `/`, changes case from lower to upper, is
+followed by `(` or lies inside backticks, together with its path components and dotted parts that
+satisfy the same rule; plain English words, Python keywords and builtins never count. A token
+matches model text case-sensitively with identifier boundaries; a token joined by `.` or `/`
+counts as seen when the whole token, or each of its parts of two or more characters, has
+appeared in earlier tool observations. The replayed trajectory is rejected when:
 
 1. a thought, reply, summary or tool-call argument contains a hint-only token before
    that token first appears in a tool observation; or
-2. a thought, reply or summary refers to the hint itself (`the hint`, `hints section`,
-   `## Hints`, `as hinted`, `provided hint`, case-insensitive; Python "type hints" is
-   not a reference).
+2. a thought, reply or summary uses the word `hint`, `hints` or `hinted` (case-insensitive),
+   except as part of "type hints" or "typing hints", or a tool-call argument does so inside a
+   code comment or docstring.
+
+Before a hinted source variant is replayed, rule 2 is applied to the text the replay would say
+(thoughts, replies, tool-call arguments and the closing text); a variant that fails is recorded
+as an attempt without a replay.
 
 A rejected source falls through to the next resolved hinted run, as `not_fit` does.
 

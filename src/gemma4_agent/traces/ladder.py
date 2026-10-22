@@ -12,7 +12,14 @@ from gemma4_agent.traces.cost import (
     counted_tool_calls,
     trace_cost,
 )
-from gemma4_agent.traces.hints import hint_level, is_hinted, is_unbounded, leakage_reasons
+from gemma4_agent.traces.hints import (
+    hint_level,
+    initial_prompt,
+    is_hinted,
+    is_unbounded,
+    leakage_reasons,
+    reference_reasons,
+)
 from gemma4_agent.traces.isolation import run_isolated
 from gemma4_agent.traces.replay import (
     Acceptance,
@@ -130,7 +137,14 @@ def replay_level(
         usage_complete=result.clock_complete,
         http_errors=result.http_errors,
         action_reasons=tuple(action_failures(variant, replayed)),
-        leakage_reasons=tuple(leakage_reasons(replayed, hint, task.problem_statement)),
+        leakage_reasons=tuple(
+            leakage_reasons(
+                replayed,
+                hint,
+                task.problem_statement,
+                prompt=initial_prompt(output / "audit") if hint else None,
+            )
+        ),
     )
     attempt = {
         "level": level,
@@ -219,6 +233,10 @@ def climb(
                 break
             continue
         if duplicate:
+            continue
+        if hint and (references := reference_reasons(variant)):
+            # The replay would say the word hint again, and the leakage check would reject it.
+            record(unreplayed(level, references))
             continue
         try:
             # One process per level: the harness patches the model client and clock process-wide.

@@ -14,7 +14,7 @@ from gemma4_agent.traces.compress import _result_text, names_hidden_tests
 from gemma4_agent.traces.cost import TraceCost
 from gemma4_agent.traces.harness import MODEL_ALIAS
 from gemma4_agent.traces.tasks import TaskRecord
-from gemma4_agent.traces.trajectory import Trajectory, message_text
+from gemma4_agent.traces.trajectory import AGENT_KIND, Trajectory, exchanges, message_text
 
 HINT_LEVELS = ("h1", "h2", "h3")
 HINTED_SAMPLES = tuple(f"{level}{copy}" for level in HINT_LEVELS for copy in "ab")
@@ -41,11 +41,8 @@ DIFF_MARKER = re.compile(
     r"|^(?:index [0-9a-f]{7,}\.\.[0-9a-f]{7,}|--- (?:a/|/dev/null)|\+\+\+ (?:b/|/dev/null))",
     re.MULTILINE,
 )
-HINT_REFERENCE = re.compile(
-    r"(?<!type )\bthe hints?\b|(?<!type )\bhints section\b|##\s*hints\b|\bas hinted\b"
-    r"|\bprovided hints?\b",
-    re.IGNORECASE,
-)
+HINT_WORD = re.compile(r"(?<!type )(?<!type-)(?<!typing )\b(?:hint|hints|hinted)\b", re.IGNORECASE)
+CODE_COMMENT = re.compile(r"#[^\n]*|\"\"\"[\s\S]*?(?:\"\"\"|\Z)|\'\'\'[\s\S]*?(?:\'\'\'|\Z)")
 CLOSED_THINKING = re.compile(r"<\|channel>.*?<channel\|>|<think>.*?</think>", re.DOTALL)
 OPEN_THINKING = re.compile(r"<\|channel>.*|<think>.*", re.DOTALL)
 
@@ -353,14 +350,37 @@ def read_hints(campaign: Path) -> dict[str, dict[str, str | None]]:
     return hints
 
 
-def hint_only_tokens(hint: str, problem_statement: str) -> set[str]:
-    """Code-like tokens of the hint that do not occur in the problem statement."""
-    return {token for token in code_tokens(hint) if token not in problem_statement}
+def initial_prompt(audit: Path) -> str | None:
+    """The user text of the first agent request in an audit, or None when there is none."""
+    for item in exchanges(audit):
+        if item.kind == AGENT_KIND:
+            messages = item.request.get("messages", [])
+            text = "\n".join(
+                message_text(message.get("content"))
+                for message in messages
+                if message.get("role") == "user"
+            )
+            return text or None
+    return None
+
+
+def hint_only_tokens(hint: str, known: str) -> set[str]:
+    """Code-like tokens of the hint that the known text does not contain.
+
+    The known text is what the agent sees without a hint: the initial user message of the
+    replay, or the problem statement when that message is unavailable.
+    """
+    return {token for token in code_tokens(hint) if token not in known}
 
 
 def refers_to_hint(text: str) -> bool:
-    """The text mentions the hint itself; Python type hints are not a mention."""
-    return HINT_REFERENCE.search(text) is not None
+    """The text uses the word hint, hints or hinted; type hints are not a mention."""
+    return HINT_WORD.search(text) is not None
+
+
+def code_comments(text: str) -> str:
+    """The comments (`#` to the end of the line) and triple-quoted strings of some code."""
+    return "\n".join(match.group() for match in CODE_COMMENT.finditer(text))
 
 
 def mentions(text: str, token: str) -> bool:
@@ -372,43 +392,93 @@ def _argument_text(call: Any) -> str:
     return " ".join(str(value) for value in call.arguments.values())
 
 
-def _first_token(texts: Sequence[str], unseen: set[str]) -> str | None:
-    for text in texts:
-        if hits := {token for token in unseen if mentions(text, token)}:
-            return min(hits)
-    return None
+class _Unseen:
+    """Hint-only tokens that no tool observation has shown yet.
+
+    A token that joins names with `.` or `/` is also shown once each of its parts of two or
+    more characters has appeared, in any earlier observations.
+    """
+
+    def __init__(self, tokens: set[str]) -> None:
+        self.tokens = set(tokens)
+        self.parts = {
+            token: parts
+            for token in tokens
+            if any(mark in token for mark in "./")
+            and (parts := {p for p in re.split(r"[./]", token) if len(p) >= 2})
+        }
+
+    def first_in(self, texts: Sequence[str]) -> str | None:
+        for text in texts:
+            if hits := {token for token in self.tokens if mentions(text, token)}:
+                return min(hits)
+        return None
+
+    def observe(self, text: str) -> None:
+        for token in sorted(self.tokens):
+            if mentions(text, token):
+                self.tokens.discard(token)
+            elif token in self.parts:
+                self.parts[token] = {p for p in self.parts[token] if not mentions(text, p)}
+                if not self.parts[token]:
+                    self.tokens.discard(token)
 
 
-def leakage_reasons(trajectory: Trajectory, hint: str, problem_statement: str) -> list[str]:
+def _reference_site(
+    trajectory: Trajectory, closing: Sequence[str], summaries: Sequence[str]
+) -> str:
+    """Where the model-written text first uses the word hint, or an empty string.
+
+    Thoughts, replies, the closing text and summaries count in full; tool-call arguments count
+    only inside code comments and docstrings, so repository identifiers are not flagged.
+    """
+    for index, step in enumerate(trajectory.steps):
+        comments = (code_comments(_argument_text(call)) for call in step.tool_calls)
+        if any(refers_to_hint(text) for text in (step.reasoning, step.content, *comments)):
+            return f"step{index}"
+    for label, texts in (("final", closing), ("summary", summaries)):
+        if any(refers_to_hint(text) for text in texts):
+            return label
+    return ""
+
+
+def reference_reasons(trajectory: Trajectory) -> list[str]:
+    """Reference reasons of what a replay of the trajectory would make the model say.
+
+    Summaries are written during the replay, and only the closing text is replayed as the final
+    message, so neither the source's summaries nor its final reasoning are checked.
+    """
+    site = _reference_site(trajectory, [trajectory.final_text], [])
+    return [f"hint_leak_reference:{site}"] if site else []
+
+
+def leakage_reasons(
+    trajectory: Trajectory, hint: str, problem_statement: str, prompt: str | None = None
+) -> list[str]:
     """Why a hint-free replay of a hinted run still carries the hint, or an empty list.
 
     A thought, reply, summary or tool-call argument must not hold a hint-only token before the
     token first appears in a tool observation (a step's text precedes its own observations), and
-    no thought, reply or summary may refer to the hint. Summaries and the closing text come last.
+    no thought, reply or summary may use the word hint. Hint-only tokens are measured against the
+    replay's initial user message (`prompt`), or the problem statement when there is none.
+    Summaries and the closing text come last.
     """
     if not hint.strip():
         return []
-    unseen = hint_only_tokens(hint, problem_statement)
+    unseen = _Unseen(hint_only_tokens(hint, prompt or problem_statement))
     token: str | None = None
     where = ""
-    reference = ""
     for index, step in enumerate(trajectory.steps):
-        spoken = [step.reasoning, step.content]
-        if token is None and (
-            hit := _first_token([*spoken, *map(_argument_text, step.tool_calls)], unseen)
-        ):
+        written = [step.reasoning, step.content, *map(_argument_text, step.tool_calls)]
+        if token is None and (hit := unseen.first_in(written)):
             token, where = hit, f"step{index}"
-        if not reference and any(refers_to_hint(text) for text in spoken):
-            reference = f"step{index}"
         for observation in step.observations:
-            text = _result_text(observation)
-            unseen = {name for name in unseen if not mentions(text, name)}
+            unseen.observe(_result_text(observation))
     closing = [trajectory.final_reasoning, trajectory.final_text]
     summaries = [*trajectory.summary_reasonings, *trajectory.summaries]
     for label, texts in (("final", closing), ("summary", summaries)):
-        if token is None and (hit := _first_token(texts, unseen)):
+        if token is None and (hit := unseen.first_in(texts)):
             token, where = hit, label
-        if not reference and any(refers_to_hint(text) for text in texts):
-            reference = label
+    site = _reference_site(trajectory, closing, summaries)
     reasons = [f"hint_leak_token:{where}:{token}"] if token is not None else []
-    return reasons + ([f"hint_leak_reference:{reference}"] if reference else [])
+    return reasons + ([f"hint_leak_reference:{site}"] if site else [])
