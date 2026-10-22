@@ -1,8 +1,12 @@
+from pathlib import Path
+
 import pytest
 
 from gemma4_agent.traces.hints import hint_only_tokens, leakage_reasons, refers_to_hint
-from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory
+from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory, load_trajectory
 from tests.traces.tool_results import command_ok, read_ok
+
+COMPACTED = Path(__file__).parent / "data" / "compacted_audit"
 
 ISSUE = "Flags should return None for missing attributes in the core module."
 HINT = "Check how flush_buffer is called before the stream closes."
@@ -41,13 +45,79 @@ def leaks(trajectory: Trajectory, hint: str = HINT) -> list[str]:
     return leakage_reasons(trajectory, hint, ISSUE)
 
 
-def test_hint_only_tokens_are_the_hint_identifiers_missing_from_the_issue() -> None:
-    tokens = hint_only_tokens("Fix flush_buffer and Flags in core.py", ISSUE)
+def test_hint_only_tokens_are_the_code_like_tokens_missing_from_the_issue() -> None:
+    tokens = hint_only_tokens("Fix flush_buffer and `Flags` in core.py", ISSUE)
     assert tokens == {"flush_buffer", "core.py"}
 
 
-def test_short_words_and_stopwords_are_not_hint_tokens() -> None:
-    assert hint_only_tokens("Use it, then return True from self.", ISSUE) == {"then"}
+def test_hint_only_tokens_use_a_substring_check_against_the_issue() -> None:
+    # "core.py" is not in the issue, "Flags" is, and "attributes" contains the name "attribute".
+    assert hint_only_tokens("See `attribute` and `Flags` and `core.py`", ISSUE) == {"core.py"}
+
+
+def test_plain_english_words_are_never_hint_tokens() -> None:
+    assert hint_only_tokens("Then return True from self, handling frames.", ISSUE) == set()
+
+
+FRAMES_ISSUE = "Fix the frame handling in the connection when the close handshake times out."
+PROSE_HINTS = [
+    "The attempt only patches the symptom. The close handshake must be completed before the "
+    "transport is closed, otherwise pending frames are lost.",
+    "The attempt changes the wrong place and never handles the case of missing keys in the "
+    "connection state.",
+]
+
+
+@pytest.mark.parametrize("hint", PROSE_HINTS)
+def test_a_plain_prose_hint_does_not_reject_a_real_trajectory_on_ordinary_words(hint: str) -> None:
+    # With every long word as a token, "frames" and "handles" were leaks at steps 0 and 2.
+    real = load_trajectory(COMPACTED, "t", "s")
+    assert "frames" in real.steps[0].reasoning
+    assert leakage_reasons(real, hint, FRAMES_ISSUE) == []
+
+
+def test_a_backticked_name_in_the_hint_is_a_leak_on_a_real_trajectory() -> None:
+    real = load_trajectory(COMPACTED, "t", "s")
+    hint = "The attempt skips `frames` when the close handshake is pending."
+    assert leakage_reasons(real, hint, FRAMES_ISSUE) == ["hint_leak_token:step0:frames"]
+
+
+@pytest.mark.parametrize(
+    ("hint", "thought"),
+    [
+        ("Look at `frames` first.", "Check the frames."),
+        ("Check frames_count in the loop.", "The frames_count looks off."),
+        ("See Frames.load for details.", "Start from Frames.load."),
+        ("The attempt never calls reset() on close.", "Find where reset is defined."),
+    ],
+)
+def test_a_code_like_hint_token_in_a_thought_before_any_observation_is_a_leak(
+    hint: str, thought: str
+) -> None:
+    reasons = leakage_reasons(run(step(thought)), hint, ISSUE)
+    assert len(reasons) == 1
+    assert reasons[0].startswith("hint_leak_token:step0:")
+
+
+def test_a_leaked_name_must_match_with_identifier_boundaries_and_case() -> None:
+    hint = "Look at `frames` first."
+    for thought in ("The frames_count and subframes differ.", "Check Frames.", "frames2 is new."):
+        assert leakage_reasons(run(step(thought)), hint, ISSUE) == []
+    assert leakage_reasons(run(step("(frames)")), hint, ISSUE) == ["hint_leak_token:step0:frames"]
+
+
+@pytest.mark.parametrize("hint", ["Return `None` and not a `dict`.", "Never `raise` or `print`."])
+def test_a_keyword_or_builtin_in_backticks_is_ignored(hint: str) -> None:
+    thought = "I will return None, build a dict, raise an error and print it."
+    assert leakage_reasons(run(step(thought)), hint, ISSUE) == []
+
+
+def test_a_name_in_a_dotted_hint_name_is_matched_alone_only_if_it_is_code_like() -> None:
+    plain = "Look at Flags.__getattr__ again."
+    assert leakage_reasons(run(step("Flags are fine.")), plain, "Fix it.") == []
+    assert leakage_reasons(run(step("Try __getattr__.")), plain, "Fix it.") == [
+        "hint_leak_token:step0:__getattr__"
+    ]
 
 
 def test_a_trajectory_without_hint_tokens_before_observations_is_clean() -> None:
@@ -126,7 +196,8 @@ def test_a_hint_token_in_the_reply_content_is_a_leak() -> None:
 
 
 def test_a_token_in_the_issue_is_never_a_hint_token() -> None:
-    assert leakage_reasons(run(step("Think about Flags.")), "Flags are the problem.", ISSUE) == []
+    hint = "The `Flags` are the problem."
+    assert leakage_reasons(run(step("Think about Flags.")), hint, ISSUE) == []
 
 
 def test_the_final_text_and_reasoning_may_use_tokens_seen_during_the_run() -> None:

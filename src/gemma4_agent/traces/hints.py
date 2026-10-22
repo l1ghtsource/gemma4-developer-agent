@@ -1,4 +1,6 @@
+import builtins
 import json
+import keyword
 import os
 import re
 from collections.abc import Callable, Sequence
@@ -8,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from gemma4_agent.traces.compress import _result_text, _tokens, names_hidden_tests
+from gemma4_agent.traces.compress import _result_text, names_hidden_tests
 from gemma4_agent.traces.cost import TraceCost
 from gemma4_agent.traces.harness import MODEL_ALIAS
 from gemma4_agent.traces.tasks import TaskRecord
@@ -26,6 +28,13 @@ HINT_TEMPERATURE = 0.2
 HINT_MAX_TOKENS = 8192
 UNBOUNDED_SAMPLE = re.compile(r"u\d+")
 HINTED_SAMPLE = re.compile(r"h[123][ab]")
+NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+DOTTED_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
+PATH_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:[./][A-Za-z_][A-Za-z0-9_]*)*")
+BACKTICKED = re.compile(r"`([^`\n]+)`")
+CASE_CHANGE = re.compile(r"[a-z][A-Z]")
+MIN_TOKEN_CHARS = 4
+NOT_NAMES = frozenset(keyword.kwlist) | frozenset(dir(builtins))
 CODE_FENCE = re.compile(r"```|~~~")
 DIFF_MARKER = re.compile(
     r"diff --git |@@ -\d+(?:,\d+)? \+\d+"
@@ -114,19 +123,34 @@ def gold_lines(patch: str) -> set[str]:
     return lines
 
 
-def patch_tokens(patch: str) -> set[str]:
-    """Identifier tokens of the changed lines, the hunk headers and the touched file paths."""
-    tokens: set[str] = set()
-    for line in patch.splitlines():
-        if line.startswith(("--- ", "+++ ")):
-            path = line[4:].strip().removeprefix("a/").removeprefix("b/")
-            if path != "/dev/null":
-                tokens |= _tokens(path)
-        elif line.startswith("@@"):
-            tokens |= _tokens(line.rsplit("@@", 1)[-1])
-        elif line.startswith(("+", "-")):
-            tokens |= _tokens(line[1:])
-    return tokens
+def code_tokens(hint: str) -> set[str]:
+    """Names and paths in the hint that are code, never plain English words.
+
+    A maximal name, optionally joined by `.` or `/`, is code-like when it contains `_`, `.` or `/`
+    (which covers file names such as core.py), changes case from lower to upper, is followed by
+    `(` or lies inside backticks. Its path components and dotted parts count on their own when
+    they satisfy the same rule. Keywords, builtins and names of fewer than four characters never
+    count.
+    """
+    quoted = [match.span(1) for match in BACKTICKED.finditer(hint)]
+    found: set[str] = set()
+
+    def consider(start: int, end: int) -> None:
+        token = hint[start:end]
+        if len(token) < MIN_TOKEN_CHARS or token in NOT_NAMES:
+            return
+        shaped = any(mark in token for mark in "_./") or CASE_CHANGE.search(token)
+        if shaped or hint[end : end + 1] == "(" or any(a <= start and end <= b for a, b in quoted):
+            found.add(token)
+
+    for path in PATH_NAME.finditer(hint):
+        consider(path.start(), path.end())
+        for dotted in DOTTED_NAME.finditer(path.group()):
+            consider(path.start() + dotted.start(), path.start() + dotted.end())
+            for name in NAME.finditer(dotted.group()):
+                offset = path.start() + dotted.start()
+                consider(offset + name.start(), offset + name.end())
+    return found
 
 
 def validate_hint(text: str, level: str, task: TaskRecord) -> list[str]:
@@ -147,8 +171,8 @@ def validate_hint(text: str, level: str, task: TaskRecord) -> list[str]:
     if names_hidden_tests(hint, task.test_patch):
         reasons.append("hidden_test_name")
     if level == "h1":
-        gold_only = patch_tokens(task.patch) - _tokens(task.problem_statement)
-        if found := sorted(_tokens(hint) & gold_only):
+        names = code_tokens(hint)
+        if found := sorted(t for t in names if t in task.patch and t not in task.problem_statement):
             reasons.append("gold_identifier:" + ",".join(found[:5]))
     return reasons
 
@@ -330,8 +354,8 @@ def read_hints(campaign: Path) -> dict[str, dict[str, str | None]]:
 
 
 def hint_only_tokens(hint: str, problem_statement: str) -> set[str]:
-    """Identifier tokens of the hint that the problem statement does not contain."""
-    return _tokens(hint) - _tokens(problem_statement)
+    """Code-like tokens of the hint that do not occur in the problem statement."""
+    return {token for token in code_tokens(hint) if token not in problem_statement}
 
 
 def refers_to_hint(text: str) -> bool:
@@ -339,14 +363,18 @@ def refers_to_hint(text: str) -> bool:
     return HINT_REFERENCE.search(text) is not None
 
 
+def mentions(text: str, token: str) -> bool:
+    """The token occurs in the text with identifier boundaries, case-sensitively."""
+    return re.search(rf"(?<![A-Za-z0-9_]){re.escape(token)}(?![A-Za-z0-9_])", text) is not None
+
+
 def _argument_text(call: Any) -> str:
     return " ".join(str(value) for value in call.arguments.values())
 
 
-def _first_token(texts: Sequence[str], hint_only: set[str], seen: set[str]) -> str | None:
-    found = hint_only - seen
+def _first_token(texts: Sequence[str], unseen: set[str]) -> str | None:
     for text in texts:
-        if hits := found & _tokens(text):
+        if hits := {token for token in unseen if mentions(text, token)}:
             return min(hits)
     return None
 
@@ -360,25 +388,25 @@ def leakage_reasons(trajectory: Trajectory, hint: str, problem_statement: str) -
     """
     if not hint.strip():
         return []
-    hint_only = hint_only_tokens(hint, problem_statement)
-    seen: set[str] = set()
+    unseen = hint_only_tokens(hint, problem_statement)
     token: str | None = None
     where = ""
     reference = ""
     for index, step in enumerate(trajectory.steps):
         spoken = [step.reasoning, step.content]
         if token is None and (
-            hit := _first_token([*spoken, *map(_argument_text, step.tool_calls)], hint_only, seen)
+            hit := _first_token([*spoken, *map(_argument_text, step.tool_calls)], unseen)
         ):
             token, where = hit, f"step{index}"
         if not reference and any(refers_to_hint(text) for text in spoken):
             reference = f"step{index}"
         for observation in step.observations:
-            seen |= _tokens(_result_text(observation))
+            text = _result_text(observation)
+            unseen = {name for name in unseen if not mentions(text, name)}
     closing = [trajectory.final_reasoning, trajectory.final_text]
     summaries = [*trajectory.summary_reasonings, *trajectory.summaries]
     for label, texts in (("final", closing), ("summary", summaries)):
-        if token is None and (hit := _first_token(texts, hint_only, seen)):
+        if token is None and (hit := _first_token(texts, unseen)):
             token, where = hit, label
         if not reference and any(refers_to_hint(text) for text in texts):
             reference = label

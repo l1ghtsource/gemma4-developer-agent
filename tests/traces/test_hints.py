@@ -13,6 +13,7 @@ from gemma4_agent.traces.hints import (
     HINTED_SAMPLES,
     FailedAttempt,
     HintRecord,
+    code_tokens,
     failed_attempt,
     gemma_hint_writer,
     hint_level,
@@ -122,21 +123,73 @@ def test_a_hint_that_names_a_test_the_test_patch_adds_is_rejected(task: TaskReco
     assert validate_hint("Make test_flags_other pass.", "h3", task) == []
 
 
-def test_the_direction_level_forbids_gold_identifiers_the_issue_lacks(task: TaskRecord) -> None:
-    text = "The attempt should call startswith on the key."
+def test_the_direction_level_forbids_gold_patch_names_the_issue_lacks(task: TaskRecord) -> None:
+    text = "The attempt should call `startswith` on the key."
     assert validate_hint(text, "h1", task) == ["gold_identifier:startswith"]
     assert validate_hint(text, "h2", task) == []
     assert validate_hint(text, "h3", task) == []
 
 
-def test_the_direction_level_allows_identifiers_the_issue_contains(task: TaskRecord) -> None:
+def test_plain_english_words_of_the_gold_patch_are_not_forbidden_at_the_direction_level(
+    task: TaskRecord,
+) -> None:
+    # "startswith", "raise" and "name" occur in the gold patch, but not as code-like tokens.
+    text = "The attempt should check whether the key startswith an underscore and raise an error."
+    assert validate_hint(text, "h1", task) == []
+
+
+def test_a_call_in_the_hint_is_a_code_like_token(task: TaskRecord) -> None:
+    assert validate_hint("Never call startswith() here.", "h1", task) == [
+        "gold_identifier:startswith"
+    ]
+
+
+def test_the_direction_level_allows_names_the_issue_contains(task: TaskRecord) -> None:
     assert validate_hint("The Flags lookup misses the None case.", "h1", task) == []
+    assert validate_hint("The `Flags` lookup misses the `None` case.", "h1", task) == []
 
 
 def test_the_direction_level_forbids_the_files_of_the_gold_patch(task: TaskRecord) -> None:
     reasons = validate_hint("Change core.py instead.", "h1", task)
-    assert reasons == ["gold_identifier:core,core.py"]
+    assert reasons == ["gold_identifier:core.py"]
     assert validate_hint("Change core.py instead.", "h2", task) == []
+
+
+def test_the_direction_level_forbids_a_gold_name_inside_a_dotted_name(task: TaskRecord) -> None:
+    reasons = validate_hint("Look at `Flags.__getattr__` again.", "h1", task)
+    assert reasons == ["gold_identifier:__getattr__"]
+
+
+@pytest.mark.parametrize(
+    ("hint", "expected"),
+    [
+        ("Fix flush_buffer in the loop", {"flush_buffer"}),
+        ("Rename getAttr and FlagSet", {"getAttr", "FlagSet"}),
+        ("Edit setup.cfg and README.md", {"setup.cfg", "README.md"}),
+        ("Open pkg/flags/core.py", {"pkg/flags/core.py", "core.py"}),
+        ("Look at Flags.__getattr__", {"Flags.__getattr__", "__getattr__"}),
+        ("Look at `Flags.__getattr__`", {"Flags.__getattr__", "Flags", "__getattr__"}),
+        ("The attempt never calls reset() on close", {"reset"}),
+        ("The attempt skips `frames` entirely", {"frames"}),
+        ("Use `dict.get` here", {"dict.get"}),
+    ],
+)
+def test_code_like_tokens_are_names_with_a_code_shape(hint: str, expected: set[str]) -> None:
+    assert code_tokens(hint) == expected
+
+
+@pytest.mark.parametrize(
+    "hint",
+    [
+        "The attempt only patches the symptom, so pending frames are lost.",
+        "Flags should handle the missing keys and return the default value.",
+        "Do it, e.g. with the parser, i.e. at load time.",
+        "Return `None`, `True` or a `dict` and never `raise` here.",
+        "Keep `ab` and `x_` short.",
+    ],
+)
+def test_plain_words_keywords_builtins_and_short_names_are_not_code_like(hint: str) -> None:
+    assert code_tokens(hint) == set()
 
 
 def test_a_hint_with_several_problems_reports_each_in_a_fixed_order(task: TaskRecord) -> None:

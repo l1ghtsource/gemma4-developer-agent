@@ -449,7 +449,7 @@ and its verification result. Three levels, each self-contained, in English:
 
 | Level | Content | Forbidden in addition to the rules below |
 |---|---|---|
-| `h1` direction | 1–2 sentences: what the failed attempt missed or what is conceptually wrong | Any identifier from the gold patch that the issue does not contain |
+| `h1` direction | 1–2 sentences: what the failed attempt missed or what is conceptually wrong | Any code-like token (defined under Leakage check) of the hint that occurs in the gold patch but not in the issue |
 | `h2` location | `h1` plus the file, module, class or function to change | — |
 | `h3` behavior | `h2` plus the expected behavior the tests check, in words | — |
 
@@ -473,8 +473,12 @@ organizer row without `hints_text`, so every replayed request, summary and expor
 row is hint-free. Accepted records carry `hint_level`.
 
 **Leakage check.** Added to acceptance for hinted sources. Hint-only tokens are the
-identifier tokens (the tokenizer of `compress._tokens`) of the hint that do not occur
-in the problem statement. The replayed trajectory is rejected when:
+code-like tokens of the hint that do not occur in the problem statement (substring check).
+A code-like token is a name of four or more characters, optionally joined by `.` or `/`, that
+contains `_`, `.` or `/`, changes case from lower to upper, is followed by `(` or lies inside
+backticks, together with its path components and dotted parts that satisfy the same rule; plain
+English words, Python keywords and builtins never count. A token matches model text
+case-sensitively with identifier boundaries. The replayed trajectory is rejected when:
 
 1. a thought, reply, summary or tool-call argument contains a hint-only token before
    that token first appears in a tool observation; or
