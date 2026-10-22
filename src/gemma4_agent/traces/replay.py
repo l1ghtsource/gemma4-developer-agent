@@ -53,6 +53,7 @@ def acceptance(
     usage_complete: bool = True,
     http_errors: tuple[str, ...] = (),
     action_reasons: tuple[str, ...] = (),
+    leakage_reasons: tuple[str, ...] = (),
 ) -> Acceptance:
     reasons = [] if replay_complete else ["replay_failed"]
     if not resolved:
@@ -66,6 +67,7 @@ def acceptance(
         reasons.append("edit_without_read")
     if mentions_hidden_tests(trajectory, test_patch):
         reasons.append("hidden_test_mention")
+    reasons.extend(leakage_reasons)
     reasons.extend(action_reasons)
     return Acceptance(not reasons, tuple(reasons))
 

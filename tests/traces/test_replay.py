@@ -254,3 +254,32 @@ def test_replay_never_hands_the_harness_a_hint(
     asyncio.run(replay(make_task(), Trajectory("t", "s", STEPS, "Done."), tmp_path, tmp_path, 8600))
     assert [item["hint"] for item in seen] == [""]
     assert seen[0]["transport"] is not None
+
+
+def test_leakage_reasons_follow_the_hidden_test_mention_and_precede_the_action_reasons() -> None:
+    leaking = Trajectory(
+        "t", "s", (Step("test_hidden passes", "", (READ,), ("1",)), *STEPS[1:]), "Done."
+    )
+    result = acceptance(
+        replay_complete=True,
+        resolved=True,
+        cost=FITS,
+        trajectory=leaking,
+        test_patch="+def test_hidden():\n",
+        action_reasons=("action_failed:1:edit_file:FileEditError",),
+        leakage_reasons=("hint_leak_token:step0:flush_buffer",),
+    )
+    assert not result.accepted
+    assert result.reasons == (
+        "hidden_test_mention",
+        "hint_leak_token:step0:flush_buffer",
+        "action_failed:1:edit_file:FileEditError",
+    )
+
+
+def test_a_trajectory_without_leakage_reasons_is_accepted_as_before() -> None:
+    good = Trajectory("t", "s", STEPS, "Done.")
+    verdict = acceptance(
+        replay_complete=True, resolved=True, cost=FITS, trajectory=good, test_patch=""
+    )
+    assert verdict.accepted

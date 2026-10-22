@@ -12,6 +12,7 @@ from gemma4_agent.traces.cost import (
     counted_tool_calls,
     trace_cost,
 )
+from gemma4_agent.traces.hints import hint_level, is_hinted, is_unbounded, leakage_reasons
 from gemma4_agent.traces.isolation import run_isolated
 from gemma4_agent.traces.replay import (
     Acceptance,
@@ -74,15 +75,38 @@ def best_unbounded(runs: dict[str, dict[str, Any]]) -> str | None:
     solved = [
         (TraceCost(**record["cost"]).l4_seconds, sample)
         for sample, record in runs.items()
-        if sample != "bounded" and record["resolved"]
+        if is_unbounded(sample) and record["resolved"]
     ]
     return min(solved)[1] if solved else None
 
 
+def hinted_sources(runs: dict[str, dict[str, Any]]) -> list[str]:
+    """Resolved hinted runs: the lowest hint level first, the cheapest run first within a level."""
+    return [
+        sample
+        for _, _, sample in sorted(
+            (hint_level(sample), TraceCost(**record["cost"]).l4_seconds, sample)
+            for sample, record in runs.items()
+            if is_hinted(sample) and record["resolved"]
+        )
+    ]
+
+
 def replay_level(
-    task: TaskRecord, level: str, variant: Trajectory, workdir: Path, submission: Path, port: int
+    task: TaskRecord,
+    level: str,
+    variant: Trajectory,
+    workdir: Path,
+    submission: Path,
+    port: int,
+    hint: str = "",
 ) -> tuple[Acceptance, TraceCost, dict[str, Any]]:
-    """Replay one variant, verify its patch and judge it; also return the attempt record."""
+    """Replay one variant, verify its patch and judge it; also return the attempt record.
+
+    The replay itself never sees a hint. A hinted source is additionally checked for leakage:
+    the hint the source run was given must not show in the replayed thoughts, replies,
+    summaries or tool-call arguments.
+    """
     output = workdir / level
     result, model = asyncio.run(replay(task, variant, submission, output / "audit", port))
     verification = verify_patch(task, result.patch, output / "verify")
@@ -106,6 +130,7 @@ def replay_level(
         usage_complete=result.clock_complete,
         http_errors=result.http_errors,
         action_reasons=tuple(action_failures(variant, replayed)),
+        leakage_reasons=tuple(leakage_reasons(replayed, hint, task.problem_statement)),
     )
     attempt = {
         "level": level,
@@ -151,8 +176,12 @@ def climb(
     port: int,
     rewrite: Callable[[RewriteRequest], str],
     levels: tuple[str, ...] = LEVEL_NAMES,
+    hint: str = "",
 ) -> dict[str, Any]:
-    """Try the given levels of one successful run in order until a replay is accepted."""
+    """Try the given levels of one successful run in order until a replay is accepted.
+
+    `hint` is what a hinted source run was given; it only feeds the leakage check.
+    """
     source = load_trajectory(rollout_dir / sample / "audit", task.instance_id, sample)
     attempts: list[dict[str, Any]] = []
 
@@ -193,8 +222,9 @@ def climb(
             continue
         try:
             # One process per level: the harness patches the model client and clock process-wide.
+            extra = (hint,) if hint else ()
             verdict, cost, attempt = run_isolated(
-                replay_level, task, level, variant, workdir, submission, port
+                replay_level, task, level, variant, workdir, submission, port, *extra
             )
         except Exception as error:
             record(level_error(level, error))

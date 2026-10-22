@@ -14,6 +14,7 @@ from gemma4_agent.traces.ladder import (
     best_unbounded,
     climb,
     counted_cost,
+    hinted_sources,
     ladder_variants,
     native_reasons,
     replay_level,
@@ -21,7 +22,15 @@ from gemma4_agent.traces.ladder import (
 from gemma4_agent.traces.replay import Acceptance
 from gemma4_agent.traces.tasks import TaskRecord
 from gemma4_agent.traces.trajectory import Step, ToolCall, Trajectory, load_trajectory
-from tests.traces.tool_results import BUDGET_EXCEEDED, EDIT_MISS, edit_ok, ok, read_ok, submit_ok
+from tests.traces.tool_results import (
+    BUDGET_EXCEEDED,
+    EDIT_MISS,
+    command_ok,
+    edit_ok,
+    ok,
+    read_ok,
+    submit_ok,
+)
 
 COMPACTED = Path(__file__).parent / "data" / "compacted_audit"
 
@@ -100,6 +109,32 @@ def test_best_unbounded_prefers_the_cheapest_success() -> None:
     }
     assert best_unbounded(runs) == "u2"
     assert best_unbounded({"bounded": run(10, True), "u1": run(5, False)}) is None
+
+
+def test_best_unbounded_never_takes_a_hinted_run() -> None:
+    runs = {
+        "bounded": run(10, True),
+        "u1": run(500, True),
+        "h1a": run(1, True),
+        "h2b": run(2, True),
+        "u2": run(100, False),
+    }
+    assert best_unbounded(runs) == "u1"
+    assert best_unbounded({"bounded": run(10, True), "h1a": run(1, True)}) is None
+
+
+def test_hinted_sources_start_with_the_lowest_level_and_its_cheapest_run() -> None:
+    runs = {
+        "bounded": run(1, True),
+        "u1": run(1, True),
+        "h2a": run(50, True),
+        "h1b": run(300, True),
+        "h1a": run(400, True),
+        "h3a": run(1, True),
+        "h3b": run(5, False),
+    }
+    assert hinted_sources(runs) == ["h1b", "h1a", "h2a", "h3a"]
+    assert hinted_sources({"u1": run(1, True), "h1a": run(1, False)}) == []
 
 
 def test_ladder_computes_l2_lazily() -> None:
@@ -629,3 +664,116 @@ def test_replay_level_rejects_a_clock_that_missed_a_summary(
     verdict, cost, _ = replay_level(make_task(), "L0", SUBMITTING, tmp_path, tmp_path, 0)
     assert verdict.reasons == ("usage_incomplete",)
     assert (cost.turns, cost.summaries) == (0, 0)
+
+
+def write_thinking_audit(directory: Path, audit: AuditWriter, thought: str) -> None:
+    """Replay audit of one command whose thought is given, then the closing text."""
+    task_message = [{"role": "user", "content": "task"}]
+    function = {"name": "run_command", "arguments": '{"command": "ls"}'}
+    call = {"id": "c1", "type": "function", "function": function}
+    turn = {
+        "role": "assistant",
+        "content": None,
+        "reasoning_content": thought,
+        "tool_calls": [call],
+    }
+    result = {"role": "tool", "tool_call_id": "c1", "content": command_ok("a.py")}
+    audit(
+        directory,
+        [
+            {"request": {"messages": task_message}, "message": turn},
+            {
+                "request": {"messages": [*task_message, turn, result]},
+                "message": {"role": "assistant", "content": "Done."},
+            },
+        ],
+    )
+
+
+LISTING = Trajectory(
+    "t",
+    "h1a",
+    (
+        Step(
+            "Look.",
+            "",
+            (ToolCall("c1", "run_command", {"command": "ls"}),),
+            (command_ok("a.py"),),
+        ),
+    ),
+    "Done.",
+)
+HINT = "Check how flush_buffer is called before the stream closes."
+
+
+def replayed_listing(
+    tmp_path: Path, audit: AuditWriter, monkeypatch: pytest.MonkeyPatch, thought: str
+) -> None:
+    async def fake_replay(
+        task: TaskRecord, trajectory: Trajectory, submission: Path, output: Path, port: int
+    ) -> tuple[Phase1Result, Any]:
+        write_thinking_audit(output, audit, thought)
+        result = Phase1Result("diff", None, 1, 2, 10.0, 9.0, True, ((1000, 10), (1100, 10)), ())
+        return result, SimpleNamespace(complete=True, errors=[])
+
+    monkeypatch.setattr(ladder, "replay", fake_replay)
+    monkeypatch.setattr(ladder, "verify_patch", lambda *_: SimpleNamespace(resolved=True))
+
+
+def test_replay_level_rejects_a_replay_whose_thought_leaks_the_hint(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    replayed_listing(tmp_path, audit, monkeypatch, "Start with flush_buffer.")
+    verdict, _, attempt = replay_level(make_task(), "L0", LISTING, tmp_path, tmp_path, 0, HINT)
+    assert verdict.reasons == ("hint_leak_token:step0:flush_buffer",)
+    assert attempt["reasons"] == ["hint_leak_token:step0:flush_buffer"]
+
+
+def test_replay_level_accepts_a_hint_free_replay_of_a_hinted_run(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    replayed_listing(tmp_path, audit, monkeypatch, "List the files first.")
+    verdict, _, _ = replay_level(make_task(), "L0", LISTING, tmp_path, tmp_path, 0, HINT)
+    assert verdict.accepted
+
+
+def test_replay_level_does_not_check_leakage_without_a_hint(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    replayed_listing(tmp_path, audit, monkeypatch, "Start with flush_buffer, as the hint says.")
+    verdict, _, _ = replay_level(make_task(), "L0", LISTING, tmp_path, tmp_path, 0)
+    assert verdict.accepted
+
+
+def test_climb_hands_the_hint_to_every_replayed_level_and_only_then(
+    tmp_path: Path,
+    audit: AuditWriter,
+    make_task: Callable[..., TaskRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_reading_audit(tmp_path / "rollout" / "h1a" / "audit", audit)
+    variants = [
+        (level, Trajectory("t", "s", (Step(level, "", (), ()),), "Done."))
+        for level in ("L0", "L1", "L2")
+    ]
+    seen: list[tuple[Any, ...]] = []
+
+    def reject(function: Callable[..., Any], *args: Any) -> Any:
+        seen.append(args)
+        return rejecting([])(function, *args)
+
+    monkeypatch.setattr(ladder, "ladder_variants", lambda *_: iter(variants))
+    monkeypatch.setattr(ladder, "run_isolated", reject)
+    task = make_task()
+    climb(task, tmp_path / "rollout", "h1a", tmp_path / "w", tmp_path, 1, lambda _: "", hint=HINT)
+    assert [args[-1] for args in seen] == [HINT] * 3
+    assert all(len(args) == 7 for args in seen)

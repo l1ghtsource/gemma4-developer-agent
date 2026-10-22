@@ -8,11 +8,11 @@ from typing import Any
 
 import httpx
 
-from gemma4_agent.traces.compress import _tokens, names_hidden_tests
+from gemma4_agent.traces.compress import _result_text, _tokens, names_hidden_tests
 from gemma4_agent.traces.cost import TraceCost
 from gemma4_agent.traces.harness import MODEL_ALIAS
 from gemma4_agent.traces.tasks import TaskRecord
-from gemma4_agent.traces.trajectory import message_text
+from gemma4_agent.traces.trajectory import Trajectory, message_text
 
 HINT_LEVELS = ("h1", "h2", "h3")
 HINTED_SAMPLES = tuple(f"{level}{copy}" for level in HINT_LEVELS for copy in "ab")
@@ -31,6 +31,11 @@ DIFF_MARKER = re.compile(
     r"diff --git |@@ -\d+(?:,\d+)? \+\d+"
     r"|^(?:index [0-9a-f]{7,}\.\.[0-9a-f]{7,}|--- (?:a/|/dev/null)|\+\+\+ (?:b/|/dev/null))",
     re.MULTILINE,
+)
+HINT_REFERENCE = re.compile(
+    r"(?<!type )\bthe hints?\b|(?<!type )\bhints section\b|##\s*hints\b|\bas hinted\b"
+    r"|\bprovided hints?\b",
+    re.IGNORECASE,
 )
 CLOSED_THINKING = re.compile(r"<\|channel>.*?<channel\|>|<think>.*?</think>", re.DOTALL)
 OPEN_THINKING = re.compile(r"<\|channel>.*|<think>.*", re.DOTALL)
@@ -317,3 +322,60 @@ def read_hints(campaign: Path) -> dict[str, dict[str, str | None]]:
             record = json.loads(line)
             hints.setdefault(record["instance_id"], {})[record["level"]] = record["hint"]
     return hints
+
+
+def hint_only_tokens(hint: str, problem_statement: str) -> set[str]:
+    """Identifier tokens of the hint that the problem statement does not contain."""
+    return _tokens(hint) - _tokens(problem_statement)
+
+
+def refers_to_hint(text: str) -> bool:
+    """The text mentions the hint itself; Python type hints are not a mention."""
+    return HINT_REFERENCE.search(text) is not None
+
+
+def _argument_text(call: Any) -> str:
+    return " ".join(str(value) for value in call.arguments.values())
+
+
+def _first_token(texts: Sequence[str], hint_only: set[str], seen: set[str]) -> str | None:
+    found = hint_only - seen
+    for text in texts:
+        if hits := found & _tokens(text):
+            return min(hits)
+    return None
+
+
+def leakage_reasons(trajectory: Trajectory, hint: str, problem_statement: str) -> list[str]:
+    """Why a hint-free replay of a hinted run still carries the hint, or an empty list.
+
+    A thought, reply, summary or tool-call argument must not hold a hint-only token before the
+    token first appears in a tool observation (a step's text precedes its own observations), and
+    no thought, reply or summary may refer to the hint. Summaries and the closing text come last.
+    """
+    if not hint.strip():
+        return []
+    hint_only = hint_only_tokens(hint, problem_statement)
+    seen: set[str] = set()
+    token: str | None = None
+    where = ""
+    reference = ""
+    for index, step in enumerate(trajectory.steps):
+        spoken = [step.reasoning, step.content]
+        if token is None and (
+            hit := _first_token([*spoken, *map(_argument_text, step.tool_calls)], hint_only, seen)
+        ):
+            token, where = hit, f"step{index}"
+        if not reference and any(refers_to_hint(text) for text in spoken):
+            reference = f"step{index}"
+        for observation in step.observations:
+            seen |= _tokens(_result_text(observation))
+    closing = [trajectory.final_reasoning, trajectory.final_text]
+    summaries = [*trajectory.summary_reasonings, *trajectory.summaries]
+    for label, texts in (("final", closing), ("summary", summaries)):
+        if token is None and (hit := _first_token(texts, hint_only, seen)):
+            token, where = hit, label
+        if not reference and any(refers_to_hint(text) for text in texts):
+            reference = label
+    reasons = [f"hint_leak_token:{where}:{token}"] if token is not None else []
+    return reasons + ([f"hint_leak_reference:{reference}"] if reference else [])
