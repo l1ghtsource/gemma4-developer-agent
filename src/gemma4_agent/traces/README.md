@@ -292,6 +292,7 @@ An unhealthy model server stops the campaign with its state retained, as in
 | `src/gemma4_agent/traces/export.py` | Dataset rows |
 | `src/gemma4_agent/traces/report.py` | Funnel, headroom and cost report |
 | `src/gemma4_agent/traces/teacher.py` | Teacher against student comparison of unbounded runs |
+| `src/gemma4_agent/traces/hints.py` | Hint writing, validation and the leakage check |
 | `src/gemma4_agent/traces/cli.py` | Command-line stages |
 | `scripts/traces/run.py` | CLI entry point |
 | `tests/traces/` | Offline behavioral tests |
@@ -429,6 +430,68 @@ met the registered usefulness criteria. Reports: [teacher-bakeoff/](teacher-bake
 Serving these models with the pinned vLLM needs the team's serving overlay, `--gdn-prefill-backend
 triton` and a `--reasoning-config` for the thinking budget; the experiment's `run.json` lists
 the exact settings.
+
+## Hindsight hints
+
+Stronger teachers add few tasks (above), so the next source of new trajectories is
+Gemma itself on the tasks it never solves, given a short hint written from the gold
+patch, after Hindsight Hint Distillation ([arXiv 2605.11556](https://arxiv.org/abs/2605.11556)).
+The hint is removed before training: hinted runs are always replayed without it, so
+exported rows contain only Gemma's own thoughts and actions under the scoring prompt.
+
+**Tasks.** Gate-passed tasks with `no_success` in the campaign's ladder, that is, no
+bounded or unbounded run resolved them. pilot-v1 has 128.
+
+**Hint writer.** Gemma on the running replicas, chat completions with thinking on, at
+temperature 0.2. Input: the issue, the gold patch, the FAIL_TO_PASS test ids, and the
+failed attempt: the final patch of the cheapest unbounded run (first 3,000 characters)
+and its verification result. Three levels, each self-contained, in English:
+
+| Level | Content | Forbidden in addition to the rules below |
+|---|---|---|
+| `h1` direction | 1–2 sentences: what the failed attempt missed or what is conceptually wrong | Any identifier from the gold patch that the issue does not contain |
+| `h2` location | `h1` plus the file, module, class or function to change | — |
+| `h3` behavior | `h2` plus the expected behavior the tests check, in words | — |
+
+A hint is rejected and regenerated, up to three attempts per level, when it is longer
+than 600 characters, contains a code fence or diff marker, repeats any gold-patch line
+of 20 or more characters after whitespace normalization, or names a test function or
+test file that `test_patch` adds (`names_hidden_tests`). A level with no valid hint
+after three attempts is skipped and counted. `hints` writes `hints.jsonl` in the
+campaign: instance id, level, hint or null, attempts and rejection reasons.
+
+**Hinted rollouts.** `rollout --hinted` runs samples `h1a`, `h1b`, `h2a`, `h2b`, `h3a`,
+`h3b` for each hinted task with the unbounded profile. The hint reaches the agent only
+through the organizer row's `hints_text`, which swegemma renders as a `## Hints:`
+section of the initial prompt; the gold patch and tests still never enter container A.
+Hinted samples are never sources for `best_unbounded` or the headroom metrics.
+
+**Ladder.** For a task whose only resolved runs are hinted, the ladder climbs from
+`L0` with the cheapest resolved hinted run of the lowest level; native acceptance is
+never used, because a native trajectory still contains the hint. Replay builds the
+organizer row without `hints_text`, so every replayed request, summary and exported
+row is hint-free. Accepted records carry `hint_level`.
+
+**Leakage check.** Added to acceptance for hinted sources. Hint-only tokens are the
+identifier tokens (the tokenizer of `compress._tokens`) of the hint that do not occur
+in the problem statement. The replayed trajectory is rejected when:
+
+1. a thought, reply, summary or tool-call argument contains a hint-only token before
+   that token first appears in a tool observation; or
+2. a thought, reply or summary refers to the hint itself (`the hint`, `hints section`,
+   `## Hints`, `as hinted`, `provided hint`, case-insensitive; Python "type hints" is
+   not a reference).
+
+A rejected source falls through to the next resolved hinted run, as `not_fit` does.
+
+**Report.** The campaign report adds a hinted funnel: tasks, valid hints per level,
+tasks resolved per level, accepted after replay, rejected by the leakage check and
+accepted rows by level.
+
+**Decision after the probe on pilot-v1.** If at least 13 of the 128 tasks (10%) yield an
+accepted hint-free trajectory, collect at scale on new eligible tasks and train. Fewer
+than that stops this line: the literature reports no measurable SFT gain below about
+2,000 trajectories, and a smaller yield cannot reach that from the remaining pool.
 
 ## Risks
 
