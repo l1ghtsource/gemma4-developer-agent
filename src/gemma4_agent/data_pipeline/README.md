@@ -491,7 +491,15 @@ The Mac package tunnel can be maintained with
 It waits 60 seconds between PyPI checks through the remote forwarding endpoint.
 Checks use a 45-second HTTP deadline and a 60-second total SSH deadline.
 The supervisor restarts its own SSH child after three consecutive failed checks. A healthy check
-resets the failure counter. The existing loopback relay keeps its package host
+resets the failure counter. For reconnects that must tolerate an abandoned remote
+listener, run `scripts.data_pipeline.package_relay --port PORT --socket SOCKET` on
+the node and add `--remote-socket SOCKET` to the Mac supervisor; `--remote-port`
+then identifies the node relay's health port. The node relay binds loopback only.
+The supervisor removes its abandoned Unix socket over SSH before reconnecting;
+it verifies that the socket and private parent directory belong to the node user.
+New relay connections use the replacement socket without changing the miner's
+proxy URL. The socket parent must be a private miner-owned directory. The existing
+Mac relay retains its package host
 allowlist. `verify_corpus --retry-environments` gives all blocked/internal-error
 tasks another attempt with preserved prior evidence. This explicit full retry also
 clears cooldowns and scheduling deferral counters for unfinished jobs, returning

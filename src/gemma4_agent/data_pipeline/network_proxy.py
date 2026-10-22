@@ -2,6 +2,34 @@ import selectors
 import socket
 import socketserver
 from contextlib import suppress
+from pathlib import Path
+
+
+def relay_connections(client: socket.socket, upstream: socket.socket) -> None:
+    with selectors.DefaultSelector() as selector:
+        for connection in (client, upstream):
+            if connection.family in {socket.AF_INET, socket.AF_INET6}:
+                connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            connection.settimeout(30)
+        selector.register(client, selectors.EVENT_READ, upstream)
+        selector.register(upstream, selectors.EVENT_READ, client)
+        while selector.get_map():
+            if not (events := selector.select(timeout=120)):
+                return
+            for key, _ in events:
+                source = key.fileobj
+                if not isinstance(source, socket.socket):
+                    return
+                try:
+                    payload = source.recv(65536)
+                    if not payload:
+                        selector.unregister(source)
+                        with suppress(OSError):
+                            key.data.shutdown(socket.SHUT_WR)
+                        continue
+                    key.data.sendall(payload)
+                except OSError:
+                    return
 
 
 class GitHubTunnel(socketserver.BaseRequestHandler):
@@ -25,32 +53,26 @@ class GitHubTunnel(socketserver.BaseRequestHandler):
         except OSError:
             self.request.sendall(b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n")
             return
-        with upstream, selectors.DefaultSelector() as selector:
+        with upstream:
             self.request.sendall(b"HTTP/1.1 200 Connection Established\r\n\r\n")
-            for connection in (self.request, upstream):
-                if connection.family in {socket.AF_INET, socket.AF_INET6}:
-                    connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-                connection.settimeout(30)
-            selector.register(self.request, selectors.EVENT_READ, upstream)
-            selector.register(upstream, selectors.EVENT_READ, self.request)
-            while selector.get_map():
-                events = selector.select(timeout=120)
-                if not events:
-                    return
-                for key, _ in events:
-                    source = key.fileobj
-                    if not isinstance(source, socket.socket):
-                        return
-                    try:
-                        payload = source.recv(65536)
-                        if not payload:
-                            selector.unregister(source)
-                            with suppress(OSError):
-                                key.data.shutdown(socket.SHUT_WR)
-                            continue
-                        key.data.sendall(payload)
-                    except OSError:
-                        return
+            relay_connections(self.request, upstream)
+
+
+class UnixPackageRelay(socketserver.BaseRequestHandler):
+    socket_path: Path
+
+    def handle(self) -> None:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as upstream:
+            upstream.settimeout(10)
+            try:
+                upstream.connect(str(self.socket_path))
+            except OSError:
+                with suppress(OSError):
+                    self.request.sendall(
+                        b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n\r\n"
+                    )
+                return
+            relay_connections(self.request, upstream)
 
 
 class TunnelServer(socketserver.ThreadingTCPServer):
@@ -83,4 +105,13 @@ class PackageTunnel(GitHubTunnel):
 
 def serve(port: int, *, packages: bool = False) -> None:
     with TunnelServer(("127.0.0.1", port), PackageTunnel if packages else GitHubTunnel) as server:
+        server.serve_forever()
+
+
+def serve_socket_relay(port: int, socket_path: Path) -> None:
+    class ConfiguredRelay(UnixPackageRelay):
+        pass
+
+    ConfiguredRelay.socket_path = socket_path
+    with TunnelServer(("127.0.0.1", port), ConfiguredRelay) as server:
         server.serve_forever()
