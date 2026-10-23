@@ -540,7 +540,17 @@ def test_source_build_freezes_wheels_and_original_lock(
 
 @pytest.mark.parametrize(
     "message",
-    ["fork: resource temporarily unavailable", "pthread_create failed", "failed to start shim"],
+    [
+        "fork: resource temporarily unavailable",
+        "pthread_create failed",
+        "failed to start shim",
+        "mkdir /tmp/containerd: no space left on device",
+        "pip install: [Errno 28] No space left on device",
+        "OCI runtime create failed: unable to retrieve OCI runtime error",
+        "failed to create shim task",
+        "disk quota exceeded",
+        "Cannot connect to the Docker daemon",
+    ],
 )
 def test_infrastructure_failures_keep_tasks_pending_past_attempt_limit(message: str) -> None:
     assert environment_failure_state(RuntimeError(message), 10, 3) == "pending"

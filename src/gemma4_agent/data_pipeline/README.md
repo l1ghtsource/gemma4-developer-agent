@@ -279,6 +279,14 @@ jobs when no slow job is eligible. Ready wheelhouses bypass package download slo
 included in the pending total and never count as accepted or rejected outcomes.
 `infrastructure_retry_pending` counts pending jobs restricted to the slow lane after
 repeated infrastructure failures. These jobs are retained for further repair.
+Disk-full, quota and Docker runtime creation failures also remain pending regardless
+of the task's attempt count. Before claiming tasks, workers share a bounded offline
+container creation/write probe, cached for 60 seconds. A Docker infrastructure failure
+pauses new claims until the probe recovers; in-flight jobs preserve their evidence.
+`docker-runtime.json` reports this gate. Set `GEMMA4_DOCKER_CONTROL_STORAGE` to the
+host filesystem containing the outer daemon's runtime metadata when it differs from
+the dataset filesystem. The gate requires 1 GiB free there in addition to the dataset
+capacity limit. This also covers a nested daemon whose writable root uses that disk.
 Package-network outages defer only unfinished environments; ready cached environments
 continue offline verification. A single health probe runs at a time, while other
 workers use its last result without waiting for the network probe lock.

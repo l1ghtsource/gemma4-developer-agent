@@ -20,13 +20,17 @@ from typing import Any
 from gemma4_agent.data_pipeline.collection import assert_no_competition_overlap, freeze
 from gemma4_agent.data_pipeline.curation import development_candidates
 from gemma4_agent.data_pipeline.dependency_budget import DependencyDeferred, dependency_budget
-from gemma4_agent.data_pipeline.dependency_errors import transient_dependency_failure
+from gemma4_agent.data_pipeline.dependency_errors import (
+    docker_infrastructure_failure,
+    transient_dependency_failure,
+)
 from gemma4_agent.data_pipeline.dependency_gate import (
     environment_implementation_hash,
     environment_inputs_hash,
     held_runtime_tasks,
     per_task_dependencies,
 )
+from gemma4_agent.data_pipeline.docker_health import DockerRuntime
 from gemma4_agent.data_pipeline.image_archive_store import compact_image_archive, shared_pointer
 from gemma4_agent.data_pipeline.models import (
     Candidate,
@@ -1101,6 +1105,12 @@ def run_mass(
         else:
             write_json(frozen, launch)
         network = PackageNetwork(proxy)
+        runtime = DockerRuntime(
+            python_image,
+            control_storage=Path(value)
+            if (value := os.environ.get("GEMMA4_DOCKER_CONTROL_STORAGE"))
+            else None,
+        )
         preferred_tasks = set()
         for path in (output / "environment-readiness/tasks").glob("*.json"):
             record = json.loads(path.read_text())
@@ -1152,6 +1162,9 @@ def run_mass(
                     return
                 if not wait_for_capacity(output, minimum_free_gib, stop_workers):
                     return
+                if not runtime.healthy():
+                    stop_workers.wait(timeout=10)
+                    continue
                 network_available = network.healthy()
                 held = held_runtime_tasks(output) if rolling_dependencies else set()
                 job = queue.claim(held, lane=lane, preferred_task_ids=preferred_tasks)
@@ -1234,6 +1247,16 @@ def run_mass(
                         / "internal-error.json",
                         {"error": detail},
                     )
+                if state == "pending":
+                    evidence = [detail]
+                    if detail == INFRASTRUCTURE_RETRY_DETAIL:
+                        evidence += [
+                            p.read_text(errors="replace")
+                            for pattern in ("build.log", "run.log")
+                            for p in root.rglob(pattern)
+                        ]
+                    if any(docker_infrastructure_failure(RuntimeError(text)) for text in evidence):
+                        runtime.invalidate("Docker infrastructure failure; see preserved task logs")
                 queue.finish(job["task_id"], state, path, detail)
                 print(
                     json.dumps(
@@ -1291,6 +1314,7 @@ def run_mass(
                         )
                     write_json(output / "status.json", report)
                     write_json(output / "package-network.json", network.report())
+                    write_json(output / "docker-runtime.json", runtime.report())
                     if maintenance is not None and maintenance.done():
                         if maintenance.exception() is not None:
                             write_json(
