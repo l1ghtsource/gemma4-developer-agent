@@ -1,0 +1,80 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-23_385_deepseek-task-quality-controls",
+  "parent_exp": "2026-10-23_384_deepseek-blind-effort-dev6",
+  "phase": "C",
+  "run_type": "dataset_build",
+  "eval_protocol": "none",
+  "split_id": "synthetic_task_quality_controls_v1",
+  "hypothesis": "The frozen private task reviewer accepts four well-specified symptom/API requests and detects eight explicit solution-disclosure, alignment and sufficiency defects with grounded exact citations.",
+  "single_change": "No candidate comparison; first actual DeepSeek semantic validation of the frozen new task-quality policy and wire.",
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "checkpoint_scope": "Local launch0909 weights, not refreshed1017 or hosted API equivalence",
+  "source_manifest_sha256": "0b36253feba8ee7595b584967da94b58fcabdb13883ad3ad90e4e8e518eff8b3",
+  "source_files": 289,
+  "source_git_commit": "e0fa6eb6",
+  "node_git_commit": "59ea5bc4c027114a8c9c6050e48311c6768434c8",
+  "node_dirty_diff_sha256": "f27978be6af057e065e208c7f22379c0c454259911538e68eb27b21588e04c05",
+  "task_ids_sha256": "c61376c23f161a103f1634718af93352ad0adc3da54e7d7ef1985d5a110d8288",
+  "dataset_sha256": "a7365413b0c015b07a3e712ba30536a6a6f09c8378cbada99975647fe463a674",
+  "targets_sha256": "bf71d4fcf94e9b83d9099446a7562824965b7af15cf015137de4627c0d272e4a",
+  "policy_sha256": "21d3eb1233a04b65780dfb095756d45346dc0eb837a6e5bff6b2e248e4332fbd",
+  "config_sha256": "daa24ddcd2d850d16240e8c3968d6880942c127e60b52cc2488676211604af55",
+  "technical_registration_sha256": "6fd1480bcc0c0f7f43ea4ed1d202114376214c5f3faf21cd4b2ee66cd1f1f0ae",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "effective_http_seed": null,
+  "paired_rng_claim": false,
+  "research_context": [
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Research/validation contract actually read"
+    },
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Research/validation contract actually read"
+    },
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Research/validation contract actually read"
+    },
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Research/validation contract actually read"
+    }
+  ],
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Private judge only; no solver/native/task program execution",
+  "effective_config": {
+    "temperature": 0.1,
+    "top_p": null,
+    "reasoning_effort": "low",
+    "max_completion_tokens_including_reasoning": 8192,
+    "context_tokens": 131072,
+    "response_format": "strict task-quality JSON schema; strict decoded limits unchanged",
+    "workers": 2,
+    "case_seconds": 900
+  },
+  "search_budget": {
+    "cases": 12,
+    "positive": 4,
+    "negative": 8,
+    "requests": 12,
+    "completion_upper_bound": 98304,
+    "controller_seconds": 6000,
+    "automatic_retry": false
+  },
+  "selection_rule": "Require all four positive cases to pass all four questions and all eight negatives to refuse the predeclared target; all cases structurally complete, cited, original-wire-bound and fully costed. No current task or trajectory admission follows from controls.",
+  "strict_future_69_30_is_separate": true,
+  "historical_records_unchanged": true,
+  "training_qualified": false,
+  "training_authorized": false,
+  "registered_at_utc": "2026-10-23T21:22:29.810983+00:00"
+}

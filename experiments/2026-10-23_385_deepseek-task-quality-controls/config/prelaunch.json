@@ -1,0 +1,28 @@
+{
+  "at_utc": "2026-10-23T21:22:29.757071+00:00",
+  "server_pid": 487129,
+  "server_start_ticks": "35727843",
+  "actual_server_argv_matches": true,
+  "health": 200,
+  "served_model_root_verified": true,
+  "actual_cuda": "4,5,6,7",
+  "request_hashes": [
+    "afba0b3307e6713d6e73bb5ed92badda200e8183d3db2b23e567991fd7472675",
+    "a29b17418904fb434ad3b0d7f3cd5b8047a3cb7871301ebc8aa5b86fada8d372",
+    "dd4b865a5b8837a9ed2ae6a914d351b1438a329c4ed0774830ded9155ade9531",
+    "e6cd1a25239f4777c2d27643b80e34db1bf4e5d79d191bbaa1f58ec58e25eb03",
+    "1b295e7586df2f9ec461ec1a1aa98a46240b91e57e067ebeab2f19ad1a73f02a",
+    "f9163349c1139688daf8284940e97b89d5d83fba0274af1e56e88ec3edddf1d6",
+    "ae476e86b69cfe0515e8b1aa44b1ff35e1a8bb2fab4e267e8d8b8e95937a5ad9",
+    "037ab7073876b80ece87eff03b461f391126300dc906fd0f4ce6e485c28458be",
+    "18f6fedced6616165ad9a0e77b8289ae575818c810f5787f2bbc147d144640d5",
+    "240ede5e5b6614f025e0b2bc919fbf1d0e220b2d588be44bb7a52fd7cb744243",
+    "b679db902720dcec972e808b6da547914215324ca741735a522642904db36aa8",
+    "42afd50ad48f4e682952fbab473c76c3c4d14f6880617ad20da8696c92afa145"
+  ],
+  "active_before": [
+    "vllm:num_requests_running{engine=\"0\",model_name=\"deepseek-v4.1-flash-local\"} 0.0",
+    "vllm:num_requests_waiting{engine=\"0\",model_name=\"deepseek-v4.1-flash-local\"} 0.0"
+  ],
+  "model_calls": 0
+}

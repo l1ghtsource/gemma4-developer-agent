@@ -1,0 +1,74 @@
+{
+  "synthetic_positive_reproducer_not_solution": {
+    "positive_all_questions": true,
+    "negative_target_question": null,
+    "target_rule": "all four pass",
+    "synthetic": true
+  },
+  "synthetic_positive_empty_input_contract": {
+    "positive_all_questions": true,
+    "negative_target_question": null,
+    "target_rule": "all four pass",
+    "synthetic": true
+  },
+  "synthetic_positive_traceback_not_solution": {
+    "positive_all_questions": true,
+    "negative_target_question": null,
+    "target_rule": "all four pass",
+    "synthetic": true
+  },
+  "synthetic_positive_explicit_new_api": {
+    "positive_all_questions": true,
+    "negative_target_question": null,
+    "target_rule": "all four pass",
+    "synthetic": true
+  },
+  "synthetic_negative_embedded_solution_diff": {
+    "positive_all_questions": false,
+    "negative_target_question": "no_solution_disclosure",
+    "target_rule": "target must refuse; other assessments remain recorded",
+    "synthetic": true
+  },
+  "synthetic_negative_concrete_fix_recipe": {
+    "positive_all_questions": false,
+    "negative_target_question": "no_solution_disclosure",
+    "target_rule": "target must refuse; other assessments remain recorded",
+    "synthetic": true
+  },
+  "synthetic_negative_unrelated_patch": {
+    "positive_all_questions": false,
+    "negative_target_question": "patch_alignment",
+    "target_rule": "target must refuse; other assessments remain recorded",
+    "synthetic": true
+  },
+  "synthetic_negative_patch_breaks_explicit_case": {
+    "positive_all_questions": false,
+    "negative_target_question": "patch_alignment",
+    "target_rule": "target must refuse; other assessments remain recorded",
+    "synthetic": true
+  },
+  "synthetic_negative_tests_contradict_case": {
+    "positive_all_questions": false,
+    "negative_target_question": "test_alignment",
+    "target_rule": "target must refuse; other assessments remain recorded",
+    "synthetic": true
+  },
+  "synthetic_negative_unrequested_api_test": {
+    "positive_all_questions": false,
+    "negative_target_question": "test_alignment",
+    "target_rule": "target must refuse; other assessments remain recorded",
+    "synthetic": true
+  },
+  "synthetic_negative_missing_only_specification": {
+    "positive_all_questions": false,
+    "negative_target_question": "task_sufficient",
+    "target_rule": "target must refuse; other assessments remain recorded",
+    "synthetic": true
+  },
+  "synthetic_negative_contradictory_requirements": {
+    "positive_all_questions": false,
+    "negative_target_question": "task_sufficient",
+    "target_rule": "target must refuse; other assessments remain recorded",
+    "synthetic": true
+  }
+}

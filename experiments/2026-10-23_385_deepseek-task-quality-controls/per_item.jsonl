@@ -1,0 +1,12 @@
+{"task_id": "synthetic_positive_reproducer_not_solution", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_positive_empty_input_contract", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_positive_traceback_not_solution", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_positive_explicit_new_api", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_negative_embedded_solution_diff", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_negative_concrete_fix_recipe", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_negative_unrelated_patch", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_negative_patch_breaks_explicit_case", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_negative_tests_contradict_case", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_negative_unrequested_api_test", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_negative_missing_only_specification", "replicate_id": 0, "status": "planned", "training_qualified": false}
+{"task_id": "synthetic_negative_contradictory_requirements", "replicate_id": 0, "status": "planned", "training_qualified": false}

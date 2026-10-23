@@ -1,0 +1,12 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-23_385_deepseek-task-quality-controls",
+  "status": "planned",
+  "incomplete": true,
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "derived": null,
+  "decision": "pending",
+  "decision_reason": null,
+  "task_admission_or_training_authorized_by_controls": false
+}
