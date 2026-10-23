@@ -119,6 +119,10 @@ The auditor computes quotation positions without asking the model to count chara
 offsets. Any refusal or uncertainty keeps the task outside the semantics-approved
 subset. Duplicate keys, repaired JSON, truncated answers, changed provider context
 or answer, unknown cost and repeat entry refuse. No issue or patch is rewritten.
+The serving grammar leaves quotation/explanation string lengths unconstrained so
+that ordinary JSON escapes remain representable. The unchanged strict decoded
+validator enforces the stated1–1600/1–2000 character bounds, including empty-string
+refusal. This transport distinction does not relax task admission or citation checks.
 
 The task ID is an accounting key outside semantic model inputs. The original full
 sources are retained without truncation; oversized evidence refuses before a call.

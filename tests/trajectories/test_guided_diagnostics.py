@@ -226,6 +226,47 @@ def test_unknown_usage_blocks_structural_success_and_native_check(
     assert all("Incomplete usage" in row["error"] for row in result["attempts"])
 
 
+@pytest.mark.parametrize("solver_error", [None, "Synthetic truncated original response"])
+def test_cleanup_failure_cannot_hide_original_solver_error_or_usage(
+    raw_diagnostic: SimpleNamespace,
+    monkeypatch: pytest.MonkeyPatch,
+    solver_error: str | None,
+) -> None:
+    raw_diagnostic.state.errors = [solver_error]
+
+    def stop_failure(self: Any, container: str) -> None:
+        raise RuntimeError("Synthetic owned-container removal still in progress")
+
+    monkeypatch.setattr(subject.NativeSandbox, "stop", stop_failure)
+    result = run_fixture(raw_diagnostic)
+    assert not result["complete_budget_native"]
+    assert not raw_diagnostic.state.verify_calls
+    for row in result["attempts"]:
+        assert row["solver_error"] == solver_error
+        assert row["usage_complete"] is True
+        assert "removal still in progress" in row["source_cleanup_error"]
+        assert row["native_checked"] is False
+
+
+def test_both_unexpected_source_failure_and_cleanup_failure_remain_visible(
+    raw_diagnostic: SimpleNamespace,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def rollout_failure(*args: Any, **kwargs: Any) -> Any:
+        raise ValueError("Synthetic source-stage failure")
+
+    def stop_failure(self: Any, container: str) -> None:
+        raise RuntimeError("Synthetic cleanup failure")
+
+    monkeypatch.setattr(subject, "public_rollout", rollout_failure)
+    monkeypatch.setattr(subject.NativeSandbox, "stop", stop_failure)
+    result = run_fixture(raw_diagnostic)
+    assert not result["complete_budget_native"]
+    assert not raw_diagnostic.state.verify_calls
+    assert all("source-stage failure" in row["source_stage_error"] for row in result["attempts"])
+    assert all("cleanup failure" in row["source_cleanup_error"] for row in result["attempts"])
+
+
 def test_mask_failure_is_retained_without_export_or_native_success(
     raw_diagnostic: SimpleNamespace,
 ) -> None:

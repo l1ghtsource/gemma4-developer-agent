@@ -243,6 +243,7 @@ async def diagnose_guided_native_task(
                 "attempt": attempt,
                 "complete_online_path": False,
                 "native_passed": False,
+                "native_checked": False,
             }
             result["attempts"].append(row)
             try:
@@ -373,10 +374,17 @@ async def diagnose_guided_native_task(
                             teaching_hint=hint,
                             **cap,
                         )
+                    row["solver_error"] = generated["error"]
+                    row["usage_complete"] = generated["provider"]["usage_complete"]
+                except Exception as exc:
+                    row["source_stage_error"] = f"{type(exc).__name__}: {exc}"
+                    raise
                 finally:
-                    await asyncio.to_thread(sandbox.stop, container)
-                row["solver_error"] = generated["error"]
-                row["usage_complete"] = generated["provider"]["usage_complete"]
+                    try:
+                        await asyncio.to_thread(sandbox.stop, container)
+                    except Exception as exc:
+                        row["source_cleanup_error"] = f"{type(exc).__name__}: {exc}"
+                        raise
                 check_provider_lineage(directory, generated["provider"])
                 if not generated["error"]:
                     messages = json.loads((directory / "messages.json").read_text())

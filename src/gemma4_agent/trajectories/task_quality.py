@@ -75,6 +75,14 @@ def task_quality_request(case: TaskQualityCase, policy: str) -> list[dict[str, s
     if not policy.strip():
         raise ValueError("Task judge policy is missing")
     schema = TaskQualityVerdict.model_json_schema()
+    # The installed grammar's length-bounded strings exclude JSON escapes.
+    # Keep these limits in the strict decoded validator, including empty strings.
+    for definition, field in [
+        ("TaskQualityAssessment", "explanation"),
+        ("TaskQualityQuote", "quote"),
+    ]:
+        wire_string = schema["$defs"][definition]["properties"][field]
+        del wire_string["minLength"], wire_string["maxLength"]
     assessment_schema = schema["$defs"]["TaskQualityAssessment"]
     positions = []
     for question in QUESTIONS:
@@ -88,6 +96,7 @@ def task_quality_request(case: TaskQualityCase, policy: str) -> list[dict[str, s
         "sources": case.sources(),
         "questions_in_required_order": QUESTIONS,
         "quotation_rule": "Quote an exact nonblank substring of the named original source",
+        "decoded_string_limits": {"explanation": [1, 2000], "quote": [1, 1600]},
         "output_schema": schema,
     }
     return [

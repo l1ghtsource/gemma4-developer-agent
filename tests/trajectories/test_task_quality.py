@@ -71,6 +71,36 @@ def test_task_id_is_not_a_semantic_model_input(case: TaskQualityCase) -> None:
     assert task_quality_request(case, "Policy") == task_quality_request(alias, "Policy")
 
 
+@pytest.mark.parametrize("ensure_ascii", [False, True])
+def test_escaped_original_quotes_survive_the_transport_schema_and_strict_decoder(
+    case: TaskQualityCase, verdict_data: dict[str, Any], ensure_ascii: bool
+) -> None:
+    payload = json.loads(task_quality_request(case, "Policy")[1]["content"])
+    definitions = payload["output_schema"]["$defs"]
+    for definition, field in [
+        ("TaskQualityAssessment", "explanation"),
+        ("TaskQualityQuote", "quote"),
+    ]:
+        assert "maxLength" not in definitions[definition]["properties"][field]
+    text = json.dumps(verdict_data, ensure_ascii=ensure_ascii)
+    parsed = parse_task_quality_verdict(text)
+    assert parsed.model_dump() == verdict_data
+    assert audit_task_quality_verdict(case, parsed)["citation_consistency_passed"] is True
+
+
+@pytest.mark.parametrize(
+    ("field", "length"), [("quote", 0), ("quote", 1601), ("explanation", 0), ("explanation", 2001)]
+)
+def test_wire_string_compatibility_preserves_decoded_length_refusals(
+    verdict_data: dict[str, Any], field: str, length: int
+) -> None:
+    assessment = verdict_data["assessments"][0]
+    target = assessment["evidence"][0] if field == "quote" else assessment
+    target[field] = "x" * length
+    with pytest.raises(ValidationError):
+        parse_task_quality_verdict(json.dumps(verdict_data))
+
+
 def test_unicode_evidence_is_located_in_the_original_source(
     case: TaskQualityCase, verdict_data: dict[str, Any]
 ) -> None:
