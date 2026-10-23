@@ -108,6 +108,37 @@ Future admission still requires the already approved69 factual/30 public critic
 contract and all eligibility, expert, rights, provenance, native, replay and
 encoding gates. A successful pilot cannot waive them.
 
+### Private task-quality review
+
+[task_quality.py](task_quality.py) and [its policy](prompts/task_quality.md) review
+the complete original issue, production diff and withheld test diff privately.
+Four ordered assessments cover solution disclosure, patch alignment, test alignment
+and task sufficiency. Every assessment preserves its original explanation and exact
+source quotations; passing alignment requires both the issue and the relevant diff.
+The auditor computes quotation positions without asking the model to count character
+offsets. Any refusal or uncertainty keeps the task outside the semantics-approved
+subset. Duplicate keys, repaired JSON, truncated answers, changed provider context
+or answer, unknown cost and repeat entry refuse. No issue or patch is rewritten.
+
+The task ID is an accounting key outside semantic model inputs. The original full
+sources are retained without truncation; oversized evidence refuses before a call.
+All judge inputs, reasoning, answers and private patches remain separate from the
+blind actor. Passing citations proves consistency only: a deliberately wrong mock
+judgment can pass those checks. Native execution, license/provenance, benchmark
+isolation, task deduplication, useful trajectories and eventual Gemma improvement
+remain independent. Existing negative task reviews are exclusions, not candidates
+for automatic relabeling. The native source release remains immutable; new review
+records and source bindings belong to a separately registered collection study.
+
+`python -m scripts.trajectories.task_quality_study --registration REGISTRATION`
+enters one frozen private cohort once, with one request per case, at most two judge
+workers and explicit case deadlines. All direct inputs, case IDs and candidate
+bindings must match; identical causal contexts with different accounting IDs are
+refused before calls. Technical failures retain their original provider journals
+and do not cause a retry or stop other cases. The report separates semantic passes
+from technical failures and complete cost. A calibration purpose cannot establish
+training-task or trajectory admission.
+
 ## Natural online reasoning candidate
 
 The2026-10-14 candidate addresses observed version7 errors: unavailable-prefix model

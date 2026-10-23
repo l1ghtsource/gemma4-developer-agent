@@ -108,6 +108,25 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+On2026-10-23 the human expanded the collection objective to the mined native corpus
+and permitted teammate training tasks, with DeepSeek task-quality judging and
+bounded comparisons of collection methods. Continue until a useful fresh corpus
+and measured student improvement are established. First freeze a combined source
+catalog, retain existing negative reviews, exclude protected evaluation owners and
+components, deduplicate, and reserve evaluation data before teacher generation.
+The native publisher currently has a2847-task verified subset; that dated count is
+not a semantic approval or a final corpus size. The new private
+[task reviewer](../../src/gemma4_agent/trajectories/task_quality.py) separately checks
+solution disclosure, issue/patch alignment, issue/test alignment and task sufficiency.
+Its quoted evidence and provider record must match original sources. The judge
+does not establish native correctness, benchmark isolation or student benefit.
+Its engineering controls are distinct from a future actual model comparison.
+Experiment384 continues under its original frozen twelve-outcome registration;
+this expanded objective does not alter that pilot or promote old records. New
+collections and method comparisons require fresh registrations and actual audits.
+Training is a later stage after fresh qualified data and its applicable authority;
+the improvement claim requires matched execution evaluation, not training loss.
+
 On2026-10-22 the human resumed bounded teacher research and requested DeepSeek
 instead of GLM for all active teacher roles. The current engineering branch is
 the [explicit DeepSeek provider and blind native pilot](../../src/gemma4_agent/trajectories/README.md#active-deepseek-migration).
@@ -128,8 +147,8 @@ audited before interpreting results. No fresh DeepSeek task result or training
 benefit is claimed at launch. Preserve full native reasoning,
 actual SDK observations, source budgets, costs, replay, masks/final and all quality
 refusals. Do not resume old jobs, promote quarantined records or infer training
-readiness from a provider migration. This authorization does not launch1000 tasks
-or authorize SFT, publishing or submission. The local50-task findings below remain
+readiness from a provider migration. The initial pilot authorization does not itself
+authorize SFT, publishing or submission. The local50-task findings below remain
 measured evidence; no new DeepSeek quality/yield or Gemma gain is claimed.
 
 On2026-10-18 the user paused the server pipeline, then explicitly authorized a new
