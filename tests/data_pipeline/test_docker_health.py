@@ -6,6 +6,32 @@ from types import SimpleNamespace
 import pytest
 
 from gemma4_agent.data_pipeline import docker_health
+from gemma4_agent.data_pipeline.dependency_errors import docker_infrastructure_failure
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("docker: Error response from daemon: read-only file system", True),
+        ("OCI runtime create failed: read-only file system", True),
+        ("pip install: [Errno 28] No space left on device", True),
+        ("OpenBLAS pthread_create failed", True),
+        (
+            "UserWarning: Could not create /usr/local/share/solara/cdn due to "
+            "[Errno 30] Read-only file system. Automatically disable assets proxy.\n"
+            "TypeError: Starlette.__init__() got an unexpected keyword argument 'on_startup'",
+            False,
+        ),
+        (
+            "Failed to fetch remote model cost map; falling back to local backup.\n"
+            "ModuleNotFoundError: No module named 'project.new_api'",
+            False,
+        ),
+        ("Test timed out waiting for an external service", False),
+    ],
+)
+def test_offline_test_warnings_do_not_invalidate_shared_docker(text: str, expected: bool) -> None:
+    assert docker_infrastructure_failure(RuntimeError(text)) == expected
 
 
 def test_control_storage_prevents_claims_even_when_dataset_storage_has_room(

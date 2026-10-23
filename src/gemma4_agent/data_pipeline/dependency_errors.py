@@ -1,16 +1,21 @@
 def docker_infrastructure_failure(error: Exception) -> bool:
     message = str(error).lower()
-    return any(
+    return (
+        "read-only file system" in message
+        and ("error response from daemon" in message or "oci runtime" in message)
+    ) or any(
         marker in message
         for marker in (
             "no space left on device",
             "disk quota exceeded",
-            "read-only file system",
             "failed to create shim task",
             "failed to start shim",
             "oci runtime create failed",
             "cannot connect to the docker daemon",
             "error during connect:",
+            "resource temporarily unavailable",
+            "pthread_create failed",
+            "failed to create new os thread",
         )
     )
 

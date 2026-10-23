@@ -918,8 +918,7 @@ def process_job(
     if stage_environment_failure(record):
         transient_logs = list(root.rglob("build.log")) + list(root.rglob("run.log"))
         if any(
-            environment_failure_state(RuntimeError(path.read_text(errors="replace")), 1, 1)
-            == "pending"
+            docker_infrastructure_failure(RuntimeError(path.read_text(errors="replace")))
             for path in transient_logs
         ):
             return (

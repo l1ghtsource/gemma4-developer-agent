@@ -287,6 +287,9 @@ pauses new claims until the probe recovers; in-flight jobs preserve their eviden
 host filesystem containing the outer daemon's runtime metadata when it differs from
 the dataset filesystem. The gate requires 1 GiB free there in addition to the dataset
 capacity limit. This also covers a nested daemon whose writable root uses that disk.
+Offline stage logs trigger shared infrastructure retries only for runtime/storage
+failures. Application network fallbacks and warnings about the verifier's deliberately
+read-only filesystem do not hide dependency or test errors behind transient retries.
 Package-network outages defer only unfinished environments; ready cached environments
 continue offline verification. A single health probe runs at a time, while other
 workers use its last result without waiting for the network probe lock.
