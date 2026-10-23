@@ -11,6 +11,7 @@ from gemma4_agent.trajectories.process_graph_evidence import (
     graph_assessment_schema,
     resolve_graph_evidence,
 )
+from gemma4_agent.trajectories.teacher_protocol import teacher_options
 
 ACTOR_FACTORY_LIMIT = 24576
 PRIVATE_FACTORY_LIMIT = 32768
@@ -172,7 +173,7 @@ def private_graph_request(
         "temperature": 0.1,
         "max_tokens": ceiling,
         "stream": False,
-        "chat_template_kwargs": {"reasoning_effort": "low"},
+        **teacher_options(config, "low"),
         "response_format": {
             "type": "json_schema",
             "json_schema": {

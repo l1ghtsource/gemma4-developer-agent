@@ -2,7 +2,6 @@ import asyncio
 import gzip
 import json
 import time
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -11,11 +10,20 @@ import httpx
 from gemma4_agent.trajectories.compression import fit_request
 from gemma4_agent.trajectories.contracts import write_json
 from gemma4_agent.trajectories.structured import stage_response_format
+from gemma4_agent.trajectories.teacher_protocol import (
+    teacher_api_key,
+    teacher_options,
+    teacher_request_tokens,
+)
 
 
 class CapturedClient(httpx.AsyncClient):
     def __init__(
-        self, capture: "ProviderCapture", *, transport: httpx.AsyncBaseTransport | None = None
+        self,
+        capture: "ProviderCapture",
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         self.capture = capture
         super().__init__(
@@ -24,6 +32,7 @@ class CapturedClient(httpx.AsyncClient):
             trust_env=False,
             limits=httpx.Limits(max_keepalive_connections=0),
             transport=transport,
+            headers=headers,
         )
 
     async def send(self, request: httpx.Request, **kwargs: Any) -> httpx.Response:
@@ -112,8 +121,18 @@ class ProviderCapture:
                 )
                 for row in usage
             ),
-            "pricing": "Local inference: tokens and wall seconds recorded; no assumed API price",
+            "pricing": "Provider tokens and wall seconds recorded; no assumed API price",
         }
+
+
+def teacher_client(capture: ProviderCapture, config: Any) -> httpx.AsyncClient:
+    """Attach an explicitly configured credential without capturing request headers."""
+    key = teacher_api_key(config)
+    return (
+        CapturedClient(capture, headers={"Authorization": "Bearer " + key})
+        if key
+        else capture.client()
+    )
 
 
 async def compress(
@@ -124,22 +143,19 @@ async def compress(
 
         tokenizer = AutoTokenizer.from_pretrained(config.teacher_tokenizer, local_files_only=True)
         if tokenizer is None:
-            raise ValueError("GLM tokenizer could not be loaded")
+            raise ValueError("Teacher tokenizer could not be loaded")
 
         def count_tokens(messages: list[dict[str, str]]) -> int:
-            encoded = tokenizer.apply_chat_template(
-                messages, tokenize=True, add_generation_prompt=True, reasoning_effort="max"
+            return teacher_request_tokens(
+                config, tokenizer, {"messages": messages, **teacher_options(config, "max")}
             )
-            if isinstance(encoded, Mapping):
-                encoded = encoded["input_ids"]
-            return len(encoded)
 
         request = fit_request(request, count_tokens, config.teacher_context_tokens - 16384 - 8192)
         (directory / "effective_compression_request.json").write_text(
             json.dumps(request, ensure_ascii=False)
         )
     capture = ProviderCapture(directory)
-    async with capture.client() as client:
+    async with teacher_client(capture, config) as client:
         response = await client.post(
             config.endpoint + "/chat/completions",
             json={
@@ -148,7 +164,7 @@ async def compress(
                 "temperature": 0.2,
                 "max_tokens": 16384,
                 "stream": False,
-                "chat_template_kwargs": {"reasoning_effort": "max"},
+                **teacher_options(config, "max"),
             },
         )
         response.raise_for_status()
@@ -173,19 +189,16 @@ async def structured_call(
     tokenizer = AutoTokenizer.from_pretrained(config.teacher_tokenizer, local_files_only=True)
     if tokenizer is None:
         raise ValueError("Teacher tokenizer could not be loaded")
-    encoded = tokenizer.apply_chat_template(
-        messages,
-        tokenize=True,
-        add_generation_prompt=True,
-        reasoning_effort=config.planner_reasoning_effort,
+    count = teacher_request_tokens(
+        config,
+        tokenizer,
+        {"messages": messages, **teacher_options(config, config.planner_reasoning_effort)},
     )
-    if isinstance(encoded, Mapping):
-        encoded = encoded["input_ids"]
-    if len(encoded) + config.planner_output_tokens + 1024 > config.teacher_context_tokens:
+    if count + config.planner_output_tokens + 1024 > config.teacher_context_tokens:
         raise ValueError("Complete stage evidence exceeds teacher context; no records were dropped")
     (directory / "effective_request.json").write_text(json.dumps(messages, ensure_ascii=False))
     capture = ProviderCapture(directory)
-    async with capture.client() as client:
+    async with teacher_client(capture, config) as client:
         response = await client.post(
             config.endpoint + "/chat/completions",
             json={
@@ -194,7 +207,7 @@ async def structured_call(
                 "temperature": 0.1,
                 "max_tokens": config.planner_output_tokens,
                 "stream": False,
-                "chat_template_kwargs": {"reasoning_effort": config.planner_reasoning_effort},
+                **teacher_options(config, config.planner_reasoning_effort),
                 "response_format": stage_response_format(config, messages),
             },
         )

@@ -1,0 +1,50 @@
+{
+  "outcomes": [
+    {
+      "instance_id": "django-commons__django-cookie-consent-122",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "reasons": [],
+      "result_sha256": "72a8ecf8bbf42363736cd383f3cbd6034a935576ae66dd6a4eba9c4c0bbfb768"
+    },
+    {
+      "instance_id": "websocket-client__websocket-client-1063",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "reasons": [],
+      "result_sha256": "25421fbd1881bc667fb2fbc599af6c75d3df01c38dc93ade2e8192da5bc271df"
+    },
+    {
+      "instance_id": "tirth8205__code-review-graph-754",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "reasons": [],
+      "result_sha256": "469352b2169d34438ae7f9f9281c72880e0133f4de0cfeb9428b8c99d3f46dc7"
+    },
+    {
+      "instance_id": "Python-roborock__python-roborock-968",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "reasons": [],
+      "result_sha256": "08d1c02bbbd6d199cf08728520d6058fe7df2046fe9bff8feca636e51d7e7f24"
+    },
+    {
+      "instance_id": "guardrails-ai__guardrails-1403",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "reasons": [],
+      "result_sha256": "f548ef30ac809ca6cefe9da3663045f36dca776f0054ab3cbc67a13207861aa9"
+    },
+    {
+      "instance_id": "calibrain__shelfmark-1309",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "reasons": [],
+      "result_sha256": "9d8fcad8f1d2cadb988120065e7c86459e670559ec2a509d6ce56410d536db32"
+    }
+  ],
+  "all_healthy": true,
+  "model_calls": 0,
+  "training_qualified": false,
+  "source_pins_unchanged": true
+}

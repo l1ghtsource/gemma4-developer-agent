@@ -1,7 +1,6 @@
 import asyncio
 import gzip
 import json
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +16,7 @@ from gemma4_agent.trajectories.natural import (
     natural_student_messages,
     public_tool_declarations,
 )
-from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.public_curation import (
     PublicCurationLedger,
     audit_curation_requests,
@@ -28,6 +27,7 @@ from gemma4_agent.trajectories.public_curation import (
     record_curation_result,
 )
 from gemma4_agent.trajectories.sandbox import NativeSandbox
+from gemma4_agent.trajectories.teacher_protocol import teacher_request_tokens
 from gemma4_agent.trajectories.teaching_handoff_rollout import require_handoff_budgets
 from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint
 
@@ -40,7 +40,7 @@ def check_curation_request_room(
     teacher_tokenizer: Any,
     seconds: float,
 ) -> None:
-    """Count complete student prefixes and actual GLM requests without changing either."""
+    """Count complete student prefixes and local teacher serializations without changing either."""
     view = curation_view(ledger)
     student, _ = natural_student_messages(view.messages)
     measured = check_limits(tokenizer, student, ledger.public_tools, config.student, seconds)
@@ -52,17 +52,9 @@ def check_curation_request_room(
         for message in actual
         for call in message.get("tool_calls", [])
     ):
-        raise ValueError("GLM counting requires complete object tool arguments")
-    encoded = teacher_tokenizer.apply_chat_template(
-        actual,
-        tools=request.get("tools"),
-        tokenize=True,
-        add_generation_prompt=True,
-        reasoning_effort=request["chat_template_kwargs"]["reasoning_effort"],
-    )
-    if isinstance(encoded, Mapping):
-        encoded = encoded["input_ids"]
-    if len(encoded) + request["max_tokens"] > config.teacher_context_tokens:
+        raise ValueError("Teacher counting requires complete object tool arguments")
+    count = teacher_request_tokens(config, teacher_tokenizer, request)
+    if count + request["max_tokens"] > config.teacher_context_tokens:
         raise ValueError("Curation actual teacher request exceeds its complete context cap")
 
 
@@ -139,7 +131,10 @@ async def public_curation_rollout(
     seconds = 0.0
     error = None
     try:
-        async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
+        async with (
+            teacher_client(capture, config) as client,
+            asyncio.timeout(settings.attempt_seconds),
+        ):
             while curation_view(ledger).phase != "finished":
                 before = curation_view(ledger)
                 if before.phase == "rejected":

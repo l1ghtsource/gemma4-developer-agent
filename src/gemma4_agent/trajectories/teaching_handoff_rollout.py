@@ -1,7 +1,6 @@
 import asyncio
 import gzip
 import json
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -17,8 +16,9 @@ from gemma4_agent.trajectories.natural import (
     natural_student_messages,
     public_tool_declarations,
 )
-from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.sandbox import NativeSandbox
+from gemma4_agent.trajectories.teacher_protocol import teacher_request_tokens
 from gemma4_agent.trajectories.teaching_handoff import (
     HandoffLedger,
     HandoffSourceMethod,
@@ -67,7 +67,7 @@ def check_handoff_request_room(
         or measured["generated_tokens"] + 2048 > 8192
     ):
         raise ValueError("Handoff public continuation reserve does not fit the student prefix")
-    # The OpenAI server parses valid JSON-object arguments before rendering GLM's
+    # The OpenAI server parses valid JSON-object arguments before rendering the teacher's
     # mapping-based template. Count a deep copy; retain the original HTTP request.
     teacher_messages = gemma_messages(request["messages"])
     if any(
@@ -75,17 +75,9 @@ def check_handoff_request_room(
         for message in teacher_messages
         for call in message.get("tool_calls", [])
     ):
-        raise ValueError("GLM counting requires complete object tool arguments")
-    encoded = teacher_tokenizer.apply_chat_template(
-        teacher_messages,
-        tools=request.get("tools"),
-        tokenize=True,
-        add_generation_prompt=True,
-        reasoning_effort=request["chat_template_kwargs"]["reasoning_effort"],
-    )
-    if isinstance(encoded, Mapping):
-        encoded = encoded["input_ids"]
-    if len(encoded) + request["max_tokens"] > config.teacher_context_tokens:
+        raise ValueError("Teacher counting requires complete object tool arguments")
+    count = teacher_request_tokens(config, teacher_tokenizer, request)
+    if count + request["max_tokens"] > config.teacher_context_tokens:
         raise ValueError("Handoff actual teacher request exceeds the complete context cap")
 
 
@@ -143,7 +135,10 @@ async def handoff_rollout(
     seconds = 0.0
     error = None
     try:
-        async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
+        async with (
+            teacher_client(capture, config) as client,
+            asyncio.timeout(settings.attempt_seconds),
+        ):
             while not handoff_view(ledger).finished:
                 before = handoff_view(ledger)
                 request = handoff_request(config, settings, ledger)

@@ -71,6 +71,12 @@ class CollectionConfig(StrictRecord):
     compaction_retention: int = Field(default=8, ge=1)
     model: str = "glm-5-3-flash"
     endpoint: str = "http://127.0.0.1:9590/v1"
+    teacher_protocol: Literal["glm_vllm", "deepseek_api", "deepseek_relay", "deepseek_vllm"] = (
+        "glm_vllm"
+    )
+    teacher_api_key_env: str | None = Field(default=None, pattern=r"^[A-Z_][A-Z0-9_]*$")
+    teacher_encoding_path: str | None = None
+    teacher_encoding_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     docker_host: str
     gemma_tokenizer: str
     student: StudentLimits = Field(default_factory=StudentLimits)

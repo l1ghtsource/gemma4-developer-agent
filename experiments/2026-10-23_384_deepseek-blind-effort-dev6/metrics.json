@@ -1,0 +1,21 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-23_384_deepseek-blind-effort-dev6",
+  "status": "running",
+  "incomplete": true,
+  "started_at_utc": "2026-10-23T18:44:12.955768+00:00",
+  "finished_at_utc": null,
+  "completed_task_arm_outcomes": null,
+  "source_counts": null,
+  "quality_counts": null,
+  "cost": null,
+  "decision": "pending",
+  "training_qualified_records": 0,
+  "no_sft_export": true,
+  "no_later_promotion": true,
+  "actual_started_report_sha256": "9605b7ffe786019d9d6409bf1e71b702b27d936b74441f0bb2c31b526b7637ba",
+  "controller_pid": 3421147,
+  "controller_start_ticks": "35048798",
+  "technical_registration_sha256": "5ffba257172ccaab22704d81a419f869359df14243eaa98656f0609e539f21fc",
+  "initial_public_messages_equal": true
+}

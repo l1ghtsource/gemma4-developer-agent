@@ -1,0 +1,1167 @@
+diff --git a/about_task/gpt_research/deep-research-report.md b/about_task/gpt_research/deep-research-report.md
+index 143b8909..098e2be0 100644
+--- a/about_task/gpt_research/deep-research-report.md
++++ b/about_task/gpt_research/deep-research-report.md
+@@ -108,9 +108,26 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
+ 
+ ## Current completion status
+ 
++On2026-10-22 the human resumed bounded teacher research and requested DeepSeek
++instead of GLM for all active teacher roles. The current engineering branch is
++the [explicit DeepSeek provider and blind native pilot](../../src/gemma4_agent/trajectories/README.md#active-deepseek-migration).
++Actual node access is restored. The local V4.1 provider profile preserves native
++reasoning and uses the pinned actual serving encoder. The new CPU proof matches
++six complete initial/tool-history/final request counts to the installed vLLM
++wrapper; it establishes technical serialization only. The restored model shards
++now match their original upstream hashes. No fresh DeepSeek model outcome is
++measured. Complete task-independent image/test health, obtain available serving
++GPUs, verify an actual tool/thinking round trip, and register one fresh
++fixed pilot of at most six tasks before generation. Preserve full native reasoning,
++actual SDK observations, source budgets, costs, replay, masks/final and all quality
++refusals. Do not resume old jobs, promote quarantined records or infer training
++readiness from a provider migration. This authorization does not launch1000 tasks
++or authorize SFT, publishing or submission. The local50-task findings below remain
++measured evidence; no new DeepSeek quality/yield or Gemma gain is claimed.
++
+ On2026-10-18 the user paused the server pipeline, then explicitly authorized a new
+ local Codex-subagent experiment on50 permitted public development tasks while the
+-server is unavailable. This is the current branch. The older pipeline and its
++server was unavailable. That local branch is closed. The older pipeline and its
+ unfinished manual reviews remain paused; the heartbeat is not resumed. Select the
+ fixed cohort without outcome labels, start fresh isolated solver histories, keep
+ reference patches and withheld tests evaluator-only, and execute actual tools in
+diff --git a/scripts/trajectories/collect.py b/scripts/trajectories/collect.py
+index e739f9a2..947f1a1d 100644
+--- a/scripts/trajectories/collect.py
++++ b/scripts/trajectories/collect.py
+@@ -10,7 +10,7 @@ from gemma4_agent.trajectories.pipeline import export, run_collection
+ 
+ def main() -> None:
+     parser = argparse.ArgumentParser(
+-        description="Freeze, collect, replay and export verified GLM teacher trajectories"
++        description="Freeze, collect, replay and export verified legacy teacher trajectories"
+     )
+     parser.add_argument("action", choices=["prepare", "revise", "run", "export", "audit"])
+     parser.add_argument("--output", type=Path, required=True)
+diff --git a/src/gemma4_agent/trajectories/README.md b/src/gemma4_agent/trajectories/README.md
+index 5ff32a4d..a9394799 100644
+--- a/src/gemma4_agent/trajectories/README.md
++++ b/src/gemma4_agent/trajectories/README.md
+@@ -1,5 +1,113 @@
+ # Verified teacher trajectory factory
+ 
++## Active DeepSeek migration
++
++The2026-10-22 human request resumes bounded teacher research with DeepSeek. New
++collections use `deepseek_collection_config` in [teacher_endpoint.py](teacher_endpoint.py),
++not the legacy GLM defaults in `CollectionConfig`. Historical packs, requests and
++records retain their original models and gates. Gemma remains the student.
++
++[teacher_protocol.py](teacher_protocol.py) supplies explicit model/thinking controls
++to direct generation, structured judges, planners, private selectors and their
++auditors. `deepseek_api` sends `thinking.type=enabled` and the requested effort;
++`deepseek_relay` selects the discovered `deepseek-flash-low|high|max` aliases.
++`deepseek_vllm` uses the explicit local served model with thinking enabled,
++the requested effort and `drop_thinking=false`. It requires both the path and
++SHA256 of the actual serving encoder. Its complete request counter uses that
++encoder; the separate CPU proof compares initial, tool-history and final contexts
++against the installed vLLM V4.1 tokenizer wrapper at low and high effort.
++The separate internal gateway relay is not interchangeable with this profile.
++Unverified aliases and unsupported settings must fail; never fall back to GLM.
++API credentials are resolved from an explicitly named environment variable and
++excluded from configs and captured request headers. API prices are not inferred.
++
++The direct public rollout preserves original native `reasoning_content` between
++requests. Conflicting native fields refuse; JSON explanations, final prose and
++posthoc annotations cannot replace missing reasoning. Final DeepSeek requests
++retain tool declarations with `tool_choice=none` to preserve the thinking context
++while forbidding another action. This follows the
++[DeepSeek tool/thinking contract](https://api-docs.deepseek.com/guides/thinking_mode/).
++The direct API ignores requested temperature in thinking mode; this does not
++describe the local vLLM profile. No paired-randomness comparison is claimed. The local
++[V4.1 encoding reference](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/encoding/README.md)
++supports full tool history. Local tokenizer counts are a context estimate, not
++authenticated API prompt bytes. Local serving requires the explicitly pinned
++serving encoder rather than assuming the Hugging Face template is equivalent.
++Full original provider usage remains mandatory. Model-weight integrity, actual
++tool/thinking round trips and task-independent environment health are separate
++preconditions; tokenizer CPU controls do not establish semantic trajectory quality.
++
++The [blind native pilot](blind_teacher_diagnostics.py) permits the first one to six
++fixed source-order tasks, at most two attempts each and two global workers. The
++actor sees only its complete public issue/policy/history and real SDK results;
++the production reference and withheld tests remain evaluator-only. It reuses
++the existing NativeSandbox, unchanged student32768/8192/60/360 limits, minimum64
++genuine native thinking tokens, selected source completion cap8192, real final
++106+newline107, observation masks and separate fresh replay/native/public/factual
++checks. First complete budget/native source selection precedes quality review.
++Every pilot record stays quarantined without SFT export or later promotion.
++Task-independent image/test health must be established before registration and
++generation, using the corrected dependency and functional-failure profiles from
++the local pilot follow-up. Native-positive partial paths remain partial.
++
++CLI: `python -m scripts.trajectories.teacher_endpoint --config CONFIG --output NEW_PROBE`
++performs model discovery only. Discovery does not prove reasoning, model weights,
++semantic quality or student benefit. Then a new registered pilot can use
++`python -m scripts.trajectories.blind_teacher_diagnostics --root ROOT --output NEW_STUDY --policies POLICIES`.
++The historical ADK/compaction collector and GLM process-ID campaign explicitly
++refuse DeepSeek; their reasoning preservation has not been established. Do not
++launch them by substituting a model name. Full factory admission, strict critic
++readiness, fresh qualified collection and later training authority remain separate.
++
++### Fresh DeepSeek collection design
++
++The primary candidate is blind execution-verified distillation: a strong teacher
++starts from the original public issue and clean base, uses the actual student SDK,
++and generates its own reasoning, actions, checks and final online. Production
++references and withheld tests remain private evaluator inputs. This follows the
++execution-grounded collection principle studied in
++[SWE-Gym](https://arxiv.org/abs/2412.21139); its published scores are not a forecast
++for Gemma or this harness.
++
++The inspected teammate collector adds useful sampling and export controls: group
++tasks by measured student success frequency, spend bounded additional attempts on
++difficult useful cases, retain exact provider journals, deduplicate solutions and
++check the student serialization. Its source inspection is technical evidence,
++not an independent reproduction of its results. Raw teammate trajectories and
++held-out feedback are not imported. Ordinary content is not merged into native
++reasoning, and no thought is written after observing an already completed solution.
++
++| Stage | Required evidence | Result |
++|---|---|---|
++| Environment health | Frozen base failure, clean gold, stable repeated private checks | Healthy task mask before generation |
++| Blind teacher pilot | Fresh exact-base attempts, original native reasoning and real SDK events | Complete, partial and failed paths separately |
++| Student feasibility | Complete32768 sequence,8192 generated including thinking/arguments/final,60 turns/tools,360 fitted seconds | No truncation or posthoc compression |
++| Verification | Fresh unchanged-action replay, repeated native patch checks, provenance, masks and real final106+newline107 | Correct patch and technically usable path separately |
++| Semantic review | Whole visible contexts, useful diagnosis/check/correction, public/factual gates and disagreements | No unsupported claims silently accepted or refusals relabelled |
++| Future qualified collection | Chosen measured method, strict critic readiness, eligibility/expert/rights gates, new generation | Fresh useful records; pilot quarantine remains permanent |
++| Later student experiment | Separately authorized LoRA and matched held-out execution | Actual Gemma benefit, not teacher solve rate |
++
++Compare reasoning effort under the same selected token budget before choosing
++the collection setting: more teacher thinking may improve correctness but leave
++too little budget for investigation and checks. Pilot success is measured as
++verified useful paths per task and factory cost, with every failure retained.
++Later sampling can emphasize student-rare and student-unsolved tasks and distinct
++solutions, while balancing repositories and task families. No quota or yield is
++assumed from a six-task diagnostic.
++
++A separate future recovery branch can ask the teacher to continue from actual
++student states freshly generated under that branch's own registration. Historical
++quarantined traces are not new model inputs. Original student mistakes remain
++context; newly generated teacher
++reasoning/actions and their actual continuation are distinct targets. This is a
++[DAgger-style](https://arxiv.org/abs/1011.0686) distribution-matching candidate,
++not implemented or qualified by inspecting another exporter. A locally sensible
++teacher move whose continuation fails is not a verified solving trajectory.
++Recovery requires its own frozen state-selection protocol and bounded comparison.
++Future admission still requires the already approved69 factual/30 public critic
++contract and all eligibility, expert, rights, provenance, native, replay and
++encoding gates. A successful pilot cannot waive them.
++
+ ## Natural online reasoning candidate
+ 
+ The2026-10-14 candidate addresses observed version7 errors: unavailable-prefix model
+diff --git a/src/gemma4_agent/trajectories/action_guidance.py b/src/gemma4_agent/trajectories/action_guidance.py
+index a5512175..15658cb7 100644
+--- a/src/gemma4_agent/trajectories/action_guidance.py
++++ b/src/gemma4_agent/trajectories/action_guidance.py
+@@ -22,6 +22,7 @@ from gemma4_agent.trajectories.natural import (
+     public_generation_request,
+     public_prefix,
+ )
++from gemma4_agent.trajectories.teacher_protocol import teacher_options
+ from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, require_hint_task
+ 
+ GUIDE_COMPLETION_LIMIT = 16384
+@@ -403,7 +404,7 @@ def guidance_request(
+             "temperature": 0.1,
+             "max_tokens": min(2048, remaining),
+             "stream": False,
+-            "chat_template_kwargs": {"reasoning_effort": "low"},
++            **teacher_options(config, "low"),
+         }
+         if ledger.schema_version == "json_action_guidance_v1":
+             request.pop("tools")
+diff --git a/src/gemma4_agent/trajectories/action_guidance_rollout.py b/src/gemma4_agent/trajectories/action_guidance_rollout.py
+index f6016400..ce916f77 100644
+--- a/src/gemma4_agent/trajectories/action_guidance_rollout.py
++++ b/src/gemma4_agent/trajectories/action_guidance_rollout.py
+@@ -1,7 +1,6 @@
+ import asyncio
+ import gzip
+ import json
+-from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -27,8 +26,9 @@ from gemma4_agent.trajectories.natural import (
+     natural_student_messages,
+     public_tool_declarations,
+ )
+-from gemma4_agent.trajectories.provider import ProviderCapture
++from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
+ from gemma4_agent.trajectories.sandbox import NativeSandbox
++from gemma4_agent.trajectories.teacher_protocol import teacher_request_tokens
+ from gemma4_agent.trajectories.teaching_handoff_rollout import require_handoff_budgets
+ from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint
+ 
+@@ -53,17 +53,9 @@ def check_guidance_request_room(
+         for m in teacher_messages
+         for c in m.get("tool_calls", [])
+     ):
+-        raise ValueError("Guidance GLM counting requires complete object arguments")
+-    encoded = teacher_tokenizer.apply_chat_template(
+-        teacher_messages,
+-        tools=request.get("tools"),
+-        tokenize=True,
+-        add_generation_prompt=True,
+-        reasoning_effort=request["chat_template_kwargs"]["reasoning_effort"],
+-    )
+-    if isinstance(encoded, Mapping):
+-        encoded = encoded["input_ids"]
+-    if len(encoded) + request["max_tokens"] > config.teacher_context_tokens:
++        raise ValueError("Guidance Teacher counting requires complete object arguments")
++    count = teacher_request_tokens(config, teacher_tokenizer, request)
++    if count + request["max_tokens"] > config.teacher_context_tokens:
+         raise ValueError("Guidance actual teacher context exceeds the complete cap")
+ 
+ 
+@@ -146,7 +138,10 @@ async def action_guidance_rollout(
+     seconds = 0.0
+     error = None
+     try:
+-        async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
++        async with (
++            teacher_client(capture, config) as client,
++            asyncio.timeout(settings.attempt_seconds),
++        ):
+             while guidance_view(ledger).phase != "finished":
+                 before = guidance_view(ledger)
+                 request = guidance_request(config, settings, ledger)
+diff --git a/src/gemma4_agent/trajectories/agent.py b/src/gemma4_agent/trajectories/agent.py
+index c41fb039..855acbf0 100644
+--- a/src/gemma4_agent/trajectories/agent.py
++++ b/src/gemma4_agent/trajectories/agent.py
+@@ -252,6 +252,8 @@ async def solve(
+     *,
+     private_teaching: str | None = None,
+ ) -> dict[str, Any]:
++    if config.teacher_protocol != "glm_vllm":
++        raise ValueError("DeepSeek native reasoning requires the direct captured public rollout")
+     sampling = yaml.safe_load((policy / "configs/sampling.yaml").read_text())
+     if sampling["max_output_tokens"] != config.teacher_output_tokens:
+         raise ValueError("Teacher sampling does not match the registered output budget")
+diff --git a/src/gemma4_agent/trajectories/campaign.py b/src/gemma4_agent/trajectories/campaign.py
+index 4959a91f..e76e2bdf 100644
+--- a/src/gemma4_agent/trajectories/campaign.py
++++ b/src/gemma4_agent/trajectories/campaign.py
+@@ -41,6 +41,10 @@ def verify_registration(experiment: Path) -> dict[str, Any]:
+ 
+ 
+ def verify_server(run: dict[str, Any]) -> None:
++    if run.get("teacher_protocol", "glm_vllm") != "glm_vllm":
++        raise ValueError(
++            "The legacy local-server campaign cannot authenticate a DeepSeek API route"
++        )
+     pid = run["server_pid"]
+     command = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ")
+     environment = Path(f"/proc/{pid}/environ").read_bytes().split(b"\0")
+diff --git a/src/gemma4_agent/trajectories/causal_reasoning.py b/src/gemma4_agent/trajectories/causal_reasoning.py
+index 3c6c55dd..34e4b611 100644
+--- a/src/gemma4_agent/trajectories/causal_reasoning.py
++++ b/src/gemma4_agent/trajectories/causal_reasoning.py
+@@ -19,6 +19,7 @@ from gemma4_agent.trajectories.evidence_compression import (
+ )
+ from gemma4_agent.trajectories.prefix_generation import rationale_request
+ from gemma4_agent.trajectories.public_derivations import issue_argument_partitions
++from gemma4_agent.trajectories.teacher_protocol import require_teacher_options
+ 
+ 
+ class ReasoningEvidence(StrictRecord):
+@@ -462,11 +463,12 @@ def audit_reasoning(
+ def check_reasoning_cap(directory: Path, config: CollectionConfig) -> None:
+     with gzip.open(directory / "requests.jsonl.gz", "rt") as stream:
+         requests = [json.loads(line)["request"] for line in stream]
+-    if any(
+-        request.get("max_tokens") != config.reasoning_output_tokens
+-        or request.get("model") != config.model
+-        or request.get("chat_template_kwargs")
+-        != {"reasoning_effort": config.planner_reasoning_effort}
+-        for request in requests
+-    ):
++    for request in requests:
++        try:
++            require_teacher_options(config, request, config.planner_reasoning_effort)
++        except ValueError as exc:
++            raise ValueError(
++                "Reasoning stage output allocation or sampling contract changed"
++            ) from exc
++    if any(request.get("max_tokens") != config.reasoning_output_tokens for request in requests):
+         raise ValueError("Reasoning stage output allocation or sampling contract changed")
+diff --git a/src/gemma4_agent/trajectories/causal_retention_stage.py b/src/gemma4_agent/trajectories/causal_retention_stage.py
+index 746159d2..b10bc45f 100644
+--- a/src/gemma4_agent/trajectories/causal_retention_stage.py
++++ b/src/gemma4_agent/trajectories/causal_retention_stage.py
+@@ -1,7 +1,6 @@
+ import asyncio
+ import gzip
+ import json
+-from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -16,7 +15,8 @@ from gemma4_agent.trajectories.causal_retention import (
+     thought_verdict_schema,
+ )
+ from gemma4_agent.trajectories.contracts import CollectionConfig, json_digest, write_json
+-from gemma4_agent.trajectories.provider import ProviderCapture
++from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
++from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_request_tokens
+ 
+ SELECTOR_TOKENS = 2048
+ 
+@@ -99,7 +99,7 @@ def causal_retention_request(
+         "temperature": 0.1,
+         "max_tokens": SELECTOR_TOKENS,
+         "stream": False,
+-        "chat_template_kwargs": {"reasoning_effort": "low"},
++        **teacher_options(config, "low"),
+         "response_format": {
+             "type": "json_schema",
+             "json_schema": {
+@@ -239,22 +239,15 @@ async def select_causal_retention(
+                 )
+                 stage = directory / f"field-{index}"
+                 stage.mkdir()
+-                encoded = tokenizer.apply_chat_template(
+-                    request["messages"],
+-                    tokenize=True,
+-                    add_generation_prompt=True,
+-                    reasoning_effort="low",
+-                )
+-                if isinstance(encoded, Mapping):
+-                    encoded = encoded["input_ids"]
+-                if len(encoded) + SELECTOR_TOKENS + 1024 > config.teacher_context_tokens:
++                count = teacher_request_tokens(config, tokenizer, request)
++                if count + SELECTOR_TOKENS + 1024 > config.teacher_context_tokens:
+                     raise ValueError(
+                         "Complete causal retention context exceeds limit; no evidence dropped"
+                     )
+                 write_json(stage / "effective_request.json", request)
+                 capture = ProviderCapture(stage)
+                 try:
+-                    async with asyncio.timeout(120), capture.client() as client:
++                    async with asyncio.timeout(120), teacher_client(capture, config) as client:
+                         response = await client.post(
+                             config.endpoint + "/chat/completions", json=request
+                         )
+diff --git a/src/gemma4_agent/trajectories/contracts.py b/src/gemma4_agent/trajectories/contracts.py
+index f287159e..ea1c4a59 100644
+--- a/src/gemma4_agent/trajectories/contracts.py
++++ b/src/gemma4_agent/trajectories/contracts.py
+@@ -71,6 +71,12 @@ class CollectionConfig(StrictRecord):
+     compaction_retention: int = Field(default=8, ge=1)
+     model: str = "glm-5-3-flash"
+     endpoint: str = "http://127.0.0.1:9590/v1"
++    teacher_protocol: Literal["glm_vllm", "deepseek_api", "deepseek_relay", "deepseek_vllm"] = (
++        "glm_vllm"
++    )
++    teacher_api_key_env: str | None = Field(default=None, pattern=r"^[A-Z_][A-Z0-9_]*$")
++    teacher_encoding_path: str | None = None
++    teacher_encoding_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+     docker_host: str
+     gemma_tokenizer: str
+     student: StudentLimits = Field(default_factory=StudentLimits)
+diff --git a/src/gemma4_agent/trajectories/guided.py b/src/gemma4_agent/trajectories/guided.py
+index fbcfec94..16c6b3e4 100644
+--- a/src/gemma4_agent/trajectories/guided.py
++++ b/src/gemma4_agent/trajectories/guided.py
+@@ -5,7 +5,6 @@ import json
+ import re
+ import shlex
+ import time
+-from collections.abc import Mapping
+ from pathlib import Path
+ from types import SimpleNamespace
+ from typing import Any
+@@ -23,9 +22,14 @@ from gemma4_agent.trajectories.contracts import (
+     write_json,
+ )
+ from gemma4_agent.trajectories.paths import workspace_path
+-from gemma4_agent.trajectories.provider import ProviderCapture
++from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
+ from gemma4_agent.trajectories.sandbox import NativeSandbox, execute_plan
+ from gemma4_agent.trajectories.source_views import merge_observed_lines, shell_source_excerpt
++from gemma4_agent.trajectories.teacher_protocol import (
++    require_teacher_options,
++    teacher_options,
++    teacher_request_tokens,
++)
+ from gemma4_agent.trajectories.verifier import production_patch, verify
+ 
+ PRIVILEGED_TEXT = re.compile(
+@@ -351,20 +355,17 @@ async def generate_plan(
+ 
+     tokenizer = AutoTokenizer.from_pretrained(config.teacher_tokenizer, local_files_only=True)
+     if tokenizer is None:
+-        raise ValueError("GLM tokenizer could not be loaded")
+-    encoded = tokenizer.apply_chat_template(
+-        request,
+-        tokenize=True,
+-        add_generation_prompt=True,
+-        reasoning_effort=config.planner_reasoning_effort,
++        raise ValueError("Teacher tokenizer could not be loaded")
++    count = teacher_request_tokens(
++        config,
++        tokenizer,
++        {"messages": request, **teacher_options(config, config.planner_reasoning_effort)},
+     )
+-    if isinstance(encoded, Mapping):
+-        encoded = encoded["input_ids"]
+-    if len(encoded) + config.planner_output_tokens + 8192 > config.teacher_context_tokens:
++    if count + config.planner_output_tokens + 8192 > config.teacher_context_tokens:
+         raise ValueError("Reference planner input exceeds the registered context reserve")
+     write_json(directory / "effective_compression_request.json", request)
+     capture = ProviderCapture(directory)
+-    async with capture.client() as client:
++    async with teacher_client(capture, config) as client:
+         response = await client.post(
+             config.endpoint + "/chat/completions",
+             json={
+@@ -374,7 +375,7 @@ async def generate_plan(
+                 "max_tokens": config.planner_output_tokens,
+                 "stream": False,
+                 "response_format": response_format(request),
+-                "chat_template_kwargs": {"reasoning_effort": config.planner_reasoning_effort},
++                **teacher_options(config, config.planner_reasoning_effort),
+             },
+         )
+         response.raise_for_status()
+@@ -521,11 +522,10 @@ def audit_reference_input(
+     ):
+         raise ValueError("Teacher action selection differs from the actual provider response")
+     body = requests[0]["request"]
++    require_teacher_options(config, body, config.planner_reasoning_effort)
+     if (
+         body["messages"] != request
+-        or body["model"] != config.model
+         or body["max_tokens"] != config.planner_output_tokens
+-        or body["chat_template_kwargs"] != {"reasoning_effort": config.planner_reasoning_effort}
+         or body.get("response_format") != response_format(request)
+     ):
+         raise ValueError("Reference planner effective generation settings changed")
+diff --git a/src/gemma4_agent/trajectories/guided_diagnostics.py b/src/gemma4_agent/trajectories/guided_diagnostics.py
+index a596f9a9..8485f16e 100644
+--- a/src/gemma4_agent/trajectories/guided_diagnostics.py
++++ b/src/gemma4_agent/trajectories/guided_diagnostics.py
+@@ -23,10 +23,12 @@ from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, buil
+ from gemma4_agent.trajectories.verifier import verify
+ 
+ 
+-def require_guided_diagnostic_settings(settings: NaturalSettings) -> None:
++def require_guided_diagnostic_settings(
++    settings: NaturalSettings, *, blind_native: bool = False
++) -> None:
+     """Keep raw generation diagnostics separate from full data admission and resampling."""
+     if (
+-        settings.teaching_mode == "unassisted"
++        (settings.teaching_mode == "unassisted") != blind_native
+         or settings.response_candidates != 1
+         or settings.factual_response_selection
+         or settings.independent_assertion_review
+@@ -54,6 +56,7 @@ async def diagnose_guided_native_task(
+     native_preparation: NativePreparationProfile = "legacy",
+     source_method: Literal[
+         "joint",
++        "blind_native_v1",
+         "online_handoff_v1",
+         "online_handoff_v2",
+         "prospective_action_guidance_v1",
+@@ -68,9 +71,11 @@ async def diagnose_guided_native_task(
+     started = time.monotonic()
+     from transformers import AutoTokenizer
+ 
+-    require_guided_diagnostic_settings(settings)
++    blind_native = source_method == "blind_native_v1"
++    require_guided_diagnostic_settings(settings, blind_native=blind_native)
+     if source_method not in {
+         "joint",
++        "blind_native_v1",
+         "online_handoff_v1",
+         "online_handoff_v2",
+         "prospective_action_guidance_v1",
+@@ -79,7 +84,7 @@ async def diagnose_guided_native_task(
+         "public_candidate_curation_v1",
+         "process_graph_realization_v3",
+     } or (
+-        source_method != "joint"
++        source_method not in {"joint", "blind_native_v1"}
+         and (settings.teaching_mode != "reference_solution" or source_completion_limit != 8192)
+     ):
+         raise ValueError("Handoff diagnostics require full reference and the shared8192 source cap")
+@@ -127,6 +132,12 @@ async def diagnose_guided_native_task(
+     sandbox = None
+     try:
+         config, manifest = validate_inputs(root)
++        if blind_native and (
++            config.teacher_protocol == "glm_vllm" or source_completion_limit != 8192
++        ):
++            raise ValueError(
++                "Blind native pilot requires an explicit DeepSeek profile and8192 source cap"
++            )
+         binding = manifest["bindings"][task["instance_id"]]
+         evidence, snapshot = Path(binding["evidence"]), Path(binding["snapshot"])
+         if digest(snapshot) != binding["snapshot_sha256"]:
+@@ -152,10 +163,11 @@ async def diagnose_guided_native_task(
+             )
+         else:
+             hint = build_teaching_hint(task, evaluator["patch"], settings.teaching_mode)
+-        if hint is None:
++        if hint is None and not blind_native:
+             raise ValueError("Raw guided diagnostic has no registered teaching hint")
+-        write_json(output / "teaching-hint.json", hint.model_dump())
+-        result["teaching_hint_sha256"] = digest(output / "teaching-hint.json")
++        if hint is not None:
++            write_json(output / "teaching-hint.json", hint.model_dump())
++            result["teaching_hint_sha256"] = digest(output / "teaching-hint.json")
+         tokenizer = AutoTokenizer.from_pretrained(config.gemma_tokenizer, local_files_only=True)
+         if tokenizer is None:
+             raise ValueError("Pinned Gemma tokenizer is unavailable")
+@@ -172,7 +184,7 @@ async def diagnose_guided_native_task(
+                     "assessment": "process_graph_assess.md",
+                 }.items()
+             }
+-        if source_method != "joint":
++        if source_method not in {"joint", "blind_native_v1"}:
+             builder_policy = (
+                 policies
+                 / (
+@@ -322,7 +334,7 @@ async def diagnose_guided_native_task(
+                                 else "advisory"
+                             ),
+                         )
+-                    elif source_method != "joint":
++                    elif source_method not in {"joint", "blind_native_v1"}:
+                         from gemma4_agent.trajectories.teaching_handoff_rollout import (
+                             handoff_rollout,
+                         )
+@@ -442,7 +454,7 @@ async def diagnose_guided_native_task(
+                             ),
+                         )
+                         write_json(directory / "action-guidance-audit.json", proof)
+-                    elif source_method != "joint":
++                    elif source_method not in {"joint", "blind_native_v1"}:
+                         from gemma4_agent.trajectories.teaching_handoff_rollout import (
+                             audit_handoff_generation,
+                         )
+diff --git a/src/gemma4_agent/trajectories/natural.py b/src/gemma4_agent/trajectories/natural.py
+index 2ac8d46a..4d29008c 100644
+--- a/src/gemma4_agent/trajectories/natural.py
++++ b/src/gemma4_agent/trajectories/natural.py
+@@ -26,9 +26,14 @@ from gemma4_agent.trajectories.contracts import (
+     write_json,
+ )
+ from gemma4_agent.trajectories.native_preparation import NativePreparationProfile
+-from gemma4_agent.trajectories.provider import ProviderCapture
++from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
+ from gemma4_agent.trajectories.sandbox import NativeSandbox, check_replay_tool_error
+ from gemma4_agent.trajectories.structured import parse_stage_record
++from gemma4_agent.trajectories.teacher_protocol import (
++    require_teacher_options,
++    teacher_options,
++    teacher_request_tokens,
++)
+ from gemma4_agent.trajectories.teaching_hints import (
+     TeachingHint,
+     TeachingMode,
+@@ -183,6 +188,12 @@ def normalize_response(
+     if len(choices) != 1 or choices[0].get("finish_reason") == "length":
+         raise ValueError("Public solver response is missing or truncated")
+     raw = choices[0]["message"]
++    if (
++        raw.get("reasoning_content") is not None
++        and raw.get("reasoning") is not None
++        and raw["reasoning_content"] != raw["reasoning"]
++    ):
++        raise ValueError("Conflicting original native reasoning fields")
+     reasoning = raw.get("reasoning_content") or raw.get("reasoning") or ""
+     content = raw.get("content") or ""
+     calls = raw.get("tool_calls") or []
+@@ -381,7 +392,10 @@ async def public_rollout(
+     error = None
+     identifiers: set[str] = set()
+     try:
+-        async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
++        async with (
++            teacher_client(capture, config) as client,
++            asyncio.timeout(settings.attempt_seconds),
++        ):
+             for _turn in range(config.student.turns):
+                 final = bool(ctx.patch_submitted)
+                 request = public_generation_request(
+@@ -392,6 +406,14 @@ async def public_rollout(
+                     if not remaining:
+                         raise ValueError("Source completion budget exhausted before final answer")
+                     request["max_tokens"] = min(settings.response_tokens, remaining)
++                if config.teacher_protocol != "glm_vllm":
++                    from gemma4_agent.trajectories.teacher_protocol import load_teacher_tokenizer
++
++                    teacher_count = teacher_request_tokens(
++                        config, load_teacher_tokenizer(config.teacher_tokenizer), request
++                    )
++                    if teacher_count + request["max_tokens"] + 1024 > config.teacher_context_tokens:
++                        raise ValueError("Complete DeepSeek request exceeds its context reserve")
+ 
+                 def normalize(raw: dict[str, Any], *, final: bool = final) -> dict[str, Any]:
+                     return normalize_response(
+@@ -701,7 +723,22 @@ def check_generation_lineage(
+             messages[:index], teaching_hint
+         ):
+             raise ValueError("Solver request contains non-public or future context")
+-        if settings.reasoning_allocation == "observation_adaptive" and (
++        if config is not None:
++            require_teacher_options(
++                config,
++                call["request"],
++                public_reasoning_effort(settings, messages[:index], final=final),
++            )
++            expected = public_generation_request(
++                config, settings, messages[:index], tools, final=final, teaching_hint=teaching_hint
++            )
++            if source_completion_limit is not None:
++                expected["max_tokens"] = min(settings.response_tokens, remaining)
++            if call["request"] != expected:
++                raise ValueError(
++                    "Actual public generation request differs from its registered profile"
++                )
++        elif settings.reasoning_allocation == "observation_adaptive" and (
+             call["request"].get("chat_template_kwargs", {}).get("reasoning_effort")
+             != public_reasoning_effort(settings, messages[:index], final=final)
+         ):
+@@ -746,12 +783,14 @@ def public_generation_request(
+         "temperature": 0.2,
+         "max_tokens": settings.response_tokens,
+         "stream": False,
+-        "chat_template_kwargs": {
+-            "reasoning_effort": public_reasoning_effort(settings, messages, final=final)
+-        },
++        **teacher_options(config, public_reasoning_effort(settings, messages, final=final)),
+     }
+     if not final:
+         request.update(tools=tools, tool_choice="auto", parallel_tool_calls=False)
++    elif config.teacher_protocol != "glm_vllm":
++        # DeepSeek's API keeps prior native thinking when tools are declared.
++        # Disallow any new action while preserving that reasoning context.
++        request.update(tools=tools, tool_choice="none", parallel_tool_calls=False)
+     return request
+ 
+ 
+diff --git a/src/gemma4_agent/trajectories/process_graph.py b/src/gemma4_agent/trajectories/process_graph.py
+index c1912a22..5a293ba5 100644
+--- a/src/gemma4_agent/trajectories/process_graph.py
++++ b/src/gemma4_agent/trajectories/process_graph.py
+@@ -11,6 +11,7 @@ from gemma4_agent.trajectories.process_graph_evidence import (
+     graph_assessment_schema,
+     resolve_graph_evidence,
+ )
++from gemma4_agent.trajectories.teacher_protocol import teacher_options
+ 
+ ACTOR_FACTORY_LIMIT = 24576
+ PRIVATE_FACTORY_LIMIT = 32768
+@@ -172,7 +173,7 @@ def private_graph_request(
+         "temperature": 0.1,
+         "max_tokens": ceiling,
+         "stream": False,
+-        "chat_template_kwargs": {"reasoning_effort": "low"},
++        **teacher_options(config, "low"),
+         "response_format": {
+             "type": "json_schema",
+             "json_schema": {
+diff --git a/src/gemma4_agent/trajectories/process_graph_rollout.py b/src/gemma4_agent/trajectories/process_graph_rollout.py
+index c2595c15..d60c78e6 100644
+--- a/src/gemma4_agent/trajectories/process_graph_rollout.py
++++ b/src/gemma4_agent/trajectories/process_graph_rollout.py
+@@ -1,14 +1,13 @@
+ import asyncio
+ import hashlib
+ import json
+-from collections.abc import Mapping
+ from copy import deepcopy
+ from dataclasses import dataclass
+ from pathlib import Path
+ from typing import Any, Literal
+ 
+ from gemma4_agent.trajectories.agent import context, instrument_tools
+-from gemma4_agent.trajectories.budgets import check_limits, gemma_messages
++from gemma4_agent.trajectories.budgets import check_limits
+ from gemma4_agent.trajectories.contracts import (
+     CollectionConfig,
+     append_json,
+@@ -42,25 +41,17 @@ from gemma4_agent.trajectories.process_graph import (
+     select_window,
+ )
+ from gemma4_agent.trajectories.process_graph_evidence import graph_assessment_context
+-from gemma4_agent.trajectories.provider import ProviderCapture
++from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
+ from gemma4_agent.trajectories.sandbox import NativeSandbox
++from gemma4_agent.trajectories.teacher_protocol import teacher_request_tokens
+ from gemma4_agent.trajectories.teaching_handoff_rollout import require_handoff_budgets
+ from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, require_hint_task
+ 
+ 
+ def check_graph_context(config: CollectionConfig, request: dict[str, Any], tokenizer: Any) -> None:
+-    """Count the complete actual GLM request on a copy; never shorten provider input."""
+-    messages = gemma_messages(request["messages"])
+-    encoded = tokenizer.apply_chat_template(
+-        messages,
+-        tools=request.get("tools"),
+-        tokenize=True,
+-        add_generation_prompt=True,
+-        reasoning_effort=request["chat_template_kwargs"]["reasoning_effort"],
+-    )
+-    if isinstance(encoded, Mapping):
+-        encoded = encoded["input_ids"]
+-    if len(encoded) + request["max_tokens"] > config.teacher_context_tokens:
++    """Count the complete local teacher serialization on a copy; never shorten provider input."""
++    count = teacher_request_tokens(config, tokenizer, request)
++    if count + request["max_tokens"] > config.teacher_context_tokens:
+         raise ValueError("Complete graph request exceeds actual teacher context")
+ 
+ 
+@@ -564,7 +555,10 @@ async def process_graph_rollout(
+     established: dict[str, int] = {}
+     stalled = 0
+     try:
+-        async with asyncio.timeout(settings.attempt_seconds), session.capture.client() as client:
++        async with (
++            asyncio.timeout(settings.attempt_seconds),
++            teacher_client(session.capture, config) as client,
++        ):
+             graph = await session.plan(client)
+             for window in range(MAX_WINDOWS):
+                 available = frontier(graph, established)
+diff --git a/src/gemma4_agent/trajectories/provider.py b/src/gemma4_agent/trajectories/provider.py
+index 87682667..2117e6a6 100644
+--- a/src/gemma4_agent/trajectories/provider.py
++++ b/src/gemma4_agent/trajectories/provider.py
+@@ -2,7 +2,6 @@ import asyncio
+ import gzip
+ import json
+ import time
+-from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -11,11 +10,20 @@ import httpx
+ from gemma4_agent.trajectories.compression import fit_request
+ from gemma4_agent.trajectories.contracts import write_json
+ from gemma4_agent.trajectories.structured import stage_response_format
++from gemma4_agent.trajectories.teacher_protocol import (
++    teacher_api_key,
++    teacher_options,
++    teacher_request_tokens,
++)
+ 
+ 
+ class CapturedClient(httpx.AsyncClient):
+     def __init__(
+-        self, capture: "ProviderCapture", *, transport: httpx.AsyncBaseTransport | None = None
++        self,
++        capture: "ProviderCapture",
++        *,
++        transport: httpx.AsyncBaseTransport | None = None,
++        headers: dict[str, str] | None = None,
+     ) -> None:
+         self.capture = capture
+         super().__init__(
+@@ -24,6 +32,7 @@ class CapturedClient(httpx.AsyncClient):
+             trust_env=False,
+             limits=httpx.Limits(max_keepalive_connections=0),
+             transport=transport,
++            headers=headers,
+         )
+ 
+     async def send(self, request: httpx.Request, **kwargs: Any) -> httpx.Response:
+@@ -112,10 +121,20 @@ class ProviderCapture:
+                 )
+                 for row in usage
+             ),
+-            "pricing": "Local inference: tokens and wall seconds recorded; no assumed API price",
++            "pricing": "Provider tokens and wall seconds recorded; no assumed API price",
+         }
+ 
+ 
++def teacher_client(capture: ProviderCapture, config: Any) -> httpx.AsyncClient:
++    """Attach an explicitly configured credential without capturing request headers."""
++    key = teacher_api_key(config)
++    return (
++        CapturedClient(capture, headers={"Authorization": "Bearer " + key})
++        if key
++        else capture.client()
++    )
++
++
+ async def compress(
+     config: Any, directory: Path, request: list[dict[str, str]]
+ ) -> tuple[str, dict[str, Any]]:
+@@ -124,22 +143,19 @@ async def compress(
+ 
+         tokenizer = AutoTokenizer.from_pretrained(config.teacher_tokenizer, local_files_only=True)
+         if tokenizer is None:
+-            raise ValueError("GLM tokenizer could not be loaded")
++            raise ValueError("Teacher tokenizer could not be loaded")
+ 
+         def count_tokens(messages: list[dict[str, str]]) -> int:
+-            encoded = tokenizer.apply_chat_template(
+-                messages, tokenize=True, add_generation_prompt=True, reasoning_effort="max"
++            return teacher_request_tokens(
++                config, tokenizer, {"messages": messages, **teacher_options(config, "max")}
+             )
+-            if isinstance(encoded, Mapping):
+-                encoded = encoded["input_ids"]
+-            return len(encoded)
+ 
+         request = fit_request(request, count_tokens, config.teacher_context_tokens - 16384 - 8192)
+         (directory / "effective_compression_request.json").write_text(
+             json.dumps(request, ensure_ascii=False)
+         )
+     capture = ProviderCapture(directory)
+-    async with capture.client() as client:
++    async with teacher_client(capture, config) as client:
+         response = await client.post(
+             config.endpoint + "/chat/completions",
+             json={
+@@ -148,7 +164,7 @@ async def compress(
+                 "temperature": 0.2,
+                 "max_tokens": 16384,
+                 "stream": False,
+-                "chat_template_kwargs": {"reasoning_effort": "max"},
++                **teacher_options(config, "max"),
+             },
+         )
+         response.raise_for_status()
+@@ -173,19 +189,16 @@ async def structured_call(
+     tokenizer = AutoTokenizer.from_pretrained(config.teacher_tokenizer, local_files_only=True)
+     if tokenizer is None:
+         raise ValueError("Teacher tokenizer could not be loaded")
+-    encoded = tokenizer.apply_chat_template(
+-        messages,
+-        tokenize=True,
+-        add_generation_prompt=True,
+-        reasoning_effort=config.planner_reasoning_effort,
++    count = teacher_request_tokens(
++        config,
++        tokenizer,
++        {"messages": messages, **teacher_options(config, config.planner_reasoning_effort)},
+     )
+-    if isinstance(encoded, Mapping):
+-        encoded = encoded["input_ids"]
+-    if len(encoded) + config.planner_output_tokens + 1024 > config.teacher_context_tokens:
++    if count + config.planner_output_tokens + 1024 > config.teacher_context_tokens:
+         raise ValueError("Complete stage evidence exceeds teacher context; no records were dropped")
+     (directory / "effective_request.json").write_text(json.dumps(messages, ensure_ascii=False))
+     capture = ProviderCapture(directory)
+-    async with capture.client() as client:
++    async with teacher_client(capture, config) as client:
+         response = await client.post(
+             config.endpoint + "/chat/completions",
+             json={
+@@ -194,7 +207,7 @@ async def structured_call(
+                 "temperature": 0.1,
+                 "max_tokens": config.planner_output_tokens,
+                 "stream": False,
+-                "chat_template_kwargs": {"reasoning_effort": config.planner_reasoning_effort},
++                **teacher_options(config, config.planner_reasoning_effort),
+                 "response_format": stage_response_format(config, messages),
+             },
+         )
+diff --git a/src/gemma4_agent/trajectories/public_curation.py b/src/gemma4_agent/trajectories/public_curation.py
+index 22086730..9bf175bf 100644
+--- a/src/gemma4_agent/trajectories/public_curation.py
++++ b/src/gemma4_agent/trajectories/public_curation.py
+@@ -14,6 +14,7 @@ from gemma4_agent.trajectories.natural import (
+     public_generation_request,
+     public_prefix,
+ )
++from gemma4_agent.trajectories.teacher_protocol import teacher_options
+ from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, require_hint_task
+ 
+ SELECTED_COMPLETION_LIMIT = 8192
+@@ -282,7 +283,7 @@ def curation_request(
+             "temperature": 0.1,
+             "max_tokens": min(512, remaining),
+             "stream": False,
+-            "chat_template_kwargs": {"reasoning_effort": "low"},
++            **teacher_options(config, "low"),
+             "response_format": {
+                 "type": "json_schema",
+                 "json_schema": {
+diff --git a/src/gemma4_agent/trajectories/public_curation_rollout.py b/src/gemma4_agent/trajectories/public_curation_rollout.py
+index ac1d8d67..01db23ba 100644
+--- a/src/gemma4_agent/trajectories/public_curation_rollout.py
++++ b/src/gemma4_agent/trajectories/public_curation_rollout.py
+@@ -1,7 +1,6 @@
+ import asyncio
+ import gzip
+ import json
+-from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -17,7 +16,7 @@ from gemma4_agent.trajectories.natural import (
+     natural_student_messages,
+     public_tool_declarations,
+ )
+-from gemma4_agent.trajectories.provider import ProviderCapture
++from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
+ from gemma4_agent.trajectories.public_curation import (
+     PublicCurationLedger,
+     audit_curation_requests,
+@@ -28,6 +27,7 @@ from gemma4_agent.trajectories.public_curation import (
+     record_curation_result,
+ )
+ from gemma4_agent.trajectories.sandbox import NativeSandbox
++from gemma4_agent.trajectories.teacher_protocol import teacher_request_tokens
+ from gemma4_agent.trajectories.teaching_handoff_rollout import require_handoff_budgets
+ from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint
+ 
+@@ -40,7 +40,7 @@ def check_curation_request_room(
+     teacher_tokenizer: Any,
+     seconds: float,
+ ) -> None:
+-    """Count complete student prefixes and actual GLM requests without changing either."""
++    """Count complete student prefixes and local teacher serializations without changing either."""
+     view = curation_view(ledger)
+     student, _ = natural_student_messages(view.messages)
+     measured = check_limits(tokenizer, student, ledger.public_tools, config.student, seconds)
+@@ -52,17 +52,9 @@ def check_curation_request_room(
+         for message in actual
+         for call in message.get("tool_calls", [])
+     ):
+-        raise ValueError("GLM counting requires complete object tool arguments")
+-    encoded = teacher_tokenizer.apply_chat_template(
+-        actual,
+-        tools=request.get("tools"),
+-        tokenize=True,
+-        add_generation_prompt=True,
+-        reasoning_effort=request["chat_template_kwargs"]["reasoning_effort"],
+-    )
+-    if isinstance(encoded, Mapping):
+-        encoded = encoded["input_ids"]
+-    if len(encoded) + request["max_tokens"] > config.teacher_context_tokens:
++        raise ValueError("Teacher counting requires complete object tool arguments")
++    count = teacher_request_tokens(config, teacher_tokenizer, request)
++    if count + request["max_tokens"] > config.teacher_context_tokens:
+         raise ValueError("Curation actual teacher request exceeds its complete context cap")
+ 
+ 
+@@ -139,7 +131,10 @@ async def public_curation_rollout(
+     seconds = 0.0
+     error = None
+     try:
+-        async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
++        async with (
++            teacher_client(capture, config) as client,
++            asyncio.timeout(settings.attempt_seconds),
++        ):
+             while curation_view(ledger).phase != "finished":
+                 before = curation_view(ledger)
+                 if before.phase == "rejected":
+diff --git a/src/gemma4_agent/trajectories/strategy_hints.py b/src/gemma4_agent/trajectories/strategy_hints.py
+index 99de331f..1ffb52e2 100644
+--- a/src/gemma4_agent/trajectories/strategy_hints.py
++++ b/src/gemma4_agent/trajectories/strategy_hints.py
+@@ -2,13 +2,13 @@ import asyncio
+ import hashlib
+ import json
+ import re
+-from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+ 
+ from gemma4_agent.trajectories.audit import check_provider_lineage
+ from gemma4_agent.trajectories.contracts import CollectionConfig, digest, json_digest, write_json
+-from gemma4_agent.trajectories.provider import ProviderCapture
++from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
++from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_request_tokens
+ from gemma4_agent.trajectories.teaching_hints import StrategyInstructionHint
+ 
+ STRATEGY_RESPONSE_TOKENS = 2048
+@@ -55,7 +55,7 @@ def strategy_request(
+         "temperature": 0.1,
+         "max_tokens": STRATEGY_RESPONSE_TOKENS,
+         "stream": False,
+-        "chat_template_kwargs": {"reasoning_effort": "low"},
++        **teacher_options(config, "low"),
+         "response_format": {
+             "type": "json_schema",
+             "json_schema": {
+@@ -171,17 +171,13 @@ async def generate_strategy_hint(
+     tokenizer = AutoTokenizer.from_pretrained(config.teacher_tokenizer, local_files_only=True)
+     if tokenizer is None:
+         raise ValueError("Pinned teacher tokenizer is unavailable")
+-    encoded = tokenizer.apply_chat_template(
+-        request["messages"], tokenize=True, add_generation_prompt=True, reasoning_effort="low"
+-    )
+-    if isinstance(encoded, Mapping):
+-        encoded = encoded["input_ids"]
+-    if len(encoded) + STRATEGY_RESPONSE_TOKENS + 1024 > config.teacher_context_tokens:
++    count = teacher_request_tokens(config, tokenizer, request)
++    if count + STRATEGY_RESPONSE_TOKENS + 1024 > config.teacher_context_tokens:
+         raise ValueError("Complete strategy input exceeds context; no source was dropped")
+     write_json(directory / "effective_request.json", request)
+     capture = ProviderCapture(directory)
+     try:
+-        async with asyncio.timeout(120), capture.client() as client:
++        async with asyncio.timeout(120), teacher_client(capture, config) as client:
+             response = await client.post(config.endpoint + "/chat/completions", json=request)
+             response.raise_for_status()
+             payload = response.json()
+diff --git a/src/gemma4_agent/trajectories/structured.py b/src/gemma4_agent/trajectories/structured.py
+index d5ad6192..4eff12e2 100644
+--- a/src/gemma4_agent/trajectories/structured.py
++++ b/src/gemma4_agent/trajectories/structured.py
+@@ -306,6 +306,17 @@ def bounded_lines(schema: dict[str, Any], count: int) -> dict[str, Any]:
+ 
+ def check_structured_request(directory: Path, config: CollectionConfig) -> None:
+     """Recompute the exact wire schema from frozen config and effective stage evidence."""
++    if config.teacher_protocol != "glm_vllm":
++        from gemma4_agent.trajectories.teacher_protocol import require_teacher_options
++
++        with gzip.open(directory / "requests.jsonl.gz", "rt") as stream:
++            actual = [json.loads(line)["request"] for line in stream]
++        if not actual:
++            raise ValueError("DeepSeek stage has no actual captured request")
++        for request in actual:
++            require_teacher_options(config, request, config.planner_reasoning_effort)
++            if request.get("max_tokens") != config.planner_output_tokens:
++                raise ValueError("Actual DeepSeek stage completion ceiling changed")
+     if config.structured_output != "json_schema":
+         return
+     messages = json.loads((directory / "effective_request.json").read_text())
+diff --git a/src/gemma4_agent/trajectories/teaching_handoff_rollout.py b/src/gemma4_agent/trajectories/teaching_handoff_rollout.py
+index e6e262e1..bc6a4ca1 100644
+--- a/src/gemma4_agent/trajectories/teaching_handoff_rollout.py
++++ b/src/gemma4_agent/trajectories/teaching_handoff_rollout.py
+@@ -1,7 +1,6 @@
+ import asyncio
+ import gzip
+ import json
+-from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -17,8 +16,9 @@ from gemma4_agent.trajectories.natural import (
+     natural_student_messages,
+     public_tool_declarations,
+ )
+-from gemma4_agent.trajectories.provider import ProviderCapture
++from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
+ from gemma4_agent.trajectories.sandbox import NativeSandbox
++from gemma4_agent.trajectories.teacher_protocol import teacher_request_tokens
+ from gemma4_agent.trajectories.teaching_handoff import (
+     HandoffLedger,
+     HandoffSourceMethod,
+@@ -67,7 +67,7 @@ def check_handoff_request_room(
+         or measured["generated_tokens"] + 2048 > 8192
+     ):
+         raise ValueError("Handoff public continuation reserve does not fit the student prefix")
+-    # The OpenAI server parses valid JSON-object arguments before rendering GLM's
++    # The OpenAI server parses valid JSON-object arguments before rendering the teacher's
+     # mapping-based template. Count a deep copy; retain the original HTTP request.
+     teacher_messages = gemma_messages(request["messages"])
+     if any(
+@@ -75,17 +75,9 @@ def check_handoff_request_room(
+         for message in teacher_messages
+         for call in message.get("tool_calls", [])
+     ):
+-        raise ValueError("GLM counting requires complete object tool arguments")
+-    encoded = teacher_tokenizer.apply_chat_template(
+-        teacher_messages,
+-        tools=request.get("tools"),
+-        tokenize=True,
+-        add_generation_prompt=True,
+-        reasoning_effort=request["chat_template_kwargs"]["reasoning_effort"],
+-    )
+-    if isinstance(encoded, Mapping):
+-        encoded = encoded["input_ids"]
+-    if len(encoded) + request["max_tokens"] > config.teacher_context_tokens:
++        raise ValueError("Teacher counting requires complete object tool arguments")
++    count = teacher_request_tokens(config, teacher_tokenizer, request)
++    if count + request["max_tokens"] > config.teacher_context_tokens:
+         raise ValueError("Handoff actual teacher request exceeds the complete context cap")
+ 
+ 
+@@ -143,7 +135,10 @@ async def handoff_rollout(
+     seconds = 0.0
+     error = None
+     try:
+-        async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
++        async with (
++            teacher_client(capture, config) as client,
++            asyncio.timeout(settings.attempt_seconds),
++        ):
+             while not handoff_view(ledger).finished:
+                 before = handoff_view(ledger)
+                 request = handoff_request(config, settings, ledger)
+diff --git a/tests/trajectories/test_guided_diagnostics.py b/tests/trajectories/test_guided_diagnostics.py
+index d58edee7..265895fb 100644
+--- a/tests/trajectories/test_guided_diagnostics.py
++++ b/tests/trajectories/test_guided_diagnostics.py
+@@ -99,7 +99,8 @@ def raw_diagnostic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNam
+     async def rollout(*args: Any, **kwargs: Any) -> dict[str, Any]:
+         directory = args[6]
+         directory.mkdir(parents=True)
+-        state.calls.append({"task": args[4].copy(), "hint": kwargs["teaching_hint"].model_dump()})
++        hint = kwargs["teaching_hint"]
++        state.calls.append({"task": args[4].copy(), "hint": hint.model_dump() if hint else None})
+         error = state.errors[min(len(state.calls) - 1, len(state.errors) - 1)]
+         (directory / "messages.json").write_text("[]")
+         (directory / "declared-tools.json").write_text("[]")
+@@ -116,7 +117,8 @@ def raw_diagnostic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNam
+             raise ValueError("Incomplete usage")
+ 
+     def lineage(*args: Any, **kwargs: Any) -> None:
+-        state.lineage.append(kwargs["teaching_hint"].model_dump())
++        hint = kwargs["teaching_hint"]
++        state.lineage.append(hint.model_dump() if hint else None)
+ 
+     def encode(*_: Any) -> dict[str, Any]:
+         if state.encode_error:
+@@ -162,6 +164,36 @@ def test_native_success_is_always_quarantined_without_sft_or_critic_exports(
+     assert len(raw_diagnostic.state.lineage) == len(raw_diagnostic.state.stops) == 1
+ 
+ 
++def test_blind_deepseek_dispatch_never_builds_or_supplies_private_teaching(
++    raw_diagnostic: SimpleNamespace,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    f = raw_diagnostic
++    config, manifest = subject.validate_inputs(f.root)
++    config = config.model_copy(
++        update={"teacher_protocol": "deepseek_relay", "model": "deepseek-flash"}
++    )
++    monkeypatch.setattr(subject, "validate_inputs", lambda _: (config, manifest))
++    result = asyncio.run(
++        subject.diagnose_guided_native_task(
++            f.root,
++            f.task,
++            NaturalSettings(public_attempts=2, attempt_seconds=1800, teaching_mode="unassisted"),
++            f.output,
++            f.policies,
++            source_method="blind_native_v1",
++            source_completion_limit=8192,
++        )
++    )
++    assert result["complete_budget_native"]
++    assert result["actor_teaching_mode"] == "unassisted"
++    assert f.state.calls[0]["hint"] is None
++    assert f.state.lineage == [None]
++    assert "PRIVATE_TEST_MARKER" not in json.dumps(f.state.calls)
++    assert not (f.output / "teaching-hint.json").exists()
++    assert not result["training_qualified"]
++
++
+ def test_partial_patch_native_pass_does_not_become_completed_trace_success(
+     raw_diagnostic: SimpleNamespace,
+ ) -> None:

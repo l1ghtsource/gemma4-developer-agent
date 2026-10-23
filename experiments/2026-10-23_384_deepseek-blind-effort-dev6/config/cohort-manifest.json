@@ -1,0 +1,120 @@
+{
+  "schema_version": "deepseek_blind_effort_cohort_v1",
+  "parent_manifest_sha256": "b697b4846fe0b156ec14aeb54bcb93e1fd26b97cd4f624e35d64aef602538265",
+  "config_sha256": "e9ffe43e9edf3c27b868bcbbdf5dd497249b2626e9e184fc2af392a7aef99dfb",
+  "tasks_sha256": "cc080c0d0b4bdb09f0d31071369ff70071f2c8a1dace7d9d7c5414d3eb20bbe3",
+  "evaluator_tasks_sha256": "3586aadd30dce6b62e6e610f941c8c0a5415c9160a99541235a39bcd97e4ebed",
+  "bindings": {
+    "django-commons__django-cookie-consent-122": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/solver/snapshots/django-commons__django-cookie-consent-122.tgz",
+      "snapshot_sha256": "3fbee94285f951de4f77d061d0b25a4e83705c47e855de36554ee564ddd86aa3",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/django-commons__django-cookie-consent-122",
+      "verification_sha256": "876717934f7bc013d285e0611528867e9a8bf8685561968a05c10417fff830a7",
+      "evidence_hashes": {
+        "config.json": "db702ada1d35c639a8280e6fd3a14926123861eac0b3b47df0ac730c67ebc613",
+        "candidate.json": "951bcdab471c075c55e4fcb129e3f1dced66e6e0887dd70143f0f5d197aacba8",
+        "verification.json": "876717934f7bc013d285e0611528867e9a8bf8685561968a05c10417fff830a7",
+        "issue_sources.json": "e32414d3058a008368b86b4b28ddf2a088bcf615a7cd467a25441c2820d43543",
+        "export-checks.json": "48570f4d03dc5ea48fea890e4976f66323e0603fba2d6981dc6d5f7337f557e2",
+        "image-archive.json": "bef13d29b3d57703a33612d7a0678e1c78597ebab64077c593a959c950f83913"
+      },
+      "family": "django-commons",
+      "license": "BSD-2-Clause",
+      "base_commit": "b24a0950e774b4760190f89b53bc53c0ac78cdc5"
+    },
+    "tirth8205__code-review-graph-754": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/solver/snapshots/tirth8205__code-review-graph-754.tgz",
+      "snapshot_sha256": "d983cc5da45e37db7cadb63f1b35cf34e8740aa163d5fe0ea414958866aef96f",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/tirth8205__code-review-graph-754",
+      "verification_sha256": "0b9d6e295a5fbff223050f522627b5c64ed4f3a97ebced5e04ca9c6b691673c5",
+      "evidence_hashes": {
+        "config.json": "b6523fa6a6087028928be87555b2bbfa88572d6ebc57d86619339b1082017dd9",
+        "candidate.json": "26d88691571885d54afafe6ba944524bc2f46b763f088519820474464e1a45b2",
+        "verification.json": "0b9d6e295a5fbff223050f522627b5c64ed4f3a97ebced5e04ca9c6b691673c5",
+        "issue_sources.json": "b42819fd8874513bd854396489a79c56fc4bdfeeac478988b347caff400aeb75",
+        "export-checks.json": "0f3614cd45a1dcaa885e022221aef1a3b904eee3caec46fa818300f573d93407",
+        "image-archive.json": "e11872aa3aa900df7fb5526461dd0b1f62103ebc2932f50be18126a2750e224a"
+      },
+      "family": "tirth8205",
+      "license": "MIT",
+      "base_commit": "d6b4ad1e45f47211ada2eb6187774ae01590f0ec"
+    },
+    "websocket-client__websocket-client-1063": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/solver/snapshots/websocket-client__websocket-client-1063.tgz",
+      "snapshot_sha256": "4df8dcab65fb29da994873b977292c4686ea8b33d26e91c58557e1a24588be58",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/websocket-client__websocket-client-1063",
+      "verification_sha256": "478509116f17b01d1056b3c6aaedda506785b3b4aa3dc29dde1dd6fedfb23753",
+      "evidence_hashes": {
+        "config.json": "444cc96cb5660cc5de4ad7c4074657c335380e1346f43a3f4ad259c0b0029bdf",
+        "candidate.json": "4afb53973012dc19d6440ae9b78df7beaa29e4cc77171fb8c35127e0f39fcfe7",
+        "verification.json": "478509116f17b01d1056b3c6aaedda506785b3b4aa3dc29dde1dd6fedfb23753",
+        "issue_sources.json": "c936c3cabc3baf709e8ea16278c1a86e398d2b4ae26a1f23fd4ceb5f7304eae6",
+        "export-checks.json": "a699cf6849977dc104ad739e574b5e1f396992916926355ec86c2fe697c4f7e9",
+        "image-archive.json": "1ef03be7a263e08c529a70523d6d1de300a8d5df51eb1576a65dfa0359f0bee6"
+      },
+      "family": "websocket-client",
+      "license": "Apache-2.0",
+      "base_commit": "12225f5ce6e27536be3b0da85fd763ed75581bcc"
+    },
+    "guardrails-ai__guardrails-1403": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/solver/snapshots/guardrails-ai__guardrails-1403.tgz",
+      "snapshot_sha256": "4e6c5e43cac1a17d8a3a4bd99c455782963a31b4932d3e721c81a6194a3a2303",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/guardrails-ai__guardrails-1403",
+      "verification_sha256": "2b7bb2869b70523f6e21cb846018d5a9071c2a567b58af7ad642d0b978563c22",
+      "evidence_hashes": {
+        "config.json": "d767f91d8fb1776581f169ab8bec2fed7d6bb175ebdffaf32eeb96b825ef2211",
+        "candidate.json": "e54a1d2a226fa76af62df559e6839ef00d5d989c0e6779b3c6dbf8a85d32c7c8",
+        "verification.json": "2b7bb2869b70523f6e21cb846018d5a9071c2a567b58af7ad642d0b978563c22",
+        "issue_sources.json": "0508ef3d1ffc99a9b903f39a363dd8f83037e18542ee38ede3e8a9f1720023c9",
+        "export-checks.json": "d3565eb45f6c2c8affb2bc602ca4ce17e2da8374e49d7afd77684afa6154d072",
+        "image-archive.json": "3bb544ad57178b752d75d0e8485a2fc79680a464be38676acf89b482a50ffad6"
+      },
+      "family": "guardrails-ai",
+      "license": "Apache-2.0",
+      "base_commit": "9dda471084c75aee5dfcab637957080878f6ae53"
+    },
+    "Python-roborock__python-roborock-968": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/solver/snapshots/Python-roborock__python-roborock-968.tgz",
+      "snapshot_sha256": "e34aae6cde9ff598e2f8384515ad060ba7d2a041a6a11a87716bde3aa866a427",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/Python-roborock__python-roborock-968",
+      "verification_sha256": "c3424e49a5bcdc8dea08a6f818f0e9545ee1517c284fe00da7f658e3864f3b23",
+      "evidence_hashes": {
+        "config.json": "85612b86cab946cba82996945ca69a6bb7530ac74f1237b5bf8830283171e6b5",
+        "candidate.json": "a938ba9a4ac1e3c98f57f1c60f04c74246cb70beaa133ce16517dabcb6d9f4cd",
+        "verification.json": "c3424e49a5bcdc8dea08a6f818f0e9545ee1517c284fe00da7f658e3864f3b23",
+        "issue_sources.json": "156e0fc800708ba8f4b1d74f66a25996399ad025a8ccb285061a9e43ab2b200c",
+        "export-checks.json": "5438cfaf2e1164819d05e2db1d9a37f0d280b309b30e53657b2c7acef0c3b302",
+        "image-archive.json": "59c52916093d8e6d9d1055dae03c7ee7d2f4ffc851c3321a138d2786ea79fda9"
+      },
+      "family": "python-roborock",
+      "license": "Apache-2.0",
+      "base_commit": "9581964f6a09605f5286648053575565f48e7488"
+    },
+    "calibrain__shelfmark-1309": {
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/solver/snapshots/calibrain__shelfmark-1309.tgz",
+      "snapshot_sha256": "9b80fc18f84bc7a5a9788bff9920970d4c3b922362065b1a0d0f6066db785927",
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/calibrain__shelfmark-1309",
+      "verification_sha256": "b45137dec4f5407a116ef97dda650ef5a3a45a7e9d7f407757f5526d60a7d455",
+      "evidence_hashes": {
+        "config.json": "cd4c8cb7d9d7d16f0b326dcad47f3556c77798a825b81655a8bc17e078c2246a",
+        "candidate.json": "134b0e9cd27ba264f6abe121c56fa31678c81cb6352c3f2d059242e9896f2f88",
+        "verification.json": "b45137dec4f5407a116ef97dda650ef5a3a45a7e9d7f407757f5526d60a7d455",
+        "issue_sources.json": "6b920b839ed0898938827f5228e5617869f590c939dd991a94fe54c73a17f691",
+        "export-checks.json": "a764fd8ef2139d908288108075f854d787a9862a20b4869fad41137f6826bb97",
+        "image-archive.json": "0a4aa95bb930819b48371ec5ea7330feb444c5425933b41725177757f5659d1e"
+      },
+      "family": "calibrain",
+      "license": "MIT",
+      "base_commit": "97d1bb0df43c6fc53617399fec174234989f125a"
+    }
+  },
+  "ids": [
+    "django-commons__django-cookie-consent-122",
+    "tirth8205__code-review-graph-754",
+    "websocket-client__websocket-client-1063",
+    "guardrails-ai__guardrails-1403",
+    "Python-roborock__python-roborock-968",
+    "calibrain__shelfmark-1309"
+  ],
+  "scope": "Fixed first6 development-exposed tasks; private evaluator-only labels; no training qualification"
+}

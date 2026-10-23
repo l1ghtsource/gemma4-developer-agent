@@ -19,6 +19,7 @@ from gemma4_agent.trajectories.evidence_compression import (
 )
 from gemma4_agent.trajectories.prefix_generation import rationale_request
 from gemma4_agent.trajectories.public_derivations import issue_argument_partitions
+from gemma4_agent.trajectories.teacher_protocol import require_teacher_options
 
 
 class ReasoningEvidence(StrictRecord):
@@ -462,11 +463,12 @@ def audit_reasoning(
 def check_reasoning_cap(directory: Path, config: CollectionConfig) -> None:
     with gzip.open(directory / "requests.jsonl.gz", "rt") as stream:
         requests = [json.loads(line)["request"] for line in stream]
-    if any(
-        request.get("max_tokens") != config.reasoning_output_tokens
-        or request.get("model") != config.model
-        or request.get("chat_template_kwargs")
-        != {"reasoning_effort": config.planner_reasoning_effort}
-        for request in requests
-    ):
+    for request in requests:
+        try:
+            require_teacher_options(config, request, config.planner_reasoning_effort)
+        except ValueError as exc:
+            raise ValueError(
+                "Reasoning stage output allocation or sampling contract changed"
+            ) from exc
+    if any(request.get("max_tokens") != config.reasoning_output_tokens for request in requests):
         raise ValueError("Reasoning stage output allocation or sampling contract changed")

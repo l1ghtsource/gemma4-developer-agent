@@ -22,6 +22,7 @@ from gemma4_agent.trajectories.natural import (
     public_generation_request,
     public_prefix,
 )
+from gemma4_agent.trajectories.teacher_protocol import teacher_options
 from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, require_hint_task
 
 GUIDE_COMPLETION_LIMIT = 16384
@@ -403,7 +404,7 @@ def guidance_request(
             "temperature": 0.1,
             "max_tokens": min(2048, remaining),
             "stream": False,
-            "chat_template_kwargs": {"reasoning_effort": "low"},
+            **teacher_options(config, "low"),
         }
         if ledger.schema_version == "json_action_guidance_v1":
             request.pop("tools")

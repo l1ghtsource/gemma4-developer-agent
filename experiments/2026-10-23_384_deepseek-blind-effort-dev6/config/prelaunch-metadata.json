@@ -1,0 +1,50 @@
+{
+  "at_utc": "2026-10-23T18:39:36.092306+00:00",
+  "node_git_commit": "59ea5bc4c027114a8c9c6050e48311c6768434c8",
+  "node_git_diff_sha256": "f27978be6af057e065e208c7f22379c0c454259911538e68eb27b21588e04c05",
+  "files": {
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/blind-effort-quality6-v1/cohort/config.json": "e9ffe43e9edf3c27b868bcbbdf5dd497249b2626e9e184fc2af392a7aef99dfb",
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/blind-effort-quality6-v1/cohort/manifest.json": "bffdad4fd4ce2cafa339732f81d47e486e266e67fcfcea45ee9ae4df34fce41b",
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/blind-effort-quality6-v1/low/registration.json": "a3154fdde001094732349a7ffdb4a5946171850e671df586196928dc44811373",
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/blind-effort-quality6-v1/high/registration.json": "c07e4bb873cb1108183da9398d0c9fc4fe112c09f364c4a29124ae4eb6e34c7c",
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native-dev6-preflight-v3/result.json": "5beb23b64c5cfebe9d3176382cd293f9193fac89550add78adaaa0142d14f643",
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native-dev6-preflight-v3/registration.json": "d2e1c58cdf496b4990e6b606556f541f3f3de98a74dd9445aa329d2b30750a37",
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/serving-tp4-v2/registration.json": "02613d2c2722a9460befbd4df0d77393b88808aaee9dea3447432b9388388b55",
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/serving-tp4-v2/dispatch.json": "0b7bfdefced9dc495417db0bab70879e9ed206e350880e268496bad91c35720f",
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/live-native-wire-v2/completed.json": "37885603738c9ad3388db6a9e8980151eef7641d404c036825b414d0c427e408",
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/official-worker-real-wire-count-v1.json": "5f048825eaec686e815c5b943f3a0f1d3e2164f402e78af2d92448d41afaa17a",
+    ".runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/local-encoding-cpu-v2/completed.json": "1a530e1f6ac2e0cac313c21896a661b0c17d243a9979049f7ea2297dea9ddd32"
+  },
+  "gpu_inventory": "0, NVIDIA H200, GPU-93529543-547b-8acc-53a9-17ecc0922509, 143771 MiB, 130745 MiB, 100 %\n1, NVIDIA H200, GPU-7f56ba7a-b91a-2e0f-0bbd-ee4f5e8bd2ea, 143771 MiB, 130925 MiB, 100 %\n2, NVIDIA H200, GPU-47293bc6-621f-6b72-1a40-c38283e5393d, 143771 MiB, 130925 MiB, 100 %\n3, NVIDIA H200, GPU-f9d65755-1624-35e4-317a-b6c6449efe5d, 143771 MiB, 130925 MiB, 100 %\n4, NVIDIA H200, GPU-7c8eefb5-0c16-1258-8fb2-78f18f64a714, 143771 MiB, 131521 MiB, 0 %\n5, NVIDIA H200, GPU-d9f17108-ce6f-c25a-9cdd-ae35d6c84fb8, 143771 MiB, 131521 MiB, 0 %\n6, NVIDIA H200, GPU-43b83243-4669-419d-cf1a-6b1ffb423ab8, 143771 MiB, 131521 MiB, 0 %\n7, NVIDIA H200, GPU-d237564c-77c2-b222-9229-4a5c2bca8dac, 143771 MiB, 131521 MiB, 0 %\n",
+  "api_health": 200,
+  "api_models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "deepseek-v4.1-flash-local",
+        "object": "model",
+        "created": 1792780777,
+        "owned_by": "vllm",
+        "root": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/models/deepseek-v41-flash-314113f8",
+        "parent": null,
+        "max_model_len": 131072,
+        "permission": [
+          {
+            "id": "modelperm-8816ef24a935d445",
+            "object": "model_permission",
+            "created": 1792780777,
+            "allow_create_engine": false,
+            "allow_sampling": true,
+            "allow_logprobs": true,
+            "allow_search_indices": false,
+            "allow_view": true,
+            "allow_fine_tuning": false,
+            "organization": "*",
+            "group": null,
+            "is_blocking": false
+          }
+        ]
+      }
+    ]
+  }
+}

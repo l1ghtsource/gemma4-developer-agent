@@ -26,9 +26,14 @@ from gemma4_agent.trajectories.contracts import (
     write_json,
 )
 from gemma4_agent.trajectories.native_preparation import NativePreparationProfile
-from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.sandbox import NativeSandbox, check_replay_tool_error
 from gemma4_agent.trajectories.structured import parse_stage_record
+from gemma4_agent.trajectories.teacher_protocol import (
+    require_teacher_options,
+    teacher_options,
+    teacher_request_tokens,
+)
 from gemma4_agent.trajectories.teaching_hints import (
     TeachingHint,
     TeachingMode,
@@ -183,6 +188,12 @@ def normalize_response(
     if len(choices) != 1 or choices[0].get("finish_reason") == "length":
         raise ValueError("Public solver response is missing or truncated")
     raw = choices[0]["message"]
+    if (
+        raw.get("reasoning_content") is not None
+        and raw.get("reasoning") is not None
+        and raw["reasoning_content"] != raw["reasoning"]
+    ):
+        raise ValueError("Conflicting original native reasoning fields")
     reasoning = raw.get("reasoning_content") or raw.get("reasoning") or ""
     content = raw.get("content") or ""
     calls = raw.get("tool_calls") or []
@@ -381,7 +392,10 @@ async def public_rollout(
     error = None
     identifiers: set[str] = set()
     try:
-        async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
+        async with (
+            teacher_client(capture, config) as client,
+            asyncio.timeout(settings.attempt_seconds),
+        ):
             for _turn in range(config.student.turns):
                 final = bool(ctx.patch_submitted)
                 request = public_generation_request(
@@ -392,6 +406,14 @@ async def public_rollout(
                     if not remaining:
                         raise ValueError("Source completion budget exhausted before final answer")
                     request["max_tokens"] = min(settings.response_tokens, remaining)
+                if config.teacher_protocol != "glm_vllm":
+                    from gemma4_agent.trajectories.teacher_protocol import load_teacher_tokenizer
+
+                    teacher_count = teacher_request_tokens(
+                        config, load_teacher_tokenizer(config.teacher_tokenizer), request
+                    )
+                    if teacher_count + request["max_tokens"] + 1024 > config.teacher_context_tokens:
+                        raise ValueError("Complete DeepSeek request exceeds its context reserve")
 
                 def normalize(raw: dict[str, Any], *, final: bool = final) -> dict[str, Any]:
                     return normalize_response(
@@ -701,7 +723,22 @@ def check_generation_lineage(
             messages[:index], teaching_hint
         ):
             raise ValueError("Solver request contains non-public or future context")
-        if settings.reasoning_allocation == "observation_adaptive" and (
+        if config is not None:
+            require_teacher_options(
+                config,
+                call["request"],
+                public_reasoning_effort(settings, messages[:index], final=final),
+            )
+            expected = public_generation_request(
+                config, settings, messages[:index], tools, final=final, teaching_hint=teaching_hint
+            )
+            if source_completion_limit is not None:
+                expected["max_tokens"] = min(settings.response_tokens, remaining)
+            if call["request"] != expected:
+                raise ValueError(
+                    "Actual public generation request differs from its registered profile"
+                )
+        elif settings.reasoning_allocation == "observation_adaptive" and (
             call["request"].get("chat_template_kwargs", {}).get("reasoning_effort")
             != public_reasoning_effort(settings, messages[:index], final=final)
         ):
@@ -746,12 +783,14 @@ def public_generation_request(
         "temperature": 0.2,
         "max_tokens": settings.response_tokens,
         "stream": False,
-        "chat_template_kwargs": {
-            "reasoning_effort": public_reasoning_effort(settings, messages, final=final)
-        },
+        **teacher_options(config, public_reasoning_effort(settings, messages, final=final)),
     }
     if not final:
         request.update(tools=tools, tool_choice="auto", parallel_tool_calls=False)
+    elif config.teacher_protocol != "glm_vllm":
+        # DeepSeek's API keeps prior native thinking when tools are declared.
+        # Disallow any new action while preserving that reasoning context.
+        request.update(tools=tools, tool_choice="none", parallel_tool_calls=False)
     return request
 
 

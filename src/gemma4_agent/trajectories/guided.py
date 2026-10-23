@@ -5,7 +5,6 @@ import json
 import re
 import shlex
 import time
-from collections.abc import Mapping
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -23,9 +22,14 @@ from gemma4_agent.trajectories.contracts import (
     write_json,
 )
 from gemma4_agent.trajectories.paths import workspace_path
-from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.sandbox import NativeSandbox, execute_plan
 from gemma4_agent.trajectories.source_views import merge_observed_lines, shell_source_excerpt
+from gemma4_agent.trajectories.teacher_protocol import (
+    require_teacher_options,
+    teacher_options,
+    teacher_request_tokens,
+)
 from gemma4_agent.trajectories.verifier import production_patch, verify
 
 PRIVILEGED_TEXT = re.compile(
@@ -351,20 +355,17 @@ async def generate_plan(
 
     tokenizer = AutoTokenizer.from_pretrained(config.teacher_tokenizer, local_files_only=True)
     if tokenizer is None:
-        raise ValueError("GLM tokenizer could not be loaded")
-    encoded = tokenizer.apply_chat_template(
-        request,
-        tokenize=True,
-        add_generation_prompt=True,
-        reasoning_effort=config.planner_reasoning_effort,
+        raise ValueError("Teacher tokenizer could not be loaded")
+    count = teacher_request_tokens(
+        config,
+        tokenizer,
+        {"messages": request, **teacher_options(config, config.planner_reasoning_effort)},
     )
-    if isinstance(encoded, Mapping):
-        encoded = encoded["input_ids"]
-    if len(encoded) + config.planner_output_tokens + 8192 > config.teacher_context_tokens:
+    if count + config.planner_output_tokens + 8192 > config.teacher_context_tokens:
         raise ValueError("Reference planner input exceeds the registered context reserve")
     write_json(directory / "effective_compression_request.json", request)
     capture = ProviderCapture(directory)
-    async with capture.client() as client:
+    async with teacher_client(capture, config) as client:
         response = await client.post(
             config.endpoint + "/chat/completions",
             json={
@@ -374,7 +375,7 @@ async def generate_plan(
                 "max_tokens": config.planner_output_tokens,
                 "stream": False,
                 "response_format": response_format(request),
-                "chat_template_kwargs": {"reasoning_effort": config.planner_reasoning_effort},
+                **teacher_options(config, config.planner_reasoning_effort),
             },
         )
         response.raise_for_status()
@@ -521,11 +522,10 @@ def audit_reference_input(
     ):
         raise ValueError("Teacher action selection differs from the actual provider response")
     body = requests[0]["request"]
+    require_teacher_options(config, body, config.planner_reasoning_effort)
     if (
         body["messages"] != request
-        or body["model"] != config.model
         or body["max_tokens"] != config.planner_output_tokens
-        or body["chat_template_kwargs"] != {"reasoning_effort": config.planner_reasoning_effort}
         or body.get("response_format") != response_format(request)
     ):
         raise ValueError("Reference planner effective generation settings changed")

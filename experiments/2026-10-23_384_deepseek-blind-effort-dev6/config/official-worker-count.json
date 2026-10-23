@@ -1,0 +1,29 @@
+{
+  "python": "3.12.15",
+  "transformers": "5.13.1",
+  "model_calls": 0,
+  "scope": "New production worker tokenizer load and count against the three actual live-wire request/response prompt usages; no old CPU entry or model call rerun",
+  "teacher_vocab": 129280,
+  "student_vocab": 262144,
+  "comparisons": [
+    {
+      "request": "tool",
+      "local_count": 364,
+      "actual_server_prompt_tokens": 364,
+      "match": true
+    },
+    {
+      "request": "final",
+      "local_count": 474,
+      "actual_server_prompt_tokens": 474,
+      "match": true
+    },
+    {
+      "request": "structured",
+      "local_count": 48,
+      "actual_server_prompt_tokens": 48,
+      "match": true
+    }
+  ],
+  "passed": true
+}

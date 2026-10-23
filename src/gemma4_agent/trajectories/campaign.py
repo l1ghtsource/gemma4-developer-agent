@@ -41,6 +41,10 @@ def verify_registration(experiment: Path) -> dict[str, Any]:
 
 
 def verify_server(run: dict[str, Any]) -> None:
+    if run.get("teacher_protocol", "glm_vllm") != "glm_vllm":
+        raise ValueError(
+            "The legacy local-server campaign cannot authenticate a DeepSeek API route"
+        )
     pid = run["server_pid"]
     command = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ")
     environment = Path(f"/proc/{pid}/environ").read_bytes().split(b"\0")

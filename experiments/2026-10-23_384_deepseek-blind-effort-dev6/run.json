@@ -1,0 +1,419 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-23_384_deepseek-blind-effort-dev6",
+  "parent_exp": null,
+  "phase": "C",
+  "run_type": "trace_collection",
+  "split_id": "cv_v2",
+  "eval_protocol": "external_dev",
+  "hypothesis": "Low/high native thinking effort under identical Gemma limits changes the useful verified blind-trajectory yield and cost.",
+  "single_change": "Actor reasoning_effort low versus high; common T0.2,4096 response cap,8192 cumulative source cap. Critics remain common LOW/T0.1/32768.",
+  "dataset_sha256": "cc080c0d0b4bdb09f0d31071369ff70071f2c8a1dace7d9d7c5414d3eb20bbe3",
+  "split_manifest_sha256": "bffdad4fd4ce2cafa339732f81d47e486e266e67fcfcea45ee9ae4df34fce41b",
+  "task_ids_sha256": "4f82364d7194edd2c3238aafaba2d4640088e9e88e613d5b4593f7e453570eb8",
+  "health_manifest_sha256": "5beb23b64c5cfebe9d3176382cd293f9193fac89550add78adaaa0142d14f643",
+  "technical_registration_sha256": "5ffba257172ccaab22704d81a419f869359df14243eaa98656f0609e539f21fc",
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "checkpoint_scope": "Local upstream launch0909 weights; not the refreshed1017 checkpoint or proof of identity with a hosted API alias",
+  "model_weight_and_runtime_binding": {
+    "config_path": "config/serving-registration.json",
+    "sha256": "02613d2c2722a9460befbd4df0d77393b88808aaee9dea3447432b9388388b55"
+  },
+  "git_commit": "943689c665303a855f53fe8be9b71bc3401b755f",
+  "dirty_diff_sha256": "33da648c70ccca7b3c9f8b273499c71eb2d32dda871711c0cc80b69420795105",
+  "dirty_diff_scope": "Tracked maintained changes at registration; the executable source is the separately frozen285-file source-local-v2 pack, not the whole maintained checkout",
+  "node_git_commit": "59ea5bc4c027114a8c9c6050e48311c6768434c8",
+  "node_git_diff_sha256": "f27978be6af057e065e208c7f22379c0c454259911538e68eb27b21588e04c05",
+  "node_maintained_checkout_modified": false,
+  "source_archive_sha256": "bb086cbb96708bb2191e62a4d6afed8fa0bda694fc682cb735bee608b4ee14f1",
+  "source_manifest_sha256": "f97ef4d859f5fc06b88277f54e2aea4d8258fdd39cced4871f91fafcdb540ae0",
+  "source_files": 285,
+  "candidate_sha256": "5b88d53738e0c6c980f526b271dcef6f707cacb6ce3e4c2ebf8a021b6326a62e",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "replicate_id",
+  "effective_http_seed": null,
+  "paired_rng_claim": false,
+  "server_engine_seed": 0,
+  "tasks": 6,
+  "arms": [
+    "low",
+    "high"
+  ],
+  "planned_task_arm_outcomes": 12,
+  "attempts_per_task_arm": 1,
+  "global_task_workers": 2,
+  "harness": {
+    "official_python": "3.12.15 (main, Oct  3 2026, 01:03:07) [Clang 22.1.3 ]",
+    "official_packages": {
+      "swegemma": "0.2.7",
+      "adk-submission": "0.2.12",
+      "adk-eval-core": "0.1.0",
+      "google-adk": "1.36.1",
+      "litellm": "1.83.14",
+      "httpx": "0.28.1",
+      "transformers": "5.13.1",
+      "torch": "2.10.0+cu128",
+      "pydantic": "2.12.5"
+    },
+    "serving_python": "3.12.11",
+    "vllm": "0.31.0",
+    "serving_transformers": "5.17.0",
+    "serving_torch": "2.13.0",
+    "docker": "29.3.0",
+    "sdk_source": "Node experiment359 official-sdk; exact referenced artifacts are bound by the source and technical registrations",
+    "environment_profiles": [
+      "bounded_native_v1",
+      "git_apply_terminal_lf_v1",
+      "test_call_failures_v1",
+      "pytest_snapshot_reports_v1"
+    ]
+  },
+  "hardware": {
+    "gpu": "NVIDIA H200",
+    "gpu_count": 4,
+    "gpu_indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4,
+    "serving_registration_sha256": "02613d2c2722a9460befbd4df0d77393b88808aaee9dea3447432b9388388b55",
+    "gpu0_3_used": false,
+    "real_l4_measured": false
+  },
+  "effective_config": {
+    "profile": "deepseek_vllm",
+    "endpoint": "http://127.0.0.1:9591/v1",
+    "actor": {
+      "temperature": 0.2,
+      "reasoning_efforts": [
+        "low",
+        "high"
+      ],
+      "response_tokens": 4096,
+      "cumulative_provider_completion_tokens": 8192,
+      "thinking_enabled": true,
+      "drop_thinking": false,
+      "teaching_mode": "unassisted",
+      "compaction": false,
+      "minimum_gemma_native_thinking_tokens": 64
+    },
+    "critics": {
+      "temperature": 0.1,
+      "reasoning_effort": "low",
+      "completion_tokens": 32768,
+      "context_tokens": 131072
+    },
+    "student": {
+      "sequence_tokens": 32768,
+      "context_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "command_seconds": 60,
+      "estimated_l4_seconds": 360
+    },
+    "final": {
+      "one_terminal_submit": true,
+      "real_assistant_final": true,
+      "supervised_terminal_ids": [
+        106,
+        107
+      ],
+      "later_tools": false,
+      "observations_masked": true
+    },
+    "source_attempt_wall_seconds": 1800,
+    "quality_view_wall_seconds": 1800,
+    "controller_wall_seconds": 21900,
+    "outer_wall_seconds": 22200,
+    "tool_and_native_feedback_visible_to_actor": "Only actual public SDK results; no evaluator or model-critic feedback",
+    "top_p_top_k": "vLLM defaults; actual requests retained, not asserted as explicit HTTP fields"
+  },
+  "search_budget": {
+    "source_attempts": 12,
+    "source_model_requests_upper_bound": 720,
+    "calculation": "12 source attempts times at most60 source model turns; quality uses bounded existing scope/coverage protocol and wall caps",
+    "global_quality_http_counter_cap": null
+  },
+  "selection_rule": "First complete original budget/native path before quality; one source attempt per task-arm. All raw records permanently quarantined.",
+  "decision_rule": "After all12 outcomes, exact-source audit and whole-context native-reasoning inspection, compare complete replay/native/public/factual paths, paired gains/losses and full cost; no selection based on partial native-positive patches or critic flips alone",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Project method workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Active cv_v2 isolation and feedback"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Preregistration and interpretation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Task, verifier and trajectory contract"
+    }
+  ],
+  "solver_artifacts": [
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/action_guide.md",
+      "snapshot_path": "config/prompts/action_guide.md",
+      "sha256": "f5b6ac3af8d5b3e147ebbd2dfc0a5856973d00b99fbce884905e8c4e638bccba",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/action_guided_actor.md",
+      "snapshot_path": "config/prompts/action_guided_actor.md",
+      "sha256": "d374b7c2e410ad8c8bb512db94ed6e2e8e81a67254437e1293b8e742f0485361",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/actions_review.md",
+      "snapshot_path": "config/prompts/actions_review.md",
+      "sha256": "f0735d413b6287765ae161cc2ddd278a91672fdf7c80c91462f19846186cc1ee",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/alignment.md",
+      "snapshot_path": "config/prompts/alignment.md",
+      "sha256": "cab2cecd989cb79bda4d82a7b52bde2f4952cc1ef970b7cd1011e5073c35a4b9",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/bound_action_actor.md",
+      "snapshot_path": "config/prompts/bound_action_actor.md",
+      "sha256": "5d023ea8ec2eef32ec470668156f8ea4a58ac5a5bf9c1859e6a15285fc28c3b5",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/bound_action_guide.md",
+      "snapshot_path": "config/prompts/bound_action_guide.md",
+      "sha256": "2a5fe442c3f69b9c68a255f07b233897ec1665648dd8aa906aa8f8c4bbce585f",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/causal_prefix.md",
+      "snapshot_path": "config/prompts/causal_prefix.md",
+      "sha256": "873ee91dcbc6f9060d366e0ad7e645742c8d92cfb569f6d19270dc259f29948e",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/causal_reasoning.md",
+      "snapshot_path": "config/prompts/causal_reasoning.md",
+      "sha256": "ac7801b25cf6eeae6c333b1ed0704fd392a638ebaec3480143142fe30f95882d",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/causal_reasoning_review.md",
+      "snapshot_path": "config/prompts/causal_reasoning_review.md",
+      "sha256": "bc749a7f447b484a8bf59599715b92f9a082b31920df959bd32df38c41830ad7",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/causal_thought_retention.md",
+      "snapshot_path": "config/prompts/causal_thought_retention.md",
+      "sha256": "9e4e59d0419f11ca13b1999f455980e310beec2d3b03e9e41e2f827183158268",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/compression_actions.md",
+      "snapshot_path": "config/prompts/compression_actions.md",
+      "sha256": "443bb6a46eeb88a17b8ad07a65caf8864cacea6f8cde6d2f82d4ac081e39819c",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/construction_builder.md",
+      "snapshot_path": "config/prompts/construction_builder.md",
+      "sha256": "33152723a262e273dcbcba8c1d34bc58d55dc237fca20337de5aae4645ab7cf6",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/eligibility.md",
+      "snapshot_path": "config/prompts/eligibility.md",
+      "sha256": "567c12989ef48fa3423cbab37f2062878a30e4e67ba42b1600de2aacfc7d2498",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/evidence_compression.md",
+      "snapshot_path": "config/prompts/evidence_compression.md",
+      "sha256": "41ed72c892354deac9e26963f2224fd63c44640fd5518ae028f8da659b3794a9",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/handoff_builder.md",
+      "snapshot_path": "config/prompts/handoff_builder.md",
+      "sha256": "9590749ba92e89e5bfa8846b5e95d5b6bf7f565db4e4eee407e6148cc6ad1b85",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/json_action_actor.md",
+      "snapshot_path": "config/prompts/json_action_actor.md",
+      "sha256": "4ff2e2a72061e47c89ebea2226d3888cb303d12cd712dac7e137ba10beeb1757",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/json_action_guide.md",
+      "snapshot_path": "config/prompts/json_action_guide.md",
+      "sha256": "5e23756e48e935853a6ba4b78e61f8fdf8223fe88f556fcf362ddafeb04f5d71",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/natural_assertion_grounding.md",
+      "snapshot_path": "config/prompts/natural_assertion_grounding.md",
+      "sha256": "36925a8569841d1d66fc6424af0713e7bbaf43e35038b706d7833b8e2176192f",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/natural_assertion_review.md",
+      "snapshot_path": "config/prompts/natural_assertion_review.md",
+      "sha256": "20868495898b2086e7f05e26e637f511c1420dd28954340ac8e2b94811404f25",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/natural_assertion_scope.md",
+      "snapshot_path": "config/prompts/natural_assertion_scope.md",
+      "sha256": "5d9ed6045d62bb7029fda6885c3bb4a7e137dc66c52e40363c510c4c429a974b",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/natural_evidence_brief.md",
+      "snapshot_path": "config/prompts/natural_evidence_brief.md",
+      "sha256": "52438506f6b3fdf6da73b399c1cab662453f8ec8f40be0ece11f0d41419103cc",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/natural_factual_review.md",
+      "snapshot_path": "config/prompts/natural_factual_review.md",
+      "sha256": "7a0999101e6cc0ede971811463832ff4908dda560ccd1ec19dd9dea7a368b558",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/natural_prefix_review.md",
+      "snapshot_path": "config/prompts/natural_prefix_review.md",
+      "sha256": "cee208e94089d19e188f9ba70b73fb2774d9f0aef3cbedf58158d20807688941",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/natural_prefix_scope.md",
+      "snapshot_path": "config/prompts/natural_prefix_scope.md",
+      "sha256": "ce1fc9d12bad190b1987251c12f36428b33aaa10f115f7792331cdb597ab9c40",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/natural_rollout.md",
+      "snapshot_path": "config/prompts/natural_rollout.md",
+      "sha256": "d47fa06e0a6833886c100268284b65492d787feb8e25bf37c11fd570110e7b84",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/natural_trace_review.md",
+      "snapshot_path": "config/prompts/natural_trace_review.md",
+      "sha256": "15fc0324c85c7a01a76ff98b78acc0f35c8f41942612d9fb990820905940efde",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/prefix_rationale.md",
+      "snapshot_path": "config/prompts/prefix_rationale.md",
+      "sha256": "1ecc3f313bce2f847acc3e4f476ef7e56e7b486169b492441474c2d4a3fbe728",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/process_graph_assess.md",
+      "snapshot_path": "config/prompts/process_graph_assess.md",
+      "sha256": "038c321fa20d5dc1be263f05ca1ce24eac5d539971805b4f2d41f5ab40bd8e56",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/process_graph_critique.md",
+      "snapshot_path": "config/prompts/process_graph_critique.md",
+      "sha256": "1abc70b3238a1cbdd9240e88752c45edda196657d1d6a0e9e40c6ee2a108cf0c",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/process_graph_plan.md",
+      "snapshot_path": "config/prompts/process_graph_plan.md",
+      "sha256": "8516bd30a39e3d20d07be10fc66dcad56a0e3ce17a03071f44927d0eb02c906f",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/public_candidate_selector.md",
+      "snapshot_path": "config/prompts/public_candidate_selector.md",
+      "sha256": "253cf8096227cfbea3177baf831a30e62cc722c654b07441e9e43f77360ff4f4",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/reasoned_trace_review.md",
+      "snapshot_path": "config/prompts/reasoned_trace_review.md",
+      "sha256": "d7c90cc537c5173c8e458c667e9054d1fac913fbd666338611afbf9fa96d049d",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/reference_guided.md",
+      "snapshot_path": "config/prompts/reference_guided.md",
+      "sha256": "cf14df7a94fc0099c5ba50a28678ce699df7179d67262c23cba9550d6656f5d5",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/reference_rollout.md",
+      "snapshot_path": "config/prompts/reference_rollout.md",
+      "sha256": "f5949b2eb253dbe35c4f59740ff49e839eac9fd48fa3d41002ba8dbd432af0cc",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/rollout_scalable.md",
+      "snapshot_path": "config/prompts/rollout_scalable.md",
+      "sha256": "b76f0be6049d61b651f3785e5fb8b4f8d615497f1b1133f1155c47ecee04bc95",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/strategy_instruction.md",
+      "snapshot_path": "config/prompts/strategy_instruction.md",
+      "sha256": "e4b57f3ca294583d6dd0b15926ee578991cc74cabb209d05687416cd53073ac5",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/student_actions.md",
+      "snapshot_path": "config/prompts/student_actions.md",
+      "sha256": "98a11b6c7caef31836448803876882570b5358e60d43ac2fb60ab68c55d54f35",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    },
+    {
+      "source_path": "/Users/tochkamac/Documents/GitHub/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/source-local-v2/src/gemma4_agent/trajectories/prompts/trace_review.md",
+      "snapshot_path": "config/prompts/trace_review.md",
+      "sha256": "f5a4e9eafc6158c64fcf2eed2cd75fe08858e539a698e636fee79455bea1c295",
+      "purpose": "Frozen policy; actual source/quality role loading must be recomputed from provider requests"
+    }
+  ],
+  "future_contract": {
+    "factual_targets": 69,
+    "public_targets": 30,
+    "human_approval_sha256": "aedf91225123dd380783b193f2530a2afa24e028acfb8ce8ae61bfe7ef870336",
+    "readiness_pass_claimed": false,
+    "no_gate_waiver": true
+  },
+  "provenance": "Fixed first6 development-exposed source-order tasks, unchanged snapshots/base/evaluator labels; actor sees only original issue/repository, public policy and actual observations, not hints_text/production patch/test patch/old trace",
+  "training_qualified": false,
+  "permanent_pilot_quarantine": true,
+  "no_sft_export": true,
+  "no_later_promotion": true,
+  "eligibility_private_expert_and_fullfactory_qualification": "Not established or waived by this diagnostic",
+  "training_or_scale_authorized": false,
+  "limitations": [
+    "Small adaptively familiar development cohort, not a held-out score or1000-task yield forecast",
+    "Unseeded replicate0; no paired RNG or equal-compute claim",
+    "Teacher correctness and technical feasibility do not establish Gemma benefit",
+    "Target matches are not independent truth accuracy; all critic errors and unknown costs stay visible"
+  ],
+  "registered_at_utc": "2026-10-23T18:42:34.324681+00:00"
+}

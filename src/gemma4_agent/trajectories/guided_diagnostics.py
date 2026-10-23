@@ -23,10 +23,12 @@ from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, buil
 from gemma4_agent.trajectories.verifier import verify
 
 
-def require_guided_diagnostic_settings(settings: NaturalSettings) -> None:
+def require_guided_diagnostic_settings(
+    settings: NaturalSettings, *, blind_native: bool = False
+) -> None:
     """Keep raw generation diagnostics separate from full data admission and resampling."""
     if (
-        settings.teaching_mode == "unassisted"
+        (settings.teaching_mode == "unassisted") != blind_native
         or settings.response_candidates != 1
         or settings.factual_response_selection
         or settings.independent_assertion_review
@@ -54,6 +56,7 @@ async def diagnose_guided_native_task(
     native_preparation: NativePreparationProfile = "legacy",
     source_method: Literal[
         "joint",
+        "blind_native_v1",
         "online_handoff_v1",
         "online_handoff_v2",
         "prospective_action_guidance_v1",
@@ -68,9 +71,11 @@ async def diagnose_guided_native_task(
     started = time.monotonic()
     from transformers import AutoTokenizer
 
-    require_guided_diagnostic_settings(settings)
+    blind_native = source_method == "blind_native_v1"
+    require_guided_diagnostic_settings(settings, blind_native=blind_native)
     if source_method not in {
         "joint",
+        "blind_native_v1",
         "online_handoff_v1",
         "online_handoff_v2",
         "prospective_action_guidance_v1",
@@ -79,7 +84,7 @@ async def diagnose_guided_native_task(
         "public_candidate_curation_v1",
         "process_graph_realization_v3",
     } or (
-        source_method != "joint"
+        source_method not in {"joint", "blind_native_v1"}
         and (settings.teaching_mode != "reference_solution" or source_completion_limit != 8192)
     ):
         raise ValueError("Handoff diagnostics require full reference and the shared8192 source cap")
@@ -127,6 +132,12 @@ async def diagnose_guided_native_task(
     sandbox = None
     try:
         config, manifest = validate_inputs(root)
+        if blind_native and (
+            config.teacher_protocol == "glm_vllm" or source_completion_limit != 8192
+        ):
+            raise ValueError(
+                "Blind native pilot requires an explicit DeepSeek profile and8192 source cap"
+            )
         binding = manifest["bindings"][task["instance_id"]]
         evidence, snapshot = Path(binding["evidence"]), Path(binding["snapshot"])
         if digest(snapshot) != binding["snapshot_sha256"]:
@@ -152,10 +163,11 @@ async def diagnose_guided_native_task(
             )
         else:
             hint = build_teaching_hint(task, evaluator["patch"], settings.teaching_mode)
-        if hint is None:
+        if hint is None and not blind_native:
             raise ValueError("Raw guided diagnostic has no registered teaching hint")
-        write_json(output / "teaching-hint.json", hint.model_dump())
-        result["teaching_hint_sha256"] = digest(output / "teaching-hint.json")
+        if hint is not None:
+            write_json(output / "teaching-hint.json", hint.model_dump())
+            result["teaching_hint_sha256"] = digest(output / "teaching-hint.json")
         tokenizer = AutoTokenizer.from_pretrained(config.gemma_tokenizer, local_files_only=True)
         if tokenizer is None:
             raise ValueError("Pinned Gemma tokenizer is unavailable")
@@ -172,7 +184,7 @@ async def diagnose_guided_native_task(
                     "assessment": "process_graph_assess.md",
                 }.items()
             }
-        if source_method != "joint":
+        if source_method not in {"joint", "blind_native_v1"}:
             builder_policy = (
                 policies
                 / (
@@ -322,7 +334,7 @@ async def diagnose_guided_native_task(
                                 else "advisory"
                             ),
                         )
-                    elif source_method != "joint":
+                    elif source_method not in {"joint", "blind_native_v1"}:
                         from gemma4_agent.trajectories.teaching_handoff_rollout import (
                             handoff_rollout,
                         )
@@ -442,7 +454,7 @@ async def diagnose_guided_native_task(
                             ),
                         )
                         write_json(directory / "action-guidance-audit.json", proof)
-                    elif source_method != "joint":
+                    elif source_method not in {"joint", "blind_native_v1"}:
                         from gemma4_agent.trajectories.teaching_handoff_rollout import (
                             audit_handoff_generation,
                         )

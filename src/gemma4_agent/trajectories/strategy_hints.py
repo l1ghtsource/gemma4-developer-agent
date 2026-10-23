@@ -2,13 +2,13 @@ import asyncio
 import hashlib
 import json
 import re
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from gemma4_agent.trajectories.audit import check_provider_lineage
 from gemma4_agent.trajectories.contracts import CollectionConfig, digest, json_digest, write_json
-from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
+from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_request_tokens
 from gemma4_agent.trajectories.teaching_hints import StrategyInstructionHint
 
 STRATEGY_RESPONSE_TOKENS = 2048
@@ -55,7 +55,7 @@ def strategy_request(
         "temperature": 0.1,
         "max_tokens": STRATEGY_RESPONSE_TOKENS,
         "stream": False,
-        "chat_template_kwargs": {"reasoning_effort": "low"},
+        **teacher_options(config, "low"),
         "response_format": {
             "type": "json_schema",
             "json_schema": {
@@ -171,17 +171,13 @@ async def generate_strategy_hint(
     tokenizer = AutoTokenizer.from_pretrained(config.teacher_tokenizer, local_files_only=True)
     if tokenizer is None:
         raise ValueError("Pinned teacher tokenizer is unavailable")
-    encoded = tokenizer.apply_chat_template(
-        request["messages"], tokenize=True, add_generation_prompt=True, reasoning_effort="low"
-    )
-    if isinstance(encoded, Mapping):
-        encoded = encoded["input_ids"]
-    if len(encoded) + STRATEGY_RESPONSE_TOKENS + 1024 > config.teacher_context_tokens:
+    count = teacher_request_tokens(config, tokenizer, request)
+    if count + STRATEGY_RESPONSE_TOKENS + 1024 > config.teacher_context_tokens:
         raise ValueError("Complete strategy input exceeds context; no source was dropped")
     write_json(directory / "effective_request.json", request)
     capture = ProviderCapture(directory)
     try:
-        async with asyncio.timeout(120), capture.client() as client:
+        async with asyncio.timeout(120), teacher_client(capture, config) as client:
             response = await client.post(config.endpoint + "/chat/completions", json=request)
             response.raise_for_status()
             payload = response.json()

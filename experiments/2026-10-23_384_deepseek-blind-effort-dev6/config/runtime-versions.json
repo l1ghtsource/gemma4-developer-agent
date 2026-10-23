@@ -1,0 +1,60 @@
+{
+  "official_python": "3.12.15 (main, Oct  3 2026, 01:03:07) [Clang 22.1.3 ]",
+  "official_packages": {
+    "swegemma": "0.2.7",
+    "adk-submission": "0.2.12",
+    "adk-eval-core": "0.1.0",
+    "google-adk": "1.36.1",
+    "litellm": "1.83.14",
+    "httpx": "0.28.1",
+    "transformers": "5.13.1",
+    "torch": "2.10.0+cu128",
+    "pydantic": "2.12.5"
+  },
+  "official_dependencies": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/teacher-deps",
+  "docker_version": "{\"Platform\":{\"Name\":\"Docker Engine - Community\"},\"Version\":\"29.3.0\",\"ApiVersion\":\"1.54\",\"MinAPIVersion\":\"1.40\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"Components\":[{\"Name\":\"Engine\",\"Version\":\"29.3.0\",\"Details\":{\"ApiVersion\":\"1.54\",\"Arch\":\"amd64\",\"BuildTime\":\"Thu Mar  5 14:25:43 2026\",\"Experimental\":\"false\",\"GitCommit\":\"83bca51\",\"GoVersion\":\"go1.25.7\",\"KernelVersion\":\"6.1.0-42-amd64\",\"MinAPIVersion\":\"1.40\",\"Os\":\"linux\"}},{\"Name\":\"containerd\",\"Version\":\"v2.2.2\",\"Details\":{\"GitCommit\":\"301b2dac98f15c27117da5c8af12118a041a31d9\"}},{\"Name\":\"runc\",\"Version\":\"1.3.4\",\"Details\":{\"GitCommit\":\"v1.3.4-0-gd6d73eb8\"}}],\"GitCommit\":\"83bca51\",\"GoVersion\":\"go1.25.7\",\"KernelVersion\":\"6.1.0-42-amd64\",\"BuildTime\":\"2026-03-05T14:25:43.000000000+00:00\"}",
+  "images": {
+    "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/django-commons__django-cookie-consent-122/image-archive.json": {
+      "bytes": 169078298,
+      "image_id": "sha256:d185d43c8d5f16ba9a87c8ca0269d37175e5d81558326ed1b21f84d74452c4c6",
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/image-archives/django-commons__django-cookie-consent-122-d185d43c8d5f.tar.gz",
+      "sha256": "2fd224817843ec955bb89d70d63548eb13ad8d837854fec90c244ed24f54fcb4",
+      "tag": "gemma4-data:django-commons__django-cookie-consent-122-64dfbd6b943f"
+    },
+    "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/tirth8205__code-review-graph-754/image-archive.json": {
+      "bytes": 185929656,
+      "image_id": "sha256:e0739da416c3c7ce4c9716e69104e6ee26e5a1cc30f9d115e6ed7af2a4ebfc2b",
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/image-archives/tirth8205__code-review-graph-754-e0739da416c3.tar.gz",
+      "sha256": "65e5735d08f473bd82f9055a8c7613fa5713456af42c80fb49a06e7938dd0837",
+      "tag": "gemma4-data:tirth8205__code-review-graph-754-40052334e333"
+    },
+    "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/websocket-client__websocket-client-1063/image-archive.json": {
+      "bytes": 103941061,
+      "image_id": "sha256:a8487d27044bcabb03799e8c6c117715a152435bf866ac86cf57038aa76ee017",
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/image-archives/websocket-client__websocket-client-1063-a8487d27044b.tar.gz",
+      "sha256": "68d3d9b155044c6ef0dc121656cb322d32ec5f69221bac8274b9735971cabe95",
+      "tag": "gemma4-data:websocket-client__websocket-client-1063-f685b5d9cb09"
+    },
+    "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/guardrails-ai__guardrails-1403/image-archive.json": {
+      "bytes": 423819371,
+      "image_id": "sha256:68067e1db6136d7f1d91517b8e5abb6a785163041e98925e95c5a6ecad33cff1",
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/image-archives/guardrails-ai__guardrails-1403-68067e1db613.tar.gz",
+      "sha256": "aa88f3323d17fdcb55c35d544f3eeb270969814bebba647766b961d5984fe9d6",
+      "tag": "gemma4-data:guardrails-ai__guardrails-1403-381915aad9c0"
+    },
+    "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/Python-roborock__python-roborock-968/image-archive.json": {
+      "bytes": 134063033,
+      "image_id": "sha256:c86023362c26bdc19310dc850696c35c35ce65b43904042dc72d86635b35e42d",
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/image-archives/Python-roborock__python-roborock-968-c86023362c26.tar.gz",
+      "sha256": "cedb487e551cac08dfdad531353921eaa35abbf6826651fdcbebb26867b4848f",
+      "tag": "gemma4-data:python-roborock__python-roborock-968-c749388a838d"
+    },
+    "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/evidence/calibrain__shelfmark-1309/image-archive.json": {
+      "bytes": 711166576,
+      "image_id": "sha256:1386daf8f605cc8714dd10027d26854ca8b1f942a658f34d1d008a64f8613dae",
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/data/trajectories/glm-w4-causal-reasoning-1000-v1/evaluator/image-archives/calibrain__shelfmark-1309-1386daf8f605.tar.gz",
+      "sha256": "1f399b53ef11bea8196411d8f37e27347d2afb3862937a59ce0d6f256cba3d3c",
+      "tag": "gemma4-data:calibrain__shelfmark-1309-57ee17ea98dc"
+    }
+  }
+}

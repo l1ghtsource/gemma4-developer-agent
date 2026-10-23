@@ -1,0 +1,18 @@
+{
+  "scope": "Read-only collection/export source inspection; no other-chat messaging, task/held-out traces, model calls or teacher-job launches",
+  "files": {
+    "guide/research/prereg_tds2_collect_20261019.md": "ca250eb9d1f28f8f806100beafff4942a844485190d9bd3ad7493882134100bf",
+    "sft/rft_select.py": "1a531c2c16371956b45bc963368412e3b1479b765b087093a16b70d637e26a10",
+    "sft/encode.py": "d04254313389dfc85d694b447f3246eec8de996691ce61170f7d3c116c20aabc",
+    "sft/dagger_export.py": "9818b70a2f90afb87bec380aacd09d3fc7043ed75803fd2aaae52ecf58732feb",
+    "sft/tds2_gate.py": "2c2cd85ca120033c60d99a06934cdd6fe740bc7da98fc9a1f37654fc1f097c97"
+  },
+  "findings": [
+    "TDS2 blind DeepSeek-low collection excludes gold patch, test patch and verifier labels from actor inputs.",
+    "Sampling separates Gemma never/rare/mixed/easy strata; repeats and repository caps are explicit.",
+    "Collector records exact request journals; export selects verified solutions, deduplicates diffs and checks Gemma serialization/parser masks.",
+    "Current DAgger exporter uses a teacher move and native reasoning conditioned on the actual Gemma fork prompt.",
+    "Some export modes merge ordinary content into thought or mask/drop calls; those transformations are not inherited by the original-field-preserving primary branch."
+  ],
+  "adoption": "Adapt the architecture and audits, not raw teammate trajectories, benchmark outputs, numerical thresholds or a claim of measured improvement on our corpus."
+}

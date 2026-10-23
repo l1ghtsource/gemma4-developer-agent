@@ -10,7 +10,7 @@ from gemma4_agent.trajectories.pipeline import export, run_collection
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Freeze, collect, replay and export verified GLM teacher trajectories"
+        description="Freeze, collect, replay and export verified legacy teacher trajectories"
     )
     parser.add_argument("action", choices=["prepare", "revise", "run", "export", "audit"])
     parser.add_argument("--output", type=Path, required=True)

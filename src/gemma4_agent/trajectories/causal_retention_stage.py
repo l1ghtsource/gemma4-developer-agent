@@ -1,7 +1,6 @@
 import asyncio
 import gzip
 import json
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +15,8 @@ from gemma4_agent.trajectories.causal_retention import (
     thought_verdict_schema,
 )
 from gemma4_agent.trajectories.contracts import CollectionConfig, json_digest, write_json
-from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
+from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_request_tokens
 
 SELECTOR_TOKENS = 2048
 
@@ -99,7 +99,7 @@ def causal_retention_request(
         "temperature": 0.1,
         "max_tokens": SELECTOR_TOKENS,
         "stream": False,
-        "chat_template_kwargs": {"reasoning_effort": "low"},
+        **teacher_options(config, "low"),
         "response_format": {
             "type": "json_schema",
             "json_schema": {
@@ -239,22 +239,15 @@ async def select_causal_retention(
                 )
                 stage = directory / f"field-{index}"
                 stage.mkdir()
-                encoded = tokenizer.apply_chat_template(
-                    request["messages"],
-                    tokenize=True,
-                    add_generation_prompt=True,
-                    reasoning_effort="low",
-                )
-                if isinstance(encoded, Mapping):
-                    encoded = encoded["input_ids"]
-                if len(encoded) + SELECTOR_TOKENS + 1024 > config.teacher_context_tokens:
+                count = teacher_request_tokens(config, tokenizer, request)
+                if count + SELECTOR_TOKENS + 1024 > config.teacher_context_tokens:
                     raise ValueError(
                         "Complete causal retention context exceeds limit; no evidence dropped"
                     )
                 write_json(stage / "effective_request.json", request)
                 capture = ProviderCapture(stage)
                 try:
-                    async with asyncio.timeout(120), capture.client() as client:
+                    async with asyncio.timeout(120), teacher_client(capture, config) as client:
                         response = await client.post(
                             config.endpoint + "/chat/completions", json=request
                         )

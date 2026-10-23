@@ -99,7 +99,8 @@ def raw_diagnostic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNam
     async def rollout(*args: Any, **kwargs: Any) -> dict[str, Any]:
         directory = args[6]
         directory.mkdir(parents=True)
-        state.calls.append({"task": args[4].copy(), "hint": kwargs["teaching_hint"].model_dump()})
+        hint = kwargs["teaching_hint"]
+        state.calls.append({"task": args[4].copy(), "hint": hint.model_dump() if hint else None})
         error = state.errors[min(len(state.calls) - 1, len(state.errors) - 1)]
         (directory / "messages.json").write_text("[]")
         (directory / "declared-tools.json").write_text("[]")
@@ -116,7 +117,8 @@ def raw_diagnostic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNam
             raise ValueError("Incomplete usage")
 
     def lineage(*args: Any, **kwargs: Any) -> None:
-        state.lineage.append(kwargs["teaching_hint"].model_dump())
+        hint = kwargs["teaching_hint"]
+        state.lineage.append(hint.model_dump() if hint else None)
 
     def encode(*_: Any) -> dict[str, Any]:
         if state.encode_error:
@@ -160,6 +162,36 @@ def test_native_success_is_always_quarantined_without_sft_or_critic_exports(
     assert not list(raw_diagnostic.output.rglob("sft*"))
     assert "PRIVATE_TEST_MARKER" not in json.dumps(raw_diagnostic.state.calls)
     assert len(raw_diagnostic.state.lineage) == len(raw_diagnostic.state.stops) == 1
+
+
+def test_blind_deepseek_dispatch_never_builds_or_supplies_private_teaching(
+    raw_diagnostic: SimpleNamespace,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = raw_diagnostic
+    config, manifest = subject.validate_inputs(f.root)
+    config = config.model_copy(
+        update={"teacher_protocol": "deepseek_relay", "model": "deepseek-flash"}
+    )
+    monkeypatch.setattr(subject, "validate_inputs", lambda _: (config, manifest))
+    result = asyncio.run(
+        subject.diagnose_guided_native_task(
+            f.root,
+            f.task,
+            NaturalSettings(public_attempts=2, attempt_seconds=1800, teaching_mode="unassisted"),
+            f.output,
+            f.policies,
+            source_method="blind_native_v1",
+            source_completion_limit=8192,
+        )
+    )
+    assert result["complete_budget_native"]
+    assert result["actor_teaching_mode"] == "unassisted"
+    assert f.state.calls[0]["hint"] is None
+    assert f.state.lineage == [None]
+    assert "PRIVATE_TEST_MARKER" not in json.dumps(f.state.calls)
+    assert not (f.output / "teaching-hint.json").exists()
+    assert not result["training_qualified"]
 
 
 def test_partial_patch_native_pass_does_not_become_completed_trace_success(

@@ -1,0 +1,85 @@
+{
+  "passed": true,
+  "children": [
+    {
+      "mode": "official",
+      "pid": 3214086,
+      "returncode": 0
+    },
+    {
+      "mode": "serving",
+      "pid": 3214220,
+      "returncode": 0
+    }
+  ],
+  "pins_unchanged": 294,
+  "wall_s": 8.426022296014708,
+  "model_calls": 0,
+  "results": {
+    "official": {
+      "mode": "official",
+      "python": "3.12.15",
+      "source_imported_and_executed": true,
+      "model_calls": 0,
+      "native_calls": 0,
+      "sdk_calls": 0,
+      "fixture_calls": 0,
+      "thinking_is_synthetic": true,
+      "training_qualified": false,
+      "request_controls": 6
+    },
+    "serving": {
+      "mode": "serving",
+      "python": "3.12.11",
+      "source_imported_and_executed": true,
+      "model_calls": 0,
+      "native_calls": 0,
+      "sdk_calls": 0,
+      "fixture_calls": 0,
+      "thinking_is_synthetic": true,
+      "training_qualified": false,
+      "request_controls": 6,
+      "actual_wrapper_comparisons": [
+        {
+          "context": "initial",
+          "effort": "low",
+          "tokens": 348,
+          "render_sha256": "e2fa9bd612ebd2cdf0de799b8109b75fdb09e88963b7ef37dd643f0c60d67de4"
+        },
+        {
+          "context": "initial",
+          "effort": "high",
+          "tokens": 348,
+          "render_sha256": "0cb031365ad333e9a0019bd1a65b06dd774244a7c5d4832d021f22dcacb05c33"
+        },
+        {
+          "context": "after_read",
+          "effort": "low",
+          "tokens": 448,
+          "render_sha256": "baa73763560a3257aa652e15035bddcd6cf00628010cfee7d581f3f19d3dc431"
+        },
+        {
+          "context": "after_read",
+          "effort": "high",
+          "tokens": 448,
+          "render_sha256": "8b31971e50fc52ce69f1364a450e31b5242acc50b782a398135f387197c42266"
+        },
+        {
+          "context": "final",
+          "effort": "low",
+          "tokens": 510,
+          "render_sha256": "361245f7f4f4c1e4c8a01e1e9f76893d0816a4ee6eca1a46b4ad9a18d0b6e597"
+        },
+        {
+          "context": "final",
+          "effort": "high",
+          "tokens": 510,
+          "render_sha256": "791d77089b18bd57878ea786871035bc8014551522d5be87bde99af88f30fc81"
+        }
+      ],
+      "changed_encoder_refused": true,
+      "original_native_fields_and_arguments_preserved": true,
+      "serving_vocab": 129280
+    }
+  }
+}

@@ -1,5 +1,113 @@
 # Verified teacher trajectory factory
 
+## Active DeepSeek migration
+
+The2026-10-22 human request resumes bounded teacher research with DeepSeek. New
+collections use `deepseek_collection_config` in [teacher_endpoint.py](teacher_endpoint.py),
+not the legacy GLM defaults in `CollectionConfig`. Historical packs, requests and
+records retain their original models and gates. Gemma remains the student.
+
+[teacher_protocol.py](teacher_protocol.py) supplies explicit model/thinking controls
+to direct generation, structured judges, planners, private selectors and their
+auditors. `deepseek_api` sends `thinking.type=enabled` and the requested effort;
+`deepseek_relay` selects the discovered `deepseek-flash-low|high|max` aliases.
+`deepseek_vllm` uses the explicit local served model with thinking enabled,
+the requested effort and `drop_thinking=false`. It requires both the path and
+SHA256 of the actual serving encoder. Its complete request counter uses that
+encoder; the separate CPU proof compares initial, tool-history and final contexts
+against the installed vLLM V4.1 tokenizer wrapper at low and high effort.
+The separate internal gateway relay is not interchangeable with this profile.
+Unverified aliases and unsupported settings must fail; never fall back to GLM.
+API credentials are resolved from an explicitly named environment variable and
+excluded from configs and captured request headers. API prices are not inferred.
+
+The direct public rollout preserves original native `reasoning_content` between
+requests. Conflicting native fields refuse; JSON explanations, final prose and
+posthoc annotations cannot replace missing reasoning. Final DeepSeek requests
+retain tool declarations with `tool_choice=none` to preserve the thinking context
+while forbidding another action. This follows the
+[DeepSeek tool/thinking contract](https://api-docs.deepseek.com/guides/thinking_mode/).
+The direct API ignores requested temperature in thinking mode; this does not
+describe the local vLLM profile. No paired-randomness comparison is claimed. The local
+[V4.1 encoding reference](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/encoding/README.md)
+supports full tool history. Local tokenizer counts are a context estimate, not
+authenticated API prompt bytes. Local serving requires the explicitly pinned
+serving encoder rather than assuming the Hugging Face template is equivalent.
+Full original provider usage remains mandatory. Model-weight integrity, actual
+tool/thinking round trips and task-independent environment health are separate
+preconditions; tokenizer CPU controls do not establish semantic trajectory quality.
+
+The [blind native pilot](blind_teacher_diagnostics.py) permits the first one to six
+fixed source-order tasks, at most two attempts each and two global workers. The
+actor sees only its complete public issue/policy/history and real SDK results;
+the production reference and withheld tests remain evaluator-only. It reuses
+the existing NativeSandbox, unchanged student32768/8192/60/360 limits, minimum64
+genuine native thinking tokens, selected source completion cap8192, real final
+106+newline107, observation masks and separate fresh replay/native/public/factual
+checks. First complete budget/native source selection precedes quality review.
+Every pilot record stays quarantined without SFT export or later promotion.
+Task-independent image/test health must be established before registration and
+generation, using the corrected dependency and functional-failure profiles from
+the local pilot follow-up. Native-positive partial paths remain partial.
+
+CLI: `python -m scripts.trajectories.teacher_endpoint --config CONFIG --output NEW_PROBE`
+performs model discovery only. Discovery does not prove reasoning, model weights,
+semantic quality or student benefit. Then a new registered pilot can use
+`python -m scripts.trajectories.blind_teacher_diagnostics --root ROOT --output NEW_STUDY --policies POLICIES`.
+The historical ADK/compaction collector and GLM process-ID campaign explicitly
+refuse DeepSeek; their reasoning preservation has not been established. Do not
+launch them by substituting a model name. Full factory admission, strict critic
+readiness, fresh qualified collection and later training authority remain separate.
+
+### Fresh DeepSeek collection design
+
+The primary candidate is blind execution-verified distillation: a strong teacher
+starts from the original public issue and clean base, uses the actual student SDK,
+and generates its own reasoning, actions, checks and final online. Production
+references and withheld tests remain private evaluator inputs. This follows the
+execution-grounded collection principle studied in
+[SWE-Gym](https://arxiv.org/abs/2412.21139); its published scores are not a forecast
+for Gemma or this harness.
+
+The inspected teammate collector adds useful sampling and export controls: group
+tasks by measured student success frequency, spend bounded additional attempts on
+difficult useful cases, retain exact provider journals, deduplicate solutions and
+check the student serialization. Its source inspection is technical evidence,
+not an independent reproduction of its results. Raw teammate trajectories and
+held-out feedback are not imported. Ordinary content is not merged into native
+reasoning, and no thought is written after observing an already completed solution.
+
+| Stage | Required evidence | Result |
+|---|---|---|
+| Environment health | Frozen base failure, clean gold, stable repeated private checks | Healthy task mask before generation |
+| Blind teacher pilot | Fresh exact-base attempts, original native reasoning and real SDK events | Complete, partial and failed paths separately |
+| Student feasibility | Complete32768 sequence,8192 generated including thinking/arguments/final,60 turns/tools,360 fitted seconds | No truncation or posthoc compression |
+| Verification | Fresh unchanged-action replay, repeated native patch checks, provenance, masks and real final106+newline107 | Correct patch and technically usable path separately |
+| Semantic review | Whole visible contexts, useful diagnosis/check/correction, public/factual gates and disagreements | No unsupported claims silently accepted or refusals relabelled |
+| Future qualified collection | Chosen measured method, strict critic readiness, eligibility/expert/rights gates, new generation | Fresh useful records; pilot quarantine remains permanent |
+| Later student experiment | Separately authorized LoRA and matched held-out execution | Actual Gemma benefit, not teacher solve rate |
+
+Compare reasoning effort under the same selected token budget before choosing
+the collection setting: more teacher thinking may improve correctness but leave
+too little budget for investigation and checks. Pilot success is measured as
+verified useful paths per task and factory cost, with every failure retained.
+Later sampling can emphasize student-rare and student-unsolved tasks and distinct
+solutions, while balancing repositories and task families. No quota or yield is
+assumed from a six-task diagnostic.
+
+A separate future recovery branch can ask the teacher to continue from actual
+student states freshly generated under that branch's own registration. Historical
+quarantined traces are not new model inputs. Original student mistakes remain
+context; newly generated teacher
+reasoning/actions and their actual continuation are distinct targets. This is a
+[DAgger-style](https://arxiv.org/abs/1011.0686) distribution-matching candidate,
+not implemented or qualified by inspecting another exporter. A locally sensible
+teacher move whose continuation fails is not a verified solving trajectory.
+Recovery requires its own frozen state-selection protocol and bounded comparison.
+Future admission still requires the already approved69 factual/30 public critic
+contract and all eligibility, expert, rights, provenance, native, replay and
+encoding gates. A successful pilot cannot waive them.
+
 ## Natural online reasoning candidate
 
 The2026-10-14 candidate addresses observed version7 errors: unavailable-prefix model

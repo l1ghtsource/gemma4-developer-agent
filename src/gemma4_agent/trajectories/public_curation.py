@@ -14,6 +14,7 @@ from gemma4_agent.trajectories.natural import (
     public_generation_request,
     public_prefix,
 )
+from gemma4_agent.trajectories.teacher_protocol import teacher_options
 from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, require_hint_task
 
 SELECTED_COMPLETION_LIMIT = 8192
@@ -282,7 +283,7 @@ def curation_request(
             "temperature": 0.1,
             "max_tokens": min(512, remaining),
             "stream": False,
-            "chat_template_kwargs": {"reasoning_effort": "low"},
+            **teacher_options(config, "low"),
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {

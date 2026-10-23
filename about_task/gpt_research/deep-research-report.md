@@ -108,9 +108,33 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+On2026-10-22 the human resumed bounded teacher research and requested DeepSeek
+instead of GLM for all active teacher roles. The current engineering branch is
+the [explicit DeepSeek provider and blind native pilot](../../src/gemma4_agent/trajectories/README.md#active-deepseek-migration).
+Actual node access is restored. The local V4.1 provider profile preserves native
+reasoning and uses the pinned actual serving encoder. The new CPU proof matches
+six complete initial/tool-history/final request counts to the installed vLLM
+wrapper; it establishes technical serialization only. All restored model shards
+now match their original upstream hashes. DeepSeek-V4.1-Flash launch0909 is serving
+on GPU4–7 at the node-local9591 endpoint with TP4. The first startup failed on a
+missing build-tool PATH and remains preserved; the corrected second startup and
+three-request live tool/thinking/final/JSON proof passed. All six task environments
+passed base/gold/repeated private health checks before generation.
+[Experiment384](../../experiments/2026-10-23_384_deepseek-blind-effort-dev6/experiment.md)
+is now running one blind native attempt per task at low and high reasoning effort,
+with12 planned outcomes and two global task workers. Actual source/review requests,
+completion costs, retained native fields and unchanged student budgets must be
+audited before interpreting results. No fresh DeepSeek task result or training
+benefit is claimed at launch. Preserve full native reasoning,
+actual SDK observations, source budgets, costs, replay, masks/final and all quality
+refusals. Do not resume old jobs, promote quarantined records or infer training
+readiness from a provider migration. This authorization does not launch1000 tasks
+or authorize SFT, publishing or submission. The local50-task findings below remain
+measured evidence; no new DeepSeek quality/yield or Gemma gain is claimed.
+
 On2026-10-18 the user paused the server pipeline, then explicitly authorized a new
 local Codex-subagent experiment on50 permitted public development tasks while the
-server is unavailable. This is the current branch. The older pipeline and its
+server was unavailable. That local branch is closed. The older pipeline and its
 unfinished manual reviews remain paused; the heartbeat is not resumed. Select the
 fixed cohort without outcome labels, start fresh isolated solver histories, keep
 reference patches and withheld tests evaluator-only, and execute actual tools in

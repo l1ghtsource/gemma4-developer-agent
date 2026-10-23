@@ -306,6 +306,17 @@ def bounded_lines(schema: dict[str, Any], count: int) -> dict[str, Any]:
 
 def check_structured_request(directory: Path, config: CollectionConfig) -> None:
     """Recompute the exact wire schema from frozen config and effective stage evidence."""
+    if config.teacher_protocol != "glm_vllm":
+        from gemma4_agent.trajectories.teacher_protocol import require_teacher_options
+
+        with gzip.open(directory / "requests.jsonl.gz", "rt") as stream:
+            actual = [json.loads(line)["request"] for line in stream]
+        if not actual:
+            raise ValueError("DeepSeek stage has no actual captured request")
+        for request in actual:
+            require_teacher_options(config, request, config.planner_reasoning_effort)
+            if request.get("max_tokens") != config.planner_output_tokens:
+                raise ValueError("Actual DeepSeek stage completion ceiling changed")
     if config.structured_output != "json_schema":
         return
     messages = json.loads((directory / "effective_request.json").read_text())

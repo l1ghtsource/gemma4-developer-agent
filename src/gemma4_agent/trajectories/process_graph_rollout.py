@@ -1,14 +1,13 @@
 import asyncio
 import hashlib
 import json
-from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
 from gemma4_agent.trajectories.agent import context, instrument_tools
-from gemma4_agent.trajectories.budgets import check_limits, gemma_messages
+from gemma4_agent.trajectories.budgets import check_limits
 from gemma4_agent.trajectories.contracts import (
     CollectionConfig,
     append_json,
@@ -42,25 +41,17 @@ from gemma4_agent.trajectories.process_graph import (
     select_window,
 )
 from gemma4_agent.trajectories.process_graph_evidence import graph_assessment_context
-from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.sandbox import NativeSandbox
+from gemma4_agent.trajectories.teacher_protocol import teacher_request_tokens
 from gemma4_agent.trajectories.teaching_handoff_rollout import require_handoff_budgets
 from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, require_hint_task
 
 
 def check_graph_context(config: CollectionConfig, request: dict[str, Any], tokenizer: Any) -> None:
-    """Count the complete actual GLM request on a copy; never shorten provider input."""
-    messages = gemma_messages(request["messages"])
-    encoded = tokenizer.apply_chat_template(
-        messages,
-        tools=request.get("tools"),
-        tokenize=True,
-        add_generation_prompt=True,
-        reasoning_effort=request["chat_template_kwargs"]["reasoning_effort"],
-    )
-    if isinstance(encoded, Mapping):
-        encoded = encoded["input_ids"]
-    if len(encoded) + request["max_tokens"] > config.teacher_context_tokens:
+    """Count the complete local teacher serialization on a copy; never shorten provider input."""
+    count = teacher_request_tokens(config, tokenizer, request)
+    if count + request["max_tokens"] > config.teacher_context_tokens:
         raise ValueError("Complete graph request exceeds actual teacher context")
 
 
@@ -564,7 +555,10 @@ async def process_graph_rollout(
     established: dict[str, int] = {}
     stalled = 0
     try:
-        async with asyncio.timeout(settings.attempt_seconds), session.capture.client() as client:
+        async with (
+            asyncio.timeout(settings.attempt_seconds),
+            teacher_client(session.capture, config) as client,
+        ):
             graph = await session.plan(client)
             for window in range(MAX_WINDOWS):
                 available = frontier(graph, established)

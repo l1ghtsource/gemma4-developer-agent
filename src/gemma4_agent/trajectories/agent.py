@@ -252,6 +252,8 @@ async def solve(
     *,
     private_teaching: str | None = None,
 ) -> dict[str, Any]:
+    if config.teacher_protocol != "glm_vllm":
+        raise ValueError("DeepSeek native reasoning requires the direct captured public rollout")
     sampling = yaml.safe_load((policy / "configs/sampling.yaml").read_text())
     if sampling["max_output_tokens"] != config.teacher_output_tokens:
         raise ValueError("Teacher sampling does not match the registered output budget")

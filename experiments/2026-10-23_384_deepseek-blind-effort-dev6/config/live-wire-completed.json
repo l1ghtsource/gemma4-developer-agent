@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "at_utc": "2026-10-23T18:26:20.655708+00:00",
+  "requests": 3,
+  "responses": 3,
+  "unknown_requests": 0,
+  "prompt_tokens": 886,
+  "completion_tokens_including_reasoning": 165,
+  "native_reasoning_characters": 127,
+  "tool_arguments_unchanged": true,
+  "original_thinking_retained_in_next_request": true,
+  "real_final_response": true,
+  "strict_json_passed": true,
+  "native_calls": 0,
+  "sdk_calls": 0,
+  "task_calls": 0,
+  "training_qualified": false,
+  "student_benefit_measured": false
+}

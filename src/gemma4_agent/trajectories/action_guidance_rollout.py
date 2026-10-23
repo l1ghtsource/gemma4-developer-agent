@@ -1,7 +1,6 @@
 import asyncio
 import gzip
 import json
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -27,8 +26,9 @@ from gemma4_agent.trajectories.natural import (
     natural_student_messages,
     public_tool_declarations,
 )
-from gemma4_agent.trajectories.provider import ProviderCapture
+from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.sandbox import NativeSandbox
+from gemma4_agent.trajectories.teacher_protocol import teacher_request_tokens
 from gemma4_agent.trajectories.teaching_handoff_rollout import require_handoff_budgets
 from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint
 
@@ -53,17 +53,9 @@ def check_guidance_request_room(
         for m in teacher_messages
         for c in m.get("tool_calls", [])
     ):
-        raise ValueError("Guidance GLM counting requires complete object arguments")
-    encoded = teacher_tokenizer.apply_chat_template(
-        teacher_messages,
-        tools=request.get("tools"),
-        tokenize=True,
-        add_generation_prompt=True,
-        reasoning_effort=request["chat_template_kwargs"]["reasoning_effort"],
-    )
-    if isinstance(encoded, Mapping):
-        encoded = encoded["input_ids"]
-    if len(encoded) + request["max_tokens"] > config.teacher_context_tokens:
+        raise ValueError("Guidance Teacher counting requires complete object arguments")
+    count = teacher_request_tokens(config, teacher_tokenizer, request)
+    if count + request["max_tokens"] > config.teacher_context_tokens:
         raise ValueError("Guidance actual teacher context exceeds the complete cap")
 
 
@@ -146,7 +138,10 @@ async def action_guidance_rollout(
     seconds = 0.0
     error = None
     try:
-        async with capture.client() as client, asyncio.timeout(settings.attempt_seconds):
+        async with (
+            teacher_client(capture, config) as client,
+            asyncio.timeout(settings.attempt_seconds),
+        ):
             while guidance_view(ledger).phase != "finished":
                 before = guidance_view(ledger)
                 request = guidance_request(config, settings, ledger)
