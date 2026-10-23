@@ -1,0 +1,81 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-23_386_deepseek-native-task-review48",
+  "parent_exp": "2026-10-23_385_deepseek-task-quality-controls",
+  "phase": "C",
+  "run_type": "dataset_build",
+  "eval_protocol": "external_dev",
+  "split_id": "native_training_catalog_reference_firewall_v1",
+  "hypothesis": "Adding a complete-source private semantic review identifies leakage, patch/test mismatch and underspecification among native-verified training candidates before new blind trajectory collection.",
+  "single_change": "Task-semantic review added to the frozen native and metadata/component filter; no native or teacher solve comparison in this study.",
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "checkpoint_scope": "Local launch0909; not refreshed1017 or hosted API equivalence",
+  "source_git_commit_at_registration": "59ea5bc4c027114a8c9c6050e48311c6768434c8",
+  "source_manifest_sha256": "e5cd7818ce1be3ab34fafc805d00fa3ec419b66999d72278950d96a225728489",
+  "source_files": 289,
+  "node_dirty_diff_sha256": "f27978be6af057e065e208c7f22379c0c454259911538e68eb27b21588e04c05",
+  "dataset_sha256": "149f6c5b49b6812d9c02361a0cf5d9f11a87ae22a607235ab4a2112197d47634",
+  "candidate_bindings_sha256": "2421aba1037d498bdad1922544e0d1a916a2a09d9aaa29b2213c2ae042e95d98",
+  "task_ids_sha256": "7649df48f0aa9b47f168880fb6d415a1c606b7de0c10740769f84093dfa634ac",
+  "policy_sha256": "21d3eb1233a04b65780dfb095756d45346dc0eb837a6e5bff6b2e248e4332fbd",
+  "config_sha256": "11228740496ac3695d8fd9f886c42b662482d8581c6b32464511d637931e6b2a",
+  "technical_registration_sha256": "c3d6a5b2f49f9840705e141c314fd7b1cdecf151dddcfde80a0dd0b51cc84cea",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "effective_http_seed": null,
+  "paired_rng_claim": false,
+  "research_context": [
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Research/validation contract read for new task curation"
+    },
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Research/validation contract read for new task curation"
+    },
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Research/validation contract read for new task curation"
+    },
+    {
+      "path": "/data/projects/ryzhichkin/gemma4-developer-agent/skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Research/validation contract read for new task curation"
+    }
+  ],
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Private task reviewer only; no solving or native fixture execution",
+  "effective_config": {
+    "temperature": 0.1,
+    "top_p": null,
+    "reasoning_effort": "low",
+    "max_completion_tokens_including_reasoning": 8192,
+    "context_tokens": 131072,
+    "workers": 2,
+    "case_seconds": 900
+  },
+  "search_budget": {
+    "cases": 48,
+    "repositories": 48,
+    "bootstrap": 32,
+    "medium": 16,
+    "maximum_requests": 48,
+    "maximum_completion_tokens": 393216,
+    "controller_seconds": 22200,
+    "automatic_retries": false
+  },
+  "selection_rule": "Route only original tasks with all four pass judgments, exact citations/provider binding, complete cost and independent completed audit. Refusal/uncertainty/technical failure remains outside eligible semantic subset. Report all48, source-size strata, every rejection and unknown cost. Judge acceptance does not prove native health, semantic truth of every claim, trajectory readiness or Gemma benefit.",
+  "difficulty_conditioning": "Private production change size used to stratify32 small and16 medium changes; no teacher/student/judge outcomes used. At most one task per repository. Oracle patches remain evaluator/judge-only.",
+  "known_reference_firewall": "1740 candidates screened against1878 unique known protected contexts with declared exact/near-shingle criteria. Not universal semantic/pretraining contamination proof.",
+  "upstream_native_verified_not_official_harness_health": true,
+  "strict_future_69_30_unqualified": true,
+  "training_qualified": false,
+  "training_authorized": false,
+  "registered_at_utc": "2026-10-23T21:38:38.332444+00:00"
+}

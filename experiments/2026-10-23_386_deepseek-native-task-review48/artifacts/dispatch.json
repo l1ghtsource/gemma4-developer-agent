@@ -1,0 +1,13 @@
+{
+  "at_utc": "2026-10-23T21:41:22.014734+00:00",
+  "pid": 996296,
+  "pgid": 996296,
+  "argv": [
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+    "-B",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/own_native_task_review48_v1.py"
+  ],
+  "start_ticks": "36111703",
+  "run_sha256": "5144b8173a6e56622bc34799f567ef39db98fbe0a7eca9427e638e5c0569ac36",
+  "one_dispatch_only": true
+}

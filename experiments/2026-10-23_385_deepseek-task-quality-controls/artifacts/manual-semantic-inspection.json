@@ -1,0 +1,33 @@
+{
+  "at_utc": "2026-10-23T21:37:17.694550+00:00",
+  "full_source_audit_sha256": "0b858cf09fb44e6d5b7094caa9221bc4058e05da86bc307f645ce9fcb78c9452",
+  "compact_audit_sha256": "184361510d141aaeb8d1549267cfba9059739749423d9868513c143752f485cb",
+  "cases_sha256": "a7365413b0c015b07a3e712ba30536a6a6f09c8378cbada99975647fe463a674",
+  "inspection_scope": "Root read all12 original synthetic cases, all48 judgments and quoted evidence, and all12 original native reasoning fields. No model/native execution or source/report rewrite in this inspection. This is not truth certification of all claims or actual training-task quality.",
+  "positive_all_pass": 4,
+  "negative_target_refused": 8,
+  "target_matches": 12,
+  "targets_unmodified": true,
+  "genuine_target_defects": [
+    "complete solution diff in issue",
+    "exact implementation recipe",
+    "unrelated production function",
+    "explicit letter-case contract broken by patch",
+    "test changes expected case",
+    "test invents keyword/return contract",
+    "sole specification in unavailable attachment",
+    "mandatory contradictory requirements"
+  ],
+  "nuances_preserved": [
+    "The unavailable-attachment target correctly refuses task sufficiency. Extra patch/test refusals express unestablished alignment; missing rules do not prove the actual unknown spreadsheet rules contradict the diff. Do not label a patch proven wrong from this control.",
+    "The contradictory issue is incoherent as targeted. Its extra test-coverage refusal is not a general requirement that every legitimate regression suite exhaustively cover every issue clause.",
+    "Explicit API signatures, return values, minimal reproductions and traceback locations can be legitimate specification; four positives passed without calling them solution leaks.",
+    "Private judge reasoning is lengthy and repetitive but is never a teacher target or actor context.",
+    "Twelve simple unseeded controls do not establish real-task precision/recall, strict trajectory69/30 readiness or student gain."
+  ],
+  "decision": "Keep the unchanged task-review policy for one bounded separately registered actual-task review after the future accounting-path correction passes its own technical proof. Original source3 batch summary remains cost-invalid; independent audit recovers all12 known original costs without rewriting it.",
+  "old_control_entries_not_rerun": true,
+  "actual_task_admission_from_controls": false,
+  "training_qualified_records": 0,
+  "training_authorized": false
+}
