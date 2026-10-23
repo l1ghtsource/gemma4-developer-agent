@@ -1,12 +1,33 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-23_385_deepseek-task-quality-controls",
-  "status": "planned",
-  "incomplete": true,
-  "started_at_utc": null,
-  "finished_at_utc": null,
-  "derived": null,
-  "decision": "pending",
-  "decision_reason": null,
+  "status": "done",
+  "incomplete": false,
+  "started_at_utc": "2026-10-23T21:23:57.908846+00:00",
+  "finished_at_utc": "2026-10-23T21:29:03.197329+00:00",
+  "derived": {
+    "cases": 12,
+    "target_matches": 12,
+    "positive_all_pass": 4,
+    "negative_target_refused": 8,
+    "all_cases_source_wire_and_citation_audited": true,
+    "cost": {
+      "requests": 12,
+      "responses": 12,
+      "unique_responses": 12,
+      "prompt_tokens": 21790,
+      "completion_tokens": 23249,
+      "reasoning_tokens_included_in_completion": 16965,
+      "unknown_requests": 0,
+      "uncosted_responses": 0,
+      "non_success_responses": 0,
+      "sum_call_wall_s": 503.64562933397247,
+      "complete_cost": true
+    },
+    "producer_cost_agrees": false,
+    "controller_wall_s": 305.1973266210407
+  },
+  "decision": "keep",
+  "decision_reason": "Keep unchanged private task policy for bounded actual-task review only; reject original driver cost summary. Future source4 changes the accounting path with separate tests/proof. No task/trace training qualification.",
   "task_admission_or_training_authorized_by_controls": false
 }

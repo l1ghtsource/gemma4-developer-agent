@@ -135,6 +135,24 @@ collections and method comparisons require fresh registrations and actual audits
 Training is a later stage after fresh qualified data and its applicable authority;
 the improvement claim requires matched execution evaluation, not training loss.
 
+The frozen mined release contributes1740 candidates after the metadata firewall
+and internal deduplication. Permitted teammate ND2 tasks in this snapshot add no
+unique candidates. A new closed data-only comparison against1878 unique known
+protected contexts found no further exact/near-shingle component exclusions under
+its declared finite policy. This is not universal semantic or pretraining isolation.
+A fixed48-repository task-review cohort contains32 small and16 medium production
+changes, selected by source-only size strata and seeded hash ranking without model
+outcomes. Private patch-size conditioning is declared and never sent to a blind actor.
+[Task-review controls385](../../experiments/2026-10-23_385_deepseek-task-quality-controls/experiment.md)
+completed12/12 target mechanisms and a source/citation/provider audit with all12
+responses known. The original batch summary missed costs because it scanned another
+directory; preserve it and use the separate audit. Future driver source4 changes
+only the accounting path, with known-invalid and unanswered-request coverage.
+Actual task semantics, official harness health and fresh trajectory quality remain
+unmeasured. The graph-serving technical comparison improves short synthetic decode
+throughput about4.3 times; long SWE context throughput and Gemma benefit remain
+unmeasured. Do not repeat successful CPU controls to fill time.
+
 On2026-10-22 the human resumed bounded teacher research and requested DeepSeek
 instead of GLM for all active teacher roles. The current engineering branch is
 the [explicit DeepSeek provider and blind native pilot](../../src/gemma4_agent/trajectories/README.md#active-deepseek-migration).

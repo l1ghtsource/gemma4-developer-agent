@@ -51,4 +51,28 @@ contract, approve a task, qualify a trajectory or authorize training.
 
 ## Results and decision
 
-Pending. All twelve cases remain in the denominator.
+All12 completed in305.20 controller seconds: all four positive cases passed all
+questions and all eight negative cases refused their predeclared target. The new
+saved-data audit recomputed each complete request, original answer, strict decoder,
+exact quotations, prompt count and provider usage with no source-wire/citation errors.
+All12 responses are unique and fully costed:21790 prompt tokens,23249 completion
+including16965 reasoning tokens;0 unknown, uncosted or non-success responses.
+Summed503.65 call seconds include queue/concurrency and are not GPU-hours or price.
+
+The original producer summary reported zero calls because case directories were
+outside the inherited cost reader's artifacts subtree. It remains unchanged and
+cost-invalid. The separate completed audit owns the actual cost above. A future
+source4 path correction and two new batch tests preserve invalid-answer costs and
+unanswered-request uncertainty; they do not change model inputs or old outputs.
+
+Root read all12 original synthetic contexts, all48 assessments/evidence and all12
+native reasoning fields. Target defects are supported. Extra alignment refusals in
+the unavailable-attachment and contradictory cases have scope limitations recorded
+in [the manual review](artifacts/manual-semantic-inspection.json). Inability to
+verify an unknown specification does not prove a proposed patch wrong, and this
+study does not require every regression test suite to cover every clause.
+
+Keep the unchanged reviewer policy for one bounded actual-task review after the
+future driver accounting proof. Twelve simple unseeded controls do not establish
+real-task precision/recall, trajectory69/30 readiness or Gemma improvement. No actual
+task, trajectory or training example is admitted by this study.

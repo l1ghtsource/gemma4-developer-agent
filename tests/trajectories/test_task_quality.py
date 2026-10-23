@@ -399,3 +399,54 @@ def test_study_detects_causal_duplicates_despite_different_task_ids(study: Path)
     study.write_text(json.dumps(reg))
     with pytest.raises(ValueError, match="identical causal"):
         asyncio.run(run_task_quality_study(study))
+
+
+@pytest.mark.parametrize("unknown_last_request", [False, True])
+def test_batch_cost_includes_completed_invalid_and_unanswered_judge_calls(
+    study: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    unknown_last_request: bool,
+) -> None:
+    async def fake_call(config: Any, directory: Path, messages: list[dict[str, str]]) -> Any:
+        directory.mkdir()
+        payload = json.loads(messages[1]["content"])
+        index = int(payload["base_commit"], 16)
+        request = {"messages": messages}
+        with gzip.open(directory / "requests.jsonl.gz", "wt") as stream:
+            stream.write(json.dumps({"index": 0, "request": request}) + "\n")
+        if unknown_last_request and index == 2:
+            raise TimeoutError("Synthetic request has no response or known usage")
+        usage = {
+            "prompt_tokens": 10 + index,
+            "completion_tokens": 20 + index,
+            "completion_tokens_details": {"reasoning_tokens": 7},
+        }
+        row = {
+            "index": 0,
+            "request": request,
+            "status_code": 200,
+            "wall_s": 1.0,
+            "response": {
+                "id": f"synthetic-response-{index}",
+                "usage": usage,
+                "choices": [{"finish_reason": "stop", "message": {"content": "{}"}}],
+            },
+        }
+        with gzip.open(directory / "provider.jsonl.gz", "wt") as stream:
+            stream.write(json.dumps(row) + "\n")
+        return "{}", {"usage_complete": True}
+
+    monkeypatch.setattr("gemma4_agent.trajectories.task_quality.structured_call", fake_call)
+    report = asyncio.run(run_task_quality_study(study))
+    cost = report["cost"]
+    responses = 2 if unknown_last_request else 3
+    assert report["statuses"] == {"technical_failure": 3}
+    assert report["task_semantics_passed"] == 0
+    assert cost["observed_calls"] == responses
+    assert cost["calls_with_usage"] == responses
+    assert cost["prompt_tokens_known"] == sum(10 + i for i in range(responses))
+    assert cost["completion_tokens_known"] == sum(20 + i for i in range(responses))
+    assert cost["reasoning_tokens_known"] == 7 * responses
+    assert cost["complete_cost"] is not unknown_last_request
+    assert len(cost["unfinished_requests"]) == int(unknown_last_request)
+    assert report["training_qualified"] is False

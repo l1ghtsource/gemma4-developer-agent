@@ -152,6 +152,13 @@ and do not cause a retry or stop other cases. The report separates semantic pass
 from technical failures and complete cost. A calibration purpose cannot establish
 training-task or trajectory admission.
 
+New task-review batches store each private case under the shared `artifacts/`
+accounting subtree. This lets the inherited cost reader discover completed,
+invalid-answer and unanswered requests. The first live control study used a
+different directory and its original summary omitted those journals; preserve
+that summary and use its separate completed audit for actual costs. The future
+path correction changes accounting, not a question, model request or verdict.
+
 ## Natural online reasoning candidate
 
 The2026-10-14 candidate addresses observed version7 errors: unavailable-prefix model

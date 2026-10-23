@@ -77,7 +77,7 @@ async def run_task_quality_study(registration_path: Path) -> dict[str, Any]:
 
     async def judge(index: int, case: TaskQualityCase) -> None:
         async with semaphore:
-            directory = output / "cases" / f"case-{index:04d}"
+            directory = output / "artifacts" / f"case-{index:04d}"
             try:
                 async with asyncio.timeout(registration["case_seconds"]):
                     verdict = await review_task_quality(config, case, policy, directory)
