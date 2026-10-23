@@ -7,15 +7,26 @@ from typing import Any
 
 def literal_history_reads(command: str) -> list[str]:
     """Identify bounded literal Git reads, without claiming general shell mediation."""
-    if any(value in command for value in ("\n", "\r", "`", "<", ">", "$(")):
+    if any(value in command for value in ("\n", "\r", "`", "$(")):
         return []
     try:
-        lexer = shlex.shlex(command, posix=False, punctuation_chars=";&|")
+        lexer = shlex.shlex(command, posix=False, punctuation_chars=";&|<>")
         lexer.whitespace_split = True
         segments: list[list[str]] = [[]]
-        for token in lexer:
+        tokens = iter(lexer)
+        for token in tokens:
             if token and set(token) <= set(";&|"):
                 segments.append([])
+            elif token in {"<", ">", ">>", "<&", ">&", "&>", "&>>"}:
+                if segments[-1] and segments[-1][-1].isdigit():
+                    segments[-1].pop()
+                target = next(tokens, None)
+                if target is None or set(target) <= set(";&|<>"):
+                    return []
+                if len(shlex.split(target)) != 1:
+                    return []
+            elif token and set(token) <= set("<>&"):
+                return []
             else:
                 values = shlex.split(token)
                 if len(values) != 1:

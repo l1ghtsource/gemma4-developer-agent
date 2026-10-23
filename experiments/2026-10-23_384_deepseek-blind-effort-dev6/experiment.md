@@ -67,8 +67,65 @@ confirms identical public initial messages in both arms and actual LOW/HIGH nati
 thinking controls, T0.2 and4096 response caps. It records6 and10 issued requests at
 that finite boundary, with5 and9 saved responses; the pending requests were still
 in flight. This observation is not a completed cost or semantic audit.
-Aggregate source, quality and cost fields remain null in [metrics.json](metrics.json),
-and no task outcome is claimed in [per_item.jsonl](per_item.jsonl) until closure.
+The controller completed all12 planned outcomes at2026-10-23T20:11:38.747969Z,
+after5245.794 outer seconds. Both process groups exited; owned cleanup found no
+remaining containers and removed none in emergency cleanup. The original inputs
+and run registration remain unchanged.
+
+Both arms produced **0/6 complete budget/native paths**. Six outcomes exceeded the
+student context/sequence limit, five ended in a length-truncated response at the
+8192 provider-completion ceiling, and one refused an unobserved quoted standard
+library implementation. The low Django outcome also records a container-removal
+error that masked its original length error in the outer row; both saved errors
+remain visible. A later engineering change preserves these errors separately in
+future diagnostics without altering this source pack or any result.
+
+No source submitted a patch. Two partial workspace patches reached repeated native
+verification and failed; all other native checks were unstarted. All12 fresh quality
+views were unstarted. These are partial-generation failures, not12 critic refusals.
+Every record remains quarantined without export or later promotion.
+
+The [new exact-source completed audit](artifacts/completed-analysis-compact.json)
+passed after closure: every actual request, native assistant field, SDK result,
+remaining response ceiling, partial student budget and reached native JUnit result
+was recomputed. Its515 frozen inputs stayed unchanged; producer agreement holds
+with no structural errors. It imported maintained Python under official3.12.15,
+denied network/CUDA access and made no model, native or fixture calls.
+
+All320 requests have unique completed costed responses, with0 unknown or uncosted:
+5066851 prompt tokens and75703 completion tokens, including46565 reported reasoning
+tokens. Low used154 responses/2385325 prompt/38011 completion; high used166/
+2681526/37692. Summed call latency9809.575 seconds includes concurrent queue time,
+not GPU-hours, an API price or real L4 time. See [metrics.json](metrics.json) and
+[all planned outcomes](per_item.jsonl).
+
+Reject both frozen effort profiles as collection winners on this cohort. There is
+no observed effort advantage in complete-path yield. The separate
+[semantic inspection](artifacts/semantic-inspection-compact.json) read all320 original
+native response fields, including264 nonblank fields, all six complete issues,
+attempt boundaries/reached refusals and selected actual observations. The source
+audit binds all308 retained SDK actions. This scope is not independent truth
+verification of every clause or every output interpretation.
+
+Eleven literal Git-history commands actually executed despite the public policy:
+stderr redirection made the bounded history recognizer return no recognized reads.
+Those observations include actual base/ancestor history; this does not establish
+that the gold patch was exposed. The future redirect-recognition fix is a new source
+change, without historical repair. Both profiles also repeatedly recalled unshown
+upstream code and anticipated hidden-test APIs. Their native reasoning is real and
+contains useful probes/self-correction, but repetition and broad overlapping reads
+prevent useful complete paths. Questions and hypothetical code are not all false
+factual assertions. The low Guardrails path passed23 visible tests for its partial
+fix, failed private native checks, then recognized the unfixed default case in its
+last truncated thought. Visible green tests did not establish a complete solution.
+
+Actor temperature0.2 was inherited from the previous teacher profile. The
+[exact launch-revision model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/README.md)
+recommends1.0 temperature and0.95 or1.0 top-p. This motivates a new controlled
+sampling comparison;384 does not establish temperature as the cause of repetition,
+and the card's much larger context/output budgets do not transfer to Gemma.
+New serving diagnostics and task-curation engineering
+are separate work and do not change these results.
 This small familiar development cohort cannot establish population yield or Gemma
 improvement. H200 timing and fitted L4 time do not certify actual L4 throughput.
 

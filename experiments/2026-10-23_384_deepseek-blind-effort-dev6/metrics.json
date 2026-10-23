@@ -1,15 +1,43 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-23_384_deepseek-blind-effort-dev6",
-  "status": "running",
-  "incomplete": true,
+  "status": "done",
+  "incomplete": false,
   "started_at_utc": "2026-10-23T18:44:12.955768+00:00",
-  "finished_at_utc": null,
-  "completed_task_arm_outcomes": null,
-  "source_counts": null,
-  "quality_counts": null,
-  "cost": null,
-  "decision": "pending",
+  "finished_at_utc": "2026-10-23T20:11:38.747969+00:00",
+  "completed_task_arm_outcomes": 12,
+  "source_counts": {
+    "low": {
+      "planned": 6,
+      "closed": 6,
+      "complete_budget_native_paths": 0,
+      "partial_native_checked": 1
+    },
+    "high": {
+      "planned": 6,
+      "closed": 6,
+      "complete_budget_native_paths": 0,
+      "partial_native_checked": 1
+    }
+  },
+  "quality_counts": {
+    "views_started": 0,
+    "views_unstarted": 12,
+    "complete_checks_passed": 0
+  },
+  "cost": {
+    "requests": 320,
+    "responses": 320,
+    "prompt_tokens": 5066851,
+    "completion_tokens": 75703,
+    "reasoning_tokens_in_completion": 46565,
+    "sum_call_wall_s": 9809.575059610885,
+    "unknown_requests": 0,
+    "uncosted_responses": 0,
+    "cost_complete": true,
+    "reasoning_included_in_completion": true
+  },
+  "decision": "reject",
   "training_qualified_records": 0,
   "no_sft_export": true,
   "no_later_promotion": true,
@@ -17,5 +45,14 @@
   "controller_pid": 3421147,
   "controller_start_ticks": "35048798",
   "technical_registration_sha256": "5ffba257172ccaab22704d81a419f869359df14243eaa98656f0609e539f21fc",
-  "initial_public_messages_equal": true
+  "initial_public_messages_equal": true,
+  "decision_reason": "Reject both frozen profiles: zero complete paths, repeated speculative loops and11 actually executed forbidden history reads. No collection winner, old repair, SFT export or later promotion.",
+  "completed_source_audit_passed": true,
+  "manual_semantic_inspection_completed": true,
+  "completed_analysis_sha256": "fff119976add2036124a5437d1d3e3d56066ade5e02dad1393ea5455bfe9bc99",
+  "owned_cleanup_empty": true,
+  "emergency_containers_removed": 0,
+  "semantic_inspection_scope": "All320 original native response fields, six complete issues, attempt boundaries/reached refusals and selected actual observations; structural binding of all308 retained actions; not independent truth verification of every clause.",
+  "semantic_inspection_sha256": "06c7a507e6a6e965220c330b07eb766fdaca0f90282c272cb336d93c6fed4379",
+  "actual_forbidden_history_read_commands": 11
 }

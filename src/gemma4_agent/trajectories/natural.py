@@ -48,6 +48,8 @@ class NaturalSettings(StrictRecord):
     schema_version: Literal["natural_reasoning_factory_v1"] = "natural_reasoning_factory_v1"
     public_attempts: int = Field(default=3, ge=1, le=6)
     response_tokens: int = Field(default=2048, ge=256, le=8192)
+    actor_temperature: float = Field(default=0.2, ge=0, le=2)
+    actor_top_p: float | None = Field(default=None, gt=0, le=1)
     reasoning_effort: Literal["low", "high", "max"] = "high"
     reasoning_allocation: Literal["fixed", "observation_adaptive"] = "fixed"
     response_candidates: int = Field(default=1, ge=1, le=4)
@@ -780,11 +782,13 @@ def public_generation_request(
     request: dict[str, Any] = {
         "model": config.model,
         "messages": teacher_generation_messages(messages, teaching_hint),
-        "temperature": 0.2,
+        "temperature": settings.actor_temperature,
         "max_tokens": settings.response_tokens,
         "stream": False,
         **teacher_options(config, public_reasoning_effort(settings, messages, final=final)),
     }
+    if settings.actor_top_p is not None:
+        request["top_p"] = settings.actor_top_p
     if not final:
         request.update(tools=tools, tool_choice="auto", parallel_tool_calls=False)
     elif config.teacher_protocol != "glm_vllm":

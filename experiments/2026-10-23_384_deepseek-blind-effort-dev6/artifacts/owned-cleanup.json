@@ -1,0 +1,17 @@
+{
+  "arms": [
+    {
+      "arm": "low",
+      "owner": "a3154fdde0010947",
+      "emergency_removed": [],
+      "remaining": []
+    },
+    {
+      "arm": "high",
+      "owner": "c07e4bb873cb1108",
+      "emergency_removed": [],
+      "remaining": []
+    }
+  ],
+  "remaining_empty": true
+}

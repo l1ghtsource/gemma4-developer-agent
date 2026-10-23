@@ -29,6 +29,15 @@ while forbidding another action. This follows the
 [DeepSeek tool/thinking contract](https://api-docs.deepseek.com/guides/thinking_mode/).
 The direct API ignores requested temperature in thinking mode; this does not
 describe the local vLLM profile. No paired-randomness comparison is claimed. The local
+actor's sampling can be registered through `NaturalSettings.actor_temperature` and
+`actor_top_p`; defaults retain the earlier0.2 and unspecified top-p request. The
+generation auditor recomputes both fields independently of captured requests.
+Changing effort does not select an appropriate temperature automatically. The
+[launch-checkpoint model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/README.md)
+recommends1.0 temperature and0.95 or1.0 top-p; these are future comparison candidates
+under the unchanged student limits, not measured local gains or permission to
+copy the card's much larger context/output budgets. Critic sampling is separate.
+The local
 [V4.1 encoding reference](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/encoding/README.md)
 supports full tool history. Local tokenizer counts are a context estimate, not
 authenticated API prompt bytes. Local serving requires the explicitly pinned

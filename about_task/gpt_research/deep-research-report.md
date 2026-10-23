@@ -121,8 +121,16 @@ solution disclosure, issue/patch alignment, issue/test alignment and task suffic
 Its quoted evidence and provider record must match original sources. The judge
 does not establish native correctness, benchmark isolation or student benefit.
 Its engineering controls are distinct from a future actual model comparison.
-Experiment384 continues under its original frozen twelve-outcome registration;
-this expanded objective does not alter that pilot or promote old records. New
+Experiment384 closed all twelve outcomes under its original frozen registration:
+both effort arms produced zero complete original-budget/native paths. The separate
+exact-source completed audit passed with all320 responses fully costed and no
+structural errors. The separate review read all320 original native response fields,
+six complete issues and selected observations; it does not prove every factual clause.
+Eleven forbidden base-history commands executed through a redirection-recognition
+gap. Future source hardens that gap and exposes actor temperature/top-p explicitly.
+The exact DeepSeek launch model card motivates testing1.0 sampling against inherited
+0.2 under common unchanged student limits; repetition causation remains unmeasured.
+This expanded objective does not alter that pilot or promote old records. New
 collections and method comparisons require fresh registrations and actual audits.
 Training is a later stage after fresh qualified data and its applicable authority;
 the improvement claim requires matched execution evaluation, not training loss.
@@ -140,11 +148,14 @@ missing build-tool PATH and remains preserved; the corrected second startup and
 three-request live tool/thinking/final/JSON proof passed. All six task environments
 passed base/gold/repeated private health checks before generation.
 [Experiment384](../../experiments/2026-10-23_384_deepseek-blind-effort-dev6/experiment.md)
-is now running one blind native attempt per task at low and high reasoning effort,
-with12 planned outcomes and two global task workers. Actual source/review requests,
-completion costs, retained native fields and unchanged student budgets must be
-audited before interpreting results. No fresh DeepSeek task result or training
-benefit is claimed at launch. Preserve full native reasoning,
+completed one blind native attempt per task at low and high reasoning effort,
+with all12 outcomes retained. Context growth, exhausted completion budgets and an
+unobserved-source refusal prevented complete paths; later quality stages were
+unstarted. New collection design must improve completion and useful bounded
+reasoning before scaling. The task-quality wire correction passed a new official
+and installed-serving CPU proof with strict decoded validation unchanged; actual
+judge semantics and remaining corpus isolation checks are still pending.
+Preserve full native reasoning,
 actual SDK observations, source budgets, costs, replay, masks/final and all quality
 refusals. Do not resume old jobs, promote quarantined records or infer training
 readiness from a provider migration. The initial pilot authorization does not itself

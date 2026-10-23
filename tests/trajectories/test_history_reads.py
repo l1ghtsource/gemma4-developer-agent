@@ -16,6 +16,11 @@ from gemma4_agent.trajectories.natural import check_observation_claims
         "command -- git show HEAD:code.py",
         "time -p /usr/bin/git show --stat",
         "'git' log",
+        "cd /workspace && ls -la && git log --oneline -3 2>/dev/null | head",
+        "git show HEAD:code.py > /tmp/earlier.py",
+        "2>/dev/null command -- git blame code.py",
+        "git log --oneline 2>&1 | head",
+        "ls > /tmp/files; git -C /workspace log -2",
     ],
 )
 def test_literal_history_source_action_refuses_before_execution(command: str) -> None:
@@ -45,6 +50,11 @@ def test_literal_history_source_action_refuses_before_execution(command: str) ->
         "echo git log",
         "printf ';' git log",
         "git show-ref --head",
+        "git diff --binary > /tmp/patch.diff",
+        "printf 'git log' 2>/dev/null",
+        "echo '<' git log",
+        "git status --porcelain 2>&1",
+        "cat < /tmp/report.log",
     ],
 )
 def test_metadata_and_quoted_history_words_are_not_executed_history_reads(command: str) -> None:

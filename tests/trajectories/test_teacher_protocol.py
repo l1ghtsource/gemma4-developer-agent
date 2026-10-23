@@ -1,5 +1,6 @@
 import asyncio
 import gzip
+import json
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -11,8 +12,10 @@ from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.guided_diagnostics import require_guided_diagnostic_settings
 from gemma4_agent.trajectories.natural import (
     NaturalSettings,
+    check_generation_lineage,
     normalize_response,
     public_generation_request,
+    public_prefix,
 )
 from gemma4_agent.trajectories.provider import CapturedClient, ProviderCapture
 from gemma4_agent.trajectories.teacher_endpoint import (
@@ -119,6 +122,62 @@ def test_actual_deepseek_request_keeps_all_native_reasoning_and_disallows_final_
     assert request["tools"] == tools
     assert request["tool_choice"] == ("none" if final else "auto")
     assert "chat_template_kwargs" not in request
+
+
+@pytest.mark.parametrize("final", [False, True])
+@pytest.mark.parametrize(("temperature", "top_p"), [(0.2, None), (1.0, 0.95), (1.0, 1.0)])
+def test_actor_sampling_is_explicit_and_preserves_the_original_context(
+    config: CollectionConfig, final: bool, temperature: float, top_p: float | None
+) -> None:
+    messages = [{"role": "system", "content": "Policy"}, {"role": "user", "content": "Issue"}]
+    original_config = config.model_dump()
+    settings = NaturalSettings(actor_temperature=temperature, actor_top_p=top_p)
+    request = public_generation_request(config, settings, messages, [], final=final)
+    assert request["temperature"] == temperature
+    assert request.get("top_p") == top_p
+    assert ("top_p" in request) == (top_p is not None)
+    assert request["messages"] == messages
+    assert config.model_dump() == original_config
+
+
+@pytest.mark.parametrize("changed", [{"temperature": 0.2}, {"top_p": 1.0}])
+def test_generation_auditor_refuses_unregistered_actor_sampling(
+    config: CollectionConfig, tmp_path: Path, changed: dict[str, float]
+) -> None:
+    task = {"repo": "owner/project", "base_commit": "a" * 40, "problem_statement": "Issue"}
+    prefix = public_prefix(task, "Policy")
+    tools = [{"type": "function", "function": {"name": "read_file"}}]
+    settings = NaturalSettings(actor_temperature=1.0, actor_top_p=0.95)
+    assistant = {
+        "role": "assistant",
+        "content": "",
+        "reasoning_content": "Read the actual source before choosing an edit.",
+        "tool_calls": [
+            {
+                "id": "fresh",
+                "type": "function",
+                "function": {"name": "read_file", "arguments": '{"filepath": "api.py"}'},
+            }
+        ],
+    }
+    request = public_generation_request(config, settings, prefix, tools, final=False)
+    request.update(changed)
+    with gzip.open(tmp_path / "provider.jsonl.gz", "wt") as stream:
+        stream.write(
+            json.dumps(
+                {
+                    "request": request,
+                    "response": {
+                        "choices": [{"finish_reason": "tool_calls", "message": assistant}]
+                    },
+                }
+            )
+            + "\n"
+        )
+    with pytest.raises(ValueError, match="registered profile"):
+        check_generation_lineage(
+            tmp_path, [*prefix, assistant], tools, "Policy", task, settings, config=config
+        )
 
 
 def test_token_count_uses_complete_copy_and_deepseek_template(config: CollectionConfig) -> None:

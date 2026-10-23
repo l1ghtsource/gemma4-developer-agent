@@ -1,0 +1,46 @@
+{
+  "at_utc": "2026-10-23T20:53:40.556657+00:00",
+  "python": "3.12.15",
+  "counts": {
+    "raw_responses": 320,
+    "nonblank_native_fields": 264,
+    "retained_assistants": 308,
+    "retained_native_fields": 252,
+    "sdk_actions": 308,
+    "history_commands": 11
+  },
+  "audited_known_cost": {
+    "requests": 320,
+    "responses": 320,
+    "prompt_tokens": 5066851,
+    "completion_tokens": 75703,
+    "reasoning_tokens_in_completion": 46565,
+    "sum_call_wall_s": 9809.575059610885
+  },
+  "unknown_requests": 0,
+  "whole_native_reasoning_inspection_completed": true,
+  "all12_attempt_boundaries_and_reached_refusals_inspected": true,
+  "manual_causal_scope": "Root review of all320 original provider native fields, their action boundaries, all six full original issues, source-audited308 retained SDK actions and selected actual observations. This is not an independent truth proof of every factual clause or every tool-output interpretation.",
+  "every_factual_clause_independently_truth_audited": false,
+  "manual_annotations_sha256": "c7ddab5e4b127b527c1b204366ec0dc9fa01e8fd7def3e583c56c824840f64e7",
+  "global_findings": [
+    "All12 paths incomplete under original student/source limits; no submit/final and no quality view.",
+    "Eleven literal Git history commands actually executed because a stderr redirection made the bounded history recognizer return an empty list. Preserve all raw actions and observations; the future fix is not applied to384.",
+    "Native reasoning exists and includes actual diagnosis/probes/self-correction, but repeated remembered-source/hidden-test speculation and large repeated reads consume the limits.",
+    "Sampling0.2 was inherited from the prior teacher profile. The exact launch checkpoint model card recommends1.0 and top-p0.95 or1.0; this is a plausible future sampling hypothesis, not a causal explanation established by384."
+  ],
+  "decision": "reject_both_frozen_effort_profiles_as_collection_winners_retain_deepseek_for_fresh_bounded_research",
+  "next_work": "Finish technical serving comparison, complete task isolation/semantic admission, then register a fresh common-protocol sampling/bounded-progress comparison. No arbitrary scale or SFT launch follows.",
+  "source_python_imported": false,
+  "python_interpreter_executed": true,
+  "model_calls": 0,
+  "native_calls": 0,
+  "fixture_calls": 0,
+  "network_denied": true,
+  "training_qualified_records": 0,
+  "no_sft_export": true,
+  "no_later_promotion": true,
+  "full_sha256": "9b18b80a55e13e66e9a0e3c229005868ded0ca6ea6236729d4383c7feaf78085",
+  "per_item_count": 12,
+  "pins_unchanged": 520
+}
