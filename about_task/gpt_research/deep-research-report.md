@@ -148,9 +148,19 @@ completed12/12 target mechanisms and a source/citation/provider audit with all12
 responses known. The original batch summary missed costs because it scanned another
 directory; preserve it and use the separate audit. Future driver source4 changes
 only the accounting path, with known-invalid and unanswered-request coverage.
-Actual task semantics, official harness health and fresh trajectory quality remain
-unmeasured. The graph-serving technical comparison improves short synthetic decode
-throughput about4.3 times; long SWE context throughput and Gemma benefit remain
+[Actual task review386](../../experiments/2026-10-23_386_deepseek-native-task-review48/experiment.md)
+closed all48 calls with a successful separate source/citation/cost audit:18
+provisional four-question passes, eight model semantic refusals and22 technical
+output failures. All48 responses are fully costed. Technical failures are not bad
+tasks, and the provisional fraction is not trajectory yield or corpus acceptance.
+Root read five complete positive case contexts and all eight refusal issues/reasons;
+one positive is held for an unclear issue/patch contract. Expected behavior is not
+automatically a disclosed implementation, so raw refusals require scope inspection.
+Whole selected medium contexts and task-independent native health precede the next
+blind-teacher comparison. Source assets for all48 and original catalog row identity
+are retained independently of the rotating publisher. No new teacher path or student
+benefit is established by task judging. The graph-serving technical comparison
+improves short synthetic decode throughput about4.3 times; long SWE context throughput and Gemma benefit remain
 unmeasured. Do not repeat successful CPU controls to fill time.
 
 On2026-10-22 the human resumed bounded teacher research and requested DeepSeek

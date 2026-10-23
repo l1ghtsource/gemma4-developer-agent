@@ -1,0 +1,46 @@
+{
+  "scope": "Root semantic selection notes, not changed original model judgments or task truth certification. Original sources, answers and failure boundaries are immutable. Full original source/cost audit artifacts remain on the node; exact small closure mirror pending restored access.",
+  "root_full_issue_production_and_test_contexts_read": [
+    "tumf__mcp-text-editor-17",
+    "scientific-python__cookie-827",
+    "ceccopierangiolieugenio__pyTermTk-655",
+    "Snowflake-Labs__mcp-38",
+    "Fatal1ty__mashumaro-290"
+  ],
+  "root_full_medium_case_contexts_read": [],
+  "root_all_eight_semantic_refusal_issues_and_nonpass_judgments_read": true,
+  "manual_holds": {
+    "tumf__mcp-text-editor-17": "The issue indexing example and oversized-bound clamping patch are not an established exact contract match; read public base API/docs before any selected teacher cohort."
+  },
+  "refusal_nuances": {
+    "rodrigo-arenas__Sklearn-genetic-opt-268": "Accepted values and expected error behavior are not automatically solution disclosure. The issue also suggests a helper architecture; keep original refusal and conservative hold without endorsing every stated reason.",
+    "alexis-mignon__python-flickr-api-152": "Asking whether fractional epoch values should be converted to integer may describe expected behavior rather than implementation. Original refusal remains; no rescore or promotion.",
+    "mldsveda__PyScrappy-91": "The requested public parameter/default and an internal passthrough recipe need separate scope assessment. Preserve original refusal.",
+    "benavlabs__fastcrud-190": "Concrete replacement code is a real disclosed solution. Extra test-alignment criticism has not been independently confirmed from the complete test diff."
+  },
+  "provisionally_clear_full_context_cases": [
+    "scientific-python__cookie-827",
+    "ceccopierangiolieugenio__pyTermTk-655",
+    "Snowflake-Labs__mcp-38",
+    "Fatal1ty__mashumaro-290"
+  ],
+  "remaining_positive_full_context_inspection_pending": [
+    "ffroliva__gflow-cli-828",
+    "freelawproject__eyecite-294",
+    "Lightning-AI__litData-887",
+    "allenporter__flux-local-1099",
+    "RDFLib__rdflib-3495",
+    "morluto__jacobian-4459",
+    "DanCardin__cappa-225",
+    "huggingface__Repo2RLEnv-94",
+    "browser-use__browser-use-5561",
+    "stevezau__media_preview_generator-269",
+    "neurostuff__NiMARE-977",
+    "josegonzalez__python-github-backup-455",
+    "nhairs__python-json-logger-55"
+  ],
+  "private_judge_native_reasoning_is_not_sft_target": true,
+  "new_teacher_collection_started": false,
+  "qualified_records": 0,
+  "student_gain_measured": false
+}
