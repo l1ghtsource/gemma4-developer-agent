@@ -504,6 +504,31 @@ accepted hint-free trajectory, collect at scale on new eligible tasks and train.
 than that stops this line: the literature reports no measurable SFT gain below about
 2,000 trajectories, and a smaller yield cannot reach that from the remaining pool.
 
+Result, 2026-10-23 (copy `~/gemma4-traces/pilot-v1-hints`, Gemma on four TP1 replicas on
+GPUs 3–6; [hints-probe/](hints-probe/) holds the report, metrics and hints). All 384 hints
+were valid; 4 needed a second attempt. The 768 hinted rollouts took 2.2 hours at 40
+workers and the hint-free ladder 7 minutes.
+
+| | h1 | h2 | h3 | Any |
+|---|---:|---:|---:|---:|
+| Tasks resolved with the hint (of 128) | 32 | 36 | 44 | 53 |
+| Tasks accepted hint-free | 28 | 3 | 5 | 36 |
+| Accepted rows | 50 | 7 | 11 | 68 |
+
+36 of 128 passes the decision rule. The leakage check rejected 149 attempts on 50 tasks
+(125 hint references, 24 hint-only tokens), which is why h2 and h3, whose hints name
+locations, yield little after replay. Caveat: 35 of the 36 accepted trajectories were
+accepted at `L2`, because their source thoughts referred to the hint and only the `L2`
+thought rewrite removes such a reference; only one `L0` and one `L1` trajectory keep the
+original thoughts. Inspected rewrites mostly state what the code just read shows, but some
+state the hinted idea before the code is read (amoffat__sh-525). The three hinted rows
+that contain the word "hint" have it in repository code or in the issue text, not from
+the hint.
+
+Scaling is bounded by the task pool: outside held-out repositories, 1,355 eligible tasks
+are not in pilot-v1 (912 at 10 per repository). At pilot-v1's yield of 145 accepted
+trajectories per 300 selected tasks, all of them give about 650 more trajectories.
+
 ## Risks
 
 - Shortened thoughts may remove reasoning that hard tasks need. Only a trained model

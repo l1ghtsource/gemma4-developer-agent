@@ -1,0 +1,441 @@
+{
+  "selection": {
+    "input": 32079,
+    "not_python_pytest": 24836,
+    "license": 1748,
+    "unguessable_names": 386,
+    "excluded_repository": 1839,
+    "quality": 1228,
+    "eligible": 2042,
+    "selected": 300
+  },
+  "funnel": {
+    "accepted": 109,
+    "gate_failed": 58,
+    "hinted_accepted": 36,
+    "hinted_not_fit": 17,
+    "no_success": 75,
+    "not_fit": 3,
+    "pull_failed": 2
+  },
+  "headroom": {
+    "tasks": 240,
+    "bounded_solve_rate": 0.37083333333333335,
+    "unbounded_pass_at_1": 0.36041666666666666,
+    "unbounded_pass_at_k": 0.45
+  },
+  "unbounded_samples": 4,
+  "costs": {
+    "l4_seconds": {
+      "bounded": {
+        "count": 240,
+        "median": 202.74672337629198,
+        "p90": 371.15569639293665
+      },
+      "unbounded_solved": {
+        "count": 346,
+        "median": 159.14406814521666,
+        "p90": 356.602905834911
+      },
+      "accepted_before": {
+        "count": 109,
+        "median": 168.96444471319913,
+        "p90": 362.81243631794456
+      },
+      "accepted_after": {
+        "count": 109,
+        "median": 141.01184621990438,
+        "p90": 279.727358260293
+      }
+    },
+    "tool_calls": {
+      "bounded": {
+        "count": 240,
+        "median": 13.0,
+        "p90": 30.0
+      },
+      "unbounded_solved": {
+        "count": 346,
+        "median": 12.0,
+        "p90": 29.0
+      },
+      "accepted_before": {
+        "count": 109,
+        "median": 12.0,
+        "p90": 31.0
+      },
+      "accepted_after": {
+        "count": 109,
+        "median": 12.0,
+        "p90": 29.0
+      }
+    },
+    "output_tokens": {
+      "bounded": {
+        "count": 240,
+        "median": 5856.0,
+        "p90": 11185.0
+      },
+      "unbounded_solved": {
+        "count": 346,
+        "median": 4722.0,
+        "p90": 10658.0
+      },
+      "accepted_before": {
+        "count": 109,
+        "median": 5013.0,
+        "p90": 10920.0
+      },
+      "accepted_after": {
+        "count": 109,
+        "median": 3879.0,
+        "p90": 8021.0
+      }
+    }
+  },
+  "levels": {
+    "L0": 12,
+    "L1": 10,
+    "L2": 8,
+    "native": 79
+  },
+  "compaction": {
+    "accepted_compacted": 45,
+    "summarization_requests": 54,
+    "agent_rows": 163,
+    "summary_rows": 54
+  },
+  "examples": [
+    {
+      "task_id": "aiogram__aiogram-1674",
+      "level": "L2",
+      "before": {
+        "l4_seconds": 660.1609937023021,
+        "tool_calls": 27,
+        "turns": 29,
+        "output_tokens": 20555,
+        "tools": [
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "run_command",
+          "read_file",
+          "read_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      },
+      "after": {
+        "l4_seconds": 125.01054863807677,
+        "tool_calls": 19,
+        "turns": 21,
+        "output_tokens": 3136,
+        "tools": [
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      }
+    },
+    {
+      "task_id": "pyccel__pyccel-2230",
+      "level": "L1",
+      "before": {
+        "l4_seconds": 707.6129576465968,
+        "tool_calls": 94,
+        "turns": 96,
+        "output_tokens": 20913,
+        "tools": [
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "run_command",
+          "read_file",
+          "run_command",
+          "run_command",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "read_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "edit_file",
+          "run_command",
+          "edit_file",
+          "run_command",
+          "run_command",
+          "read_file",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      },
+      "after": {
+        "l4_seconds": 187.09049877348428,
+        "tool_calls": 32,
+        "turns": 34,
+        "output_tokens": 4929,
+        "tools": [
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      }
+    },
+    {
+      "task_id": "sarugaku__requirementslib-331",
+      "level": "L2",
+      "before": {
+        "l4_seconds": 622.0908139988255,
+        "tool_calls": 32,
+        "turns": 34,
+        "output_tokens": 19122,
+        "tools": [
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "read_file",
+          "edit_file",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      },
+      "after": {
+        "l4_seconds": 148.12727732247356,
+        "tool_calls": 27,
+        "turns": 29,
+        "output_tokens": 3662,
+        "tools": [
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "run_command",
+          "read_file",
+          "read_file",
+          "run_command",
+          "read_file",
+          "read_file",
+          "read_file",
+          "read_file",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "run_command",
+          "read_file",
+          "edit_file",
+          "run_command",
+          "run_command",
+          "submit_patch"
+        ]
+      }
+    }
+  ],
+  "accepted": 109,
+  "solvable": 112,
+  "scale": false,
+  "hinted": {
+    "tasks": 128,
+    "valid_hints": {
+      "h1": 128,
+      "h2": 128,
+      "h3": 128
+    },
+    "skipped_levels": {
+      "h1": 0,
+      "h2": 0,
+      "h3": 0
+    },
+    "resolved": {
+      "h1": 32,
+      "h2": 36,
+      "h3": 44
+    },
+    "accepted": 36,
+    "accepted_by_level": {
+      "h1": 28,
+      "h2": 3,
+      "h3": 5
+    },
+    "leakage_rejected_attempts": 149,
+    "leakage_rejected_tasks": 50,
+    "accepted_rows": {
+      "h1": 50,
+      "h2": 7,
+      "h3": 11
+    }
+  }
+}
