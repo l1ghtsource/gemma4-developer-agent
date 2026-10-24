@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 from typing import Any, Literal
@@ -84,6 +85,25 @@ def with_prefix_scope(
     return result
 
 
+def empty_prefix_scope_receipt(
+    request: list[dict[str, str]], message_index: int | None
+) -> dict[str, Any] | None:
+    """Record absence of target language without inventing a model response or verdict."""
+    if json.loads(request[-1]["content"])["prefix_scope_assertions"]:
+        return None
+    return {
+        "schema": "empty_prefix_scope_v1",
+        "message_index": message_index,
+        "scope_request_sha256": hashlib.sha256(
+            json.dumps(request, sort_keys=True, ensure_ascii=False).encode()
+        ).hexdigest(),
+        "questions": [],
+        "model_called": False,
+        "provider_usage_created": False,
+        "public_review_still_required": True,
+    }
+
+
 async def call_prefix_scope(
     config: CollectionConfig,
     messages: list[dict[str, Any]],
@@ -91,9 +111,13 @@ async def call_prefix_scope(
     *,
     message_index: int | None,
 ) -> dict[str, Any]:
-    text, usage = await structured_call(
-        config, directory, prefix_scope_request(messages, message_index)
-    )
+    request = prefix_scope_request(messages, message_index)
+    empty = empty_prefix_scope_receipt(request, message_index)
+    if empty is not None:
+        directory.mkdir(parents=True, exist_ok=False)
+        (directory / "empty-scope.json").write_text(json.dumps(empty, indent=2) + "\n")
+        return {"questions": []}
+    text, usage = await structured_call(config, directory, request)
     if not usage["usage_complete"]:
         raise ValueError("Independent prefix scope has incomplete usage")
     plan = parse_stage_record(PrefixScopePlan, text)
@@ -110,9 +134,20 @@ def audit_prefix_scope(
 ) -> dict[str, Any]:
     from gemma4_agent.trajectories.natural_factory import audit_review_answer
 
-    if json.loads((directory / "effective_request.json").read_text()) != prefix_scope_request(
-        messages, message_index
-    ):
+    request = prefix_scope_request(messages, message_index)
+    empty = empty_prefix_scope_receipt(request, message_index)
+    receipt = directory / "empty-scope.json"
+    if empty is not None:
+        if (
+            not directory.is_dir()
+            or {p.name for p in directory.iterdir()} != {receipt.name}
+            or json.loads(receipt.read_text()) != empty
+        ):
+            raise ValueError("Empty prefix scope receipt or artifact boundary changed")
+        return {"questions": []}
+    if receipt.exists():
+        raise ValueError("Empty prefix scope receipt cannot cover nonempty target language")
+    if json.loads((directory / "effective_request.json").read_text()) != request:
         raise ValueError("Prefix scope saw altered language, evidence or pending actions")
     check_structured_request(directory, config)
     check_provider_lineage(directory, json.loads((directory / "usage.json").read_text()))

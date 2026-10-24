@@ -315,7 +315,7 @@ native verdicts to JUnit and masks/budgets to Gemma's actual tokenizer. Observat
 stay masked; original generated reasoning and actions receive loss.
 
 The opt-in `independent_prefix_scope` adds one language-only planning call before
-each prefix critic, including pending-response selection. It sees exact indexed
+each prefix critic with indexed target language, including pending-response selection. It sees exact indexed
 target fragments, earlier untrusted assistant discourse and passive original
 instructions; user/tool evidence, tool arguments, future messages and critic
 judgments are withheld. Its ordered questions distinguish a future multi-step goal,
@@ -327,6 +327,12 @@ discards a factual clause, authorizes an action or overrides any original veto.
 The independent auditor reconstructs both requests and rejects unregistered plans.
 Extra calls remain factory cost; no questions or judgments enter the solver or
 student targets. The default and full-trace/factual stages retain their prior path.
+An empty target records `empty-scope.json`, bound to the complete scope input and
+message index, without a planner call, model answer or synthetic provider usage.
+Earlier discourse and instructions cannot become replacement targets. The main
+public critic still receives the unchanged response, pending action and evidence.
+The auditor refuses a changed receipt, nonempty target or additional model artifacts
+at this empty-scope boundary. This technical route supplies no public acceptance.
 The [implementation](prefix_scope.py) and [planner policy](prompts/natural_prefix_scope.md)
 do not establish semantic reliability; fresh quality calibration is required.
 

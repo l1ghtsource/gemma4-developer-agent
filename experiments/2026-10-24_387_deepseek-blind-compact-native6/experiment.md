@@ -115,13 +115,35 @@ plus the unknown request, and51 compact responses. Cost completeness is false.
 The sum of call latencies includes queueing/concurrency and is not GPU time or an
 API price. Source and review work remain separate in metrics and per-item rows.
 
-The data-only context inventory contains all12 boundaries,192 original source
-provider fields and102 reached raw judgments. Inventory completion is not semantic
-truth inspection. Whole native reasoning and causal-context review is still in
-progress, including self-correction versus unsupported premises, action/check
-compliance and partial patches. No collection method is selected before that review
-and a separately registered semantic decision. A native-positive partial patch or
-an unchanged critic's stochastic flip is not a collection gain.
+After the inventory, root read all12 boundaries,192 original source fields, six
+issue texts, four complete replay contexts and all102 reached raw judgments. A
+separately registered data-only semantic report completed with1364 unchanged pins;
+it imported no maintained source and ran no model/native/fixture calls. The full
+and compact reports have hashes7e7a425940ea0f96d3cc380eacac546fe8613ab775badf8d3bde4ca256462944
+and5ab671fd09cc15c48a4dacd1c451a10faaa0f3682986a25a4e5d152b42a9f4a8.
+Whole reading does not independently prove every factual clause, image pixel or
+partial-path observation. No original gate, response or record was rewritten.
+
+Reject both frozen profiles for qualified collection. The compact profile has no
+paired gain in complete paths and consumes more source completion tokens. Its
+mashumaro partial source contains a real diagnosis, corrected assumption and tested
+one-line fix, but continued checks exhaust the allowance before submit/final. The
+RDFLib and Cappa sources spend their allowance without a complete repair. Three
+inherited attempts fail command-policy compliance before their first action.
+These mechanisms motivate a fresh budget-aware completion method under the same
+total limits, with actual model-produced submit and final responses.
+
+Critic inspection preserves important distinctions. Compact pyTermTk has a genuine
+premature runtime-type premise followed by explicit doubt and correction. The main
+compiler incorrectly supports the premise from a bare signature; independent and
+public vetoes refuse it. Some contradicted/referent labels are broader than the
+available current-source evidence. Compact Snowflake's one-command promise really
+differs from its action, while refusal of ordinary pathlib knowledge establishes
+missing earlier local evidence, rather than a false API statement or private leak.
+Inherited public technical failures remain separate from semantic detection. Future
+common code should handle an empty assertion-planning target without a model call,
+while preserving the complete public review and every veto. No readiness gate is
+waived, and an unchanged critic's stochastic flip is not a collection gain.
 
 Every raw pilot path remains permanently accepted=false/training_qualified=false,
 without SFT export or later promotion. Full factory/eligibility/private-expert

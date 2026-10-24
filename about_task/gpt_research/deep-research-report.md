@@ -165,9 +165,13 @@ closed all12 outcomes with unchanged student limits. Both inherited and compact
 arms produced2/6 complete budget/native paths and reached2/6 fresh replay/encoding/
 double-native passes; neither passed all measured quality checks. The completed
 source audit accounts for295 costed responses and one unknown critic request,
-with no structural errors. Whole native-reasoning and causal-context inspection
-remains in progress before a separate semantic decision or next method. Technical
-review failures and unstarted coverage are not semantic refusals. The bundled
+with no structural errors. The separate registered whole inspection read192 source
+fields,12 boundaries,four complete replay contexts and all102 reached judgments.
+Reject both frozen profiles for qualified collection. Next address observed source
+budget exhaustion before genuine submit/final, command-policy compliance and the
+empty-assertion planner technical route in future common code. Keep original total
+limits and every public/factual veto; prove the new method before a fresh bounded
+comparison. Technical review failures and unstarted coverage are not semantic refusals. The bundled
 instruction/sampling change is not an isolated sampling ablation. Source assets for all48 and original catalog row identity
 are retained independently of the rotating publisher. No new teacher path or student
 benefit is established by task judging. The graph-serving technical comparison

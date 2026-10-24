@@ -80,7 +80,7 @@
     },
     "cost_scope": "All original source and review requests; reported reasoning is included in completion. Unknown request usage is not imputed. Call latency sum includes queue/concurrency."
   },
-  "decision": "pending",
+  "decision": "reject",
   "training_qualified_records": 0,
   "started_at_utc": "2026-10-24T08:36:57.037784+00:00",
   "actual_dispatch_sha256": "b6c079b9178b2a0ecb85b6502353262c06640801c5c9128224afc18d7328397e",
@@ -99,10 +99,10 @@
   "registered_outcomes": 12,
   "model_results_pending": false,
   "completed_source_audit_pending": false,
-  "whole_native_reasoning_inspection_pending": true,
+  "whole_native_reasoning_inspection_pending": false,
   "finished_at_utc": "2026-10-24T09:29:32.001959Z",
   "cost_complete": false,
-  "decision_reason": "Complete model/source audit; whole native reasoning and causal-context inspection remains in progress before the separate semantic decision.",
+  "decision_reason": "Registered whole-context semantic inspection completed: neither frozen profile qualifies for collection. No paired complete-path gain; source completion/command compliance and technical empty-scope review require future engineering under unchanged limits.",
   "controller_exit_code": 0,
   "launcher_exit_code": null,
   "launcher_exit_code_limitation": "Not separately captured; actual process/group absence verified.",
@@ -119,6 +119,9 @@
     "context_inventory_full_sha256": "846776b6e10b09cc22726b534e1396947874d2f8697653b0759f720534c15183",
     "per_item_derivation_sha256": "ae2c47669e49dcb7b2d59c1084366f45ae3c442816392e1e4b6bd1d6c39faab9",
     "node_artifact_root": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-blind-compact-comparison-v2",
-    "manual_semantic_truth_inspection_completed": false
-  }
+    "manual_semantic_truth_inspection_completed": true,
+    "semantic_full_sha256": "7e7a425940ea0f96d3cc380eacac546fe8613ab775badf8d3bde4ca256462944",
+    "semantic_compact_sha256": "5ab671fd09cc15c48a4dacd1c451a10faaa0f3682986a25a4e5d152b42a9f4a8"
+  },
+  "manual_inspection_scope": "All192 original source fields,12 attempt boundaries,six issues,four complete replay contexts and102 reached raw judgments read. Not independent truth proof for every factual clause,image pixel or partial observation. No original verdict/record changes."
 }

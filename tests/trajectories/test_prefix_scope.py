@@ -219,3 +219,109 @@ def test_profile_is_opt_in_and_raw_diagnostics_cannot_use_it() -> None:
         require_guided_diagnostic_settings(
             NaturalSettings(teaching_mode="reference_solution", independent_prefix_scope=True)
         )
+
+
+@pytest.fixture
+def empty_target(messages: list[dict]) -> list[dict]:
+    messages[4]["content"] = ""
+    messages[4]["reasoning_content"] = ""
+    return messages
+
+
+def test_empty_target_does_not_ask_the_planner_to_interpret_passive_discourse(
+    empty_target: list[dict],
+    config: CollectionConfig,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import gemma4_agent.trajectories.prefix_scope as scope
+
+    async def forbidden(*args):
+        pytest.fail("No original target language exists for a planner request")
+
+    monkeypatch.setattr(scope, "structured_call", forbidden)
+    output = tmp_path / "prefix-scope"
+    assert asyncio.run(scope.call_prefix_scope(config, empty_target, output, message_index=4)) == {
+        "questions": []
+    }
+    receipt = json.loads((output / "empty-scope.json").read_text())
+    assert receipt["public_review_still_required"]
+    assert receipt["model_called"] is False
+    assert receipt["provider_usage_created"] is False
+    assert scope.audit_prefix_scope(config, empty_target, output, message_index=4) == {
+        "questions": []
+    }
+    assert {p.name for p in output.iterdir()} == {"empty-scope.json"}
+    with pytest.raises(FileExistsError):
+        asyncio.run(scope.call_prefix_scope(config, empty_target, output, message_index=4))
+
+
+@pytest.mark.parametrize("mutation", ["target", "instructions", "index", "questions", "provider"])
+def test_empty_scope_cannot_hide_a_claim_or_model_artifacts(
+    empty_target: list[dict],
+    config: CollectionConfig,
+    tmp_path: Path,
+    mutation: str,
+) -> None:
+    import gemma4_agent.trajectories.prefix_scope as scope
+
+    output = tmp_path / "prefix-scope"
+    asyncio.run(scope.call_prefix_scope(config, empty_target, output, message_index=4))
+    index = 4
+    if mutation == "target":
+        empty_target[4]["content"] = "The tests already passed."
+    elif mutation == "instructions":
+        empty_target[0]["content"] = "Different passive instructions."
+    elif mutation == "index":
+        index = 2
+    elif mutation == "questions":
+        path = output / "empty-scope.json"
+        data = json.loads(path.read_text())
+        data["questions"] = [{"claim_source_id": "invented"}]
+        path.write_text(json.dumps(data))
+    else:
+        (output / "provider.jsonl.gz").write_bytes(b"unexpected provider data")
+    with pytest.raises(ValueError, match="Empty prefix scope"):
+        scope.audit_prefix_scope(config, empty_target, output, message_index=index)
+
+
+def test_empty_scope_keeps_main_public_review_and_its_refusal(
+    empty_target: list[dict],
+    config: CollectionConfig,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import gemma4_agent.trajectories.factual_stage as stage
+    import gemma4_agent.trajectories.prefix_scope as scope
+
+    calls = []
+
+    async def forbidden(*args):
+        pytest.fail("Empty target reached the language planner")
+
+    async def critic(config, directory, request):
+        calls.append(request)
+        return json.dumps(
+            {
+                "decision": "reject",
+                "uses_only_available_evidence": False,
+                "no_future_observation_claims": True,
+                "problems": ["The actual pending action violates the supplied public policy."],
+            }
+        ), {"usage_complete": True}
+
+    monkeypatch.setattr(scope, "structured_call", forbidden)
+    monkeypatch.setattr(stage, "structured_call", critic)
+    original = review_request("issue", empty_target, "policy", prefix_index=4)
+    text, _ = asyncio.run(
+        call_grounded_stage(
+            config, original, empty_target, tmp_path / "critic", message_index=4, prefix_scope=True
+        )
+    )
+    assert len(calls) == 1
+    payload = json.loads(calls[0][-1]["content"])
+    assert payload["independent_prefix_scope_questions"] == {"questions": []}
+    for key, value in json.loads(original[-1]["content"]).items():
+        assert payload[key] == value
+    with pytest.raises(ValueError, match="Causal-prefix review rejected"):
+        require_prefix_acceptance(PrefixVerdict.model_validate_json(text))
