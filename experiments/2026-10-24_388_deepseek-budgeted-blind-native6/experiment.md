@@ -1,0 +1,133 @@
+# DeepSeek blind completion control on six native tasks
+
+## Hypothesis and comparison
+
+An explicit public completion controller may preserve enough of the original8192
+completion allowance for a genuine submission and final, increasing complete useful
+blind teacher paths. Compare ordinary generation with `budgeted_blind_v1` under
+common frozen migration source6. Both actors use the exact same compact public
+policy, LOW effort, temperature1.0, top-p0.95,4096 response ceiling, tasks, native
+preparation, tools, critics and student limits. Only completion control differs.
+The controller bundles reserve, threshold, named-tool request and final ceiling;
+this study does not isolate those internal components.
+
+Use the same fixed six training-development tasks selected before387: four small
+and two medium production changes after provisional private task review and manual
+selected-context inspection. The private patch-size conditioning is declared and
+never enters either actor. Known task-review holds and earlier failures remain
+unchanged. This is adaptive method development, not a held-out score or a yield
+forecast for the1740 eligible catalog candidates.
+
+## Frozen method and technical prerequisites
+
+[run.json](run.json) and [technical registration](config/technical-registration.json)
+bind291 source6 files through the source manifest/archive. Source6 inherits frozen5
+except the declared completion controller, source-specific auditor, explicit blind
+method routing, common empty-target scope-planner fix and usage documentation.
+Unchanged files are inherited rather than overlaid from the maintained checkout;
+this pack is not claimed whole-checkout identity. The historically dirty node
+checkout and unrelated data-pipeline work remain untouched.
+
+Mac3395 tests passed with3 skips. A separately registered official3.12.15 and
+installed-serving3.12.11 CPU proof passed nine new synthetic mocked routes, one
+empty-target receipt control, five phase context-count comparisons, two finite
+named-argument grammar controls, native parser separation and actual Gemma masks
+and final106107. All thoughts, usage and observations were synthetic. Those checks
+establish finite technical behavior, not authenticity, live named-tool support,
+semantic truth, task correctness or Gemma benefit. See [CPU binding](artifacts/cpu-proof-binding.json).
+
+Native environment code is unchanged from source5. Its original six-task base/gold/
+two-repeat health result is linked without rerunning it. The earlier source4
+environment failures remain preserved. The declared Hatch VCS offline source-wheel
+bootstrap, safe original symlinks, original configuration bytes and Git-object
+isolation apply equally to source and replay. See [health binding](artifacts/native-health-binding.json).
+
+The first new preparer entered once with an incomplete invocation PYTHONPATH and
+failed importing unidiff before job creation. Source Python partially imported;
+there were no model/native/task/fixture calls. Its helper and
+[failure](artifacts/preparer-import-failure-v1.json) remain immutable. A distinct
+v2 preparer used the existing frozen dependency paths and completed input
+registration once. This is not a model/controller retry or an input repair.
+
+## Public controller and information boundary
+
+Each actor starts from a clean base in one existing NativeSandbox/SDK context.
+It sees only the original issue, common policy, original tool declarations and its
+complete actual public history/results. Gold/test diffs, task judgments, private
+verifier or critic feedback and historical traces stay outside solving. Preserve
+original native reasoning, content, action identifiers and real observations;
+the existing JSON-argument canonicalization is declared. No compaction, thought
+rewriting, omission/splicing, fake observations or posthoc reasoning is allowed.
+
+Ordinary requests retain their original remaining-budget ceiling. Budgeted
+exploration reserves512 actual provider completion tokens for a model-emitted
+submit and1024 for a real final within the same8192 total. A successful public
+file-tool production edit followed by a direct pytest command with exit0 and a
+nonzero passed-test summary supplies a limited scheduling signal. At at most3072
+remaining completion or the last two turns, the request uses the unchanged tools
+and full public prefix with named `submit_patch` and at most512 tokens. The model
+must produce its own original no-argument call; the SDK executes it. Actual
+successful submission is followed by one ordinary unhinted final, at most1024
+tokens and no more tools. Early voluntary submission also gets the real final.
+
+The signal cannot certify meaningful tests, a correct patch or useful reasoning.
+Pipes, command chains, collection-only runs and printed examples do not qualify;
+later edits or other shell commands invalidate the prior test signal. Unsupported
+runners and shell edits are outside this finite proxy. An unready reserve/turn
+boundary, wrong named tool/arguments, truncation, empty final or unknown cost fails
+without fallback or reconstruction. Missing reasoning stays missing. This is
+declared public-controller conditioning, not unconstrained independent generation.
+Early closure may omit useful checks or reduce correctness; all gates remain active.
+
+The common empty-language route omits only the planner call on an independently
+recomputed empty target. It creates no model answer or usage. Main public review
+still receives the unchanged response, pending action and evidence and may reject.
+Nonempty planner requests and all public/factual policies and vetoes are unchanged.
+Between-study critic changes cannot be attributed to actor completion control.
+
+## Budget, selection and admission
+
+One fresh attempt per task-arm gives12 sources and12 outcomes, with two global
+workers. No automatic retry, specified HTTP seed or paired RNG is used. Source
+completion includes every native reasoning, argument and final token. Student
+limits remain32768 context/sequence,8192 generated Gemma tokens,60 tools/turns,
+60-second commands,360 fitted L4 seconds and at least64 genuine useful thinking
+tokens. Require one actual terminal submit and real final106+newline107, no later
+tools, and masked observations. Teacher/H200 cost is separate from student estimates;
+no equal consumed compute, real L4 certification or Gemma improvement is claimed.
+
+First complete original-budget/double-native source selection precedes quality.
+Each selected source gets fresh unchanged-action replay, encoding, double-native
+verification and unchanged public/factual review. Critics use T0.1/LOW,32768
+completion including reasoning and131072 context. The finite conservative stage
+bound is twelve times(61 source +61 times7 prefix review +4 full review)=5904 calls,
+below9000. Source and quality views each have1800 wall seconds, controller21600,
+launcher controller-wait21900 and dispatcher wait22500 including600 cleanup allowance.
+The new dispatcher waits for the launcher to capture its actual return code.
+
+Every raw source and view permanently has accepted=false, training_qualified=false,
+no SFT export and no later promotion, even if all measured checks pass. Full factory,
+eligibility, rights, private expert and strict future69 factual/30 public readiness
+remain failed/unassessed and unwaived. Future qualified data requires fresh
+generation through applicable gates; later training needs separate authority.
+
+## Decision rule and current result
+
+Registered; no model/native comparison outcome exists yet. Before the single
+dispatch, verify actual persistent DeepSeek process UID/start/argv/executable,
+CUDA4–7, runtime, model-root identity and endpoint health. Preserve the server
+and foreign GPUs. Freeze all new inputs and wait for every dependent transfer.
+
+After all planned outcomes and actual controller/launcher exit, owned-group absence
+and empty cleanup, register a new source6 completed audit once. Reconstruct every
+ordinary/budgeted complete and partial request, cap, native field, SDK binding,
+cost/unique ID, native preparation/JUnit/replay/mask/final and reached partial or
+complete critic causal input. An aborted cohort needs a separate actual-boundary
+reader. Preserve every partial, unknown, uncosted, non-success and unstarted stage.
+
+Then inspect whole original retained reasoning, all source boundaries and every
+reached refusal/pass/context before a separate registered data-only semantic
+decision. Compare paired complete-budget/native and full measured-quality gains
+and losses, useful diagnosis/check/correction and source/review costs. Critic flips
+are not grounding gains; native-positive partial patches are not usable traces.
+Do not select a winner from interim results or change original refusals.

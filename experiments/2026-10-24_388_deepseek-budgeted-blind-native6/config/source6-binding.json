@@ -1,0 +1,19 @@
+{
+  "source_commit": "7e3d3f8cec687eb8c21ca6ebae40ca97981629b4",
+  "manifest_sha256": "36d0a69f8f429bde13197ffea9239812f6d979ff6645f6121254df9daf60520e",
+  "archive_sha256": "40c309e80a42fdb3879550f3c416f8eff3d83ade43f4b2b6ece0cb40b79ae174",
+  "source_files": 291,
+  "changed_paths": [
+    "src/gemma4_agent/trajectories/README.md",
+    "src/gemma4_agent/trajectories/blind_teacher_diagnostics.py",
+    "src/gemma4_agent/trajectories/guided_diagnostics.py",
+    "src/gemma4_agent/trajectories/natural.py",
+    "src/gemma4_agent/trajectories/prefix_scope.py"
+  ],
+  "added_paths": [
+    "src/gemma4_agent/trajectories/budgeted_completion.py",
+    "src/gemma4_agent/trajectories/budgeted_generation_audit.py"
+  ],
+  "all_unchanged_files_inherited_frozen_source5": true,
+  "whole_maintained_checkout_identity_claimed": false
+}

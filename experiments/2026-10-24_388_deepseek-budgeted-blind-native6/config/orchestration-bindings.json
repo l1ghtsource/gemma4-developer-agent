@@ -1,0 +1,12 @@
+{
+  "source_helpers": {
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/prepare_native6_budgeted_comparison_v1.py": "5539ed9d1efa0f38178503e6082d0d3f7347efd9eb3332e0647c67c071e20d66",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/prepare_native6_budgeted_comparison_v2.py": "966b2939b3945ce3a7da718c91baa55c4b2c3486f1f469f502dc5d472bac67c6",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/run_native6_budgeted_comparison_v1.py": "74a7c9ac9d69a7b29952da75aa3d7cb322a8b75e66d4d54152b09a7e74e6db1b",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/launch_native6_budgeted_once_v1.py": "0e3266525c93aa2f87e6c7bf0365e390e379aa7176d13c05cc7c1a477bdfe312"
+  },
+  "preparer_v1_entered_once_failed_import_before_job_creation": true,
+  "preparer_v2_entered_once_completed_registration_only": true,
+  "dispatcher_binding_recorded_separately_before_single_dispatch": true,
+  "old_helpers_never_reentered": true
+}

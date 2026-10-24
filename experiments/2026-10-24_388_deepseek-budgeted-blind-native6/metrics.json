@@ -1,0 +1,13 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-24_388_deepseek-budgeted-blind-native6",
+  "status": "registered",
+  "incomplete": true,
+  "planned_outcomes": 12,
+  "observed_outcomes": null,
+  "source_native_results": null,
+  "quality_results": null,
+  "cost": null,
+  "training_qualified_records": 0,
+  "permanent_pilot_quarantine": true
+}

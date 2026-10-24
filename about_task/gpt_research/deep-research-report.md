@@ -178,8 +178,10 @@ source6. Local controls and the separate official/installed-serving CPU proof pa
 nine mocked routes, five complete phase context counts, named-tool argument grammar,
 native parser separation, actual Gemma masks and final106107. All thoughts, usage and
 results in those controls are synthetic. A fresh matched ordinary-versus-budgeted
-comparison on the fixed six development tasks is next; no live improvement or new
-usable data is established by this technical proof.
+[comparison388](../../experiments/2026-10-24_388_deepseek-budgeted-blind-native6/experiment.md)
+is registered on the fixed six development tasks, one fresh attempt per task-arm
+with common policy/sampling and unchanged limits. No live improvement or new usable
+data is established by the technical proof or registration.
 Technical review failures and unstarted coverage are not semantic refusals. The bundled
 instruction/sampling change is not an isolated sampling ablation. Source assets for all48 and original catalog row identity
 are retained independently of the rotating publisher. No new teacher path or student
