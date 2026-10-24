@@ -179,13 +179,30 @@ nine mocked routes, five complete phase context counts, named-tool argument gram
 native parser separation, actual Gemma masks and final106107. All thoughts, usage and
 results in those controls are synthetic. A fresh matched ordinary-versus-budgeted
 [comparison388](../../experiments/2026-10-24_388_deepseek-budgeted-blind-native6/experiment.md)
-started once on the fixed six development tasks, one fresh attempt per task-arm
-with common policy/sampling and unchanged limits. A dispatcher assertion failed
-after spawning the launcher; actual launcher/controller identities were then
-verified and the continuing run was not restarted. The original dispatch receipt
-is absent and outer exit-code capture was lost. The experiment owns the exact
-failure and start evidence. No complete cohort improvement or new usable data is
-yet established.
+closed all12 outcomes with common policy/sampling and unchanged limits. Ordinary
+produced2/6 complete budget/native paths and budgeted3/6; all five replay/encoding/
+double-native paths passed, but neither arm passed all measured quality checks.
+All three budgeted submissions were voluntary: no live named-submit request or
+component effect is established. The separate source audit accounts for all360
+costed responses with zero unknowns and no structural errors. Its first reader
+failed on universal-newline normalization of a malformed answer; the distinct
+second reader preserved literal bytes and the original technical parse failure.
+A dispatcher assertion failed after spawning the launcher; the run was not
+restarted. Its original dispatch receipt is absent and outer exit code is unknown.
+
+The separate registered semantic decision follows actual whole reading of187
+original source fields,12 boundaries,five complete207-message replay contexts
+and all173 reached answers. Reject both frozen profiles for qualified collection.
+Real source issues include forbidden history requests, repeated upstream speculation,
+budget exhaustion, lost test exit codes and a generated-README instruction violation.
+Review issues are separate: two malformed JSON briefs, a caller/callback-module
+derivation error and a specific over-refusal where the actor-visible read-only
+test guard was missing from the critic's actual input. Missing local proof is
+not automatically false standard API knowledge or private-solution disclosure.
+Next restore exact actor tool-contract context to main public reviews under an
+explicit opt-in input profile, then separately address structured-output failures
+and actor compliance. Preserve every original gate and raw quarantine. No fresh
+qualified corpus, scale readiness or Gemma improvement is established.
 Technical review failures and unstarted coverage are not semantic refusals. The bundled
 instruction/sampling change is not an isolated sampling ablation. Source assets for all48 and original catalog row identity
 are retained independently of the rotating publisher. No new teacher path or student

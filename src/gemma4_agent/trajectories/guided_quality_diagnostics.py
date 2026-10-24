@@ -164,6 +164,7 @@ async def review_fresh_variant(
                 (policies / "natural_trace_review.md").read_text(),
                 evidence_brief=True,
                 prefix_scope=True,
+                actor_tools=tools if settings.public_review_context == "actor_tools_v1" else None,
             )
             row["trace_review_passed"] = True
         except Exception as exc:

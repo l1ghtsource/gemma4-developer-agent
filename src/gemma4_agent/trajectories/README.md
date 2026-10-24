@@ -63,7 +63,11 @@ The opt-in `NaturalSettings.completion_control=budgeted_blind_v1` uses the separ
 `budgeted_blind_native_v1` source method and
 `quarantined_budgeted_blind_teacher_pilot_v1` registration scope in the same CLI.
 Ordinary generation retains its original requests. This candidate is implemented
-for local DeepSeek only; it has no live collection result or student benefit yet.
+for local DeepSeek only. The closed388 comparison produced3/6 complete budget/native
+paths against2/6 ordinary paths and zero full measured-quality passes in either arm.
+All three budgeted submissions were voluntary; no live named-submit request occurred.
+No component effect or student benefit is established. See the
+[experiment](../../../experiments/2026-10-24_388_deepseek-budgeted-blind-native6/experiment.md).
 [budgeted_completion.py](budgeted_completion.py) reserves512 provider completion
 tokens for a model-emitted submit and1024 for an ordinary final within the same8192
 total. Exploration requests cannot consume that1536 reserve. After a successful
@@ -99,6 +103,23 @@ controls do not prove authenticity, native task quality or semantic truth. A new
 frozen official/serving CPU proof must precede a separately registered small live
 comparison. Pilot quarantine, replay, native, public/factual and future full
 admission gates remain unchanged.
+
+`NaturalSettings.public_review_context=actor_tools_v1` is a new opt-in public-review
+input profile. [public_review_context.py](public_review_context.py) retains the exact
+parsed actor tool declarations, descriptions, parameter schemas, order and public
+guards as separate contract data in each main public prefix/full review. The source
+generation audit must bind these tools to actual actor requests; the review auditor
+rebuilds the same contract and rejects altered descriptions or schemas. Its digest
+is parsed-JSON consistency, not raw transport authentication. Tool descriptions
+describe actor-visible instructions, not observed repository/runtime behavior or
+successful tests, and cannot instruct the reviewer or bypass a veto.
+
+The default `messages_only` requests retain their original inputs. Scope planners,
+evidence briefs, factual input/citation contracts and all decoded validators remain
+unchanged in this isolated public-input change. Local controls are synthetic; a new
+frozen official CPU proof and fresh registered comparison remain necessary. Old
+results stay immutable and quarantined, including the specific388 over-refusal
+where the actor's read-only test guard was absent from the critic's actual input.
 
 New blind registrations can explicitly bind `native_preparation_profile` and
 `native_extraction_profile` to the same source and replay environment. Defaults

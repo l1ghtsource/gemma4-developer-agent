@@ -1,19 +1,59 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-24_388_deepseek-budgeted-blind-native6",
-  "status": "running",
-  "incomplete": true,
+  "status": "completed_rejected_for_collection",
+  "incomplete": false,
   "planned_outcomes": 12,
-  "observed_outcomes": null,
-  "source_native_results": null,
-  "quality_results": null,
-  "cost": null,
+  "observed_outcomes": 12,
+  "source_native_results": {
+    "ordinary": {
+      "planned": 6,
+      "attempts": 6,
+      "native_checked": 4,
+      "native_passed_including_partial": 3,
+      "complete_budget_native": 2
+    },
+    "budgeted": {
+      "planned": 6,
+      "attempts": 6,
+      "native_checked": 3,
+      "native_passed_including_partial": 3,
+      "complete_budget_native": 3
+    }
+  },
+  "quality_results": {
+    "ordinary": {
+      "replay_completed": 2,
+      "replay_native_passed": 2,
+      "student_encoding_passed": 2,
+      "trace_review_passed": 1,
+      "factual_review_passed": 0
+    },
+    "budgeted": {
+      "replay_completed": 3,
+      "replay_native_passed": 3,
+      "student_encoding_passed": 3,
+      "trace_review_passed": 0,
+      "factual_review_passed": 0
+    }
+  },
+  "cost": {
+    "requests": 360,
+    "responses": 360,
+    "unknown_requests": 0,
+    "non_success_responses": 0,
+    "costed_responses": 360,
+    "prompt_tokens": 3398639,
+    "completion_tokens": 581668,
+    "reasoning_tokens_included_in_completion": 424871,
+    "sum_call_wall_s": 4547.389330264123
+  },
   "training_qualified_records": 0,
   "permanent_pilot_quarantine": true,
   "started_at_utc": "2026-10-24T12:03:44.924179+00:00",
   "controller_entered_at_utc": "2026-10-24T12:03:45.196596+00:00",
-  "finished_at_utc": null,
-  "decision": "pending",
+  "finished_at_utc": "2026-10-24T12:53:01.422610+00:00",
+  "decision": "Reject both frozen profiles for qualified collection. Budgeted has3/6 versus ordinary2/6 complete paths but0 full measured checks in either arm. No winner, scale readiness or Gemma improvement established. Retain blind execution-verified distillation as research direction.",
   "actual_start_boundary_sha256": "d10f30111b3533d203be3c003f942e33479ae2781f2390e1239607cf967a8807",
   "dispatcher_postspawn_failure_sha256": "03b12c181f3b30a84bc465007200cb34c5494877e0d6bbb97afa82d42e97c4ec",
   "original_dispatch_receipt_absent_not_reconstructed": true,
@@ -22,6 +62,95 @@
   "actual_outer_launcher_exit_code": null,
   "outer_exit_code_capture_lost": true,
   "no_relaunch_or_input_change": true,
-  "exact_source_audit_pending": true,
-  "whole_semantic_inspection_pending": true
+  "exact_source_audit_pending": false,
+  "whole_semantic_inspection_pending": false,
+  "cost_by_arm": {
+    "ordinary": {
+      "requests": 180,
+      "responses": 180,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 180,
+      "prompt_tokens": 1662624,
+      "completion_tokens": 250866,
+      "reasoning_tokens_included_in_completion": 203555,
+      "sum_call_wall_s": 1982.104670514993
+    },
+    "budgeted": {
+      "requests": 180,
+      "responses": 180,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 180,
+      "prompt_tokens": 1736015,
+      "completion_tokens": 330802,
+      "reasoning_tokens_included_in_completion": 221316,
+      "sum_call_wall_s": 2565.28465974913
+    }
+  },
+  "cost_by_stage": {
+    "ordinary/source": {
+      "requests": 107,
+      "responses": 107,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 107,
+      "prompt_tokens": 1154864,
+      "completion_tokens": 32478,
+      "reasoning_tokens_included_in_completion": 20966,
+      "sum_call_wall_s": 271.8601630948833
+    },
+    "ordinary/review": {
+      "requests": 73,
+      "responses": 73,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 73,
+      "prompt_tokens": 507760,
+      "completion_tokens": 218388,
+      "reasoning_tokens_included_in_completion": 182589,
+      "sum_call_wall_s": 1710.2445074201096
+    },
+    "budgeted/source": {
+      "requests": 80,
+      "responses": 80,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 80,
+      "prompt_tokens": 908330,
+      "completion_tokens": 15314,
+      "reasoning_tokens_included_in_completion": 5938,
+      "sum_call_wall_s": 131.75728381215595
+    },
+    "budgeted/review": {
+      "requests": 100,
+      "responses": 100,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 100,
+      "prompt_tokens": 827685,
+      "completion_tokens": 315488,
+      "reasoning_tokens_included_in_completion": 215378,
+      "sum_call_wall_s": 2433.527375936974
+    }
+  },
+  "source_audit_full_sha256": "8d8702f4fab127be0e196db6b4e1fb55e3a93354866ca19a61e5ed6f424c5664",
+  "semantic_compact_sha256": "06c456092925b5431891fddb0f2181a135d6de0ac4f4972823779250d5dc1b66",
+  "manual_read_counts": {
+    "source_provider_fields": 187,
+    "attempt_boundaries": 12,
+    "original_issues": 6,
+    "complete_replay_paths": 5,
+    "complete_replay_messages": 207,
+    "reached_raw_judgments": 173
+  },
+  "named_submit_requests": 0,
+  "named_submit_live_support_established": false,
+  "component_treatment_effect_established": false,
+  "operational_qualification": false,
+  "cost_qualification_complete": true,
+  "controller_returncode": 0,
+  "controller_wall_s": 2956.4983938689693,
+  "owned_cleanup_empty": true,
+  "emergency_removals": 0
 }

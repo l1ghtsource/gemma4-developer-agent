@@ -1,0 +1,16 @@
+{
+  "at_utc": "2026-10-24T14:20:20.233655+00:00",
+  "preimage_sha256": "88d8f5184cb334b1859f761434bcae81cdfb8e48f1f3c91fc54a94b09084cebc",
+  "postimage_sha256": "e67379eb7e86e9f487e4bc23e8e518d6dc1a302e0162b034577ad110d860aad6",
+  "phase": "deepseek_causal_reviewer_context_engineering_no_training",
+  "writer_sha256": "fa2ed4e1a334664cd4bd93f177c2bfc4b8f9e3fcf22bbf56201fc9e860daef4f",
+  "semantic_compact_sha256": "06c456092925b5431891fddb0f2181a135d6de0ac4f4972823779250d5dc1b66",
+  "changed_root_fields": [
+    "future_guided_teaching_pipeline",
+    "independent_cpu_updated_at_utc"
+  ],
+  "all_other_root_and_historical_future_fields_unchanged": true,
+  "actual_whole_388_inspection_completed": true,
+  "new_model_native_fixture_calls": 0,
+  "mac_observer_state_not_overwritten": true
+}

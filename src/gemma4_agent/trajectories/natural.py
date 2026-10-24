@@ -64,6 +64,7 @@ class NaturalSettings(StrictRecord):
     independent_evidence_brief: bool = False
     independent_assertion_review: bool = False
     independent_prefix_scope: bool = False
+    public_review_context: Literal["messages_only", "actor_tools_v1"] = "messages_only"
     native_preparation_profile: NativePreparationProfile = "legacy"
     thought_retention: ThoughtRetention = "all"
     protect_documented_options: bool = False
@@ -478,6 +479,9 @@ async def public_rollout(
                             [*messages, candidate],
                             prefix_policy or "",
                             prefix_index=len(messages),
+                            actor_tools=tools
+                            if settings.public_review_context == "actor_tools_v1"
+                            else None,
                         ),
                         factual_prefix=messages if settings.factual_response_selection else None,
                         factual_issue=public_task["problem_statement"],
@@ -736,6 +740,9 @@ def check_generation_lineage(
                         [*prefix, candidate],
                         prefix_policy,
                         prefix_index=len(prefix),
+                        actor_tools=tools
+                        if settings.public_review_context == "actor_tools_v1"
+                        else None,
                     ),
                     factual_prefix=prefix if settings.factual_response_selection else None,
                     factual_issue=task["problem_statement"],
@@ -903,7 +910,12 @@ def source_generation_request(
 
 
 def review_request(
-    issue: str, messages: list[dict[str, Any]], policy: str, *, prefix_index: int | None = None
+    issue: str,
+    messages: list[dict[str, Any]],
+    policy: str,
+    *,
+    prefix_index: int | None = None,
+    actor_tools: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, str]]:
     from gemma4_agent.trajectories.prefix_facts import prefix_order_review_checks
 
@@ -938,6 +950,10 @@ def review_request(
     )
     if checks:
         payload["bounded_prefix_order_checks"] = checks
+    if actor_tools is not None:
+        from gemma4_agent.trajectories.public_review_context import public_tool_contract
+
+        payload["actor_public_tool_contract"] = public_tool_contract(actor_tools)
     return [
         {"role": "system", "content": policy},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
@@ -1030,6 +1046,7 @@ async def review_natural(
     *,
     evidence_brief: bool = False,
     prefix_scope: bool = False,
+    actor_tools: list[dict[str, Any]] | None = None,
 ) -> None:
     from gemma4_agent.trajectories.evidence_compression import (
         PrefixVerdict,
@@ -1042,7 +1059,11 @@ async def review_natural(
             continue
         check_observation_claims(messages[:index], message)
         request = review_request(
-            task["problem_statement"], messages, prefix_policy, prefix_index=index
+            task["problem_statement"],
+            messages,
+            prefix_policy,
+            prefix_index=index,
+            actor_tools=actor_tools,
         )
         text, _ = await call_grounded_stage(
             config,
@@ -1057,7 +1078,9 @@ async def review_natural(
     for repeat in range(2):
         text, _ = await call_grounded_stage(
             config,
-            review_request(task["problem_statement"], messages, quality_policy),
+            review_request(
+                task["problem_statement"], messages, quality_policy, actor_tools=actor_tools
+            ),
             messages,
             directory / f"complete-{repeat}",
             message_index=len(messages) - 1,

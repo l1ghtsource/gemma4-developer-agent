@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-10-24T14:19:18.168786+00:00",
+  "observed_sets_id_wait_ssh_session": 27712,
+  "actual_ssh_exit_code": 0,
+  "python_pid": 1085978,
+  "pgid": 1085978,
+  "start_ticks": "42097034",
+  "actual_pid_and_group_absent": true,
+  "completed_sha256": "336e840619c6cf035ffe3e2742cda02714f6fb99e7785443a04596a233fe9e37",
+  "model_native_fixture_calls": 0
+}

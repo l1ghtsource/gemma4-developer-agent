@@ -1,0 +1,10 @@
+{
+  "at_utc": "2026-10-24T13:13:21.703391+00:00",
+  "returncode": 0,
+  "timed_out": false,
+  "owned_group_absent": true,
+  "wall_s": 127.23328805499477,
+  "pins_verified_before_after": 1745,
+  "changed_inputs": [],
+  "model_native_fixture_calls": 0
+}

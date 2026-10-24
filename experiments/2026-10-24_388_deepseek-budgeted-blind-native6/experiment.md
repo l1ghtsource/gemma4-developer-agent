@@ -130,19 +130,63 @@ unknown. Preserve [the failure](artifacts/dispatcher-postspawn-failure-v1.json),
 actual controller exit/cleanup and later launcher/group absence; do not infer an
 exit code from expected source behavior. The separate guarded
 [state receipt](artifacts/deepseek-migration-state-v11.json) records this boundary.
-No complete cohort result, quality winner or usable training data is established.
+All12 outcomes closed at2026-10-24T12:53:01.422610Z after2956.4984 controller
+seconds. Controller exit0, launcher/controller group absence and empty owned cleanup
+with zero emergency removals are verified. The lost outer exit code stays unknown.
 
-After all planned outcomes and actual controller/launcher exit, owned-group absence
-and empty cleanup, register a new source6 closed-boundary audit once, preserving the unknown outer
-exit code, absent dispatch receipt and post-entry argv snapshot. Reconstruct every
-ordinary/budgeted complete and partial request, cap, native field, SDK binding,
-cost/unique ID, native preparation/JUnit/replay/mask/final and reached partial or
-complete critic causal input. An aborted cohort needs a separate actual-boundary
-reader. Preserve every partial, unknown, uncosted, non-success and unstarted stage.
+| Measured stage | Ordinary | Budgeted |
+|---|---:|---:|
+| Complete original-budget/native source |2/6|3/6|
+| Fresh replay/encoding/double-native pass |2/6|3/6|
+| Public review pass |1/6|0/6|
+| Factual review pass |0/6|0/6|
+| All measured checks pass |0/6|0/6|
 
-Then inspect whole original retained reasoning, all source boundaries and every
-reached refusal/pass/context before a separate registered data-only semantic
-decision. Compare paired complete-budget/native and full measured-quality gains
-and losses, useful diagnosis/check/correction and source/review costs. Critic flips
-are not grounding gains; native-positive partial patches are not usable traces.
-Do not select a winner from interim results or change original refusals.
+Budgeted adds a complete cookie source; its other complete tasks are the same
+pyTermTk and Snowflake tasks as ordinary. All three budgeted submissions were
+voluntary under tool_choice auto; there were zero named-submit requests. This
+does not establish live forced-tool support or the cause of the paired gain.
+Ordinary mashumaro has a native-positive partial patch but no actual submit/final;
+it remains invalid. Forbidden history requests are refused before execution,
+with earlier public reads preserved where reached. Truncated or unstarted quality
+paths are not semantic rejections.
+
+All360 requests have360 unique costed responses, zero unknown/uncosted/non-success
+responses:3398639 prompt and581668 completion tokens, including424871 reasoning
+tokens. Ordinary uses180 calls/250866 completion; budgeted180/330802. Source
+generation uses187 calls/47792 completion; review uses173/533876. Review is factory
+cost, not student inference. Summed call latency4547.3893 seconds includes queue and
+concurrency and is not GPU-hours, API price or measured L4 time. Cost accounting is
+complete; the original operational boundary remains unqualified.
+
+The first completed-source reader failed once because universal-newline reading
+changed the display of a malformed cookie brief. Its raw29752 bytes match the
+original decoded provider answer. A separately registered second reader checks
+literal bytes, preserves the original JSON failure and closes with producer
+agreement and zero structural errors. It recomputes every partial/complete phase,
+request, cap, native field, SDK binding, cost, native preparation/JUnit, replay,
+encoding/mask/final and reached critic causal input. See the
+[source audit](artifacts/closed-boundary-audit-v2-compact.json).
+
+The separately registered [semantic decision](artifacts/semantic-decision-v1-compact.json)
+follows actual whole reading of187 original source fields,12 boundaries,six issues,
+five complete replay contexts/207 messages and all173 reached answers/contexts.
+This does not independently prove every factual clause, partial observation or
+Cappa image pixel. Genuine corrections and tentative hypotheses are distinct from
+unsupported runtime assertions and unseen upstream recall. Source problems include
+looping, lost test exit status and cookie's conscious manual edit of a generated
+README after reading the repository instruction against it.
+
+Reviewer problems also matter. Snowflake's actor saw the read-only test guard in
+write_file/edit_file descriptions, but the public critic did not receive those
+descriptions and incorrectly called that constraint invented. A factual compiler
+confused the caller module's future-import state with a callback's annotation
+origin. Two malformed JSON briefs are fully costed technical failures, not semantic
+detection. Missing earlier evidence for ordinary API semantics is not proof of
+false knowledge or private leakage. No original answer, gate or acceptance changes.
+
+Reject both frozen profiles for qualified collection. Next restore actor-visible
+tool-contract data to main public review under a declared input profile; separately
+address structured-output failures and actor command/instruction/loop compliance.
+Keep every veto, original student budget and permanent quarantine. No scale
+readiness, qualified SFT data or Gemma improvement is demonstrated.

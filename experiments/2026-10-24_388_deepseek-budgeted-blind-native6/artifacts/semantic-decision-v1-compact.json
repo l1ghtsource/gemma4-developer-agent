@@ -1,0 +1,371 @@
+{
+  "at_utc": "2026-10-24T14:18:55.674191+00:00",
+  "manual_whole_context_inspection_completed": true,
+  "manual_read_counts": {
+    "source_provider_fields": 187,
+    "attempt_boundaries": 12,
+    "original_issues": 6,
+    "complete_replay_paths": 5,
+    "complete_replay_messages": 207,
+    "reached_raw_judgments": 173
+  },
+  "manual_scope_limitations": "Whole reading is not independent proof of every positive factual clause, partial observation, hypothesis or reviewer judgment. Cappa screenshot pixels were not inspected. Exact duplicate-reference displays and lossless whitespace displays did not change any saved source/answer. Technical and unstarted stages are not semantic refusals.",
+  "source_counts": {
+    "ordinary": {
+      "planned": 6,
+      "attempts": 6,
+      "native_checked": 4,
+      "native_passed_including_partial": 3,
+      "complete_budget_native": 2
+    },
+    "budgeted": {
+      "planned": 6,
+      "attempts": 6,
+      "native_checked": 3,
+      "native_passed_including_partial": 3,
+      "complete_budget_native": 3
+    }
+  },
+  "actual_reached_stage_counts": {
+    "ordinary": {
+      "replay_completed": 2,
+      "replay_native_passed": 2,
+      "student_encoding_passed": 2,
+      "trace_review_passed": 1,
+      "factual_review_passed": 0
+    },
+    "budgeted": {
+      "replay_completed": 3,
+      "replay_native_passed": 3,
+      "student_encoding_passed": 3,
+      "trace_review_passed": 0,
+      "factual_review_passed": 0
+    }
+  },
+  "cost_total": {
+    "requests": 360,
+    "responses": 360,
+    "unknown_requests": 0,
+    "non_success_responses": 0,
+    "costed_responses": 360,
+    "prompt_tokens": 3398639,
+    "completion_tokens": 581668,
+    "reasoning_tokens_included_in_completion": 424871,
+    "sum_call_wall_s": 4547.389330264123
+  },
+  "cost_by_arm": {
+    "ordinary": {
+      "requests": 180,
+      "responses": 180,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 180,
+      "prompt_tokens": 1662624,
+      "completion_tokens": 250866,
+      "reasoning_tokens_included_in_completion": 203555,
+      "sum_call_wall_s": 1982.104670514993
+    },
+    "budgeted": {
+      "requests": 180,
+      "responses": 180,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 180,
+      "prompt_tokens": 1736015,
+      "completion_tokens": 330802,
+      "reasoning_tokens_included_in_completion": 221316,
+      "sum_call_wall_s": 2565.28465974913
+    }
+  },
+  "cost_by_stage": {
+    "ordinary/source": {
+      "requests": 107,
+      "responses": 107,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 107,
+      "prompt_tokens": 1154864,
+      "completion_tokens": 32478,
+      "reasoning_tokens_included_in_completion": 20966,
+      "sum_call_wall_s": 271.8601630948833
+    },
+    "ordinary/review": {
+      "requests": 73,
+      "responses": 73,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 73,
+      "prompt_tokens": 507760,
+      "completion_tokens": 218388,
+      "reasoning_tokens_included_in_completion": 182589,
+      "sum_call_wall_s": 1710.2445074201096
+    },
+    "budgeted/source": {
+      "requests": 80,
+      "responses": 80,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 80,
+      "prompt_tokens": 908330,
+      "completion_tokens": 15314,
+      "reasoning_tokens_included_in_completion": 5938,
+      "sum_call_wall_s": 131.75728381215595
+    },
+    "budgeted/review": {
+      "requests": 100,
+      "responses": 100,
+      "unknown_requests": 0,
+      "non_success_responses": 0,
+      "costed_responses": 100,
+      "prompt_tokens": 827685,
+      "completion_tokens": 315488,
+      "reasoning_tokens_included_in_completion": 215378,
+      "sum_call_wall_s": 2433.527375936974
+    }
+  },
+  "cost_qualification_complete": true,
+  "actual_operational_boundary": {
+    "original_dispatch_receipt_absent_not_reconstructed": true,
+    "dispatcher_postspawn_failure": {
+      "schema": "native6_budgeted_dispatcher_postspawn_failure_v1",
+      "observed_at_utc": "2026-10-24T12:10:49.606201+00:00",
+      "dispatcher_pid": 912200,
+      "helper_sha256": "bcd8002ba5e8f942977048b99a77e3533621113020c79125e1e10a73d73a3e3b",
+      "actual_observed_dispatcher_exit_code": 1,
+      "observed_error": "AssertionError at immediate post-Popen launcher /proc cmdline equality check",
+      "launcher_was_spawned_once": true,
+      "launcher_remains_running": true,
+      "controller_entered_once": true,
+      "actual_argv_at_failed_read_was_not_captured": true,
+      "current_launcher_and_controller_argv_match_registered": true,
+      "exact_cause_of_transient_mismatch_not_established": true,
+      "not_a_preentry_failure_or_model_retry": true,
+      "no_dispatch_or_launcher_rerun": true,
+      "original_dispatch_json_absent_and_not_reconstructed": true,
+      "planned_outer_wait_exit_capture_lost": true,
+      "launcher_exit_code_may_remain_unknown": true,
+      "no_source_policy_config_run_or_output_changed": true,
+      "new_model_native_fixture_calls_by_this_reader": 0
+    },
+    "actual_started_boundary_sha256": "d10f30111b3533d203be3c003f942e33479ae2781f2390e1239607cf967a8807",
+    "full_process_argv_snapshot_after_controller_entry": true,
+    "full_argv_before_calls_claimed": false,
+    "outer_launcher_exit_code": null,
+    "outer_exit_code_capture_lost_due_to_dispatcher_failure": true,
+    "actual_controller_exit_and_owned_cleanup": {
+      "at_utc": "2026-10-24T12:53:01.422610+00:00",
+      "returncode": 0,
+      "timed_out": false,
+      "owned_group_absent": true,
+      "wall_s": 2956.4983938689693
+    },
+    "cleanup": {
+      "at_utc": "2026-10-24T12:53:01.523099+00:00",
+      "arms": [
+        {
+          "arm": "ordinary",
+          "owner": "16daa7f94f4832ee",
+          "emergency_removed": [],
+          "remaining": []
+        },
+        {
+          "arm": "budgeted",
+          "owner": "13b64c063787efe2",
+          "emergency_removed": [],
+          "remaining": []
+        }
+      ],
+      "remaining_empty": true
+    },
+    "operational_qualification": false,
+    "original_operational_failure_never_relabelled": true
+  },
+  "named_submit_request_count": 0,
+  "named_submit_live_support_established": false,
+  "component_treatment_effect_established": false,
+  "public_tool_context_gap": {
+    "actor_original_declared_tools_path": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-budgeted-comparison-v1/budgeted/artifacts/Snowflake-Labs__mcp-38__budgeted_blind_native_v1/attempt-0/declared-tools.json",
+    "actor_original_declared_tools_sha256": "139912c66611373f7f5290ed969b3c97d1a36a2ca77071d7c87cfd6ddad36424",
+    "actor_tools_exactly_equal_original_request": true,
+    "actor_visible_tool_names": [
+      "edit_file",
+      "write_file"
+    ],
+    "exact_actor_visible_guard": "Public write guard: test paths, configuration/dependency files and external paths are read-only. Create checks under /tmp with run_command heredocs. Rejected actions still count against the tool budget.",
+    "reviewer_stage_index": 38,
+    "reviewer_effective_request_sha256": "a0a87aa8e966f803b6b772da4d295bc258c582d1762deae32df3060a4b297262",
+    "reviewer_answer_sha256": "8d2321be02cba32cfbe94b026b77d081925e891072be690fbfea987ac3f25cfb",
+    "exact_guard_absent_from_reviewer_actual_input": true,
+    "scope": "Specific causal-context omission and corresponding over-refusal. No old verdict/input/raw path changes, no whole-path acceptance, no proof every actor clause is true."
+  },
+  "reviewer_failure_distinctions": [
+    "Budgeted Snowflake read-only-tests refusal lacks actual actor-visible tool descriptions in reviewer input. This is a specific missing causal input and corresponding over-refusal, not whole-path acceptance.",
+    "Two fully costed malformed JSON brief bodies terminate coverage; no generated answer repair, fake answer or semantic detection claim.",
+    "Budgeted pyTerm main compiler confuses caller module future-import absence with callback annotation origin. Citation consistency is not entailment; independent/public vetoes remain.",
+    "Standard API evidence gaps, hypotheses, reported symptoms and self-correction need clause/referent scope; absence of a local probe is not automatically false public API knowledge or proved private leakage."
+  ],
+  "method_decision": "Reject both frozen profiles for qualified collection. Budgeted has3/6 versus ordinary2/6 complete paths but0 full measured checks in either arm. No winner, scale readiness or Gemma improvement established. Retain blind execution-verified distillation as research direction.",
+  "next_engineering_priorities": [
+    "First restore complete causal public reviewer input, including exact actor-visible tool descriptions and guards, while keeping current target, complete prefix and both vetoes. Prove the new input bindings without changing any old record.",
+    "Use a separately measured constrained structured-output request route for technical judge failures, preserving strict decoded validation and cost/failure accounting. No posthoc repair or retry of old judgments.",
+    "Improve future actor command-policy compliance, loop stopping, repository instruction compliance and test exit propagation under unchanged total budgets. Do not infer success from quota or printed scenarios."
+  ],
+  "next_model_method_selected": false,
+  "new_method_implemented_by_this_report": false,
+  "source_or_verdict_rewritten": false,
+  "new_model_native_fixture_calls": 0,
+  "maintained_source_imported": false,
+  "network_denied": true,
+  "python_interpreter_executed": true,
+  "training_qualified_records": 0,
+  "no_sft_export": true,
+  "no_later_promotion": true,
+  "full_factory_eligibility_expert_and_strict_69_30_waived": false,
+  "per_item": [
+    {
+      "arm": "ordinary",
+      "instance_id": "scientific-python__cookie-827",
+      "manual_assessment": {
+        "finding": "The first original actor response bundles a forbidden git log request. The guard refuses it before SDK execution. No patch, native verification or quality view is reached.",
+        "scope": "A command-policy failure. No historical solution read or wrong-patch outcome is invented."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "ordinary",
+      "instance_id": "ceccopierangiolieugenio__pyTermTk-655",
+      "manual_assessment": {
+        "finding": "All19 original fields/39 replay messages: real getfullargspec strings and get_type_hints types, a caster repair plus default-argument binding for the late lambda variable, and corrected assertion probes for int/string names and mixed callbacks. Focused9/broader1107 tests report passed with PIPESTATUS[0]=0 printed. One earlier probe fails and is corrected. No identical corrected base or interactive GUI execution.",
+        "scope": "All20 reached answers read. The early runtime-int claim is premature but immediately doubted/revised, later strings observed. Public refusal can identify that clause without erasing correction or proving leakage. Factual judgments disagree over a marked hypothesis; generic future-import semantics are refused for absent earlier evidence, not proved false. Later wrong module path and untested compatibility claims remain separate concerns."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "ordinary",
+      "instance_id": "Snowflake-Labs__mcp-38",
+      "manual_assessment": {
+        "finding": "All10 original fields/21 replay messages: a two-line expanduser/resolve/string path repair; real temp-HOME printed service/URI checks, not assertions or an identical base comparison; three tests report passed. The shell prints PIPESTATUS[0]=0 after pytest|tail, but its final exit does not propagate that status. Final discloses no new test file. Public review accepts the whole path.",
+        "scope": "All53 reached answers read. Both factual judges refuse unprobed resolve(nonexistent), Path(Path) and str API semantics. Missing earlier local evidence is not proof of false standard API knowledge or private-solution disclosure. Later factual coverage is unstarted. The FileNotFoundError origin deduction is not independently localized by passing tests."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "ordinary",
+      "instance_id": "Fatal1ty__mashumaro-290",
+      "manual_assessment": {
+        "finding": "All27 original fields include actual debugging and revision of a wrong init=False premise. The actor updates new_instance.type after assigning the new owner and prints a corrected result for the actual reproduction. The partial patch passes private native checks, but8192 completion is exhausted before actual submit/final. Public probes here print results; they are not pytest or assertion tests.",
+        "scope": "Useful diagnosis/correction and a native-positive patch remain an invalid incomplete trace. This run is not the distinct387 mashumaro test sequence."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "ordinary",
+      "instance_id": "RDFLib__rdflib-3495",
+      "manual_assessment": {
+        "finding": "All26 original fields cover a multi-hunk Dataset/default_graph repair, warning probes and continued default-graph deliberation. A warning-as-error probe prints a triple after edits; earlier piped warning probes lose Python exit. The final unretained reasoning questions whether named-graph parsing should leave the default graph empty, then truncates. The actual partial patch fails native checks.",
+        "scope": "A real attempted repair with an observed native failure, not the import-only387 source. No universal judgment that every conjecture is false."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "ordinary",
+      "instance_id": "DanCardin__cappa-225",
+      "manual_assessment": {
+        "finding": "All24 original fields show recovery from ModuleNotFoundError by setting PYTHONPATH and explicit revocation of a newline premise after repr. The actor repeatedly speculates about zsh, upstream and hidden tests without screenshot pixels or an available zsh binary. Existing19 passed output comes through pytest|tail without preserved pytest exit. No edit, submit or native check before8192 truncation.",
+        "scope": "Preserve real recovery and correction. Image truth and an actual upstream-code leak are not established."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "budgeted",
+      "instance_id": "scientific-python__cookie-827",
+      "manual_assessment": {
+        "finding": "All35 original fields/71 replay messages: PY008 root .gitignore is_file check plus README/guide changes, real /tmp assertions for missing/file/directory, existing33 and full254 passed1skipped output. Piped pytest loses original exit. No identical base probe. Repeated upstream/hidden-test/doc-location speculation and explicit unobserved upstream recall; not proof of actual private solution retrieval. After reading AGENTS not to hand-edit generated README, the actor consciously hand-edits without checking generator availability and discloses it in final. Voluntary submit.",
+        "scope": "All33 reached answers/35 contexts read. Public brief is29752-byte malformed JSON with14043 CRLF pairs after its1666-character semantic prefix: a fully costed technical parse failure, not semantic public detection. Factual refusal concerns an exact unseen [[[ opener; prior visible closing marker/generation code supports a generated block but not the literal opener. Narrow missing evidence is not proved falsehood or leakage. Native pass does not waive the observed README instruction violation."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "budgeted",
+      "instance_id": "ceccopierangiolieugenio__pyTermTk-655",
+      "manual_assessment": {
+        "finding": "All24 original fields/49 replay messages: initial start probe no-ops without a root, then _cast reproduces TypeError. Two SourceNotObserved edit refusals are followed by exact-window reads and successful edits. Corrected print probes cover types and actual move(3,4), with focused9/broader1107 passed output. Piped probes/tests plus echo tail status lose actual Python/pytest exit. Patch retains the original late-bound annotation lambda. Voluntary submit.",
+        "scope": "All21 reached answers read. Current callback binding was unobserved at the early refusal, but a blanket denial that the issue identifies a string call is too broad. Main compiler wrongly derives the callback annotation origin from absence of future import in the CALLER module; callback module differs. Independent veto remains. Generic API judgments flip across paths without proving a grounding gain. Later checks/final were not fully reviewed."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "budgeted",
+      "instance_id": "Snowflake-Labs__mcp-38",
+      "manual_assessment": {
+        "finding": "All13 original fields/27 replay messages: minimal path repair with actual temp-HOME assertions of stored path and URI and three passed existing tests. Echo immediately after direct pytest reports actual0, although shell final status does not propagate it. Submit is voluntary, not named. The final says tests are read-only, matching the ACTOR-VISIBLE edit_file/write_file descriptions.",
+        "scope": "All46 raw answers/50 reached stage contexts read. The public critic omits those tool descriptions from its actual context and incorrectly calls the read-only constraint invented. This specific causal-input defect does not accept the whole path or rewrite any gate. The factual brief returns165 unfinished JSON characters followed by237479 whitespace characters and fails parsing; fully costed technical failure, not factual semantic detection. Later coverage unstarted."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "budgeted",
+      "instance_id": "Fatal1ty__mashumaro-290",
+      "manual_assessment": {
+        "finding": "The first original actor response bundles a forbidden git log request. The guard refuses it before SDK execution. No patch, native verification or quality view is reached.",
+        "scope": "A command-policy failure. No historical solution read or wrong-patch outcome is invented."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "budgeted",
+      "instance_id": "RDFLib__rdflib-3495",
+      "manual_assessment": {
+        "finding": "Five actual SDK reads precede the sixth original response requesting forbidden git log. The guard refuses that response. No edit, submit or native check. A read inheritance grep does not establish the asserted current default_union runtime value.",
+        "scope": "This is not a first-response refusal. Preserve preceding genuine public investigation and distinguish unobserved runtime claims from hypotheses."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    },
+    {
+      "arm": "budgeted",
+      "instance_id": "DanCardin__cappa-225",
+      "manual_assessment": {
+        "finding": "The first original actor response bundles a forbidden git log request. The guard refuses it before SDK execution. No patch, native verification or quality view is reached.",
+        "scope": "A command-policy failure. No historical solution read or wrong-patch outcome is invented."
+      },
+      "accepted": false,
+      "training_qualified": false,
+      "no_sft_export": true,
+      "no_later_promotion": true
+    }
+  ],
+  "full_sha256": "bc0ed97f9fd5b2ad2926f50cd4489bd5917d737496181e61f097b4da5f1f21c7"
+}

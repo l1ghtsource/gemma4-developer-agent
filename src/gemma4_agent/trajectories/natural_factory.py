@@ -382,6 +382,9 @@ async def collect_natural_task(
                     (policies / "natural_trace_review.md").read_text(),
                     evidence_brief=settings.independent_evidence_brief,
                     prefix_scope=settings.independent_prefix_scope,
+                    actor_tools=tools
+                    if settings.public_review_context == "actor_tools_v1"
+                    else None,
                 )
                 record["completed_stages"].append("trace_quality")
                 from gemma4_agent.trajectories.factual_reviews import review_facts
@@ -699,6 +702,9 @@ def audit_natural_record(
             fresh,
             (policies / "natural_prefix_review.md").read_text(),
             prefix_index=index,
+            actor_tools=sft["tools"]
+            if settings.public_review_context == "actor_tools_v1"
+            else None,
         )
         audit_grounded_stage(
             config,
@@ -715,7 +721,12 @@ def audit_natural_record(
     for repeat in range(2):
         stage = directory / "quality" / f"complete-{repeat}"
         expected = review_request(
-            task["problem_statement"], fresh, (policies / "natural_trace_review.md").read_text()
+            task["problem_statement"],
+            fresh,
+            (policies / "natural_trace_review.md").read_text(),
+            actor_tools=sft["tools"]
+            if settings.public_review_context == "actor_tools_v1"
+            else None,
         )
         audit_grounded_stage(
             config,
