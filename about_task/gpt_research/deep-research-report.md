@@ -161,9 +161,14 @@ four small and two medium tasks passed fresh native health after a separately
 preserved failed environment check. Source5 binds the declared Hatch VCS bootstrap
 and original safe symlink profile to both generation and replay. The new
 [paired blind collection study387](../../experiments/2026-10-24_387_deepseek-blind-compact-native6/experiment.md)
-is running with unchanged student limits, comparing inherited versus compact
-instructions and sampling. Its complete outcome, cost and whole-reasoning audits
-remain pending; the combined change is not an isolated sampling ablation. Source assets for all48 and original catalog row identity
+closed all12 outcomes with unchanged student limits. Both inherited and compact
+arms produced2/6 complete budget/native paths and reached2/6 fresh replay/encoding/
+double-native passes; neither passed all measured quality checks. The completed
+source audit accounts for295 costed responses and one unknown critic request,
+with no structural errors. Whole native-reasoning and causal-context inspection
+remains in progress before a separate semantic decision or next method. Technical
+review failures and unstarted coverage are not semantic refusals. The bundled
+instruction/sampling change is not an isolated sampling ablation. Source assets for all48 and original catalog row identity
 are retained independently of the rotating publisher. No new teacher path or student
 benefit is established by task judging. The graph-serving technical comparison
 improves short synthetic decode throughput about4.3 times; long SWE context throughput and Gemma benefit remain

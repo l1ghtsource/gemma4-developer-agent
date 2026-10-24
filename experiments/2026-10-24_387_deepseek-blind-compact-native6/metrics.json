@@ -1,9 +1,85 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-24_387_deepseek-blind-compact-native6",
-  "status": "running",
-  "incomplete": true,
-  "derived": null,
+  "status": "done",
+  "incomplete": false,
+  "derived": {
+    "n_planned_outcomes": 12,
+    "n_closed_outcomes": 12,
+    "arms": {
+      "inherited": {
+        "n_tasks": 6,
+        "complete_budget_native": 2,
+        "native_checked": 3,
+        "native_patch_passed": 2,
+        "partial_native_positive": 0,
+        "replay_native_passed": 2,
+        "student_encoding_passed": 2,
+        "all_measured_checks_passed": 0,
+        "public_review_status_counts": {
+          "incomplete_timeout": 1,
+          "technical_refusal": 1,
+          "unstarted": 4
+        },
+        "factual_review_status_counts": {
+          "semantic_refusal": 1,
+          "unstarted": 5
+        },
+        "cost": {
+          "requests": 114,
+          "responses": 113,
+          "unknown_requests": 1,
+          "non_success_responses": 0,
+          "costed_responses": 113,
+          "prompt_tokens": 1119917,
+          "completion_tokens": 205190,
+          "reasoning_tokens_included_in_completion": 166639,
+          "sum_call_wall_s": 2553.4317488978268
+        }
+      },
+      "compact": {
+        "n_tasks": 6,
+        "complete_budget_native": 2,
+        "native_checked": 4,
+        "native_patch_passed": 4,
+        "partial_native_positive": 2,
+        "replay_native_passed": 2,
+        "student_encoding_passed": 2,
+        "all_measured_checks_passed": 0,
+        "public_review_status_counts": {
+          "semantic_refusal": 2,
+          "unstarted": 4
+        },
+        "factual_review_status_counts": {
+          "semantic_refusal": 2,
+          "unstarted": 4
+        },
+        "cost": {
+          "requests": 182,
+          "responses": 182,
+          "unknown_requests": 0,
+          "non_success_responses": 0,
+          "costed_responses": 182,
+          "prompt_tokens": 1864735,
+          "completion_tokens": 191035,
+          "reasoning_tokens_included_in_completion": 155475,
+          "sum_call_wall_s": 2605.9276256989688
+        }
+      }
+    },
+    "cost": {
+      "requests": 296,
+      "responses": 295,
+      "unknown_requests": 1,
+      "non_success_responses": 0,
+      "costed_responses": 295,
+      "prompt_tokens": 2984652,
+      "completion_tokens": 396225,
+      "reasoning_tokens_included_in_completion": 322114,
+      "sum_call_wall_s": 5159.3593745967955
+    },
+    "cost_scope": "All original source and review requests; reported reasoning is included in completion. Unknown request usage is not imputed. Call latency sum includes queue/concurrency."
+  },
   "decision": "pending",
   "training_qualified_records": 0,
   "started_at_utc": "2026-10-24T08:36:57.037784+00:00",
@@ -21,7 +97,28 @@
     "uid": 1517
   },
   "registered_outcomes": 12,
-  "model_results_pending": true,
-  "completed_source_audit_pending": true,
-  "whole_native_reasoning_inspection_pending": true
+  "model_results_pending": false,
+  "completed_source_audit_pending": false,
+  "whole_native_reasoning_inspection_pending": true,
+  "finished_at_utc": "2026-10-24T09:29:32.001959Z",
+  "cost_complete": false,
+  "decision_reason": "Complete model/source audit; whole native reasoning and causal-context inspection remains in progress before the separate semantic decision.",
+  "controller_exit_code": 0,
+  "launcher_exit_code": null,
+  "launcher_exit_code_limitation": "Not separately captured; actual process/group absence verified.",
+  "owned_groups_absent": true,
+  "owned_containers_remaining_empty": true,
+  "emergency_container_removals": 0,
+  "actual_reached_stage_scope": "Uses audited inner saved results for reached replay/encoding/native stages, including inherited pyTermTk outer timeout. Original outer flags and source audit are unchanged.",
+  "evidence": {
+    "controller_completed_sha256": "7014545b47ca2dddcc9dc23c99acbae368bafacbc5acdd315382ecd1bad5b0c3",
+    "controller_exit_sha256": "198db5d3608e3f4fccc6c6524733260d63efe7f90f323a52c2e9b8c6f73a415e",
+    "owned_cleanup_sha256": "f1fdc33d7668514396fa6d1b5dd592eeb0004ee314c67d04517518b0aa5cce1e",
+    "full_source_audit_sha256": "e3a841556c87162de5cc93d41c9f36e389607a62928b0d34de78f532e5e3ff2f",
+    "compact_source_audit_sha256": "7977ebc885f7c174914a02ababca16b9d231cf7ee7d454a86286734c20fff99c",
+    "context_inventory_full_sha256": "846776b6e10b09cc22726b534e1396947874d2f8697653b0759f720534c15183",
+    "per_item_derivation_sha256": "ae2c47669e49dcb7b2d59c1084366f45ae3c442816392e1e4b6bd1d6c39faab9",
+    "node_artifact_root": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-blind-compact-comparison-v2",
+    "manual_semantic_truth_inspection_completed": false
+  }
 }

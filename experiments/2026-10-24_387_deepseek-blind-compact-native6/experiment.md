@@ -83,12 +83,45 @@ equal-compute claim. All failed, partial, unknown and non-success costs stay vis
 Actual launch2026-10-24T08:36:56.851026Z; controller582716/start40045206
 entered under the registered source and settings. The separate server identity,
 runtime and health check passed before calls. See the exact
-[start record](artifacts/controller-started.json). Results remain pending.
-Keep all12 planned outcomes. Only after actual exit/owned cleanup, run a
-new source5 audit, then read whole retained native reasoning, every attempt boundary
-and reached refusal/pass. Compare complete useful paths, paired gains/losses,
-grounded diagnosis/check/correction and complete source/review cost. A native-positive
-partial patch or an unchanged critic's stochastic flip is not a collection gain.
+[start record](artifacts/controller-started.json). All12 outcomes closed at
+2026-10-24T09:29:32.001959Z after3154.965759 controller seconds. The controller
+exited0, both owned groups disappeared and both container labels were empty without
+emergency removal. The launcher exit code was not separately captured; its actual
+process and group absence were verified. The persistent server was preserved.
+
+The separate completed source5 audit passed with producer agreement, unchanged
+pins and no structural errors. Both arms produced2/6 complete original-budget/native
+paths, on pyTermTk and Snowflake, and both reached2/6 fresh replay, encoding and
+double-native passes. Neither arm passed all measured public and factual checks.
+These actual reached stages include the saved inner pyTermTk result even though
+its inherited outer quality timeout omits aggregate replay flags. The original
+producer/audit flags remain unchanged.
+
+Three inherited first responses attempted forbidden Git history reads; the guard
+refused them before execution. The inherited RDFLib response was truncated. Compact
+cookie exhausted its original completion allowance before submission/final;
+mashumaro, RDFLib and Cappa also ended without a complete source. Two compact partial
+patches passed native tests but remain invalid trajectories. Inherited public
+review had one original1800-second timeout and one fully costed empty-answer
+technical failure, rather than two semantic refusals. Its reached factual review
+refused one path; the other was unstarted. Compact public and factual reviews each
+refused both complete paths. Unstarted coverage is retained.
+
+All296 requests are accounted for:295 unique costed responses and one unanswered
+critic request. Known usage is2984652 prompt and396225 completion tokens, including
+322114 reported reasoning tokens. Inherited source used61 calls and16271 completion
+tokens; compact source used131 calls and39559. Reviews used52 inherited responses
+plus the unknown request, and51 compact responses. Cost completeness is false.
+The sum of call latencies includes queueing/concurrency and is not GPU time or an
+API price. Source and review work remain separate in metrics and per-item rows.
+
+The data-only context inventory contains all12 boundaries,192 original source
+provider fields and102 reached raw judgments. Inventory completion is not semantic
+truth inspection. Whole native reasoning and causal-context review is still in
+progress, including self-correction versus unsupported premises, action/check
+compliance and partial patches. No collection method is selected before that review
+and a separately registered semantic decision. A native-positive partial patch or
+an unchanged critic's stochastic flip is not a collection gain.
 
 Every raw pilot path remains permanently accepted=false/training_qualified=false,
 without SFT export or later promotion. Full factory/eligibility/private-expert
