@@ -12,6 +12,12 @@ from typing import Annotated, Any, Literal
 from pydantic import Field, model_validator
 
 from gemma4_agent.trajectories.agent import context, instrument_tools
+from gemma4_agent.trajectories.budgeted_completion import (
+    CompletionControl,
+    CompletionPhase,
+    completion_phase,
+    require_phase_response,
+)
 from gemma4_agent.trajectories.budgets import (
     check_limits,
     gemma_messages,
@@ -65,6 +71,7 @@ class NaturalSettings(StrictRecord):
     minimum_reasoning_characters: int = Field(default=0, ge=0, le=120)
     minimum_trajectory_reasoning_tokens: int = Field(default=64, ge=1, le=512)
     teaching_mode: TeachingMode = "unassisted"
+    completion_control: CompletionControl = "ordinary"
 
     @model_validator(mode="after")
     def require_causal_assertion_scope(self) -> "NaturalSettings":
@@ -74,6 +81,14 @@ class NaturalSettings(StrictRecord):
             raise ValueError("Private-narration omission requires full-reference teaching")
         if self.independent_assertion_review and self.factual_review_granularity != "message":
             raise ValueError("Independent assertion review requires per-message factual scopes")
+        if self.completion_control != "ordinary" and (
+            self.teaching_mode != "unassisted"
+            or self.response_candidates != 1
+            or self.thought_retention != "all"
+            or self.response_tokens != 4096
+            or self.factual_response_selection
+        ):
+            raise ValueError("Budgeted blind completion requires one unassisted4096-token response")
         return self
 
 
@@ -355,6 +370,7 @@ async def public_rollout(
 ) -> dict[str, Any]:
     """Generate reasoning jointly with actions online, before observing their results."""
     require_teaching_mode(settings, teaching_hint)
+    require_completion_profile(config, settings, source_completion_limit)
     if source_completion_limit is not None and (
         source_completion_limit != 8192 or settings.response_candidates != 1
     ):
@@ -400,14 +416,16 @@ async def public_rollout(
         ):
             for _turn in range(config.student.turns):
                 final = bool(ctx.patch_submitted)
-                request = public_generation_request(
-                    config, settings, messages, tools, final=final, teaching_hint=teaching_hint
+                request, phase = source_generation_request(
+                    config,
+                    settings,
+                    messages,
+                    tools,
+                    capture.calls,
+                    final=final,
+                    teaching_hint=teaching_hint,
+                    source_completion_limit=source_completion_limit,
                 )
-                if source_completion_limit is not None:
-                    remaining = remaining_source_completion(capture.calls, source_completion_limit)
-                    if not remaining:
-                        raise ValueError("Source completion budget exhausted before final answer")
-                    request["max_tokens"] = min(settings.response_tokens, remaining)
                 if config.teacher_protocol != "glm_vllm":
                     from gemma4_agent.trajectories.teacher_protocol import load_teacher_tokenizer
 
@@ -425,7 +443,14 @@ async def public_rollout(
                         minimum_reasoning=settings.minimum_reasoning_characters,
                     )
 
-                def validate(candidate: dict[str, Any], *, seconds: float = seconds) -> None:
+                def validate(
+                    candidate: dict[str, Any],
+                    *,
+                    seconds: float = seconds,
+                    phase: CompletionPhase | None = phase,
+                ) -> None:
+                    if phase is not None:
+                        require_phase_response(phase, candidate)
                     check_observation_claims(messages, candidate)
                     if settings.protect_documented_options:
                         from gemma4_agent.trajectories.retention import check_table_retention
@@ -625,6 +650,10 @@ def check_generation_lineage(
 ) -> None:
     """Bind every original thought/action to a response to exactly its public prefix."""
     require_teaching_mode(settings, teaching_hint)
+    if settings.completion_control != "ordinary":
+        if config is None:
+            raise ValueError("Budgeted lineage requires its registered model/configuration")
+        require_completion_profile(config, settings, source_completion_limit)
     if source_completion_limit is not None and settings.response_candidates != 1:
         raise ValueError("Source completion lineage requires one actual response")
     if teaching_hint is not None:
@@ -635,6 +664,14 @@ def check_generation_lineage(
         raise ValueError("Factual selection cannot be enabled on single-generation lineage")
     with gzip.open(directory / "provider.jsonl.gz", "rt") as stream:
         calls = [json.loads(line) for line in stream]
+    if settings.completion_control == "budgeted_blind_v1":
+        from gemma4_agent.trajectories.budgeted_generation_audit import audit_budgeted_generation
+
+        if config is None:
+            raise ValueError("Budgeted lineage requires its registered configuration")
+        audit_budgeted_generation(
+            directory, messages, tools, policy, task, settings, config, complete=True
+        )
     assistant_indices = [i for i, m in enumerate(messages) if m["role"] == "assistant"]
     if settings.response_candidates > 1:
         if config is None or not prefix_policy:
@@ -715,7 +752,7 @@ def check_generation_lineage(
         raise ValueError("Generated assistant/provider count differs")
     names = {tool["function"]["name"] for tool in tools}
     for ordinal, (index, call) in enumerate(zip(assistant_indices, calls, strict=True)):
-        if source_completion_limit is not None:
+        if source_completion_limit is not None and settings.completion_control == "ordinary":
             remaining = remaining_source_completion(calls[:ordinal], source_completion_limit)
             if call["request"].get("max_tokens") != min(settings.response_tokens, remaining):
                 raise ValueError("Actual source response ceiling differs from its remaining budget")
@@ -731,11 +768,16 @@ def check_generation_lineage(
                 call["request"],
                 public_reasoning_effort(settings, messages[:index], final=final),
             )
-            expected = public_generation_request(
-                config, settings, messages[:index], tools, final=final, teaching_hint=teaching_hint
+            expected, phase = source_generation_request(
+                config,
+                settings,
+                messages[:index],
+                tools,
+                calls[:ordinal],
+                final=final,
+                teaching_hint=teaching_hint,
+                source_completion_limit=source_completion_limit,
             )
-            if source_completion_limit is not None:
-                expected["max_tokens"] = min(settings.response_tokens, remaining)
             if call["request"] != expected:
                 raise ValueError(
                     "Actual public generation request differs from its registered profile"
@@ -755,6 +797,10 @@ def check_generation_lineage(
         )
         if actual != messages[index]:
             raise ValueError("Exported reasoning/action differs from actual generated bytes")
+        if config is not None and phase is not None:
+            require_phase_response(phase, actual)
+            if source_completion_limit is not None:
+                remaining_source_completion(calls[: ordinal + 1], source_completion_limit)
         check_observation_claims(messages[:index], actual)
         if settings.protect_documented_options:
             from gemma4_agent.trajectories.retention import check_table_retention
@@ -796,6 +842,64 @@ def public_generation_request(
         # Disallow any new action while preserving that reasoning context.
         request.update(tools=tools, tool_choice="none", parallel_tool_calls=False)
     return request
+
+
+def require_completion_profile(
+    config: CollectionConfig, settings: NaturalSettings, limit: Literal[8192] | None
+) -> None:
+    if settings.completion_control != "ordinary":
+        NaturalSettings.model_validate(settings.model_dump())
+    if settings.completion_control != "ordinary" and (
+        limit != 8192
+        or config.teacher_protocol != "deepseek_vllm"
+        or config.student.turns != 60
+        or config.student.tool_calls != 60
+        or config.student.generated_tokens != 8192
+        or config.student.context_tokens != 32768
+        or config.student.sequence_tokens != 32768
+        or config.student.command_seconds != 60
+        or config.student.virtual_l4_seconds != 360
+        or settings.minimum_trajectory_reasoning_tokens < 64
+    ):
+        raise ValueError(
+            "Budgeted blind completion requires local DeepSeek and original8192/60 caps"
+        )
+
+
+def source_generation_request(
+    config: CollectionConfig,
+    settings: NaturalSettings,
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]],
+    calls: list[dict[str, Any]],
+    *,
+    final: bool,
+    teaching_hint: TeachingHint | None = None,
+    source_completion_limit: Literal[8192] | None = None,
+) -> tuple[dict[str, Any], CompletionPhase | None]:
+    """Reconstruct original public inputs and the explicit completion-control wire."""
+    require_completion_profile(config, settings, source_completion_limit)
+    request = public_generation_request(
+        config, settings, messages, tools, final=final, teaching_hint=teaching_hint
+    )
+    phase = None
+    if source_completion_limit is not None:
+        remaining = remaining_source_completion(calls, source_completion_limit)
+        if not remaining:
+            raise ValueError("Source completion budget exhausted before final answer")
+        request["max_tokens"] = min(settings.response_tokens, remaining)
+        if settings.completion_control == "budgeted_blind_v1":
+            phase = completion_phase(
+                messages, remaining, settings.response_tokens, config.student.turns
+            )
+            if final != (phase.name == "final"):
+                raise ValueError("Actual submission state differs from bound public SDK history")
+            request["max_tokens"] = phase.max_tokens
+            if phase.name == "submit":
+                if "submit_patch" not in {t["function"]["name"] for t in tools}:
+                    raise ValueError("Original tool declarations lack submit_patch")
+                request["tool_choice"] = {"type": "function", "function": {"name": "submit_patch"}}
+    return request, phase
 
 
 def review_request(

@@ -58,6 +58,7 @@ async def diagnose_guided_native_task(
     source_method: Literal[
         "joint",
         "blind_native_v1",
+        "budgeted_blind_native_v1",
         "online_handoff_v1",
         "online_handoff_v2",
         "prospective_action_guidance_v1",
@@ -72,11 +73,16 @@ async def diagnose_guided_native_task(
     started = time.monotonic()
     from transformers import AutoTokenizer
 
-    blind_native = source_method == "blind_native_v1"
+    blind_native = source_method in {"blind_native_v1", "budgeted_blind_native_v1"}
     require_guided_diagnostic_settings(settings, blind_native=blind_native)
+    if (source_method == "budgeted_blind_native_v1") != (
+        settings.completion_control == "budgeted_blind_v1"
+    ):
+        raise ValueError("Diagnostic source method and completion-control profile disagree")
     if source_method not in {
         "joint",
         "blind_native_v1",
+        "budgeted_blind_native_v1",
         "online_handoff_v1",
         "online_handoff_v2",
         "prospective_action_guidance_v1",
@@ -85,7 +91,7 @@ async def diagnose_guided_native_task(
         "public_candidate_curation_v1",
         "process_graph_realization_v3",
     } or (
-        source_method not in {"joint", "blind_native_v1"}
+        source_method not in {"joint", "blind_native_v1", "budgeted_blind_native_v1"}
         and (settings.teaching_mode != "reference_solution" or source_completion_limit != 8192)
     ):
         raise ValueError("Handoff diagnostics require full reference and the shared8192 source cap")
@@ -186,7 +192,7 @@ async def diagnose_guided_native_task(
                     "assessment": "process_graph_assess.md",
                 }.items()
             }
-        if source_method not in {"joint", "blind_native_v1"}:
+        if source_method not in {"joint", "blind_native_v1", "budgeted_blind_native_v1"}:
             builder_policy = (
                 policies
                 / (
@@ -350,7 +356,11 @@ async def diagnose_guided_native_task(
                                 else "advisory"
                             ),
                         )
-                    elif source_method not in {"joint", "blind_native_v1"}:
+                    elif source_method not in {
+                        "joint",
+                        "blind_native_v1",
+                        "budgeted_blind_native_v1",
+                    }:
                         from gemma4_agent.trajectories.teaching_handoff_rollout import (
                             handoff_rollout,
                         )
@@ -477,7 +487,11 @@ async def diagnose_guided_native_task(
                             ),
                         )
                         write_json(directory / "action-guidance-audit.json", proof)
-                    elif source_method not in {"joint", "blind_native_v1"}:
+                    elif source_method not in {
+                        "joint",
+                        "blind_native_v1",
+                        "budgeted_blind_native_v1",
+                    }:
                         from gemma4_agent.trajectories.teaching_handoff_rollout import (
                             audit_handoff_generation,
                         )

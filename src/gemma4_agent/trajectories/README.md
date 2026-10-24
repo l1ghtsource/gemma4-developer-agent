@@ -59,6 +59,47 @@ Task-independent image/test health must be established before registration and
 generation, using the corrected dependency and functional-failure profiles from
 the local pilot follow-up. Native-positive partial paths remain partial.
 
+The opt-in `NaturalSettings.completion_control=budgeted_blind_v1` uses the separate
+`budgeted_blind_native_v1` source method and
+`quarantined_budgeted_blind_teacher_pilot_v1` registration scope in the same CLI.
+Ordinary generation retains its original requests. This candidate is implemented
+for local DeepSeek only; it has no live collection result or student benefit yet.
+[budgeted_completion.py](budgeted_completion.py) reserves512 provider completion
+tokens for a model-emitted submit and1024 for an ordinary final within the same8192
+total. Exploration requests cannot consume that1536 reserve. After a successful
+public file-tool production edit followed by a direct pytest command with exit0
+and a nonzero passed-test summary, remaining completion at most3072 or the final
+two available turns switches to a512-token named `submit_patch` request. The
+unchanged original tools and full public prefix remain present. The model must
+emit the actual call, identifier, arguments, native thinking and content; the SDK
+executes it. One unhinted final request follows actual successful submission,
+with at most1024 tokens and no further tool use. There is no inferred submission,
+response repair, reconstructed thought or fallback. Early voluntary submission
+also gets the reserved ordinary final. Missing thinking stays missing.
+
+This is declared public-controller conditioning, not a private hint or an
+unconstrained independent draw. The scheduling proxy recognizes direct pytest,
+Python-module pytest and `uv run` forms with an explicit test path. Pipelines,
+command chains, collection-only runs and printed examples do not establish it.
+A later file edit or any other shell command invalidates the previous test signal.
+Shell edits and unsupported test runners are deliberately outside this finite
+proxy. It cannot certify a useful test, a correct patch or semantic grounding.
+An unready path exhausting the reserve or last two turns fails. A short forced
+call can truncate, and early closure can harm correctness; these are research
+risks to measure, not reasons to relax admission. All original Gemma token,
+context, tool, command, reasoning and fitted-time limits remain mandatory.
+
+[budgeted_generation_audit.py](budgeted_generation_audit.py) independently rebuilds
+every complete or partial request phase from original usage and bound public SDK
+observations, including a final unanswered request. It checks original response
+fields, request ceilings, named choice and SDK action/result bindings. Complete
+lineage invokes this source-specific audit; partial failures use it explicitly.
+Raw provider journals retain all known and unknown costs. Consistent synthetic
+controls do not prove authenticity, native task quality or semantic truth. A new
+frozen official/serving CPU proof must precede a separately registered small live
+comparison. Pilot quarantine, replay, native, public/factual and future full
+admission gates remain unchanged.
+
 New blind registrations can explicitly bind `native_preparation_profile` and
 `native_extraction_profile` to the same source and replay environment. Defaults
 preserve `bounded_native_v1` and `data_v1`. The new `bounded_native_v2` also recognizes

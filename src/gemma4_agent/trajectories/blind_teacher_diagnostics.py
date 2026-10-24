@@ -13,7 +13,7 @@ from gemma4_agent.trajectories.native_preparation import (
     NativePreparationProfile,
     preparation_profile,
 )
-from gemma4_agent.trajectories.natural import NaturalSettings
+from gemma4_agent.trajectories.natural import NaturalSettings, require_completion_profile
 from gemma4_agent.trajectories.natural_report import natural_provider_cost
 from gemma4_agent.trajectories.pipeline import validate_inputs
 from gemma4_agent.trajectories.sandbox import SnapshotExtractionProfile, snapshot_extraction_source
@@ -34,13 +34,18 @@ async def diagnose_blind_teacher_task(
     require_guided_diagnostic_settings(settings, blind_native=True)
     if settings.minimum_trajectory_reasoning_tokens < 64:
         raise ValueError("Blind teacher requires the genuine native thinking quota")
+    source_method = (
+        "budgeted_blind_native_v1"
+        if settings.completion_control == "budgeted_blind_v1"
+        else "blind_native_v1"
+    )
     source = await diagnose_guided_native_task(
         root,
         task,
         settings,
         output,
         policies,
-        source_method="blind_native_v1",
+        source_method=source_method,
         source_completion_limit=8192,
         native_preparation=native_preparation,
         **({"native_extraction": native_extraction} if native_extraction != "data_v1" else {}),
@@ -49,7 +54,8 @@ async def diagnose_blind_teacher_task(
         "schema": "quarantined_blind_native_teacher_quality_v1",
         "instance_id": task["instance_id"],
         "source": source,
-        "source_method": "blind_native_v1",
+        "source_method": source_method,
+        "completion_control": settings.completion_control,
         "reference_visible": False,
         "reasoning_source": "original_provider_native_fields",
         "native_preparation_profile": native_preparation,
@@ -99,9 +105,17 @@ async def run_blind_teacher_quality(root: Path, output: Path, policies: Path) ->
     if (output / "status.json").exists() or (output / "artifacts").exists():
         raise ValueError("Blind native teacher pilot cannot resume an existing run")
     registration = json.loads((output / "registration.json").read_text())
+    settings = NaturalSettings.model_validate(registration["generation_settings"])
+    budgeted = settings.completion_control == "budgeted_blind_v1"
+    source_method = "budgeted_blind_native_v1" if budgeted else "blind_native_v1"
+    scope = (
+        "quarantined_budgeted_blind_teacher_pilot_v1"
+        if budgeted
+        else "quarantined_blind_native_teacher_pilot_v1"
+    )
     if (
-        registration["scope"] != "quarantined_blind_native_teacher_pilot_v1"
-        or registration["source_method"] != "blind_native_v1"
+        registration["scope"] != scope
+        or registration["source_method"] != source_method
         or registration["source_completion_limit"] != 8192
         or registration["training_export_authorized"] is not False
         or registration["no_later_promotion"] is not True
@@ -114,6 +128,7 @@ async def run_blind_teacher_quality(root: Path, output: Path, policies: Path) ->
     if digest(root / "manifest.json") != registration["parent_manifest_sha256"]:
         raise ValueError("Blind teacher parent cohort changed")
     config, _ = validate_inputs(root)
+    require_completion_profile(config, settings, 8192)
     if config.teacher_protocol not in {"deepseek_api", "deepseek_relay", "deepseek_vllm"}:
         raise ValueError("Blind teacher pilot requires the new explicit DeepSeek protocol")
     if not config.teacher_tokenizer or not 1 <= registration["workers"] <= 2:
@@ -126,7 +141,6 @@ async def run_blind_teacher_quality(root: Path, output: Path, policies: Path) ->
         or [t["instance_id"] for t in tasks[: len(ids)]] != ids
     ):
         raise ValueError("Blind teacher requires the first one to six frozen source-order tasks")
-    settings = NaturalSettings.model_validate(registration["generation_settings"])
     require_guided_diagnostic_settings(settings, blind_native=True)
     native_preparation = preparation_profile(
         registration.get("native_preparation_profile", "bounded_native_v1")
@@ -149,7 +163,7 @@ async def run_blind_teacher_quality(root: Path, output: Path, policies: Path) ->
         if not isinstance(iid, str) or Path(iid).name != iid or iid in {".", ".."}:
             raise ValueError("Task identifier is not a closed artifact name")
         async with semaphore:
-            directory = output / "artifacts" / (iid + "__blind_native_v1")
+            directory = output / "artifacts" / (iid + "__" + source_method)
             try:
                 row = await diagnose_blind_teacher_task(
                     root,

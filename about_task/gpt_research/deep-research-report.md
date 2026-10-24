@@ -171,7 +171,13 @@ Reject both frozen profiles for qualified collection. Next address observed sour
 budget exhaustion before genuine submit/final, command-policy compliance and the
 empty-assertion planner technical route in future common code. Keep original total
 limits and every public/factual veto; prove the new method before a fresh bounded
-comparison. Technical review failures and unstarted coverage are not semantic refusals. The bundled
+comparison. Future common code now handles genuinely empty language targets without
+calling the planner while retaining the main public veto. The new opt-in budgeted
+blind controller and its complete/partial source auditor are implemented and pass
+local mocked controls. Its named model submission, reserved real final and unchanged
+limits still require a new frozen official/serving technical proof before a live
+comparison. Neither local tests nor this engineering establishes new usable data.
+Technical review failures and unstarted coverage are not semantic refusals. The bundled
 instruction/sampling change is not an isolated sampling ablation. Source assets for all48 and original catalog row identity
 are retained independently of the rotating publisher. No new teacher path or student
 benefit is established by task judging. The graph-serving technical comparison

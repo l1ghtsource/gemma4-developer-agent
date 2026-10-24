@@ -11,10 +11,12 @@ from gemma4_agent.trajectories.natural import NaturalSettings
 
 
 @pytest.mark.parametrize("complete", [False, True])
+@pytest.mark.parametrize("budgeted", [False, True])
 def test_blind_source_selection_precedes_quality_and_never_repairs_or_promotes(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     complete: bool,
+    budgeted: bool,
 ) -> None:
     events = []
 
@@ -35,7 +37,12 @@ def test_blind_source_selection_precedes_quality_and_never_repairs_or_promotes(
 
     monkeypatch.setattr(subject, "diagnose_guided_native_task", generate)
     monkeypatch.setattr(subject, "review_fresh_variant", review)
-    settings = NaturalSettings(public_attempts=2, attempt_seconds=1800)
+    settings = NaturalSettings(
+        public_attempts=2,
+        attempt_seconds=1800,
+        completion_control="budgeted_blind_v1" if budgeted else "ordinary",
+        response_tokens=4096,
+    )
     result = asyncio.run(
         subject.diagnose_blind_teacher_task(
             tmp_path,
@@ -48,7 +55,7 @@ def test_blind_source_selection_precedes_quality_and_never_repairs_or_promotes(
     assert events[0] == (
         "generate",
         {
-            "source_method": "blind_native_v1",
+            "source_method": "budgeted_blind_native_v1" if budgeted else "blind_native_v1",
             "source_completion_limit": 8192,
             "native_preparation": "bounded_native_v1",
         },
