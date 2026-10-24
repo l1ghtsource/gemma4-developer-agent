@@ -10,6 +10,7 @@ from typing import Any
 from gemma4_agent.trajectories.contracts import digest, json_digest
 from gemma4_agent.trajectories.native_preparation import (
     SOURCE_WHEEL_COMMAND,
+    NativePreparationProfile,
     pyproject_query_command,
     source_build_plan,
     version_file_query_command,
@@ -41,10 +42,12 @@ def validate_preparation_receipt(
     owner: str,
     original: bytes | None,
     prepare_commands: list[list[str]],
+    profile: NativePreparationProfile = "bounded_native_v1",
 ) -> None:
     """Check private recipe consistency; this is not observation-origin authentication."""
     if (
-        receipt.get("profile") != "bounded_native_v1"
+        profile not in {"bounded_native_v1", "bounded_native_v2"}
+        or receipt.get("profile") != profile
         or receipt.get("container") != container
         or receipt.get("owner") != owner
         or receipt.get("complete") is not True
@@ -76,9 +79,12 @@ def validate_preparation_receipt(
             or project != {"present": True, "bytes_b64": receipt["original_pyproject_b64"]}
         ):
             raise ValueError("Preparation differs from original snapshot project bytes")
-        plan = source_build_plan(original)
+        plan = source_build_plan(original, profile=profile)
     built = False
     if plan is not None:
+        backend = receipt.get("declared_build_backend")
+        if (profile == "bounded_native_v2" or backend is not None) and backend != plan.backend:
+            raise ValueError("Declared SCM build backend changed")
         commands.append(version_file_query_command(plan))
         before, after = receipt["version_file_before"], receipt["version_file_after"]
         if (
@@ -120,6 +126,8 @@ def natural_preparation_provenance(
     snapshot_sha256: str,
     owner: str,
     prepare_commands: list[list[str]],
+    *,
+    profile: NativePreparationProfile = "bounded_native_v1",
 ) -> dict[str, Any]:
     """Bind the selected expert, online path, replay and all native repeats to receipts."""
     if digest(snapshot) != snapshot_sha256:
@@ -138,6 +146,7 @@ def natural_preparation_provenance(
                 owner=owner,
                 original=original,
                 prepare_commands=prepare_commands,
+                profile=profile,
             )
             receipts[name] = digest(path)
-    return {"profile": "bounded_native_v1", "private_receipt_sha256s": receipts}
+    return {"profile": profile, "private_receipt_sha256s": receipts}

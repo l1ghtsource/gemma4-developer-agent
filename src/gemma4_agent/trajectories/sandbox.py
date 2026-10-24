@@ -203,7 +203,7 @@ class NativeSandbox:
             "/home:exec,size=16m,mode=1777",
             *(
                 ["--env", "PYTEST_XDIST_AUTO_NUM_WORKERS=2"]
-                if self.preparation_profile == "bounded_native_v1"
+                if self.preparation_profile in {"bounded_native_v1", "bounded_native_v2"}
                 else []
             ),
             image,
@@ -395,9 +395,10 @@ class NativeSandbox:
                 original = base64.b64decode(project["bytes_b64"], validate=True)
                 receipt["original_pyproject_b64"] = project["bytes_b64"]
                 receipt["original_pyproject_sha256"] = hashlib.sha256(original).hexdigest()
-                plan = source_build_plan(original)
+                plan = source_build_plan(original, profile=self.preparation_profile)
                 if plan is not None:
                     receipt["declared_version_file"] = plan.version_file
+                    receipt["declared_build_backend"] = plan.backend
                     observed = json.loads(run(version_file_query_command(plan)).stdout)
                     receipt["version_file_before"] = observed
                     if not observed["present"]:

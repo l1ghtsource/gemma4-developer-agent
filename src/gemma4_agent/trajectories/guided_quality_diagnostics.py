@@ -10,6 +10,7 @@ from gemma4_agent.trajectories.guided_diagnostics import (
 )
 from gemma4_agent.trajectories.native_preparation import NativePreparationProfile
 from gemma4_agent.trajectories.natural import NaturalSettings
+from gemma4_agent.trajectories.sandbox import SnapshotExtractionProfile
 from gemma4_agent.trajectories.thought_retention import ThoughtRetention
 
 QUALITY_PROFILES: tuple[ThoughtRetention, ...] = ("all", "omit_private_narration_v1")
@@ -26,6 +27,7 @@ async def review_fresh_variant(
     native_preparation: NativePreparationProfile,
     *,
     causal_selection: Path | None = None,
+    native_extraction: SnapshotExtractionProfile = "data_v1",
 ) -> dict[str, Any]:
     """Measure replay and critic behavior on one new projection, without training admission."""
     from transformers import AutoTokenizer
@@ -102,6 +104,7 @@ async def review_fresh_variant(
             preparation_directory=output / "native-preparations"
             if native_preparation != "legacy"
             else None,
+            **({"extraction_profile": native_extraction} if native_extraction != "data_v1" else {}),
         )
         image = await asyncio.to_thread(sandbox.image, evidence)
         replay = output / "replay"

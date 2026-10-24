@@ -18,7 +18,7 @@ from gemma4_agent.trajectories.natural import (
     public_rollout,
 )
 from gemma4_agent.trajectories.pipeline import validate_inputs
-from gemma4_agent.trajectories.sandbox import NativeSandbox
+from gemma4_agent.trajectories.sandbox import NativeSandbox, SnapshotExtractionProfile
 from gemma4_agent.trajectories.teaching_hints import ReferenceSolutionHint, build_teaching_hint
 from gemma4_agent.trajectories.verifier import verify
 
@@ -54,6 +54,7 @@ async def diagnose_guided_native_task(
     policies: Path,
     *,
     native_preparation: NativePreparationProfile = "legacy",
+    native_extraction: SnapshotExtractionProfile = "data_v1",
     source_method: Literal[
         "joint",
         "blind_native_v1",
@@ -119,6 +120,7 @@ async def diagnose_guided_native_task(
         ),
         "actor_teaching_mode": actor_settings.teaching_mode,
         "native_preparation_profile": native_preparation,
+        "native_extraction_profile": native_extraction,
         "diagnostic_only": True,
         "training_qualified": False,
         "accepted": False,
@@ -225,13 +227,26 @@ async def diagnose_guided_native_task(
                 raise ValueError("Pinned handoff teacher tokenizer is unavailable")
         owner = digest(output.parent.parent / "registration.json")[:16]
         sandbox = (
-            NativeSandbox(config.docker_host, owner)
+            NativeSandbox(
+                config.docker_host,
+                owner,
+                **(
+                    {"extraction_profile": native_extraction}
+                    if native_extraction != "data_v1"
+                    else {}
+                ),
+            )
             if native_preparation == "legacy"
             else NativeSandbox(
                 config.docker_host,
                 owner,
                 preparation=native_preparation,
                 preparation_directory=output / "native-preparations",
+                **(
+                    {"extraction_profile": native_extraction}
+                    if native_extraction != "data_v1"
+                    else {}
+                ),
             )
         )
         image = await asyncio.to_thread(sandbox.image, evidence)

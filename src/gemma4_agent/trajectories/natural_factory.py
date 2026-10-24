@@ -454,6 +454,7 @@ async def collect_natural_task(
                         binding["snapshot_sha256"],
                         owner,
                         profile.get("prepare_commands", []),
+                        profile=settings.native_preparation_profile,
                     )
                     record["completed_stages"].append("preparation_provenance")
                 write_json(directory / "sft.json", sft)
@@ -661,6 +662,7 @@ def audit_natural_record(
             binding["snapshot_sha256"],
             digest(directory.parent.parent.parent / "registration.json")[:16],
             profile.get("prepare_commands", []),
+            profile=settings.native_preparation_profile,
         )
         if sft.get("native_preparation") != expected:
             raise ValueError("Natural preparation provenance changed")

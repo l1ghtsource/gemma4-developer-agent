@@ -59,6 +59,21 @@ Task-independent image/test health must be established before registration and
 generation, using the corrected dependency and functional-failure profiles from
 the local pilot follow-up. Native-positive partial paths remain partial.
 
+New blind registrations can explicitly bind `native_preparation_profile` and
+`native_extraction_profile` to the same source and replay environment. Defaults
+preserve `bounded_native_v1` and `data_v1`. The new `bounded_native_v2` also recognizes
+an original Hatch VCS version-file hook with the standard `hatchling.build` backend.
+It uses the existing fixed offline, no-dependency source-wheel build only when the
+declared safe production version file is missing, records its backend and original
+configuration, and refuses missing output or configuration mutation. It does not
+invent a version file or rewrite dependency/test configuration.
+The separately declared `preserve_safe_original_symlinks_v1` extractor retains
+original safe link text after the standard archive restrictions, preserving the
+exact clean base; absolute or escaping links still refuse. Existing one-commit
+and complete Git-object isolation checks remain mandatory. These are environment
+profiles, not solution hints, solver tools or quality-gate exceptions. Local mock
+controls do not establish actual package builds or native test health.
+
 CLI: `python -m scripts.trajectories.teacher_endpoint --config CONFIG --output NEW_PROBE`
 performs model discovery only. Discovery does not prove reasoning, model weights,
 semantic quality or student benefit. Then a new registered pilot can use

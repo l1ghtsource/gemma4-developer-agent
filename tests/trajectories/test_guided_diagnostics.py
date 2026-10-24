@@ -313,9 +313,11 @@ def test_raw_study_refuses_undeclared_unassisted_or_critic_recipe(updates: dict[
         subject.require_guided_diagnostic_settings(settings)
 
 
+@pytest.mark.parametrize("new_profile", [False, True])
 def test_new_preparation_profile_stays_private_and_does_not_qualify_raw_output(
     raw_diagnostic: SimpleNamespace,
     monkeypatch: pytest.MonkeyPatch,
+    new_profile: bool,
 ) -> None:
     original = subject.NativeSandbox
     selected = {}
@@ -334,14 +336,21 @@ def test_new_preparation_profile_stays_private_and_does_not_qualify_raw_output(
             ),
             raw_diagnostic.output,
             raw_diagnostic.policies,
-            native_preparation="bounded_native_v1",
+            native_preparation="bounded_native_v2" if new_profile else "bounded_native_v1",
+            native_extraction="preserve_safe_original_symlinks_v1" if new_profile else "data_v1",
         )
     )
     assert selected == {
-        "preparation": "bounded_native_v1",
+        "preparation": "bounded_native_v2" if new_profile else "bounded_native_v1",
         "preparation_directory": raw_diagnostic.output / "native-preparations",
+        **({"extraction_profile": "preserve_safe_original_symlinks_v1"} if new_profile else {}),
     }
-    assert result["native_preparation_profile"] == "bounded_native_v1"
+    assert result["native_preparation_profile"] == (
+        "bounded_native_v2" if new_profile else "bounded_native_v1"
+    )
+    assert result["native_extraction_profile"] == (
+        "preserve_safe_original_symlinks_v1" if new_profile else "data_v1"
+    )
     assert result["complete_budget_native"]
     assert result["accepted"] is False
     assert result["training_qualified"] is False

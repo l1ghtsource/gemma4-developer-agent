@@ -9,9 +9,14 @@ from gemma4_agent.trajectories.guided_diagnostics import (
     require_guided_diagnostic_settings,
 )
 from gemma4_agent.trajectories.guided_quality_diagnostics import review_fresh_variant
+from gemma4_agent.trajectories.native_preparation import (
+    NativePreparationProfile,
+    preparation_profile,
+)
 from gemma4_agent.trajectories.natural import NaturalSettings
 from gemma4_agent.trajectories.natural_report import natural_provider_cost
 from gemma4_agent.trajectories.pipeline import validate_inputs
+from gemma4_agent.trajectories.sandbox import SnapshotExtractionProfile, snapshot_extraction_source
 from gemma4_agent.trajectories.teacher_endpoint import inspect_teacher_endpoint
 
 
@@ -21,6 +26,9 @@ async def diagnose_blind_teacher_task(
     settings: NaturalSettings,
     output: Path,
     policies: Path,
+    *,
+    native_preparation: NativePreparationProfile = "bounded_native_v1",
+    native_extraction: SnapshotExtractionProfile = "data_v1",
 ) -> dict[str, Any]:
     """Keep original native reasoning, then separately test the fresh retained path."""
     require_guided_diagnostic_settings(settings, blind_native=True)
@@ -34,7 +42,8 @@ async def diagnose_blind_teacher_task(
         policies,
         source_method="blind_native_v1",
         source_completion_limit=8192,
-        native_preparation="bounded_native_v1",
+        native_preparation=native_preparation,
+        **({"native_extraction": native_extraction} if native_extraction != "data_v1" else {}),
     )
     result: dict[str, Any] = {
         "schema": "quarantined_blind_native_teacher_quality_v1",
@@ -43,6 +52,8 @@ async def diagnose_blind_teacher_task(
         "source_method": "blind_native_v1",
         "reference_visible": False,
         "reasoning_source": "original_provider_native_fields",
+        "native_preparation_profile": native_preparation,
+        "native_extraction_profile": native_extraction,
         "posthoc_reasoning": False,
         "accepted": False,
         "training_qualified": False,
@@ -65,7 +76,12 @@ async def diagnose_blind_teacher_task(
                     policies,
                     directory,
                     "all",
-                    "bounded_native_v1",
+                    native_preparation,
+                    **(
+                        {"native_extraction": native_extraction}
+                        if native_extraction != "data_v1"
+                        else {}
+                    ),
                 )
         except Exception as exc:
             variant = {"started": True, "error": f"{type(exc).__name__}: {exc}"}
@@ -112,6 +128,15 @@ async def run_blind_teacher_quality(root: Path, output: Path, policies: Path) ->
         raise ValueError("Blind teacher requires the first one to six frozen source-order tasks")
     settings = NaturalSettings.model_validate(registration["generation_settings"])
     require_guided_diagnostic_settings(settings, blind_native=True)
+    native_preparation = preparation_profile(
+        registration.get("native_preparation_profile", "bounded_native_v1")
+    )
+    if native_preparation == "legacy":
+        raise ValueError("Blind teacher requires bounded native preparation")
+    native_extraction: SnapshotExtractionProfile = registration.get(
+        "native_extraction_profile", "data_v1"
+    )
+    snapshot_extraction_source(native_extraction)
     discovery = await inspect_teacher_endpoint(config)
     write_json(output / "actual-endpoint-discovery.json", discovery)
     if not discovery["passed"]:
@@ -126,7 +151,15 @@ async def run_blind_teacher_quality(root: Path, output: Path, policies: Path) ->
         async with semaphore:
             directory = output / "artifacts" / (iid + "__blind_native_v1")
             try:
-                row = await diagnose_blind_teacher_task(root, task, settings, directory, policies)
+                row = await diagnose_blind_teacher_task(
+                    root,
+                    task,
+                    settings,
+                    directory,
+                    policies,
+                    native_preparation=native_preparation,
+                    native_extraction=native_extraction,
+                )
             except Exception as exc:
                 row = {
                     "instance_id": iid,

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Literal
 
-NativePreparationProfile = Literal["legacy", "bounded_native_v1"]
+NativePreparationProfile = Literal["legacy", "bounded_native_v1", "bounded_native_v2"]
 
 SOURCE_WHEEL_COMMAND = (
     "python -m pip --disable-pip-version-check wheel --no-cache-dir --no-deps "
@@ -47,33 +47,20 @@ print(json.dumps(result))
 @dataclass(frozen=True)
 class SourceBuildPlan:
     version_file: str
+    backend: Literal["setuptools.build_meta", "hatchling.build"] = "setuptools.build_meta"
 
 
 def preparation_profile(value: object) -> NativePreparationProfile:
-    if type(value) is not str or value not in {"legacy", "bounded_native_v1"}:
+    if type(value) is not str or value not in {
+        "legacy",
+        "bounded_native_v1",
+        "bounded_native_v2",
+    }:
         raise ValueError("Unsupported native preparation profile")
     return value
 
 
-def source_build_plan(original: bytes) -> SourceBuildPlan | None:
-    """Select an explicit missing SCM version-file bootstrap without rewriting project data."""
-    if len(original) > 131072:
-        raise ValueError("pyproject.toml exceeds the preparation profile")
-    data = tomllib.loads(original.decode("utf-8"))
-    tool = data.get("tool", {})
-    if not isinstance(tool, dict):
-        raise ValueError("Unsupported project tool table")
-    scm = tool.get("setuptools_scm")
-    if scm is None:
-        return None
-    if not isinstance(scm, dict):
-        raise ValueError("Unsupported setuptools_scm table")
-    selected = [name for name in ("version_file", "write_to") if name in scm]
-    if not selected:
-        return None
-    if len(selected) != 1:
-        raise ValueError("Ambiguous SCM version-file declarations")
-    path = scm[selected[0]]
+def _version_file_path(path: object) -> str:
     if (
         not isinstance(path, str)
         or not re.fullmatch(r"[A-Za-z0-9_./-]{1,240}", path)
@@ -85,6 +72,66 @@ def source_build_plan(original: bytes) -> SourceBuildPlan | None:
         or not path.endswith(".py")
     ):
         raise ValueError("Unsupported SCM version-file path")
+    return path
+
+
+def _hatch_build_plan(tool: dict[str, object], build: object) -> SourceBuildPlan | None:
+    hatch = tool.get("hatch", {})
+    if not isinstance(hatch, dict):
+        raise ValueError("Unsupported Hatch table")
+    version = hatch.get("version", {})
+    if not isinstance(version, dict):
+        raise ValueError("Unsupported Hatch version table")
+    if version.get("source") != "vcs":
+        return None
+    configured_build = hatch.get("build", {})
+    if not isinstance(configured_build, dict):
+        raise ValueError("Unsupported Hatch build table")
+    hooks = configured_build.get("hooks", {})
+    if not isinstance(hooks, dict):
+        raise ValueError("Unsupported Hatch hooks table")
+    vcs = hooks.get("vcs", {})
+    if not isinstance(vcs, dict):
+        raise ValueError("Unsupported Hatch VCS hook")
+    if "version-file" not in vcs:
+        return None
+    path = _version_file_path(vcs["version-file"])
+    if (
+        not isinstance(build, dict)
+        or build.get("build-backend") != "hatchling.build"
+        or "backend-path" in build
+    ):
+        raise ValueError("Unsupported Hatch VCS build backend")
+    return SourceBuildPlan(version_file=path, backend="hatchling.build")
+
+
+def source_build_plan(
+    original: bytes, *, profile: NativePreparationProfile = "bounded_native_v1"
+) -> SourceBuildPlan | None:
+    """Select an explicit missing SCM version-file bootstrap without rewriting project data."""
+    if preparation_profile(profile) == "legacy":
+        raise ValueError("Source build requires a bounded native preparation profile")
+    if len(original) > 131072:
+        raise ValueError("pyproject.toml exceeds the preparation profile")
+    data = tomllib.loads(original.decode("utf-8"))
+    tool = data.get("tool", {})
+    if not isinstance(tool, dict):
+        raise ValueError("Unsupported project tool table")
+    scm = tool.get("setuptools_scm")
+    if scm is None:
+        return (
+            _hatch_build_plan(tool, data.get("build-system"))
+            if profile == "bounded_native_v2"
+            else None
+        )
+    if not isinstance(scm, dict):
+        raise ValueError("Unsupported setuptools_scm table")
+    selected = [name for name in ("version_file", "write_to") if name in scm]
+    if not selected:
+        return None
+    if len(selected) != 1:
+        raise ValueError("Ambiguous SCM version-file declarations")
+    path = _version_file_path(scm[selected[0]])
     build = data.get("build-system", {})
     if (
         not isinstance(build, dict)

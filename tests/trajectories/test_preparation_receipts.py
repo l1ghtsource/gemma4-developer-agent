@@ -84,6 +84,58 @@ def test_matching_private_metadata_checks_consistency_without_authenticating_ori
         check(receipt, changed_bytes)
 
 
+@pytest.fixture
+def hatch_receipt(receipt: dict) -> tuple[dict, bytes]:
+    original = (
+        b'[build-system]\nbuild-backend="hatchling.build"\n'
+        b'[tool.hatch]\nversion.source="vcs"\n'
+        b'build.hooks.vcs.version-file="package/_version.py"\n'
+    )
+    project = {"present": True, "bytes_b64": base64.b64encode(original).decode()}
+    receipt.update(
+        profile="bounded_native_v2",
+        declared_build_backend="hatchling.build",
+        original_pyproject_b64=project["bytes_b64"],
+        original_pyproject_sha256=hashlib.sha256(original).hexdigest(),
+    )
+    for index in [0, 3]:
+        receipt["commands"][index]["stdout"] = json.dumps(project)
+    return receipt, original
+
+
+def test_hatch_receipt_needs_matching_registered_profile_and_original_configuration(
+    hatch_receipt: tuple[dict, bytes],
+) -> None:
+    value, original = hatch_receipt
+    validate_preparation_receipt(
+        value,
+        container="container",
+        owner="owned",
+        original=original,
+        prepare_commands=[],
+        profile="bounded_native_v2",
+    )
+    with pytest.raises(ValueError, match="identity or completion"):
+        check(value, original)
+
+
+@pytest.mark.parametrize("backend", [None, "setuptools.build_meta", "custom"])
+def test_hatch_receipt_cannot_omit_or_replace_declared_backend(
+    hatch_receipt: tuple[dict, bytes], backend: str | None
+) -> None:
+    value, original = hatch_receipt
+    value["declared_build_backend"] = backend
+    with pytest.raises(ValueError, match="build backend changed"):
+        validate_preparation_receipt(
+            value,
+            container="container",
+            owner="owned",
+            original=original,
+            prepare_commands=[],
+            profile="bounded_native_v2",
+        )
+
+
 @pytest.mark.parametrize(
     ("field", "value"),
     [
