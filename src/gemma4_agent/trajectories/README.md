@@ -121,6 +121,14 @@ separately frozen official CPU proof before a fresh registered comparison. Old
 results stay immutable and quarantined, including the specific388 over-refusal
 where the actor's read-only test guard was absent from the critic's actual input.
 
+[natural_blind_disciplined.md](prompts/natural_blind_disciplined.md) is a prospective
+blind actor policy for an ordered assertion/check/edit/documentation/test/submit
+workflow. It is not the default collector policy or an established improvement.
+Register its exact bytes as the actor policy in a fresh comparison. Source7 runtime
+can load it through a separate policy directory without modifying the frozen pack.
+Compare fresh arms under the same completion, sampling, public-review context and
+source-attempt budget; first complete budget/native selection still precedes quality.
+
 New blind registrations can explicitly bind `native_preparation_profile` and
 `native_extraction_profile` to the same source and replay environment. Defaults
 preserve `bounded_native_v1` and `data_v1`. The new `bounded_native_v2` also recognizes
