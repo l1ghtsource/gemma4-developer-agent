@@ -173,10 +173,13 @@ empty-assertion planner technical route in future common code. Keep original tot
 limits and every public/factual veto; prove the new method before a fresh bounded
 comparison. Future common code now handles genuinely empty language targets without
 calling the planner while retaining the main public veto. The new opt-in budgeted
-blind controller and its complete/partial source auditor are implemented and pass
-local mocked controls. Its named model submission, reserved real final and unchanged
-limits still require a new frozen official/serving technical proof before a live
-comparison. Neither local tests nor this engineering establishes new usable data.
+blind controller and its complete/partial source auditor are frozen as migration
+source6. Local controls and the separate official/installed-serving CPU proof pass:
+nine mocked routes, five complete phase context counts, named-tool argument grammar,
+native parser separation, actual Gemma masks and final106107. All thoughts, usage and
+results in those controls are synthetic. A fresh matched ordinary-versus-budgeted
+comparison on the fixed six development tasks is next; no live improvement or new
+usable data is established by this technical proof.
 Technical review failures and unstarted coverage are not semantic refusals. The bundled
 instruction/sampling change is not an isolated sampling ablation. Source assets for all48 and original catalog row identity
 are retained independently of the rotating publisher. No new teacher path or student
