@@ -1,7 +1,7 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-24_389_deepseek-disciplined-blind-native6",
-  "status": "planned",
+  "status": "running",
   "incomplete": true,
   "planned_outcomes": 12,
   "observed_outcomes": null,
@@ -11,9 +11,20 @@
   "cost": null,
   "training_qualified_records": 0,
   "permanent_pilot_quarantine": true,
-  "started_at_utc": null,
+  "started_at_utc": "2026-10-24T15:17:37.064409+00:00",
   "finished_at_utc": null,
-  "decision": "pending",
+  "decision": "Pending complete-cohort source7 audit and whole semantic inspection. Finite candidate source failures are recorded separately; no final method winner, full cost or population yield claim.",
   "exact_source_audit_pending": true,
-  "whole_semantic_inspection_pending": true
+  "whole_semantic_inspection_pending": true,
+  "controller_entered_at_utc": "2026-10-24T15:17:37.346766+00:00",
+  "actual_dispatch_sha256": "9911167f7c5f1f3447fccafffedfbf28b70f916ce3fc44323193e317c4b38c33",
+  "actual_model_native_entry_approved_sha256": "44fd7b78379ea3cd836f05513a53fab37c9087021c7ac4cd63dbfde778df1d8a",
+  "actual_server_prelaunch_sha256": "d2a3b01231d764bdf367dcec445e2c47795eb2f3742b9e56b33a4c811fe86552",
+  "actual_outer_exit_code": null,
+  "finite_candidate_boundary": {
+    "path": "artifacts/native6-disciplined-candidate-closed-boundary-v1.json",
+    "sha256": "4faebda852e4fd7755dd5c3afe76a13b41ce295e874401852eb16e71600bcea4",
+    "scope": "Producer-only saved boundary at15:26Z: candidate6closed/12attempts/0complete source,11raw history guards/1native-positive partial,allqualityunstarted; control1closedthen. Not a completed-cohort audit or whole native reasoning inspection."
+  },
+  "no_relaunch_or_active_input_change": true
 }

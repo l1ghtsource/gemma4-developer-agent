@@ -1,0 +1,19 @@
+{
+  "at_utc": "2026-10-24T15:17:37.117432+00:00",
+  "launcher_identity": {
+    "pid": 1145248,
+    "pgid": 1145248,
+    "uid": 1517,
+    "start_ticks": "42449209",
+    "argv": [
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+      "-B",
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/launch_native6_disciplined_policy_once_v1.py"
+    ],
+    "executable": "/data/projects/ryzhichkin/gemma4-developer-agent/third_party/tools/python312/python/bin/python3.12"
+  },
+  "dispatcher_pid": 1145247,
+  "experiment_run_sha256": "9ab03e0b6e9e9f229bef11f8847b8da84693f12b5d0a5e88a1ed75817c210623",
+  "actual_full_launcher_argv_verified_before_controller_or_model_calls": true,
+  "new_model_server_started": false
+}

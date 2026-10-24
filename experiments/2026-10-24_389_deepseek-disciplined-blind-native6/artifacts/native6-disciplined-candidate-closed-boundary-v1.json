@@ -1,0 +1,30 @@
+{
+  "observed_at_utc": "2026-10-24T15:26:52.909877+00:00",
+  "scope": "Finite saved producer boundary only, not completed-cohort source/cost audit or whole native reasoning inspection.",
+  "experiment": "2026-10-24_389_deepseek-disciplined-blind-native6",
+  "candidate_closed_outcomes": 6,
+  "candidate_complete_budget_native_sources": 0,
+  "candidate_attempts": 12,
+  "candidate_raw_git_history_guard_errors": 11,
+  "candidate_native_positive_partial_attempts": 1,
+  "candidate_quality_views_started": 0,
+  "candidate_outcomes_sha256": "860e768f519bdbdd3a05500405d097c7cf37a20c1d69fc7eee7b9def4fa42eed",
+  "actual_arm_statuses": {
+    "compact_control": {
+      "planned": 6,
+      "completed": 1
+    },
+    "disciplined": {
+      "planned": 6,
+      "completed": 6
+    }
+  },
+  "controller_process_present": true,
+  "controller_exit_present": false,
+  "outer_exit_present": false,
+  "whole_method_winner_or_cost_complete_claimed": false,
+  "whole_native_fields_or_judgment_semantics_inspected": false,
+  "all_accepted_training_qualified_false_noSFT_no_later_promotion": true,
+  "no_source_policy_config_run_or_answer_changed": true,
+  "new_model_native_fixture_calls_by_note": 0
+}

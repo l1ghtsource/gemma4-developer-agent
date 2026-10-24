@@ -109,4 +109,22 @@ refusal/pass before a separate registered semantic decision. Compare paired
 complete-budget/native and full measured-quality gains/losses, useful corrections,
 policy violations/loops and full factory costs. Critic flips are not grounding gains;
 native-positive partial patches are not usable data. Select no winner from interim
-results and preserve all original failures. No model/native launch is claimed yet.
+results and preserve all original failures.
+
+The run entered once at2026-10-24T15:17:37Z. Actual ready/approval receipts bind
+launcher1145248/start42449209 and controller1145250/start42449232 before calls;
+the persistent server identity/runtime/health/root check also preceded calls.
+The [dispatch](artifacts/dispatch.json),
+[entry approval](artifacts/model-native-entry-approved.json) and
+[server record](artifacts/actual-server-prelaunch.json) retain those boundaries.
+All actual exit codes, owned cleanup, complete costs and final cohort results
+remain pending.
+
+The [finite saved candidate boundary](artifacts/native6-disciplined-candidate-closed-boundary-v1.json)
+at15:26Z reports six closed candidate tasks, twelve attempts and zero complete
+budget/native sources. Eleven attempts stopped at a literal Git-history guard;
+one cookie attempt produced a native-positive partial with a missing/truncated
+response. All candidate quality views are unstarted. The control had one closed
+task at that observation. These are producer flags, not the required completed
+source audit, whole native-reasoning inspection, final method comparison or cost
+qualification. No cause of the truncation or policy behavior is established.
