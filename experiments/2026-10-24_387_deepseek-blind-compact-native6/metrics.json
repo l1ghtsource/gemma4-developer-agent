@@ -1,0 +1,9 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-24_387_deepseek-blind-compact-native6",
+  "status": "registered_not_started",
+  "incomplete": true,
+  "derived": null,
+  "decision": "pending",
+  "training_qualified_records": 0
+}

@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-10-24T08:20:13.312442+00:00",
+  "returncode": 0,
+  "timed_out": false,
+  "owned_group_absent": true,
+  "emergency_removed": [],
+  "remaining_owned_containers": [],
+  "pins_unchanged": true,
+  "wall_s": 110.50316102599027,
+  "model_calls": 0
+}

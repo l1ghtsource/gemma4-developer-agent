@@ -1,0 +1,87 @@
+{
+  "at_utc": "2026-10-24T07:55:10.152310+00:00",
+  "scope": "Select a fresh bounded generation development cohort, not task training qualification or original verdict repair. Whole original issue/production/test context and all four judgments read for each selected task.",
+  "ids": [
+    "scientific-python__cookie-827",
+    "ceccopierangiolieugenio__pyTermTk-655",
+    "Snowflake-Labs__mcp-38",
+    "Fatal1ty__mashumaro-290",
+    "RDFLib__rdflib-3495",
+    "DanCardin__cappa-225"
+  ],
+  "strata": {
+    "bootstrap": 4,
+    "medium": 2
+  },
+  "selection_rule": "Original48 frozen source order within stratum, original all-four-pass judgments, excluding unresolved manual holds. No teacher/student outcome used. Private patch size defines the original strata and is not actor input.",
+  "manual_full_selected_context_inspection_completed": true,
+  "unselected_semantic_refusals_or_technical_outputs_promoted": false,
+  "source4_completed_review_audit_compact_sha256": "7f24cbf4488ec7272c1e00561a807dcbbcff8a176855b5cd9439c648bcfbea4b",
+  "original_review_cases_sha256": "149f6c5b49b6812d9c02361a0cf5d9f11a87ae22a607235ab4a2112197d47634",
+  "selected_cases": {
+    "scientific-python__cookie-827": {
+      "original_case_sha256": "48f80e5ac6bf6e2a991372acacce60a9ab9f3d1b044ef21d95f5a3869782f60f",
+      "repo": "scientific-python/cookie",
+      "base_commit": "c41a6a98ca6f5697b703eda8b688c27b78e961d2",
+      "stratum": "bootstrap",
+      "license_spdx": "BSD-3-Clause",
+      "license_at_base_sha256": "b94b9d580b1eab88d0e716b0396ae6a713b079b4cfe2a57effcee6b09d5548f7",
+      "scope_assessment": "New public .gitignore check; file/missing/directory tests match. Base General subclasses auto-register; PY007 is the current final check."
+    },
+    "ceccopierangiolieugenio__pyTermTk-655": {
+      "original_case_sha256": "791b4c0f510f5244a05685a92b0263390e8ee924650f1751fb4946327b9a06cb",
+      "repo": "ceccopierangiolieugenio/pyTermTk",
+      "base_commit": "dd35aea7e302c79558a2c460742896c2259d8003",
+      "stratum": "bootstrap",
+      "license_spdx": "MIT",
+      "license_at_base_sha256": "a439fc2b8b6cc355457aa2c6d13d5c0ec60b85ddd428d9283e0dc1bc6168e2a7",
+      "scope_assessment": "Original postponed-annotation callback traceback; direct and named-property variants test the same public animation behavior. No implementation recipe in the issue."
+    },
+    "Snowflake-Labs__mcp-38": {
+      "original_case_sha256": "d2b06269735f982cfd68cd41b100756efd935046ff5a4da90c1085e6d205da91",
+      "repo": "Snowflake-Labs/mcp",
+      "base_commit": "27ec3d278639cfed03ce01dbcc7efb9efee33940",
+      "stratum": "bootstrap",
+      "license_spdx": "Apache-2.0",
+      "license_at_base_sha256": "cc4d4de0920b0d3912203b5d9aa76728ac4a11087f55da9ea00576db7d1e34e2",
+      "scope_assessment": "Original relative and tilde config path issue; tests cover public resolved URI behavior and existing file-not-found behavior. No private implementation asserted in issue."
+    },
+    "Fatal1ty__mashumaro-290": {
+      "original_case_sha256": "5f64d06b0c4e0e3ea476e0ba5eaf4311eba9c4975e752bdff6d4efd71d0ab19b",
+      "repo": "Fatal1ty/mashumaro",
+      "base_commit": "1ff8aaa7e209656f8eddb8608e783ed5b7a892ad",
+      "stratum": "bootstrap",
+      "license_spdx": "Apache-2.0",
+      "license_at_base_sha256": "a769736570209708705e78bc1626294303f4bf605526c9e22bf60f5d20d27e57",
+      "scope_assessment": "Original generic dataclass schema issue with public expected schema. Direct/nested/unbound generic cases address the same public type substitution; production fix is not disclosed."
+    },
+    "RDFLib__rdflib-3495": {
+      "original_case_sha256": "7f5f016f1650fb457900f7a303add794d108bd64018652b6d477edd53c71a85a",
+      "repo": "RDFLib/rdflib",
+      "base_commit": "b459049af00b1cdd1453bf99344636b0cbc910df",
+      "stratum": "medium",
+      "license_spdx": "BSD-3-Clause",
+      "license_at_base_sha256": "53a705e51bfd199e8c97d0442376cb4bbd4ffcf13ba4f2c4c2794211400e4012",
+      "scope_assessment": "Original JSON-LD ConjunctiveGraph deprecation warning; Graph/Dataset/context/named-graph/store tests retain the prior public parsing contract. Dataset is a suggested direction, not the actual adapter solution."
+    },
+    "DanCardin__cappa-225": {
+      "original_case_sha256": "4a839a3a1b3f722b5ae032ffe686f64c1237171c5a3b58500ce4e2e8a9d1f8be",
+      "repo": "DanCardin/cappa",
+      "base_commit": "9f8ff8d90702e9f85801601df8bcd4322ad56326",
+      "stratum": "medium",
+      "license_spdx": "Apache-2.0",
+      "license_at_base_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "scope_assessment": "Original completion rows/help/defaults request; tests assert public completion strings using existing argument metadata and default-help formatting. This is a public formatting convention, not an unrequested private function/backend API. Exact value-name display style remains a task-formatting limitation."
+    }
+  },
+  "manual_holds": {
+    "tumf__mcp-text-editor-17": "Reported index example and oversized-bound clamping fix do not establish a clear exact behavior contract.",
+    "morluto__jacobian-4459": "Hidden tests require new internal iter_wheel_rows name, exact crt1/crt2 setup hooks and integer identity behavior not required by the original issue. Conservative hold despite original model all-pass; no model verdict rewrite."
+  },
+  "root_full_positive_original_case_contexts_read": 8,
+  "all48_semantic_truth_certified": false,
+  "official_harness_native_health_pending": true,
+  "teacher_generation_started": false,
+  "training_qualified": false,
+  "new_training_authority": false
+}

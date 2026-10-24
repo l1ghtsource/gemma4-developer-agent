@@ -1,0 +1,217 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-24_387_deepseek-blind-compact-native6",
+  "parent_exp": "2026-10-23_386_deepseek-native-task-review48",
+  "phase": "C",
+  "run_type": "trace_collection",
+  "hypothesis": "Bundled sampling and concise investigation/check policy improves complete useful blind teacher paths under the same selected token/student budgets.",
+  "single_change": "Actor T0.2/no top_p/inherited policy versus T1.0/top_p0.95/concise policy. Common LOW effort, source4 guards, native preparation, tools, critics and student limits. Bundled system comparison, not isolated component causality.",
+  "split_id": "native_mined_training_review48_selected6_v1",
+  "eval_protocol": "external_dev",
+  "dataset_sha256": "ca0c94a87ba84e9e775970c2d933222f9489daa4b0e304ec50611cdcc85a4243",
+  "split_manifest_sha256": "6b9e385eaa807797f02cc03fdfcfd4bcc67098d1e0463973bc89f512bfbf7767",
+  "task_ids_sha256": "ffdd8229543145966dc82b53b943257a9287170d6547368ed9333b5b5e96c542",
+  "health_manifest_sha256": "9a866160df64c1b85cf39f77f93a60b45b342b7180123806cf1507d47c656780",
+  "technical_registration_sha256": "a31173ff1b11742883ccccdfe6a5f705b43d4fb40dacebf0bcfe08a94b1e8ec2",
+  "technical_job_node": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-blind-compact-comparison-v2",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "replicate_id",
+  "effective_http_seed": null,
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "git_commit": "3611455727eb9c4ca9295a99e8c7baafd6ddd02e",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "7b68dafa7d381ed432a771c728a85a8b57ed2f16b882d47e67c0f34f03807bd1",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Current workflow and gate"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Protected-source isolation and allowed development feedback"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Comparison registration and fixed denominator"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Task/trajectory execution and leakage contract"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "a8966a09cda0655234c693fb1d44081b84a20fb1e565e3dd0d61c30e66aa11a5",
+      "purpose": "Current bounded collection objective"
+    },
+    {
+      "path": "src/gemma4_agent/trajectories/README.md",
+      "sha256": "164af5ae472c1e29917e701669ac0d8dc9c6ba2515c45fca3178dc9ba33977fe",
+      "purpose": "Native reasoning/profile/source/replay/budget/quality gates"
+    }
+  ],
+  "solver_artifacts": [
+    {
+      "source_path": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-blind-compact-comparison-v2/policies/inherited/natural_rollout.md",
+      "snapshot_path": "config/policies/inherited/natural_rollout.md",
+      "sha256": "d47fa06e0a6833886c100268284b65492d787feb8e25bf37c11fd570110e7b84",
+      "purpose": "Actual actor system instruction; task issue/base and real SDK history only, no reference or critic/native feedback"
+    },
+    {
+      "source_path": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-blind-compact-comparison-v2/policies/compact/natural_rollout.md",
+      "snapshot_path": "config/policies/compact/natural_rollout.md",
+      "sha256": "06cb87d7a3ca24ba99f835a6b8a541e3c0d138b940929d5b0266b2b66b4ee9d6",
+      "purpose": "Actual actor system instruction; task issue/base and real SDK history only, no reference or critic/native feedback"
+    }
+  ],
+  "solver_package_scope": "NativeSandbox data-method study; not a Kaggle-deployable package or deployment score",
+  "harness": {
+    "source_manifest_sha256": "7b68dafa7d381ed432a771c728a85a8b57ed2f16b882d47e67c0f34f03807bd1",
+    "official_eval_python": "3.12.15",
+    "mac_engineering_python": "3.13.13",
+    "serving_runtime_metadata": {
+      "python": "3.12.11",
+      "vllm": "0.31.0",
+      "transformers": "5.17.0",
+      "torch": "2.13.0"
+    },
+    "native_preparation": "bounded_native_v2",
+    "native_extraction": "preserve_safe_original_symlinks_v1",
+    "native_health": "test_call_failures_v1",
+    "junit_profile": "pytest_snapshot_reports_v1",
+    "patch_wire": "git_apply_terminal_lf_v1",
+    "provider_sdk_critic_tokenizer_dependencies_unchanged": true
+  },
+  "hardware": {
+    "gpu": "H200 serving profile; actual fixed server identity rechecked before model calls",
+    "gpu_count": 4,
+    "tp": 4,
+    "authorized_devices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "real_l4_certification": false
+  },
+  "effective_config": {
+    "actor": {
+      "inherited": {
+        "schema_version": "natural_reasoning_factory_v1",
+        "public_attempts": 1,
+        "response_tokens": 4096,
+        "actor_temperature": 0.2,
+        "actor_top_p": null,
+        "reasoning_effort": "low",
+        "reasoning_allocation": "fixed",
+        "response_candidates": 1,
+        "factual_response_selection": false,
+        "factual_review_granularity": "trajectory",
+        "independent_evidence_brief": false,
+        "independent_assertion_review": false,
+        "independent_prefix_scope": false,
+        "native_preparation_profile": "legacy",
+        "thought_retention": "all",
+        "protect_documented_options": false,
+        "attempt_seconds": 1800,
+        "minimum_reasoning_characters": 0,
+        "minimum_trajectory_reasoning_tokens": 64,
+        "teaching_mode": "unassisted"
+      },
+      "compact": {
+        "schema_version": "natural_reasoning_factory_v1",
+        "public_attempts": 1,
+        "response_tokens": 4096,
+        "actor_temperature": 1.0,
+        "actor_top_p": 0.95,
+        "reasoning_effort": "low",
+        "reasoning_allocation": "fixed",
+        "response_candidates": 1,
+        "factual_response_selection": false,
+        "factual_review_granularity": "trajectory",
+        "independent_evidence_brief": false,
+        "independent_assertion_review": false,
+        "independent_prefix_scope": false,
+        "native_preparation_profile": "legacy",
+        "thought_retention": "all",
+        "protect_documented_options": false,
+        "attempt_seconds": 1800,
+        "minimum_reasoning_characters": 0,
+        "minimum_trajectory_reasoning_tokens": 64,
+        "teaching_mode": "unassisted"
+      }
+    },
+    "model_context_tokens": 131072,
+    "source_response_tokens": 4096,
+    "source_actual_completion_tokens_including_native_reasoning_arguments_final": 8192,
+    "student": {
+      "context_tokens": 32768,
+      "sequence_tokens": 32768,
+      "generated_tokens": 8192,
+      "tool_calls": 60,
+      "turns": 60,
+      "virtual_l4_seconds": 360.0,
+      "command_seconds": 60
+    },
+    "quality": {
+      "temperature": 0.1,
+      "effort": "low",
+      "completion_tokens_including_reasoning": 32768,
+      "context_tokens": 131072
+    },
+    "global_workers": 2,
+    "source_attempt_wall_seconds": 1800,
+    "quality_view_wall_seconds": 1800,
+    "controller_wall_seconds": 21600,
+    "outer_wall_seconds": 21900,
+    "teacher_reference_visible": false,
+    "test_patch_and_verifier_feedback_visible_during_solving": false,
+    "compaction_or_posthoc_reasoning": false,
+    "observations_masked": true,
+    "final_ids": [
+      106,
+      107
+    ],
+    "one_terminal_submit_no_later_tools": true,
+    "minimum_genuine_native_thinking_tokens": 64
+  },
+  "search_budget": {
+    "tasks": 6,
+    "arms": 2,
+    "planned_outcomes": 12,
+    "source_attempts": 12,
+    "attempts_per_task_arm": 1,
+    "source_requests_upper_bound": 732,
+    "total_requests_conservative_upper_bound": 9000,
+    "finite_stage_derived_total_bound": 5904,
+    "basis": "Twelve source attempts, at most61 source requests each conservatively including terminal boundary. At most61 retained assistant scopes per view conservatively. Per scope public review uses at most3 calls and factual review at most4 calls; two full public reviews use2 calls each. Twelve times(61 source +61 times7 review +4 full review)=5904, below9000. Original quality stages stop on refusal. No automatic retry. Source audited finite stage bound is5904;9000 is the conservative registration ceiling.",
+    "automatic_retry": false
+  },
+  "selection_rule": "One fresh source attempt per task-arm; first complete original-budget/double-native path before quality. All raw paths permanently false/noSFT/no later promotion; no posthoc reasoning or old traces as input.",
+  "decision_rule": "After all12 outcomes and actual exit/owned cleanup, one new source5 completed audit then whole retained native-reasoning and reached-gate inspection. Compare complete budget/native, replay/native/encoding/public/factual outcomes, paired gains/losses, source/review cost and diagnosis/check/correction quality. No partial-patch promotion or decision from unchanged critic stochastic flips alone.",
+  "permanent_pilot_quarantine": true,
+  "no_sft_export": true,
+  "no_later_promotion": true,
+  "training_qualified": false,
+  "future_readiness": {
+    "factual_targets": 69,
+    "public_targets": 30,
+    "human_approval_sha256": "aedf91225123dd380783b193f2530a2afa24e028acfb8ce8ae61bfe7ef870336",
+    "current_calibration_passed": false,
+    "eligibility_private_expert_fullfactory_or_training_authority": false
+  },
+  "limitations": [
+    "Selected4 small+2 medium training-development tasks, private patch-size and provisional judge conditioning; not a population yield forecast or held-out score",
+    "Bundled sampling/policy candidate, common fresh environment migration; no isolated component causality or equal-compute/paired-RNG claim",
+    "Private task-judge scope errors/manual holds and source4 native failures retained; no requalification of old traces",
+    "Teacher correctness, native reasoning and CPU mocks do not establish Gemma benefit"
+  ],
+  "registered_at_utc": "2026-10-24T08:27:31.483753+00:00"
+}

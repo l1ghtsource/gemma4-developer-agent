@@ -1,0 +1,77 @@
+{
+  "at_utc": "2026-10-24T08:20:13.186240+00:00",
+  "outcomes": [
+    {
+      "instance_id": "scientific-python__cookie-827",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "training_qualified": false,
+      "reasons": [],
+      "unstarted_stages": [],
+      "result_sha256": "3d6356039602637e865171602de499c847eed0c02bd4de84a013995a824e9cd6",
+      "sandbox_cleanup_completed": true
+    },
+    {
+      "instance_id": "ceccopierangiolieugenio__pyTermTk-655",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "training_qualified": false,
+      "reasons": [],
+      "unstarted_stages": [],
+      "result_sha256": "d1d5f6af30930fdab742abdafa6794abecb277c29e2fa1b4a797f6811ab99eb9",
+      "sandbox_cleanup_completed": true
+    },
+    {
+      "instance_id": "Snowflake-Labs__mcp-38",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "training_qualified": false,
+      "reasons": [],
+      "unstarted_stages": [],
+      "result_sha256": "392dbe288f5775da10fe5814efc53d9238dcee2ccb9dc37fdfcea8bac49a262a",
+      "sandbox_cleanup_completed": true
+    },
+    {
+      "instance_id": "Fatal1ty__mashumaro-290",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "training_qualified": false,
+      "reasons": [],
+      "unstarted_stages": [],
+      "result_sha256": "2b7fa41f50b0ae44b8322e4178fe9f81ef1b5290b34bdf60bbad47b4d20c3d65",
+      "sandbox_cleanup_completed": true
+    },
+    {
+      "instance_id": "RDFLib__rdflib-3495",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "training_qualified": false,
+      "reasons": [],
+      "unstarted_stages": [],
+      "result_sha256": "03b5df88085e8aedfc5743a0e6eec1a1ade8e03f1f939ce1abb0489bfa1fbf1b",
+      "sandbox_cleanup_completed": true
+    },
+    {
+      "instance_id": "DanCardin__cappa-225",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "training_qualified": false,
+      "reasons": [],
+      "unstarted_stages": [],
+      "result_sha256": "66fef7747d800f02e65acff3b843da50092f8acbbddeec1cad69e5cb7a3e9039",
+      "sandbox_cleanup_completed": true
+    }
+  ],
+  "planned": 6,
+  "closed": 6,
+  "all_healthy": true,
+  "source_and_dependency_pins_unchanged": true,
+  "wall_s": 110.20179692294914,
+  "health_profile": "test_call_failures_v1",
+  "junit_profile": "pytest_snapshot_reports_v1",
+  "new_model_calls": 0,
+  "native_program_execution": "Only existing NativeSandbox; private base, gold and two gold-as-candidate repeats",
+  "teacher_paths": 0,
+  "training_qualified_records": 0,
+  "semantic_quality_or_student_gain_established": false
+}

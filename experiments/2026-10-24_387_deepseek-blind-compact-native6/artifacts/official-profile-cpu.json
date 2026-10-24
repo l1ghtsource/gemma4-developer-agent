@@ -1,0 +1,69 @@
+{
+  "passed": true,
+  "controls": [
+    {
+      "control": "v1_hatch_unchanged",
+      "passed": true
+    },
+    {
+      "control": "v2_declared_hatch_hook",
+      "passed": true
+    },
+    {
+      "control": "v2_setuptools_preserved",
+      "passed": true
+    },
+    {
+      "control": "unsafe_path",
+      "passed": true
+    },
+    {
+      "control": "wrong_backend",
+      "passed": true
+    },
+    {
+      "control": "local_backend",
+      "passed": true
+    },
+    {
+      "control": "non_vcs_no_build",
+      "passed": true
+    },
+    {
+      "control": "missing_hook_no_build",
+      "passed": true
+    },
+    {
+      "control": "mock_build_and_independent_receipt",
+      "passed": true
+    },
+    {
+      "control": "backend_refusal",
+      "passed": true
+    },
+    {
+      "control": "profile_refusal",
+      "passed": true
+    },
+    {
+      "control": "source_bytes_refusal",
+      "passed": true
+    },
+    {
+      "control": "mock_source_replay_profiles_no_promotion",
+      "passed": true
+    }
+  ],
+  "control_count": 13,
+  "source_and_imported_dependency_pins_unchanged": true,
+  "python": "3.12.15",
+  "wall_s": 0.2965533700189553,
+  "network_denied": true,
+  "CUDA_VISIBLE_DEVICES": "",
+  "source_python_imported_and_executed": true,
+  "mock_bootstrap_commands": 5,
+  "mock_source_and_replay_stages": 2,
+  "actual_model_native_sdk_task_fixture_tokenizer_calls": 0,
+  "synthetic_consistency_is_not_origin_or_truth": true,
+  "training_qualified": false
+}

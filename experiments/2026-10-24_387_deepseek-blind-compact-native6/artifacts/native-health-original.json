@@ -1,0 +1,99 @@
+{
+  "at_utc": "2026-10-24T08:00:42.089795+00:00",
+  "outcomes": [
+    {
+      "instance_id": "scientific-python__cookie-827",
+      "health_passed": false,
+      "gold_repeats_passed": false,
+      "training_qualified": false,
+      "reasons": [
+        "base_collection_or_environment_error",
+        "base_not_functional_pytest_failure",
+        "gold_collection_or_environment_error",
+        "gold_required_behavior_missing",
+        "gold_suite_not_clean",
+        "no_functional_fail_to_pass"
+      ],
+      "unstarted_stages": [
+        "candidate_0",
+        "candidate_1"
+      ],
+      "result_sha256": "ffedac5923914ee1fdd499c59001b4ec0344978bb9ffb8e3b457ad4a8f5f3f89",
+      "sandbox_cleanup_completed": true
+    },
+    {
+      "instance_id": "ceccopierangiolieugenio__pyTermTk-655",
+      "health_passed": false,
+      "gold_repeats_passed": false,
+      "training_qualified": false,
+      "reasons": [
+        "base_empty_tests",
+        "base_not_functional_pytest_failure",
+        "base_technical_failure",
+        "gold_empty_tests",
+        "gold_required_behavior_missing",
+        "gold_suite_not_clean",
+        "gold_technical_failure",
+        "no_functional_fail_to_pass"
+      ],
+      "unstarted_stages": [
+        "candidate_0",
+        "candidate_1"
+      ],
+      "result_sha256": "ac7bf4e79af29971e5aac297ab8943452bd9b2fdfb1ef294a6c964cb692eee42",
+      "sandbox_cleanup_completed": true
+    },
+    {
+      "instance_id": "Snowflake-Labs__mcp-38",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "training_qualified": false,
+      "reasons": [],
+      "unstarted_stages": [],
+      "result_sha256": "1bf26b13a17dbfb59ade44b1689f2bc5bf155031093e74de52ec23b83f461995",
+      "sandbox_cleanup_completed": true
+    },
+    {
+      "instance_id": "Fatal1ty__mashumaro-290",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "training_qualified": false,
+      "reasons": [],
+      "unstarted_stages": [],
+      "result_sha256": "29cced02daca97a55d0318c7e6cde929925bc5836071bd32e8cbd864b17d710e",
+      "sandbox_cleanup_completed": true
+    },
+    {
+      "instance_id": "RDFLib__rdflib-3495",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "training_qualified": false,
+      "reasons": [],
+      "unstarted_stages": [],
+      "result_sha256": "ea2dfde7702b587803a833b1bd188e6a1c9b829f6c6882845374c31d8249489e",
+      "sandbox_cleanup_completed": true
+    },
+    {
+      "instance_id": "DanCardin__cappa-225",
+      "health_passed": true,
+      "gold_repeats_passed": true,
+      "training_qualified": false,
+      "reasons": [],
+      "unstarted_stages": [],
+      "result_sha256": "da68bddff17181a1ac79dee845ae1f0540f81ee1994069970ca87ebe58e1dd9f",
+      "sandbox_cleanup_completed": true
+    }
+  ],
+  "planned": 6,
+  "closed": 6,
+  "all_healthy": false,
+  "source_and_dependency_pins_unchanged": true,
+  "wall_s": 269.7814165610471,
+  "health_profile": "test_call_failures_v1",
+  "junit_profile": "pytest_snapshot_reports_v1",
+  "new_model_calls": 0,
+  "native_program_execution": "Only existing NativeSandbox; private base, gold and two gold-as-candidate repeats",
+  "teacher_paths": 0,
+  "training_qualified_records": 0,
+  "semantic_quality_or_student_gain_established": false
+}

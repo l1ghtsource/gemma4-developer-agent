@@ -1,0 +1,33 @@
+{
+  "at_utc": "2026-10-24T08:15:27.080050+00:00",
+  "source_files": 289,
+  "source_manifest_sha256": "7b68dafa7d381ed432a771c728a85a8b57ed2f16b882d47e67c0f34f03807bd1",
+  "source_archive_sha256": "4ec01ba60bda75836eb7577a6078bb4f4f4fb5450590c1c5c7c17dee0594ef4c",
+  "parent_manifest_sha256": "e5cd7818ce1be3ab34fafc805d00fa3ec419b66999d72278950d96a225728489",
+  "changed_paths": [
+    "src/gemma4_agent/trajectories/README.md",
+    "src/gemma4_agent/trajectories/blind_teacher_diagnostics.py",
+    "src/gemma4_agent/trajectories/guided_diagnostics.py",
+    "src/gemma4_agent/trajectories/guided_quality_diagnostics.py",
+    "src/gemma4_agent/trajectories/native_preparation.py",
+    "src/gemma4_agent/trajectories/natural_factory.py",
+    "src/gemma4_agent/trajectories/preparation_receipts.py",
+    "src/gemma4_agent/trajectories/sandbox.py"
+  ],
+  "source_not_claimed_whole_maintained_checkout_identity": true,
+  "change": "Explicit bounded_native_v2 supports declared safe Hatch VCS version-file generation using the existing offline source-wheel command, with independently checked backend/profile receipts. New blind registrations route the declared preparation and unchanged safe-original-symlink extraction profile to both source and replay. Old profile/default behavior remains available; original source4 health failures remain unchanged.",
+  "unchanged": "Actor/provider/SDK/tokenizers/prompts/student budgets/public and factual policies/dependencies; all unchanged files inherited frozen4, no data_pipeline overlay.",
+  "mac_check_sha256": "d78cce6e1a2a0d44099584dbfef3a5b09f9d870f34f2d0ad584e059869ce2086",
+  "split_check_sha256": "4369a629261e1b2445dbf1a320d80ceb57e769bce4f807b51477671f16ed97a3",
+  "tests_passed": 3337,
+  "tests_skipped": 3,
+  "new_tests_since_source4": 27,
+  "new_tests_scope": "Declared Hatch metadata/unsafe and unsupported cases/mock offline preparation/independent receipt/backend corruption/new source-replay profile routing/pre-HTTP invalid-profile refusal. No actual model/native/SDK/task/fixture calls.",
+  "linked_unchanged_actor_request_cpu_sha256": "0bfb2e0db574ecaa829aacbc8487df82069a7ea2230d69a56aa6ae37900b7f9c",
+  "new_official_profile_cpu_pending_at_creation": true,
+  "new_actual_native_health_pending_at_creation": true,
+  "training_qualified": false,
+  "maintained_git_commit_at_freeze": "3611455727eb9c4ca9295a99e8c7baafd6ddd02e",
+  "prior_freezer_preentry_failure_sha256": "3558c6ac1458324aa27df12a9f471dcd8bf32a6a84240aa20996422efce5dfc1",
+  "freezer_sha256": "6cbcc2b8c099dfe11d58513a597d4c8fff1bfa6e2ae4d78d0bc9d8ebd536b3a5"
+}
