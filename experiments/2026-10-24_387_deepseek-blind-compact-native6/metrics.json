@@ -1,9 +1,27 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-24_387_deepseek-blind-compact-native6",
-  "status": "registered_not_started",
+  "status": "running",
   "incomplete": true,
   "derived": null,
   "decision": "pending",
-  "training_qualified_records": 0
+  "training_qualified_records": 0,
+  "started_at_utc": "2026-10-24T08:36:57.037784+00:00",
+  "actual_dispatch_sha256": "b6c079b9178b2a0ecb85b6502353262c06640801c5c9128224afc18d7328397e",
+  "actual_controller": {
+    "at_utc": "2026-10-24T08:36:57.037784+00:00",
+    "pid": 582716,
+    "pgid": 582716,
+    "start_ticks": "40045206",
+    "argv": [
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+      "-B",
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/run_native6_blind_compact_comparison_v2.py"
+    ],
+    "uid": 1517
+  },
+  "registered_outcomes": 12,
+  "model_results_pending": true,
+  "completed_source_audit_pending": true,
+  "whole_native_reasoning_inspection_pending": true
 }

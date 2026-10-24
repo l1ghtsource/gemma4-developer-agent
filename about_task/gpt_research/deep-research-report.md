@@ -153,11 +153,17 @@ closed all48 calls with a successful separate source/citation/cost audit:18
 provisional four-question passes, eight model semantic refusals and22 technical
 output failures. All48 responses are fully costed. Technical failures are not bad
 tasks, and the provisional fraction is not trajectory yield or corpus acceptance.
-Root read five complete positive case contexts and all eight refusal issues/reasons;
-one positive is held for an unclear issue/patch contract. Expected behavior is not
-automatically a disclosed implementation, so raw refusals require scope inspection.
-Whole selected medium contexts and task-independent native health precede the next
-blind-teacher comparison. Source assets for all48 and original catalog row identity
+Root read eight complete positive case contexts and all eight refusal issues/reasons;
+two positives are held for an unclear indexing/clamping contract and unrequested
+private backend/function test requirements. Expected behavior is not automatically
+a disclosed implementation, so raw refusals require scope inspection. The selected
+four small and two medium tasks passed fresh native health after a separately
+preserved failed environment check. Source5 binds the declared Hatch VCS bootstrap
+and original safe symlink profile to both generation and replay. The new
+[paired blind collection study387](../../experiments/2026-10-24_387_deepseek-blind-compact-native6/experiment.md)
+is running with unchanged student limits, comparing inherited versus compact
+instructions and sampling. Its complete outcome, cost and whole-reasoning audits
+remain pending; the combined change is not an isolated sampling ablation. Source assets for all48 and original catalog row identity
 are retained independently of the rotating publisher. No new teacher path or student
 benefit is established by task judging. The graph-serving technical comparison
 improves short synthetic decode throughput about4.3 times; long SWE context throughput and Gemma benefit remain

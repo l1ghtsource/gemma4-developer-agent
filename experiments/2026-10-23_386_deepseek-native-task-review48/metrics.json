@@ -28,10 +28,10 @@
       "sum_call_wall_s": 3140.184894653037,
       "complete_cost": true
     },
-    "root_full_positive_case_contexts_read": 5,
+    "root_full_positive_case_contexts_read": 8,
     "root_semantic_refusal_issue_and_reason_contexts_read": 8,
     "root_whole_all_case_semantic_truth_audit_completed": false,
-    "root_additional_manual_holds": 1,
+    "root_additional_manual_holds": 2,
     "native_harness_health_cases": 0,
     "teacher_trajectories": 0,
     "training_qualified_records": 0
@@ -40,5 +40,6 @@
   "decision_reason": "All48 calls and costs audited. Eighteen provisional all-pass judgments, eight semantic refusals and22 technical failures. Full selected task context inspection and native harness health precede any fresh teacher comparison.",
   "source_native_is_not_official_harness_health": true,
   "training_qualified_records": 0,
-  "closure_evidence_mirror_pending": true
+  "closure_evidence_mirror_pending": false,
+  "fresh_native6_comparison": "2026-10-24_387_deepseek-blind-compact-native6"
 }

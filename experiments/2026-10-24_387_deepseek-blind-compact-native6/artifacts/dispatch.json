@@ -1,0 +1,16 @@
+{
+  "at_utc": "2026-10-24T08:36:56.851026+00:00",
+  "pid": 582709,
+  "pgid": 582709,
+  "uid": 1517,
+  "start_ticks": "40045187",
+  "argv": [
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+    "-B",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/launch_native6_blind_compact_once_v2.py"
+  ],
+  "dispatcher_sha256": "28fcbb00a721a377c31897e85a984ec10f5d55bc79424546bed0985850366230",
+  "launcher_sha256": "c9ab618997252393aa5b246c1311b5b41cd7544be69da2fa50efebaba7fe8f20",
+  "experiment_run_sha256": "069af667adb3642b64a464c55815db39e75d88e843bb8c119e31b11bf6f3b756",
+  "new_model_server_started": false
+}

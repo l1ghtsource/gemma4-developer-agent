@@ -1,0 +1,12 @@
+{
+  "at_utc": "2026-10-24T08:36:57.037784+00:00",
+  "pid": 582716,
+  "pgid": 582716,
+  "start_ticks": "40045206",
+  "argv": [
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+    "-B",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/run_native6_blind_compact_comparison_v2.py"
+  ],
+  "uid": 1517
+}

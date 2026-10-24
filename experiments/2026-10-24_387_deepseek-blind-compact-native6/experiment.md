@@ -80,7 +80,11 @@ equal-compute claim. All failed, partial, unknown and non-success costs stay vis
 
 ## Decision and results
 
-Pending. Keep all12 planned outcomes. Only after actual exit/owned cleanup, run a
+Actual launch2026-10-24T08:36:56.851026Z; controller582716/start40045206
+entered under the registered source and settings. The separate server identity,
+runtime and health check passed before calls. See the exact
+[start record](artifacts/controller-started.json). Results remain pending.
+Keep all12 planned outcomes. Only after actual exit/owned cleanup, run a
 new source5 audit, then read whole retained native reasoning, every attempt boundary
 and reached refusal/pass. Compare complete useful paths, paired gains/losses,
 grounded diagnosis/check/correction and complete source/review cost. A native-positive

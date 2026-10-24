@@ -66,7 +66,7 @@ All48 original calls closed on2026-10-23 at22:09:29 UTC. The separately entered
 source4 audit completed successfully at22:14:53 UTC: original requests, serving
 counts, settings, source quotations, decoded verdicts and costs match the producer;
 no structural request or cost errors were found. Exact small closure artifacts
-remain on the node and await a mirror after access returns. Original source,
+are mirrored locally with their original hashes; full source journals remain on the node. Original source,
 requests, answers and technical failures stay unchanged.
 
 There are26 technically completed judgments:18 pass all four questions and eight
@@ -77,17 +77,20 @@ Summed call latency is3140.185 seconds including concurrency/queue effects; it i
 not GPU hours, API price or student runtime. These are task-review outcomes, not
 trajectory yield or an estimate for the full mined pool.
 
-Root inspection read five complete positive issue/production/test contexts and the
+Root inspection read eight complete positive issue/production/test contexts and the
 issues/nonpass judgments of all eight semantic refusals. Some refusals overread
 expected behavior as solution disclosure; concrete replacement code and internal
-fix recipes are separate cases. Raw verdicts are preserved. One positive MCP
+fix recipes are separate cases. Raw verdicts are preserved. The positive MCP
 text-editor case is additionally held because the issue indexing description does
-not clearly establish the oversized-bound clamping behavior of its patch. See
+not clearly establish the oversized-bound clamping behavior of its patch. A second
+positive Jacobian case is held because tests require private function/backend
+details not established by the original issue. See
 [semantic selection notes](artifacts/semantic-selection-notes.json) for the actual
-inspection boundary; complete review of every positive context is not claimed.
+earlier inspection boundary and the [fresh cohort selection](../2026-10-24_387_deepseek-blind-compact-native6/config/task-selection.json)
+for the later selected contexts; complete review of every positive context is not claimed.
 
 Keep the private reviewer for bounded conservative selection, with its technical
-failure rate and scope errors visible. Next inspect four clear small and two medium
-contexts, establish fresh task-independent native harness health, then compare
-blind teacher generation methods under common Gemma limits. No teacher trajectory,
+failure rate and scope errors visible. Four clear small and two medium
+contexts now have a fresh separately recorded native health check. Their registered
+blind generation comparison387 is separate from these task-review outcomes. No teacher trajectory,
 task training qualification or Gemma improvement follows from these judgments.
