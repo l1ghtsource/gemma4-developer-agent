@@ -116,8 +116,8 @@ successful tests, and cannot instruct the reviewer or bypass a veto.
 
 The default `messages_only` requests retain their original inputs. Scope planners,
 evidence briefs, factual input/citation contracts and all decoded validators remain
-unchanged in this isolated public-input change. Local controls are synthetic; a new
-frozen official CPU proof and fresh registered comparison remain necessary. Old
+unchanged in this isolated public-input change. Local controls are synthetic; use a
+separately frozen official CPU proof before a fresh registered comparison. Old
 results stay immutable and quarantined, including the specific388 over-refusal
 where the actor's read-only test guard was absent from the critic's actual input.
 

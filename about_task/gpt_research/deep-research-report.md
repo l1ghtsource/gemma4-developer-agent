@@ -199,10 +199,18 @@ Review issues are separate: two malformed JSON briefs, a caller/callback-module
 derivation error and a specific over-refusal where the actor-visible read-only
 test guard was missing from the critic's actual input. Missing local proof is
 not automatically false standard API knowledge or private-solution disclosure.
-Next restore exact actor tool-contract context to main public reviews under an
-explicit opt-in input profile, then separately address structured-output failures
-and actor compliance. Preserve every original gate and raw quarantine. No fresh
-qualified corpus, scale readiness or Gemma improvement is established.
+The explicit opt-in public tool-contract input profile is now implemented and
+frozen as source7. Local3413 tests passed with3 skips. A new official/installed-
+serving CPU proof covers five synthetic HTTP routes and four complete critic
+context counts; no model/native/SDK/fixture calls occur. Its first fixture failed
+before HTTP on nullable content and remains preserved. A separate saved-journal
+audit corrects the producer's unsupported cost-summary root:8 synthetic requests,
+7 responses,one deliberate unknown and one deliberate uncosted negative. These
+controls are technical evidence, not semantic readiness or new training data.
+Next improve actual blind generation policy/completion and separately address
+structured-output failures under a declared common protocol. Preserve every
+original gate and raw quarantine. No fresh qualified corpus, scale readiness or
+Gemma improvement is established.
 Technical review failures and unstarted coverage are not semantic refusals. The bundled
 instruction/sampling change is not an isolated sampling ablation. Source assets for all48 and original catalog row identity
 are retained independently of the rotating publisher. No new teacher path or student
