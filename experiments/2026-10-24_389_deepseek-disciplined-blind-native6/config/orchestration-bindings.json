@@ -1,0 +1,13 @@
+{
+  "helpers": {
+    "native6_policy_protocol_v1.py": "9458af6e7e621ebcd97cede609b8dc54effd82ebe87a45f337dd97f681bb01e1",
+    "run_native6_disciplined_policy_v1.py": "672bad1c0459a5be5b9972e0f4ac50463b12f293608051d1217edb24145ddd19",
+    "launch_native6_disciplined_policy_once_v1.py": "27bef8ee481ecaaba5bbf01d0e2fe83db17126b689224492011fbcbf5cf48ab4",
+    "dispatch_native6_disciplined_policy_v1.py": "630440570935944067844884c08ee35fa269b6ceb3fb9c84780a6b7f1f65c5c5",
+    "prepare_native6_disciplined_policy_v1.py": "5cbde4479c611bdbb970c2023b51031c6a47ea0b2f95aa466810af2232d6eda1",
+    "prepare_native6_disciplined_policy_v2.py": "f9760ab24478f0f8f34d9c97e108c78a3c944987c91b1adf598997e0806345c8"
+  },
+  "readiness_gates": "Atomic child-owned receipts and parent approval before launcher/controller can call model/native paths. Actual UID/starttick/argv/executable checked. No additional actor tool, solver command executor or observation callback.",
+  "original_preparer_failure_sha256": "162e11aadefbc4f3cf534611683e13f09693b80b1f10166808ec4f43466313f1",
+  "preparation_and_gates_do_not_establish_semantic_quality": true
+}

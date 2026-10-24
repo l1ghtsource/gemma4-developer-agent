@@ -207,8 +207,13 @@ before HTTP on nullable content and remains preserved. A separate saved-journal
 audit corrects the producer's unsupported cost-summary root:8 synthetic requests,
 7 responses,one deliberate unknown and one deliberate uncosted negative. These
 controls are technical evidence, not semantic readiness or new training data.
-Next improve actual blind generation policy/completion and separately address
-structured-output failures under a declared common protocol. Preserve every
+The next [389 comparison](../../experiments/2026-10-24_389_deepseek-disciplined-blind-native6/experiment.md)
+registers a compact versus ordered blind actor policy under common source7,
+budgeted completion and actor-tool public context. Both arms allow at most two
+fresh attempts per task, selecting the first complete budget/native source before
+quality. The original json_schema critic protocol is retained; an initial preparer
+asserting json_object failed before creating the job and is separately preserved.
+No model/native entry or improvement is claimed at registration. Preserve every
 original gate and raw quarantine. No fresh qualified corpus, scale readiness or
 Gemma improvement is established.
 Technical review failures and unstarted coverage are not semantic refusals. The bundled

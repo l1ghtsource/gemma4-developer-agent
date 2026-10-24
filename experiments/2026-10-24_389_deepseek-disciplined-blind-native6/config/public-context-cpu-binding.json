@@ -1,0 +1,16 @@
+{
+  "source7_CPU_registration_sha256": "8fead5cf180dcdf8564cb86f625e022a5f7cd454c59bb5f8c82392e7c1b8035f",
+  "completed_sha256": "26a5aea75352cd0f4c18eac09ae749269c5e85ea4de61750e02bbbeae3462cbb",
+  "saved_cost_audit_sha256": "88acc4cad2a8352ce02879295e10e54cf26bdcd33c53bb7d417bc50cf10bc801",
+  "scope": "Finite source7 public tool-contract binding, mock refusal/audit and installed context controls. Synthetic route config used json_object; it does not prove a new json_schema grammar. This study retains the pre-existing json_schema critic protocol. Added actor-tool context leaves existing output schemas/decoded validators unchanged. No schema/citation relaxation.",
+  "mock_cost": {
+    "requests": 8,
+    "responses": 7,
+    "costed": 6,
+    "unknown": 1,
+    "uncosted": 1
+  },
+  "producer_zero_cost_summary_error_preserved": true,
+  "all_labels_thinking_usage_synthetic": true,
+  "actual_model_native_fixture_calls": 0
+}

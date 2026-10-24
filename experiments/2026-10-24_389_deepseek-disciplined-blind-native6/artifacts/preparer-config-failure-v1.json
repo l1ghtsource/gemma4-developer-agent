@@ -1,0 +1,12 @@
+{
+  "at_utc": "2026-10-24T15:06:32.073012+00:00",
+  "helper_sha256": "5cbde4479c611bdbb970c2023b51031c6a47ea0b2f95aa466810af2232d6eda1",
+  "actual_exit_code": 1,
+  "error": "AssertionError: expected structured_output=json_object; actual inherited config is json_schema",
+  "boundary": "Source7 imported and pure input/config reads executed. Assertion before JOB.mkdir, registration/controller/launcher/model/native/task/fixture entry. No job output created. Preserve this attempted helper; use a separately named corrected preparer.",
+  "source_python_imported_executed": true,
+  "actual_model_native_fixture_calls": 0,
+  "original_config_changed": false,
+  "job_absent": true,
+  "not_a_controller_or_model_retry": true
+}

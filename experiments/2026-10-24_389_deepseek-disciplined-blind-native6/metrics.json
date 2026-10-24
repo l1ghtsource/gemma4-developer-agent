@@ -1,0 +1,19 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-24_389_deepseek-disciplined-blind-native6",
+  "status": "planned",
+  "incomplete": true,
+  "planned_outcomes": 12,
+  "observed_outcomes": null,
+  "source_attempts_max": 24,
+  "source_native_results": null,
+  "quality_results": null,
+  "cost": null,
+  "training_qualified_records": 0,
+  "permanent_pilot_quarantine": true,
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "decision": "pending",
+  "exact_source_audit_pending": true,
+  "whole_semantic_inspection_pending": true
+}

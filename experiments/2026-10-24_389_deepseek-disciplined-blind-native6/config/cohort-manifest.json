@@ -1,0 +1,143 @@
+{
+  "schema_version": "blind_native6_cohort_v1",
+  "config_sha256": "c1ad9e140a6c0fa880d1b6557acef85e588f4cbcc71e15a2ce718cb8746ee646",
+  "tasks_sha256": "ca0c94a87ba84e9e775970c2d933222f9489daa4b0e304ec50611cdcc85a4243",
+  "evaluator_tasks_sha256": "015f56cee0d8a7710b9b14872c49680a7f8f7e6f8a68d9e27acd95462e0690ef",
+  "ids": [
+    "scientific-python__cookie-827",
+    "ceccopierangiolieugenio__pyTermTk-655",
+    "Snowflake-Labs__mcp-38",
+    "Fatal1ty__mashumaro-290",
+    "RDFLib__rdflib-3495",
+    "DanCardin__cappa-225"
+  ],
+  "bindings": {
+    "scientific-python__cookie-827": {
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/native-evidence/scientific-python__cookie-827",
+      "original_evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/source-evidence/scientific-python__cookie-827",
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/snapshots/scientific-python__cookie-827.tgz",
+      "snapshot_sha256": "9a5fcc54e5bea621514b8db1304b3e87ef05954d344567aa84e91c178e4a5293",
+      "verification_sha256": "46a19ccf8f65355c886b26b6bd037669326e2539b9d000311ec5dbd483054116",
+      "image_id": "sha256:fd928ab71d5b015ee3e5db0087955f889cda2723c5ebd9983a645274d535c823",
+      "original_image_archive_sha256": "9fe98bc7442c7a56c6a69a20323734ce789c748b129746fe468852513dce3fd1",
+      "original_image_metadata_sha256": "9afeef90df3e9ab429e113521869f2a9f0863c8493d981d31f1edc317c69add9",
+      "relocated_image_metadata_sha256": "03d74278faf610bb6a482efa79eac9da056a9922465f45bcbb9481ffca152c40",
+      "path_only_image_relocation": true,
+      "full_image_restore_and_official_health_pending": true,
+      "evidence_hashes": {
+        "candidate.json": "420d5c08c56464b4f637a04858599c1039098310cc6bb6efb1f6021fbaea13fd",
+        "config.json": "61db73bb2ea2ff48bcf02a4e36a208eab685d32f0ccbb1bedbaeedcfaa91eb37",
+        "verification.json": "46a19ccf8f65355c886b26b6bd037669326e2539b9d000311ec5dbd483054116",
+        "issue_sources.json": "84a534d63047199724fd239ec343200a9fc2fa6e5df6f084a9cdb60b36a5a5e5",
+        "export-checks.json": "23c7cdf4c967bb980225cb8ab5ec7541cedc159e90020c3c4dd3db654bbf85d4",
+        "image-archive.json": "03d74278faf610bb6a482efa79eac9da056a9922465f45bcbb9481ffca152c40"
+      }
+    },
+    "ceccopierangiolieugenio__pyTermTk-655": {
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/native-evidence/ceccopierangiolieugenio__pyTermTk-655",
+      "original_evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/source-evidence/ceccopierangiolieugenio__pyTermTk-655",
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/snapshots/ceccopierangiolieugenio__pyTermTk-655.tgz",
+      "snapshot_sha256": "02d2c77935c373d4ad95e1292ee2c64686598cc00b6934623d3bcd187d53bf42",
+      "verification_sha256": "e881b1b7fb67ee2004377e945a5255ee65ccc95c78b7a2e97ebdf92410d882e6",
+      "image_id": "sha256:ac42f28b19e374d00d61499ac576bd437ad56d970a3332c72b54cc7bc65b98aa",
+      "original_image_archive_sha256": "a6cc5a9e62870f09a8fa932f14eb70f41fab832d6eba0eb875748105f98f254c",
+      "original_image_metadata_sha256": "296827f2d5720ebdd5f2fc76fe7817a993b8277c19ff82536b16711fac8a6794",
+      "relocated_image_metadata_sha256": "5ad1ad455aaf62755c4b1f16476f8f4acc89caedea9b3e93253b2d7cc8ba4452",
+      "path_only_image_relocation": true,
+      "full_image_restore_and_official_health_pending": true,
+      "evidence_hashes": {
+        "candidate.json": "a80ab697a2567cead4beba551c0e879d72ae8dc790b68d5466020824151a876a",
+        "config.json": "675f7b6cdcb00c659d7b91aebf5567df03362f76ca743de80a68bd1d726b84d0",
+        "verification.json": "e881b1b7fb67ee2004377e945a5255ee65ccc95c78b7a2e97ebdf92410d882e6",
+        "issue_sources.json": "e95c38a954c193ace7d0974d554bbbd1b23821e4bd574cb89920cbd1a088558c",
+        "export-checks.json": "7a5e85de78d62f9da1bed09ab06232981a2df780bc35513206692d7d58ef0925",
+        "image-archive.json": "5ad1ad455aaf62755c4b1f16476f8f4acc89caedea9b3e93253b2d7cc8ba4452"
+      }
+    },
+    "Snowflake-Labs__mcp-38": {
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/native-evidence/Snowflake-Labs__mcp-38",
+      "original_evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/source-evidence/Snowflake-Labs__mcp-38",
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/snapshots/Snowflake-Labs__mcp-38.tgz",
+      "snapshot_sha256": "f9d03c62350fcb1fbe48e3d76651b23e5513f5bc1ec732e1c7864d1712aa1733",
+      "verification_sha256": "295c119c925bb969769cd97e2f9257cc3491343229c55ee406aef547447ad3f7",
+      "image_id": "sha256:269f34410fa343e01bcfddf664f4961944932f646c021178e9b6f327c251a08e",
+      "original_image_archive_sha256": "5d43315b85be49cdcf1bd6dce5501ec32c47f8a454a772999737e30d4699a6c4",
+      "original_image_metadata_sha256": "95155ab37c1e2d8e8747e9b744cc0c3abbaa6d684d7a84f180da26d8848395cf",
+      "relocated_image_metadata_sha256": "a3d6dcfcde59b3ed2a1155ab827007e2ce085ee924f5474e1da8235e9d0533fc",
+      "path_only_image_relocation": true,
+      "full_image_restore_and_official_health_pending": true,
+      "evidence_hashes": {
+        "candidate.json": "c7ab9e01ba05769f3bc7d01e236763fd01d3053fc57e6c26733af2f54a86063e",
+        "config.json": "2d54947e3e342dc62baef071f8d27539575729481374621373a20b3b23582fb1",
+        "verification.json": "295c119c925bb969769cd97e2f9257cc3491343229c55ee406aef547447ad3f7",
+        "issue_sources.json": "5bbbd0eafadccc7a0f54fcea28672699fb36fd1fa4fd7316d861ff1a31eabd18",
+        "export-checks.json": "b8bc52d0a8328a0cf2df8327f9aeafccfd50695f79b23bbd191ed94523ca4374",
+        "image-archive.json": "a3d6dcfcde59b3ed2a1155ab827007e2ce085ee924f5474e1da8235e9d0533fc"
+      }
+    },
+    "Fatal1ty__mashumaro-290": {
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/native-evidence/Fatal1ty__mashumaro-290",
+      "original_evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/source-evidence/Fatal1ty__mashumaro-290",
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/snapshots/Fatal1ty__mashumaro-290.tgz",
+      "snapshot_sha256": "e6dc519bb8d88553c61e0792b78ff1cb24b3f0ad88e002d43f36bf96e0ff9844",
+      "verification_sha256": "e6d6bdfe658119be1999fac65873a6f6a526f4032a19db4c7988e6c2d47e9cf9",
+      "image_id": "sha256:d70192ffbe02f9d11865327d44bb0606387d1afbc8203b5242f77296e4c1984a",
+      "original_image_archive_sha256": "1c8272ecb00fc5fce0af5f83b1ddf8873fe35f1eae979ae98d2e7eb856c50536",
+      "original_image_metadata_sha256": "31e6da4a7c0b911ad15f10d93bdde46c40708622cbae20227afe94b812f457b4",
+      "relocated_image_metadata_sha256": "cbd6b9fe5286a8de904eb40ef2ddfddf141e7f9eb8d692501202f59a202b21f6",
+      "path_only_image_relocation": true,
+      "full_image_restore_and_official_health_pending": true,
+      "evidence_hashes": {
+        "candidate.json": "ac36329e985890f69253fc614ba07a053cd7bcaab5ba3286218dcd677c4b73fa",
+        "config.json": "48bc9b5ad5e3e2f5098b6a84c64f2fca09b392fe143fe0fd3a459a6a4826bae6",
+        "verification.json": "e6d6bdfe658119be1999fac65873a6f6a526f4032a19db4c7988e6c2d47e9cf9",
+        "issue_sources.json": "4c331df7df9b2939d98b42216b5373ad091ae99937c121ec4fbfc90db189eb78",
+        "export-checks.json": "8725ee23d7b705146bee7a89a8754f06f68f07d384189943cc707e460e79a07d",
+        "image-archive.json": "cbd6b9fe5286a8de904eb40ef2ddfddf141e7f9eb8d692501202f59a202b21f6"
+      }
+    },
+    "RDFLib__rdflib-3495": {
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/native-evidence/RDFLib__rdflib-3495",
+      "original_evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/source-evidence/RDFLib__rdflib-3495",
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/snapshots/RDFLib__rdflib-3495.tgz",
+      "snapshot_sha256": "e2af143458617f12f0403b2d5a23543cdea20e975d77340e7cc8523ec4a69c8a",
+      "verification_sha256": "c54fe154ea98434ac87f772945909734aebcef17622b14acc318be6b7de37057",
+      "image_id": "sha256:b1adce314ea979e14ca430ad480326f3bc275ed1a571b0d8755d5aba350cc907",
+      "original_image_archive_sha256": "c1bb3f08c7479ed1c31d3e555d530ea58f7d4dfa1aecc88e869d6fa2047f08f9",
+      "original_image_metadata_sha256": "c349265e252b782fba7d29b65b4ba2182ac2703425fcb9bb0e2ac76419887247",
+      "relocated_image_metadata_sha256": "7ad4b838ae7db5e501e0ceb8bbfd62963849ec0ec68675c433757e36a823ec8a",
+      "path_only_image_relocation": true,
+      "full_image_restore_and_official_health_pending": true,
+      "evidence_hashes": {
+        "candidate.json": "37172568f57fa7c5bc4f67f04a24afbcf541ac56416a9e5e15f7f1a6d573b26a",
+        "config.json": "122a0563d8ea2bddb5cd4576c871f6c44b6cbb5ae5ea2bc1fe4992b09cb5775c",
+        "verification.json": "c54fe154ea98434ac87f772945909734aebcef17622b14acc318be6b7de37057",
+        "issue_sources.json": "01f8bb51cb2f595d3a6a083963127139f670cfa61d6ab5d69411f9bb8b9a22a6",
+        "export-checks.json": "26b5aecfd137ca10a22646fa1f0c9bc6e97bf4e615b23cfcb6d06a8b1aa490ff",
+        "image-archive.json": "7ad4b838ae7db5e501e0ceb8bbfd62963849ec0ec68675c433757e36a823ec8a"
+      }
+    },
+    "DanCardin__cappa-225": {
+      "evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/native-evidence/DanCardin__cappa-225",
+      "original_evidence": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/source-evidence/DanCardin__cappa-225",
+      "snapshot": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-admission/20261023/deepseek-v1/native-release-retained-v1/assets/snapshots/DanCardin__cappa-225.tgz",
+      "snapshot_sha256": "b86fb97f00dc7ed095b14f2fa62f51ee3b3792c72a362370e1e09d0cb0c0466b",
+      "verification_sha256": "e29dae407ca954be73f7b3517eeb3b26e649a4a96a1c7c3251a3ad2d68432415",
+      "image_id": "sha256:50db6c22bf724035d0c7d2f2e4d4f734bd859e10b5be5a380abf6261b1d27613",
+      "original_image_archive_sha256": "f17b84e054eb5160266eecaa72f7708997ccd6bdb0782301aef9e5c2e6ae4b70",
+      "original_image_metadata_sha256": "0faacbe25cdc9be36f414f28c78279840c1a9c9a22d49d895cc791713ab8c3ce",
+      "relocated_image_metadata_sha256": "353a9c8d26a827cb4882b88acda5a8933e766f6a34015fb3fe35cfcbbdfeec46",
+      "path_only_image_relocation": true,
+      "full_image_restore_and_official_health_pending": true,
+      "evidence_hashes": {
+        "candidate.json": "07337651640e5c8ac21c440f694277674878eadea313de7a419446deba7395d3",
+        "config.json": "8491c66c62bffb7821f089b026ca48f199992edb9cf3a97e5b64bc6cb5de576d",
+        "verification.json": "e29dae407ca954be73f7b3517eeb3b26e649a4a96a1c7c3251a3ad2d68432415",
+        "issue_sources.json": "51d56237b790185962b7c24db14f738db761f6e66ee9baf63b1dc0dbbd8babee",
+        "export-checks.json": "9125de1194d4eaad512d875e922888231d4f6ba4df4e3aa4f323f928269492da",
+        "image-archive.json": "353a9c8d26a827cb4882b88acda5a8933e766f6a34015fb3fe35cfcbbdfeec46"
+      }
+    }
+  },
+  "scope": "Original selected training-development issues and retained exact assets; no old model traces/answers/critic labels as inputs. Original production/test patches private evaluator-only."
+}

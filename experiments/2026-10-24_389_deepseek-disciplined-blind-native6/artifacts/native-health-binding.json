@@ -1,0 +1,7 @@
+{
+  "result_sha256": "9a866160df64c1b85cf39f77f93a60b45b342b7180123806cf1507d47c656780",
+  "native_code_unchanged_from_source5": true,
+  "prior_source4_failures_preserved": true,
+  "successful_source5_health_linked_not_reexecuted": true,
+  "new_native_health_claimed": false
+}
