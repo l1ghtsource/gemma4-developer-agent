@@ -103,7 +103,8 @@ completion including reasoning and131072 context. The finite conservative stage
 bound is twelve times(61 source +61 times7 prefix review +4 full review)=5904 calls,
 below9000. Source and quality views each have1800 wall seconds, controller21600,
 launcher controller-wait21900 and dispatcher wait22500 including600 cleanup allowance.
-The new dispatcher waits for the launcher to capture its actual return code.
+The planned dispatcher would wait for the launcher to capture its actual return
+code; the post-spawn failure below prevented that measurement.
 
 Every raw source and view permanently has accepted=false, training_qualified=false,
 no SFT export and no later promotion, even if all measured checks pass. Full factory,
@@ -113,13 +114,27 @@ generation through applicable gates; later training needs separate authority.
 
 ## Decision rule and current result
 
-Registered; no model/native comparison outcome exists yet. Before the single
-dispatch, verify actual persistent DeepSeek process UID/start/argv/executable,
-CUDA4–7, runtime, model-root identity and endpoint health. Preserve the server
-and foreign GPUs. Freeze all new inputs and wait for every dependent transfer.
+The single launcher entered at2026-10-24T12:03:44.924179Z and controller entered
+at12:03:45.196596Z. Actual persistent server identity, CUDA4–7, runtime, health and
+served-root checks passed before controller calls. The complete launcher/controller
+argv snapshot was taken after controller entry, so pre-call full-argv verification
+is not claimed. See [actual start boundary](artifacts/actual-started-boundary-v1.json).
+
+The dispatcher failed an immediate argv assertion after spawning the launcher.
+The value read at that failed check was not saved; later actual argv matched the
+registered commands. The exact cause is unestablished. Original dispatch.json
+was never created and remains absent. The launcher and controller continued;
+no helper or model run was restarted, and frozen inputs stayed unchanged. The
+lost dispatcher waiter means the actual outer launcher exit code may remain
+unknown. Preserve [the failure](artifacts/dispatcher-postspawn-failure-v1.json),
+actual controller exit/cleanup and later launcher/group absence; do not infer an
+exit code from expected source behavior. The separate guarded
+[state receipt](artifacts/deepseek-migration-state-v11.json) records this boundary.
+No complete cohort result, quality winner or usable training data is established.
 
 After all planned outcomes and actual controller/launcher exit, owned-group absence
-and empty cleanup, register a new source6 completed audit once. Reconstruct every
+and empty cleanup, register a new source6 closed-boundary audit once, preserving the unknown outer
+exit code, absent dispatch receipt and post-entry argv snapshot. Reconstruct every
 ordinary/budgeted complete and partial request, cap, native field, SDK binding,
 cost/unique ID, native preparation/JUnit/replay/mask/final and reached partial or
 complete critic causal input. An aborted cohort needs a separate actual-boundary

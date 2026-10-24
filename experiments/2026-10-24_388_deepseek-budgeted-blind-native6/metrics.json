@@ -1,7 +1,7 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-24_388_deepseek-budgeted-blind-native6",
-  "status": "registered",
+  "status": "running",
   "incomplete": true,
   "planned_outcomes": 12,
   "observed_outcomes": null,
@@ -9,5 +9,19 @@
   "quality_results": null,
   "cost": null,
   "training_qualified_records": 0,
-  "permanent_pilot_quarantine": true
+  "permanent_pilot_quarantine": true,
+  "started_at_utc": "2026-10-24T12:03:44.924179+00:00",
+  "controller_entered_at_utc": "2026-10-24T12:03:45.196596+00:00",
+  "finished_at_utc": null,
+  "decision": "pending",
+  "actual_start_boundary_sha256": "d10f30111b3533d203be3c003f942e33479ae2781f2390e1239607cf967a8807",
+  "dispatcher_postspawn_failure_sha256": "03b12c181f3b30a84bc465007200cb34c5494877e0d6bbb97afa82d42e97c4ec",
+  "original_dispatch_receipt_absent_not_reconstructed": true,
+  "full_process_argv_snapshot_after_controller_entry": true,
+  "full_argv_before_calls_claimed": false,
+  "actual_outer_launcher_exit_code": null,
+  "outer_exit_code_capture_lost": true,
+  "no_relaunch_or_input_change": true,
+  "exact_source_audit_pending": true,
+  "whole_semantic_inspection_pending": true
 }

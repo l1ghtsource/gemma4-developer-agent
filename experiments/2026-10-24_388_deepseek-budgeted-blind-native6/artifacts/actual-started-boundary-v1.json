@@ -1,0 +1,58 @@
+{
+  "schema": "native6_budgeted_actual_started_boundary_v1",
+  "observed_at_utc": "2026-10-24T12:10:49.606201+00:00",
+  "input_hashes": {
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-budgeted-comparison-v1/registration.json": "2fcca8e9695a8ef012fee8690ed09544ab856305196a20d0f8a14e775bf5bb3b",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-budgeted-comparison-v1/experiment-run.json": "d2407a41f97a6ff588d75070cf770841c0d40fc15778639c133b5cc1db09dff8",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-budgeted-comparison-v1/launcher-entered.json": "d311a39d2120db056843308c4a5310c9f757de3aebcc95fee0a8f422eeafc09b",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-budgeted-comparison-v1/controller-started.json": "3ef065c9c93c00995b055d319d7bab0afb7544790e077572be737555b5df1863",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-budgeted-comparison-v1/controller-entered.json": "76cb057b02845afd8fbb27a5578e2422332d9d80f563d03cf59924abe06b11c1",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-budgeted-comparison-v1/dispatcher-entered.json": "2e5d9a06ef57ed932166e105a9099d1d586ef38b223d7055599f3d3d1cd77107",
+    "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/native6-budgeted-comparison-v1/actual-server-prelaunch.json": "1c344a98e43ecca372da55e4e67350c5a82e15b6add0b0fbccce4c7e473aa7fc"
+  },
+  "helper_sha256": "00e89d87e27e6b374e1415175e869e874db07d5687653a36be9be74375b9d78f",
+  "one_actual_launcher_start_record": {
+    "at_utc": "2026-10-24T12:03:44.924179+00:00",
+    "pid": 912270,
+    "experiment_run_sha256": "d2407a41f97a6ff588d75070cf770841c0d40fc15778639c133b5cc1db09dff8"
+  },
+  "one_actual_controller_enter_record": {
+    "at_utc": "2026-10-24T12:03:45.196596+00:00",
+    "no_resume": true
+  },
+  "launcher": {
+    "pid": 912270,
+    "pgid": 912270,
+    "uid": 1517,
+    "start_ticks": "41285977",
+    "actual_argv": [
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+      "-B",
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/launch_native6_budgeted_once_v1.py"
+    ],
+    "actual_executable": "/data/projects/ryzhichkin/gemma4-developer-agent/third_party/tools/python312/python/bin/python3.12",
+    "alive_at_snapshot": true
+  },
+  "controller": {
+    "pid": 912272,
+    "pgid": 912272,
+    "uid": 1517,
+    "start_ticks": "41285995",
+    "actual_argv": [
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.venv-eval/bin/python",
+      "-B",
+      "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/teacher-migration/20261022/deepseek-native-v1/run_native6_budgeted_comparison_v1.py"
+    ],
+    "actual_executable": "/data/projects/ryzhichkin/gemma4-developer-agent/third_party/tools/python312/python/bin/python3.12",
+    "alive_at_snapshot": true
+  },
+  "server_prelaunch_passed_before_controller_calls": true,
+  "full_process_argv_snapshot_taken_after_controller_entry": true,
+  "full_argv_before_calls_claimed": false,
+  "original_dispatch_receipt_missing": true,
+  "dispatcher_failure_sha256": "03b12c181f3b30a84bc465007200cb34c5494877e0d6bbb97afa82d42e97c4ec",
+  "permanent_pilot_quarantine": true,
+  "training_qualified_records": 0,
+  "reader_maintained_imports": false,
+  "new_model_native_fixture_calls": 0
+}

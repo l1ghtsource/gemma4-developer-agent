@@ -179,9 +179,13 @@ nine mocked routes, five complete phase context counts, named-tool argument gram
 native parser separation, actual Gemma masks and final106107. All thoughts, usage and
 results in those controls are synthetic. A fresh matched ordinary-versus-budgeted
 [comparison388](../../experiments/2026-10-24_388_deepseek-budgeted-blind-native6/experiment.md)
-is registered on the fixed six development tasks, one fresh attempt per task-arm
-with common policy/sampling and unchanged limits. No live improvement or new usable
-data is established by the technical proof or registration.
+started once on the fixed six development tasks, one fresh attempt per task-arm
+with common policy/sampling and unchanged limits. A dispatcher assertion failed
+after spawning the launcher; actual launcher/controller identities were then
+verified and the continuing run was not restarted. The original dispatch receipt
+is absent and outer exit-code capture was lost. The experiment owns the exact
+failure and start evidence. No complete cohort improvement or new usable data is
+yet established.
 Technical review failures and unstarted coverage are not semantic refusals. The bundled
 instruction/sampling change is not an isolated sampling ablation. Source assets for all48 and original catalog row identity
 are retained independently of the rotating publisher. No new teacher path or student

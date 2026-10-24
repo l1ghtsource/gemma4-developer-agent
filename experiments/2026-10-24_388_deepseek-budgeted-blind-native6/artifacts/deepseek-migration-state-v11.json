@@ -1,0 +1,15 @@
+{
+  "at_utc": "2026-10-24T12:20:28.125000+00:00",
+  "preimage_sha256": "ef2631ba38360d68b12f4019bbd8304ea3de1e1d46f39a23618f15dfa04c4547",
+  "postimage_sha256": "14a58a2c160fcb37e20cc02592bf59b0361916d19edf82f07ddfe0c64321db27",
+  "phase": "deepseek_budgeted_blind_native6_running_dispatcher_failure_preserved_no_training",
+  "changed_root_fields": [
+    "future_guided_teaching_pipeline",
+    "independent_cpu_updated_at_utc"
+  ],
+  "all_other_root_and_historical_future_fields_unchanged": true,
+  "actual_started_boundary_sha256": "d10f30111b3533d203be3c003f942e33479ae2781f2390e1239607cf967a8807",
+  "writer_sha256": "f02c0566799a7bc77d063f2de079f13ba8d86283611c81fa9ac87f9d9d86524d",
+  "new_model_native_fixture_calls_by_writer": 0,
+  "mac_observer_state_not_overwritten": true
+}

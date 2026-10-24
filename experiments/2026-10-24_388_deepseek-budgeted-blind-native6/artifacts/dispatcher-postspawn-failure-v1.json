@@ -1,0 +1,21 @@
+{
+  "schema": "native6_budgeted_dispatcher_postspawn_failure_v1",
+  "observed_at_utc": "2026-10-24T12:10:49.606201+00:00",
+  "dispatcher_pid": 912200,
+  "helper_sha256": "bcd8002ba5e8f942977048b99a77e3533621113020c79125e1e10a73d73a3e3b",
+  "actual_observed_dispatcher_exit_code": 1,
+  "observed_error": "AssertionError at immediate post-Popen launcher /proc cmdline equality check",
+  "launcher_was_spawned_once": true,
+  "launcher_remains_running": true,
+  "controller_entered_once": true,
+  "actual_argv_at_failed_read_was_not_captured": true,
+  "current_launcher_and_controller_argv_match_registered": true,
+  "exact_cause_of_transient_mismatch_not_established": true,
+  "not_a_preentry_failure_or_model_retry": true,
+  "no_dispatch_or_launcher_rerun": true,
+  "original_dispatch_json_absent_and_not_reconstructed": true,
+  "planned_outer_wait_exit_capture_lost": true,
+  "launcher_exit_code_may_remain_unknown": true,
+  "no_source_policy_config_run_or_output_changed": true,
+  "new_model_native_fixture_calls_by_this_reader": 0
+}
