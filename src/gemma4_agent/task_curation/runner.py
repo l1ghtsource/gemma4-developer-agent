@@ -110,6 +110,7 @@ async def curate_one(
             "behavioral_contract_v5",
             "source_bound_behavioral_v6",
             "robust_source_v7",
+            "compact_repair_v8",
         ):
             stage = "specification"
             answer = await requests.call(
@@ -123,6 +124,7 @@ async def curate_one(
                 "behavioral_contract_v5",
                 "source_bound_behavioral_v6",
                 "robust_source_v7",
+                "compact_repair_v8",
             ):
                 contract = BehavioralContract.model_validate(parse_object(answer))
                 proceed = audit_behavioral_contract(contract, original["problem_statement"])
@@ -144,6 +146,7 @@ async def curate_one(
                 "behavioral_contract_v5",
                 "source_bound_behavioral_v6",
                 "robust_source_v7",
+                "compact_repair_v8",
             ):
                 stage = f"disclosure-{version}"
                 disclosure_answer = await requests.call(
@@ -160,6 +163,7 @@ async def curate_one(
                 "behavioral_contract_v5",
                 "source_bound_behavioral_v6",
                 "robust_source_v7",
+                "compact_repair_v8",
             ):
                 stage = f"test-alignment-{version}"
                 test_answer = await requests.call(
@@ -209,7 +213,7 @@ async def curate_one(
                         candidate, test_files or {}, production_bases or {}, bases or {}
                     ),
                     require_alternatives=protocol
-                    in ("source_bound_behavioral_v6", "robust_source_v7"),
+                    in ("source_bound_behavioral_v6", "robust_source_v7", "compact_repair_v8"),
                 )
             elif disclosure_answer is not None:
                 verdict = resolve_scoped_verdict(
@@ -281,7 +285,7 @@ async def curate_one(
             )
             repair = (
                 LogicalLineRepair
-                if protocol == "robust_source_v7"
+                if protocol in ("robust_source_v7", "compact_repair_v8")
                 else LineRepair
                 if protocol
                 in (
@@ -290,6 +294,7 @@ async def curate_one(
                     "behavioral_contract_v5",
                     "source_bound_behavioral_v6",
                     "robust_source_v7",
+                    "compact_repair_v8",
                 )
                 else Repair
             ).model_validate(parse_object(answer))
@@ -381,6 +386,7 @@ async def run(registration_path: Path) -> dict[str, Any]:
         "behavioral_contract_v5",
         "source_bound_behavioral_v6",
         "robust_source_v7",
+        "compact_repair_v8",
     ):
         policy_kinds.append("specification")
     if protocol in (
@@ -388,9 +394,15 @@ async def run(registration_path: Path) -> dict[str, Any]:
         "behavioral_contract_v5",
         "source_bound_behavioral_v6",
         "robust_source_v7",
+        "compact_repair_v8",
     ):
         policy_kinds.append("disclosure")
-    if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7"):
+    if protocol in (
+        "behavioral_contract_v5",
+        "source_bound_behavioral_v6",
+        "robust_source_v7",
+        "compact_repair_v8",
+    ):
         policy_kinds.append("test_alignment")
     policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])

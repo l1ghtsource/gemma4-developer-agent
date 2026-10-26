@@ -189,3 +189,14 @@ unrelated pre-existing bugs. All new wire schemas, serialization and context rou
 require frozen official/installed-serving technical proof and fresh bounded model
 controls before another pilot. Local synthetic tests do not establish reduced real
 failure rates or full-corpus readiness.
+
+The opt-in `compact_repair_v8` preserves the complete parsed `robust_source_v7`
+repair payload and serializes its JSON with compact separators. Whitespace inside
+source strings is unchanged, including indentation, line endings and literal
+punctuation. Only repair user-message serialization changes; all other messages,
+policies, schemas, semantic vetoes, sampling and budgets remain identical. The
+provider journal retains the actual compact request for lineage reconstruction.
+This reduces representation overhead without dropping evidence. Actual token counts
+still determine completion headroom and may refuse oversized tasks. It needs a new
+frozen source, exact runtime request/context proof and a bounded prospective pilot;
+size savings alone do not establish model quality or full-corpus readiness.

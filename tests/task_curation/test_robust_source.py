@@ -190,3 +190,48 @@ def test_supported_finding_requires_nonnull_evidence(context, basis):
     node = next(v for v in variants if basis in v["properties"]["basis"]["enum"])
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(None, node["properties"]["support_evidence"])
+
+
+@pytest.mark.parametrize(
+    "kind", ["specification", "disclosure", "judge", "test_alignment", "repair"]
+)
+def test_compact_profile_changes_only_repair_json_whitespace(context, kind):
+    from gemma4_agent.task_curation.protocol import validate_protocol
+
+    task, args = context
+    task["problem_statement"] += 'Preserve spaces, : separators, quotes " and Ω.\r\n'
+    args["verdict"] = {"reason": 'Literal ": " and ", " remain source data.'}
+    old = messages(kind, task, task, "policy", protocol="robust_source_v7", **args)
+    new = messages(kind, task, task, "policy", protocol="compact_repair_v8", **args)
+    assert validate_protocol("compact_repair_v8") == "compact_repair_v8"
+    assert new[0] == old[0]
+    assert json.loads(new[1]["content"]) == json.loads(old[1]["content"])
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", teacher_tokenizer="unused"
+    )
+    old_body = request_body(config, old, kind, "robust_source_v7")
+    new_body = request_body(config, new, kind, "compact_repair_v8")
+    assert new_body | {"messages": old} == old_body
+    if kind == "repair":
+        assert len(new[1]["content"]) < len(old[1]["content"])
+        assert new_body["messages"][1]["content"] == json.dumps(
+            json.loads(old[1]["content"]), ensure_ascii=False, separators=(",", ":")
+        )
+    else:
+        assert new == old
+
+
+def test_compact_profile_keeps_schema_and_reference_tamper_refusals(context):
+    task, args = context
+    request = messages("repair", task, task, "policy", protocol="compact_repair_v8", **args)
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", teacher_tokenizer="unused"
+    )
+    payload = json.loads(request[1]["content"])
+    payload["output_schema"] = {}
+    request[1]["content"] = json.dumps(payload, separators=(",", ":"))
+    with pytest.raises(TechnicalFailure, match="same supplied sources"):
+        request_body(config, request, "repair", "compact_repair_v8")
+    args["production_files"]["value.py"] = "changed"
+    with pytest.raises(TechnicalFailure, match="Reference source differs"):
+        messages("repair", task, task, "policy", protocol="compact_repair_v8", **args)

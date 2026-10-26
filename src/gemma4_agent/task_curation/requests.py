@@ -37,6 +37,8 @@ def wire_schema(
     protocol: Protocol = "quoted_thinking_v1",
     catalog: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
+    if protocol == "compact_repair_v8":
+        protocol = "robust_source_v7"
     judge = Verdict if protocol == "quoted_thinking_v1" else ReferencedVerdict
     if protocol == "scoped_contract_v4":
         judge = AlignmentVerdict
@@ -100,6 +102,9 @@ def messages(
     issue_contract: dict[str, Any] | None = None,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> list[dict[str, str]]:
+    compact_repair = protocol == "compact_repair_v8" and kind == "repair"
+    if protocol == "compact_repair_v8":
+        protocol = "robust_source_v7"
     issue_catalog = {
         "issue": {
             "kind": "issue",
@@ -163,9 +168,14 @@ def messages(
         if protocol == "robust_source_v7" and kind == "repair":
             payload = lossless_repair_sources(payload, production_files or {})
         payload["output_schema"] = wire_schema(kind, protocol, payload["candidate_evidence"])
+        content = (
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+            if compact_repair
+            else json.dumps(payload, ensure_ascii=False)
+        )
         return [
             {"role": "system", "content": policy},
-            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+            {"role": "user", "content": content},
         ]
     payload = {
         "repository": original["repo"],
@@ -211,6 +221,8 @@ def request_body(
     kind: str,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> dict[str, Any]:
+    if protocol == "compact_repair_v8":
+        protocol = "robust_source_v7"
     options = teacher_options(config, config.planner_reasoning_effort)
     schema = wire_schema(kind, protocol)
     if protocol in ("source_bound_behavioral_v6", "robust_source_v7"):
