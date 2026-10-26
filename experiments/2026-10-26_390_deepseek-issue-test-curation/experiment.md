@@ -56,8 +56,22 @@ near duplicates. No claim of clean pretraining provenance or runtime success.
 Launched once at 2026-10-26T12:59:11.569833Z on stage-h200-node2. Controller
 PID 3927988/startticks 58898618 runs official Python 3.12.15 from frozen source-v4.
 Server identity, GPU scope, health and model root were verified before calls.
-Initial finite observation: one original accepted and one technical citation refusal;
-this is not a final corpus yield. Partial/final counts belong in metrics.
+The human questioned the full rollout after technical failures. The controller
+received verified SIGINT at 13:07:07.675837Z and exited with KeyboardInterrupt/code1;
+the launcher recorded code0 after waiting. All three owned processes are absent.
+The server remains available. This is a stopped run, not completed corpus curation.
+
+Sixteen tasks started: twelve closed (five initial passes, three repaired passes,
+three technical failures and one impossible repair), four interrupted; 4,796 never
+started. Saved journals contain 29 requests, 25 unique costed responses and four
+unknown requests; 263,885 prompt and 197,131 completion tokens, including 181,128
+reported reasoning tokens. No unknown usage is imputed. This is saved boundary
+accounting, not a completed source/semantic audit or final yield estimate.
+
+Next: diagnose technical failures and improve the protocol, then register a new
+pilot of at most 50 tasks. Do not restart this full queue. Full scale requires a
+later explicit go-ahead after pilot review. Preserve old task versions and outputs.
+
 The node output is `.runtime/diagnostics/task-curation/20261026/corpus-v1/curation-v1/outputs`.
 Each result keeps original/version hashes, repair flags, edits, full judgments,
 provider journals and all known/unknown/uncosted usage. Compare initial passes and

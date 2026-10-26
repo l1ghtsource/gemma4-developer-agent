@@ -1,19 +1,31 @@
 {
-  "status": "running",
+  "status": "stopped_after_scope_correction",
   "planned": 4812,
-  "closed": null,
-  "initial_pass": null,
-  "repair_rescue": null,
-  "technical_failures": null,
+  "closed": 12,
+  "initial_pass": 5,
+  "repair_rescue": 3,
+  "technical_failures": 3,
   "native_revalidated": false,
   "training_qualified": false,
   "started_at_utc": "2026-10-26T12:59:11.569833+00:00",
   "controller_pid": 3927988,
   "controller_start_ticks": "58898618",
-  "observed_closed": 2,
-  "observed_counts": {
-    "accepted_original": 1,
-    "technical_failure": 1
+  "observation_at_utc": "2026-10-26T12:59:46.107743+00:00",
+  "started": 16,
+  "interrupted": 4,
+  "unstarted": 4796,
+  "repair_not_possible": 1,
+  "stopped_at_utc": "2026-10-26T13:07:08.418887+00:00",
+  "cost": {
+    "requests": 29,
+    "known_costed_responses": 25,
+    "unknown": 4,
+    "uncosted": 0,
+    "non_success": 0,
+    "prompt_tokens": 263885,
+    "completion_tokens": 197131,
+    "reported_reasoning_tokens_included_in_completion": 181128
   },
-  "observation_at_utc": "2026-10-26T12:59:46.107743+00:00"
+  "full_corpus_completed": false,
+  "source_semantic_audit_completed": false
 }

@@ -124,10 +124,11 @@ The human authorized restarting DeepSeek on node GPUs 4-7 for this pipeline;
 foreign GPU processes remain untouched. Earlier trajectory research below is
 historical context and does not determine the next active gate.
 [390](../../experiments/2026-10-26_390_deepseek-issue-test-curation/experiment.md)
-is running once on the frozen 4,812 deduplicated candidates from 6,975 original rows.
-Monitor the existing judge/repair/rejudge controller and audit its completed corpus;
-do not launch old trajectory comparisons. Passing exports are semantic candidates,
-with revised-test execution status explicitly unverified.
+was stopped after the human questioned a premature full queue: 12 closed tasks,
+four interrupted and 4,796 unstarted. Inspect saved technical failures, improve the
+protocol, then register a new pilot of at most 50 tasks. Do not restart the full
+queue or old trajectory comparisons. Full scale awaits an explicit later go-ahead.
+Passing exports are semantic candidates, with revised-test execution unverified.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
