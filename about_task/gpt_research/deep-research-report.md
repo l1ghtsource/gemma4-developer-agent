@@ -218,9 +218,16 @@ rationale-first, source-bound repair schemas and explicit finite edit/line budge
 all five non-repair wires remain unchanged. Local checks pass3715tests plus three
 skips, including runtime refusal and cost retention. This is an output-reliability
 hypothesis, not a demonstrated cure: strings can still contain repeated rationale.
-New source14 freezing, official/installed-decoder proof and fresh bounded controls
-are pending. No new corpus pilot or full queue; full scale requires later direct
-human authority.
+Source14 is frozen; official SDK mock calls, runtime bounds and thirteen installed
+grammar controls passed. A saved WhichLLM repair wire measures90333input/39715
+completion tokens offline. A fresh ten-call synthetic repair control completed
+without truncation and produced a valid18-line replacement, but selected review
+rejects its semantic acceptance: the tests still allow a list containing the version
+instead of the explicitly required string. Adding both missing-version error tests
+did not close that gap. Preserve the mechanical pass and semantic failure separately.
+Next work must check incorrect implementations that pass the exact current tests,
+separately from valid implementations unfairly excluded by tests. No new corpus
+pilot or full queue; full scale requires later direct human authority.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
