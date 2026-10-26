@@ -1,3 +1,4 @@
+import json
 from typing import Any, Literal
 
 from pydantic import Field
@@ -33,6 +34,32 @@ class ReferencedVerdict(StrictRecord):
     original_requirements_preserved: ReferencedCheck
     requested_behaviors: list[str] = Field(min_length=1)
     unsupported_test_requirements: list[str]
+
+
+class DisclosureVerdict(StrictRecord):
+    status: Literal["pass", "fail", "uncertain"]
+    reason: str = Field(min_length=1, max_length=1600)
+    issue_evidence: EvidenceRef
+
+
+class AlignmentVerdict(StrictRecord):
+    tests_match_issue: ReferencedCheck
+    reference_patch_matches_issue: ReferencedCheck
+    original_requirements_preserved: ReferencedCheck
+    requested_behaviors: list[str] = Field(min_length=1)
+    unsupported_test_requirements: list[str]
+
+
+def resolve_scoped_verdict(
+    disclosure_answer: str, alignment_answer: str, catalog: dict[str, dict[str, Any]]
+) -> Verdict:
+    """Combine disjoint checks without changing either provider's status or reason."""
+    disclosure = DisclosureVerdict.model_validate(parse_object(disclosure_answer))
+    alignment = AlignmentVerdict.model_validate(parse_object(alignment_answer))
+    combined = alignment.model_dump() | {
+        "no_solution_disclosure": disclosure.model_dump() | {"test_evidence": None}
+    }
+    return resolve_verdict(json.dumps(combined, ensure_ascii=False), catalog)
 
 
 def evidence_catalog(

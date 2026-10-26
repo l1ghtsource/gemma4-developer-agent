@@ -92,3 +92,18 @@ This protocol adds one specification call to the existing five-call maximum, for
 at most six calls per task. It retains thinking, adaptive completion budgeting and
 the 50-task pilot ceiling. Its reliability and semantic quality require a new
 registered pilot; older passing records are unchanged.
+
+The prospective `scoped_contract_v4` separates two per-version reviews. A disclosure
+request sees only the current candidate issue and emits only its disclosure check.
+An alignment request sees original/candidate sources and the issue-only contract,
+and emits the other three checks. It cannot emit or override the disclosure status.
+The controller combines these disjoint outputs without changing either answer's
+status or reason, retaining both original provider records and answer hashes. All
+four checks and the unsupported-requirements veto are still mandatory. Original
+recipes therefore remain available for preservation comparisons but never enter
+candidate-only disclosure requests after removal. A failed disclosure can still
+receive conservative repair, followed by two fresh reviews of the new candidate.
+With the initial specification call and up to two repair rounds, the maximum is
+nine calls per task. This is a declared multi-call protocol, not independent-model
+validation or a proof against all semantic errors. Previous protocols and records
+remain frozen; this route needs its own technical and live controls before a pilot.

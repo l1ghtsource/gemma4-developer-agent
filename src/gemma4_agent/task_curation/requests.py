@@ -7,7 +7,12 @@ from typing import Any
 import httpx
 
 from gemma4_agent.task_curation.contracts import Repair, Verdict, save
-from gemma4_agent.task_curation.evidence import ReferencedVerdict, evidence_catalog
+from gemma4_agent.task_curation.evidence import (
+    AlignmentVerdict,
+    DisclosureVerdict,
+    ReferencedVerdict,
+    evidence_catalog,
+)
 from gemma4_agent.task_curation.failures import TechnicalFailure, completed_response, failure_record
 from gemma4_agent.task_curation.issue_contract import IssueContract
 from gemma4_agent.task_curation.line_repairs import LineRepair
@@ -19,10 +24,15 @@ from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_
 
 def wire_schema(kind: str, protocol: Protocol = "quoted_thinking_v1") -> dict[str, Any]:
     judge = Verdict if protocol == "quoted_thinking_v1" else ReferencedVerdict
-    repair = LineRepair if protocol == "source_contract_v3" else Repair
-    schema = {"judge": judge, "repair": repair, "specification": IssueContract}[
-        kind
-    ].model_json_schema()
+    if protocol == "scoped_contract_v4":
+        judge = AlignmentVerdict
+    repair = LineRepair if protocol in ("source_contract_v3", "scoped_contract_v4") else Repair
+    schema = {
+        "judge": judge,
+        "repair": repair,
+        "specification": IssueContract,
+        "disclosure": DisclosureVerdict,
+    }[kind].model_json_schema()
 
     def strip(value: Any) -> None:
         if isinstance(value, dict):
@@ -51,6 +61,20 @@ def messages(
     issue_contract: dict[str, Any] | None = None,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> list[dict[str, str]]:
+    if kind == "disclosure":
+        payload = {
+            "candidate_issue": [
+                [i, text]
+                for i, text in enumerate(
+                    candidate["problem_statement"].splitlines(keepends=True), 1
+                )
+            ],
+            "output_schema": wire_schema(kind, protocol),
+        }
+        return [
+            {"role": "system", "content": policy},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+        ]
     if kind == "specification":
         payload = {
             "repository": original["repo"],
@@ -78,14 +102,14 @@ def messages(
         payload["current_post_patch_test_files"] = test_files
     if protocol != "quoted_thinking_v1":
         payload["original_reference_post_patch_files"] = production_files
-        if kind == "judge" or protocol == "source_contract_v3":
+        if kind == "judge" or protocol in ("source_contract_v3", "scoped_contract_v4"):
             payload["candidate_evidence"] = {
                 key: {**source, "lines": [[i, text] for i, text in enumerate(source["lines"], 1)]}
                 for key, source in evidence_catalog(candidate, test_files).items()
             }
             for key in ("candidate_issue", "candidate_test_patch", "current_post_patch_test_files"):
                 payload.pop(key, None)
-    if protocol == "source_contract_v3":
+    if protocol in ("source_contract_v3", "scoped_contract_v4"):
         payload["original_issue_contract_before_patch_and_test_exposure"] = issue_contract
     if kind == "repair":
         payload["judge_verdict"] = verdict

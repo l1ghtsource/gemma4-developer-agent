@@ -255,8 +255,9 @@ def test_route_specifies_before_judging_and_holds_missing_context(
     assert (tmp_path / "task/final_task.json").exists() is sufficient
 
 
+@pytest.mark.parametrize("protocol", ["source_contract_v3", "scoped_contract_v4"])
 def test_full_line_repair_route_rejudges_sources_and_invalidates_labels(
-    tmp_path, monkeypatch, task, contract, verdict, repeated_file
+    tmp_path, monkeypatch, task, contract, verdict, repeated_file, protocol
 ):
     snapshot = tmp_path / "base.tar"
     with tarfile.open(snapshot, "w"):
@@ -268,6 +269,20 @@ def test_full_line_repair_route_rejudges_sources_and_invalidates_labels(
     failed["unsupported_test_requirements"] = ["Second test expects an unspecified constant"]
     proposal = repair_for([edit(5, 5, "    assert value() == 2\n")]).model_dump()
     answers = [contract, failed, proposal, verdict]
+    if protocol == "scoped_contract_v4":
+        disclosure = {
+            "status": "pass",
+            "reason": "Only the current issue was inspected",
+            "issue_evidence": {"source": "issue", "start_line": 1, "end_line": 1},
+        }
+        answers = [
+            contract,
+            disclosure,
+            {k: v for k, v in failed.items() if k != "no_solution_disclosure"},
+            proposal,
+            disclosure,
+            {k: v for k, v in verdict.items() if k != "no_solution_disclosure"},
+        ]
 
     async def respond(config, directory, request, kind, **kwargs):
         seen.append((kind, json.loads(request[1]["content"])))
@@ -288,16 +303,21 @@ def test_full_line_repair_route_rejudges_sources_and_invalidates_labels(
             },
             tmp_path / "task",
             config,
-            {"judge": "j", "repair": "r", "specification": "s"},
+            {"judge": "j", "repair": "r", "specification": "s", "disclosure": "d"},
             1,
-            "source_contract_v3",
+            protocol,
         )
     )
     assert result["status"] == "accepted_repaired"
-    assert [row[0] for row in seen] == ["specification", "judge", "repair", "judge"]
-    assert "judge_verdict" in seen[2][1]
-    assert "judge_verdict" not in seen[3][1]
-    assert seen[3][1]["original_issue_contract_before_patch_and_test_exposure"] == contract
+    filtered = [row for row in seen if row[0] != "disclosure"]
+    assert [row[0] for row in filtered] == ["specification", "judge", "repair", "judge"]
+    assert "judge_verdict" in filtered[2][1]
+    assert "judge_verdict" not in filtered[3][1]
+    assert filtered[3][1]["original_issue_contract_before_patch_and_test_exposure"] == contract
+    if protocol == "scoped_contract_v4":
+        disclosures = [row[1] for row in seen if row[0] == "disclosure"]
+        assert len(disclosures) == 2
+        assert all(set(row) == {"candidate_issue", "output_schema"} for row in disclosures)
     repaired = apply_patch(result["final_task"]["test_patch"], {})["tests/test_value.py"]
     assert repaired.endswith("    assert value() == 2\n")
     assert "FAIL_TO_PASS" not in result["final_task"]
@@ -305,3 +325,63 @@ def test_full_line_repair_route_rejudges_sources_and_invalidates_labels(
     assert result["final_task"]["patch"] == task["patch"]
     assert result["native_revalidated"] is False
     assert result["test_transition_rederivation_required"] is True
+
+
+def test_disclosure_request_contains_current_issue_only(task, contract):
+    original = {**task, "problem_statement": "PRIVATE_REMOVED_RECIPE"}
+    req = messages(
+        "disclosure",
+        original,
+        task,
+        "policy",
+        protocol="scoped_contract_v4",
+        issue_contract=contract,
+        verdict={"private": "PRIVATE_DECISION"},
+        test_files={"t": "PRIVATE_TEST"},
+        production_files={"p": "PRIVATE_GOLD"},
+    )
+    payload = json.loads(req[1]["content"])
+    assert set(payload) == {"candidate_issue", "output_schema"}
+    assert payload["candidate_issue"] == [[1, task["problem_statement"]]]
+    assert "PRIVATE_" not in req[1]["content"]
+    assert "no_solution_disclosure" not in wire_schema("judge", "scoped_contract_v4")["properties"]
+
+
+@pytest.mark.parametrize("status", ["pass", "fail", "uncertain"])
+def test_scoped_route_preserves_separate_disclosure_veto(
+    tmp_path, monkeypatch, task, contract, verdict, status
+):
+    seen = []
+    disclosure = {
+        "status": status,
+        "reason": "Synthetic candidate-only assessment",
+        "issue_evidence": {"source": "issue", "start_line": 1, "end_line": 1},
+    }
+    alignment = {k: v for k, v in verdict.items() if k != "no_solution_disclosure"}
+    answers = {"specification": contract, "disclosure": disclosure, "judge": alignment}
+
+    async def respond(config, directory, request, kind, **kwargs):
+        seen.append(kind)
+        return json.dumps(answers[kind])
+
+    monkeypatch.setattr("gemma4_agent.task_curation.requests.call", respond)
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", teacher_tokenizer="unused"
+    )
+    result = asyncio.run(
+        curate_one(
+            {"task_id": "mock", "task": task, "provenance": {}},
+            tmp_path / "task",
+            config,
+            {"judge": "j", "repair": "r", "specification": "s", "disclosure": "d"},
+            0,
+            "scoped_contract_v4",
+        )
+    )
+    assert result["status"] == ("accepted_original" if status == "pass" else "semantic_rejected")
+    assert seen == ["specification", "disclosure", "judge"]
+    assert result["versions"][0]["verdict"]["no_solution_disclosure"]["status"] == status
+    assert set(result["versions"][0]["scoped_provider_answer_sha256"]) == {
+        "disclosure",
+        "alignment",
+    }
