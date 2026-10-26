@@ -260,8 +260,15 @@ six noncoverage wires are unchanged for identical inputs. Explicit multi-case
 accounting rejects wrong-depth and overlapping roots and requires positive request
 bounds. Local checks pass3816tests plus three skips, including403curation tests and63new
 cases. Full lint, format, typing, documentation, split and pre-commit checks pass.
-No new frozen runtime proof, live control or corpus pilot has entered for this profile. Passing these finite model checks
-would not prove complete behavioral coverage.
+Source16 is frozen. The first Linux proof stopped before HTTP and serving because
+a synthetic fixture cited absent base_file_0 instead of actual base_production_0;
+its failure remains immutable. A distinct corrected proof passed both runtimes,
+14runtime cases,17installed grammar controls and six unchanged-wire checks. Explicit
+case accounting retained the intentional unknown and costed-truncation negatives.
+The saved Zotero source measures109634input and20414completion offline. Fresh
+synthetic controls have entered once with at most16calls; no corpus pilot is
+registered. Their actual closure, complete cost and selected semantic review are
+pending. Finite model checks would not prove complete behavioral coverage.
 
 
 
