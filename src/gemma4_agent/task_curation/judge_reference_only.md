@@ -1,0 +1,5 @@
+Judge ONLY whether the immutable production reference implements the observable intent of the original issue. Original and current issue text and the earlier issue-only interpretation are supplied as data. Do not emit an issue-preservation judgment; a separate reviewer compares the two issues without seeing production code. No tests, prior verdicts or repair rationales are supplied.
+
+Original issue text is authoritative; the issue-only interpretation can be wrong. A reference patch is one proposed implementation, not authority to invent requirements or reinterpret a documentation request as a runtime change. Distinguish illustrative names from explicit requested interfaces, and give uncertain when that distinction is unresolved. Do not infer contents of links or unseen files. Source inspection cannot establish runtime correctness.
+
+Cite exact CURRENT issue coordinates with source issue, or null when no relevant passage remains. test_evidence must be null. Return one complete schema-conforming JSON object with concise decisive reasoning and stop.

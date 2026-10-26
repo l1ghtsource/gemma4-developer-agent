@@ -235,3 +235,32 @@ def test_compact_profile_keeps_schema_and_reference_tamper_refusals(context):
     args["production_files"]["value.py"] = "changed"
     with pytest.raises(TechnicalFailure, match="Reference source differs"):
         messages("repair", task, task, "policy", protocol="compact_repair_v8", **args)
+
+
+@pytest.mark.parametrize(
+    "kind", ["specification", "disclosure", "judge", "test_alignment", "repair"]
+)
+def test_preserved_profile_compacts_full_sources_without_changing_parsed_data(context, kind):
+    task, args = context
+    task["problem_statement"] += 'Keep : literal, commas, "quotes", Ω and CRLF.\r\n'
+    old = messages(kind, task, task, "policy", protocol="compact_repair_v8", **args)
+    new = messages(kind, task, task, "policy", protocol="preserved_issue_v9", **args)
+    old_payload, new_payload = [json.loads(row[1]["content"]) for row in (old, new)]
+    old_schema = old_payload.pop("output_schema")
+    new_schema = new_payload.pop("output_schema")
+    assert old_payload == new_payload
+    if kind != "judge":
+        assert old_schema == new_schema
+    else:
+        assert set(new_schema["properties"]) == {"reference_patch_matches_issue"}
+    assert new[1]["content"] == json.dumps(
+        new_payload | {"output_schema": new_schema}, ensure_ascii=False, separators=(",", ":")
+    )
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", teacher_tokenizer="unused"
+    )
+    body = request_body(config, new, kind, "preserved_issue_v9")
+    assert body["response_format"]["json_schema"]["schema"] == new_schema
+    assert body["temperature"] == 0.6
+    if kind != "repair":
+        assert len(new[1]["content"]) < len(old[1]["content"])

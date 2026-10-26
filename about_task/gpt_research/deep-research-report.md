@@ -188,10 +188,11 @@ Selected review rejects scale despite fewer technical failures: a cleaned Virtuo
 issue loses an explicit atomic-replacement constraint, while the preservation judge
 checks production behavior instead of retained issue text. AgentOps version testing
 can be skipped when its helper returns no version. PyTeal removes the earlier extra
-return-type requirement. Next engineer complete-source context serialization across
-large review stages and a distinct requirement-by-requirement issue-preservation
-check, then new technical/live controls before any broader bounded pilot. No full
-queue without later direct human authorization.
+return-type requirement. The new opt-in `preserved_issue_v9` is being implemented:
+compact complete-source JSON across stages and a separate issue-only preservation
+review with per-requirement coverage and an independent veto. New frozen technical
+and live controls must precede another bounded pilot; local tests do not establish
+model reliability. No full queue without later direct human authorization.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus

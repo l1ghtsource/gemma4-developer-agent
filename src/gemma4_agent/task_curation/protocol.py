@@ -11,6 +11,7 @@ Protocol = Literal[
     "source_bound_behavioral_v6",
     "robust_source_v7",
     "compact_repair_v8",
+    "preserved_issue_v9",
 ]
 
 
@@ -31,6 +32,8 @@ def validate_protocol(value: str) -> Protocol:
         return "robust_source_v7"
     if value == "compact_repair_v8":
         return "compact_repair_v8"
+    if value == "preserved_issue_v9":
+        return "preserved_issue_v9"
     raise ValueError("Unknown task curation protocol")
 
 

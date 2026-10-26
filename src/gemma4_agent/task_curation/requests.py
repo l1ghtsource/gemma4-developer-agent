@@ -25,6 +25,11 @@ from gemma4_agent.task_curation.failures import TechnicalFailure, completed_resp
 from gemma4_agent.task_curation.issue_contract import IssueContract
 from gemma4_agent.task_curation.line_repairs import LineRepair
 from gemma4_agent.task_curation.logical_repairs import LogicalLineRepair
+from gemma4_agent.task_curation.preservation import (
+    ReferenceOnlyVerdict,
+    preservation_payload,
+    preservation_schema,
+)
 from gemma4_agent.task_curation.protocol import Protocol, completion_budget
 from gemma4_agent.task_curation.robust_payload import lossless_repair_sources
 from gemma4_agent.trajectories.contracts import CollectionConfig
@@ -36,14 +41,18 @@ def wire_schema(
     kind: str,
     protocol: Protocol = "quoted_thinking_v1",
     catalog: dict[str, dict[str, Any]] | None = None,
+    requirement_count: int = 0,
 ) -> dict[str, Any]:
-    if protocol == "compact_repair_v8":
+    separate_preservation = protocol == "preserved_issue_v9"
+    if protocol in ("compact_repair_v8", "preserved_issue_v9"):
         protocol = "robust_source_v7"
     judge = Verdict if protocol == "quoted_thinking_v1" else ReferencedVerdict
     if protocol == "scoped_contract_v4":
         judge = AlignmentVerdict
     if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7"):
         judge = ReferenceVerdict
+    if separate_preservation:
+        judge = ReferenceOnlyVerdict
     repair = (
         LineRepair
         if protocol
@@ -57,17 +66,22 @@ def wire_schema(
     )
     if protocol == "robust_source_v7":
         repair = LogicalLineRepair
-    schema = {
-        "judge": judge,
-        "repair": repair,
-        "specification": BehavioralContract
-        if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7")
-        else IssueContract,
-        "test_alignment": AnalyzedTestAlignmentVerdict
-        if protocol in ("source_bound_behavioral_v6", "robust_source_v7")
-        else TestAlignmentVerdict,
-        "disclosure": DisclosureVerdict,
-    }[kind].model_json_schema()
+    schema = (
+        preservation_schema(catalog or {}, requirement_count)
+        if (separate_preservation and kind == "preservation")
+        else {
+            "judge": judge,
+            "repair": repair,
+            "specification": BehavioralContract
+            if protocol
+            in ("behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7")
+            else IssueContract,
+            "test_alignment": AnalyzedTestAlignmentVerdict
+            if protocol in ("source_bound_behavioral_v6", "robust_source_v7")
+            else TestAlignmentVerdict,
+            "disclosure": DisclosureVerdict,
+        }[kind].model_json_schema()
+    )
 
     def strip(value: Any) -> None:
         if isinstance(value, dict):
@@ -81,6 +95,8 @@ def wire_schema(
                 strip(child)
 
     strip(schema)
+    if separate_preservation and kind == "preservation":
+        return schema
     if protocol == "robust_source_v7":
         return bind_line_ranges(schema, kind, catalog or {})
     if protocol == "source_bound_behavioral_v6":
@@ -102,8 +118,11 @@ def messages(
     issue_contract: dict[str, Any] | None = None,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> list[dict[str, str]]:
-    compact_repair = protocol == "compact_repair_v8" and kind == "repair"
-    if protocol == "compact_repair_v8":
+    profile = protocol
+    compact = protocol == "preserved_issue_v9" or (
+        protocol == "compact_repair_v8" and kind == "repair"
+    )
+    if protocol in ("compact_repair_v8", "preserved_issue_v9"):
         protocol = "robust_source_v7"
     issue_catalog = {
         "issue": {
@@ -111,8 +130,30 @@ def messages(
             "lines": candidate["problem_statement"].splitlines(keepends=True),
         }
     }
-    if protocol == "robust_source_v7":
+    if protocol == "robust_source_v7" and kind != "preservation":
         policy += "\n" + Path(__file__).with_name("robust_source.md").read_text()
+
+    def serialize(payload: dict[str, Any]) -> str:
+        return (
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+            if compact
+            else json.dumps(payload, ensure_ascii=False)
+        )
+
+    if profile == "preserved_issue_v9" and kind == "preservation":
+        payload = preservation_payload(original, candidate, issue_contract)
+        payload["output_schema"] = wire_schema(
+            kind,
+            profile,
+            payload["candidate_evidence"],
+            len((issue_contract or {})["requirements"]),
+        )
+        return [
+            {"role": "system", "content": policy},
+            {"role": "user", "content": serialize(payload)},
+        ]
+    if profile == "preserved_issue_v9" and kind == "test_alignment":
+        policy += "\n" + Path(__file__).with_name("judge_test_coverage.md").read_text()
     if kind == "disclosure":
         payload = {
             "candidate_issue": [
@@ -121,13 +162,13 @@ def messages(
                     candidate["problem_statement"].splitlines(keepends=True), 1
                 )
             ],
-            "output_schema": wire_schema(kind, protocol, issue_catalog)
+            "output_schema": wire_schema(kind, profile, issue_catalog)
             if protocol == "robust_source_v7"
             else wire_schema(kind, protocol),
         }
         return [
             {"role": "system", "content": policy},
-            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+            {"role": "user", "content": serialize(payload)},
         ]
     if kind == "specification":
         payload = {
@@ -151,7 +192,7 @@ def messages(
         }
         return [
             {"role": "system", "content": policy},
-            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+            {"role": "user", "content": serialize(payload)},
         ]
     if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7"):
         payload = behavioral_payload(
@@ -167,12 +208,8 @@ def messages(
         )
         if protocol == "robust_source_v7" and kind == "repair":
             payload = lossless_repair_sources(payload, production_files or {})
-        payload["output_schema"] = wire_schema(kind, protocol, payload["candidate_evidence"])
-        content = (
-            json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-            if compact_repair
-            else json.dumps(payload, ensure_ascii=False)
-        )
+        payload["output_schema"] = wire_schema(kind, profile, payload["candidate_evidence"])
+        content = serialize(payload)
         return [
             {"role": "system", "content": policy},
             {"role": "user", "content": content},
@@ -204,7 +241,7 @@ def messages(
         payload["judge_verdict"] = verdict
     return [
         {"role": "system", "content": policy},
-        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+        {"role": "user", "content": serialize(payload)},
     ]
 
 
@@ -221,17 +258,23 @@ def request_body(
     kind: str,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> dict[str, Any]:
-    if protocol == "compact_repair_v8":
+    profile = protocol
+    if protocol in ("compact_repair_v8", "preserved_issue_v9"):
         protocol = "robust_source_v7"
     options = teacher_options(config, config.planner_reasoning_effort)
-    schema = wire_schema(kind, protocol)
+    schema = wire_schema(kind, profile)
     if protocol in ("source_bound_behavioral_v6", "robust_source_v7"):
         payload = json.loads(request[1]["content"])
         catalog = payload.get("candidate_evidence")
         if protocol == "robust_source_v7" and kind in ("disclosure", "specification"):
             field = "candidate_issue" if kind == "disclosure" else "original_issue"
             catalog = {"issue": {"kind": "issue", "lines": payload[field]}}
-        schema = wire_schema(kind, protocol, catalog)
+        schema = wire_schema(
+            kind,
+            profile,
+            catalog,
+            len(payload.get("original_issue_only_interpretation", {}).get("requirements", [])),
+        )
         if payload["output_schema"] != schema:
             raise TechnicalFailure(
                 "source_schema_mismatch",

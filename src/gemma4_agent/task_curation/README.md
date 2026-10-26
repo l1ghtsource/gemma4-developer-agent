@@ -200,3 +200,26 @@ This reduces representation overhead without dropping evidence. Actual token cou
 still determine completion headroom and may refuse oversized tasks. It needs a new
 frozen source, exact runtime request/context proof and a bounded prospective pilot;
 size savings alone do not establish model quality or full-corpus readiness.
+
+The opt-in `preserved_issue_v9` compacts JSON for every stage while retaining the
+complete parsed payload and source strings. Reference review now emits only its
+reference-consistency check. A separate preservation review sees original and
+current issue text and the fallible issue-only interpretation; it receives no
+production patch, tests, previous judgment or repair rationale. Each extracted
+requirement must be assessed exactly once with its original coordinates. Preserved
+items need current-issue evidence. Missing, changed, uncertain, additional missing
+or unassessed requirements veto acceptance even when the overall model flag says
+pass. An interpretation may be classified as an implementation hint with original
+text support; this classification remains a model judgment, not proven truth.
+
+The raw independent answers, their hashes, the preservation findings and its
+separate deterministic gate are retained. Repair sees all failed checks and the
+preservation findings, but fresh reviews see only the new source version. The test
+review policy also asks about conditional core assertions and mock assumptions
+that can miss valid alternative layouts. Existing unsupported-requirement and
+counterexample vetoes remain mandatory. With two repair rounds the bound is one
+specification plus three sets of four reviews plus two repairs: fifteen calls per
+task. The 50-task pilot ceiling, thinking, adaptive budgets and no-retry policy are
+unchanged. New frozen official/serving schema and context proof and bounded live
+controls are required before a new pilot. Historical profiles and outputs retain
+their original behavior; no previously rejected record is promoted.

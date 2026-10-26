@@ -303,14 +303,22 @@ def test_reference_schema_cannot_override_test_review(answers, sources):
         "source_bound_behavioral_v6",
         "robust_source_v7",
         "compact_repair_v8",
+        "preserved_issue_v9",
     ],
 )
 @pytest.mark.parametrize("repair", [False, True])
 def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
     tmp_path, monkeypatch, sources, answers, repair, protocol
 ):
-    if protocol in ("source_bound_behavioral_v6", "robust_source_v7", "compact_repair_v8"):
+    if protocol in (
+        "source_bound_behavioral_v6",
+        "robust_source_v7",
+        "compact_repair_v8",
+        "preserved_issue_v9",
+    ):
         add_alternative(answers)
+    if protocol == "preserved_issue_v9":
+        add_preservation(answers)
     task, _tests = sources
     snapshot = tmp_path / "base.tar"
     with tarfile.open(snapshot, "w"):
@@ -326,7 +334,7 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
                 "end_line": 2,
                 **(
                     {"new_lines": ["    assert label() == 'expected'"]}
-                    if protocol in ("robust_source_v7", "compact_repair_v8")
+                    if protocol in ("robust_source_v7", "compact_repair_v8", "preserved_issue_v9")
                     else {"new": "    assert label() == 'expected'\n"}
                 ),
                 "reason": "Use the requested behavior",
@@ -360,16 +368,28 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
             config,
             {
                 key: key
-                for key in ["specification", "disclosure", "test_alignment", "judge", "repair"]
+                for key in [
+                    "specification",
+                    "disclosure",
+                    "test_alignment",
+                    "judge",
+                    "repair",
+                    "preservation",
+                ]
             },
             int(repair),
             protocol,
         )
     )
     assert result["status"] == ("accepted_repaired" if repair else "accepted_original")
-    expected = ["specification", "disclosure", "test_alignment", "judge"]
-    assert [kind for kind, _ in calls] == expected + (
-        ["repair", "disclosure", "test_alignment", "judge"] if repair else []
+    reviews = [
+        "disclosure",
+        *(["preservation"] if protocol == "preserved_issue_v9" else []),
+        "test_alignment",
+        "judge",
+    ]
+    assert [kind for kind, _ in calls] == ["specification", *reviews] + (
+        ["repair", *reviews] if repair else []
     )
     for kind, payload in calls:
         if kind != "repair":
@@ -380,7 +400,7 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
         "disclosure",
         "test_alignment",
         "reference",
-    }
+    } | ({"preservation"} if protocol == "preserved_issue_v9" else set())
     assert result["final_task"]["patch"] == task["patch"]
     assert result["training_qualified"] is False
     assert result["native_revalidated"] is False
@@ -398,6 +418,7 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
         "source_bound_behavioral_v6",
         "robust_source_v7",
         "compact_repair_v8",
+        "preserved_issue_v9",
     ],
 )
 @pytest.mark.parametrize(
@@ -406,8 +427,15 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
 def test_http_route_keeps_thinking_failures_and_all_costs(
     tmp_path, monkeypatch, sources, answers, boundary, protocol
 ):
-    if protocol in ("source_bound_behavioral_v6", "robust_source_v7", "compact_repair_v8"):
+    if protocol in (
+        "source_bound_behavioral_v6",
+        "robust_source_v7",
+        "compact_repair_v8",
+        "preserved_issue_v9",
+    ):
         add_alternative(answers)
+    if protocol == "preserved_issue_v9":
+        add_preservation(answers)
     task, _tests = sources
     snapshot = tmp_path / "base.tar"
     with tarfile.open(snapshot, "w"):
@@ -430,7 +458,12 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
         body = json.loads(request.content)
         kind = body["response_format"]["json_schema"]["name"].removeprefix("task_curation_")
         seen.append(kind)
-        if protocol in ("source_bound_behavioral_v6", "robust_source_v7", "compact_repair_v8"):
+        if protocol in (
+            "source_bound_behavioral_v6",
+            "robust_source_v7",
+            "compact_repair_v8",
+            "preserved_issue_v9",
+        ):
             assert (
                 body["response_format"]["json_schema"]["schema"]
                 == json.loads(body["messages"][1]["content"])["output_schema"]
@@ -438,7 +471,13 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
             jsonschema.validate(answers[kind], body["response_format"]["json_schema"]["schema"])
         assert body["temperature"] == (
             0.6
-            if protocol in ("source_bound_behavioral_v6", "robust_source_v7", "compact_repair_v8")
+            if protocol
+            in (
+                "source_bound_behavioral_v6",
+                "robust_source_v7",
+                "compact_repair_v8",
+                "preserved_issue_v9",
+            )
             else 0.1
         )
         assert body["max_tokens"] == 65536
@@ -531,7 +570,9 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
     assert result["training_qualified"] is False
     if boundary == "length":
         assert result["technical_failure"]["code"] == "output_truncated"
-        assert result["cost"]["completion_tokens"] == 65736
+        assert result["cost"]["completion_tokens"] == 65736 + (
+            100 if protocol == "preserved_issue_v9" else 0
+        )
 
 
 def add_alternative(answers, flags=(True, True, False)):
@@ -652,3 +693,92 @@ def test_prompt_schema_and_actual_decoding_schema_must_match(answers, sources):
     )
     with pytest.raises(TechnicalFailure, match="same supplied sources"):
         request_body(config, request, "test_alignment", "source_bound_behavioral_v6")
+
+
+def add_preservation(answers):
+    check = answers["judge"].pop("original_requirements_preserved")
+    answers["preservation"] = {
+        "original_requirements_preserved": check,
+        "requirement_findings": [
+            {
+                "requirement_index": 0,
+                "disposition": "preserved",
+                "original_evidence": ref("original_issue"),
+                "candidate_evidence": ref(),
+                "reason": "The requested label remains explicit",
+            }
+        ],
+        "additional_findings": [],
+        "unassessed_original_requirements": [],
+    }
+
+
+def test_separate_missing_preservation_blocks_pass_and_reaches_repair(
+    tmp_path, monkeypatch, sources, answers
+):
+    add_alternative(answers)
+    add_preservation(answers)
+    answers["preservation"]["requirement_findings"][0].update(
+        disposition="missing", candidate_evidence=None
+    )
+    task, _ = sources
+    snapshot = tmp_path / "snapshot.tar"
+    with tarfile.open(snapshot, "w"):
+        pass
+    seen = []
+
+    async def respond(config, directory, request, kind, **kwargs):
+        payload = json.loads(request[1]["content"])
+        seen.append(kind)
+        if kind == "repair":
+            assert payload["judge_verdict"]["preservation_gate_passed"] is False
+            assert (
+                payload["judge_verdict"]["preservation_review"]["requirement_findings"][0][
+                    "disposition"
+                ]
+                == "missing"
+            )
+            return json.dumps(
+                {
+                    "possible": False,
+                    "issue_replacement": None,
+                    "test_edits": [],
+                    "explanation": "Cannot restore from supplied context",
+                }
+            )
+        return json.dumps(answers[kind])
+
+    monkeypatch.setattr("gemma4_agent.task_curation.requests.call", respond)
+    result = asyncio.run(
+        curate_one(
+            {
+                "task_id": "synthetic",
+                "task": task,
+                "provenance": {},
+                "snapshot": str(snapshot),
+                "snapshot_sha256": sha_file(snapshot),
+            },
+            tmp_path / "task",
+            CollectionConfig(
+                docker_host="unused", gemma_tokenizer="unused", teacher_tokenizer="unused"
+            ),
+            {kind: kind for kind in [*answers, "repair"]},
+            1,
+            "preserved_issue_v9",
+        )
+    )
+    assert result["status"] == "repair_not_possible"
+    assert result["judge_passed"] is False
+    assert result["versions"][0]["passed"] is False
+    assert (
+        result["versions"][0]["preservation_review"]["original_requirements_preserved"]["status"]
+        == "pass"
+    )
+    assert seen == [
+        "specification",
+        "disclosure",
+        "preservation",
+        "test_alignment",
+        "judge",
+        "repair",
+    ]
