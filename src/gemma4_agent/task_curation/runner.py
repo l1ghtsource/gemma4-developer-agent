@@ -13,6 +13,7 @@ from gemma4_agent.task_curation.contracts import (
     audit_verdict,
     identity,
     parse_object,
+    read_jsonl,
     save,
     sha_file,
 )
@@ -181,9 +182,7 @@ async def run(registration_path: Path) -> dict[str, Any]:
         output / "started.json",
         {"at_utc": now(), "pid": os.getpid(), "registration_sha256": sha_file(registration_path)},
     )
-    entries = [
-        json.loads(line) for line in Path(registration["candidates"]).read_text().splitlines()
-    ]
+    entries = read_jsonl(Path(registration["candidates"]))
     if [e["task_id"] for e in entries] != registration["task_ids"]:
         raise ValueError("Task order differs from registration")
     if len({e["task_id"] for e in entries}) != len(entries):

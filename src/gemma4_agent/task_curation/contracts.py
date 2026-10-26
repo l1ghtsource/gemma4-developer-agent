@@ -109,3 +109,8 @@ def audit_verdict(
             "original_requirements_preserved",
         ]
     )
+
+
+def read_jsonl(path: Path) -> list[dict[str, Any]]:
+    with path.open() as stream:
+        return [parse_object(line) for line in stream if line.strip()]

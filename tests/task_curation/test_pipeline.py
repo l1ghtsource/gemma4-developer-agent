@@ -396,3 +396,12 @@ def test_citation_binds_exact_supplied_file_without_joining_sources():
     )
     with pytest.raises(ValueError, match="Test citation"):
         audit_verdict(verdict, "first", "", {"a.py": "assert empty", "b.py": "assert nonempty"})
+
+
+def test_jsonl_keeps_unicode_line_separators_inside_strings(tmp_path):
+    from gemma4_agent.task_curation.contracts import read_jsonl
+
+    rows = [{"issue": "a\u2028b\u2029c\x85d"}, {"issue": "next"}]
+    path = tmp_path / "rows.jsonl"
+    path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+    assert read_jsonl(path) == rows
