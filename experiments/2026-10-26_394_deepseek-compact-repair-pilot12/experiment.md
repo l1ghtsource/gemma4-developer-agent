@@ -50,4 +50,10 @@ No old repair, acceptance promotion, trajectories, training or task execution.
 
 ## Result
 
-Registered; no model outcomes yet. Full scale requires later direct human approval.
+Entered once at2026-10-26T17:22:07.525930Z after the actual persistent-server identity,
+GPU assignment, health and served-root checks. Owner189264/controller189271 are
+bound by saved process start ticks. No final outcomes yet. Full scale requires later
+direct human approval. A status writer failed before mutation because it expected an
+absolute owner interpreter argument; the actual relative invocation resolves to the
+registered official interpreter. The failure and partial mirror archive are retained;
+a distinct corrected writer records the actual running state. No model retry occurred.

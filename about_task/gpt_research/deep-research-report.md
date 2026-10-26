@@ -181,7 +181,9 @@ fits both (110004/89718 input tokens,20044/40330 output headroom). The explicit
 `compact_repair_v8` profile is implemented and frozen as source11; new official and
 installed-serving controls passed, linking unchanged grammar proof. The new
 [394 pilot](../../experiments/2026-10-26_394_deepseek-compact-repair-pilot12/experiment.md)
-is registered on the same12 original tasks before launch. Retain the unresolved issue-scope/compatibility distinction in
+entered once on the same12 original tasks after runtime/source checks. Wait for actual
+closure and the new source11 audit, then inspect outcomes and repairs before choosing
+any broader bounded pilot. Retain the unresolved issue-scope/compatibility distinction in
 PyTeal and all old results. No full queue without later direct human authorization.
 
 

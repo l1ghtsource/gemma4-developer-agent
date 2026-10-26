@@ -1,10 +1,14 @@
 {
-  "status": "registered_not_started",
+  "status": "running",
   "planned": 12,
   "closed": 0,
   "counts": null,
   "cost": null,
   "full_queue_authorized": false,
   "native_revalidated": false,
-  "training_qualified": false
+  "training_qualified": false,
+  "started_at_utc": "2026-10-26T17:22:07.525930+00:00",
+  "controller_pid": 189271,
+  "controller_start_ticks": "60476255",
+  "owner_pid": 189264
 }
