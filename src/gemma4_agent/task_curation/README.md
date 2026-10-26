@@ -53,8 +53,8 @@ production files for grounded review and repair. The default quoted/thinking wir
 remains available. This is a reliability and semantic-quality hypothesis, not a
 measured improvement or authorization for a full queue.
 
-Evidence coordinates select at most 40 contiguous lines of one original candidate
-source. The controller resolves them losslessly and applies the existing citation
+Evidence coordinates select existing contiguous lines of one original candidate
+source, without an arbitrary line-count limit. The controller resolves them losslessly and applies the existing citation
 and alignment checks; invalid coordinates fail without fuzzy matching or retries.
 The raw referenced answer remains alongside the resolved verdict. No judge verdict
 or repair explanation enters a rejudge request. Production context comes from exact
@@ -70,3 +70,25 @@ headroom refuses the request without cutting evidence. The new per-call timeout
 is 3,600 seconds; old runs retain their original budgets. Semantic uncertainty
 remains a hold; valid JSON alone does not qualify
 a task. Existing passed or failed versions are not rewritten or promoted.
+
+The opt-in `source_contract_v3` adds an initial issue-only interpretation before
+exposing the model to production patches or tests. It distinguishes requested
+observable behavior from implementation hints and missing necessary context.
+An insufficient issue stops as `issue_context_insufficient`; linked pages are not
+treated as supplied content. The immutable interpretation, with original issue
+coordinates and hashes, accompanies later reviews and repairs. It is model-generated
+evidence about the specification, not an independent truth certificate; the complete
+original issue remains authoritative. Rejudges receive no previous verdict or repair
+rationale. Any nonempty list of unsupported test requirements vetoes acceptance,
+even if all four status fields say pass.
+
+Version 3 repairs identify disjoint inclusive line ranges in the current post-patch
+test files. Every range refers to the same pre-edit version, so earlier changes do
+not shift later coordinates. Repeated text elsewhere is allowed; overlapping,
+out-of-range, unchanged and unsupported-path edits fail. Provenance stores exact
+removed text and pre-edit file hashes. The derived diff must round-trip against the
+original base. These static checks do not establish test meaning or execution.
+This protocol adds one specification call to the existing five-call maximum, for
+at most six calls per task. It retains thinking, adaptive completion budgeting and
+the 50-task pilot ceiling. Its reliability and semantic quality require a new
+registered pilot; older passing records are unchanged.

@@ -118,7 +118,7 @@ def audit_verdict(
                 "Passing alignment needs both issue and test evidence",
                 check=name,
             )
-    return all(
+    return not verdict.unsupported_test_requirements and all(
         getattr(verdict, name).status == "pass"
         for name in [
             "no_solution_disclosure",

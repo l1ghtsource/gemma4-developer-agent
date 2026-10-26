@@ -9,6 +9,8 @@ import httpx
 from gemma4_agent.task_curation.contracts import Repair, Verdict, save
 from gemma4_agent.task_curation.evidence import ReferencedVerdict, evidence_catalog
 from gemma4_agent.task_curation.failures import TechnicalFailure, completed_response, failure_record
+from gemma4_agent.task_curation.issue_contract import IssueContract
+from gemma4_agent.task_curation.line_repairs import LineRepair
 from gemma4_agent.task_curation.protocol import Protocol, completion_budget
 from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
@@ -16,8 +18,11 @@ from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_
 
 
 def wire_schema(kind: str, protocol: Protocol = "quoted_thinking_v1") -> dict[str, Any]:
-    judge = ReferencedVerdict if protocol == "bounded_evidence_v2" else Verdict
-    schema = (judge if kind == "judge" else Repair).model_json_schema()
+    judge = Verdict if protocol == "quoted_thinking_v1" else ReferencedVerdict
+    repair = LineRepair if protocol == "source_contract_v3" else Repair
+    schema = {"judge": judge, "repair": repair, "specification": IssueContract}[
+        kind
+    ].model_json_schema()
 
     def strip(value: Any) -> None:
         if isinstance(value, dict):
@@ -43,8 +48,22 @@ def messages(
     verdict: dict[str, Any] | None = None,
     test_files: dict[str, str] | None = None,
     production_files: dict[str, str] | None = None,
+    issue_contract: dict[str, Any] | None = None,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> list[dict[str, str]]:
+    if kind == "specification":
+        payload = {
+            "repository": original["repo"],
+            "original_issue": [
+                [i, text]
+                for i, text in enumerate(original["problem_statement"].splitlines(keepends=True), 1)
+            ],
+            "output_schema": wire_schema(kind, protocol),
+        }
+        return [
+            {"role": "system", "content": policy},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+        ]
     payload = {
         "repository": original["repo"],
         "base_commit": original["base_commit"],
@@ -57,15 +76,17 @@ def messages(
     }
     if test_files is not None:
         payload["current_post_patch_test_files"] = test_files
-    if protocol == "bounded_evidence_v2":
+    if protocol != "quoted_thinking_v1":
         payload["original_reference_post_patch_files"] = production_files
-        if kind == "judge":
+        if kind == "judge" or protocol == "source_contract_v3":
             payload["candidate_evidence"] = {
                 key: {**source, "lines": [[i, text] for i, text in enumerate(source["lines"], 1)]}
                 for key, source in evidence_catalog(candidate, test_files).items()
             }
             for key in ("candidate_issue", "candidate_test_patch", "current_post_patch_test_files"):
                 payload.pop(key, None)
+    if protocol == "source_contract_v3":
+        payload["original_issue_contract_before_patch_and_test_exposure"] = issue_contract
     if kind == "repair":
         payload["judge_verdict"] = verdict
     return [
@@ -148,10 +169,10 @@ async def call(
             event_hooks={"request": [capture.request], "response": [capture.response]},
         )
     )
-    if protocol == "bounded_evidence_v2":
+    if protocol != "quoted_thinking_v1":
         client.timeout = httpx.Timeout(3600)
     try:
-        async with asyncio.timeout(3600 if protocol == "bounded_evidence_v2" else 1200), client:
+        async with asyncio.timeout(1200 if protocol == "quoted_thinking_v1" else 3600), client:
             response = await client.post(config.endpoint + "/chat/completions", json=body)
             response.raise_for_status()
             payload = response.json()

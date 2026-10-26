@@ -66,11 +66,10 @@ def resolve_verdict(answer: str, catalog: dict[str, dict[str, Any]]) -> Verdict:
                     source is None
                     or source["kind"] != kind
                     or not 1 <= ref.start_line <= ref.end_line <= len(source["lines"])
-                    or ref.end_line - ref.start_line >= 40
                 ):
                     raise TechnicalFailure(
                         "evidence_reference_invalid",
-                        "Evidence must select at most 40 existing lines of the correct source",
+                        "Evidence must select existing lines of the correct source",
                         check=name,
                         field=kind + "_evidence",
                         reference=ref.model_dump(),

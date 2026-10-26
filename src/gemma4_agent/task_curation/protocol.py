@@ -2,7 +2,7 @@ from typing import Literal
 
 from gemma4_agent.task_curation.failures import TechnicalFailure
 
-Protocol = Literal["quoted_thinking_v1", "bounded_evidence_v2"]
+Protocol = Literal["quoted_thinking_v1", "bounded_evidence_v2", "source_contract_v3"]
 
 
 def validate_protocol(value: str) -> Protocol:
@@ -10,6 +10,8 @@ def validate_protocol(value: str) -> Protocol:
         return "quoted_thinking_v1"
     if value == "bounded_evidence_v2":
         return "bounded_evidence_v2"
+    if value == "source_contract_v3":
+        return "source_contract_v3"
     raise ValueError("Unknown task curation protocol")
 
 
@@ -18,7 +20,7 @@ def completion_budget(prompt_tokens: int, requested: int, context: int, protocol
     available = context - prompt_tokens - 1024
     minimum = min(requested, 16384)
     if prompt_tokens < 0 or available < (
-        minimum if protocol == "bounded_evidence_v2" else requested
+        minimum if protocol != "quoted_thinking_v1" else requested
     ):
         raise TechnicalFailure(
             "context_overflow",
@@ -28,4 +30,4 @@ def completion_budget(prompt_tokens: int, requested: int, context: int, protocol
             context_cap=context,
             reserve=1024,
         )
-    return min(requested, available) if protocol == "bounded_evidence_v2" else requested
+    return min(requested, available) if protocol != "quoted_thinking_v1" else requested

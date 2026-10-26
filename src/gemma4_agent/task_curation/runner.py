@@ -20,6 +20,8 @@ from gemma4_agent.task_curation.contracts import (
 from gemma4_agent.task_curation.costs import saved_cost
 from gemma4_agent.task_curation.evidence import evidence_catalog, resolve_verdict
 from gemma4_agent.task_curation.failures import failure_record
+from gemma4_agent.task_curation.issue_contract import IssueContract, audit_issue_contract
+from gemma4_agent.task_curation.line_repairs import LineRepair, derive_line_repair
 from gemma4_agent.task_curation.patches import apply_patch, derive_repair, patch_files, read_bases
 from gemma4_agent.task_curation.protocol import Protocol, validate_protocol
 from gemma4_agent.trajectories.contracts import CollectionConfig
@@ -77,7 +79,7 @@ async def curate_one(
         bases = None
         test_files = None
     production_files = None
-    if protocol == "bounded_evidence_v2" and snapshot and Path(snapshot).exists():
+    if protocol != "quoted_thinking_v1" and snapshot and Path(snapshot).exists():
         try:
             if sha_file(Path(snapshot)) != entry["snapshot_sha256"]:
                 raise ValueError("Frozen snapshot changed")
@@ -87,7 +89,27 @@ async def curate_one(
             result["production_file_context_error"] = f"{type(exc).__name__}: {exc}"
     stage = "initialization"
     try:
-        for version in range(repair_rounds + 1):
+        issue_contract = None
+        proceed = True
+        if protocol == "source_contract_v3":
+            stage = "specification"
+            answer = await requests.call(
+                config,
+                directory / stage,
+                requests.messages(stage, original, candidate, policies[stage], protocol=protocol),
+                stage,
+                protocol=protocol,
+            )
+            contract = IssueContract.model_validate(parse_object(answer))
+            proceed = audit_issue_contract(contract, original["problem_statement"])
+            issue_contract = contract.model_dump()
+            save(directory / "issue-contract.json", issue_contract)
+            result["issue_contract_sha256"] = identity(issue_contract)
+            result["issue_contract_source_sha256"] = identity(original["problem_statement"])
+            result["issue_contract_sufficient"] = proceed
+            if not proceed:
+                result["status"] = "issue_context_insufficient"
+        for version in range(repair_rounds + 1) if proceed else []:
             stage = f"judge-{version}"
             save(directory / f"candidate-{version}.json", candidate)
             answer = await requests.call(
@@ -100,6 +122,7 @@ async def curate_one(
                     policies["judge"],
                     test_files=test_files,
                     production_files=production_files,
+                    issue_contract=issue_contract,
                     protocol=protocol,
                 ),
                 "judge",
@@ -107,7 +130,7 @@ async def curate_one(
             )
             verdict = (
                 resolve_verdict(answer, evidence_catalog(candidate, test_files))
-                if protocol == "bounded_evidence_v2"
+                if protocol != "quoted_thinking_v1"
                 else Verdict.model_validate(parse_object(answer))
             )
             passed = audit_verdict(
@@ -150,21 +173,29 @@ async def curate_one(
                     verdict=verdict.model_dump(),
                     test_files=test_files,
                     production_files=production_files,
+                    issue_contract=issue_contract,
                     protocol=protocol,
                 ),
                 "repair",
                 protocol=protocol,
             )
-            repair = Repair.model_validate(parse_object(answer))
+            repair = (LineRepair if protocol == "source_contract_v3" else Repair).model_validate(
+                parse_object(answer)
+            )
             save(directory / f"repair-proposal-{version + 1}.json", repair.model_dump())
             if not repair.possible:
                 result["status"] = "repair_not_possible"
                 break
             if repair.test_edits and bases is None:
                 raise ValueError("Cannot repair tests without exact frozen base files")
-            issue, patch, edits = derive_repair(
-                candidate["problem_statement"], candidate["test_patch"], bases or {}, repair
-            )
+            if isinstance(repair, LineRepair):
+                issue, patch, edits = derive_line_repair(
+                    candidate["problem_statement"], candidate["test_patch"], bases or {}, repair
+                )
+            else:
+                issue, patch, edits = derive_repair(
+                    candidate["problem_statement"], candidate["test_patch"], bases or {}, repair
+                )
             if issue == candidate["problem_statement"] and patch == candidate["test_patch"]:
                 result["status"] = "repair_no_change"
                 break
@@ -221,16 +252,19 @@ async def run(registration_path: Path) -> dict[str, Any]:
     if not 1 <= registration["workers"] <= 8 or not 0 <= registration["repair_rounds"] <= 2:
         raise ValueError("Unbounded worker or repair policy")
     protocol = validate_protocol(registration.get("protocol", "quoted_thinking_v1"))
-    if protocol == "bounded_evidence_v2" and len(entries) > 50:
+    if protocol != "quoted_thinking_v1" and len(entries) > 50:
         raise ValueError(
             "The new evidence protocol is restricted to a registered pilot of at most 50"
         )
     config = CollectionConfig.model_validate_json(Path(registration["config"]).read_text())
     if config.teacher_protocol != "deepseek_vllm" or config.structured_output != "json_schema":
         raise ValueError("Explicit local DeepSeek schema mode required")
-    policies = {
-        kind: Path(registration[kind + "_policy"]).read_text() for kind in ["judge", "repair"]
-    }
+    policy_kinds = (
+        ["judge", "repair", "specification"]
+        if protocol == "source_contract_v3"
+        else ["judge", "repair"]
+    )
+    policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])
     results = {}
     (output / "tasks").mkdir()

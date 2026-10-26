@@ -113,6 +113,11 @@ def derive_repair(
         changes.append(edit.model_dump())
     if not repair.test_edits:
         return updated_issue, test_patch, changes
+    return updated_issue, validated_test_patch(files, bases), changes
+
+
+def validated_test_patch(files: dict[str, str], bases: dict[str, str]) -> str:
+    """Validate edited files and construct a base-applicable patch without execution."""
     pieces = []
     for name, text in files.items():
         if not text.strip():
@@ -145,4 +150,4 @@ def derive_repair(
         raise ValueError("Repair removed the complete regression patch")
     if apply_patch(final_patch, bases) != {k: v for k, v in files.items() if v != bases.get(k, "")}:
         raise ValueError("Derived patch does not round trip")
-    return updated_issue, final_patch, changes
+    return final_patch
