@@ -177,9 +177,11 @@ judgments and the repair were read, with rationale defects explicitly retained;
 this is finite evidence, not corpus accuracy. Offline exact-input measurement shows
 source10 still cannot fit Zotero repair, although WhichLLM now fits. A separately
 registered whitespace-only compact JSON proposal preserves the parsed payload and
-fits both (110004/89718 input tokens,20044/40330 output headroom). Next implement
-that explicit request profile, freeze a new source and prove the changed wire before
-a new bounded pilot. Retain the unresolved issue-scope/compatibility distinction in
+fits both (110004/89718 input tokens,20044/40330 output headroom). The explicit
+`compact_repair_v8` profile is implemented and frozen as source11; new official and
+installed-serving controls passed, linking unchanged grammar proof. The new
+[394 pilot](../../experiments/2026-10-26_394_deepseek-compact-repair-pilot12/experiment.md)
+is registered on the same12 original tasks before launch. Retain the unresolved issue-scope/compatibility distinction in
 PyTeal and all old results. No full queue without later direct human authorization.
 
 

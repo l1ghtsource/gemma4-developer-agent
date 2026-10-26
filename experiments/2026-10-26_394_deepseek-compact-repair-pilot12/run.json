@@ -1,0 +1,84 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-26_394_deepseek-compact-repair-pilot12",
+  "phase": "C",
+  "run_type": "dataset_build",
+  "parent_exp": "2026-10-26_393_deepseek-source-bound-behavioral-pilot12",
+  "hypothesis": "Source11 explicit compact-repair profile bundles source10 logical-line repair, finite source citation ranges and required support, lossless reference source reconstruction, and whitespace-only compact repair JSON. It should reduce the six source9 technical boundaries without weakening semantic checks. Same12 original development-exposed tasks, thinking and temperature0.6; no previous answers or verdicts as model inputs. Compare all outcomes and costs to393 descriptively, not isolated component causality, paired RNG, equal consumed compute or population yield.",
+  "single_change": "Bundled logical-line repair, bounded citation ranges/required support, lossless reference representation and compact repair JSON compared with393; same original tasks/sampling/budgets, no old answers.",
+  "split_id": "cv_v2",
+  "eval_protocol": "dev",
+  "dataset_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "task_ids_sha256": "1865ec9004cb18ff204f0c7fe36233e199c5aea2c8cdc5c8e144959bf675144b",
+  "split_manifest_sha256": "1865ec9004cb18ff204f0c7fe36233e199c5aea2c8cdc5c8e144959bf675144b",
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "git_commit": "8f5fa7b916650b3c39870e3d3ff0e1795d776231",
+  "source_manifest_sha256": "11b056ea713b8350f8adecc96d1e2ef402faa53e013f3c6ac0cacfe2b86f7616",
+  "candidate_sha256": "be3aad4f4e5cabd4ef53783ab199057fa74e26de23ca38b28aad0017acdd742e",
+  "registered_at_utc": "2026-10-26T17:19:48.625903+00:00",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "task_id,version",
+  "effective_http_seed": null,
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "effective_config": {
+    "protocol": "compact_repair_v8",
+    "workers": 2,
+    "repair_rounds": 2,
+    "max_model_requests": 144,
+    "call_timeout_seconds": 3600,
+    "controller_timeout_seconds": 43200,
+    "completion_tokens_per_call_requested": 65536,
+    "minimum_context_headroom": 16384,
+    "serialization_reserve": 1024,
+    "context_tokens": 131072,
+    "temperature": 0.6,
+    "reasoning_effort": "low",
+    "thinking": true
+  },
+  "selection_rule": "All four semantic checks, unsupported/counterexample vetoes and exact evidence bindings remain. At most one technical failure among12 and no confirmed semantic false acceptance in selected source review are necessary before considering a broader bounded pilot; not sufficient for full scale. Preserve all outcomes, unknowns and costs. Inspect all results/repairs and unresolved PyTeal scope risk. Full corpus requires later direct human authority.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852"
+    },
+    {
+      "path": "src/gemma4_agent/task_curation/README.md",
+      "sha256": "2c5f7bde42aff47df29a997dc5e2719c64857b12a3b51a5503d7214261eece70"
+    }
+  ],
+  "runtime": {
+    "repository_tests_python": "3.13.13",
+    "controller_python": "3.12.15",
+    "serving_python": "3.12.11",
+    "vllm": "0.31.0",
+    "transformers": "5.17.0",
+    "torch": "2.13.0"
+  },
+  "technical_proofs": [
+    "compact-repair-cpu-v1",
+    "robust-source-cpu-v1",
+    "live-robust-source-controls-v1",
+    "live-robust-source-controls-v1/selected-review-v1"
+  ],
+  "data_runtime_execution": false,
+  "training": false,
+  "protected_holdout_excluded": true
+}
