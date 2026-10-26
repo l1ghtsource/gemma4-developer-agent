@@ -129,6 +129,10 @@ four interrupted and 4,796 unstarted. Inspect saved technical failures, improve 
 protocol, then register a new pilot of at most 50 tasks. Do not restart the full
 queue or old trajectory comparisons. Full scale awaits an explicit later go-ahead.
 Passing exports are semantic candidates, with revised-test execution unverified.
+The next bounded [391 pilot](../../experiments/2026-10-26_391_deepseek-evidence-thinking-pilot12/experiment.md)
+keeps thinking enabled and increases its answer budget, with exact source coordinates
+and complete production-source evidence. Its technical controls passed; real-task
+reliability and semantic correctness remain pending.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus

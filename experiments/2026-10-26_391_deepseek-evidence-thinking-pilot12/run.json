@@ -1,0 +1,82 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-26_391_deepseek-evidence-thinking-pilot12",
+  "phase": "C",
+  "run_type": "dataset_build",
+  "parent_exp": "2026-10-26_390_deepseek-issue-test-curation",
+  "hypothesis": "Larger thinking budget, exact source-coordinate evidence and grounded source-aware policies reduce technical failures without accepting disclosure or issue/test mismatch. Compare initial acceptance with conservative repair/rejudge yield; report three known failure regressions separately from nine new source-balanced tasks. This is a bundle and development-selected sample, not isolated causality or population yield.",
+  "single_change": "Bundled evidence-coordinate protocol, explicit disclosure rule, complete production-source context, and up to65536 thinking tokens. Initial judge-only versus conservative repair/rejudge; historical three failures are development regressions, not a matched randomized arm.",
+  "split_id": "cv_v2",
+  "eval_protocol": "dev",
+  "dataset_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "task_ids_sha256": "1865ec9004cb18ff204f0c7fe36233e199c5aea2c8cdc5c8e144959bf675144b",
+  "split_manifest_sha256": "1865ec9004cb18ff204f0c7fe36233e199c5aea2c8cdc5c8e144959bf675144b",
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "git_commit": "29882dc28f0b231a338015df73968d2f8af73fd4",
+  "source_manifest_sha256": "a883be9217728656fe504710f2fba85082be39adde6a11254351250de9466b0c",
+  "candidate_sha256": "75f842bb5f5329a60e066719d8c0b762be6b809dc8496493b91a51e9e72d0cd1",
+  "registered_at_utc": "2026-10-26T14:03:33.414818+00:00",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "task_id,version",
+  "effective_http_seed": null,
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "effective_config": {
+    "protocol": "bounded_evidence_v2",
+    "workers": 2,
+    "repair_rounds": 2,
+    "max_model_requests": 60,
+    "call_timeout_seconds": 3600,
+    "controller_timeout_seconds": 43200,
+    "completion_tokens_per_call_requested": 65536,
+    "minimum_context_headroom": 16384,
+    "serialization_reserve": 1024,
+    "context_tokens": 131072,
+    "temperature": 0.1,
+    "reasoning_effort": "low",
+    "thinking": true
+  },
+  "selection_rule": "All four semantic checks pass and exact evidence binds. Unknown/technical outcomes remain failures, never task-semantic rejects. Review every result and derived patch before advancing. Do not launch full corpus from this registration.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852"
+    },
+    {
+      "path": "src/gemma4_agent/task_curation/README.md",
+      "sha256": "63941c08f25201c99aed272108f4446975c33a7a4fde2c55f06fb57d12594b50"
+    }
+  ],
+  "runtime": {
+    "repository_tests_python": "3.13.13",
+    "controller_python": "3.12.15",
+    "serving_python": "3.12.11",
+    "vllm": "0.31.0",
+    "transformers": "5.17.0",
+    "torch": "2.13.0"
+  },
+  "technical_proofs": [
+    "evidence-thinking-cpu-v1",
+    "live-evidence-thinking-controls-v1"
+  ],
+  "data_runtime_execution": false,
+  "training": false,
+  "protected_holdout_excluded": true
+}

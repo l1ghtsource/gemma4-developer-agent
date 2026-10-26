@@ -1,0 +1,10 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-26_391_deepseek-evidence-thinking-pilot12",
+  "status": "planned",
+  "incomplete": true,
+  "derived": null,
+  "decision": "pending",
+  "started_at_utc": null,
+  "finished_at_utc": null
+}
