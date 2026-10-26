@@ -18,8 +18,10 @@ from gemma4_agent.task_curation.contracts import (
     sha_file,
 )
 from gemma4_agent.task_curation.costs import saved_cost
+from gemma4_agent.task_curation.evidence import evidence_catalog, resolve_verdict
 from gemma4_agent.task_curation.failures import failure_record
 from gemma4_agent.task_curation.patches import apply_patch, derive_repair, patch_files, read_bases
+from gemma4_agent.task_curation.protocol import Protocol, validate_protocol
 from gemma4_agent.trajectories.contracts import CollectionConfig
 
 
@@ -33,6 +35,7 @@ async def curate_one(
     config: CollectionConfig,
     policies: dict[str, str],
     repair_rounds: int,
+    protocol: Protocol = "quoted_thinking_v1",
 ) -> dict[str, Any]:
     directory.mkdir(exist_ok=False)
     original = entry["task"]
@@ -40,6 +43,7 @@ async def curate_one(
     versions = []
     result: dict[str, Any] = {
         "task_id": entry["task_id"],
+        "protocol": protocol,
         "original_row_sha256": identity(original),
         "provenance": entry["provenance"],
         "duplicate_component": entry.get("duplicate_component"),
@@ -72,6 +76,15 @@ async def curate_one(
         result["test_file_context_error"] = f"{type(exc).__name__}: {exc}"
         bases = None
         test_files = None
+    production_files = None
+    if protocol == "bounded_evidence_v2" and snapshot and Path(snapshot).exists():
+        try:
+            if sha_file(Path(snapshot)) != entry["snapshot_sha256"]:
+                raise ValueError("Frozen snapshot changed")
+            production_bases = read_bases(Path(snapshot), patch_files(original["patch"]))
+            production_files = apply_patch(original["patch"], production_bases)
+        except (ValueError, OSError, UnicodeError, EOFError) as exc:
+            result["production_file_context_error"] = f"{type(exc).__name__}: {exc}"
     stage = "initialization"
     try:
         for version in range(repair_rounds + 1):
@@ -86,10 +99,17 @@ async def curate_one(
                     candidate,
                     policies["judge"],
                     test_files=test_files,
+                    production_files=production_files,
+                    protocol=protocol,
                 ),
                 "judge",
+                protocol=protocol,
             )
-            verdict = Verdict.model_validate(parse_object(answer))
+            verdict = (
+                resolve_verdict(answer, evidence_catalog(candidate, test_files))
+                if protocol == "bounded_evidence_v2"
+                else Verdict.model_validate(parse_object(answer))
+            )
             passed = audit_verdict(
                 verdict, candidate["problem_statement"], candidate["test_patch"], test_files
             )
@@ -129,8 +149,11 @@ async def curate_one(
                     policies["repair"],
                     verdict=verdict.model_dump(),
                     test_files=test_files,
+                    production_files=production_files,
+                    protocol=protocol,
                 ),
                 "repair",
+                protocol=protocol,
             )
             repair = Repair.model_validate(parse_object(answer))
             save(directory / f"repair-proposal-{version + 1}.json", repair.model_dump())
@@ -197,6 +220,11 @@ async def run(registration_path: Path) -> dict[str, Any]:
         raise ValueError("Duplicate task IDs")
     if not 1 <= registration["workers"] <= 8 or not 0 <= registration["repair_rounds"] <= 2:
         raise ValueError("Unbounded worker or repair policy")
+    protocol = validate_protocol(registration.get("protocol", "quoted_thinking_v1"))
+    if protocol == "bounded_evidence_v2" and len(entries) > 50:
+        raise ValueError(
+            "The new evidence protocol is restricted to a registered pilot of at most 50"
+        )
     config = CollectionConfig.model_validate_json(Path(registration["config"]).read_text())
     if config.teacher_protocol != "deepseek_vllm" or config.structured_output != "json_schema":
         raise ValueError("Explicit local DeepSeek schema mode required")
@@ -215,6 +243,7 @@ async def run(registration_path: Path) -> dict[str, Any]:
                 config,
                 policies,
                 registration["repair_rounds"],
+                protocol,
             )
             results[index] = result
             with (output / "outcomes.jsonl").open("a") as stream:

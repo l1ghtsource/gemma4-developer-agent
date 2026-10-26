@@ -7,14 +7,17 @@ from typing import Any
 import httpx
 
 from gemma4_agent.task_curation.contracts import Repair, Verdict, save
+from gemma4_agent.task_curation.evidence import ReferencedVerdict, evidence_catalog
 from gemma4_agent.task_curation.failures import TechnicalFailure, completed_response, failure_record
+from gemma4_agent.task_curation.protocol import Protocol, completion_budget
 from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_request_tokens
 
 
-def wire_schema(kind: str) -> dict[str, Any]:
-    schema = (Verdict if kind == "judge" else Repair).model_json_schema()
+def wire_schema(kind: str, protocol: Protocol = "quoted_thinking_v1") -> dict[str, Any]:
+    judge = ReferencedVerdict if protocol == "bounded_evidence_v2" else Verdict
+    schema = (judge if kind == "judge" else Repair).model_json_schema()
 
     def strip(value: Any) -> None:
         if isinstance(value, dict):
@@ -39,6 +42,8 @@ def messages(
     *,
     verdict: dict[str, Any] | None = None,
     test_files: dict[str, str] | None = None,
+    production_files: dict[str, str] | None = None,
+    protocol: Protocol = "quoted_thinking_v1",
 ) -> list[dict[str, str]]:
     payload = {
         "repository": original["repo"],
@@ -48,10 +53,19 @@ def messages(
         "production_patch": original["patch"],
         "candidate_test_patch": candidate["test_patch"],
         "original_test_patch": original["test_patch"],
-        "output_schema": wire_schema(kind),
+        "output_schema": wire_schema(kind, protocol),
     }
     if test_files is not None:
         payload["current_post_patch_test_files"] = test_files
+    if protocol == "bounded_evidence_v2":
+        payload["original_reference_post_patch_files"] = production_files
+        if kind == "judge":
+            payload["candidate_evidence"] = {
+                key: {**source, "lines": [[i, text] for i, text in enumerate(source["lines"], 1)]}
+                for key, source in evidence_catalog(candidate, test_files).items()
+            }
+            for key in ("candidate_issue", "candidate_test_patch", "current_post_patch_test_files"):
+                payload.pop(key, None)
     if kind == "repair":
         payload["judge_verdict"] = verdict
     return [
@@ -68,21 +82,25 @@ def tokenizer_for(path: str) -> Any:
 
 
 def request_body(
-    config: CollectionConfig, request: list[dict[str, str]], kind: str
+    config: CollectionConfig,
+    request: list[dict[str, str]],
+    kind: str,
+    protocol: Protocol = "quoted_thinking_v1",
 ) -> dict[str, Any]:
+    options = teacher_options(config, config.planner_reasoning_effort)
     return {
         "model": config.model,
         "messages": request,
         "temperature": 0.1,
         "max_tokens": config.planner_output_tokens,
         "stream": False,
-        **teacher_options(config, config.planner_reasoning_effort),
+        **options,
         "response_format": {
             "type": "json_schema",
             "json_schema": {
                 "name": "task_curation_" + kind,
                 "strict": True,
-                "schema": wire_schema(kind),
+                "schema": wire_schema(kind, protocol),
             },
         },
     }
@@ -94,27 +112,33 @@ async def call(
     request: list[dict[str, str]],
     kind: str,
     *,
+    protocol: Protocol = "quoted_thinking_v1",
     transport: httpx.AsyncBaseTransport | None = None,
     count_tokens: Any = None,
 ) -> str:
     directory.mkdir(parents=True, exist_ok=False)
-    body = request_body(config, request, kind)
+    body = request_body(config, request, kind, protocol)
     count = (
         count_tokens(body)
         if count_tokens
         else teacher_request_tokens(config, tokenizer_for(str(config.teacher_tokenizer)), body)
     )
+    effective_cap = completion_budget(
+        count, config.planner_output_tokens, config.teacher_context_tokens, protocol
+    )
+    body["max_tokens"] = effective_cap
     save(directory / "request.json", body)
-    save(directory / "context.json", {"estimated_prompt_tokens": count})
-    if count + config.planner_output_tokens + 1024 > config.teacher_context_tokens:
-        raise TechnicalFailure(
-            "context_overflow",
-            "Whole evidence exceeds context; no truncation is allowed",
-            prompt_tokens=count,
-            output_cap=config.planner_output_tokens,
-            context_cap=config.teacher_context_tokens,
-            reserve=1024,
-        )
+    save(
+        directory / "context.json",
+        {
+            "estimated_prompt_tokens": count,
+            "requested_output_tokens": config.planner_output_tokens,
+            "effective_output_tokens": effective_cap,
+            "context_tokens": config.teacher_context_tokens,
+            "serialization_reserve": 1024,
+            "protocol": protocol,
+        },
+    )
     capture = ProviderCapture(directory)
     client = (
         teacher_client(capture, config)
@@ -124,8 +148,10 @@ async def call(
             event_hooks={"request": [capture.request], "response": [capture.response]},
         )
     )
+    if protocol == "bounded_evidence_v2":
+        client.timeout = httpx.Timeout(3600)
     try:
-        async with asyncio.timeout(1200), client:
+        async with asyncio.timeout(3600 if protocol == "bounded_evidence_v2" else 1200), client:
             response = await client.post(config.endpoint + "/chat/completions", json=body)
             response.raise_for_status()
             payload = response.json()
@@ -151,7 +177,7 @@ async def call(
     finally:
         save(directory / "usage.json", capture.summary())
     try:
-        text = completed_response(payload, capture.summary(), config.planner_output_tokens)
+        text = completed_response(payload, capture.summary(), effective_cap)
     except TechnicalFailure as exc:
         save(directory / "technical-failure.json", failure_record(exc, kind))
         raise

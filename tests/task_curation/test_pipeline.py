@@ -281,7 +281,8 @@ def test_full_repair_rejudge_route(tmp_path, monkeypatch, config, task, verdict)
         repaired,
     ]
 
-    async def fake_call(config, directory, request, kind):
+    async def fake_call(config, directory, request, kind, *, protocol="quoted_thinking_v1"):
+        assert protocol == "quoted_thinking_v1"
         calls.append((kind, json.loads(request[1]["content"])))
         return json.dumps(answers.pop(0))
 

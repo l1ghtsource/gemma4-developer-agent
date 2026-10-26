@@ -44,3 +44,29 @@ The runner refuses an existing output directory. Maximum calls are one initial
 judge plus two repair/rejudge pairs per task, with no hidden request retries. Worker
 count, source versions, IDs, policies, context and completion limits are registered
 before model calls. Completed work is never overwritten to hide failures.
+
+The opt-in `bounded_evidence_v2` protocol is restricted to registered pilots of at
+most 50 tasks. It changes a declared bundle: larger DeepSeek thinking answer budgets,
+candidate evidence line coordinates, explicit separation of original
+behavior from disclosed implementation recipes, and complete reference-patched
+production files for grounded review and repair. The default quoted/thinking wire
+remains available. This is a reliability and semantic-quality hypothesis, not a
+measured improvement or authorization for a full queue.
+
+Evidence coordinates select at most 40 contiguous lines of one original candidate
+source. The controller resolves them losslessly and applies the existing citation
+and alignment checks; invalid coordinates fail without fuzzy matching or retries.
+The raw referenced answer remains alongside the resolved verdict. No judge verdict
+or repair explanation enters a rejudge request. Production context comes from exact
+frozen base bytes plus the immutable production patch, without executing code. When
+that reconstruction is unavailable, the request declares it missing; repair must
+not invent missing API signatures. Whole context overflow remains a technical
+failure rather than silently dropping sources. Thinking controls and the pinned
+serving encoder remain unchanged. The proposed
+pilot requests up to 65,536 completion tokens including thinking. The effective
+cap is the smaller of that budget and the full 131,072 context minus the actual
+counted input and a 1,024-token reserve, with a 16,384-token minimum. Smaller
+headroom refuses the request without cutting evidence. The new per-call timeout
+is 3,600 seconds; old runs retain their original budgets. Semantic uncertainty
+remains a hold; valid JSON alone does not qualify
+a task. Existing passed or failed versions are not rewritten or promoted.
