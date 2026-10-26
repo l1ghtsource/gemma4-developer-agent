@@ -221,9 +221,14 @@ def test_coverage_is_source_only_lossless_and_wire_bound(sources, contract):
 @pytest.mark.parametrize(
     "boundary", ["pass", "gap", "repair", "unknown", "length", "malformed", "unbound"]
 )
+@pytest.mark.parametrize("profile", ["required_coverage_v12", "challenge_coverage_v13"])
 def test_full_http_coverage_route_preserves_costs_and_fresh_review(
-    tmp_path, monkeypatch, sources, answers, coverage, boundary
+    tmp_path, monkeypatch, sources, answers, coverage, boundary, profile
 ):
+    if profile == "challenge_coverage_v13":
+        from tests.task_curation.test_challenge_coverage import add_challenges
+
+        add_challenges(coverage)
     add_alternative(answers)
     add_preservation(answers)
     answers["test_coverage"] = coverage
@@ -270,9 +275,17 @@ def test_full_http_coverage_route_preserves_costs_and_fresh_review(
             coverage_calls += 1
             assert "PRIVATE_REFERENCE" not in body["messages"][1]["content"]
             if coverage_calls == 1 and boundary in ("gap", "repair", "unbound"):
-                answer["requirement_findings"][0]["properties"][0]["invalid_implementation"][
-                    "passes_all_current_tests"
-                ] = "yes"
+                prop = answer["requirement_findings"][0]["properties"][0]
+                if profile == "challenge_coverage_v13":
+                    prop["constant_from_test"] = {
+                        "applicability": "applicable",
+                        "source_evidence": [ref("test_file_0", 2, 2)],
+                        "reason": "Synthetic passing constant challenge",
+                        "candidate": deepcopy(prop["invalid_implementation"]),
+                    }
+                    prop["constant_from_test"]["candidate"]["passes_all_current_tests"] = "yes"
+                else:
+                    prop["invalid_implementation"]["passes_all_current_tests"] = "yes"
             if boundary == "unknown":
                 raise httpx.ReadTimeout("synthetic interruption", request=request)
         jsonschema.validate(answer, body["response_format"]["json_schema"]["schema"])
@@ -336,7 +349,7 @@ def test_full_http_coverage_route_preserves_costs_and_fresh_review(
             config,
             {kind: kind for kind in [*answers, "repair"]},
             int(boundary in ("repair", "unbound")),
-            "required_coverage_v12",
+            profile,
         )
     )
     assert result["status"] == {

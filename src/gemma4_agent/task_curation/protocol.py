@@ -15,6 +15,7 @@ Protocol = Literal[
     "static_repair_v10",
     "bounded_repair_v11",
     "required_coverage_v12",
+    "challenge_coverage_v13",
 ]
 
 
@@ -43,6 +44,8 @@ def validate_protocol(value: str) -> Protocol:
         return "bounded_repair_v11"
     if value == "required_coverage_v12":
         return "required_coverage_v12"
+    if value == "challenge_coverage_v13":
+        return "challenge_coverage_v13"
     raise ValueError("Unknown task curation protocol")
 
 

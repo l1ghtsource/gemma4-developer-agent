@@ -253,6 +253,16 @@ verified all16 request/provider/usage/answer records and reconstructed36296promp
 No task program ran. Next work is meaningful constant/stale-output coverage challenges
 and real-base scenario retention, plus reusable nested-case cost accounting. Preserve
 all failed controls; no new corpus pilot or full-scale clearance.
+The next opt-in challenge_coverage_v13 implementation adds distinct source-grounded
+constant-from-test, constant-from-base and ignored-dependency/effect challenges,
+plus relevant actual-base scenario coverage. Existing coverage vetoes remain and
+six noncoverage wires are unchanged for identical inputs. Explicit multi-case
+accounting rejects wrong-depth and overlapping roots and requires positive request
+bounds. Local checks pass3816tests plus three skips, including403curation tests and63new
+cases. Full lint, format, typing, documentation, split and pre-commit checks pass.
+No new frozen runtime proof, live control or corpus pilot has entered for this profile. Passing these finite model checks
+would not prove complete behavioral coverage.
+
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus

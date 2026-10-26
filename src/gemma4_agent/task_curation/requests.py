@@ -15,6 +15,7 @@ from gemma4_agent.task_curation.behavioral_contract import (
 )
 from gemma4_agent.task_curation.bound_schema import bind_evidence_schema, bind_line_ranges
 from gemma4_agent.task_curation.bounded_repairs import bounded_repair_schema
+from gemma4_agent.task_curation.challenge_coverage import challenge_schema
 from gemma4_agent.task_curation.contracts import Repair, Verdict, save
 from gemma4_agent.task_curation.coverage import coverage_schema
 from gemma4_agent.task_curation.evidence import (
@@ -45,6 +46,10 @@ def wire_schema(
     catalog: dict[str, dict[str, Any]] | None = None,
     requirement_count: int = 0,
 ) -> dict[str, Any]:
+    if protocol == "challenge_coverage_v13":
+        if kind == "test_coverage":
+            return challenge_schema(catalog or {}, requirement_count)
+        protocol = "required_coverage_v12"
     if protocol == "required_coverage_v12":
         if kind == "test_coverage":
             return coverage_schema(catalog or {}, requirement_count)
@@ -128,6 +133,30 @@ def messages(
     issue_contract: dict[str, Any] | None = None,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> list[dict[str, str]]:
+    if protocol == "challenge_coverage_v13":
+        request = messages(
+            kind,
+            original,
+            candidate,
+            policy,
+            verdict=verdict,
+            test_files=test_files,
+            production_files=production_files,
+            base_production_files=base_production_files,
+            base_test_files=base_test_files,
+            issue_contract=issue_contract,
+            protocol="required_coverage_v12",
+        )
+        if kind == "test_coverage":
+            payload = json.loads(request[1]["content"])
+            payload["output_schema"] = challenge_schema(
+                payload["candidate_evidence"], len(payload["issue_only_observable_requirements"])
+            )
+            request[0]["content"] += (
+                "\n" + Path(__file__).with_name("judge_coverage_challenges.md").read_text()
+            )
+            request[1]["content"] = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        return request
     if protocol == "required_coverage_v12":
         if kind != "test_coverage":
             protocol = "bounded_repair_v11"
@@ -318,11 +347,17 @@ def request_body(
     protocol: Protocol = "quoted_thinking_v1",
 ) -> dict[str, Any]:
     requested_profile = protocol
-    if protocol in ("static_repair_v10", "bounded_repair_v11", "required_coverage_v12"):
+    if protocol in (
+        "static_repair_v10",
+        "bounded_repair_v11",
+        "required_coverage_v12",
+        "challenge_coverage_v13",
+    ):
         protocol = "preserved_issue_v9"
     profile = (
         requested_profile
-        if requested_profile in ("bounded_repair_v11", "required_coverage_v12")
+        if requested_profile
+        in ("bounded_repair_v11", "required_coverage_v12", "challenge_coverage_v13")
         else protocol
     )
     if protocol in ("compact_repair_v8", "preserved_issue_v9"):

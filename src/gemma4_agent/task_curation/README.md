@@ -294,3 +294,30 @@ repairs: eighteen calls per task. This opt-in profile needs new frozen runtime
 schema/context proof and fresh bounded live controls before another original-task
 pilot. The corpus size, protected isolation and full-scale authorization gate stay
 unchanged.
+
+
+The opt-in `challenge_coverage_v13` extends each required property's coverage review
+with explicit constant-from-test, constant-from-base and ignored-dependency/effect
+challenges. Each family needs source-grounded applicability and a concrete trace
+when applicable. A passing invalid challenge, uncertainty or missing evidence vetoes
+admission independently of the original invalid-example check. Relevant supplied
+base scenarios also need explicit current-test coverage. Base behavior is not itself
+the specification; arbitrary historical assertions and private mechanisms are not
+required to survive. A single rejected constant does not establish input dependence.
+These finite model challenges are not execution or exhaustive correctness proofs.
+
+Only the coverage schema and policy change for identical inputs; the six other
+stage wires retain v12 bytes. Repair receives the resulting coverage findings, and
+fresh review stays source-only. All previous gates, budgets, static checks, bounded
+repairs and provenance remain active. This profile requires new frozen runtime and
+installed-schema proof plus fresh bounded live controls before a corpus pilot.
+
+For finite suites containing multiple task roots, use
+`case_costs.saved_case_costs(cases, request_bounds=...)` with explicit named roots and
+positive per-case request bounds. It rejects overlapping roots and journals at the
+wrong depth; it reports per-case and aggregate known costs, unknown responses,
+missing IDs, duplicate IDs and journal failures. `control_accounting_passed` also
+requires request bounds, complete costs, unique present IDs and successful status.
+Empty cases cannot pass those bounds. Reasoning remains included in completion.
+The historical `costs.saved_cost` remains a single-task API; its results and old
+producer artifacts are not rewritten by the multi-case API.

@@ -91,6 +91,10 @@ def bind_line_ranges(
                 )
             elif field == "support_evidence":
                 properties[field] = replace(properties[field], {"issue", "base"})
+            elif field == "source_evidence":
+                properties[field] = replace(properties[field], {"issue", "base", "test"})
+            elif field == "baseline_evidence":
+                properties[field] = replace(properties[field], {"base"})
     finding = definitions.get("AnalyzedTestRequirement")
     if finding is not None:
         variants = []
