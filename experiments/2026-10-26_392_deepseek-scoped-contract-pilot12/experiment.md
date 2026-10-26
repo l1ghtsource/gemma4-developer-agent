@@ -35,8 +35,9 @@ including2,349reported reasoning. Synthetic controls do not prove corpus quality
 
 ## Result
 
-Registered, not launched at creation. Inspect actual saved controller and outputs
-for later progress. Audit every cost/request/derived version after closure and
+Launched once at2026-10-26T14:50:12.264278Z, controller4086460/start59564728,
+owner4086458. Server identity and inputs passed prelaunch checks. Inspect actual
+saved exits and outputs for later progress. Audit every cost/request/derived version after closure and
 review all outcomes and repairs before choosing the next bounded test. Full4812
 processing is not authorized. Semantic exports remain unverified by execution;
 changed test labels require remeasurement. No trajectories or training.

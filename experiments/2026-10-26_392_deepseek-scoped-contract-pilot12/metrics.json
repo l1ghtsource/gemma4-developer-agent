@@ -1,10 +1,10 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-26_392_deepseek-scoped-contract-pilot12",
-  "status": "planned",
+  "status": "running",
   "incomplete": true,
   "derived": null,
   "decision": "pending",
-  "started_at_utc": null,
+  "started_at_utc": "2026-10-26T14:50:12.264278Z",
   "finished_at_utc": null
 }
