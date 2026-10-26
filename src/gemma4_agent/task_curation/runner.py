@@ -1,0 +1,269 @@
+import asyncio
+import json
+import os
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from gemma4_agent.task_curation import requests
+from gemma4_agent.task_curation.contracts import (
+    Repair,
+    Verdict,
+    audit_verdict,
+    identity,
+    parse_object,
+    save,
+    sha_file,
+)
+from gemma4_agent.task_curation.costs import saved_cost
+from gemma4_agent.task_curation.patches import apply_patch, derive_repair, patch_files, read_bases
+from gemma4_agent.trajectories.contracts import CollectionConfig
+
+
+def now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+async def curate_one(
+    entry: dict[str, Any],
+    directory: Path,
+    config: CollectionConfig,
+    policies: dict[str, str],
+    repair_rounds: int,
+) -> dict[str, Any]:
+    directory.mkdir(exist_ok=False)
+    original = entry["task"]
+    candidate = dict(original)
+    versions = []
+    result: dict[str, Any] = {
+        "task_id": entry["task_id"],
+        "original_row_sha256": identity(original),
+        "provenance": entry["provenance"],
+        "duplicate_component": entry.get("duplicate_component"),
+        "aliases": entry.get("aliases", []),
+        "original_transition_labels": {
+            k: original.get(k) for k in ["FAIL_TO_PASS", "PASS_TO_PASS"]
+        },
+        "repaired": False,
+        "issue_repaired": False,
+        "tests_repaired": False,
+        "judge_passed": False,
+        "status": "pending",
+        "native_revalidated": False,
+        "training_qualified": False,
+        "versions": versions,
+        "started_at_utc": now(),
+    }
+    bases = None
+    test_files = None
+    snapshot = entry.get("snapshot")
+    try:
+        if snapshot and Path(snapshot).exists():
+            if sha_file(Path(snapshot)) != entry["snapshot_sha256"]:
+                raise ValueError("Frozen snapshot changed")
+            bases = read_bases(Path(snapshot), patch_files(original["test_patch"]))
+            test_files = apply_patch(original["test_patch"], bases)
+        else:
+            result["test_file_context_unavailable"] = True
+    except (ValueError, OSError, UnicodeError, EOFError) as exc:
+        result["test_file_context_error"] = f"{type(exc).__name__}: {exc}"
+        bases = None
+        test_files = None
+    try:
+        for version in range(repair_rounds + 1):
+            save(directory / f"candidate-{version}.json", candidate)
+            answer = await requests.call(
+                config,
+                directory / f"judge-{version}",
+                requests.messages(
+                    "judge",
+                    original,
+                    candidate,
+                    policies["judge"],
+                    test_files=test_files,
+                ),
+                "judge",
+            )
+            verdict = Verdict.model_validate(parse_object(answer))
+            passed = audit_verdict(
+                verdict, candidate["problem_statement"], candidate["test_patch"], test_files
+            )
+            versions.append(
+                {
+                    "version": version,
+                    "candidate_sha256": identity(candidate),
+                    "verdict": verdict.model_dump(),
+                    "passed": passed,
+                }
+            )
+            save(directory / f"verdict-{version}.json", versions[-1])
+            if passed:
+                result.update(
+                    judge_passed=True,
+                    status="accepted_repaired" if version else "accepted_original",
+                )
+                result["final_task"] = dict(candidate)
+                if result["tests_repaired"]:
+                    for key in ["FAIL_TO_PASS", "PASS_TO_PASS"]:
+                        result["final_task"].pop(key, None)
+                    result["test_transition_rederivation_required"] = True
+                save(directory / "final_task.json", result["final_task"])
+                result["final_task_sha256"] = identity(result["final_task"])
+                break
+            if version == repair_rounds:
+                result["status"] = "semantic_rejected"
+                break
+            answer = await requests.call(
+                config,
+                directory / f"repair-{version + 1}",
+                requests.messages(
+                    "repair",
+                    original,
+                    candidate,
+                    policies["repair"],
+                    verdict=verdict.model_dump(),
+                    test_files=test_files,
+                ),
+                "repair",
+            )
+            repair = Repair.model_validate(parse_object(answer))
+            save(directory / f"repair-proposal-{version + 1}.json", repair.model_dump())
+            if not repair.possible:
+                result["status"] = "repair_not_possible"
+                break
+            if repair.test_edits and bases is None:
+                raise ValueError("Cannot repair tests without exact frozen base files")
+            issue, patch, edits = derive_repair(
+                candidate["problem_statement"], candidate["test_patch"], bases or {}, repair
+            )
+            if issue == candidate["problem_statement"] and patch == candidate["test_patch"]:
+                result["status"] = "repair_no_change"
+                break
+            if patch != candidate["test_patch"]:
+                test_files = apply_patch(patch, bases or {})
+            candidate = {**candidate, "problem_statement": issue, "test_patch": patch}
+            # Original test IDs/results are provenance, not verified labels for revised tests.
+            result.update(
+                repaired=True,
+                issue_repaired=issue != original["problem_statement"],
+                tests_repaired=patch != original["test_patch"],
+            )
+            save(
+                directory / f"changes-{version + 1}.json",
+                {
+                    "issue_before": versions[-1]["candidate_sha256"],
+                    "test_edits": edits,
+                    "explanation": repair.explanation,
+                    "after_sha256": identity(candidate),
+                },
+            )
+        result["execution_revalidation_required"] = result["tests_repaired"]
+        result["native_status"] = "not_run_for_this_corpus_version"
+    except Exception as exc:
+        result.update(status="technical_failure", error=f"{type(exc).__name__}: {exc}")
+    result["cost"] = saved_cost(directory)
+    result["finished_at_utc"] = now()
+    save(directory / "result.json", result)
+    return result
+
+
+async def run(registration_path: Path) -> dict[str, Any]:
+    registration = json.loads(registration_path.read_text())
+    if registration["scope"] != "task_issue_test_curation_v1":
+        raise ValueError("Wrong curation scope")
+    for name, expected in registration["input_hashes"].items():
+        if sha_file(Path(name)) != expected:
+            raise ValueError("Frozen input changed: " + name)
+    output = Path(registration["output"])
+    output.mkdir(exist_ok=False)
+    save(
+        output / "started.json",
+        {"at_utc": now(), "pid": os.getpid(), "registration_sha256": sha_file(registration_path)},
+    )
+    entries = [
+        json.loads(line) for line in Path(registration["candidates"]).read_text().splitlines()
+    ]
+    if [e["task_id"] for e in entries] != registration["task_ids"]:
+        raise ValueError("Task order differs from registration")
+    if len({e["task_id"] for e in entries}) != len(entries):
+        raise ValueError("Duplicate task IDs")
+    if not 1 <= registration["workers"] <= 8 or not 0 <= registration["repair_rounds"] <= 2:
+        raise ValueError("Unbounded worker or repair policy")
+    config = CollectionConfig.model_validate_json(Path(registration["config"]).read_text())
+    if config.teacher_protocol != "deepseek_vllm" or config.structured_output != "json_schema":
+        raise ValueError("Explicit local DeepSeek schema mode required")
+    policies = {
+        kind: Path(registration[kind + "_policy"]).read_text() for kind in ["judge", "repair"]
+    }
+    semaphore = asyncio.Semaphore(registration["workers"])
+    results = {}
+    (output / "tasks").mkdir()
+
+    async def one(index: int, entry: dict[str, Any]) -> None:
+        async with semaphore:
+            result = await curate_one(
+                entry,
+                output / "tasks" / f"{index:05d}",
+                config,
+                policies,
+                registration["repair_rounds"],
+            )
+            results[index] = result
+            with (output / "outcomes.jsonl").open("a") as stream:
+                stream.write(json.dumps(result, ensure_ascii=False) + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            status = {
+                "at_utc": now(),
+                "planned": len(entries),
+                "closed": len(results),
+                "counts": dict(Counter(r["status"] for r in results.values())),
+            }
+            temporary = output / "progress.tmp"
+            temporary.write_text(json.dumps(status, indent=2))
+            temporary.replace(output / "progress.json")
+            if result["judge_passed"]:
+                with (output / "judge_passed_tasks.jsonl").open("a") as stream:
+                    stream.write(
+                        json.dumps(
+                            {
+                                "task": result["final_task"],
+                                "curation": {k: v for k, v in result.items() if k != "final_task"},
+                            },
+                            ensure_ascii=False,
+                        )
+                        + "\n"
+                    )
+
+    await asyncio.gather(*(one(i, entry) for i, entry in enumerate(entries)))
+    summary = {
+        "at_utc": now(),
+        "planned": len(entries),
+        "closed": len(results),
+        "counts": dict(Counter(r["status"] for r in results.values())),
+        "scope": "Semantic task curation, not trajectory or training qualification",
+        "all_inputs_unchanged": all(
+            sha_file(Path(p)) == h for p, h in registration["input_hashes"].items()
+        ),
+    }
+    summary["cost"] = {
+        key: sum(r["cost"][key] for r in results.values())
+        for key in [
+            "requests",
+            "responses",
+            "known_costed",
+            "unknown",
+            "uncosted",
+            "non_success",
+            "prompt_tokens",
+            "completion_tokens",
+            "reported_reasoning_tokens_included_in_completion",
+        ]
+    }
+    response_ids = [
+        i for r in results.values() for i in r["cost"]["response_ids"] if isinstance(i, str)
+    ]
+    summary["duplicate_response_ids"] = len(response_ids) - len(set(response_ids))
+    save(output / "completed.json", summary)
+    return summary

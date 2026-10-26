@@ -108,6 +108,23 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+On 2026-10-26 the human replaced the trajectory agenda with a task-corpus project.
+Freeze the current mined release and Andrey's permitted training sources (including
+SWE-rebench, SWE-smith and external tasks), deduplicate before model calls, then use
+DeepSeek to review solution disclosure and issue/test alignment. Keep passing
+originals; derive conservative issue/test repairs for semantic failures and rejudge
+those versions against the immutable original requirements. Preserve every source,
+repair diff, verdict, failure, duplicate alias and provider cost. This explicitly
+authorizes full-corpus task curation and derived task repair, superseding the older
+small-pilot/no-repair restrictions for this new corpus only. Protected validation
+pools remain excluded. Historical studies are unchanged. Trajectory collection and
+training are deferred until this data objective is complete. Implementation and
+output semantics are owned by the [task curation guide](../../src/gemma4_agent/task_curation/README.md).
+The human authorized restarting DeepSeek on node GPUs 4-7 for this pipeline;
+foreign GPU processes remain untouched. Earlier trajectory research below is
+historical context and does not determine the next active gate.
+
+
 On2026-10-23 the human expanded the collection objective to the mined native corpus
 and permitted teammate training tasks, with DeepSeek task-quality judging and
 bounded comparisons of collection methods. Continue until a useful fresh corpus
