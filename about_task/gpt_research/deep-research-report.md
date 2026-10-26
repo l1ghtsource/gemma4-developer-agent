@@ -235,8 +235,15 @@ uncertainty veto admission independently of existing gates. All six prior reques
 kinds retain their bytes for identical inputs; repairs additionally receive coverage
 findings. Local checks pass3753tests plus three skips, including new route, evidence,
 cost and provenance boundaries. This remains model reasoning, not executed mutation
-testing or exhaustive coverage. New source freeze, official/serving proof and fresh
-controls remain required before a pilot.
+testing or exhaustive coverage. Source15 is frozen. Official Python passed five synthetic SDK calls and seven
+coverage/evidence cases, retaining the intentional unknown and truncated negatives.
+Installed serving Python passed eight grammar controls and two actual wrapper counts;
+six prior request bodies match. The saved Zotero test sources measure107485input
+and22563completion offline, not a new model judgment or all-context guarantee.
+One finite synthetic control suite is running once with at most16calls: incomplete
+header tests, explicit type/error/signature coverage, and a fresh full repair route.
+No corpus pilot is registered; complete decoded-answer/source review is required
+after actual closure.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
