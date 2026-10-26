@@ -200,7 +200,9 @@ was rightly refused for omitting a string assertion; that suite remains failed.
 A separately registered corrected positive fixture passed all five fresh stages.
 All decoded control answers and source contexts were reviewed with rationale limits
 retained. The [395 pilot](../../experiments/2026-10-26_395_deepseek-preserved-issue-pilot12/experiment.md)
-is registered on the same12 original development-exposed tasks. This is bounded
+entered once on the same12 original development-exposed tasks. Actual owner and
+controller identities and pre-call serving checks are recorded; outcomes and the
+new source12 closure audit/semantic review remain pending. This is bounded
 research, not full-corpus readiness. No full queue without later direct human authority.
 
 
