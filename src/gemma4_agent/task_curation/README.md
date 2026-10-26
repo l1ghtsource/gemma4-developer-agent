@@ -243,3 +243,24 @@ unresolved references still require a hold. Passing this check cannot override a
 model semantic veto or establish runtime correctness. Original accepted tasks and
 old profiles are unchanged. New runtime proof and controls are required before a
 new bounded pilot; repetition/truncation and mock-contract weaknesses remain open.
+
+The opt-in `bounded_repair_v11` adds a finite repair-output budget to v10. All five
+non-repair request bodies remain byte-identical. Repair places the overall
+explanation before its decision and each edit's reason before the source lines.
+Its schema restricts paths to supported current Python tests and coordinates to
+that file's line count. It permits at most 32 edits, additionally bounded by the
+available source lines, and at most `min(512, max(32, 2 * current_file_lines))`
+replacement lines per edit. A zero-file catalog permits an issue-only repair.
+The full input sources, compact serialization, thinking and completion budgets
+remain unchanged. Historical protocols keep their original schemas.
+
+These are declared small-repair limits, not bounds on every valid repair. A repair
+that cannot fit must be held without dropping required behavior. Runtime checks
+independently reject out-of-budget paths, coordinates or line counts before
+candidate admission; successful provenance binds `repair-bounds-N.json` along with
+the static report. Existing overlap, syntax, unresolved-name and semantic checks
+still apply. Individual strings and explanations remain unbounded within the
+existing total completion budget. Schema-valid repetition or rationale inside a
+code string can still occur. Ordering and array bounds are reliability hypotheses,
+not a demonstrated cure for output loops; installed-decoder proof and fresh
+bounded controls are required before a new pilot.

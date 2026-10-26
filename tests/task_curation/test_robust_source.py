@@ -280,3 +280,38 @@ def test_static_repair_profile_preserves_all_six_request_bytes(context, kind):
     assert request_body(config, old, kind, "preserved_issue_v9") == request_body(
         config, new, kind, "static_repair_v10"
     )
+
+
+@pytest.mark.parametrize(
+    "kind", ["specification", "disclosure", "judge", "test_alignment", "repair", "preservation"]
+)
+def test_bounded_profile_changes_only_repair_structure_and_policy(context, kind):
+    task, args = context
+    task["problem_statement"] += 'Preserve Ω, literal "reason", indentation and CRLF.\r\n'
+    old = messages(kind, task, task, "policy", protocol="static_repair_v10", **args)
+    new = messages(kind, task, task, "policy", protocol="bounded_repair_v11", **args)
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", teacher_tokenizer="unused"
+    )
+    old_body = request_body(config, old, kind, "static_repair_v10")
+    new_body = request_body(config, new, kind, "bounded_repair_v11")
+    if kind != "repair":
+        assert new == old
+        assert new_body == old_body
+        return
+    old_payload, new_payload = [json.loads(row[1]["content"]) for row in (old, new)]
+    old_schema = old_payload.pop("output_schema")
+    new_schema = new_payload.pop("output_schema")
+    assert old_payload == new_payload
+    assert new[0]["content"].startswith(old[0]["content"] + "\n")
+    assert "finite small-repair output budget" in new[0]["content"]
+    assert new_schema != old_schema
+    assert "maxItems" not in old_schema["properties"]["test_edits"]
+    assert new_body["response_format"]["json_schema"]["schema"] == new_schema
+    for key in set(new_body) - {"messages", "response_format"}:
+        assert new_body[key] == old_body[key]
+    payload = json.loads(new[1]["content"])
+    payload["output_schema"]["properties"]["test_edits"]["maxItems"] += 1
+    new[1]["content"] = json.dumps(payload)
+    with pytest.raises(TechnicalFailure, match="same supplied sources"):
+        request_body(config, new, kind, "bounded_repair_v11")

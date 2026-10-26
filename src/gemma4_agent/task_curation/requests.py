@@ -14,6 +14,7 @@ from gemma4_agent.task_curation.behavioral_contract import (
     behavioral_payload,
 )
 from gemma4_agent.task_curation.bound_schema import bind_evidence_schema, bind_line_ranges
+from gemma4_agent.task_curation.bounded_repairs import bounded_repair_schema
 from gemma4_agent.task_curation.contracts import Repair, Verdict, save
 from gemma4_agent.task_curation.evidence import (
     AlignmentVerdict,
@@ -43,7 +44,9 @@ def wire_schema(
     catalog: dict[str, dict[str, Any]] | None = None,
     requirement_count: int = 0,
 ) -> dict[str, Any]:
-    if protocol == "static_repair_v10":
+    if protocol == "bounded_repair_v11" and kind == "repair":
+        return bounded_repair_schema(catalog or {})
+    if protocol in ("static_repair_v10", "bounded_repair_v11"):
         protocol = "preserved_issue_v9"
     separate_preservation = protocol == "preserved_issue_v9"
     if protocol in ("compact_repair_v8", "preserved_issue_v9"):
@@ -120,6 +123,28 @@ def messages(
     issue_contract: dict[str, Any] | None = None,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> list[dict[str, str]]:
+    if protocol == "bounded_repair_v11":
+        request = messages(
+            kind,
+            original,
+            candidate,
+            policy,
+            verdict=verdict,
+            test_files=test_files,
+            production_files=production_files,
+            base_production_files=base_production_files,
+            base_test_files=base_test_files,
+            issue_contract=issue_contract,
+            protocol="static_repair_v10",
+        )
+        if kind == "repair":
+            payload = json.loads(request[1]["content"])
+            payload["output_schema"] = bounded_repair_schema(payload["candidate_evidence"])
+            request[0]["content"] += (
+                "\n" + Path(__file__).with_name("repair_bounded.md").read_text()
+            )
+            request[1]["content"] = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        return request
     if protocol == "static_repair_v10":
         protocol = "preserved_issue_v9"
     profile = protocol
@@ -262,9 +287,10 @@ def request_body(
     kind: str,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> dict[str, Any]:
-    if protocol == "static_repair_v10":
+    requested_profile = protocol
+    if protocol in ("static_repair_v10", "bounded_repair_v11"):
         protocol = "preserved_issue_v9"
-    profile = protocol
+    profile = requested_profile if requested_profile == "bounded_repair_v11" else protocol
     if protocol in ("compact_repair_v8", "preserved_issue_v9"):
         protocol = "robust_source_v7"
     options = teacher_options(config, config.planner_reasoning_effort)

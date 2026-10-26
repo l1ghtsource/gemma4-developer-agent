@@ -305,6 +305,7 @@ def test_reference_schema_cannot_override_test_review(answers, sources):
         "compact_repair_v8",
         "preserved_issue_v9",
         "static_repair_v10",
+        "bounded_repair_v11",
     ],
 )
 @pytest.mark.parametrize("repair", [False, True])
@@ -317,9 +318,10 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
         "compact_repair_v8",
         "preserved_issue_v9",
         "static_repair_v10",
+        "bounded_repair_v11",
     ):
         add_alternative(answers)
-    if protocol in ("preserved_issue_v9", "static_repair_v10"):
+    if protocol in ("preserved_issue_v9", "static_repair_v10", "bounded_repair_v11"):
         add_preservation(answers)
     task, _tests = sources
     snapshot = tmp_path / "base.tar"
@@ -342,6 +344,7 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
                         "compact_repair_v8",
                         "preserved_issue_v9",
                         "static_repair_v10",
+                        "bounded_repair_v11",
                     )
                     else {"new": "    assert label() == 'expected'\n"}
                 ),
@@ -392,7 +395,11 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
     assert result["status"] == ("accepted_repaired" if repair else "accepted_original")
     reviews = [
         "disclosure",
-        *(["preservation"] if protocol in ("preserved_issue_v9", "static_repair_v10") else []),
+        *(
+            ["preservation"]
+            if protocol in ("preserved_issue_v9", "static_repair_v10", "bounded_repair_v11")
+            else []
+        ),
         "test_alignment",
         "judge",
     ]
@@ -408,13 +415,20 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
         "disclosure",
         "test_alignment",
         "reference",
-    } | ({"preservation"} if protocol in ("preserved_issue_v9", "static_repair_v10") else set())
+    } | (
+        {"preservation"}
+        if protocol in ("preserved_issue_v9", "static_repair_v10", "bounded_repair_v11")
+        else set()
+    )
     assert result["final_task"]["patch"] == task["patch"]
-    if repair and protocol == "static_repair_v10":
+    if repair and protocol in ("static_repair_v10", "bounded_repair_v11"):
         audit = json.loads((tmp_path / "task/repair-static-1.json").read_text())
         changes = json.loads((tmp_path / "task/changes-1.json").read_text())
         assert audit["passed"]
         assert changes["static_repair_audit_sha256"] == identity(audit)
+        if protocol == "bounded_repair_v11":
+            bounds = json.loads((tmp_path / "task/repair-bounds-1.json").read_text())
+            assert changes["bounded_repair_audit_sha256"] == identity(bounds)
     assert result["training_qualified"] is False
     assert result["native_revalidated"] is False
     if repair:
@@ -433,6 +447,7 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
         "compact_repair_v8",
         "preserved_issue_v9",
         "static_repair_v10",
+        "bounded_repair_v11",
     ],
 )
 @pytest.mark.parametrize(
@@ -447,9 +462,10 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
         "compact_repair_v8",
         "preserved_issue_v9",
         "static_repair_v10",
+        "bounded_repair_v11",
     ):
         add_alternative(answers)
-    if protocol in ("preserved_issue_v9", "static_repair_v10"):
+    if protocol in ("preserved_issue_v9", "static_repair_v10", "bounded_repair_v11"):
         add_preservation(answers)
     task, _tests = sources
     snapshot = tmp_path / "base.tar"
@@ -479,6 +495,7 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
             "compact_repair_v8",
             "preserved_issue_v9",
             "static_repair_v10",
+            "bounded_repair_v11",
         ):
             assert (
                 body["response_format"]["json_schema"]["schema"]
@@ -494,6 +511,7 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
                 "compact_repair_v8",
                 "preserved_issue_v9",
                 "static_repair_v10",
+                "bounded_repair_v11",
             )
             else 0.1
         )
@@ -588,7 +606,9 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
     if boundary == "length":
         assert result["technical_failure"]["code"] == "output_truncated"
         assert result["cost"]["completion_tokens"] == 65736 + (
-            100 if protocol in ("preserved_issue_v9", "static_repair_v10") else 0
+            100
+            if protocol in ("preserved_issue_v9", "static_repair_v10", "bounded_repair_v11")
+            else 0
         )
 
 
@@ -801,7 +821,9 @@ def test_separate_missing_preservation_blocks_pass_and_reaches_repair(
     ]
 
 
-@pytest.mark.parametrize("protocol", ["preserved_issue_v9", "static_repair_v10"])
+@pytest.mark.parametrize(
+    "protocol", ["preserved_issue_v9", "static_repair_v10", "bounded_repair_v11"]
+)
 def test_static_repair_route_stops_new_unbound_name_before_rejudge(
     tmp_path, monkeypatch, sources, answers, protocol
 ):
@@ -855,7 +877,7 @@ def test_static_repair_route_stops_new_unbound_name_before_rejudge(
         )
     )
     assert (directory / "repair-proposal-1.json").exists()
-    if protocol == "static_repair_v10":
+    if protocol in ("static_repair_v10", "bounded_repair_v11"):
         assert result["status"] == "technical_failure"
         assert result["technical_failure"]["code"] == "repair_unresolved_global"
         assert result["technical_failure"]["stage"] == "repair-1"
@@ -875,3 +897,116 @@ def test_static_repair_route_stops_new_unbound_name_before_rejudge(
     else:
         assert result["status"] == "accepted_repaired"
         assert not (directory / "repair-static-1.json").exists()
+
+
+@pytest.mark.parametrize("violation", ["too_many_lines", "wrong_path", "outside_range"])
+def test_bounded_repair_http_failure_keeps_cost_and_stops_before_admission(
+    tmp_path, monkeypatch, sources, answers, violation
+):
+    add_alternative(answers)
+    add_preservation(answers)
+    task, _ = sources
+    snapshot = tmp_path / "snapshot.tar"
+    with tarfile.open(snapshot, "w"):
+        pass
+    answers["test_alignment"]["requirement_findings"][0]["basis"] = "unsupported"
+    answers["repair"] = {
+        "explanation": "Synthetic invalid bounded output",
+        "possible": True,
+        "issue_replacement": None,
+        "test_edits": [
+            {
+                "reason": "Negative budget boundary",
+                "path": "tests/other.py" if violation == "wrong_path" else "tests/test_label.py",
+                "start_line": 2,
+                "end_line": 3 if violation == "outside_range" else 2,
+                "new_lines": ["    assert True"] * (33 if violation == "too_many_lines" else 1),
+            }
+        ],
+    }
+    seen = []
+
+    def respond(request):
+        body = json.loads(request.content)
+        kind = body["response_format"]["json_schema"]["name"].removeprefix("task_curation_")
+        seen.append(kind)
+        # Deliberately emulate a provider violating its schema; local checks must still stop it.
+        return httpx.Response(
+            200,
+            json={
+                "id": f"synthetic-bounds-{len(seen)}",
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {
+                            "role": "assistant",
+                            "content": json.dumps(answers[kind]),
+                            "reasoning": "Synthetic costed reasoning",
+                        },
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": 100,
+                    "completion_tokens": 200,
+                    "completion_tokens_details": {"reasoning_tokens": 50},
+                },
+            },
+        )
+
+    async def captured(config, directory, request, kind, **kwargs):
+        return await actual_call(
+            config,
+            directory,
+            request,
+            kind,
+            **kwargs,
+            transport=httpx.MockTransport(respond),
+            count_tokens=lambda body: 100,
+        )
+
+    monkeypatch.setattr("gemma4_agent.task_curation.requests.call", captured)
+    directory = tmp_path / "task"
+    config = CollectionConfig(
+        docker_host="unused",
+        gemma_tokenizer="unused",
+        teacher_tokenizer="unused",
+        teacher_protocol="deepseek_vllm",
+        model="deepseek-v4.1-flash-local",
+        structured_output="json_schema",
+        teacher_encoding_path="unused",
+        teacher_encoding_sha256="a" * 64,
+        planner_output_tokens=65536,
+    )
+    result = asyncio.run(
+        curate_one(
+            {
+                "task_id": "synthetic",
+                "task": task,
+                "provenance": {},
+                "snapshot": str(snapshot),
+                "snapshot_sha256": sha_file(snapshot),
+            },
+            directory,
+            config,
+            {kind: kind for kind in answers},
+            1,
+            "bounded_repair_v11",
+        )
+    )
+    assert seen == [
+        "specification",
+        "disclosure",
+        "preservation",
+        "test_alignment",
+        "judge",
+        "repair",
+    ]
+    assert result["status"] == "technical_failure"
+    assert result["technical_failure"]["code"] == "repair_output_bounds"
+    assert result["technical_failure"]["stage"] == "repair-1"
+    assert result["cost"]["known_costed"] == result["cost"]["requests"] == 6
+    assert result["cost"]["unknown"] == 0
+    assert result["cost"]["completion_tokens"] == 1200
+    assert (directory / "repair-proposal-1.json").exists()
+    assert not (directory / "candidate-1.json").exists()
+    assert not (directory / "final_task.json").exists()

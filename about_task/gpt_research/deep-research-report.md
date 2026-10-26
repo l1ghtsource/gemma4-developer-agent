@@ -213,7 +213,13 @@ Linux proof passed under official and serving Python: six static cases, saved
 Virtuoso pre/post source detection and all six wire/schema equalities. This ran no
 model or task code; fresh model controls remain pending. Saved WhichLLM output places
 repeated reason strings inside new_lines, which the schema allows; decoder root cause
-and a reliable output redesign remain unresolved. No full queue without later direct
+remain unresolved. The opt-in bounded_repair_v11 is implemented locally with
+rationale-first, source-bound repair schemas and explicit finite edit/line budgets;
+all five non-repair wires remain unchanged. Local checks pass3715tests plus three
+skips, including runtime refusal and cost retention. This is an output-reliability
+hypothesis, not a demonstrated cure: strings can still contain repeated rationale.
+New source14 freezing, official/installed-decoder proof and fresh bounded controls
+are pending. No new corpus pilot or full queue; full scale requires later direct
 human authority.
 
 
