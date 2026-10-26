@@ -227,7 +227,16 @@ instead of the explicitly required string. Adding both missing-version error tes
 did not close that gap. Preserve the mechanical pass and semantic failure separately.
 Next work must check incorrect implementations that pass the exact current tests,
 separately from valid implementations unfairly excluded by tests. No new corpus
-pilot or full queue; full scale requires later direct human authority.
+pilot or full queue; full scale requires later direct human authority. The new opt-in
+required_coverage_v12 is implemented locally: a separate reference-blind review
+assesses each issue-only requirement and its observable properties, with concrete
+invalid implementations and current-test traces. Passing invalid examples and
+uncertainty veto admission independently of existing gates. All six prior request
+kinds retain their bytes for identical inputs; repairs additionally receive coverage
+findings. Local checks pass3753tests plus three skips, including new route, evidence,
+cost and provenance boundaries. This remains model reasoning, not executed mutation
+testing or exhaustive coverage. New source freeze, official/serving proof and fresh
+controls remain required before a pilot.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus

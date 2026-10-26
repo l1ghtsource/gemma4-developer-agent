@@ -264,3 +264,33 @@ existing total completion budget. Schema-valid repetition or rationale inside a
 code string can still occur. Ordering and array bounds are reliability hypotheses,
 not a demonstrated cure for output loops; installed-decoder proof and fresh
 bounded controls are required before a new pilot.
+
+
+The opt-in `required_coverage_v12` adds an independent source-only coverage review
+for each candidate. It sees the current issue, complete current tests, base files
+and descriptive issue-only requirements. It sees no gold production changes,
+previous verdicts, repair rationale or necessity review. The six existing request
+kinds retain v11 bytes for identical inputs; repair additionally receives the new
+coverage findings. Every extracted requirement must be assessed once. The model
+separates observable properties, proposes a concrete invalid implementation, and
+traces whether it would pass the actual current tests. A covered property needs
+current test evidence and a cited assertion that rejects its invalid example.
+
+A passing overall flag cannot override a gap, uncertainty, missing assessment,
+nonviolating example or invalid implementation reported to pass all current tests.
+The gate is separate from preservation, reference consistency and the analysis of
+valid implementations rejected by tests. All existing vetoes still apply. Hint
+classification is allowed with current issue evidence because the initial
+interpretation can be wrong. These are model judgments, not executed mutation tests
+or exhaustive coverage proofs; neither a favorable trace nor one rejected example
+establishes that all defects are detected. The policy does not demand impossible
+finite-test completeness or add arbitrary private implementation requirements.
+
+The saved version binds five review answers, coverage findings and its independent
+gate. Repairs see these findings; fresh reviews receive only the new source version.
+Bounded logical edits and the static derived-test guard remain active. The maximum
+with two repair rounds is one specification, three sets of five reviews, and two
+repairs: eighteen calls per task. This opt-in profile needs new frozen runtime
+schema/context proof and fresh bounded live controls before another original-task
+pilot. The corpus size, protected isolation and full-scale authorization gate stay
+unchanged.

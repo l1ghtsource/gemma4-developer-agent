@@ -26,6 +26,7 @@ from gemma4_agent.task_curation.contracts import (
     sha_text,
 )
 from gemma4_agent.task_curation.costs import saved_cost
+from gemma4_agent.task_curation.coverage import audit_coverage
 from gemma4_agent.task_curation.evidence import (
     evidence_catalog,
     resolve_scoped_verdict,
@@ -117,6 +118,7 @@ async def curate_one(
             "preserved_issue_v9",
             "static_repair_v10",
             "bounded_repair_v11",
+            "required_coverage_v12",
         ):
             stage = "specification"
             answer = await requests.call(
@@ -134,6 +136,7 @@ async def curate_one(
                 "preserved_issue_v9",
                 "static_repair_v10",
                 "bounded_repair_v11",
+                "required_coverage_v12",
             ):
                 contract = BehavioralContract.model_validate(parse_object(answer))
                 proceed = audit_behavioral_contract(contract, original["problem_statement"])
@@ -159,6 +162,7 @@ async def curate_one(
                 "preserved_issue_v9",
                 "static_repair_v10",
                 "bounded_repair_v11",
+                "required_coverage_v12",
             ):
                 stage = f"disclosure-{version}"
                 disclosure_answer = await requests.call(
@@ -171,7 +175,12 @@ async def curate_one(
                     protocol=protocol,
                 )
             preservation_answer = None
-            if protocol in ("preserved_issue_v9", "static_repair_v10", "bounded_repair_v11"):
+            if protocol in (
+                "preserved_issue_v9",
+                "static_repair_v10",
+                "bounded_repair_v11",
+                "required_coverage_v12",
+            ):
                 stage = f"preservation-{version}"
                 preservation_answer = await requests.call(
                     config,
@@ -196,6 +205,7 @@ async def curate_one(
                 "preserved_issue_v9",
                 "static_repair_v10",
                 "bounded_repair_v11",
+                "required_coverage_v12",
             ):
                 stage = f"test-alignment-{version}"
                 test_answer = await requests.call(
@@ -215,6 +225,36 @@ async def curate_one(
                     ),
                     "test_alignment",
                     protocol=protocol,
+                )
+            coverage_answer = None
+            coverage_review = None
+            coverage_passed = True
+            if protocol == "required_coverage_v12":
+                stage = f"test-coverage-{version}"
+                coverage_answer = await requests.call(
+                    config,
+                    directory / stage,
+                    requests.messages(
+                        "test_coverage",
+                        original,
+                        candidate,
+                        policies["test_coverage"],
+                        test_files=test_files,
+                        production_files=production_files,
+                        base_production_files=production_bases,
+                        base_test_files=bases,
+                        issue_contract=issue_contract,
+                        protocol=protocol,
+                    ),
+                    "test_coverage",
+                    protocol=protocol,
+                )
+                coverage_review, coverage_passed = audit_coverage(
+                    coverage_answer,
+                    behavioral_catalog(
+                        candidate, test_files or {}, production_bases or {}, bases or {}
+                    ),
+                    len((issue_contract or {}).get("requirements", [])),
                 )
             stage = f"judge-{version}"
             answer = await requests.call(
@@ -273,6 +313,7 @@ async def curate_one(
                         "preserved_issue_v9",
                         "static_repair_v10",
                         "bounded_repair_v11",
+                        "required_coverage_v12",
                     ),
                 )
             elif disclosure_answer is not None:
@@ -286,7 +327,7 @@ async def curate_one(
             passed = audit_verdict(
                 verdict, candidate["problem_statement"], candidate["test_patch"], test_files
             )
-            passed = passed and preservation_passed
+            passed = passed and preservation_passed and coverage_passed
             versions.append(
                 {
                     "version": version,
@@ -313,6 +354,12 @@ async def curate_one(
                 )
                 versions[-1]["preservation_review"] = preservation_review
                 versions[-1]["preservation_gate_passed"] = preservation_passed
+            if coverage_answer is not None:
+                versions[-1]["scoped_provider_answer_sha256"]["test_coverage"] = sha_text(
+                    coverage_answer
+                )
+                versions[-1]["coverage_review"] = coverage_review
+                versions[-1]["coverage_gate_passed"] = coverage_passed
             save(directory / f"verdict-{version}.json", versions[-1])
             if passed:
                 result.update(
@@ -347,6 +394,14 @@ async def curate_one(
                         }
                         if preservation_review is not None
                         else {}
+                    )
+                    | (
+                        {
+                            "coverage_review": coverage_review,
+                            "coverage_gate_passed": coverage_passed,
+                        }
+                        if coverage_review is not None
+                        else {}
                     ),
                     test_files=test_files,
                     production_files=production_files,
@@ -360,7 +415,7 @@ async def curate_one(
             )
             repair = (
                 BoundedLineRepair
-                if protocol == "bounded_repair_v11"
+                if protocol in ("bounded_repair_v11", "required_coverage_v12")
                 else LogicalLineRepair
                 if protocol
                 in (
@@ -369,6 +424,7 @@ async def curate_one(
                     "preserved_issue_v9",
                     "static_repair_v10",
                     "bounded_repair_v11",
+                    "required_coverage_v12",
                 )
                 else LineRepair
                 if protocol
@@ -382,6 +438,7 @@ async def curate_one(
                     "preserved_issue_v9",
                     "static_repair_v10",
                     "bounded_repair_v11",
+                    "required_coverage_v12",
                 )
                 else Repair
             ).model_validate(parse_object(answer))
@@ -414,7 +471,7 @@ async def curate_one(
             static_report = None
             if patch != candidate["test_patch"]:
                 derived_files = apply_patch(patch, bases or {})
-                if protocol in ("static_repair_v10", "bounded_repair_v11"):
+                if protocol in ("static_repair_v10", "bounded_repair_v11", "required_coverage_v12"):
                     static_report = audit_python_repair(test_files or {}, derived_files)
                     save(directory / f"repair-static-{version + 1}.json", static_report)
                     if not static_report["passed"]:
@@ -504,6 +561,7 @@ async def run(registration_path: Path) -> dict[str, Any]:
         "preserved_issue_v9",
         "static_repair_v10",
         "bounded_repair_v11",
+        "required_coverage_v12",
     ):
         policy_kinds.append("specification")
     if protocol in (
@@ -515,6 +573,7 @@ async def run(registration_path: Path) -> dict[str, Any]:
         "preserved_issue_v9",
         "static_repair_v10",
         "bounded_repair_v11",
+        "required_coverage_v12",
     ):
         policy_kinds.append("disclosure")
     if protocol in (
@@ -525,10 +584,18 @@ async def run(registration_path: Path) -> dict[str, Any]:
         "preserved_issue_v9",
         "static_repair_v10",
         "bounded_repair_v11",
+        "required_coverage_v12",
     ):
         policy_kinds.append("test_alignment")
-    if protocol in ("preserved_issue_v9", "static_repair_v10", "bounded_repair_v11"):
+    if protocol in (
+        "preserved_issue_v9",
+        "static_repair_v10",
+        "bounded_repair_v11",
+        "required_coverage_v12",
+    ):
         policy_kinds.append("preservation")
+    if protocol == "required_coverage_v12":
+        policy_kinds.append("test_coverage")
     policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])
     results = {}
