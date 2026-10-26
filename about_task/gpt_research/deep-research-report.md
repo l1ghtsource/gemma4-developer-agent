@@ -131,8 +131,15 @@ queue or old trajectory comparisons. Full scale awaits an explicit later go-ahea
 Passing exports are semantic candidates, with revised-test execution unverified.
 The next bounded [391 pilot](../../experiments/2026-10-26_391_deepseek-evidence-thinking-pilot12/experiment.md)
 keeps thinking enabled and increases its answer budget, with exact source coordinates
-and complete production-source evidence. Its technical controls passed; real-task
-reliability and semantic correctness remain pending.
+and complete production-source evidence. Its 12 outcomes and exact-source audit are closed: seven original and two repaired
+semantic candidates, two technical failures and one hold. No responses truncated,
+but source review found false acceptances; this profile is not ready for scale.
+The next bounded protocol extracts original requirements before patch exposure,
+uses exact line-range repairs, and separates candidate-only disclosure review from
+original/candidate alignment review. Source6 passed CPU controls but its live
+repair control exposed original/candidate confusion; the distinct source7 scoped
+protocol addresses that input boundary. Preserve failed controls and prior records.
+A new small registered pilot and semantic inspection must precede scale.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus

@@ -39,7 +39,21 @@ corpus yield or executable task verification.
 
 ## Result
 
-Planned; no pilot outcome yet. Full4812 processing is not authorized by this run.
+Closed once: 12 tasks, 7 accepted originals, 2 accepted repairs, 1 conservative
+repair hold and 2 technical failures. All 18 requests had unique costed responses:
+595,351 prompt and 85,614 completion tokens, including 72,554 reported reasoning.
+There were no unknown, uncosted, non-success or output-length failures. The exact
+source5 saved-data audit passed with producer agreement and no structural errors.
+
+This is not nine independently clean tasks. Manual review found the judge inferring
+unseen migration behavior from the production patch, and another all-pass verdict
+that simultaneously listed unsupported test requirements. Other examples raise
+questions about unrequested API naming or related extra behavior. The technical
+failures were a valid 41-line citation rejected by the arbitrary 40-line limit,
+and an ambiguous exact-text test replacement. Detailed review covered all outcome
+categories and selected full source comparisons; not every clause of the largest
+test patches or every reasoning token was independently verified. Reject this
+profile for full-corpus curation. Full4812 processing is not authorized by this run.
 Accepted outputs are semantic candidates, not runtime or SFT-qualified records.
 Changed tests invalidate inherited transition labels and need later native
 revalidation. No repository program or fixture is executed by this pipeline.
