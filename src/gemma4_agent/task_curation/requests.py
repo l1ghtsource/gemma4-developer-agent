@@ -43,6 +43,8 @@ def wire_schema(
     catalog: dict[str, dict[str, Any]] | None = None,
     requirement_count: int = 0,
 ) -> dict[str, Any]:
+    if protocol == "static_repair_v10":
+        protocol = "preserved_issue_v9"
     separate_preservation = protocol == "preserved_issue_v9"
     if protocol in ("compact_repair_v8", "preserved_issue_v9"):
         protocol = "robust_source_v7"
@@ -118,6 +120,8 @@ def messages(
     issue_contract: dict[str, Any] | None = None,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> list[dict[str, str]]:
+    if protocol == "static_repair_v10":
+        protocol = "preserved_issue_v9"
     profile = protocol
     compact = protocol == "preserved_issue_v9" or (
         protocol == "compact_repair_v8" and kind == "repair"
@@ -258,6 +262,8 @@ def request_body(
     kind: str,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> dict[str, Any]:
+    if protocol == "static_repair_v10":
+        protocol = "preserved_issue_v9"
     profile = protocol
     if protocol in ("compact_repair_v8", "preserved_issue_v9"):
         protocol = "robust_source_v7"

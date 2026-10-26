@@ -30,13 +30,14 @@ from gemma4_agent.task_curation.evidence import (
     resolve_scoped_verdict,
     resolve_verdict,
 )
-from gemma4_agent.task_curation.failures import failure_record
+from gemma4_agent.task_curation.failures import TechnicalFailure, failure_record
 from gemma4_agent.task_curation.issue_contract import IssueContract, audit_issue_contract
 from gemma4_agent.task_curation.line_repairs import LineRepair, derive_line_repair
 from gemma4_agent.task_curation.logical_repairs import LogicalLineRepair, derive_logical_repair
 from gemma4_agent.task_curation.patches import apply_patch, derive_repair, patch_files, read_bases
 from gemma4_agent.task_curation.preservation import resolve_preserved_verdict
 from gemma4_agent.task_curation.protocol import Protocol, validate_protocol
+from gemma4_agent.task_curation.static_repairs import audit_python_repair
 from gemma4_agent.trajectories.contracts import CollectionConfig
 
 
@@ -113,6 +114,7 @@ async def curate_one(
             "robust_source_v7",
             "compact_repair_v8",
             "preserved_issue_v9",
+            "static_repair_v10",
         ):
             stage = "specification"
             answer = await requests.call(
@@ -128,6 +130,7 @@ async def curate_one(
                 "robust_source_v7",
                 "compact_repair_v8",
                 "preserved_issue_v9",
+                "static_repair_v10",
             ):
                 contract = BehavioralContract.model_validate(parse_object(answer))
                 proceed = audit_behavioral_contract(contract, original["problem_statement"])
@@ -151,6 +154,7 @@ async def curate_one(
                 "robust_source_v7",
                 "compact_repair_v8",
                 "preserved_issue_v9",
+                "static_repair_v10",
             ):
                 stage = f"disclosure-{version}"
                 disclosure_answer = await requests.call(
@@ -163,7 +167,7 @@ async def curate_one(
                     protocol=protocol,
                 )
             preservation_answer = None
-            if protocol == "preserved_issue_v9":
+            if protocol in ("preserved_issue_v9", "static_repair_v10"):
                 stage = f"preservation-{version}"
                 preservation_answer = await requests.call(
                     config,
@@ -186,6 +190,7 @@ async def curate_one(
                 "robust_source_v7",
                 "compact_repair_v8",
                 "preserved_issue_v9",
+                "static_repair_v10",
             ):
                 stage = f"test-alignment-{version}"
                 test_answer = await requests.call(
@@ -261,6 +266,7 @@ async def curate_one(
                         "robust_source_v7",
                         "compact_repair_v8",
                         "preserved_issue_v9",
+                        "static_repair_v10",
                     ),
                 )
             elif disclosure_answer is not None:
@@ -348,7 +354,13 @@ async def curate_one(
             )
             repair = (
                 LogicalLineRepair
-                if protocol in ("robust_source_v7", "compact_repair_v8", "preserved_issue_v9")
+                if protocol
+                in (
+                    "robust_source_v7",
+                    "compact_repair_v8",
+                    "preserved_issue_v9",
+                    "static_repair_v10",
+                )
                 else LineRepair
                 if protocol
                 in (
@@ -359,6 +371,7 @@ async def curate_one(
                     "robust_source_v7",
                     "compact_repair_v8",
                     "preserved_issue_v9",
+                    "static_repair_v10",
                 )
                 else Repair
             ).model_validate(parse_object(answer))
@@ -383,8 +396,20 @@ async def curate_one(
             if issue == candidate["problem_statement"] and patch == candidate["test_patch"]:
                 result["status"] = "repair_no_change"
                 break
+            static_report = None
             if patch != candidate["test_patch"]:
-                test_files = apply_patch(patch, bases or {})
+                derived_files = apply_patch(patch, bases or {})
+                if protocol == "static_repair_v10":
+                    static_report = audit_python_repair(test_files or {}, derived_files)
+                    save(directory / f"repair-static-{version + 1}.json", static_report)
+                    if not static_report["passed"]:
+                        raise TechnicalFailure(
+                            "repair_unresolved_global",
+                            "Derived tests introduce unresolved global references",
+                            report_sha256=identity(static_report),
+                            files=static_report["files"],
+                        )
+                test_files = derived_files
             candidate = {**candidate, "problem_statement": issue, "test_patch": patch}
             # Original test IDs/results are provenance, not verified labels for revised tests.
             result.update(
@@ -399,6 +424,11 @@ async def curate_one(
                     "test_edits": edits,
                     "explanation": repair.explanation,
                     "after_sha256": identity(candidate),
+                    **(
+                        {"static_repair_audit_sha256": identity(static_report)}
+                        if static_report is not None
+                        else {}
+                    ),
                 },
             )
         result["execution_revalidation_required"] = result["tests_repaired"]
@@ -452,6 +482,7 @@ async def run(registration_path: Path) -> dict[str, Any]:
         "robust_source_v7",
         "compact_repair_v8",
         "preserved_issue_v9",
+        "static_repair_v10",
     ):
         policy_kinds.append("specification")
     if protocol in (
@@ -461,6 +492,7 @@ async def run(registration_path: Path) -> dict[str, Any]:
         "robust_source_v7",
         "compact_repair_v8",
         "preserved_issue_v9",
+        "static_repair_v10",
     ):
         policy_kinds.append("disclosure")
     if protocol in (
@@ -469,9 +501,10 @@ async def run(registration_path: Path) -> dict[str, Any]:
         "robust_source_v7",
         "compact_repair_v8",
         "preserved_issue_v9",
+        "static_repair_v10",
     ):
         policy_kinds.append("test_alignment")
-    if protocol == "preserved_issue_v9":
+    if protocol in ("preserved_issue_v9", "static_repair_v10"):
         policy_kinds.append("preservation")
     policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])

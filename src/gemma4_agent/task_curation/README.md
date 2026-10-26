@@ -223,3 +223,23 @@ task. The 50-task pilot ceiling, thinking, adaptive budgets and no-retry policy 
 unchanged. New frozen official/serving schema and context proof and bounded live
 controls are required before a new pilot. Historical profiles and outputs retain
 their original behavior; no previously rejected record is promoted.
+
+The opt-in `static_repair_v10` keeps every v9 model request, schema and policy byte
+unchanged. Before committing a derived test version or sending it for rejudge, a
+stdlib lexical check compares complete pre-edit and derived Python files. A newly
+unresolved global name in a lexical scope stops as `repair_unresolved_global`.
+The saved report binds both source hashes, baseline and derived findings, scope
+coordinates and dynamic-namespace markers. Successful change provenance binds the
+report hash. Raw proposals and known costs remain even when the check refuses the
+repair; it never retries, fixes output or executes/imports task code.
+
+This is a limited binding check, not a complete linter or executable validation.
+Line-offset changes alone do not create new findings; old findings remain visible.
+A same-name baseline finding in the same scope does not count repeated occurrences.
+Flow-dependent bindings, local-before-assignment, import availability, attributes
+and semantic test necessity are outside its coverage. Wildcard imports and dynamic
+namespace calls can supply otherwise unresolved names; they are recorded, and new
+unresolved references still require a hold. Passing this check cannot override any
+model semantic veto or establish runtime correctness. Original accepted tasks and
+old profiles are unchanged. New runtime proof and controls are required before a
+new bounded pilot; repetition/truncation and mock-contract weaknesses remain open.

@@ -16,7 +16,7 @@ from gemma4_agent.task_curation.behavioral_contract import (
     behavioral_catalog,
     resolve_behavioral_verdict,
 )
-from gemma4_agent.task_curation.contracts import audit_verdict, sha_file
+from gemma4_agent.task_curation.contracts import audit_verdict, identity, sha_file
 from gemma4_agent.task_curation.failures import TechnicalFailure
 from gemma4_agent.task_curation.patches import apply_patch, validated_test_patch
 from gemma4_agent.task_curation.requests import call as actual_call
@@ -304,6 +304,7 @@ def test_reference_schema_cannot_override_test_review(answers, sources):
         "robust_source_v7",
         "compact_repair_v8",
         "preserved_issue_v9",
+        "static_repair_v10",
     ],
 )
 @pytest.mark.parametrize("repair", [False, True])
@@ -315,9 +316,10 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
         "robust_source_v7",
         "compact_repair_v8",
         "preserved_issue_v9",
+        "static_repair_v10",
     ):
         add_alternative(answers)
-    if protocol == "preserved_issue_v9":
+    if protocol in ("preserved_issue_v9", "static_repair_v10"):
         add_preservation(answers)
     task, _tests = sources
     snapshot = tmp_path / "base.tar"
@@ -334,7 +336,13 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
                 "end_line": 2,
                 **(
                     {"new_lines": ["    assert label() == 'expected'"]}
-                    if protocol in ("robust_source_v7", "compact_repair_v8", "preserved_issue_v9")
+                    if protocol
+                    in (
+                        "robust_source_v7",
+                        "compact_repair_v8",
+                        "preserved_issue_v9",
+                        "static_repair_v10",
+                    )
                     else {"new": "    assert label() == 'expected'\n"}
                 ),
                 "reason": "Use the requested behavior",
@@ -384,7 +392,7 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
     assert result["status"] == ("accepted_repaired" if repair else "accepted_original")
     reviews = [
         "disclosure",
-        *(["preservation"] if protocol == "preserved_issue_v9" else []),
+        *(["preservation"] if protocol in ("preserved_issue_v9", "static_repair_v10") else []),
         "test_alignment",
         "judge",
     ]
@@ -400,8 +408,13 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
         "disclosure",
         "test_alignment",
         "reference",
-    } | ({"preservation"} if protocol == "preserved_issue_v9" else set())
+    } | ({"preservation"} if protocol in ("preserved_issue_v9", "static_repair_v10") else set())
     assert result["final_task"]["patch"] == task["patch"]
+    if repair and protocol == "static_repair_v10":
+        audit = json.loads((tmp_path / "task/repair-static-1.json").read_text())
+        changes = json.loads((tmp_path / "task/changes-1.json").read_text())
+        assert audit["passed"]
+        assert changes["static_repair_audit_sha256"] == identity(audit)
     assert result["training_qualified"] is False
     assert result["native_revalidated"] is False
     if repair:
@@ -419,6 +432,7 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
         "robust_source_v7",
         "compact_repair_v8",
         "preserved_issue_v9",
+        "static_repair_v10",
     ],
 )
 @pytest.mark.parametrize(
@@ -432,9 +446,10 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
         "robust_source_v7",
         "compact_repair_v8",
         "preserved_issue_v9",
+        "static_repair_v10",
     ):
         add_alternative(answers)
-    if protocol == "preserved_issue_v9":
+    if protocol in ("preserved_issue_v9", "static_repair_v10"):
         add_preservation(answers)
     task, _tests = sources
     snapshot = tmp_path / "base.tar"
@@ -463,6 +478,7 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
             "robust_source_v7",
             "compact_repair_v8",
             "preserved_issue_v9",
+            "static_repair_v10",
         ):
             assert (
                 body["response_format"]["json_schema"]["schema"]
@@ -477,6 +493,7 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
                 "robust_source_v7",
                 "compact_repair_v8",
                 "preserved_issue_v9",
+                "static_repair_v10",
             )
             else 0.1
         )
@@ -571,7 +588,7 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
     if boundary == "length":
         assert result["technical_failure"]["code"] == "output_truncated"
         assert result["cost"]["completion_tokens"] == 65736 + (
-            100 if protocol == "preserved_issue_v9" else 0
+            100 if protocol in ("preserved_issue_v9", "static_repair_v10") else 0
         )
 
 
@@ -782,3 +799,79 @@ def test_separate_missing_preservation_blocks_pass_and_reaches_repair(
         "judge",
         "repair",
     ]
+
+
+@pytest.mark.parametrize("protocol", ["preserved_issue_v9", "static_repair_v10"])
+def test_static_repair_route_stops_new_unbound_name_before_rejudge(
+    tmp_path, monkeypatch, sources, answers, protocol
+):
+    add_alternative(answers)
+    add_preservation(answers)
+    task, _ = sources
+    snapshot = tmp_path / "snapshot.tar"
+    with tarfile.open(snapshot, "w"):
+        pass
+    calls = []
+    proposal = {
+        "possible": True,
+        "issue_replacement": None,
+        "test_edits": [
+            {
+                "path": "tests/test_label.py",
+                "start_line": 2,
+                "end_line": 2,
+                "new_lines": ["    assert label() == 'ok' and local_path"],
+                "reason": "Synthetic invalid test repair",
+            }
+        ],
+        "explanation": "Negative boundary control",
+    }
+
+    async def respond(config, directory, request, kind, **kwargs):
+        calls.append(kind)
+        answer: dict[str, Any] = deepcopy(proposal if kind == "repair" else answers[kind])
+        if kind == "test_alignment" and calls.count(kind) == 1:
+            answer["requirement_findings"][0]["basis"] = "unsupported"
+        return json.dumps(answer)
+
+    monkeypatch.setattr("gemma4_agent.task_curation.requests.call", respond)
+    directory = tmp_path / "task"
+    result = asyncio.run(
+        curate_one(
+            {
+                "task_id": "synthetic",
+                "task": task,
+                "provenance": {},
+                "snapshot": str(snapshot),
+                "snapshot_sha256": sha_file(snapshot),
+            },
+            directory,
+            CollectionConfig(
+                docker_host="unused", gemma_tokenizer="unused", teacher_tokenizer="unused"
+            ),
+            {kind: kind for kind in [*answers, "repair"]},
+            1,
+            protocol,
+        )
+    )
+    assert (directory / "repair-proposal-1.json").exists()
+    if protocol == "static_repair_v10":
+        assert result["status"] == "technical_failure"
+        assert result["technical_failure"]["code"] == "repair_unresolved_global"
+        assert result["technical_failure"]["stage"] == "repair-1"
+        report = json.loads((directory / "repair-static-1.json").read_text())
+        assert [d["name"] for d in report["files"][0]["introduced_findings"]] == ["local_path"]
+        assert [d["name"] for d in report["files"][0]["baseline_findings"]] == ["label"]
+        assert calls == [
+            "specification",
+            "disclosure",
+            "preservation",
+            "test_alignment",
+            "judge",
+            "repair",
+        ]
+        assert not (directory / "candidate-1.json").exists()
+        assert not (directory / "final_task.json").exists()
+    else:
+        assert result["status"] == "accepted_repaired"
+        assert not (directory / "repair-static-1.json").exists()

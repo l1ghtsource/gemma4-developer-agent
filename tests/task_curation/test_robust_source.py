@@ -264,3 +264,19 @@ def test_preserved_profile_compacts_full_sources_without_changing_parsed_data(co
     assert body["temperature"] == 0.6
     if kind != "repair":
         assert len(new[1]["content"]) < len(old[1]["content"])
+
+
+@pytest.mark.parametrize(
+    "kind", ["specification", "disclosure", "judge", "test_alignment", "repair", "preservation"]
+)
+def test_static_repair_profile_preserves_all_six_request_bytes(context, kind):
+    task, args = context
+    old = messages(kind, task, task, "policy", protocol="preserved_issue_v9", **args)
+    new = messages(kind, task, task, "policy", protocol="static_repair_v10", **args)
+    assert old == new
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", teacher_tokenizer="unused"
+    )
+    assert request_body(config, old, kind, "preserved_issue_v9") == request_body(
+        config, new, kind, "static_repair_v10"
+    )

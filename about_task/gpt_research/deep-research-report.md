@@ -206,8 +206,13 @@ two technical failures exceed the registered ceiling, and accepted Virtuoso test
 contain an undefined variable. Its atomicity clause now survives cleaning, but
 private mock dependencies and resource thresholds remain semantic risks. Next work
 is static derived-test validity and structured-output reliability, with new frozen
-proof and controls before another bounded pilot. No new profile exists yet; no full
-queue without later direct human authority.
+proof and controls before another bounded pilot. The opt-in static_repair_v10
+profile now checks newly unresolved global references in derived Python test scopes,
+retaining pre-edit findings and exact request bytes. Local engineering checks pass;
+frozen Linux proof and fresh controls remain pending. Saved WhichLLM output places
+repeated reason strings inside new_lines, which the schema allows; decoder root cause
+and a reliable output redesign remain unresolved. No full queue without later direct
+human authority.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
