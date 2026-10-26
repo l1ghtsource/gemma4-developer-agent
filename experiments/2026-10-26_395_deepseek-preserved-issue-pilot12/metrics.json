@@ -1,0 +1,10 @@
+{
+  "status": "registered_not_started",
+  "planned": 12,
+  "closed": null,
+  "counts": null,
+  "cost": null,
+  "full_queue_authorized": false,
+  "native_revalidated": false,
+  "training_qualified": false
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-26_395_deepseek-preserved-issue-pilot12",
+  "phase": "C",
+  "run_type": "dataset_build",
+  "parent_exp": "2026-10-26_394_deepseek-compact-repair-pilot12",
+  "hypothesis": "Source12 preserved_issue_v9 compacts every request stage without dropping source, separates original/current issue-only preservation from reference behavior, and adds conditional-assertion/alternative-layout guidance. Measure context failures, lost-constraint repairs and semantic decisions on the same12 original development-exposed tasks versus394. Same thinking/temperature0.6/budgets, but additional review calls and changed policies form a bundle: no isolated component causality, paired RNG, equal consumed compute or population yield. No old answers or verdicts as new model inputs.",
+  "single_change": "Bundled complete-source compact JSON for all stages, isolated issue-preservation review with per-requirement veto, and conditional-assertion/alternative-layout guidance; same original tasks, sampling and per-call budgets; one additional review per version.",
+  "split_id": "cv_v2",
+  "eval_protocol": "dev",
+  "dataset_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "task_ids_sha256": "1865ec9004cb18ff204f0c7fe36233e199c5aea2c8cdc5c8e144959bf675144b",
+  "split_manifest_sha256": "1865ec9004cb18ff204f0c7fe36233e199c5aea2c8cdc5c8e144959bf675144b",
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "git_commit": "bfd1bbeeceb56c2f319b0a742138c69483ef6df4",
+  "source_manifest_sha256": "c854fbed73508002d0210c1eea0627197279c11c370041d06004e63e0e4f9378",
+  "candidate_sha256": "62c93aef777584546ef9bdb0096d3a03761f86c8f01810c802517610887655fa",
+  "registered_at_utc": "2026-10-26T18:52:39.294692+00:00",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "task_id,version",
+  "effective_http_seed": null,
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "effective_config": {
+    "protocol": "preserved_issue_v9",
+    "workers": 2,
+    "repair_rounds": 2,
+    "max_model_requests": 180,
+    "call_timeout_seconds": 3600,
+    "controller_timeout_seconds": 43200,
+    "completion_tokens_per_call_requested": 65536,
+    "minimum_context_headroom": 16384,
+    "serialization_reserve": 1024,
+    "context_tokens": 131072,
+    "temperature": 0.6,
+    "reasoning_effort": "low",
+    "thinking": true
+  },
+  "selection_rule": "All four semantic checks, per-requirement preservation coverage/veto, unsupported/counterexample vetoes and exact evidence bindings remain. At most one technical failure among12 and no confirmed semantic false acceptance in selected source review are necessary before considering a broader bounded pilot; not sufficient for full scale. Preserve all outcomes, unknowns and costs. Inspect every outcome and derived issue/test change, preserved original guarantees, conditional core assertions, mock-layout assumptions and unresolved compatibility risks. Exact source12 audit must cover all six request kinds and separate preservation gate, including empty/partial/unknown stages. Full corpus requires later direct human authority.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852"
+    },
+    {
+      "path": "src/gemma4_agent/task_curation/README.md",
+      "sha256": "7ee0df8df616342e6a8a54b134a5e376b909d8726ba04373044ffac25ba987ce"
+    }
+  ],
+  "runtime": {
+    "repository_tests_python": "3.13.13",
+    "controller_python": "3.12.15",
+    "serving_python": "3.12.11",
+    "vllm": "0.31.0",
+    "transformers": "5.17.0",
+    "torch": "2.13.0"
+  },
+  "technical_proofs": [
+    "preserved-issue-cpu-v1/official-result.json",
+    "preserved-issue-cpu-v1/observed-failure.json",
+    "preserved-issue-serving-cpu-v2",
+    "live-preserved-issue-controls-v1/selected-review-v1",
+    "live-preserved-header-control-v2/selected-review-v1"
+  ],
+  "data_runtime_execution": false,
+  "training": false,
+  "protected_holdout_excluded": true
+}

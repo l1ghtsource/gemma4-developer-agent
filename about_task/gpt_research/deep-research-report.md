@@ -188,11 +188,20 @@ Selected review rejects scale despite fewer technical failures: a cleaned Virtuo
 issue loses an explicit atomic-replacement constraint, while the preservation judge
 checks production behavior instead of retained issue text. AgentOps version testing
 can be skipped when its helper returns no version. PyTeal removes the earlier extra
-return-type requirement. The new opt-in `preserved_issue_v9` is being implemented:
-compact complete-source JSON across stages and a separate issue-only preservation
-review with per-requirement coverage and an independent veto. New frozen technical
-and live controls must precede another bounded pilot; local tests do not establish
-model reliability. No full queue without later direct human authorization.
+return-type requirement. The new opt-in `preserved_issue_v9` is implemented and
+frozen as source12: compact complete-source JSON across stages and a separate
+issue-only preservation review with per-requirement coverage and a separate veto.
+Official mock controls passed; an installed-grammar fixture-order failure is retained,
+and a distinct serving proof passed without changing source12. Zotero test review
+now measures110165input/19883output tokens offline. Fresh model controls correctly
+reject lost guarantees, conditional assertions and private staging names, and repair
+a recipe while retaining its adjacent guarantees. One intended positive fixture
+was rightly refused for omitting a string assertion; that suite remains failed.
+A separately registered corrected positive fixture passed all five fresh stages.
+All decoded control answers and source contexts were reviewed with rationale limits
+retained. The [395 pilot](../../experiments/2026-10-26_395_deepseek-preserved-issue-pilot12/experiment.md)
+is registered on the same12 original development-exposed tasks. This is bounded
+research, not full-corpus readiness. No full queue without later direct human authority.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
