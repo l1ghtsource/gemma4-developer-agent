@@ -265,10 +265,23 @@ a synthetic fixture cited absent base_file_0 instead of actual base_production_0
 its failure remains immutable. A distinct corrected proof passed both runtimes,
 14runtime cases,17installed grammar controls and six unchanged-wire checks. Explicit
 case accounting retained the intentional unknown and costed-truncation negatives.
-The saved Zotero source measures109634input and20414completion offline. Fresh
-synthetic controls have entered once with at most16calls; no corpus pilot is
-registered. Their actual closure, complete cost and selected semantic review are
-pending. Finite model checks would not prove complete behavioral coverage.
+The saved Zotero source measures109634input and20414completion offline. The fresh control closed after four calls with a technical failure, before the
+full repair route and producer multi-case aggregation. The negative single-mock
+case was correctly rejected using the reverse constant and actual-base gap. The
+intended positive answer marked both error base scenarios not_applicable yet claimed
+covered with test citations; runtime rejected that inconsistent disposition. Its
+raw semantic judgment also rejected the positive suite using one aggregate string
+containing all finite fixture values and left return-annotation preservation
+unassessed. The aggregate does pass those exact assertions, but this fixture-tailored
+construction exposes an unresolved admissibility boundary, not evidence that all
+practical finite suites must be rejected. No task program ran. A distinct stdlib
+closed-input review verified all four request/provider/usage/answer records:
+11004prompt and43112completion including28767reasoning, no unknown or uncosted calls.
+Source16 is not cleared for a pilot. Next work must bind base-scenario dispositions
+in the actual schema and define meaningful source-grounded challenge admissibility
+without treating arbitrary finite-test memorization as ordinary substitutions or
+waiving real passing-invalid examples. Preserve the failed control and all costs;
+no repeat, old-answer salvage or full queue.
 
 
 
