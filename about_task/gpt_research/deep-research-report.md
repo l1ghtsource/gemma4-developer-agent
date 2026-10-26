@@ -123,6 +123,11 @@ output semantics are owned by the [task curation guide](../../src/gemma4_agent/t
 The human authorized restarting DeepSeek on node GPUs 4-7 for this pipeline;
 foreign GPU processes remain untouched. Earlier trajectory research below is
 historical context and does not determine the next active gate.
+[390](../../experiments/2026-10-26_390_deepseek-issue-test-curation/experiment.md)
+is running once on the frozen 4,812 deduplicated candidates from 6,975 original rows.
+Monitor the existing judge/repair/rejudge controller and audit its completed corpus;
+do not launch old trajectory comparisons. Passing exports are semantic candidates,
+with revised-test execution status explicitly unverified.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
