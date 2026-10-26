@@ -50,10 +50,34 @@ No old repair, acceptance promotion, trajectories, training or task execution.
 
 ## Result
 
-Entered once at2026-10-26T17:22:07.525930Z after the actual persistent-server identity,
-GPU assignment, health and served-root checks. Owner189264/controller189271 are
-bound by saved process start ticks. No final outcomes yet. Full scale requires later
-direct human approval. A status writer failed before mutation because it expected an
-absolute owner interpreter argument; the actual relative invocation resolves to the
-registered official interpreter. The failure and partial mirror archive are retained;
-a distinct corrected writer records the actual running state. No model retry occurred.
+Closed all12 at2026-10-26T17:58:47.625756Z, controller exit0 after2200.102seconds;
+owner/controller groups are absent. Five repaired semantic candidates, five
+repair-not-possible holds, one insufficient-issue hold and one technical failure.
+All80 unique responses are costed:1,378,930 prompt and501,725 completion tokens,
+including443,173 reported reasoning tokens; no unknown, uncosted, non-success or
+truncated responses. This is not a population estimate or executable qualification.
+
+The exact-source audit passed with946 unchanged pins. It includes Zotero's empty
+test-alignment stage:116,293 input tokens leave13,755 completion tokens after the
+reserve, below the16,384 minimum. The separate repair-size proof did not cover that
+review stage. A redundant supplemental reader failed because it incorrectly expected
+the stage directory to be absent; the empty directory was already covered by the
+main audit. Preserve that failure without rerunning it or changing the passed audit.
+
+Selected manual review read all12 contracts/outcomes, all13 repair proposals, all
+five final test/reference reviews and selected source files. It did not inspect all
+80 native reasoning fields or prove every positive claim. The technical threshold
+was met, but the semantic threshold was not: Virtuoso's cleaned issue loses the
+explicit same-volume atomic-replacement constraint while its preservation judge
+reasons about the production patch instead of the retained issue text. Its tests
+also retain install-layout assumptions. AgentOps removes the exact header format
+constraint but conditionally skips version inclusion when the version helper fails.
+PyTeal now removes the unrelated EcSubgroupCheck return-type requirement from tests.
+
+Reject this profile for scale and defer a broader pilot. Next address complete-source
+context representation across review stages and separate original-to-current issue
+preservation from reference correctness, with requirement-specific evidence. New
+technical and finite live controls must precede another bounded pilot. No old record
+promotion, task execution, trajectories or training; full scale still needs direct
+human approval. Evidence remains under the registered node job's completed-audit-v1
+and selected-semantic-review-v1; compact closure metadata is mirrored locally.

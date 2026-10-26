@@ -181,10 +181,17 @@ fits both (110004/89718 input tokens,20044/40330 output headroom). The explicit
 `compact_repair_v8` profile is implemented and frozen as source11; new official and
 installed-serving controls passed, linking unchanged grammar proof. The new
 [394 pilot](../../experiments/2026-10-26_394_deepseek-compact-repair-pilot12/experiment.md)
-entered once on the same12 original tasks after runtime/source checks. Wait for actual
-closure and the new source11 audit, then inspect outcomes and repairs before choosing
-any broader bounded pilot. Retain the unresolved issue-scope/compatibility distinction in
-PyTeal and all old results. No full queue without later direct human authorization.
+closed all12 on the same exposed original tasks: five repaired semantic candidates,
+five repair-impossible holds, one issue hold and one test-review context overflow.
+All80responses are costed without output truncation; exact-source audit passed.
+Selected review rejects scale despite fewer technical failures: a cleaned Virtuoso
+issue loses an explicit atomic-replacement constraint, while the preservation judge
+checks production behavior instead of retained issue text. AgentOps version testing
+can be skipped when its helper returns no version. PyTeal removes the earlier extra
+return-type requirement. Next engineer complete-source context serialization across
+large review stages and a distinct requirement-by-requirement issue-preservation
+check, then new technical/live controls before any broader bounded pilot. No full
+queue without later direct human authorization.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus

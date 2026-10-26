@@ -28,7 +28,7 @@ Setup and environment differences are in the [runtime guide](../runtime/README.m
 
 | Experiment | Protocol | Observations | Status | Decision |
 |---|---|---:|---|---|
-| [2026-10-26_394_deepseek-compact-repair-pilot12](2026-10-26_394_deepseek-compact-repair-pilot12/experiment.md) | Same12 exposed original tasks | — | Logical-line repairs, bound citations, lossless source and compact repair JSON | running once; no full queue |
+| [2026-10-26_394_deepseek-compact-repair-pilot12](2026-10-26_394_deepseek-compact-repair-pilot12/experiment.md) | Same12 exposed original tasks | — | Logical-line repairs, bound citations, lossless source and compact repair JSON | closed12;1 technical; preservation false pass; reject scale |
 | [2026-10-26_393_deepseek-source-bound-behavioral-pilot12](2026-10-26_393_deepseek-source-bound-behavioral-pilot12/experiment.md) | Same12 exposed original tasks | 3 semantic candidates / 12; 6 technical | Source-bound schemas, alternative implementations, reference-blind test review, T0.6 | closed and audited; rejected for scale |
 | [2026-10-26_392_deepseek-scoped-contract-pilot12](2026-10-26_392_deepseek-scoped-contract-pilot12/experiment.md) | Same12 original development-exposed tasks as391 | 2original+4repaired/5holds/1technical;41costed | Issue-only specification, separate disclosure/alignment, line repairs | closed and audited; semantic false acceptance; reject scale |
 | [2026-10-26_391_deepseek-evidence-thinking-pilot12](2026-10-26_391_deepseek-evidence-thinking-pilot12/experiment.md) | 3 known failures plus9 fresh source-balanced training tasks | 7 original +2 repaired;2 technical failures;1 hold | Source audit passed; semantic false accepts found, reject for scale | 18 costed;0 truncated; no full queue |
