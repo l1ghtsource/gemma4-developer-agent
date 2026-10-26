@@ -240,10 +240,19 @@ coverage/evidence cases, retaining the intentional unknown and truncated negativ
 Installed serving Python passed eight grammar controls and two actual wrapper counts;
 six prior request bodies match. The saved Zotero test sources measure107485input
 and22563completion offline, not a new model judgment or all-context guarantee.
-One finite synthetic control suite is running once with at most16calls: incomplete
-header tests, explicit type/error/signature coverage, and a fresh full repair route.
-No corpus pilot is registered; complete decoded-answer/source review is required
-after actual closure.
+The finite16-call control suite closed, with all mechanical expectations met, but
+selected semantic review rejects a corpus pilot. The repaired27-line test now checks
+string type and errors, yet replaces the real base2.0 case with a single mocked9.9.9
+case. Error-checking then returning constant client/9.9.9 passes every repaired test
+while violating the unchanged real-base requirement. The coverage model tested the
+opposite constant client/2.0 and wrongly treated its rejection as sufficient.
+The helper also aggregated cost at the wrong directory level and saved zero; its
+immutable completion remains defective. A distinct stdlib closed-input reader
+verified all16 request/provider/usage/answer records and reconstructed36296prompt,
+68332completion including55524reasoning, with no unknown or uncosted responses.
+No task program ran. Next work is meaningful constant/stale-output coverage challenges
+and real-base scenario retention, plus reusable nested-case cost accounting. Preserve
+all failed controls; no new corpus pilot or full-scale clearance.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
