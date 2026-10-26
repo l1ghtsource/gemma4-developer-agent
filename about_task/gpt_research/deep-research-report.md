@@ -200,10 +200,14 @@ was rightly refused for omitting a string assertion; that suite remains failed.
 A separately registered corrected positive fixture passed all five fresh stages.
 All decoded control answers and source contexts were reviewed with rationale limits
 retained. The [395 pilot](../../experiments/2026-10-26_395_deepseek-preserved-issue-pilot12/experiment.md)
-entered once on the same12 original development-exposed tasks. Actual owner and
-controller identities and pre-call serving checks are recorded; outcomes and the
-new source12 closure audit/semantic review remain pending. This is bounded
-research, not full-corpus readiness. No full queue without later direct human authority.
+closed all12 original development-exposed tasks with107uniquely costed responses.
+Exact-source audit passed; selected review rejects scale and a broader pilot:
+two technical failures exceed the registered ceiling, and accepted Virtuoso tests
+contain an undefined variable. Its atomicity clause now survives cleaning, but
+private mock dependencies and resource thresholds remain semantic risks. Next work
+is static derived-test validity and structured-output reliability, with new frozen
+proof and controls before another bounded pilot. No new profile exists yet; no full
+queue without later direct human authority.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus

@@ -68,4 +68,43 @@ promotion, trajectories, training or task execution.
 
 ## Result
 
-Entered once on2026-10-26 at18:57:25.224747UTC (owner) and18:57:25.558110UTC (controller). Owner330729 and controller330730 use the official Python3.12.15 executable. The owner verified the persistent server identity, exact arguments, GPU4–7 scope, health and model root before calls. The run is active; final outcomes, source audit and selected semantic review remain pending. The source12 closed-input audit is prepared but has not been registered or executed. No full queue is authorized.
+The single entry closed all12 tasks at19:39:09.398152UTC with controller exit0
+and owner completion, after2503.842seconds; owned groups were absent. Four repaired
+semantic candidates, four repair-impossible holds, one semantic rejection, one
+insufficient-context hold and two technical failures were recorded. All107responses
+are uniquely costed:1682761prompt and601646completion tokens, including509967reported
+reasoning tokens. No unknown, uncosted or non-success responses. Exact-source audit
+passed once with1122unchanged pins and no structural errors.
+
+Selected review rejects this profile for scale and a broader pilot. Both registered
+necessary gates fail. WhichLLM repair repeats thousands of output lines and exhausts
+its actual40078token completion headroom; Nikola emits stray reason text as Python
+lines and fails syntax validation. Known costs and untouched failed responses remain.
+No retries, answer extraction or salvage occurred.
+
+The accepted Virtuoso repair references an undefined local_path at test line269.
+Stdlib lexical analysis confirms the function references a global name with no
+module binding. This is a static defect, not an executed task failure. All final
+model reviews missed it. The cleaned issue now retains the atomic-replacement
+constraint, but its restoration test still depends on Path.rename. Treating every
+base internal as public compatibility can reject valid alternative implementations.
+Spectree adds an unvalidated memory threshold and potentially strengthens synchronous
+file wording. PyTeal removes an unrelated return-type demand by dropping an entire
+parameter row, also losing its other regression checks. Conservative holds are not
+proof that their tasks are invalid or impossible to repair.
+
+Review covered all12outcomes/contracts, all14saved repair proposals, all four accepted
+final sets of disclosure/preservation/test/reference answers, selected rejection
+answers, complete current Virtuoso/Obsidian/PyTeal tests and selected other source.
+It did not cover every large source file, all107native reasoning fields, every
+positive clause or independent runtime correctness. No task program was executed.
+The selected review receipt binds757unchanged files. Source audit and selected
+semantic review are separate evidence, neither universal semantic truth.
+
+Next work is deterministic static validation of derived tests, saved-output repetition
+diagnosis and better private-mock/public-contract analysis. Any new protocol requires
+meaningful tests, a new frozen source and runtime/control proof before another bounded
+pilot. No new profile or pilot exists yet. The full queue remains unauthorized.
+A closure-state writer failed before mutation due to an incorrect historical branch
+key; its failure is preserved. A distinct writer used the actual branch structure
+and changed only the two authorized state fields. No model result was affected.

@@ -1,15 +1,38 @@
 {
-  "status": "running",
+  "status": "closed_rejected_for_scale",
   "planned": 12,
-  "closed": null,
-  "counts": null,
-  "cost": null,
+  "closed": 12,
+  "counts": {
+    "repair_not_possible": 4,
+    "accepted_repaired": 4,
+    "technical_failure": 2,
+    "semantic_rejected": 1,
+    "issue_context_insufficient": 1
+  },
+  "cost": {
+    "requests": 107,
+    "responses": 107,
+    "known_costed": 107,
+    "unknown": 0,
+    "uncosted": 0,
+    "non_success": 0,
+    "prompt_tokens": 1682761,
+    "completion_tokens": 601646,
+    "reported_reasoning_tokens_included_in_completion": 509967
+  },
   "full_queue_authorized": false,
   "native_revalidated": false,
   "training_qualified": false,
   "owner_pid": 330729,
   "controller_pid": 330730,
   "started_at_utc": "2026-10-26T18:57:25.558110+00:00",
-  "final_audit_completed": false,
-  "semantic_review_completed": false
+  "final_audit_completed": true,
+  "semantic_review_completed": true,
+  "whole_semantic_truth_verified": false,
+  "finished_at_utc": "2026-10-26T19:39:09.398152+00:00",
+  "controller_seconds": 2503.8417044449598,
+  "source_audit_sha256": "4713698cc59f3da0fdc6cffad66b9e1efd344343cac23efbb7fe84ce3f871df5",
+  "selected_review_sha256": "31be4975a41b84b2b9c791270bb44b0410930879e49661997fca2cc869c413e5",
+  "technical_gate_passed": false,
+  "selected_semantic_gate_passed": false
 }
