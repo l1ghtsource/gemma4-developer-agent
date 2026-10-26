@@ -35,9 +35,36 @@ including2,349reported reasoning. Synthetic controls do not prove corpus quality
 
 ## Result
 
-Launched once at2026-10-26T14:50:12.264278Z, controller4086460/start59564728,
-owner4086458. Server identity and inputs passed prelaunch checks. Inspect actual
-saved exits and outputs for later progress. Audit every cost/request/derived version after closure and
-review all outcomes and repairs before choosing the next bounded test. Full4812
-processing is not authorized. Semantic exports remain unverified by execution;
-changed test labels require remeasurement. No trajectories or training.
+Launched once at2026-10-26T14:50:12.264278Z and closed at15:06:03.928477Z,
+controller4086460/start59564728, owner4086458. Controller returned0 after951.666s;
+both owned processes/groups are absent. All12 outcomes closed: two accepted original,
+four accepted repaired, five issue-context holds and one technical failure. All41
+responses are uniquely costed:672,747prompt and191,962completion tokens, including
+175,888reported reasoning. No unknown or uncosted response remains.
+
+The separately registered source7 completed audit passed once with670unchanged pins,
+producer agreement and no structural errors (official3.12.15,7.233s, no model/native
+calls). The selected semantic review read all12 issue contracts/outcome categories,
+all five repair proposals and relevant source/test/verdict comparisons. It did not
+independently inspect every full original source, reasoning token or runtime behavior.
+Reports remain under `.runtime/diagnostics/task-curation/20261026/corpus-v1/`
+`scoped-contract-pilot12-v1/completed-audit-v1` and `selected-semantic-review-v1`.
+
+Reject this profile for full-corpus processing. The remaining technical failure
+spent65,536tokens entirely on reasoning with no answer; repeated reconsideration of
+the same diff appears in the saved response, so a larger cap alone is insufficient.
+Four model-sufficient contracts were held because `missing_context` mixed potentially
+essential gaps with nonblocking background; those old holds remain unchanged.
+Zotero's repaired tests still demand different snapshot filenames, although fresh
+data could be delivered by updating the same file. The rejudge approved that extra
+constraint. Other reviews called newly added API spellings or a precise User-Agent
+prefix natural choices without establishing their necessity from the issue/base.
+PyTeal's repair did retain the requested pairing-type assertion while removing the
+unrequested subgroup-type assertion; that is static inspection, not execution proof.
+
+Next engineering must distinguish blocking specification gaps, remove ambiguous
+duplicate test views, and require evidence or alternative-correct-implementation
+analysis for exact test requirements. Keep thinking and measure new bounded runs
+after their technical controls. Full4812 processing is not authorized. Semantic
+exports remain unverified by execution; changed test labels need remeasurement.
+No trajectories or training.

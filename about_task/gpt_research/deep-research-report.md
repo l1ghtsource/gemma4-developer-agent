@@ -141,6 +141,15 @@ repair control exposed original/candidate confusion; the distinct source7 scoped
 protocol addresses that input boundary. Preserve failed controls and prior records.
 A new small registered pilot and semantic inspection must precede scale.
 
+[392](../../experiments/2026-10-26_392_deepseek-scoped-contract-pilot12/experiment.md)
+closed all12 outcomes and its exact-source audit: six semantic candidates, five
+context holds and one fully costed65,536-token reasoning truncation. Selected
+source/test review found an unsupported snapshot-filename assertion surviving repair
+and rejudge, plus specification holds that mix missing background with essential
+gaps. Reject this profile for scale. Next improve those causal input/output boundaries
+and exact requirement checks, then run a new bounded pilot after technical controls;
+no old answer repair or full queue restart.
+
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
 and permitted teammate training tasks, with DeepSeek task-quality judging and

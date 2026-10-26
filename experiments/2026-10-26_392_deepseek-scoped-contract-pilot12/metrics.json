@@ -1,10 +1,63 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-26_392_deepseek-scoped-contract-pilot12",
-  "status": "running",
-  "incomplete": true,
-  "derived": null,
-  "decision": "pending",
+  "status": "completed",
+  "incomplete": false,
+  "derived": {
+    "at_utc": "2026-10-26T15:06:02.734835+00:00",
+    "planned": 12,
+    "closed": 12,
+    "counts": {
+      "issue_context_insufficient": 5,
+      "accepted_repaired": 4,
+      "accepted_original": 2,
+      "technical_failure": 1
+    },
+    "scope": "Semantic task curation, not trajectory or training qualification",
+    "all_inputs_unchanged": true,
+    "cost": {
+      "requests": 41,
+      "responses": 41,
+      "known_costed": 41,
+      "unknown": 0,
+      "uncosted": 0,
+      "non_success": 0,
+      "prompt_tokens": 672747,
+      "completion_tokens": 191962,
+      "reported_reasoning_tokens_included_in_completion": 175888
+    },
+    "duplicate_response_ids": 0
+  },
+  "decision": "reject_for_full_corpus",
   "started_at_utc": "2026-10-26T14:50:12.264278Z",
-  "finished_at_utc": null
+  "finished_at_utc": "2026-10-26T15:06:03.928477Z",
+  "source_audit": {
+    "passed": true,
+    "producer_agreement": true,
+    "structural_errors": [],
+    "tasks": 12,
+    "requests": 41,
+    "cost": {
+      "requests": 41,
+      "responses": 41,
+      "known_costed": 41,
+      "unknown": 0,
+      "uncosted": 0,
+      "non_success": 0,
+      "prompt_tokens": 672747,
+      "completion_tokens": 191962,
+      "reported_reasoning_tokens_included_in_completion": 175888
+    },
+    "statuses": {
+      "issue_context_insufficient": 5,
+      "accepted_repaired": 4,
+      "accepted_original": 2,
+      "technical_failure": 1
+    },
+    "whole_semantic_inspection_completed": false,
+    "native_execution": false,
+    "model_calls": 0
+  },
+  "selected_semantic_review_sha256": "bfde5f27853fc6fec90d8fda628c2a16c25ecaed3851c1441f05f77e1f1507cd",
+  "whole_semantic_truth_proven": false
 }
