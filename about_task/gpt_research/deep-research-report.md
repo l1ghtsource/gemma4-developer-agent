@@ -167,11 +167,15 @@ proof fills a gap in the original combined CPU scope. The new bounded
 [393 pilot](../../experiments/2026-10-26_393_deepseek-source-bound-behavioral-pilot12/experiment.md)
 closed all12 exposed original tasks and its exact-source audit: three semantic
 candidates, three content/context holds and six technical failures; all57responses
-are costed. Selected manual review rejects this profile for scale. Next implement
-explicit logical-line repairs, source-specific citation ranges/required support, and
-lossless base-plus-patch repair context, then new frozen technical controls and a
-bounded pilot. Retain the unresolved issue-scope/compatibility distinction in
-PyTeal and all old results. No full queue without later direct human authorization.
+are costed. Selected manual review rejects this profile for scale. Explicit logical-line
+repairs, source-specific citation ranges/required support, and lossless base-plus-patch
+repair context are now implemented in `robust_source_v7`. Frozen source10 passed
+new official/serving CPU controls: seven mocked routes, five exact installed context
+counts and30 grammar cases; no actual task execution. Four fresh live synthetic
+controls have entered once. Inspect their actual closure, costs and decoded judgments
+before registering any new bounded corpus pilot. Retain the unresolved issue-scope/
+compatibility distinction in PyTeal and all old results. No full queue without later
+direct human authorization.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
