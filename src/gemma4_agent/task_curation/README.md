@@ -10,6 +10,11 @@ issue/test alignment, with reference-patch consistency and preservation of origi
 requirements as supporting checks. Reproducers and expected behavior are legitimate
 specification, not automatically solution disclosure. Malformed, truncated, oversized
 or uncosted answers are technical failures, not semantic rejections or passes.
+New runs record a structured `technical_failure` with the precise stage, category
+and evidence: citation field/check, provider finish reason, usage completeness,
+context overflow, HTTP/transport failure, JSON syntax or schema mismatch. A known
+truncated response remains fully costed; unknown usage remains unknown. This
+diagnostic classification does not retry requests or relax any acceptance check.
 
 A passing original remains unchanged. A failed or uncertain semantic review permits
 up to two repair rounds. Issue repair removes implementation recipes without adding

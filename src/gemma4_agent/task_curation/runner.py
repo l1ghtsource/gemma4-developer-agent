@@ -18,6 +18,7 @@ from gemma4_agent.task_curation.contracts import (
     sha_file,
 )
 from gemma4_agent.task_curation.costs import saved_cost
+from gemma4_agent.task_curation.failures import failure_record
 from gemma4_agent.task_curation.patches import apply_patch, derive_repair, patch_files, read_bases
 from gemma4_agent.trajectories.contracts import CollectionConfig
 
@@ -71,8 +72,10 @@ async def curate_one(
         result["test_file_context_error"] = f"{type(exc).__name__}: {exc}"
         bases = None
         test_files = None
+    stage = "initialization"
     try:
         for version in range(repair_rounds + 1):
+            stage = f"judge-{version}"
             save(directory / f"candidate-{version}.json", candidate)
             answer = await requests.call(
                 config,
@@ -115,6 +118,7 @@ async def curate_one(
             if version == repair_rounds:
                 result["status"] = "semantic_rejected"
                 break
+            stage = f"repair-{version + 1}"
             answer = await requests.call(
                 config,
                 directory / f"repair-{version + 1}",
@@ -162,7 +166,11 @@ async def curate_one(
         result["execution_revalidation_required"] = result["tests_repaired"]
         result["native_status"] = "not_run_for_this_corpus_version"
     except Exception as exc:
-        result.update(status="technical_failure", error=f"{type(exc).__name__}: {exc}")
+        result.update(
+            status="technical_failure",
+            error=f"{type(exc).__name__}: {exc}",
+            technical_failure=failure_record(exc, stage),
+        )
     result["cost"] = saved_cost(directory)
     result["finished_at_utc"] = now()
     save(directory / "result.json", result)

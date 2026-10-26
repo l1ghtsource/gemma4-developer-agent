@@ -5,6 +5,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from gemma4_agent.task_curation.failures import TechnicalFailure
+
 
 class StrictRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -89,17 +91,33 @@ def audit_verdict(
     ]:
         check = getattr(verdict, name)
         if check.issue_quote and check.issue_quote not in issue:
-            raise ValueError("Issue citation is not an exact candidate substring")
+            raise TechnicalFailure(
+                "citation_mismatch",
+                "Issue citation is not an exact candidate substring",
+                check=name,
+                field="issue_quote",
+                allowed_sources=["candidate_issue"],
+            )
         if check.test_quote and not any(
             check.test_quote in text for text in [test_patch, *(test_files or {}).values()]
         ):
-            raise ValueError("Test citation is not an exact candidate substring")
+            raise TechnicalFailure(
+                "citation_mismatch",
+                "Test citation is not an exact candidate substring",
+                check=name,
+                field="test_quote",
+                allowed_sources=["candidate_test_patch", "current_post_patch_test_files"],
+            )
         if (
             name == "tests_match_issue"
             and check.status == "pass"
             and (not check.issue_quote.strip() or not check.test_quote.strip())
         ):
-            raise ValueError("Passing alignment needs both issue and test evidence")
+            raise TechnicalFailure(
+                "missing_alignment_evidence",
+                "Passing alignment needs both issue and test evidence",
+                check=name,
+            )
     return all(
         getattr(verdict, name).status == "pass"
         for name in [

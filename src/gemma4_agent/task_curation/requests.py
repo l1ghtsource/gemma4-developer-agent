@@ -7,6 +7,7 @@ from typing import Any
 import httpx
 
 from gemma4_agent.task_curation.contracts import Repair, Verdict, save
+from gemma4_agent.task_curation.failures import TechnicalFailure, completed_response, failure_record
 from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_request_tokens
@@ -106,7 +107,14 @@ async def call(
     save(directory / "request.json", body)
     save(directory / "context.json", {"estimated_prompt_tokens": count})
     if count + config.planner_output_tokens + 1024 > config.teacher_context_tokens:
-        raise ValueError("Whole evidence exceeds context; no truncation is allowed")
+        raise TechnicalFailure(
+            "context_overflow",
+            "Whole evidence exceeds context; no truncation is allowed",
+            prompt_tokens=count,
+            output_cap=config.planner_output_tokens,
+            context_cap=config.teacher_context_tokens,
+            reserve=1024,
+        )
     capture = ProviderCapture(directory)
     client = (
         teacher_client(capture, config)
@@ -121,17 +129,31 @@ async def call(
             response = await client.post(config.endpoint + "/chat/completions", json=body)
             response.raise_for_status()
             payload = response.json()
+    except httpx.HTTPStatusError as exc:
+        raise TechnicalFailure(
+            "provider_http_error",
+            "Provider returned a non-success HTTP status",
+            status_code=exc.response.status_code,
+        ) from exc
+    except (TimeoutError, httpx.TimeoutException) as exc:
+        raise TechnicalFailure("request_timeout", "Provider request timed out") from exc
+    except httpx.TransportError as exc:
+        raise TechnicalFailure(
+            "transport_error", "Provider transport failed", transport_type=type(exc).__name__
+        ) from exc
+    except json.JSONDecodeError as exc:
+        raise TechnicalFailure(
+            "invalid_provider_json",
+            "Provider returned malformed JSON",
+            line=exc.lineno,
+            column=exc.colno,
+        ) from exc
     finally:
         save(directory / "usage.json", capture.summary())
-    summary = capture.summary()
-    choice = payload["choices"][0]
-    if not summary["usage_complete"] or choice.get("finish_reason") != "stop":
-        raise ValueError("Uncosted, unfinished or truncated response")
-    usage = payload["usage"]
-    if usage["completion_tokens"] > config.planner_output_tokens:
-        raise ValueError("Provider output exceeded registered cap")
-    text = choice["message"].get("content")
-    if not isinstance(text, str) or not text.strip():
-        raise ValueError("Empty structured answer")
+    try:
+        text = completed_response(payload, capture.summary(), config.planner_output_tokens)
+    except TechnicalFailure as exc:
+        save(directory / "technical-failure.json", failure_record(exc, kind))
+        raise
     (directory / "answer.txt").write_text(text)
     return text

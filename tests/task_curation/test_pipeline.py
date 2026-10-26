@@ -76,7 +76,7 @@ def config():
 def test_reject_invalid_json(text):
     with pytest.raises(
         ValueError,
-        match=r"Duplicate|Nonfinite|Expected|Extra data|Unsafe|outside|Uncosted|exceeded",
+        match=r"Duplicate|Nonfinite|Expected|Extra data|Unsafe|outside|Uncosted|exceeded|truncated",
     ):
         parse_object(text)
 
@@ -132,7 +132,7 @@ def test_repair_cannot_edit_outside_original_test_paths(task, path):
     )
     with pytest.raises(
         ValueError,
-        match=r"Duplicate|Nonfinite|Expected|Extra data|Unsafe|outside|Uncosted|exceeded",
+        match=r"Duplicate|Nonfinite|Expected|Extra data|Unsafe|outside|Uncosted|exceeded|truncated",
     ):
         derive_repair(task["problem_statement"], task["test_patch"], {}, repair)
 
@@ -256,7 +256,7 @@ def test_provider_boundaries(tmp_path, config, task, verdict, finish, usage, suc
     else:
         with pytest.raises(
             ValueError,
-            match=r"Duplicate|Nonfinite|Expected|Extra data|Unsafe|outside|Uncosted|exceeded",
+            match=r"Duplicate|Nonfinite|Expected|Extra data|Unsafe|outside|Uncosted|exceeded|truncated",
         ):
             asyncio.run(coro)
     assert (tmp_path / "call/provider.jsonl.gz").exists()
