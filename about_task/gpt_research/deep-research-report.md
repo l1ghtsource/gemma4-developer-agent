@@ -208,8 +208,10 @@ private mock dependencies and resource thresholds remain semantic risks. Next wo
 is static derived-test validity and structured-output reliability, with new frozen
 proof and controls before another bounded pilot. The opt-in static_repair_v10
 profile now checks newly unresolved global references in derived Python test scopes,
-retaining pre-edit findings and exact request bytes. Local engineering checks pass;
-frozen Linux proof and fresh controls remain pending. Saved WhichLLM output places
+retaining pre-edit findings and exact request bytes. Source13 is frozen and new
+Linux proof passed under official and serving Python: six static cases, saved
+Virtuoso pre/post source detection and all six wire/schema equalities. This ran no
+model or task code; fresh model controls remain pending. Saved WhichLLM output places
 repeated reason strings inside new_lines, which the schema allows; decoder root cause
 and a reliable output redesign remain unresolved. No full queue without later direct
 human authority.
