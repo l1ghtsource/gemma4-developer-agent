@@ -1,0 +1,74 @@
+[
+  {
+    "corpus_index": 0,
+    "task_id": "own_mined:0b01001001__spectree-451:ba4be573db05",
+    "repo": "0b01001001/spectree",
+    "reason": "Development-exposed regression from390/391/392; immutable original inputs only, no previous answers"
+  },
+  {
+    "corpus_index": 6,
+    "task_id": "own_mined:3YOURMIND__django-migration-linter-300:44665dc2b3aa",
+    "repo": "3YOURMIND/django-migration-linter",
+    "reason": "Development-exposed regression from390/391/392; immutable original inputs only, no previous answers"
+  },
+  {
+    "corpus_index": 8,
+    "task_id": "own_mined:54yyyu__zotero-mcp-624:6119ca4699e3",
+    "repo": "54yyyu/zotero-mcp",
+    "reason": "Development-exposed regression from390/391/392; immutable original inputs only, no previous answers"
+  },
+  {
+    "corpus_index": 16,
+    "task_id": "own_mined:Andyyyy64__whichllm-133:b866be2d744c",
+    "repo": "Andyyyy64/whichllm",
+    "reason": "Same391/392 development-exposed source-balanced original task in own_mined excluding all first16 old-started tasks"
+  },
+  {
+    "corpus_index": 26,
+    "task_id": "own_mined:Ar9av__obsidian-wiki-139:6e9fe9aa01fd",
+    "repo": "Ar9av/obsidian-wiki",
+    "reason": "Same391/392 development-exposed source-balanced original task in own_mined excluding all first16 old-started tasks"
+  },
+  {
+    "corpus_index": 31,
+    "task_id": "own_mined:Arcadia-1__virtuoso-bridge-lite-123:0a4c2cc7405c",
+    "repo": "Arcadia-1/virtuoso-bridge-lite",
+    "reason": "Same391/392 development-exposed source-balanced original task in own_mined excluding all first16 old-started tasks"
+  },
+  {
+    "corpus_index": 1740,
+    "task_id": "andrey_external:x_AgentOps-AI__agentops-1002:9e0210be6dd3",
+    "repo": "AgentOps-AI/agentops",
+    "reason": "Same391/392 development-exposed source-balanced original task in andrey_external excluding all first16 old-started tasks"
+  },
+  {
+    "corpus_index": 1742,
+    "task_id": "andrey_external:x_BQSKit__bqskit-337:54fa531faf01",
+    "repo": "BQSKit/bqskit",
+    "reason": "Same391/392 development-exposed source-balanced original task in andrey_external excluding all first16 old-started tasks"
+  },
+  {
+    "corpus_index": 1801,
+    "task_id": "andrey_rebench:r_algorand__pyteal-717:49cc8d82cde9",
+    "repo": "algorand/pyteal",
+    "reason": "Same391/392 development-exposed source-balanced original task in andrey_rebench excluding all first16 old-started tasks"
+  },
+  {
+    "corpus_index": 1802,
+    "task_id": "andrey_rebench:r_apiflask__apiflask-589:20e3db874b0e",
+    "repo": "apiflask/apiflask",
+    "reason": "Same391/392 development-exposed source-balanced original task in andrey_rebench excluding all first16 old-started tasks"
+  },
+  {
+    "corpus_index": 3089,
+    "task_id": "andrey_smith:s_dbader__schedule.82a43db1.combine_file__8xn9cuva:4067f49cfce2",
+    "repo": "dbader/schedule",
+    "reason": "Same391/392 development-exposed source-balanced original task in andrey_smith excluding all first16 old-started tasks"
+  },
+  {
+    "corpus_index": 3109,
+    "task_id": "andrey_smith:s_getnikola__nikola.0f4c230e.combine_file__ldff2z7y:007c82ea5e2d",
+    "repo": "getnikola/nikola",
+    "reason": "Same391/392 development-exposed source-balanced original task in andrey_smith excluding all first16 old-started tasks"
+  }
+]

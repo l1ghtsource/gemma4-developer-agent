@@ -160,9 +160,14 @@ citation. Another test review exhausted65,536 reasoning tokens without an answer
 All12 live responses remain costed and unchanged; no corpus pilot launched.
 The next source-bound profile constrains decoding to actual evidence identifiers,
 requires a concrete alternative implementation assessment, and declares temperature
-0.6 as a repetition-mitigation hypothesis. Local checks pass; new frozen technical
-and live controls are still required before another bounded pilot. This bundled
-change does not establish an isolated sampling effect or corpus quality.
+0.6 as a repetition-mitigation hypothesis. Local checks and new frozen official/serving controls passed. Fresh finite live
+controls passed all four expectations with17costed calls and no technical failures;
+the root read all decoded verdicts and the repair. A separate disclosure schema
+proof fills a gap in the original combined CPU scope. The new bounded
+[393 pilot](../../experiments/2026-10-26_393_deepseek-source-bound-behavioral-pilot12/experiment.md)
+is registered on the same12 exposed original tasks. This bundled change does not
+establish an isolated sampling effect or corpus quality; await actual pilot audit
+and semantic review before any scale decision.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
