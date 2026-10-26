@@ -3,7 +3,11 @@ from typing import Literal
 from gemma4_agent.task_curation.failures import TechnicalFailure
 
 Protocol = Literal[
-    "quoted_thinking_v1", "bounded_evidence_v2", "source_contract_v3", "scoped_contract_v4"
+    "quoted_thinking_v1",
+    "bounded_evidence_v2",
+    "source_contract_v3",
+    "scoped_contract_v4",
+    "behavioral_contract_v5",
 ]
 
 
@@ -16,6 +20,8 @@ def validate_protocol(value: str) -> Protocol:
         return "source_contract_v3"
     if value == "scoped_contract_v4":
         return "scoped_contract_v4"
+    if value == "behavioral_contract_v5":
+        return "behavioral_contract_v5"
     raise ValueError("Unknown task curation protocol")
 
 

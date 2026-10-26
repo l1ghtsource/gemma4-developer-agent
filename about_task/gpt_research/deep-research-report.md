@@ -149,6 +149,12 @@ and rejudge, plus specification holds that mix missing background with essential
 gaps. Reject this profile for scale. Next improve those causal input/output boundaries
 and exact requirement checks, then run a new bounded pilot after technical controls;
 no old answer repair or full queue restart.
+The new opt-in behavioral contract separates blocking gaps from background notes,
+reviews canonical current tests without the gold production patch, and separately
+checks reference behavior and requirement preservation. Source-bound requirement
+findings retain vetoes for unsupported constraints and alternative correct solutions.
+Local engineering checks pass; frozen official/serving and fresh live controls remain
+required before another small pilot. This is not evidence of improved model judgments.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus

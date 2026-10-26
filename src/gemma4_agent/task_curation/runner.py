@@ -7,6 +7,12 @@ from pathlib import Path
 from typing import Any
 
 from gemma4_agent.task_curation import requests
+from gemma4_agent.task_curation.behavioral_contract import (
+    BehavioralContract,
+    audit_behavioral_contract,
+    behavioral_catalog,
+    resolve_behavioral_verdict,
+)
 from gemma4_agent.task_curation.contracts import (
     Repair,
     Verdict,
@@ -84,6 +90,7 @@ async def curate_one(
         bases = None
         test_files = None
     production_files = None
+    production_bases = None
     if protocol != "quoted_thinking_v1" and snapshot and Path(snapshot).exists():
         try:
             if sha_file(Path(snapshot)) != entry["snapshot_sha256"]:
@@ -96,7 +103,7 @@ async def curate_one(
     try:
         issue_contract = None
         proceed = True
-        if protocol in ("source_contract_v3", "scoped_contract_v4"):
+        if protocol in ("source_contract_v3", "scoped_contract_v4", "behavioral_contract_v5"):
             stage = "specification"
             answer = await requests.call(
                 config,
@@ -105,8 +112,12 @@ async def curate_one(
                 stage,
                 protocol=protocol,
             )
-            contract = IssueContract.model_validate(parse_object(answer))
-            proceed = audit_issue_contract(contract, original["problem_statement"])
+            if protocol == "behavioral_contract_v5":
+                contract = BehavioralContract.model_validate(parse_object(answer))
+                proceed = audit_behavioral_contract(contract, original["problem_statement"])
+            else:
+                contract = IssueContract.model_validate(parse_object(answer))
+                proceed = audit_issue_contract(contract, original["problem_statement"])
             issue_contract = contract.model_dump()
             save(directory / "issue-contract.json", issue_contract)
             result["issue_contract_sha256"] = identity(issue_contract)
@@ -117,7 +128,7 @@ async def curate_one(
         for version in range(repair_rounds + 1) if proceed else []:
             save(directory / f"candidate-{version}.json", candidate)
             disclosure_answer = None
-            if protocol == "scoped_contract_v4":
+            if protocol in ("scoped_contract_v4", "behavioral_contract_v5"):
                 stage = f"disclosure-{version}"
                 disclosure_answer = await requests.call(
                     config,
@@ -126,6 +137,27 @@ async def curate_one(
                         "disclosure", original, candidate, policies["disclosure"], protocol=protocol
                     ),
                     "disclosure",
+                    protocol=protocol,
+                )
+            test_answer = None
+            if protocol == "behavioral_contract_v5":
+                stage = f"test-alignment-{version}"
+                test_answer = await requests.call(
+                    config,
+                    directory / stage,
+                    requests.messages(
+                        "test_alignment",
+                        original,
+                        candidate,
+                        policies["test_alignment"],
+                        test_files=test_files,
+                        production_files=production_files,
+                        base_production_files=production_bases,
+                        base_test_files=bases,
+                        issue_contract=issue_contract,
+                        protocol=protocol,
+                    ),
+                    "test_alignment",
                     protocol=protocol,
                 )
             stage = f"judge-{version}"
@@ -139,13 +171,25 @@ async def curate_one(
                     policies["judge"],
                     test_files=test_files,
                     production_files=production_files,
+                    base_production_files=production_bases,
+                    base_test_files=bases,
                     issue_contract=issue_contract,
                     protocol=protocol,
                 ),
                 "judge",
                 protocol=protocol,
             )
-            if disclosure_answer is not None:
+            findings = None
+            if test_answer is not None and disclosure_answer is not None:
+                verdict, findings = resolve_behavioral_verdict(
+                    disclosure_answer,
+                    test_answer,
+                    answer,
+                    behavioral_catalog(
+                        candidate, test_files or {}, production_bases or {}, bases or {}
+                    ),
+                )
+            elif disclosure_answer is not None:
                 verdict = resolve_scoped_verdict(
                     disclosure_answer, answer, evidence_catalog(candidate, test_files)
                 )
@@ -169,6 +213,13 @@ async def curate_one(
                     "disclosure": sha_text(disclosure_answer),
                     "alignment": sha_text(answer),
                 }
+            if test_answer is not None:
+                versions[-1]["scoped_provider_answer_sha256"] = {
+                    "disclosure": sha_text(disclosure_answer or ""),
+                    "test_alignment": sha_text(test_answer),
+                    "reference": sha_text(answer),
+                }
+                versions[-1]["test_requirement_findings"] = findings
             save(directory / f"verdict-{version}.json", versions[-1])
             if passed:
                 result.update(
@@ -198,6 +249,8 @@ async def curate_one(
                     verdict=verdict.model_dump(),
                     test_files=test_files,
                     production_files=production_files,
+                    base_production_files=production_bases,
+                    base_test_files=bases,
                     issue_contract=issue_contract,
                     protocol=protocol,
                 ),
@@ -205,7 +258,10 @@ async def curate_one(
                 protocol=protocol,
             )
             repair = (
-                LineRepair if protocol in ("source_contract_v3", "scoped_contract_v4") else Repair
+                LineRepair
+                if protocol
+                in ("source_contract_v3", "scoped_contract_v4", "behavioral_contract_v5")
+                else Repair
             ).model_validate(parse_object(answer))
             save(directory / f"repair-proposal-{version + 1}.json", repair.model_dump())
             if not repair.possible:
@@ -285,10 +341,12 @@ async def run(registration_path: Path) -> dict[str, Any]:
     if config.teacher_protocol != "deepseek_vllm" or config.structured_output != "json_schema":
         raise ValueError("Explicit local DeepSeek schema mode required")
     policy_kinds = ["judge", "repair"]
-    if protocol in ("source_contract_v3", "scoped_contract_v4"):
+    if protocol in ("source_contract_v3", "scoped_contract_v4", "behavioral_contract_v5"):
         policy_kinds.append("specification")
-    if protocol == "scoped_contract_v4":
+    if protocol in ("scoped_contract_v4", "behavioral_contract_v5"):
         policy_kinds.append("disclosure")
+    if protocol == "behavioral_contract_v5":
+        policy_kinds.append("test_alignment")
     policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])
     results = {}

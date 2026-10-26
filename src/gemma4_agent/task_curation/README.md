@@ -107,3 +107,36 @@ With the initial specification call and up to two repair rounds, the maximum is
 nine calls per task. This is a declared multi-call protocol, not independent-model
 validation or a proof against all semantic errors. Previous protocols and records
 remain frozen; this route needs its own technical and live controls before a pilot.
+
+The opt-in `behavioral_contract_v5` separates essential specification gaps from
+nonblocking background. Its issue-only schema binds each blocking gap to the issue
+and explains why it prevents judging required behavior. Insufficient status, any
+blocker or no supported requirement stops the task. Notes cannot override blockers.
+Earlier schemas and their saved decisions remain unchanged.
+
+Each candidate then receives three disjoint reviews: current-issue-only disclosure,
+reference-blind test alignment, and reference/requirement preservation. Test alignment
+sees the current issue, whole current test files and exact base files for paths touched
+by the original patches. It receives no gold patch, post-patch production source,
+original test diff, original implementation hints, previous verdict or repair reason.
+Descriptive issue-only requirements are passed without stale original coordinates.
+The reference reviewer receives no tests and cannot override their verdict. The
+repair request retains provenance and gold source but uses a single current test
+file view for edit coordinates, with no competing test diffs. Missing complete file
+context refuses this route; evidence is never truncated or silently substituted.
+
+Test findings bind each assessed expectation to current test evidence and an issue,
+base-contract or logical basis. A claimed supported requirement needs source support;
+base support cannot cite newly introduced test text. Unsupported/uncertain findings
+and stated alternative correct implementations veto acceptance even when the check
+status says pass. This targets arbitrary internal choices, exact output formats and
+new API spellings while retaining justified existing compatibility. Evidence binding
+and model-supplied finding lists do not prove exhaustive coverage or semantic truth.
+
+This protocol adds one test review per candidate: at most one specification plus
+three sets of three reviews and two repairs, or twelve calls per task. Thinking,
+adaptive 65,536 completion budgeting, 131,072 context, no retries, two repair rounds
+and the 50-task pilot ceiling remain. Original sources are immutable; rejudges never
+receive earlier judgments. New source-specific grammar/context, route and live
+controls are required before a pilot. No collection-ready or full-scale claim is
+made from local tests.

@@ -6,6 +6,12 @@ from typing import Any
 
 import httpx
 
+from gemma4_agent.task_curation.behavioral_contract import (
+    BehavioralContract,
+    ReferenceVerdict,
+    TestAlignmentVerdict,
+    behavioral_payload,
+)
 from gemma4_agent.task_curation.contracts import Repair, Verdict, save
 from gemma4_agent.task_curation.evidence import (
     AlignmentVerdict,
@@ -26,11 +32,20 @@ def wire_schema(kind: str, protocol: Protocol = "quoted_thinking_v1") -> dict[st
     judge = Verdict if protocol == "quoted_thinking_v1" else ReferencedVerdict
     if protocol == "scoped_contract_v4":
         judge = AlignmentVerdict
-    repair = LineRepair if protocol in ("source_contract_v3", "scoped_contract_v4") else Repair
+    if protocol == "behavioral_contract_v5":
+        judge = ReferenceVerdict
+    repair = (
+        LineRepair
+        if protocol in ("source_contract_v3", "scoped_contract_v4", "behavioral_contract_v5")
+        else Repair
+    )
     schema = {
         "judge": judge,
         "repair": repair,
-        "specification": IssueContract,
+        "specification": BehavioralContract
+        if protocol == "behavioral_contract_v5"
+        else IssueContract,
+        "test_alignment": TestAlignmentVerdict,
         "disclosure": DisclosureVerdict,
     }[kind].model_json_schema()
 
@@ -58,6 +73,8 @@ def messages(
     verdict: dict[str, Any] | None = None,
     test_files: dict[str, str] | None = None,
     production_files: dict[str, str] | None = None,
+    base_production_files: dict[str, str] | None = None,
+    base_test_files: dict[str, str] | None = None,
     issue_contract: dict[str, Any] | None = None,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> list[dict[str, str]]:
@@ -84,6 +101,23 @@ def messages(
             ],
             "output_schema": wire_schema(kind, protocol),
         }
+        return [
+            {"role": "system", "content": policy},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+        ]
+    if protocol == "behavioral_contract_v5":
+        payload = behavioral_payload(
+            kind,
+            original,
+            candidate,
+            test_files=test_files,
+            production_files=production_files,
+            base_production_files=base_production_files,
+            base_test_files=base_test_files,
+            issue_contract=issue_contract,
+            verdict=verdict,
+        )
+        payload["output_schema"] = wire_schema(kind, protocol)
         return [
             {"role": "system", "content": policy},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
