@@ -165,7 +165,7 @@ controls passed all four expectations with17costed calls and no technical failur
 the root read all decoded verdicts and the repair. A separate disclosure schema
 proof fills a gap in the original combined CPU scope. The new bounded
 [393 pilot](../../experiments/2026-10-26_393_deepseek-source-bound-behavioral-pilot12/experiment.md)
-is registered on the same12 exposed original tasks. This bundled change does not
+launched once at16:13Z on the same12 exposed original tasks. This bundled change does not
 establish an isolated sampling effect or corpus quality; await actual pilot audit
 and semantic review before any scale decision.
 

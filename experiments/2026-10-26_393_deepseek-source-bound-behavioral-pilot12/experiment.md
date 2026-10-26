@@ -48,7 +48,9 @@ results permit this bounded pilot, not full-corpus processing or executable trut
 
 ## Result
 
-Registered; no model outcome is yet reported. After actual controller/owner exit,
+Launched once at2026-10-26T16:13:42.597329Z, controller61789/start60065762,
+owner61784/start60065725. Registered source9 server identity, GPU4-7, served root
+and health were checked before calls. No final cohort result is yet reported. After actual controller/owner exit,
 a new source-specific audit must reconstruct requests, bounded schemas, costs,
 versions, repairs and exports. Review all task outcomes and derived issue/test
 changes before deciding whether to advance. Any technical failure remains separate
