@@ -172,10 +172,15 @@ repairs, source-specific citation ranges/required support, and lossless base-plu
 repair context are now implemented in `robust_source_v7`. Frozen source10 passed
 new official/serving CPU controls: seven mocked routes, five exact installed context
 counts and30 grammar cases; no actual task execution. Four fresh live synthetic
-controls have entered once. Inspect their actual closure, costs and decoded judgments
-before registering any new bounded corpus pilot. Retain the unresolved issue-scope/
-compatibility distinction in PyTeal and all old results. No full queue without later
-direct human authorization.
+controls completed with all expectations met and17costed responses. All decoded
+judgments and the repair were read, with rationale defects explicitly retained;
+this is finite evidence, not corpus accuracy. Offline exact-input measurement shows
+source10 still cannot fit Zotero repair, although WhichLLM now fits. A separately
+registered whitespace-only compact JSON proposal preserves the parsed payload and
+fits both (110004/89718 input tokens,20044/40330 output headroom). Next implement
+that explicit request profile, freeze a new source and prove the changed wire before
+a new bounded pilot. Retain the unresolved issue-scope/compatibility distinction in
+PyTeal and all old results. No full queue without later direct human authorization.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus
