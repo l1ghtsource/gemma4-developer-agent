@@ -296,19 +296,21 @@ def test_reference_schema_cannot_override_test_review(answers, sources):
     assert "blocking_gaps" not in wire_schema("specification", "scoped_contract_v4")["properties"]
 
 
-@pytest.mark.parametrize("protocol", ["behavioral_contract_v5", "source_bound_behavioral_v6"])
+@pytest.mark.parametrize(
+    "protocol", ["behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7"]
+)
 @pytest.mark.parametrize("repair", [False, True])
 def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
     tmp_path, monkeypatch, sources, answers, repair, protocol
 ):
-    if protocol == "source_bound_behavioral_v6":
+    if protocol in ("source_bound_behavioral_v6", "robust_source_v7"):
         add_alternative(answers)
     task, _tests = sources
     snapshot = tmp_path / "base.tar"
     with tarfile.open(snapshot, "w"):
         pass
     calls = []
-    proposal = {
+    proposal: dict[str, Any] = {
         "possible": True,
         "issue_replacement": None,
         "test_edits": [
@@ -316,7 +318,11 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
                 "path": "tests/test_label.py",
                 "start_line": 2,
                 "end_line": 2,
-                "new": "    assert label() == 'expected'\n",
+                **(
+                    {"new_lines": ["    assert label() == 'expected'"]}
+                    if protocol == "robust_source_v7"
+                    else {"new": "    assert label() == 'expected'\n"}
+                ),
                 "reason": "Use the requested behavior",
             }
         ],
@@ -379,14 +385,16 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
         )
 
 
-@pytest.mark.parametrize("protocol", ["behavioral_contract_v5", "source_bound_behavioral_v6"])
+@pytest.mark.parametrize(
+    "protocol", ["behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7"]
+)
 @pytest.mark.parametrize(
     "boundary", ["complete", "blocker", "unsupported", "unknown", "length", "malformed"]
 )
 def test_http_route_keeps_thinking_failures_and_all_costs(
     tmp_path, monkeypatch, sources, answers, boundary, protocol
 ):
-    if protocol == "source_bound_behavioral_v6":
+    if protocol in ("source_bound_behavioral_v6", "robust_source_v7"):
         add_alternative(answers)
     task, _tests = sources
     snapshot = tmp_path / "base.tar"
@@ -410,13 +418,15 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
         body = json.loads(request.content)
         kind = body["response_format"]["json_schema"]["name"].removeprefix("task_curation_")
         seen.append(kind)
-        if protocol == "source_bound_behavioral_v6":
+        if protocol in ("source_bound_behavioral_v6", "robust_source_v7"):
             assert (
                 body["response_format"]["json_schema"]["schema"]
                 == json.loads(body["messages"][1]["content"])["output_schema"]
             )
             jsonschema.validate(answers[kind], body["response_format"]["json_schema"]["schema"])
-        assert body["temperature"] == (0.6 if protocol == "source_bound_behavioral_v6" else 0.1)
+        assert body["temperature"] == (
+            0.6 if protocol in ("source_bound_behavioral_v6", "robust_source_v7") else 0.1
+        )
         assert body["max_tokens"] == 65536
         assert body["chat_template_kwargs"]["thinking"] is True
         if kind == "test_alignment":

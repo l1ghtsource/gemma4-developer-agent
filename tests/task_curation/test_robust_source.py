@@ -1,0 +1,192 @@
+import json
+
+import jsonschema
+import pytest
+from pydantic import ValidationError
+
+from gemma4_agent.task_curation.behavioral_contract import behavioral_catalog
+from gemma4_agent.task_curation.failures import TechnicalFailure
+from gemma4_agent.task_curation.logical_repairs import (
+    LogicalLineEdit,
+    LogicalLineRepair,
+    derive_logical_repair,
+)
+from gemma4_agent.task_curation.patches import apply_patch, validated_test_patch
+from gemma4_agent.task_curation.requests import messages, request_body, wire_schema
+from gemma4_agent.trajectories.contracts import CollectionConfig
+
+
+def proposal(lines, start=2, end=2):
+    return LogicalLineRepair(
+        possible=True,
+        issue_replacement=None,
+        explanation="Synthetic behavioral edit",
+        test_edits=[
+            LogicalLineEdit(
+                path="tests/test_x.py",
+                start_line=start,
+                end_line=end,
+                new_lines=lines,
+                reason="Exercise the requested behavior",
+            )
+        ],
+    )
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+@pytest.mark.parametrize("terminated", [True, False])
+def test_logical_lines_preserve_splice_and_eof(newline, terminated):
+    original = newline.join(["def test_x():", "    x = 1", "    assert x == 1"])
+    if terminated:
+        original += newline
+    patch = validated_test_patch({"tests/test_x.py": original}, {})
+    _, derived, changes = derive_logical_repair(
+        "issue", patch, {}, proposal(["    x = 2", "    x -= 1"])
+    )
+    result = apply_patch(derived, {})["tests/test_x.py"]
+    assert result == original.replace("    x = 1", "    x = 2" + newline + "    x -= 1")
+    assert changes[0]["new"] == "    x = 2" + newline + "    x -= 1" + newline
+    assert changes[0]["new_lines"] == ["    x = 2", "    x -= 1"]
+    _, derived, _ = derive_logical_repair(
+        "issue", patch, {}, proposal(["    assert x in [1]"], 3, 3)
+    )
+    assert apply_patch(derived, {})["tests/test_x.py"].endswith(newline) == terminated
+
+
+def test_deletion_blank_lines_and_original_coordinates():
+    original = "def test_x():\n    extra = 1\n    assert True\n"
+    patch = validated_test_patch({"tests/test_x.py": original}, {})
+    repair = proposal([])
+    repair.test_edits.append(proposal(["", "    assert 1 == 1"], 3, 3).test_edits[0])
+    _, derived, _ = derive_logical_repair("issue", patch, {}, repair)
+    assert apply_patch(derived, {})["tests/test_x.py"] == "def test_x():\n\n    assert 1 == 1\n"
+
+
+@pytest.mark.parametrize("line", ["x\ny", "x\ry", "x\r\ny"])
+def test_embedded_line_endings_refused(line):
+    with pytest.raises(ValidationError, match="newline"):
+        proposal([line])
+
+
+@pytest.mark.parametrize("mutation", ["syntax", "overlap", "outside"])
+def test_invalid_proposals_never_repaired(mutation):
+    patch = validated_test_patch({"tests/test_x.py": "def test_x():\n    assert True\n"}, {})
+    repair = proposal(["    assert ("] if mutation == "syntax" else ["    assert 1"])
+    if mutation == "overlap":
+        repair.test_edits.append(repair.test_edits[0])
+    if mutation == "outside":
+        repair.test_edits[0].path = "outside.py"
+    with pytest.raises((TechnicalFailure, ValueError)) as error:
+        derive_logical_repair("issue", patch, {}, repair)
+    if mutation == "syntax":
+        assert isinstance(error.value, TechnicalFailure)
+        assert error.value.code == "repair_python_syntax"
+
+
+@pytest.fixture
+def context():
+    base = "def value():\n    return 'old'\n"
+    updated = "def value():\n    return 'new'\n"
+    patch = "--- a/value.py\n+++ b/value.py\n@@ -1,2 +1,2 @@\n def value():\n-    return 'old'\n+    return 'new'\n"
+    tests = {"tests/test_x.py": "def test_x():\n    assert value() == 'new'\n"}
+    task = {
+        "repo": "synthetic/x",
+        "base_commit": "a" * 40,
+        "problem_statement": "Return new.\nKeep the interface.\n",
+        "patch": patch,
+        "test_patch": validated_test_patch(tests, {}),
+    }
+    return task, {
+        "test_files": tests,
+        "production_files": {"value.py": updated},
+        "base_production_files": {"value.py": base},
+        "base_test_files": {},
+        "issue_contract": {"requirements": [{"behavior": "Return new"}]},
+    }
+
+
+@pytest.mark.parametrize(
+    "kind", ["specification", "disclosure", "judge", "test_alignment", "repair"]
+)
+def test_exact_schema_matches_wire_for_each_new_route(context, kind):
+    task, args = context
+    request = messages(kind, task, task, "policy", protocol="robust_source_v7", **args)
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", teacher_tokenizer="unused"
+    )
+    body = request_body(config, request, kind, "robust_source_v7")
+    assert (
+        body["response_format"]["json_schema"]["schema"]
+        == json.loads(request[1]["content"])["output_schema"]
+    )
+    assert body["temperature"] == 0.6
+    payload = json.loads(request[1]["content"])
+    payload["output_schema"] = {}
+    request[1]["content"] = json.dumps(payload)
+    with pytest.raises(TechnicalFailure, match="same supplied sources"):
+        request_body(config, request, kind, "robust_source_v7")
+
+
+def test_repair_source_encoding_is_lossless_and_tampering_refused(context):
+    task, args = context
+    request = messages("repair", task, task, "policy", protocol="robust_source_v7", **args)
+    payload = json.loads(request[1]["content"])
+    assert "original_reference_post_patch_files" not in payload
+    bases = {
+        v["path"]: "".join(text for _, text in v["lines"])
+        for k, v in payload["candidate_evidence"].items()
+        if k.startswith("base_production_")
+    }
+    assert apply_patch(payload["production_patch"], bases) == args["production_files"]
+    old = json.loads(
+        messages("repair", task, task, "policy", protocol="source_bound_behavioral_v6", **args)[1][
+            "content"
+        ]
+    )
+    assert old["original_reference_post_patch_files"] == args["production_files"]
+    args["production_files"]["value.py"] = "changed"
+    with pytest.raises(TechnicalFailure, match="Reference source differs"):
+        messages("repair", task, task, "policy", protocol="robust_source_v7", **args)
+
+
+@pytest.mark.parametrize(
+    ("source", "end"), [("issue", 3), ("test_file_0", 3), ("base_production_0", 3)]
+)
+def test_coordinates_bound_to_each_actual_source(context, source, end):
+    task, args = context
+    catalog = behavioral_catalog(task, args["test_files"], args["base_production_files"], {})
+    schema = wire_schema("test_alignment", "robust_source_v7", catalog)
+    finding_schema = {"$defs": schema["$defs"], "$ref": "#/$defs/AnalyzedTestRequirement"}
+    value = {
+        "requirement": "behavior",
+        "test_evidence": {"source": "test_file_0", "start_line": 1, "end_line": 2},
+        "basis": "logical_implication",
+        "support_evidence": {"source": "issue", "start_line": 1, "end_line": 2},
+        "reason": "grounded",
+        "alternative_correct_implementation": None,
+        "alternative_analysis": {
+            "candidate_implementation": "public alternative",
+            "preserves_required_behavior": True,
+            "preserves_existing_public_contract": True,
+            "fails_this_requirement": False,
+            "explanation": "passes",
+        },
+    }
+    jsonschema.validate(value, finding_schema)
+    if source == "test_file_0":
+        value["test_evidence"]["end_line"] = end
+    else:
+        value["support_evidence"] = {"source": source, "start_line": 1, "end_line": end}
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(value, finding_schema)
+
+
+@pytest.mark.parametrize("basis", ["issue", "base_contract", "logical_implication"])
+def test_supported_finding_requires_nonnull_evidence(context, basis):
+    task, args = context
+    catalog = behavioral_catalog(task, args["test_files"], args["base_production_files"], {})
+    schema = wire_schema("test_alignment", "robust_source_v7", catalog)
+    variants = schema["$defs"]["AnalyzedTestRequirement"]["anyOf"]
+    node = next(v for v in variants if basis in v["properties"]["basis"]["enum"])
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(None, node["properties"]["support_evidence"])

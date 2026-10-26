@@ -48,11 +48,27 @@ results permit this bounded pilot, not full-corpus processing or executable trut
 
 ## Result
 
-Launched once at2026-10-26T16:13:42.597329Z, controller61789/start60065762,
-owner61784/start60065725. Registered source9 server identity, GPU4-7, served root
-and health were checked before calls. No final cohort result is yet reported. After actual controller/owner exit,
-a new source-specific audit must reconstruct requests, bounded schemas, costs,
-versions, repairs and exports. Review all task outcomes and derived issue/test
-changes before deciding whether to advance. Any technical failure remains separate
-from a bad-task decision. Full4812 processing needs later human authorization.
-Changed test labels require execution remeasurement. No trajectories or training.
+Closed all12 outcomes once at2026-10-26T16:34:22.467496Z, controller exit0 after
+1239.872seconds; owner completed and both groups absent. The separate exact-source
+v2 audit passed with producer agreement and no structural errors. All57responses
+are uniquely costed:900,940prompt and260,604completion including217,591reasoning;
+zero unknown, uncosted or non-success responses. Counts:one accepted original,
+two accepted repaired, two context holds, one impossible repair and six technical
+failures. These labels are semantic candidates, not executable qualification.
+
+Reject source-bound v6 for full-corpus processing. Two failures join unterminated
+replacement strings to the following source line; two repair inputs exceed context
+or reserved headroom; one reference cites current issue lines outside its bounds;
+one supported finding has null evidence. Preserve all original outputs. The root
+read all12contracts/outcome categories, all six repair proposals and selected
+source/test/judge comparisons, including the full repaired Nikola plugin-manager
+test and PyTeal base/current code. This is not every reasoning token, every source
+file or independent truth. PyTeal's accepted additional EcSubgroupCheck assertion
+still raises an issue-scope versus pre-existing documentation conflict. Improved
+counterexample refusals in AgentOps/Zotero do not establish whole-corpus quality.
+
+The next opt-in engineering profile defines logical-line serialization, finite
+source ranges and mandatory support, and lossless base-plus-patch repair context.
+It requires new technical controls and bounded evaluation before scale. Full4812
+processing still needs later human authorization. Changed test labels require
+execution remeasurement; no trajectories or training.

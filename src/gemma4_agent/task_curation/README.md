@@ -157,3 +157,35 @@ thinking budget, immutable originals and bounded pilot requirement are unchanged
 This profile also uses temperature 0.6 instead of 0.1 as an explicit hypothesis
 against repeated reasoning. It is a bundled change, not an isolated sampling effect
 or a measured reliability gain. Earlier protocols retain their original temperature.
+
+The opt-in `robust_source_v7` addresses three observed technical boundaries while
+retaining all semantic vetoes, thinking, temperature 0.6, adaptive answer budgets
+and the 50-task ceiling. Earlier protocol routes and frozen outputs are unchanged.
+
+Repairs emit `new_lines`, an array of logical lines without embedded CR/LF. An empty
+array deletes the selected range. The controller serializes using the replaced
+boundary's LF/CRLF convention, retains an unterminated final line where applicable,
+and records both the original array and exact applied text. This is an explicit
+serialization contract, not post-hoc correction of an old response. Overlapping,
+out-of-range, unchanged, unsupported-path and syntactically invalid edits still
+fail. New syntax failures have a specific diagnostic category and location.
+
+Evidence decoding binds each source identifier to that source's actual line count.
+Issue/base/logical support findings require non-null evidence of the appropriate
+kind. Ordering, nonblank spans and semantic relevance remain independently checked;
+finite bounds alone do not make a citation true. Original requirement coordinates
+must never be treated as current issue coordinates after an issue edit.
+
+Repair requests encode the reference production source as complete original base
+files plus the exact immutable production patch, instead of additionally repeating
+whole post-patch production files. The builder reconstructs every reference file
+and requires exact equality before recording its resulting hash. Current test files
+remain complete and canonical. No source is truncated; inputs that still exceed
+context are refused. This representation changes the model's reading task and must
+be assessed prospectively, not assumed equivalent in model performance.
+
+The policy also distinguishes preserved compatibility from requiring fixes to
+unrelated pre-existing bugs. All new wire schemas, serialization and context routes
+require frozen official/installed-serving technical proof and fresh bounded model
+controls before another pilot. Local synthetic tests do not establish reduced real
+failure rates or full-corpus readiness.

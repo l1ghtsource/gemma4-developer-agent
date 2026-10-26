@@ -165,9 +165,13 @@ controls passed all four expectations with17costed calls and no technical failur
 the root read all decoded verdicts and the repair. A separate disclosure schema
 proof fills a gap in the original combined CPU scope. The new bounded
 [393 pilot](../../experiments/2026-10-26_393_deepseek-source-bound-behavioral-pilot12/experiment.md)
-launched once at16:13Z on the same12 exposed original tasks. This bundled change does not
-establish an isolated sampling effect or corpus quality; await actual pilot audit
-and semantic review before any scale decision.
+closed all12 exposed original tasks and its exact-source audit: three semantic
+candidates, three content/context holds and six technical failures; all57responses
+are costed. Selected manual review rejects this profile for scale. Next implement
+explicit logical-line repairs, source-specific citation ranges/required support, and
+lossless base-plus-patch repair context, then new frozen technical controls and a
+bounded pilot. Retain the unresolved issue-scope/compatibility distinction in
+PyTeal and all old results. No full queue without later direct human authorization.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus

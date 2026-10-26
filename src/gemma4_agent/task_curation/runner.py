@@ -33,6 +33,7 @@ from gemma4_agent.task_curation.evidence import (
 from gemma4_agent.task_curation.failures import failure_record
 from gemma4_agent.task_curation.issue_contract import IssueContract, audit_issue_contract
 from gemma4_agent.task_curation.line_repairs import LineRepair, derive_line_repair
+from gemma4_agent.task_curation.logical_repairs import LogicalLineRepair, derive_logical_repair
 from gemma4_agent.task_curation.patches import apply_patch, derive_repair, patch_files, read_bases
 from gemma4_agent.task_curation.protocol import Protocol, validate_protocol
 from gemma4_agent.trajectories.contracts import CollectionConfig
@@ -108,6 +109,7 @@ async def curate_one(
             "scoped_contract_v4",
             "behavioral_contract_v5",
             "source_bound_behavioral_v6",
+            "robust_source_v7",
         ):
             stage = "specification"
             answer = await requests.call(
@@ -117,7 +119,11 @@ async def curate_one(
                 stage,
                 protocol=protocol,
             )
-            if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6"):
+            if protocol in (
+                "behavioral_contract_v5",
+                "source_bound_behavioral_v6",
+                "robust_source_v7",
+            ):
                 contract = BehavioralContract.model_validate(parse_object(answer))
                 proceed = audit_behavioral_contract(contract, original["problem_statement"])
             else:
@@ -137,6 +143,7 @@ async def curate_one(
                 "scoped_contract_v4",
                 "behavioral_contract_v5",
                 "source_bound_behavioral_v6",
+                "robust_source_v7",
             ):
                 stage = f"disclosure-{version}"
                 disclosure_answer = await requests.call(
@@ -149,7 +156,11 @@ async def curate_one(
                     protocol=protocol,
                 )
             test_answer = None
-            if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6"):
+            if protocol in (
+                "behavioral_contract_v5",
+                "source_bound_behavioral_v6",
+                "robust_source_v7",
+            ):
                 stage = f"test-alignment-{version}"
                 test_answer = await requests.call(
                     config,
@@ -197,7 +208,8 @@ async def curate_one(
                     behavioral_catalog(
                         candidate, test_files or {}, production_bases or {}, bases or {}
                     ),
-                    require_alternatives=protocol == "source_bound_behavioral_v6",
+                    require_alternatives=protocol
+                    in ("source_bound_behavioral_v6", "robust_source_v7"),
                 )
             elif disclosure_answer is not None:
                 verdict = resolve_scoped_verdict(
@@ -268,13 +280,16 @@ async def curate_one(
                 protocol=protocol,
             )
             repair = (
-                LineRepair
+                LogicalLineRepair
+                if protocol == "robust_source_v7"
+                else LineRepair
                 if protocol
                 in (
                     "source_contract_v3",
                     "scoped_contract_v4",
                     "behavioral_contract_v5",
                     "source_bound_behavioral_v6",
+                    "robust_source_v7",
                 )
                 else Repair
             ).model_validate(parse_object(answer))
@@ -284,7 +299,11 @@ async def curate_one(
                 break
             if repair.test_edits and bases is None:
                 raise ValueError("Cannot repair tests without exact frozen base files")
-            if isinstance(repair, LineRepair):
+            if isinstance(repair, LogicalLineRepair):
+                issue, patch, edits = derive_logical_repair(
+                    candidate["problem_statement"], candidate["test_patch"], bases or {}, repair
+                )
+            elif isinstance(repair, LineRepair):
                 issue, patch, edits = derive_line_repair(
                     candidate["problem_statement"], candidate["test_patch"], bases or {}, repair
                 )
@@ -361,11 +380,17 @@ async def run(registration_path: Path) -> dict[str, Any]:
         "scoped_contract_v4",
         "behavioral_contract_v5",
         "source_bound_behavioral_v6",
+        "robust_source_v7",
     ):
         policy_kinds.append("specification")
-    if protocol in ("scoped_contract_v4", "behavioral_contract_v5", "source_bound_behavioral_v6"):
+    if protocol in (
+        "scoped_contract_v4",
+        "behavioral_contract_v5",
+        "source_bound_behavioral_v6",
+        "robust_source_v7",
+    ):
         policy_kinds.append("disclosure")
-    if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6"):
+    if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7"):
         policy_kinds.append("test_alignment")
     policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])

@@ -13,7 +13,7 @@ from gemma4_agent.task_curation.behavioral_contract import (
     TestAlignmentVerdict,
     behavioral_payload,
 )
-from gemma4_agent.task_curation.bound_schema import bind_evidence_schema
+from gemma4_agent.task_curation.bound_schema import bind_evidence_schema, bind_line_ranges
 from gemma4_agent.task_curation.contracts import Repair, Verdict, save
 from gemma4_agent.task_curation.evidence import (
     AlignmentVerdict,
@@ -24,7 +24,9 @@ from gemma4_agent.task_curation.evidence import (
 from gemma4_agent.task_curation.failures import TechnicalFailure, completed_response, failure_record
 from gemma4_agent.task_curation.issue_contract import IssueContract
 from gemma4_agent.task_curation.line_repairs import LineRepair
+from gemma4_agent.task_curation.logical_repairs import LogicalLineRepair
 from gemma4_agent.task_curation.protocol import Protocol, completion_budget
+from gemma4_agent.task_curation.robust_payload import lossless_repair_sources
 from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_request_tokens
@@ -38,7 +40,7 @@ def wire_schema(
     judge = Verdict if protocol == "quoted_thinking_v1" else ReferencedVerdict
     if protocol == "scoped_contract_v4":
         judge = AlignmentVerdict
-    if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6"):
+    if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7"):
         judge = ReferenceVerdict
     repair = (
         LineRepair
@@ -51,14 +53,16 @@ def wire_schema(
         )
         else Repair
     )
+    if protocol == "robust_source_v7":
+        repair = LogicalLineRepair
     schema = {
         "judge": judge,
         "repair": repair,
         "specification": BehavioralContract
-        if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6")
+        if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7")
         else IssueContract,
         "test_alignment": AnalyzedTestAlignmentVerdict
-        if protocol == "source_bound_behavioral_v6"
+        if protocol in ("source_bound_behavioral_v6", "robust_source_v7")
         else TestAlignmentVerdict,
         "disclosure": DisclosureVerdict,
     }[kind].model_json_schema()
@@ -75,6 +79,8 @@ def wire_schema(
                 strip(child)
 
     strip(schema)
+    if protocol == "robust_source_v7":
+        return bind_line_ranges(schema, kind, catalog or {})
     if protocol == "source_bound_behavioral_v6":
         return bind_evidence_schema(schema, kind, catalog or {"issue": {"kind": "issue"}})
     return schema
@@ -94,6 +100,14 @@ def messages(
     issue_contract: dict[str, Any] | None = None,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> list[dict[str, str]]:
+    issue_catalog = {
+        "issue": {
+            "kind": "issue",
+            "lines": candidate["problem_statement"].splitlines(keepends=True),
+        }
+    }
+    if protocol == "robust_source_v7":
+        policy += "\n" + Path(__file__).with_name("robust_source.md").read_text()
     if kind == "disclosure":
         payload = {
             "candidate_issue": [
@@ -102,7 +116,9 @@ def messages(
                     candidate["problem_statement"].splitlines(keepends=True), 1
                 )
             ],
-            "output_schema": wire_schema(kind, protocol),
+            "output_schema": wire_schema(kind, protocol, issue_catalog)
+            if protocol == "robust_source_v7"
+            else wire_schema(kind, protocol),
         }
         return [
             {"role": "system", "content": policy},
@@ -115,13 +131,24 @@ def messages(
                 [i, text]
                 for i, text in enumerate(original["problem_statement"].splitlines(keepends=True), 1)
             ],
-            "output_schema": wire_schema(kind, protocol),
+            "output_schema": wire_schema(
+                kind,
+                protocol,
+                {
+                    "issue": {
+                        "kind": "issue",
+                        "lines": original["problem_statement"].splitlines(keepends=True),
+                    }
+                },
+            )
+            if protocol == "robust_source_v7"
+            else wire_schema(kind, protocol),
         }
         return [
             {"role": "system", "content": policy},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
         ]
-    if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6"):
+    if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6", "robust_source_v7"):
         payload = behavioral_payload(
             kind,
             original,
@@ -133,6 +160,8 @@ def messages(
             issue_contract=issue_contract,
             verdict=verdict,
         )
+        if protocol == "robust_source_v7" and kind == "repair":
+            payload = lossless_repair_sources(payload, production_files or {})
         payload["output_schema"] = wire_schema(kind, protocol, payload["candidate_evidence"])
         return [
             {"role": "system", "content": policy},
@@ -184,9 +213,13 @@ def request_body(
 ) -> dict[str, Any]:
     options = teacher_options(config, config.planner_reasoning_effort)
     schema = wire_schema(kind, protocol)
-    if protocol == "source_bound_behavioral_v6":
+    if protocol in ("source_bound_behavioral_v6", "robust_source_v7"):
         payload = json.loads(request[1]["content"])
-        schema = wire_schema(kind, protocol, payload.get("candidate_evidence"))
+        catalog = payload.get("candidate_evidence")
+        if protocol == "robust_source_v7" and kind in ("disclosure", "specification"):
+            field = "candidate_issue" if kind == "disclosure" else "original_issue"
+            catalog = {"issue": {"kind": "issue", "lines": payload[field]}}
+        schema = wire_schema(kind, protocol, catalog)
         if payload["output_schema"] != schema:
             raise TechnicalFailure(
                 "source_schema_mismatch",
@@ -195,7 +228,9 @@ def request_body(
     return {
         "model": config.model,
         "messages": request,
-        "temperature": 0.6 if protocol == "source_bound_behavioral_v6" else 0.1,
+        "temperature": 0.6
+        if protocol in ("source_bound_behavioral_v6", "robust_source_v7")
+        else 0.1,
         "max_tokens": config.planner_output_tokens,
         "stream": False,
         **options,
