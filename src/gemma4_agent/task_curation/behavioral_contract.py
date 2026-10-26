@@ -76,6 +76,22 @@ class ReferenceVerdict(StrictRecord):
     original_requirements_preserved: ReferencedCheck
 
 
+class AlternativeAnalysis(StrictRecord):
+    candidate_implementation: str = Field(min_length=1)
+    preserves_required_behavior: bool
+    preserves_existing_public_contract: bool
+    fails_this_requirement: bool
+    explanation: str = Field(min_length=1)
+
+
+class AnalyzedTestRequirement(TestRequirement):
+    alternative_analysis: AlternativeAnalysis
+
+
+class AnalyzedTestAlignmentVerdict(TestAlignmentVerdict):
+    requirement_findings: list[AnalyzedTestRequirement] = Field(min_length=1)
+
+
 def behavioral_catalog(
     candidate: dict[str, Any],
     test_files: dict[str, str],
@@ -174,12 +190,25 @@ def resolve_behavioral_verdict(
     test_answer: str,
     reference_answer: str,
     catalog: dict[str, dict[str, Any]],
+    *,
+    require_alternatives: bool = False,
 ) -> tuple[Verdict, list[dict[str, Any]]]:
     disclosure = DisclosureVerdict.model_validate(parse_object(disclosure_answer))
-    tests = TestAlignmentVerdict.model_validate(parse_object(test_answer))
+    test_schema = AnalyzedTestAlignmentVerdict if require_alternatives else TestAlignmentVerdict
+    tests = test_schema.model_validate(parse_object(test_answer))
     reference = ReferenceVerdict.model_validate(parse_object(reference_answer))
     unsupported = list(tests.unsupported_test_requirements)
     for finding in tests.requirement_findings:
+        if isinstance(finding, AnalyzedTestRequirement):
+            alternative = finding.alternative_analysis
+            if (
+                alternative.preserves_required_behavior
+                and alternative.preserves_existing_public_contract
+                and alternative.fails_this_requirement
+            ):
+                unsupported.append(
+                    finding.requirement + ": " + alternative.candidate_implementation
+                )
         _check_ref(finding.test_evidence, catalog, {"test"})
         if finding.support_evidence is not None:
             kinds = {"base"} if finding.basis == "base_contract" else {"issue", "base"}

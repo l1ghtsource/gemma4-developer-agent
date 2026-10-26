@@ -103,7 +103,12 @@ async def curate_one(
     try:
         issue_contract = None
         proceed = True
-        if protocol in ("source_contract_v3", "scoped_contract_v4", "behavioral_contract_v5"):
+        if protocol in (
+            "source_contract_v3",
+            "scoped_contract_v4",
+            "behavioral_contract_v5",
+            "source_bound_behavioral_v6",
+        ):
             stage = "specification"
             answer = await requests.call(
                 config,
@@ -112,7 +117,7 @@ async def curate_one(
                 stage,
                 protocol=protocol,
             )
-            if protocol == "behavioral_contract_v5":
+            if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6"):
                 contract = BehavioralContract.model_validate(parse_object(answer))
                 proceed = audit_behavioral_contract(contract, original["problem_statement"])
             else:
@@ -128,7 +133,11 @@ async def curate_one(
         for version in range(repair_rounds + 1) if proceed else []:
             save(directory / f"candidate-{version}.json", candidate)
             disclosure_answer = None
-            if protocol in ("scoped_contract_v4", "behavioral_contract_v5"):
+            if protocol in (
+                "scoped_contract_v4",
+                "behavioral_contract_v5",
+                "source_bound_behavioral_v6",
+            ):
                 stage = f"disclosure-{version}"
                 disclosure_answer = await requests.call(
                     config,
@@ -140,7 +149,7 @@ async def curate_one(
                     protocol=protocol,
                 )
             test_answer = None
-            if protocol == "behavioral_contract_v5":
+            if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6"):
                 stage = f"test-alignment-{version}"
                 test_answer = await requests.call(
                     config,
@@ -188,6 +197,7 @@ async def curate_one(
                     behavioral_catalog(
                         candidate, test_files or {}, production_bases or {}, bases or {}
                     ),
+                    require_alternatives=protocol == "source_bound_behavioral_v6",
                 )
             elif disclosure_answer is not None:
                 verdict = resolve_scoped_verdict(
@@ -260,7 +270,12 @@ async def curate_one(
             repair = (
                 LineRepair
                 if protocol
-                in ("source_contract_v3", "scoped_contract_v4", "behavioral_contract_v5")
+                in (
+                    "source_contract_v3",
+                    "scoped_contract_v4",
+                    "behavioral_contract_v5",
+                    "source_bound_behavioral_v6",
+                )
                 else Repair
             ).model_validate(parse_object(answer))
             save(directory / f"repair-proposal-{version + 1}.json", repair.model_dump())
@@ -341,11 +356,16 @@ async def run(registration_path: Path) -> dict[str, Any]:
     if config.teacher_protocol != "deepseek_vllm" or config.structured_output != "json_schema":
         raise ValueError("Explicit local DeepSeek schema mode required")
     policy_kinds = ["judge", "repair"]
-    if protocol in ("source_contract_v3", "scoped_contract_v4", "behavioral_contract_v5"):
+    if protocol in (
+        "source_contract_v3",
+        "scoped_contract_v4",
+        "behavioral_contract_v5",
+        "source_bound_behavioral_v6",
+    ):
         policy_kinds.append("specification")
-    if protocol in ("scoped_contract_v4", "behavioral_contract_v5"):
+    if protocol in ("scoped_contract_v4", "behavioral_contract_v5", "source_bound_behavioral_v6"):
         policy_kinds.append("disclosure")
-    if protocol == "behavioral_contract_v5":
+    if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6"):
         policy_kinds.append("test_alignment")
     policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])

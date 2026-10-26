@@ -2,9 +2,11 @@ import asyncio
 import json
 import tarfile
 from copy import deepcopy
+from itertools import product
 from typing import Any
 
 import httpx
+import jsonschema
 import pytest
 from pydantic import ValidationError
 
@@ -18,7 +20,7 @@ from gemma4_agent.task_curation.contracts import audit_verdict, sha_file
 from gemma4_agent.task_curation.failures import TechnicalFailure
 from gemma4_agent.task_curation.patches import apply_patch, validated_test_patch
 from gemma4_agent.task_curation.requests import call as actual_call
-from gemma4_agent.task_curation.requests import messages, wire_schema
+from gemma4_agent.task_curation.requests import messages, request_body, wire_schema
 from gemma4_agent.task_curation.runner import curate_one
 from gemma4_agent.trajectories.contracts import CollectionConfig
 
@@ -294,10 +296,13 @@ def test_reference_schema_cannot_override_test_review(answers, sources):
     assert "blocking_gaps" not in wire_schema("specification", "scoped_contract_v4")["properties"]
 
 
+@pytest.mark.parametrize("protocol", ["behavioral_contract_v5", "source_bound_behavioral_v6"])
 @pytest.mark.parametrize("repair", [False, True])
 def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
-    tmp_path, monkeypatch, sources, answers, repair
+    tmp_path, monkeypatch, sources, answers, repair, protocol
 ):
+    if protocol == "source_bound_behavioral_v6":
+        add_alternative(answers)
     task, _tests = sources
     snapshot = tmp_path / "base.tar"
     with tarfile.open(snapshot, "w"):
@@ -346,7 +351,7 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
                 for key in ["specification", "disclosure", "test_alignment", "judge", "repair"]
             },
             int(repair),
-            "behavioral_contract_v5",
+            protocol,
         )
     )
     assert result["status"] == ("accepted_repaired" if repair else "accepted_original")
@@ -374,12 +379,15 @@ def test_whole_route_binds_three_reviews_and_rejudges_fresh_sources(
         )
 
 
+@pytest.mark.parametrize("protocol", ["behavioral_contract_v5", "source_bound_behavioral_v6"])
 @pytest.mark.parametrize(
     "boundary", ["complete", "blocker", "unsupported", "unknown", "length", "malformed"]
 )
 def test_http_route_keeps_thinking_failures_and_all_costs(
-    tmp_path, monkeypatch, sources, answers, boundary
+    tmp_path, monkeypatch, sources, answers, boundary, protocol
 ):
+    if protocol == "source_bound_behavioral_v6":
+        add_alternative(answers)
     task, _tests = sources
     snapshot = tmp_path / "base.tar"
     with tarfile.open(snapshot, "w"):
@@ -402,6 +410,13 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
         body = json.loads(request.content)
         kind = body["response_format"]["json_schema"]["name"].removeprefix("task_curation_")
         seen.append(kind)
+        if protocol == "source_bound_behavioral_v6":
+            assert (
+                body["response_format"]["json_schema"]["schema"]
+                == json.loads(body["messages"][1]["content"])["output_schema"]
+            )
+            jsonschema.validate(answers[kind], body["response_format"]["json_schema"]["schema"])
+        assert body["temperature"] == (0.6 if protocol == "source_bound_behavioral_v6" else 0.1)
         assert body["max_tokens"] == 65536
         assert body["chat_template_kwargs"]["thinking"] is True
         if kind == "test_alignment":
@@ -472,7 +487,7 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
             config,
             {key: key for key in answers},
             0,
-            "behavioral_contract_v5",
+            protocol,
         )
     )
     assert (
@@ -493,3 +508,123 @@ def test_http_route_keeps_thinking_failures_and_all_costs(
     if boundary == "length":
         assert result["technical_failure"]["code"] == "output_truncated"
         assert result["cost"]["completion_tokens"] == 65736
+
+
+def add_alternative(answers, flags=(True, True, False)):
+    answers["test_alignment"]["requirement_findings"][0]["alternative_analysis"] = {
+        "candidate_implementation": "Update the existing storage and return its current value",
+        "preserves_required_behavior": flags[0],
+        "preserves_existing_public_contract": flags[1],
+        "fails_this_requirement": flags[2],
+        "explanation": "Synthetic explicit counterexample assessment",
+    }
+
+
+@pytest.mark.parametrize("flags", list(product([False, True], repeat=3)))
+def test_concrete_alternative_veto_requires_both_contracts_and_failing_assertion(
+    answers, sources, flags
+):
+    add_alternative(answers, flags)
+    verdict, findings = resolve_behavioral_verdict(
+        json.dumps(answers["disclosure"]),
+        json.dumps(answers["test_alignment"]),
+        json.dumps(answers["judge"]),
+        behavioral_catalog(sources[0], sources[1], {}, {}),
+        require_alternatives=True,
+    )
+    assert bool(verdict.unsupported_test_requirements) == all(flags)
+    assert findings[0]["alternative_analysis"]["candidate_implementation"]
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "issue_alias",
+        "unknown_test",
+        "test_as_support",
+        "base_as_test",
+        "reference_test",
+        "missing_analysis",
+        "blocker_alias",
+        "disclosure_alias",
+    ],
+)
+def test_bound_schema_refuses_invalid_actual_source_identifiers_and_missing_analysis(
+    answers, sources, mutation
+):
+    add_alternative(answers)
+    kind = "test_alignment"
+    value = answers[kind]
+    finding = value["requirement_findings"][0]
+    if mutation == "issue_alias":
+        value["tests_match_issue"]["issue_evidence"]["source"] = "candidate_evidence.issue"
+    elif mutation == "unknown_test":
+        finding["test_evidence"]["source"] = "test_file_999"
+    elif mutation == "test_as_support":
+        finding["support_evidence"]["source"] = "test_file_0"
+    elif mutation == "base_as_test":
+        finding["test_evidence"]["source"] = "base_production_0"
+    elif mutation == "missing_analysis":
+        del finding["alternative_analysis"]
+    elif mutation == "reference_test":
+        kind = "judge"
+        value = answers[kind]
+        value["reference_patch_matches_issue"]["test_evidence"] = ref("test_file_0")
+    elif mutation == "blocker_alias":
+        kind = "specification"
+        value = answers[kind]
+        value["requirements"][0]["evidence"]["source"] = "original_issue"
+    else:
+        kind = "disclosure"
+        value = answers[kind]
+        value["issue_evidence"]["source"] = "candidate_issue"
+    catalog = behavioral_catalog(sources[0], sources[1], {"label.py": "public API"}, {})
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(value, wire_schema(kind, "source_bound_behavioral_v6", catalog))
+
+
+def test_dynamic_schema_uses_all_current_files_and_base_support_without_alias_repair(
+    answers, sources
+):
+    add_alternative(answers)
+    task, tests = sources
+    tests["tests/test_second.py"] = "assert public_behavior()\n"
+    catalog = behavioral_catalog(task, tests, {"api.py": "public API"}, {})
+    value = answers["test_alignment"]
+    finding = value["requirement_findings"][0]
+    finding.update(
+        test_evidence=ref("test_file_1"),
+        support_evidence=ref("base_production_0"),
+        basis="base_contract",
+    )
+    jsonschema.validate(value, wire_schema("test_alignment", "source_bound_behavioral_v6", catalog))
+    assert (
+        "alternative_analysis"
+        not in wire_schema("test_alignment", "behavioral_contract_v5")["$defs"]["TestRequirement"][
+            "properties"
+        ]
+    )
+
+
+def test_prompt_schema_and_actual_decoding_schema_must_match(answers, sources):
+    task, tests = sources
+    request = messages(
+        "test_alignment",
+        task,
+        task,
+        "policy",
+        test_files=tests,
+        production_files={},
+        base_production_files={},
+        base_test_files={},
+        issue_contract=answers["specification"],
+        protocol="source_bound_behavioral_v6",
+    )
+    payload = json.loads(request[1]["content"])
+    payload["output_schema"] = wire_schema("test_alignment", "behavioral_contract_v5")
+    request[1]["content"] = json.dumps(payload)
+    config = CollectionConfig(
+        docker_host="unused", gemma_tokenizer="unused", teacher_tokenizer="unused"
+    )
+    with pytest.raises(TechnicalFailure, match="same supplied sources"):
+        request_body(config, request, "test_alignment", "source_bound_behavioral_v6")

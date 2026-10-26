@@ -7,11 +7,13 @@ from typing import Any
 import httpx
 
 from gemma4_agent.task_curation.behavioral_contract import (
+    AnalyzedTestAlignmentVerdict,
     BehavioralContract,
     ReferenceVerdict,
     TestAlignmentVerdict,
     behavioral_payload,
 )
+from gemma4_agent.task_curation.bound_schema import bind_evidence_schema
 from gemma4_agent.task_curation.contracts import Repair, Verdict, save
 from gemma4_agent.task_curation.evidence import (
     AlignmentVerdict,
@@ -28,24 +30,36 @@ from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_request_tokens
 
 
-def wire_schema(kind: str, protocol: Protocol = "quoted_thinking_v1") -> dict[str, Any]:
+def wire_schema(
+    kind: str,
+    protocol: Protocol = "quoted_thinking_v1",
+    catalog: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     judge = Verdict if protocol == "quoted_thinking_v1" else ReferencedVerdict
     if protocol == "scoped_contract_v4":
         judge = AlignmentVerdict
-    if protocol == "behavioral_contract_v5":
+    if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6"):
         judge = ReferenceVerdict
     repair = (
         LineRepair
-        if protocol in ("source_contract_v3", "scoped_contract_v4", "behavioral_contract_v5")
+        if protocol
+        in (
+            "source_contract_v3",
+            "scoped_contract_v4",
+            "behavioral_contract_v5",
+            "source_bound_behavioral_v6",
+        )
         else Repair
     )
     schema = {
         "judge": judge,
         "repair": repair,
         "specification": BehavioralContract
-        if protocol == "behavioral_contract_v5"
+        if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6")
         else IssueContract,
-        "test_alignment": TestAlignmentVerdict,
+        "test_alignment": AnalyzedTestAlignmentVerdict
+        if protocol == "source_bound_behavioral_v6"
+        else TestAlignmentVerdict,
         "disclosure": DisclosureVerdict,
     }[kind].model_json_schema()
 
@@ -61,6 +75,8 @@ def wire_schema(kind: str, protocol: Protocol = "quoted_thinking_v1") -> dict[st
                 strip(child)
 
     strip(schema)
+    if protocol == "source_bound_behavioral_v6":
+        return bind_evidence_schema(schema, kind, catalog or {"issue": {"kind": "issue"}})
     return schema
 
 
@@ -105,7 +121,7 @@ def messages(
             {"role": "system", "content": policy},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
         ]
-    if protocol == "behavioral_contract_v5":
+    if protocol in ("behavioral_contract_v5", "source_bound_behavioral_v6"):
         payload = behavioral_payload(
             kind,
             original,
@@ -117,7 +133,7 @@ def messages(
             issue_contract=issue_contract,
             verdict=verdict,
         )
-        payload["output_schema"] = wire_schema(kind, protocol)
+        payload["output_schema"] = wire_schema(kind, protocol, payload["candidate_evidence"])
         return [
             {"role": "system", "content": policy},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
@@ -167,10 +183,19 @@ def request_body(
     protocol: Protocol = "quoted_thinking_v1",
 ) -> dict[str, Any]:
     options = teacher_options(config, config.planner_reasoning_effort)
+    schema = wire_schema(kind, protocol)
+    if protocol == "source_bound_behavioral_v6":
+        payload = json.loads(request[1]["content"])
+        schema = wire_schema(kind, protocol, payload.get("candidate_evidence"))
+        if payload["output_schema"] != schema:
+            raise TechnicalFailure(
+                "source_schema_mismatch",
+                "Prompt and decoding schema must bind the same supplied sources",
+            )
     return {
         "model": config.model,
         "messages": request,
-        "temperature": 0.1,
+        "temperature": 0.6 if protocol == "source_bound_behavioral_v6" else 0.1,
         "max_tokens": config.planner_output_tokens,
         "stream": False,
         **options,
@@ -179,7 +204,7 @@ def request_body(
             "json_schema": {
                 "name": "task_curation_" + kind,
                 "strict": True,
-                "schema": wire_schema(kind, protocol),
+                "schema": schema,
             },
         },
     }

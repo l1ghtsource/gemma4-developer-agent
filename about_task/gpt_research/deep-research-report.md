@@ -153,8 +153,16 @@ The new opt-in behavioral contract separates blocking gaps from background notes
 reviews canonical current tests without the gold production patch, and separately
 checks reference behavior and requirement preservation. Source-bound requirement
 findings retain vetoes for unsupported constraints and alternative correct solutions.
-Local engineering checks pass; frozen official/serving and fresh live controls remain
-required before another small pilot. This is not evidence of improved model judgments.
+Frozen source8 passed official/serving CPU controls, but fresh live controls failed:
+optional context passed and essential missing behavior held; a recipe case still
+approved an unnecessary identity restriction and separately produced an invalid
+citation. Another test review exhausted65,536 reasoning tokens without an answer.
+All12 live responses remain costed and unchanged; no corpus pilot launched.
+The next source-bound profile constrains decoding to actual evidence identifiers,
+requires a concrete alternative implementation assessment, and declares temperature
+0.6 as a repetition-mitigation hypothesis. Local checks pass; new frozen technical
+and live controls are still required before another bounded pilot. This bundled
+change does not establish an isolated sampling effect or corpus quality.
 
 
 On2026-10-23 the human expanded the collection objective to the mined native corpus

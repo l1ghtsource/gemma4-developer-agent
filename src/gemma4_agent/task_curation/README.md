@@ -140,3 +140,20 @@ and the 50-task pilot ceiling remain. Original sources are immutable; rejudges n
 receive earlier judgments. New source-specific grammar/context, route and live
 controls are required before a pilot. No collection-ready or full-scale claim is
 made from local tests.
+
+The prospective `source_bound_behavioral_v6` restricts decoding evidence identifiers
+to actual supplied catalog keys, with issue-only and test-only references separated
+from base support. The exact same bound schema appears in the prompt and HTTP wire;
+any mismatch refuses the call. Reference reviews must emit null test evidence.
+Line ranges and source meaning remain independently validated; this does not repair
+old citations or make them true. Earlier protocol schemas remain unchanged.
+
+Each test finding also supplies a concrete alternative production implementation,
+with separate decisions about required behavior, public compatibility and whether
+the test would reject it. A contract-preserving counterexample vetoes acceptance.
+These model judgments do not prove logical necessity or execution; fresh controls
+must measure whether the extra structure improves decisions. The number of calls,
+thinking budget, immutable originals and bounded pilot requirement are unchanged.
+This profile also uses temperature 0.6 instead of 0.1 as an explicit hypothesis
+against repeated reasoning. It is a bundled change, not an isolated sampling effect
+or a measured reliability gain. Earlier protocols retain their original temperature.
