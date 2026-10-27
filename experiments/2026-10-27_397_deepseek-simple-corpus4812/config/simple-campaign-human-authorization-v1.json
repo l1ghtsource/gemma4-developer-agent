@@ -1,0 +1,13 @@
+{
+  "at_utc": "2026-10-27T08:37:42.387372+00:00",
+  "direct_human_request": "Launch it on all tasks now and see what happens.",
+  "scope": "New full4812 campaign using simple_review_v1 frozen source17. Old390 and396 remain stopped. Prior human preference for no overall12-hour deadline persists. Finite per-task/call budgets remain. Keep automation paused.",
+  "full_queue_authorized": true,
+  "restart_old_runs": false,
+  "training": false,
+  "supervisor_functions_unchanged_from_396": true,
+  "old_supervisor_proof": "night-campaign-supervisor-proof-v1.json",
+  "new_owner_sha256": "dc2a8acdb2ba8f57af3bedaed539131a5ad05fffaf35cb29bced549d696e3378",
+  "translation": "English rendering of direct user instruction; exact original retained in pinned node receipt.",
+  "node_raw_receipt_sha256": "a999e350d1e33c7b4d60285bfd9c6a3c1154470ae3a90f1832a282573f6ec450"
+}

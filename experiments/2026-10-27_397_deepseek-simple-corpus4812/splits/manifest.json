@@ -1,0 +1,7 @@
+{
+  "task_count": 4812,
+  "task_ids_sha256": "c14e5091dd37d49780d9d98e9968c38ccc1b20f31027448e583bbeb684e28529",
+  "candidate_corpus_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "selection": "All4812 allowed deduplicated original rows in frozen corpus order; no old model answers, verdicts or derived candidates as inference inputs. Previously exposed originals are retained and flagged as development exposure, not heldout.",
+  "protected_isolation": "Unchanged corpus-v2 pre-dedup exclusions, protected owners/holdouts and Andrey allowlists; no new inputs or reselection."
+}
