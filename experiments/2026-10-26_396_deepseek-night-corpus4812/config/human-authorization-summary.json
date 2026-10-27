@@ -1,0 +1,9 @@
+{
+  "source_record_sha256": "6662b0f48f6f0b840d83958612a7e315acb6873fc0889cca756b5030dcc7824b",
+  "source_record_node": ".runtime/diagnostics/task-curation/20261026/corpus-v1/night-campaign-human-authorization-v2.json",
+  "recorded_at_utc": "2026-10-26T21:57:29.128178+00:00",
+  "human_authorization_summary": "Launch all4812 eligible original tasks as a new full campaign despite imperfect accuracy. Remove overall12hour wall limit, continue until all tasks finish, then wait for human inspection. Chat automation remains paused after launch verification. No training, old390 restart or protected-source access.",
+  "source_choice": "Frozen16, latest technically proven unchanged source; source17 work in progress excluded. Known failed semantic/control readiness retained, all per-task vetoes unchanged.",
+  "concurrency": 8,
+  "overall_wall_seconds": null
+}

@@ -3,6 +3,7 @@ from typing import Literal
 from gemma4_agent.task_curation.failures import TechnicalFailure
 
 Protocol = Literal[
+    "simple_review_v1",
     "quoted_thinking_v1",
     "bounded_evidence_v2",
     "source_contract_v3",
@@ -20,6 +21,8 @@ Protocol = Literal[
 
 
 def validate_protocol(value: str) -> Protocol:
+    if value == "simple_review_v1":
+        return "simple_review_v1"
     if value == "quoted_thinking_v1":
         return "quoted_thinking_v1"
     if value == "bounded_evidence_v2":

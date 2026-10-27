@@ -1,5 +1,44 @@
 # Issue and test corpus curation
 
+## Current simple pipeline
+
+The human requested a simpler verification and repair pipeline after stopping396.
+The opt-in `simple_review_v1` replaces the layered specification, citation, challenge
+and coverage forms with two source reviews per version. Each answer contains only
+`problems: list[str]` and `missing_context: list[str]`. There are no status flags or
+cross-field dispositions. Any missing context holds the task; any problem requires
+repair or rejection; acceptance requires both reviews to have two empty lists.
+Empty lists mean no defect identified, not a correctness proof.
+
+The test reviewer sees the current issue, complete current tests and base files.
+It checks solution disclosure, practical required-behavior coverage and unnecessary
+test constraints, without gold production or prior judgments. The reference reviewer
+sees only original/current issues, complete production base files and the immutable
+production patch. It checks reference consistency and preservation of original
+behavior, without tests. Both complete inputs are budget-checked before the first
+model call. Missing snapshots, invalid patches and insufficient headroom fail before
+those calls, with no source truncation.
+
+A failed review permits up to two bounded logical-line repairs. Existing path/range,
+patch round-trip, Python syntax and new unresolved-global checks remain. Production
+cannot be edited. A repair receives both reviews; its fresh rejudges receive neither
+prior answers nor repair explanations. Maximum calls fall from18 to8 per task:
+two initial reviews and at most two repair-plus-two-review rounds. The default
+requested65536 completion including reasoning,131072 context,16384 minimum headroom,
+1024 reserve,temperature0.6 and no-retry behavior remain unchanged.
+
+Original and revised candidates, raw answers, applied edits, exact checks and all
+known/unknown costs remain recorded. Technical errors remain technical errors,
+not semantic passes or hidden exclusions. Revised tests lose inherited transition
+labels in exports. No task source is imported or executed by these static checks.
+Native execution validation, independent quality assessment and training remain
+separate. The new route requires runtime and bounded live checks before a new pilot;
+the stopped390 and396 queues must not resume. Older profiles below are historical
+and retain their exact schemas and behavior. The unfinished grounded-coverage
+proposal was saved in diagnostics and removed from the active code.
+
+## Historical protocols and common provenance
+
 The 2026-10-26 human request makes task data the current objective. The collector
 freezes our mined tasks and Andrey's explicitly allowed training sources, propagates
 protected evaluation exclusions through duplicate components, and preserves raw

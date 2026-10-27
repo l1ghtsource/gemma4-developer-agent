@@ -1,0 +1,21 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-26_396_deepseek-night-corpus4812",
+  "status": "aborted",
+  "incomplete": true,
+  "started_at_utc": "2026-10-26T22:00:28.859314+00:00",
+  "finished_at_utc": "2026-10-26T23:14:36.934907+00:00",
+  "derived": null,
+  "decision": "inconclusive",
+  "decision_reason": "Human stopped due to technical failures; no further work authorized. Partial journals retained, no complete accounting or quality claim.",
+  "owner_pid": 523539,
+  "owner_start_ticks": "62146383",
+  "initial_controller_pids": [
+    524180,
+    524181,
+    524182,
+    524183
+  ],
+  "initial_request_journals_observed": 8,
+  "overall_wall_seconds": null
+}

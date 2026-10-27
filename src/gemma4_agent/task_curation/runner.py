@@ -40,6 +40,7 @@ from gemma4_agent.task_curation.logical_repairs import LogicalLineRepair, derive
 from gemma4_agent.task_curation.patches import apply_patch, derive_repair, patch_files, read_bases
 from gemma4_agent.task_curation.preservation import resolve_preserved_verdict
 from gemma4_agent.task_curation.protocol import Protocol, validate_protocol
+from gemma4_agent.task_curation.simple_runner import curate_simple
 from gemma4_agent.task_curation.static_repairs import audit_python_repair
 from gemma4_agent.trajectories.contracts import CollectionConfig
 
@@ -56,6 +57,8 @@ async def curate_one(
     repair_rounds: int,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> dict[str, Any]:
+    if protocol == "simple_review_v1":
+        return await curate_simple(entry, directory, config, policies, repair_rounds)
     directory.mkdir(exist_ok=False)
     original = entry["task"]
     candidate = dict(original)
@@ -617,6 +620,8 @@ async def run(registration_path: Path) -> dict[str, Any]:
         policy_kinds.append("preservation")
     if protocol in ("required_coverage_v12", "challenge_coverage_v13"):
         policy_kinds.append("test_coverage")
+    if protocol == "simple_review_v1":
+        policy_kinds = ["test_review", "reference_review", "repair"]
     policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])
     results = {}

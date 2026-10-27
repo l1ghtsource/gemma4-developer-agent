@@ -35,6 +35,7 @@ from gemma4_agent.task_curation.preservation import (
 )
 from gemma4_agent.task_curation.protocol import Protocol, completion_budget
 from gemma4_agent.task_curation.robust_payload import lossless_repair_sources
+from gemma4_agent.task_curation.simple_review import simple_schema
 from gemma4_agent.trajectories.contracts import CollectionConfig
 from gemma4_agent.trajectories.provider import ProviderCapture, teacher_client
 from gemma4_agent.trajectories.teacher_protocol import teacher_options, teacher_request_tokens
@@ -46,6 +47,8 @@ def wire_schema(
     catalog: dict[str, dict[str, Any]] | None = None,
     requirement_count: int = 0,
 ) -> dict[str, Any]:
+    if protocol == "simple_review_v1":
+        return simple_schema(kind, catalog or {})
     if protocol == "challenge_coverage_v13":
         if kind == "test_coverage":
             return challenge_schema(catalog or {}, requirement_count)
@@ -364,7 +367,7 @@ def request_body(
         protocol = "robust_source_v7"
     options = teacher_options(config, config.planner_reasoning_effort)
     schema = wire_schema(kind, profile)
-    if protocol in ("source_bound_behavioral_v6", "robust_source_v7"):
+    if protocol in ("source_bound_behavioral_v6", "robust_source_v7", "simple_review_v1"):
         payload = json.loads(request[1]["content"])
         catalog = payload.get("candidate_evidence")
         if protocol == "robust_source_v7" and kind in ("disclosure", "specification"):
@@ -387,7 +390,7 @@ def request_body(
         "model": config.model,
         "messages": request,
         "temperature": 0.6
-        if protocol in ("source_bound_behavioral_v6", "robust_source_v7")
+        if protocol in ("source_bound_behavioral_v6", "robust_source_v7", "simple_review_v1")
         else 0.1,
         "max_tokens": config.planner_output_tokens,
         "stream": False,

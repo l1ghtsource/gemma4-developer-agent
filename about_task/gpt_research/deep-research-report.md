@@ -108,6 +108,12 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+Current human request,2026-10-27: minimize technical failures with a straightforward verification/repair pipeline, without elaborate challenge forms or chasing zero error. Implement `simple_review_v1`: two reviews with plain problem/missing-context lists, existing deterministic repair checks, and fresh rejudge. Preserve all396 partial artifacts and technical failures. This authorizes engineering and bounded verification, not restarting390/396 or another full queue. Keep chat automation paused.
+
+Latest override at2026-10-26T23:14Z: the human stopped396 because of technical errors and requested no further work. All owned campaign/controller processes are absent. Preserve partial artifacts, keep automation paused, and do not resume any queue or engineering without a new direct instruction.
+
+Latest human override,2026-10-26 UTC: after pausing, the human directly requested a new overnight run on all4812 eligible tasks despite imperfect accuracy, then explicitly removed the proposed12-hour wall limit. [396](../../experiments/2026-10-26_396_deepseek-night-corpus4812/experiment.md) uses unchanged frozen16 with all existing per-task vetoes and budgets. Source17 unfinished changes are excluded. This is accepted-risk candidate collection, not clearance from failed controls or a clean-corpus claim. Run390 remains stopped. After launch verification, keep chat automation paused and wait for the human; no further autonomous engineering, training or analysis. The following pilot-readiness decisions remain historical evidence, not a prohibition on this newly authorized collection.
+
 On 2026-10-26 the human replaced the trajectory agenda with a task-corpus project.
 Freeze the current mined release and Andrey's permitted training sources (including
 SWE-rebench, SWE-smith and external tasks), deduplicate before model calls, then use
