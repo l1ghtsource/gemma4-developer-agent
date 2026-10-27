@@ -32,7 +32,8 @@ known/unknown costs remain recorded. Technical errors remain technical errors,
 not semantic passes or hidden exclusions. Revised tests lose inherited transition
 labels in exports. No task source is imported or executed by these static checks.
 Native execution validation, independent quality assessment and training remain
-separate. The new route requires runtime and bounded live checks before a new pilot;
+separate. Runtime and bounded live checks are recorded in the plan; their finite results do not
+establish a corpus error rate or guaranteed repair success. Any new pilot is a separate run;
 the stopped390 and396 queues must not resume. Older profiles below are historical
 and retain their exact schemas and behavior. The unfinished grounded-coverage
 proposal was saved in diagnostics and removed from the active code.
