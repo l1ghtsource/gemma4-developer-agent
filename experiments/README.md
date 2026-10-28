@@ -22,6 +22,8 @@ index. Unit tests and documentation checks also do not create experiments.
 
 ## Run index
 
+[400](2026-10-28_400_deepseek-repository-pilot2/experiment.md): registered two-task repository-lookup diagnostic, source19; no full queue.
+
 [399](2026-10-28_399_deepseek-practical-pilot6/experiment.md): human-stopped; three context holds, one unaudited repaired candidate, two interrupted. Repository-aware redesign; no replacement run.
 
 [398](2026-10-27_398_deepseek-sampling-probe3/experiment.md): done three-case DeepSeek sampling diagnostic after397 stopped; no full queue.

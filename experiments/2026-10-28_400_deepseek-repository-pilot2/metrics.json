@@ -1,0 +1,10 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-28_400_deepseek-repository-pilot2",
+  "status": "planned",
+  "incomplete": true,
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "derived": null,
+  "decision": "pending"
+}
