@@ -34,4 +34,39 @@ The comparison changes interaction and budget as a bundle, without paired RNG or
 consumed compute. No full-scale clearance follows from these two cases.
 
 Node job: .runtime/diagnostics/task-curation/20261026/corpus-v1/repository-pilot2-v1.
-Status: registered, not entered at document creation. Never resume stopped399.
+Status: completed once; controller exit0 and both owned groups absent. Never resume stopped399.
+
+
+Actual entry was2026-10-28T23:10:29Z; closure23:11:55Z,86.13seconds. Both rows closed:
+one accepted_original (django-tenant-users848), one review_budget_exhausted (kon72).
+All29 requests have unique costed responses:485675prompt and14647completion including
+11624reported reasoning. No technical_failure, unknown, uncosted, non-success or
+truncated response occurred. No repair was attempted. Two exposed cases cannot
+estimate a corpus error rate.
+
+The exact-source audit passed with614 unchanged pins. All29 native request/history,
+source observations, provider IDs and usage reconcile; prompt counts match the
+actual server exactly. This establishes mechanics, not semantic correctness.
+
+Selected review rejects broadening. Django fixture lookup worked: the reviewer read
+the fixture plugin and provisioning code and resolved the prior context limitation.
+But its unchanged issue retains a Possible Fix section containing the exact production
+replacement, `UserTenantPermissions.objects.get(profile=user_obj)`. The test reviewer
+reported no issue-disclosure problem despite its policy requiring that check. The
+saved accepted_original label remains; it is not a cleaned task.
+
+Kon used all12 calls for source inspection and never submitted a decision. Its trace
+includes relevant tests, implementation and callers, then overlapping reads and
+changelog/builtin lookup. The last two reasoning messages speculate about absent gold
+and inline-comment behavior. Session input announces12 remaining calls only once and
+never refreshes that count; no finalization turn is reserved. These are concrete
+stopping-policy weaknesses, not proof that merely increasing budget fixes the task.
+Its outcome is incomplete review, not a semantic rejection or evidence of a bad task.
+
+The selected inspection covered the Django issue and complete test/production diffs,
+fixture files, both final submissions and their reasoning, all Kon action lists and
+its final two reasoning messages. It did not read every native reasoning token or
+execute repository code. Reports remain on node under completed-audit-v1 and
+selected-review-v1, with a verified compact mirror. Keep repository access; address
+simple disclosure separation and finalization before further collection. No new
+profile, model run, full queue, training or automation resume follows this result.

@@ -1,10 +1,43 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-28_400_deepseek-repository-pilot2",
-  "status": "planned",
-  "incomplete": true,
-  "started_at_utc": null,
-  "finished_at_utc": null,
-  "derived": null,
-  "decision": "pending"
+  "status": "completed",
+  "incomplete": false,
+  "started_at_utc": "2026-10-28T23:10:29.370471Z",
+  "finished_at_utc": "2026-10-28T23:11:55.499857Z",
+  "wall_seconds": 86.1309923910303,
+  "derived": {
+    "at_utc": "2026-10-28T23:11:54.537180+00:00",
+    "planned": 2,
+    "closed": 2,
+    "counts": {
+      "review_budget_exhausted": 1,
+      "accepted_original": 1
+    },
+    "scope": "Semantic task curation, not trajectory or training qualification",
+    "all_inputs_unchanged": true,
+    "cost": {
+      "requests": 29,
+      "responses": 29,
+      "known_costed": 29,
+      "unknown": 0,
+      "uncosted": 0,
+      "non_success": 0,
+      "prompt_tokens": 485675,
+      "completion_tokens": 14647,
+      "reported_reasoning_tokens_included_in_completion": 11624
+    },
+    "duplicate_response_ids": 0
+  },
+  "decision": "Do not broaden: accepted-original solution disclosure missed; other review exhausted its inspection budget.",
+  "structural_audit": {
+    "passed": true,
+    "pins_unchanged": 614,
+    "report_sha256": "b38df8216bf2ee71b5353683141aa517fe15a8adf7951c669b1a42868a15b8ff",
+    "all_prompt_counts_match": true
+  },
+  "selected_review_sha256": "2b10dc2b1657a1d93463f477aba37bd3d81be255ae72a487272d98bce76d6a3d",
+  "native_execution": false,
+  "training_qualified": false,
+  "full_queue_authorized": false
 }

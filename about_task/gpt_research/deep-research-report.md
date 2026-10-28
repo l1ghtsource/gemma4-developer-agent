@@ -108,7 +108,20 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
-Current gate,2026-10-29:399 remains human-stopped. Direct human request now authorizes testing repository_review_v1. Frozen source19 (db9c2106,374files,manifestc5821edde6ed71ed42a4274bcfe5ed9287ee56a433673866f750fb622b01a227) inherits exact18 plus curation/tests only. Official full mocked route passed. First serving check failed because its API validator mutated the counted request; distinct serving-v2 validates a copy and matches all12 original tool/history wrappers. Original failure retained, no source change. Two finite live controls closed in51seconds:26 unique costed responses,62041prompt/5817completion including3120reasoning, zero unknown/uncosted/non-success/truncation. Correct tests accepted; vacuous test repaired to an actual returned-value assertion, with fixture/dependency lookup and fresh review. All seven final submissions and complete small source/repair read, not all native reasoning or execution. Selected review9b4cb957 permits a bounded original-task diagnostic only. [400](../../experiments/2026-10-28_400_deepseek-repository-pilot2/experiment.md) registered two exposed original context-hold cases,2workers/one repair/120max calls, not yet entered. No full queue, old-job restart, model switch, training or automation resume.
+Current gate,2026-10-29: the human-requested test of repository_review_v1 is closed.
+Source19 (db9c2106) passed official mocked routing and corrected installed-wrapper
+proof; the initial proof-script mutation failure remains. Two live synthetic controls
+passed26 costed calls with fixture lookup and a real one-line repair. Original-task
+[400](../../experiments/2026-10-28_400_deepseek-repository-pilot2/experiment.md)
+closed two development-exposed rows in86seconds: Django accepted_original and Kon
+review_budget_exhausted. All29 real calls costed, zero technical failures; exact-source
+and native-history audit passed. Selected inspection found the accepted Django issue
+still contains the exact solution recipe. Kon spent12 calls reading without a final
+decision; the session never refreshes its remaining-call counter or reserves a final
+submission. Do not broaden. Keep repository tools and address disclosure separation
+and stopping behavior with simple targeted changes. Full queues and399 remain stopped;
+no new inference, training, model switch or automation resume is active. Outcome details
+and evidence hashes belong to400.
 
 Historical authorization (superseded by the stop),2026-10-27: launch the new simplified pipeline on all4812 eligible tasks. Register [397](../../experiments/2026-10-27_397_deepseek-simple-corpus4812/experiment.md) using unchanged frozen17, eight workers and the previously requested absence of an overall12-hour deadline. This authorizes a NEW full collection, not a restart of390/396, retries, training or altered semantic decisions. Finite checks and their failed one-repair acceptance expectation remain recorded. Keep automation paused after launch verification. Actual397 entry confirmed2026-10-27T08:41:15Z; owner732183/start65991080, controllers732807–732810, source17,14request journals at startup observation. Authoritative state now records the new running campaign; old390/396 remain stopped. No cohort outcomes claimed.
 
