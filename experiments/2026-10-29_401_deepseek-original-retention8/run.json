@@ -1,0 +1,108 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-29_401_deepseek-original-retention8",
+  "phase": "C",
+  "run_type": "dataset_build",
+  "parent_exp": "2026-10-28_400_deepseek-repository-pilot2",
+  "hypothesis": "Measure original-task retention of unchanged source19 on8 prospectively source-reviewed and historically native-verified positive controls. Repair is disabled; only original acceptance counts.",
+  "single_change": "No source, policy or model change. Prospective positive-control selection; repair_rounds=0 isolates acceptance of originals.",
+  "split_id": "cv_v2",
+  "eval_protocol": "none",
+  "dataset_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "task_ids_sha256": "8d1aeabfad723f0ac4814d6a13653c647e08a54d44384809ac73481a449dc7c8",
+  "split_manifest_sha256": "8d3a2ef33fdd98df6c01679e26db66f7d588cfaae1725882901d66f100770c7a",
+  "health_manifest_sha256": null,
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "git_commit": "db9c21067788b87366938fd1d8f57fc185acf3be",
+  "dirty_diff_sha256": null,
+  "source_manifest_sha256": "c5821edde6ed71ed42a4274bcfe5ed9287ee56a433673866f750fb622b01a227",
+  "candidate_sha256": "3682b43171cd3b086ef6756ea1c7495af0e2e7b91368429cb943223f06b8497e",
+  "registered_at_utc": "2026-10-28T23:32:19.831936+00:00",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "task_id,version",
+  "effective_http_seed": null,
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Task curation, no solver, task execution, trajectories or training.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Registration, isolation and workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Registration, isolation and workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Registration, isolation and workflow"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "130501d805e82be9f12e14a74da9fed9c07d52ccaa693804e0809c2d918c6f69",
+      "purpose": "Registration, isolation and workflow"
+    }
+  ],
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "harness": {
+    "source_pack": "source-v19",
+    "official_python": "3.12.15",
+    "serving_python": "3.12.11",
+    "vllm": "0.31",
+    "transformers": "5.17",
+    "torch": "2.13"
+  },
+  "effective_config": {
+    "protocol": "repository_review_v1",
+    "workers": 2,
+    "parallel_shards": 1,
+    "workers_per_shard": 2,
+    "tasks": 8,
+    "shards": 1,
+    "max_model_len": 131072,
+    "requested_completion_including_reasoning": 65536,
+    "minimum_completion": 16384,
+    "reserve": 1024,
+    "thinking": true,
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "call_timeout_seconds": 3600,
+    "controller_timeout_seconds": null,
+    "repair_rounds": 0,
+    "max_model_requests": 192,
+    "retries": 0,
+    "top_p": 0.95,
+    "repository_limits": {
+      "max_model_calls": 12,
+      "max_tool_calls": 48
+    }
+  },
+  "search_budget": null,
+  "selection_rule": "Count every nonaccept as operational retention loss, then adjudicate semantic refusal against original source. Do not exclude failures post hoc. Any unexplained loss blocks full queue. Eight passes cannot establish near-perfect corpus recall.",
+  "full_queue_authorized": false,
+  "human_authorization": "Direct request: check preservation of initially suitable original tasks. Repairs are secondary; bounded diagnostic only. No full queue until condition is demonstrated.",
+  "old390_resumed": false,
+  "native_revalidated": false,
+  "training_qualified": false,
+  "known_readiness_failures_retained": true,
+  "old396_resumed": false,
+  "registration_sha256": "8375a0193ef2366dfec412126fcbbaef469da2d8e3ed63db23ac0a7e508472fb",
+  "operational_registration": ".runtime/diagnostics/task-curation/20261026/corpus-v1/retention-original8-registration-v1.json",
+  "prelabels_sha256": "8d3a2ef33fdd98df6c01679e26db66f7d588cfaae1725882901d66f100770c7a"
+}

@@ -108,6 +108,14 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+Current human priority,2026-10-29: preserve suitable originals; repaired additions are
+secondary. Directly authorized [401](../../experiments/2026-10-29_401_deepseek-original-retention8/experiment.md)
+measures unchanged source19 on8 prospectively source-reviewed positive controls with
+retained native verification. Zero repairs; every nonaccept counts as operational
+loss and receives source adjudication. No prior curation verdicts select the controls
+or enter new model messages. This diagnostic does not clear full scale;8cases cannot
+establish near-perfect corpus retention. Registered, not yet entered.
+
 Current gate,2026-10-29: the human-requested test of repository_review_v1 is closed.
 Source19 (db9c2106) passed official mocked routing and corrected installed-wrapper
 proof; the initial proof-script mutation failure remains. Two live synthetic controls
