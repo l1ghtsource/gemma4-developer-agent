@@ -33,4 +33,34 @@ Unexpected loss blocks full collection under the stated priority. Even8/8 cannot
 establish near-perfect population recall. Preserve all raw outcomes and costs.
 
 Node job: .runtime/diagnostics/task-curation/20261026/corpus-v1/retention-original8-v1.
-Registration3682b431,422 input pins, source19 unchanged. Registered, not yet entered.
+Registration3682b431,422 input pins, source19 unchanged. Closed once, controller exit0; all owned processes gone.
+
+
+Result: 4/8 accepted_original (pre-commit-hooks, outlines, pyupgrade, seriousdb).
+The other four are review_budget_exhausted: diff-cover, mashumaro and petl in test
+review; MyST-Parser in reference review after its test review passed. No semantic
+rejections, technical failures or repairs. These unresolved rows still count as
+operational loss: half this prospective control set is absent from the accepted
+export. Original records remain intact. This is not a corpus recall estimate.
+
+All121 requests have unique costed responses:1934282prompt and97450completion tokens,
+including85533reported reasoning tokens; zero unknown, uncosted or non-success calls.
+Exact-source replay v2 passed1325unchanged pins, identical tool histories and wrapper
+prompt counts. Initial reader v1 failed because it treated recoverable premature
+submit_review attempts as final submissions; its failure is retained. Two such
+attempts were correctly refused until whole required files were read. This was an
+audit-reader defect, not a producer technical failure.
+
+Selected source inspection confirms complete required files were already available
+in all four unfinished reviews. Additional overlapping reads and peripheral searches
+continued through the last turn. The initial remaining-call count is never refreshed;
+no final submission turn is reserved. Some reasoning speculates about remembered
+upstream/gold behavior without receiving that source. Accepted labels do not certify
+every rationale. More budget alone is not proven sufficient.
+
+Decision: do not launch full collection. First make review finalization explicit and
+keep judgments grounded in supplied source; test retention again in a new registered
+run. Repairs remain secondary. The prospective labels and all eight denominator
+entries remain unchanged. No new pipeline implementation or inference follows this
+check. Audit/review hashes and full costs are in metrics.json; selected review records
+its exact reading limits. No fresh native execution or training qualification.

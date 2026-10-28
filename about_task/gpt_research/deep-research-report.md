@@ -114,7 +114,13 @@ measures unchanged source19 on8 prospectively source-reviewed positive controls 
 retained native verification. Zero repairs; every nonaccept counts as operational
 loss and receives source adjudication. No prior curation verdicts select the controls
 or enter new model messages. This diagnostic does not clear full scale;8cases cannot
-establish near-perfect corpus retention. Registered, not yet entered.
+establish near-perfect corpus retention. Now closed:4/8 accepted_original,4/8
+review_budget_exhausted,zero semantic rejects or technical failures. Original records
+are preserved, but half the selected controls are absent from the accepted export.
+Source replay and selected inspection are closed. Full collection is not cleared.
+Next work is simple explicit finalization and source-grounded stopping, followed by
+new registered retention evidence; raising the cap alone is unproven. See401 for
+sampling limits, costs, reader-v1 failure and corrected replay. No inference is active.
 
 Current gate,2026-10-29: the human-requested test of repository_review_v1 is closed.
 Source19 (db9c2106) passed official mocked routing and corrected installed-wrapper

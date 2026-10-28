@@ -1,8 +1,57 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-29_401_deepseek-original-retention8",
-  "status": "registered",
-  "incomplete": true,
-  "derived": null,
-  "decision": "pending"
+  "status": "completed",
+  "incomplete": false,
+  "derived": {
+    "at_utc": "2026-10-28T23:41:01.377206+00:00",
+    "planned": 8,
+    "closed": 8,
+    "counts": {
+      "review_budget_exhausted": 4,
+      "accepted_original": 4
+    },
+    "scope": "Semantic task curation, not trajectory or training qualification",
+    "all_inputs_unchanged": true,
+    "cost": {
+      "requests": 121,
+      "responses": 121,
+      "known_costed": 121,
+      "unknown": 0,
+      "uncosted": 0,
+      "non_success": 0,
+      "prompt_tokens": 1934282,
+      "completion_tokens": 97450,
+      "reported_reasoning_tokens_included_in_completion": 85533
+    },
+    "duplicate_response_ids": 0
+  },
+  "decision": "Do not launch full queue: only 4/8 prelabelled originals retained; four reviews did not conclude.",
+  "started_at_utc": "2026-10-28T23:33:58.910263Z",
+  "owner_pid": 1379244,
+  "controller_pid": 1379246,
+  "operational_original_retention": {
+    "accepted": 4,
+    "denominator": 8,
+    "fraction": 0.5,
+    "representative_population_estimate": false
+  },
+  "structural_audit": {
+    "passed": true,
+    "pins_unchanged": 1325,
+    "report_sha256": "82b0b78e1fac8dd75a9606ba29c77fdb75ad773aabc302aaa5080e55546bbc4d",
+    "all_prompt_counts_match": true,
+    "v1_failure_preserved": true
+  },
+  "selected_review_sha256": "30ce7e3ca911d704da64829d2dbbf1d413d56cba44dbdc6b568156835a6b28f4",
+  "native_execution": false,
+  "training_qualified": false,
+  "full_queue_cleared": false,
+  "controller_exit": {
+    "at_utc": "2026-10-28T23:41:02.377341+00:00",
+    "returncode": 0,
+    "seconds": 423.46875220898073,
+    "pid": 1379246,
+    "owned_group_absent": true
+  }
 }

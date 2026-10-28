@@ -451,4 +451,4 @@ Local-final blindness remains qualified; independent external_blind confirmation
 | [2026-10-16_365_guided-raw-native12](2026-10-16_365_guided-raw-native12/experiment.md) | Same first12 source-order tasks; weak/full hints | 2/12 vs8/12 native+budget | Quarantined raw generation;6 strong-guidance gains,0 losses;1009 known calls | done; full guidance retained for research,0 SFT-qualified records |
 | [2026-10-16_366_guided-native-preparation2](2026-10-16_366_guided-native-preparation2/experiment.md) | Adaptive shelfmark/tldextract setup-recovery pair |0/2 vs2/2 native+budget| Same full-reference teacher; legacy versus bounded native preparation | done;2 recoveries,0 losses;147 known calls,0 SFT-qualified |
 
-[401](2026-10-29_401_deepseek-original-retention8/experiment.md): registered original-retention diagnostic on8 prospectively reviewed positive controls; zero repairs.
+[401](2026-10-29_401_deepseek-original-retention8/experiment.md): closed original-retention diagnostic:4/8 retained unchanged,4/8 budget-unresolved; zero technical failures or repairs. Full collection not cleared.
