@@ -102,7 +102,7 @@
   "training_qualified": false,
   "known_readiness_failures_retained": true,
   "old396_resumed": false,
-  "registration_sha256": "8375a0193ef2366dfec412126fcbbaef469da2d8e3ed63db23ac0a7e508472fb",
+  "registration_sha256": "3682b43171cd3b086ef6756ea1c7495af0e2e7b91368429cb943223f06b8497e",
   "operational_registration": ".runtime/diagnostics/task-curation/20261026/corpus-v1/retention-original8-registration-v1.json",
   "prelabels_sha256": "8d3a2ef33fdd98df6c01679e26db66f7d588cfaae1725882901d66f100770c7a"
 }
