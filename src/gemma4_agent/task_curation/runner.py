@@ -40,6 +40,8 @@ from gemma4_agent.task_curation.logical_repairs import LogicalLineRepair, derive
 from gemma4_agent.task_curation.patches import apply_patch, derive_repair, patch_files, read_bases
 from gemma4_agent.task_curation.preservation import resolve_preserved_verdict
 from gemma4_agent.task_curation.protocol import Protocol, validate_protocol
+from gemma4_agent.task_curation.repository_runner import curate_repository
+from gemma4_agent.task_curation.repository_session import RepositoryLimits
 from gemma4_agent.task_curation.simple_runner import curate_simple
 from gemma4_agent.task_curation.static_repairs import audit_python_repair
 from gemma4_agent.trajectories.contracts import CollectionConfig
@@ -56,7 +58,14 @@ async def curate_one(
     policies: dict[str, str],
     repair_rounds: int,
     protocol: Protocol = "quoted_thinking_v1",
+    repository_limits: RepositoryLimits | None = None,
 ) -> dict[str, Any]:
+    if protocol == "repository_review_v1":
+        if repository_limits is None:
+            raise ValueError("Repository sessions require explicit registered budgets")
+        return await curate_repository(
+            entry, directory, config, policies, repair_rounds, repository_limits
+        )
     if protocol in ("simple_review_v1", "practical_review_v1"):
         return await curate_simple(entry, directory, config, policies, repair_rounds, protocol)
     directory.mkdir(exist_ok=False)
@@ -569,7 +578,9 @@ async def run(registration_path: Path) -> dict[str, Any]:
         )
     config = CollectionConfig.model_validate_json(Path(registration["config"]).read_text())
     allowed_teachers = (
-        {"deepseek_vllm", "glm_vllm"} if protocol == "practical_review_v1" else {"deepseek_vllm"}
+        {"deepseek_vllm", "glm_vllm"}
+        if protocol in ("practical_review_v1", "repository_review_v1")
+        else {"deepseek_vllm"}
     )
     if config.teacher_protocol not in allowed_teachers or config.structured_output != "json_schema":
         raise ValueError("Explicit supported local teacher schema mode required")
@@ -623,8 +634,18 @@ async def run(registration_path: Path) -> dict[str, Any]:
         policy_kinds.append("preservation")
     if protocol in ("required_coverage_v12", "challenge_coverage_v13"):
         policy_kinds.append("test_coverage")
-    if protocol in ("simple_review_v1", "practical_review_v1"):
+    if protocol in ("simple_review_v1", "practical_review_v1", "repository_review_v1"):
         policy_kinds = ["test_review", "reference_review", "repair"]
+    repository_limits = None
+    if protocol == "repository_review_v1":
+        repository_limits = RepositoryLimits.model_validate(registration["repository_limits"])
+        maximum = (
+            len(entries)
+            * (2 + 3 * registration["repair_rounds"])
+            * repository_limits.max_model_calls
+        )
+        if registration.get("max_model_requests") != maximum:
+            raise ValueError("Registered global call bound differs from repository session budgets")
     policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])
     results = {}
@@ -639,6 +660,11 @@ async def run(registration_path: Path) -> dict[str, Any]:
                 policies,
                 registration["repair_rounds"],
                 protocol,
+                **(
+                    {"repository_limits": repository_limits}
+                    if repository_limits is not None
+                    else {}
+                ),
             )
             results[index] = result
             with (output / "outcomes.jsonl").open("a") as stream:

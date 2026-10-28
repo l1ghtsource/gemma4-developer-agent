@@ -1,6 +1,105 @@
 # Issue and test corpus curation
 
-## Current simple pipeline
+## Repository-aware pipeline design
+
+The human stopped399 because selecting only changed files made ordinary repository
+lookup look like missing task information. The successor `repository_review_v1`
+is a small read-only repository agent, not another fixed context list or extra
+semantic checklist. Its implementation and offline checks precede any new model run.
+
+### Flow
+
+1. Validate the frozen original row, snapshot and exact patches. Build virtual views
+   without extracting, importing or executing repository code.
+2. Review the current issue and tests. The agent can list paths, search literal text
+   and read exact file ranges from the whole base snapshot with current tests overlaid.
+   Gold production changes and previous judgments are unavailable in this session.
+3. Review reference consistency and original-issue preservation in a fresh session.
+   Its current view overlays the production patch; base and current source versions
+   are explicitly labelled. Candidate tests and conventional test files are hidden.
+4. If either reviewer reports a concrete repairable problem, a separate repair session
+   can inspect source and the findings and propose edits to the issue/current tests.
+   Production is immutable. Existing patch, syntax and new-unbound-name checks run
+   before a candidate is created. At most two repair rounds are allowed.
+5. Rejudge each candidate in new sessions without prior answers or repair rationale.
+   Accept only when both reviewers report no problems or essential missing evidence.
+   Export semantic candidates with native/training qualification false.
+
+### Repository tools and context
+
+Use ordinary function calling: `list_files`, `search_text`, `read_file` and a final
+`submit_review` or `submit_repair`. File lookup errors are tool observations, so a
+wrong path can be corrected during the same session. They do not reject the task.
+No shell, network, installs or repository execution are exposed. Symlinks, non-UTF8
+files and oversized files are listed with their access limitation, never followed
+or represented as nonexistent. Duplicate/unsafe archive paths are input failures.
+
+All tool results identify the source version and exact source hash. Listing, search
+and reads expose continuation positions; a page is explicitly a page, not a claimed
+complete file or search. Search returns matching file paths and character offsets.
+Read returns exact text ranges. Reviewers must read complete changed files before
+submitting; reference review also reads their existing base versions. Repairs must
+read complete files they edit. A missing-context conclusion requires a repository
+search first. This checks that retrieval occurred, not that model reasoning is true.
+The model must distinguish an absent external requirement from an unread local file.
+
+Preserve complete conversation history, native reasoning, tool calls and source
+observations. Count the actual model wrapper including tools before every HTTP call.
+Never silently cut evidence or rewrite an old answer. Context exhaustion or the
+registered model/tool-call limit ends as `review_budget_exhausted`, not a semantic
+rejection or a bad task. Native calls are journalled as immediate task subdirectories
+so known/unknown cost accounting covers every interaction. No HTTP retry is added.
+DeepSeek and GLM use their existing transports; provider switching is explicit.
+
+### Outcomes and operating limits
+
+- `accepted_original` / `accepted_repaired`: static/model review passed; not execution proof.
+- `semantic_rejected` / `repair_not_possible`: concrete unresolved source findings.
+- `repair_no_change`: the proposed repair did not change the candidate.
+- `needs_external_context`: essential information reported absent after repository lookup.
+- `review_budget_exhausted`: incomplete review due to context, model-call or tool budget.
+- `input_unsupported`: unreadable snapshot or unsupported original patch/source shape.
+- `technical_failure`: malformed provider/final answer, timeout, truncation or transport failure.
+
+Every outcome retains sources, all partial responses and known/unknown costs. A human
+stop closes owned controller groups and preserves partial work. No stopped run is
+resumed and no full run follows automatically. A registration declares per-session
+model/tool limits, workers and repair rounds, and derives a global maximum call count.
+No model is guaranteed to be error-free; the aim is ordinary repository access,
+controlled repairs and measurable failure rates with clear reasons.
+
+Run through the existing `python -m scripts.task_curation.run --registration PATH`
+entry point in the registered frozen environment. In addition to existing source,
+config, task IDs, worker, repair-round and input-hash fields, registrations specify:
+
+```json
+{
+  "protocol": "repository_review_v1",
+  "repository_limits": {"max_model_calls": 12, "max_tool_calls": 48},
+  "test_review_policy": ".../repository_tests.md",
+  "reference_review_policy": ".../repository_reference.md",
+  "repair_policy": ".../repository_repair.md"
+}
+```
+
+`max_model_requests` must equal task count × (2 + 3 × repair rounds) × session
+model-call limit. The CLI verifies this bound and keeps the new profile limited to
+50 tasks. Per-session limits count final submissions as tool calls. This bound is
+not a target consumption. Include all implementation/policy/config/snapshot files
+in the frozen registration; the shared `repository_review.md` is loaded by sessions.
+The source adapter rejects binary reference changes, candidate-test deletion and
+unsupported test rename/insertion shapes before model calls. These explicit input
+limitations do not classify the task as semantically invalid.
+
+Offline acceptance tests must cover fixture discovery through search/read, pre-fix
+versus post-fix source, gold isolation, pagination, broken paths, symlinks/duplicates,
+missing external context, budgets, unknown/truncated responses, repair constraints,
+fresh rejudge and full multi-turn cost capture. Subsequent installed-runtime checks
+must verify native tool serialization/token counting and a small live interaction
+before a separately registered original-task run. No further inference is authorized
+by implementation or by tests passing alone in this engineering turn.
+
+## Historical simple pipeline
 
 The human requested a simpler verification and repair pipeline after stopping396.
 The opt-in `simple_review_v1` replaces the layered specification, citation, challenge

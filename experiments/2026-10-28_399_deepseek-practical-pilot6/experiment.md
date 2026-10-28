@@ -31,4 +31,6 @@ not bad-task labels. No full-scale clearance follows merely from this small run.
 The original397 remains stopped. GLM has transport support but has not been compared.
 
 Node job: .runtime/diagnostics/task-curation/20261026/corpus-v1/practical-pilot6-v1.
-Status: entered once at2026-10-28T22:15:20.948342+00:00; owner1288044, controller1288045. Actual identities and initial source18 requests verified. No restart or current whole-cohort claim.
+Status: human-stopped at2026-10-28T22:26:49Z; controller exit-15 and both owned groups absent. Never resume this job. Four tasks closed: three missing-context holds and one model-accepted repaired candidate; two tasks were interrupted. Seventeen requests have fifteen costed responses and two unknown interrupted costs:271614 prompt and168318 completion tokens including162049 reported reasoning tokens. No journal errors or duplicate response IDs were found in the stopped-boundary accounting. The repaired candidate has not received a complete semantic source audit and is not qualified for training.
+
+The human requested repository access rather than another fixed file selection. New repository-aware engineering follows the component design; this experiment does not validate that implementation. No replacement run was launched during the redesign. See metrics.json and per_item.jsonl for the stopped boundary, including incomplete tasks.

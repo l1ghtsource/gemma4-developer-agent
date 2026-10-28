@@ -1,13 +1,32 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-28_399_deepseek-practical-pilot6",
-  "status": "running",
+  "status": "aborted",
   "incomplete": true,
   "started_at_utc": "2026-10-28T22:15:20.948342+00:00",
-  "finished_at_utc": null,
-  "derived": null,
-  "decision": "pending",
-  "decision_reason": "Actual entry and initial request journals verified. Source18 unchanged; no whole-cohort result or quality claim.",
+  "finished_at_utc": "2026-10-28T22:26:49.075112+00:00",
+  "derived": {
+    "counts": {
+      "issue_context_insufficient": 3,
+      "accepted_repaired": 1,
+      "human_interrupted": 2
+    },
+    "cost": {
+      "requests": 17,
+      "responses": 15,
+      "known_costed": 15,
+      "uncosted": 0,
+      "non_success": 0,
+      "prompt_tokens": 271614,
+      "completion_tokens": 168318,
+      "reported_reasoning_tokens_included_in_completion": 162049,
+      "unknown": 2
+    },
+    "duplicate_ids": 0,
+    "missing_ids": 0
+  },
+  "decision": "reject",
+  "decision_reason": "Human stopped fixed-context pilot and requested repository-aware design and implementation. Three closed context holds, one unaudited repaired candidate and two interrupted tasks; no broad quality claim.",
   "owner": {
     "at_utc": "2026-10-28T22:15:20.948342+00:00",
     "pid": 1288044,
@@ -20,5 +39,13 @@
     "pid": 1288045,
     "pgid": 1288045,
     "start_ticks": "79515618"
-  }
+  },
+  "stop_report": {
+    "node_path": ".runtime/diagnostics/task-curation/20261026/corpus-v1/practical-pilot6-v1/human-stop-verified-v1.json",
+    "sha256": "b1fd94be13c598e9e68b27318b3d31d95b6063d160a75e928f0a2941fd789aa6",
+    "input_pins": 138
+  },
+  "owned_groups_absent": true,
+  "semantic_review_complete": false,
+  "native_execution": false
 }
