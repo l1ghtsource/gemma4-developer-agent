@@ -1,7 +1,5 @@
 import asyncio
-import io
 import json
-import tarfile
 from copy import deepcopy
 from typing import Any
 
@@ -9,63 +7,10 @@ import httpx
 import jsonschema
 import pytest
 
-from gemma4_agent.task_curation.contracts import sha_file
-from gemma4_agent.task_curation.patches import validated_test_patch
 from gemma4_agent.task_curation.requests import call as actual_call
 from gemma4_agent.task_curation.requests import request_body
 from gemma4_agent.task_curation.runner import curate_one
 from gemma4_agent.task_curation.simple_review import SimpleReview, simple_messages, simple_schema
-from gemma4_agent.trajectories.contracts import CollectionConfig
-
-
-@pytest.fixture
-def config():
-    return CollectionConfig(
-        docker_host="unused",
-        gemma_tokenizer="unused",
-        teacher_tokenizer="unused",
-        teacher_protocol="deepseek_vllm",
-        model="deepseek-v4.1-flash-local",
-        structured_output="json_schema",
-        teacher_encoding_path="unused",
-        teacher_encoding_sha256="a" * 64,
-        planner_output_tokens=65536,
-        teacher_context_tokens=131072,
-    )
-
-
-@pytest.fixture
-def source(tmp_path):
-    base = "def label():\n    return None\n"
-    tests = {
-        "tests/test_label.py": "from label import label\n\ndef test_label():\n    assert label()\n"
-    }
-    task = {
-        "repo": "synthetic/simple",
-        "base_commit": "a" * 40,
-        "problem_statement": "label() must return the string 'ok'.\n",
-        "patch": "--- a/label.py\n+++ b/label.py\n@@ -1,2 +1,2 @@\n def label():\n-    return None\n+    return 'ok'\n",
-        "test_patch": validated_test_patch(tests, {}),
-        "FAIL_TO_PASS": ["old-label"],
-        "PASS_TO_PASS": ["old-regression"],
-    }
-    snapshot = tmp_path / "base.tgz"
-    with tarfile.open(snapshot, "w:gz") as archive:
-        data = base.encode()
-        member = tarfile.TarInfo("label.py")
-        member.size = len(data)
-        archive.addfile(member, io.BytesIO(data))
-    return (
-        {
-            "task_id": "synthetic-simple",
-            "task": task,
-            "provenance": {},
-            "snapshot": str(snapshot),
-            "snapshot_sha256": sha_file(snapshot),
-        },
-        tests,
-        {"label.py": base},
-    )
 
 
 @pytest.mark.parametrize("kind", ["test_review", "reference_review", "repair"])
@@ -144,7 +89,8 @@ def test_review_shape_has_no_cross_field_contradictions(problems, missing):
         "wrong_snapshot",
     ],
 )
-def test_simple_full_sdk_route(source, config, tmp_path, monkeypatch, boundary):
+@pytest.mark.parametrize("profile", ["simple_review_v1", "practical_review_v1"])
+def test_simple_full_sdk_route(source, config, tmp_path, monkeypatch, boundary, profile):
     entry, _, _ = source
     seen = []
     test_calls = 0
@@ -161,7 +107,9 @@ def test_simple_full_sdk_route(source, config, tmp_path, monkeypatch, boundary):
         kind = body["response_format"]["json_schema"]["name"].removeprefix("task_curation_")
         payload = json.loads(body["messages"][1]["content"])
         seen.append(kind)
-        assert body["temperature"] == 0.6
+        assert body["temperature"] == (1.0 if profile == "practical_review_v1" else 0.6)
+        assert body.get("top_p") == (0.95 if profile == "practical_review_v1" else None)
+        assert ("base_project_metadata" in payload) == (profile == "practical_review_v1")
         assert body["max_tokens"] == 65536
         assert body["chat_template_kwargs"]["thinking"] is True
         answer: dict[str, Any] = {"problems": [], "missing_context": []}
@@ -274,7 +222,7 @@ def test_simple_full_sdk_route(source, config, tmp_path, monkeypatch, boundary):
             config,
             {k: k for k in ["test_review", "reference_review", "repair"]},
             max_repairs,
-            "simple_review_v1",
+            profile,
         )
     )
     expected = {

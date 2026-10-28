@@ -9,7 +9,7 @@ from gemma4_agent.task_curation.costs import saved_cost
 from gemma4_agent.task_curation.failures import TechnicalFailure, failure_record
 from gemma4_agent.task_curation.logical_repairs import derive_logical_repair
 from gemma4_agent.task_curation.patches import apply_patch, patch_files, read_bases
-from gemma4_agent.task_curation.protocol import completion_budget
+from gemma4_agent.task_curation.protocol import Protocol, completion_budget
 from gemma4_agent.task_curation.simple_review import SimpleReview, simple_messages
 from gemma4_agent.task_curation.static_repairs import audit_python_repair
 from gemma4_agent.trajectories.contracts import CollectionConfig
@@ -18,12 +18,14 @@ from gemma4_agent.trajectories.teacher_protocol import teacher_request_tokens
 PROFILE = "simple_review_v1"
 
 
-def preflight(config: CollectionConfig, message: list[dict[str, str]], kind: str) -> None:
-    body = requests.request_body(config, message, kind, PROFILE)
+def preflight(
+    config: CollectionConfig, message: list[dict[str, str]], kind: str, protocol: Protocol = PROFILE
+) -> None:
+    body = requests.request_body(config, message, kind, protocol)
     count = teacher_request_tokens(
         config, requests.tokenizer_for(str(config.teacher_tokenizer)), body
     )
-    completion_budget(count, config.planner_output_tokens, config.teacher_context_tokens, PROFILE)
+    completion_budget(count, config.planner_output_tokens, config.teacher_context_tokens, protocol)
 
 
 def repaired_candidate(
@@ -69,6 +71,7 @@ async def curate_simple(
     config: CollectionConfig,
     policies: dict[str, str],
     repair_rounds: int,
+    protocol: Protocol = PROFILE,
 ) -> dict[str, Any]:
     """Two source reviews, bounded repair, then fresh reviews; no task execution or retry."""
     if not 0 <= repair_rounds <= 2:
@@ -79,7 +82,7 @@ async def curate_simple(
     versions: list[dict[str, Any]] = []
     result: dict[str, Any] = {
         "task_id": entry["task_id"],
-        "protocol": PROFILE,
+        "protocol": protocol,
         "original_row_sha256": identity(original),
         "provenance": entry["provenance"],
         "duplicate_component": entry.get("duplicate_component"),
@@ -104,6 +107,30 @@ async def curate_simple(
             raise ValueError("Frozen snapshot changed")
         bases = read_bases(snapshot, patch_files(original["test_patch"]))
         files = apply_patch(original["test_patch"], bases)
+        metadata = (
+            read_bases(
+                snapshot,
+                [
+                    "pyproject.toml",
+                    "setup.cfg",
+                    "setup.py",
+                    "requirements.txt",
+                    "pytest.ini",
+                    "tox.ini",
+                ],
+            )
+            if protocol == "practical_review_v1"
+            else None
+        )
+        if metadata is not None:
+            save(
+                directory / "project-metadata.json",
+                {
+                    "files": metadata,
+                    "sha256": {p: sha_text(t) for p, t in metadata.items()},
+                    "source_executed": False,
+                },
+            )
         production_bases = read_bases(snapshot, patch_files(original["patch"]))
         apply_patch(original["patch"], production_bases)
         for version in range(repair_rounds + 1):
@@ -117,19 +144,20 @@ async def curate_simple(
                     test_files=files,
                     base_test_files=bases,
                     base_production_files=production_bases,
+                    project_metadata=metadata,
                 )
                 for kind in ("test_review", "reference_review")
             }
             # Check both complete inputs before spending the first model call.
             for kind, message in messages.items():
                 stage = f"{kind}-preflight-{version}"
-                preflight(config, message, kind)
+                preflight(config, message, kind, protocol)
             reviews = {}
             hashes = {}
             for kind, message in messages.items():
                 stage = f"{kind}-{version}"
                 answer = await requests.call(
-                    config, directory / stage, message, kind, protocol=PROFILE
+                    config, directory / stage, message, kind, protocol=protocol
                 )
                 reviews[kind] = SimpleReview.model_validate(parse_object(answer)).model_dump()
                 hashes[kind] = sha_text(answer)
@@ -166,10 +194,11 @@ async def curate_simple(
                 test_files=files,
                 base_test_files=bases,
                 base_production_files=production_bases,
+                project_metadata=metadata,
                 reviews=reviews,
             )
             answer = await requests.call(
-                config, directory / stage, message, "repair", protocol=PROFILE
+                config, directory / stage, message, "repair", protocol=protocol
             )
             repair = BoundedLineRepair.model_validate(parse_object(answer))
             save(directory / f"repair-proposal-{version + 1}.json", repair.model_dump())

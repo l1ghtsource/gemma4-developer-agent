@@ -38,6 +38,33 @@ the stopped390 and396 queues must not resume. Older profiles below are historica
 and retain their exact schemas and behavior. The unfinished grounded-coverage
 proposal was saved in diagnostics and removed from the active code.
 
+## Practical review profile
+
+The opt-in `practical_review_v1` retains the two-review, at-most-eight-call route.
+It explicitly labels base files as pre-fix source: a regression test failing on
+that source or a requested new API being absent is not itself a test defect.
+Reference review assesses the immutable patch applied to that base. Optional
+background and exhaustive edge-case coverage are not required for acceptance;
+essential missing evidence still holds the task.
+
+Complete root `pyproject.toml`, `setup.cfg`, `setup.py`, `requirements.txt`,
+`pytest.ini` and `tox.ini`, when present in the frozen snapshot, accompany reviews
+and repairs. They are read as source data, never imported or executed. Unsafe or
+duplicate archive entries are refused. Saved metadata bytes and hashes bind this
+context; the complete inputs still undergo the same headroom checks without
+truncation. Test review remains reference-blind and fresh rejudges exclude previous
+answers. This does not resolve every external fixture or dependency automatically.
+
+This profile uses temperature1.0 and explicit top_p0.95, with thinking LOW and the
+existing completion/context limits. It accepts the existing DeepSeek and GLM
+teacher transports; model identity and installed-runtime compatibility must be
+verified in each registration. GLM support in code is not a completed GLM model
+comparison. Earlier profiles retain their exact wires. Three selected failed
+DeepSeek reviews completed under these sampling values in experiment398, but that
+small diagnostic did not establish semantic quality or a corpus failure rate.
+New source/runtime proof and a bounded real-task run precede any full collection.
+The stopped390,396 and397 campaigns must not resume.
+
 ## Historical protocols and common provenance
 
 The 2026-10-26 human request makes task data the current objective. The collector

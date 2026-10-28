@@ -47,7 +47,7 @@ def wire_schema(
     catalog: dict[str, dict[str, Any]] | None = None,
     requirement_count: int = 0,
 ) -> dict[str, Any]:
-    if protocol == "simple_review_v1":
+    if protocol in ("simple_review_v1", "practical_review_v1"):
         return simple_schema(kind, catalog or {})
     if protocol == "challenge_coverage_v13":
         if kind == "test_coverage":
@@ -367,7 +367,12 @@ def request_body(
         protocol = "robust_source_v7"
     options = teacher_options(config, config.planner_reasoning_effort)
     schema = wire_schema(kind, profile)
-    if protocol in ("source_bound_behavioral_v6", "robust_source_v7", "simple_review_v1"):
+    if protocol in (
+        "source_bound_behavioral_v6",
+        "robust_source_v7",
+        "simple_review_v1",
+        "practical_review_v1",
+    ):
         payload = json.loads(request[1]["content"])
         catalog = payload.get("candidate_evidence")
         if protocol == "robust_source_v7" and kind in ("disclosure", "specification"):
@@ -389,7 +394,10 @@ def request_body(
     return {
         "model": config.model,
         "messages": request,
-        "temperature": 0.6
+        **({"top_p": 0.95} if protocol == "practical_review_v1" else {}),
+        "temperature": 1.0
+        if protocol == "practical_review_v1"
+        else 0.6
         if protocol in ("source_bound_behavioral_v6", "robust_source_v7", "simple_review_v1")
         else 0.1,
         "max_tokens": config.planner_output_tokens,

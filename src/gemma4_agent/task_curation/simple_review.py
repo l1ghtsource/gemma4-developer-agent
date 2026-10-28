@@ -28,6 +28,7 @@ def simple_messages(
     base_test_files: dict[str, str],
     base_production_files: dict[str, str],
     reviews: dict[str, Any] | None = None,
+    project_metadata: dict[str, str] | None = None,
 ) -> list[dict[str, str]]:
     payload: dict[str, Any] = {"current_issue": candidate["problem_statement"]}
     catalog = {}
@@ -60,6 +61,12 @@ def simple_messages(
             production_patch=original["patch"],
             problems_to_fix=reviews,
         )
+    if project_metadata is not None:
+        payload["base_project_metadata"] = project_metadata
+        payload["source_versions"] = {
+            "base": "Repository BEFORE the requested fix. New tests may correctly fail here.",
+            "tests": "Candidate verification tests AFTER the proposed test change.",
+        }
     payload["output_schema"] = simple_schema(kind, catalog)
     return [
         {"role": "system", "content": policy},

@@ -57,8 +57,8 @@ async def curate_one(
     repair_rounds: int,
     protocol: Protocol = "quoted_thinking_v1",
 ) -> dict[str, Any]:
-    if protocol == "simple_review_v1":
-        return await curate_simple(entry, directory, config, policies, repair_rounds)
+    if protocol in ("simple_review_v1", "practical_review_v1"):
+        return await curate_simple(entry, directory, config, policies, repair_rounds, protocol)
     directory.mkdir(exist_ok=False)
     original = entry["task"]
     candidate = dict(original)
@@ -568,8 +568,11 @@ async def run(registration_path: Path) -> dict[str, Any]:
             "The new evidence protocol is restricted to a registered pilot of at most 50"
         )
     config = CollectionConfig.model_validate_json(Path(registration["config"]).read_text())
-    if config.teacher_protocol != "deepseek_vllm" or config.structured_output != "json_schema":
-        raise ValueError("Explicit local DeepSeek schema mode required")
+    allowed_teachers = (
+        {"deepseek_vllm", "glm_vllm"} if protocol == "practical_review_v1" else {"deepseek_vllm"}
+    )
+    if config.teacher_protocol not in allowed_teachers or config.structured_output != "json_schema":
+        raise ValueError("Explicit supported local teacher schema mode required")
     policy_kinds = ["judge", "repair"]
     if protocol in (
         "source_contract_v3",
@@ -620,7 +623,7 @@ async def run(registration_path: Path) -> dict[str, Any]:
         policy_kinds.append("preservation")
     if protocol in ("required_coverage_v12", "challenge_coverage_v13"):
         policy_kinds.append("test_coverage")
-    if protocol == "simple_review_v1":
+    if protocol in ("simple_review_v1", "practical_review_v1"):
         policy_kinds = ["test_review", "reference_review", "repair"]
     policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])
