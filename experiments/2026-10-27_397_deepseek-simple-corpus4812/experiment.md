@@ -21,3 +21,7 @@ All4812 stay in the denominator, including errors, holds and unfinished tasks. F
 ## Results
 
 Owner entered once at2026-10-27T08:41:15.828581+00:00, PID732183/start65991080. All four controller identities, official executable and frozen17 working directory were verified. Server prelaunch identity, GPU4–7, health and model root passed before calls. Startup observation recorded14actual request journals; this is not a cohort result. The detached queue runs without an overall deadline. No whole-cohort cost, quality or completion claim.
+
+## Human stop
+
+Stopped2026-10-27T09:17:51Z. Thirty tasks closed, eight were interrupted and4774 never started. Closed outcomes:16 context holds,11 technical failures (10 truncated outputs,1 context overflow),2 impossible repairs and1 original candidate. The97 request journals contain89 costed responses and8 unknown interrupted responses. Known totals:1795648 prompt tokens and1515927 completion tokens, including1483553 reported reasoning tokens. No semantic quality or native execution qualification. All owned process groups were absent after shutdown; the server was preserved. The full campaign must not resume.

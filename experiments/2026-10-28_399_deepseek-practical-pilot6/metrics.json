@@ -1,0 +1,11 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-28_399_deepseek-practical-pilot6",
+  "status": "planned",
+  "incomplete": true,
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "derived": null,
+  "decision": "pending",
+  "decision_reason": "Six selected original-task diagnostics after official/serving proof and reviewed finite live controls; no full queue."
+}

@@ -1,0 +1,102 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-28_399_deepseek-practical-pilot6",
+  "phase": "C",
+  "run_type": "dataset_build",
+  "parent_exp": "2026-10-27_397_deepseek-simple-corpus4812",
+  "hypothesis": "Ordinary sampling plus explicit pre-fix context and complete root project metadata reduce repetitive reasoning and false missing-context decisions in the simple two-review pipeline. Bundle, not isolated causality or paired RNG.",
+  "single_change": "Declared bundle: ordinary sampling1.0/0.95, explicit pre-fix source context and complete root project metadata. Same two reviews, logical repairs and static guards.",
+  "split_id": "cv_v2",
+  "eval_protocol": "none",
+  "dataset_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "task_ids_sha256": "ed9fefd8f5167f4fe87bc1af5ae06e4ce97d813d69a30ffd2724c16886ceab86",
+  "split_manifest_sha256": "ed9fefd8f5167f4fe87bc1af5ae06e4ce97d813d69a30ffd2724c16886ceab86",
+  "health_manifest_sha256": null,
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "git_commit": "0ad3dd08a0be78632368446657c0edfe977bec27",
+  "dirty_diff_sha256": null,
+  "source_manifest_sha256": "8ef14a56aabee37b27e500aa8f654fe77ad0a4bb06dc5958a9679cc90a4d1bfa",
+  "candidate_sha256": "05493f3da5bb4757053434b4a53559a4e322584716ae1b8e4e5075d630794f79",
+  "registered_at_utc": "2026-10-28T22:13:52.287445+00:00",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "task_id,version",
+  "effective_http_seed": null,
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Task curation, no solver, task execution, trajectories or training.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Registration, isolation and workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Registration, isolation and workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Registration, isolation and workflow"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "5c6ad463afe3424b0e0f12355f8ec9d66b5c52c0a377a4623e2f45812474adf0",
+      "purpose": "Registration, isolation and workflow"
+    }
+  ],
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "harness": {
+    "source_pack": "source-v18",
+    "official_python": "3.12.15",
+    "serving_python": "3.12.11",
+    "vllm": "0.31",
+    "transformers": "5.17",
+    "torch": "2.13"
+  },
+  "effective_config": {
+    "protocol": "practical_review_v1",
+    "workers": 2,
+    "parallel_shards": 1,
+    "workers_per_shard": 2,
+    "tasks": 6,
+    "shards": 1,
+    "max_model_len": 131072,
+    "requested_completion_including_reasoning": 65536,
+    "minimum_completion": 16384,
+    "reserve": 1024,
+    "thinking": true,
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "call_timeout_seconds": 3600,
+    "controller_timeout_seconds": 43200,
+    "repair_rounds": 2,
+    "max_model_requests": 48,
+    "retries": 0,
+    "top_p": 0.95
+  },
+  "search_budget": null,
+  "selection_rule": "Inspect every outcome and repair. Repeated truncation, newly invalid repairs or confirmed false acceptance blocks broadening. A conservative hold is not a technical error or proof of a bad task. Fewer technical errors on this selected sample does not clear a full queue.",
+  "full_queue_authorized": false,
+  "human_authorization": "Direct request to stop397 and fix pipeline, considering DeepSeek or GLM.",
+  "old390_resumed": false,
+  "native_revalidated": false,
+  "training_qualified": false,
+  "known_readiness_failures_retained": true,
+  "old396_resumed": false,
+  "registration_sha256": "78ec9a6f5f6a8384ae94b07f449c64a613f71837e341159ee053ea8c2a56dcef"
+}

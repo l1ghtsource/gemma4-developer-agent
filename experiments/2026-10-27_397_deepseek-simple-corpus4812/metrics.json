@@ -1,12 +1,12 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-27_397_deepseek-simple-corpus4812",
-  "status": "running",
+  "status": "aborted",
   "started_at_utc": "2026-10-27T08:41:15.828581+00:00",
-  "finished_at_utc": null,
+  "finished_at_utc": "2026-10-27T09:17:51.469988+00:00",
   "derived": null,
-  "decision": null,
-  "decision_reason": "Actual owner/controllers and requests verified. No whole-cohort cost, quality or completion claim.",
+  "decision": "reject",
+  "decision_reason": "Human stopped after repeated output truncation. Preserve all complete, interrupted and unstarted rows; no restart.",
   "overall_wall_seconds": null,
   "owner_pid": 732183,
   "owner_start_ticks": "65991080",
@@ -16,5 +16,30 @@
     732809,
     732810
   ],
-  "initial_request_journals_observed": 14
+  "initial_request_journals_observed": 14,
+  "incomplete": true,
+  "counts": {
+    "issue_context_insufficient": 16,
+    "technical_failure": 11,
+    "interrupted": 8,
+    "repair_not_possible": 2,
+    "accepted_original": 1
+  },
+  "technical_categories": {
+    "output_truncated": 10,
+    "context_overflow": 1
+  },
+  "unstarted": 4774,
+  "cost": {
+    "requests": 97,
+    "responses": 89,
+    "known_costed": 89,
+    "unknown": 8,
+    "uncosted": 0,
+    "non_success": 0,
+    "prompt_tokens": 1795648,
+    "completion_tokens": 1515927,
+    "reported_reasoning_tokens_included_in_completion": 1483553
+  },
+  "stop_report_sha256": "399ce9f0c6b02cf28ffd4cb21b951205869802af37f96f04a4534f8ddefaf953"
 }

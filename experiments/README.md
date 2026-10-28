@@ -22,7 +22,11 @@ index. Unit tests and documentation checks also do not create experiments.
 
 ## Run index
 
-[397](2026-10-27_397_deepseek-simple-corpus4812/experiment.md): new human-authorized full4812 collection with simplified two-review pipeline, frozen17, eight workers, no overall wall limit; running since2026-10-27T08:41Z.
+[399](2026-10-28_399_deepseek-practical-pilot6/experiment.md): registered six-task practical-context diagnostic, source18; no full queue.
+
+[398](2026-10-27_398_deepseek-sampling-probe3/experiment.md): done three-case DeepSeek sampling diagnostic after397 stopped; no full queue.
+
+[397](2026-10-27_397_deepseek-simple-corpus4812/experiment.md): new human-authorized full4812 collection with simplified two-review pipeline, frozen17, eight workers, no overall wall limit; human-stopped2026-10-27T09:17:51Z;30 closed,8 interrupted,4774 unstarted.
 
 [396](2026-10-26_396_deepseek-night-corpus4812/experiment.md): human-stopped incomplete full4812 candidate collection; frozen source16, eight workers, no overall wall limit. Known failed controls remain; no quality qualification.
 

@@ -1,0 +1,21 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-27_398_deepseek-sampling-probe3",
+  "status": "done",
+  "started_at_utc": null,
+  "finished_at_utc": "2026-10-27T09:32:57.058726+00:00",
+  "derived": null,
+  "decision": "inconclusive",
+  "incomplete": false,
+  "decision_reason": "All three source-only reviews completed without technical failure. Selected answers still contain pre-fix/post-fix confusion; this is not full-pipeline readiness or an error-rate estimate.",
+  "known_costed": 3,
+  "unknown": 0,
+  "technical_failures": 0,
+  "cost": {
+    "prompt_tokens": 32094,
+    "completion_tokens": 41751,
+    "reported_reasoning_tokens_included_in_completion": 40843
+  },
+  "completed_report_sha256": "10aa36afdb6c4c350aa12bc6fe1e117335ff0d2f8a278240671d4180ff1db42b",
+  "registered_at_utc": "2026-10-27T09:27:49.341252+00:00"
+}

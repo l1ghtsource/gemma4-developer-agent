@@ -1,0 +1,101 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-27_398_deepseek-sampling-probe3",
+  "phase": "C",
+  "run_type": "dataset_build",
+  "parent_exp": "2026-10-27_397_deepseek-simple-corpus4812",
+  "hypothesis": "Test whether recommended ordinary sampling permits nontruncated reviews on three deliberately selected reasoning-loop sources.",
+  "single_change": "Temperature0.6/implicit top_p to explicit1.0/0.95; source-only messages, schema, thinking, budget unchanged.",
+  "split_id": "cv_v2",
+  "eval_protocol": "none",
+  "dataset_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "task_ids_sha256": "69d356e6b5b8ac613728fb75a2b440ccbc9f3674188f17df47cfccd4434d6bfb",
+  "split_manifest_sha256": "69d356e6b5b8ac613728fb75a2b440ccbc9f3674188f17df47cfccd4434d6bfb",
+  "health_manifest_sha256": null,
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "git_commit": "abffb7e258989be414efdce22b22ca2b0068ee4c",
+  "dirty_diff_sha256": null,
+  "source_manifest_sha256": "0ea003a8a668e6418571ee8ef1e6f85dcec51b0d6085343b3cf1c7d344e43005",
+  "candidate_sha256": "1c6e0dd9a53240c05ec7b0cbdf2cf895ad026d4457320171ff59e2053254e531",
+  "registered_at_utc": "2026-10-27T09:27:47.474654+00:00",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "task_id,version",
+  "effective_http_seed": null,
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Task curation, no solver, task execution, trajectories or training.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Registration, isolation and workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Registration, isolation and workflow"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Registration, isolation and workflow"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "844fb6ff983b0ca5acd68b67528060672613e2dadc3f119f20af7091dc45681a",
+      "purpose": "Registration, isolation and workflow"
+    }
+  ],
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "harness": {
+    "source_pack": "source-v17",
+    "official_python": "3.12.15",
+    "serving_python": "3.12.11",
+    "vllm": "0.31",
+    "transformers": "5.17",
+    "torch": "2.13"
+  },
+  "effective_config": {
+    "protocol": "simple_review_v1",
+    "workers": 1,
+    "parallel_shards": 1,
+    "workers_per_shard": 1,
+    "tasks": 3,
+    "shards": 1,
+    "max_model_len": 131072,
+    "requested_completion_including_reasoning": 65536,
+    "minimum_completion": 16384,
+    "reserve": 1024,
+    "thinking": true,
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "call_timeout_seconds": 3600,
+    "controller_timeout_seconds": 12000,
+    "repair_rounds": 0,
+    "max_model_requests": 3,
+    "retries": 0,
+    "top_p": 0.95
+  },
+  "search_budget": null,
+  "selection_rule": "All three reviews valid, fully costed, nontruncated and selected source review; no full-queue clearance. No retries.",
+  "full_queue_authorized": false,
+  "human_authorization": "Direct request to stop397 and fix pipeline, considering DeepSeek or GLM.",
+  "old390_resumed": false,
+  "native_revalidated": false,
+  "training_qualified": false,
+  "known_readiness_failures_retained": true,
+  "old396_resumed": false
+}
