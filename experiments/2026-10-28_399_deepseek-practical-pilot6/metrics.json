@@ -1,11 +1,24 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-28_399_deepseek-practical-pilot6",
-  "status": "planned",
+  "status": "running",
   "incomplete": true,
-  "started_at_utc": null,
+  "started_at_utc": "2026-10-28T22:15:20.948342+00:00",
   "finished_at_utc": null,
   "derived": null,
   "decision": "pending",
-  "decision_reason": "Six selected original-task diagnostics after official/serving proof and reviewed finite live controls; no full queue."
+  "decision_reason": "Actual entry and initial request journals verified. Source18 unchanged; no whole-cohort result or quality claim.",
+  "owner": {
+    "at_utc": "2026-10-28T22:15:20.948342+00:00",
+    "pid": 1288044,
+    "pgid": 1288044,
+    "start_ticks": "79515593",
+    "registration_sha256": "78ec9a6f5f6a8384ae94b07f449c64a613f71837e341159ee053ea8c2a56dcef"
+  },
+  "controller": {
+    "at_utc": "2026-10-28T22:15:21.162749+00:00",
+    "pid": 1288045,
+    "pgid": 1288045,
+    "start_ticks": "79515618"
+  }
 }

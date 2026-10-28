@@ -31,4 +31,4 @@ not bad-task labels. No full-scale clearance follows merely from this small run.
 The original397 remains stopped. GLM has transport support but has not been compared.
 
 Node job: .runtime/diagnostics/task-curation/20261026/corpus-v1/practical-pilot6-v1.
-Status: registered, not yet launched.
+Status: entered once at2026-10-28T22:15:20.948342+00:00; owner1288044, controller1288045. Actual identities and initial source18 requests verified. No restart or current whole-cohort claim.

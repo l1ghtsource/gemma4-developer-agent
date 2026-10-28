@@ -22,7 +22,7 @@ index. Unit tests and documentation checks also do not create experiments.
 
 ## Run index
 
-[399](2026-10-28_399_deepseek-practical-pilot6/experiment.md): registered six-task practical-context diagnostic, source18; no full queue.
+[399](2026-10-28_399_deepseek-practical-pilot6/experiment.md): running six-task practical-context diagnostic, source18; no full queue.
 
 [398](2026-10-27_398_deepseek-sampling-probe3/experiment.md): done three-case DeepSeek sampling diagnostic after397 stopped; no full queue.
 
