@@ -1,0 +1,115 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-29_403_deepseek-single-random10",
+  "phase": "C",
+  "run_type": "dataset_build",
+  "parent_exp": "2026-10-29_402_deepseek-direct-retention8",
+  "hypothesis": "Smoke the single issue/test review and optional one-repair branch on10 seeded random originals from all4812 allowed rows. No outcome filtering, replacements, prior answers or reference consistency claim.",
+  "single_change": "Disable separate reference judgment; retain one issue/test review and optional one repair with fresh original/current-issue review. New random sample, not a paired retention comparison.",
+  "split_id": "cv_v2",
+  "eval_protocol": "none",
+  "dataset_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "task_ids_sha256": "f199197423c7f54d9001a811f4289ae2c167a967c060d17a5733cf1238ea608e",
+  "split_manifest_sha256": "90d1b4c05b0a5647714bd4c657815e65386415ed01abe5c915bc9747ebbd3bdb",
+  "health_manifest_sha256": null,
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "git_commit": "187cb5982ec06b818fc9e84c01f529706f1b0565",
+  "dirty_diff_sha256": null,
+  "source_manifest_sha256": "ef4ce2c41a0faa45a23eacfc407c7fd305a8ec509d732b86b11a3ecb33aeea7a",
+  "candidate_sha256": "c6ec6cb5b0b5756d4d83ee2b3a5bd88a304cedde2acd2366cf188efbafb49dda",
+  "registered_at_utc": "2026-10-29T08:40:25.347835+00:00",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "task_id,version",
+  "effective_http_seed": null,
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Task curation, no solver, task execution, trajectories or training.",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Curation workflow, registration and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Curation workflow, registration and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Curation workflow, registration and isolation"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "c0c7bb0e5391a92737c9896f36e10d2ecc2e4352e38c393906e9dc276302310a",
+      "purpose": "Curation workflow, registration and isolation"
+    }
+  ],
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "harness": {
+    "source_pack": "source-v21",
+    "official_python": "3.12.15",
+    "serving_python": "3.12.11",
+    "vllm": "0.31",
+    "transformers": "5.17",
+    "torch": "2.13"
+  },
+  "effective_config": {
+    "protocol": "repository_review_v3",
+    "workers": 2,
+    "parallel_shards": 1,
+    "workers_per_shard": 2,
+    "tasks": 10,
+    "shards": 1,
+    "max_model_len": 131072,
+    "requested_completion_including_reasoning": 65536,
+    "minimum_completion": 16384,
+    "reserve": 1024,
+    "thinking": true,
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "call_timeout_seconds": 3600,
+    "controller_timeout_seconds": null,
+    "repair_rounds": 1,
+    "max_model_requests": null,
+    "retries": 0,
+    "top_p": 0.95,
+    "repository_limits": null,
+    "reference_review": false
+  },
+  "search_budget": null,
+  "selection_rule": "Keep all10 random originals in denominator, including known physical context refusal. Report original/repaired/held/technical outcomes separately and inspect saved findings. This smoke has no positive prelabels and does not estimate retention or certify reference correctness.",
+  "full_queue_authorized": false,
+  "human_authorization": "Disable second reference review and smoke10 random tasks; continuation confirmed. No full queue.",
+  "old390_resumed": false,
+  "native_revalidated": false,
+  "training_qualified": false,
+  "known_readiness_failures_retained": true,
+  "old396_resumed": false,
+  "registration_sha256": "c6ec6cb5b0b5756d4d83ee2b3a5bd88a304cedde2acd2366cf188efbafb49dda",
+  "operational_registration": ".runtime/diagnostics/task-curation/20261026/corpus-v1/single-random10-registration-v1.json",
+  "sampling_seed": "2026102901",
+  "sampling_algorithm": "Order all4812 by SHA256(UTF8(seed + NUL + task_id)), take first10; no content/outcome filters or replacements.",
+  "population_count": 4812,
+  "known_initial_context_overflow": {
+    "index": 2,
+    "task_id": "andrey_rebench:r_infobloxopen__infoblox-client-295:c5e59d5cd889",
+    "input_tokens": 245766,
+    "http_calls_planned_for_initial_review": 0,
+    "retained_in_denominator": true
+  }
+}

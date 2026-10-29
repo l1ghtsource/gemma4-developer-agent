@@ -454,3 +454,5 @@ Local-final blindness remains qualified; independent external_blind confirmation
 [401](2026-10-29_401_deepseek-original-retention8/experiment.md): closed original-retention diagnostic:4/8 retained unchanged,4/8 budget-unresolved; zero technical failures or repairs. Full collection not cleared.
 
 [402](2026-10-29_402_deepseek-direct-retention8/experiment.md): closed source20 comparison:7/8 originals retained versus4/8,49requests versus121, zero task technical failures. PETL compatibility loss and pre-commit reference false acceptance prevent full clearance.
+
+[403](2026-10-29_403_deepseek-single-random10/experiment.md): registered source21 single-review smoke on10 seeded random allowed originals, one optional repair, no reference judgment or full queue.

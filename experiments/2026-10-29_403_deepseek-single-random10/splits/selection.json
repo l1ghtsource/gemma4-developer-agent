@@ -1,0 +1,52 @@
+{
+  "at_utc": "2026-10-29T08:35:36.937693+00:00",
+  "seed": "2026102901",
+  "algorithm": "Order all4812 by SHA256(UTF8(seed + NUL + task_id)), take first10; no content/outcome filters or replacements.",
+  "population": 4812,
+  "corpus_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "candidates_sha256": "8adb1858c68e36346851eb852edc9ac75ffd88cdad72e2bcd94da0efce957e84",
+  "task_ids_sha256": "f199197423c7f54d9001a811f4289ae2c167a967c060d17a5733cf1238ea608e",
+  "initial_reader_failure": "Before selection creation: str.splitlines split embedded Unicode line separator; corrected reader iterates physical JSONL lines without changing seed or source.",
+  "selected": [
+    {
+      "task_id": "andrey_rebench:r_openlawlibrary__pygls-252:c03ef06bf3ab",
+      "rank_hash": "0010c3fc90c63ffa29216aa8a56790ad92f65db2f90c17c49ee91b0744fd33e4"
+    },
+    {
+      "task_id": "own_mined:python-openapi__openapi-core-1125:8dfa76e281f3",
+      "rank_hash": "00154bbfcf9a6eadb47a33f77084c63055a59aee0d0ef65ea67de4fbd1b29d1d"
+    },
+    {
+      "task_id": "andrey_rebench:r_infobloxopen__infoblox-client-295:c5e59d5cd889",
+      "rank_hash": "0020512b750921963ec693f944f292d6a4a27b1f29495f9b72b60a1470d83d21"
+    },
+    {
+      "task_id": "andrey_smith:s_HIPS__autograd.ac044f0d.lm_rewrite__7sy8cnvk:b2c8b208eb82",
+      "rank_hash": "0027e5f11ff6394b335edf98fdc49a5396b2226ba8718beb80fb2a1550fb40bc"
+    },
+    {
+      "task_id": "andrey_smith:s_weaveworks__grafanalib.5c3b17ed.func_basic__aqvb406k:cff486328f9c",
+      "rank_hash": "002e828103f34a8aaf4e039a1b7298e93a4f404e6905efd5b710781fcd093788"
+    },
+    {
+      "task_id": "andrey_smith:s_davidhalter__parso.338a5760.func_pm_ctrl_shuffle__4fr8odtq:53b5dde931dc",
+      "rank_hash": "0032c3ecdf6e59c75a0e78f94503a75a9e60f3da525aa2530e5e51c63600f79f"
+    },
+    {
+      "task_id": "own_mined:pyglet__pyglet-1506:5a1b38d1f8f8",
+      "rank_hash": "0051d1a27b299a869b613009eb59f59c9b3046b750374226b4d59f4bb1cc7ac3"
+    },
+    {
+      "task_id": "own_mined:bwhmather__ssort-108:bf5c9632b3e6",
+      "rank_hash": "006cc64c187250acce9ede58531372b9faa7742c40c2e322310b198e366f8e5d"
+    },
+    {
+      "task_id": "own_mined:quantumlib__OpenFermion-1379:80155a98b2db",
+      "rank_hash": "00847701b350612e8611308f2a1021e4affd99e79153a64ee68c849c706b93f2"
+    },
+    {
+      "task_id": "andrey_rebench:r_lenskit__lkpy-312:aca7ec179846",
+      "rank_hash": "0084ab2f404820881ec17345864419cc9bd986d44e035ebdaf6a35c0528b4aa3"
+    }
+  ]
+}
