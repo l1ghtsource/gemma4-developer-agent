@@ -126,6 +126,23 @@ is technical evidence, not improved retention or pilot clearance. A fresh measur
 retention comparison remains pending; no new model run or full queue was launched. Component behavior and registration fields live in the
 [curation README](../../src/gemma4_agent/task_curation/README.md).
 
+The human-requested source20 smoke is now closed once in
+`live-direct-review-controls-v1`: all three finite expectations passed. Good original
+unchanged, vacuous assertion rejected, one-line repair accepted by fresh source reviews.
+Controller exit0 in41.57seconds; all owned groups absent.26unique costed responses,
+58580prompt/4515completion including2451reasoning; zero unknown, uncosted, non-success
+or truncated responses. Selected saved-data review reconciled all26 request/provider/
+conversation records with605unchanged pins (report405a7017ca45812d5738a7f34aecb8b02e000739ae9a5d64b429a44a2e4e1784).
+Root read all decoded model messages and their short reasoning, complete synthetic
+source/fixtures and repair. Lookup resolved premature missing-fixture speculation;
+final findings were consistent with the finite cases. Some duplicate findings and
+an overstatement of equality as universal type proof remain; not every rationale is
+certified. No task execution, full source-observation replay or corpus-retention claim.
+Good/negative cases used6calls each, repair14; no artificial turn/tool limits or
+controller deadline were added. No old answer was reused or run retried. No inference
+is active. Next evidence should be a fresh original-retention diagnostic, not a full
+queue. The earlier401 retention result remains unchanged.
+
 Current human priority,2026-10-29: preserve suitable originals; repaired additions are
 secondary. Directly authorized [401](../../experiments/2026-10-29_401_deepseek-original-retention8/experiment.md)
 measures unchanged source19 on8 prospectively source-reviewed positive controls with
