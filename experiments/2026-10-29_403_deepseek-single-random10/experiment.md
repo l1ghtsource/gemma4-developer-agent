@@ -35,5 +35,45 @@ This known limitation is part of the smoke result, not evidence of a bad task.
 Registration c6ec6cb5,408pins; source21code187cb598,
 manifestef4ce2c41a0faa45a23eacfc407c7fd305a8ec509d732b86b11a3ecb33aeea7a.
 Job .runtime/diagnostics/task-curation/20261026/corpus-v1/single-review-random10-v1.
-Registered, not entered. Inspect complete outcomes, costs, source isolation and any
-repairs on closure; report acceptance separately from independent semantic correctness.
+Entered once at2026-10-29T08:42:47.927405+00:00, owner1647256/controller1647257.
+Inspect complete outcomes, costs, source isolation and any repairs on closure; report
+acceptance separately from independent semantic correctness.
+
+
+## Completed smoke
+
+Closed once2026-10-29T09:03:16.285906+00:00, controller exit0, owner/controller
+groups absent,1228.360seconds. Five accepted originals (pygls,openapi-core,parso,
+ssort,OpenFermion), two repaired candidates (Grafanalib tests,pyglet issue), one
+physical context refusal (Infoblox), one semantic rejection after repair (autograd)
+and one impossible repair under immutable production (LensKit). Zero task technical
+failures. All10 originals remain retained; these labels are not native correctness.
+
+All67requests have67unique costed responses:2764362prompt and234692completion tokens,
+including225272reported reasoning tokens. Zero unknown/uncosted/non-success/duplicate
+responses; all finish reasons tool_calls. Separate reference review was never called.
+No matched speed/quality comparison against402 is claimed for this different cohort.
+
+Grafanalib's original example runner did not assert the requested JSON mapping.
+The repair retains existing checks and adds direct field/value assertions. Pyglet's
+issue-only repair removes the WeakMethod mechanism hint while preserving liveness,
+registration/removal compatibility and the reproduction. Autograd's original example
+uses real NumPy and the wrong input shape; its rewritten issue adds an implementation
+prescription, which the fresh review catches. No second repair or old-answer salvage.
+LensKit's requested no-k normalization conflicts with both its current test and the
+immutable reference; that reference changes only explicit-k ordering. Selected actual
+source inspection supports this conflict. No task code was executed.
+
+Saved-data inspectionv2 verifies408registered input pins,558closed files, all request
+and provider journals, usage, response IDs, transcript identities, export identity,
+production immutability and repair-report links. It is not a new tokenizer proof or
+independent source-view replay. Inspectionv1 compared formatted file hashes with
+canonical report identities and failed; preserved separately. Correctedv2 uses the
+producer's canonical identity and agrees. This reader failure is not a task failure.
+
+Manual review read all10 outcomes/issues and final judgments, all4repair submissions,
+both accepted changes and selected original tests/source. It did not read every large
+source file, native reasoning token or positive clause. The random selection has no
+independent positive labels:5accepted originals is not a retention-recall estimate.
+Keep the requested single-review mode; no full queue follows automatically. Oversized
+source handling and repair-added hints remain observed limitations.

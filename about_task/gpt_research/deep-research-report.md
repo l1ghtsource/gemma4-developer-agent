@@ -108,13 +108,16 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
-Current human instruction,2026-10-29: disable the separate reference review and run
-a fresh random10 smoke from all4812 allowed originals. Implement opt-in
-repository_review_v3: one issue/test judgment, at most one repair and fresh judgment
-with original/current issues. Preserve gold blindness and mark reference consistency
-unverified. Seed2026102901 ranks all IDs by SHA256(seed + NUL + task_id); no outcome,
-length or difficulty filtering and no replacements. Engineering and runtime proof
-precede the live entry. No full queue is authorized by this smoke request.
+Current completed smoke,2026-10-29: [403](../../experiments/2026-10-29_403_deepseek-single-random10/experiment.md)
+disabled separate reference review under repository_review_v3 and closed all10 seeded
+random originals:5accepted unchanged,2repaired candidates,1context refusal,1semantic
+rejection after repair,1repair-not-possible. Zero task technical failures;67unique
+costed responses,1228.360seconds. All10 original rows retained. Source21/code187cb598,
+full local3932tests/3skips and official/serving proof preceded the single live entry.
+Saved-data inspection and selected semantic review are closed. Original retention
+recall and reference correctness are unmeasured; this random10 has no positive prelabels.
+Keep the user-requested single-review mode. No full queue is authorized by this smoke.
+Oversized complete-source input and repair-added hints remain observed limitations.
 
 Current completed comparison,2026-10-29: [402](../../experiments/2026-10-29_402_deepseek-direct-retention8/experiment.md)
 retained7/8 fixed exposed originals unchanged versus4/8 in401, with49requests versus121

@@ -1,8 +1,50 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-29_403_deepseek-single-random10",
-  "status": "registered",
-  "incomplete": true,
-  "derived": null,
-  "decision": "pending"
+  "status": "completed",
+  "incomplete": false,
+  "derived": {
+    "at_utc": "2026-10-29T09:03:15.254526+00:00",
+    "planned": 10,
+    "closed": 10,
+    "counts": {
+      "accepted_original": 5,
+      "review_budget_exhausted": 1,
+      "accepted_repaired": 2,
+      "semantic_rejected": 1,
+      "repair_not_possible": 1
+    },
+    "scope": "Semantic task curation, not trajectory or training qualification",
+    "all_inputs_unchanged": true,
+    "cost": {
+      "requests": 67,
+      "responses": 67,
+      "known_costed": 67,
+      "unknown": 0,
+      "uncosted": 0,
+      "non_success": 0,
+      "prompt_tokens": 2764362,
+      "completion_tokens": 234692,
+      "reported_reasoning_tokens_included_in_completion": 225272
+    },
+    "duplicate_response_ids": 0
+  },
+  "decision": "Single-review smoke completed; retain mode, no automatic full queue. Random10 has no independently positive denominator.",
+  "started_at_utc": "2026-10-29T08:42:47.927405+00:00",
+  "owner_pid": 1647256,
+  "controller_pid": 1647257,
+  "finished_at_utc": "2026-10-29T09:03:16.285906+00:00",
+  "wall_seconds": 1228.360057318001,
+  "reference_review_performed": false,
+  "reference_consistency_verified": false,
+  "native_revalidated": false,
+  "training_qualified": false,
+  "inspection": {
+    "path": ".runtime/diagnostics/task-curation/20261026/corpus-v1/single-review-random10-closed-compact-v1/single-review-random10-v1/closed-inspection-v2/report.json",
+    "sha256": "e97ff1734ecfe56cdc1c97af8438ff2eda4ea6475fdde355b8379a98511efa55",
+    "scope": "Saved journal accounting, exact producer agreement, input pins, transcript hashes, export identity and repair report linkage. No task execution, tokenizer rerun, independent source-view replay or exhaustive semantic proof.",
+    "prior_reader_failure_preserved": true
+  },
+  "selected_review_sha256": "45f87e824c16539952b52cf613b78b54e648fd28c6d0242ff2e2539de64942b6",
+  "compact_sha256": "f8b28a605c66191a923ca36579d9cccd4b99f1b28428e17e8be4f3ea5669f3e0"
 }
