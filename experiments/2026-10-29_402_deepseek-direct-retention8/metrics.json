@@ -1,8 +1,60 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-29_402_deepseek-direct-retention8",
-  "status": "registered",
-  "incomplete": true,
-  "derived": null,
-  "decision": "pending"
+  "status": "completed",
+  "incomplete": false,
+  "derived": {
+    "at_utc": "2026-10-29T07:27:06.968612+00:00",
+    "planned": 8,
+    "closed": 8,
+    "counts": {
+      "accepted_original": 7,
+      "needs_external_context": 1
+    },
+    "scope": "Semantic task curation, not trajectory or training qualification",
+    "all_inputs_unchanged": true,
+    "cost": {
+      "requests": 49,
+      "responses": 49,
+      "known_costed": 49,
+      "unknown": 0,
+      "uncosted": 0,
+      "non_success": 0,
+      "prompt_tokens": 1144806,
+      "completion_tokens": 82886,
+      "reported_reasoning_tokens_included_in_completion": 79137
+    },
+    "duplicate_response_ids": 0
+  },
+  "decision": "Do not promote to full collection. Retention improves on fixed exposed controls, with one compatibility-related loss and a reference false acceptance.",
+  "started_at_utc": "2026-10-29T07:21:24.652737Z",
+  "owner_pid": 1566555,
+  "controller_pid": 1566556,
+  "operational_original_retention": {
+    "accepted": 7,
+    "denominator": 8,
+    "fraction": 0.875,
+    "prior_accepted": 4,
+    "representative_population_estimate": false
+  },
+  "structural_audit": {
+    "passed": true,
+    "pins_unchanged": 836,
+    "report_sha256": "15178bd63c14e4681f90fdcf95a4f41fc23d3ef9929982c8a3dabbee42a02abe",
+    "all_prompt_counts_match": true,
+    "v1_environment_failure_preserved": true,
+    "v2_reader_representation_failure_preserved": true
+  },
+  "selected_review_sha256": "54a2d2a8149037e245e32da360d6b83eec67b7779c612f08ed525ecc387cc45a",
+  "recorder_v1_order_failure_preserved": true,
+  "native_execution": false,
+  "training_qualified": false,
+  "full_queue_cleared": false,
+  "controller_exit": {
+    "at_utc": "2026-10-29T07:27:07.938522+00:00",
+    "returncode": 0,
+    "seconds": 343.28740021400154,
+    "pid": 1566556,
+    "owned_group_absent": true
+  }
 }

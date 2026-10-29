@@ -108,12 +108,16 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
-Current authorized comparison,2026-10-29: [402](../../experiments/2026-10-29_402_deepseek-direct-retention8/experiment.md)
-repeats the exact8 original controls from401 using frozen source20 after its passing
-smoke. Zero repairs, same model/sampling,2workers, no fixed model/tool/global-call
-limits or controller deadline. All8 remain the denominator; no previous answers or
-labels enter model input. This bundle is not a population recall estimate or isolated
-cap ablation. Register before entry; no automatic full queue. Registered, not entered.
+Current completed comparison,2026-10-29: [402](../../experiments/2026-10-29_402_deepseek-direct-retention8/experiment.md)
+retained7/8 fixed exposed originals unchanged versus4/8 in401, with49requests versus121
+and zero task technical failures. Zero repairs, no step/controller cap; closed343.287s,
+owner/controller groups absent. Exact source audit and selected review are closed.
+One PETL compatibility-related loss remains. Pre-commit's accepted reference also
+retains nonadjacent same-package duplicates; the model identified this then deferred
+to presumed gold correctness. Positive prelabels are fallible, all8 remain the
+registered denominator, and7/8 is not a clean-task yield or population recall claim.
+Full collection is not cleared. Next bounded improvement should address these two
+judgment errors without adding more review stages; no further run is registered.
 
 Current engineering instruction,2026-10-29: simplify review and remove fixed model
 turn/tool-call limits. Implement opt-in repository_review_v2: complete core source
@@ -129,8 +133,8 @@ at34retrieval turns/137tools. All43mock requests and16initial original8 source-o
 payloads passed exact wrapper checks; the latter3078–32055input tokens each retain
 the full65536completion budget. No model or task execution occurred. Proof receipt
 `direct-review-cpu-v1/completed.json` SHA6a37ffd8ca835f51039bb2672b3844ea9a16205daddc34c4e4ede5d2d59e3dd5
-is technical evidence, not improved retention or pilot clearance. A fresh measured
-retention comparison remains pending; no new model run or full queue was launched. Component behavior and registration fields live in the
+is technical evidence, not improved retention or pilot clearance. The subsequent measured
+retention comparison402 is closed above; no full queue was launched. Component behavior and registration fields live in the
 [curation README](../../src/gemma4_agent/task_curation/README.md).
 
 The human-requested source20 smoke is now closed once in
