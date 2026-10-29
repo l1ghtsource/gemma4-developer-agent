@@ -108,6 +108,13 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+Current authorized comparison,2026-10-29: [402](../../experiments/2026-10-29_402_deepseek-direct-retention8/experiment.md)
+repeats the exact8 original controls from401 using frozen source20 after its passing
+smoke. Zero repairs, same model/sampling,2workers, no fixed model/tool/global-call
+limits or controller deadline. All8 remain the denominator; no previous answers or
+labels enter model input. This bundle is not a population recall estimate or isolated
+cap ablation. Register before entry; no automatic full queue. Registered, not entered.
+
 Current engineering instruction,2026-10-29: simplify review and remove fixed model
 turn/tool-call limits. Implement opt-in repository_review_v2: complete core source
 up front, two focused original reviews, optional targeted repository lookup without

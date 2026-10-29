@@ -1,0 +1,54 @@
+{
+  "scope": "Prospective expected-good controls, not infallible semantic ground truth or population sample. Frozen before fresh model calls. Labels are not model input.",
+  "selection": "Own-mined allowed originals with issue 101..2999 chars, production patch81..3499, test patch81..4999;887 eligible sorted by sha256(retention-v1|task_id). Screened first42 issue texts and selected clearly specified short fixes after source review. No prior model outcomes used. Eight repos. Favors tractable cases; does not estimate full-corpus retention.",
+  "screening_exclusions": [
+    "Tableau1796 production defers version detection instead of requested default switch; not a positive control.",
+    "cattrs617 exact new error wording not established by issue; not a positive control.",
+    "marshmallow-jsonschema202 empty versus absent required and additional partial-tuple scope needs more review; not a positive control."
+  ],
+  "items": [
+    {
+      "task_id": "own_mined:Bachmann1234__diff_cover-637:b671c1e3e647",
+      "expected": "accepted_original",
+      "source_review": "Issue requests actual snippet line numbers; tests compare three shifted lines and top-of-file compatibility, without pinning the formatting implementation."
+    },
+    {
+      "task_id": "own_mined:executablebooks__MyST-Parser-1133:e4ff67652bd8",
+      "expected": "accepted_original",
+      "source_review": "Nested colon fences must remain directive body rather than option YAML; added test checks both parsed options and body using existing Note and parser API."
+    },
+    {
+      "task_id": "own_mined:Fatal1ty__mashumaro-192:82c351f70856",
+      "expected": "accepted_original",
+      "source_review": "Issue reproduces IntFlag defaults with omit_default; test instantiates matching default flags and checks omission, with imported enum confirmed in base."
+    },
+    {
+      "task_id": "own_mined:pre-commit__pre-commit-hooks-1014:19f1638e3455",
+      "expected": "accepted_original",
+      "source_review": "Issue requests duplicate removal for identical requirements; tests preserve sorting and comments, consistent with existing public fixer behavior."
+    },
+    {
+      "task_id": "own_mined:dottxt-ai__outlines-1795:e31894d86896",
+      "expected": "accepted_original",
+      "source_review": "Issue reports dormant schema validation; test requires ordinary SchemaError for invalid JSON schema, retains valid forms and removes a manual call to the dormant hook. Diagnostic existing-code quote is not a replacement recipe."
+    },
+    {
+      "task_id": "own_mined:asottile__pyupgrade-939:d6f0600d4321",
+      "expected": "accepted_original",
+      "source_review": "Issue requests avoiding semantics-changing join rewrites for non-space separator; added noop case uses existing transformation harness and preserves space cases."
+    },
+    {
+      "task_id": "own_mined:petl-developers__petl-721:b40d0c5e98cc",
+      "expected": "accepted_original",
+      "source_review": "Issue requests callable header transformation; tests cover resulting fields, repeatability, method use, and existing iterable-header compatibility. Callable iterable already works as iterable in base."
+    },
+    {
+      "task_id": "own_mined:danieldeer__seriousdb-180:7bf834529c50",
+      "expected": "accepted_original",
+      "source_review": "Issue explicitly requests GET /db/count returning integer; tests count fixture-seeded default plus inserts and empty state. Seeded default verified in fixture/cache code."
+    }
+  ],
+  "execution_evidence": "Retained native Python3.12 reports contain two base/test-only/gold repeats and exact candidate issue/patch/test hashes; verified by preparer. Not newly executed and not official competition audit.",
+  "primary_metric": "accepted_original / all8 prelabelled tasks; every nonaccept counts as operational loss. Separate false semantic rejects, unresolved reviews, technical and input failures. No post-hoc removal or replacing controls.",
+  "decision": "Any unexpected nonaccept requires source adjudication and blocks full queue under the preservation priority. Even8/8 is only finite positive-control evidence, not near100% population recall proof."
+}
