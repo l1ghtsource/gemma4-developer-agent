@@ -115,8 +115,15 @@ step caps, and one repair attempt only for concrete findings followed by fresh
 reviews. Preserve the original and partial assessments. Physical context/HTTP limits
 and source isolation remain. This implements the new instruction; it does not
 promote401 or authorize a full queue. Local engineering checks passed3921tests with3skips, including18new direct-review
-cases, plus lint/format/types/docs and frozen split checks. Installed-runtime proof
-and a fresh retention measurement remain separate. Component behavior and registration fields live in the
+cases, plus lint/format/types/docs and frozen split checks. Frozen source20 (63d4f9e4;379files) now passed official3.12.15 mocked full routes
+and serving3.12.11 installed request/wrapper validation with393unchanged pins.
+Original acceptance took2mock calls; repair took5; lookup completed beyond old caps
+at34retrieval turns/137tools. All43mock requests and16initial original8 source-only
+payloads passed exact wrapper checks; the latter3078–32055input tokens each retain
+the full65536completion budget. No model or task execution occurred. Proof receipt
+`direct-review-cpu-v1/completed.json` SHA6a37ffd8ca835f51039bb2672b3844ea9a16205daddc34c4e4ede5d2d59e3dd5
+is technical evidence, not improved retention or pilot clearance. A fresh measured
+retention comparison remains pending; no new model run or full queue was launched. Component behavior and registration fields live in the
 [curation README](../../src/gemma4_agent/task_curation/README.md).
 
 Current human priority,2026-10-29: preserve suitable originals; repaired additions are
