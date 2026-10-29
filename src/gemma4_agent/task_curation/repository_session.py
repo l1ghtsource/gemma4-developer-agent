@@ -9,6 +9,11 @@ from gemma4_agent.task_curation.bounded_repairs import BoundedLineRepair, bounde
 from gemma4_agent.task_curation.contracts import StrictRecord, identity, parse_object, save
 from gemma4_agent.task_curation.failures import TechnicalFailure
 from gemma4_agent.task_curation.repository import RepositoryView
+from gemma4_agent.task_curation.repository_direct import (
+    direct_dispatch,
+    direct_initial,
+    direct_tools,
+)
 from gemma4_agent.task_curation.repository_tools import dispatch, tools
 from gemma4_agent.task_curation.simple_review import SimpleReview
 from gemma4_agent.trajectories.contracts import CollectionConfig
@@ -31,7 +36,7 @@ async def run_session(
     initial: dict[str, Any],
     policy: str,
     required_reads: list[tuple[str, str]],
-    limits: RepositoryLimits,
+    limits: RepositoryLimits | None,
     *,
     repair_files: dict[str, str] | None = None,
 ) -> dict[str, Any]:
@@ -47,20 +52,29 @@ async def run_session(
         if repair
         else SimpleReview.model_json_schema()
     )
-    available = tools(final_name, schema)
-    shared = Path(__file__).with_name("repository_review.md").read_text()
+    direct = limits is None
+    available = direct_tools(final_name, schema) if direct else tools(final_name, schema)
+    shared = (
+        Path(__file__)
+        .with_name("repository_direct.md" if direct else "repository_review.md")
+        .read_text()
+    )
+    payload = {
+        **initial,
+        "view": view.label,
+        "view_sha256": view.sha256,
+        "required_reads": required_reads,
+    }
+    if limits is None:
+        payload = direct_initial(view, payload, required_reads)
+    else:
+        payload["remaining_model_calls"] = limits.max_model_calls
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": policy + "\n" + shared},
         {
             "role": "user",
             "content": json.dumps(
-                {
-                    **initial,
-                    "view": view.label,
-                    "view_sha256": view.sha256,
-                    "required_reads": required_reads,
-                    "remaining_model_calls": limits.max_model_calls,
-                },
+                payload,
                 ensure_ascii=False,
             ),
         },
@@ -68,8 +82,9 @@ async def run_session(
     used_tools = 0
     identifiers: set[str] = set()
     result = None
+    turn = 0
     try:
-        for turn in range(limits.max_model_calls):
+        while limits is None or turn < limits.max_model_calls:
             directory = root / f"{stage}-call-{turn:03d}"
             try:
                 message = await tool_requests.call(config, directory, messages, available)
@@ -84,7 +99,7 @@ async def run_session(
                 raise TechnicalFailure("duplicate_tool_id", "Tool identifier reused across turns")
             identifiers.update(call["id"] for call in calls)
             messages.append(message)
-            if used_tools + len(calls) > limits.max_tool_calls:
+            if limits is not None and used_tools + len(calls) > limits.max_tool_calls:
                 raise ReviewBudgetExhausted("Registered repository tool budget exhausted")
             used_tools += len(calls)
             observations = []
@@ -138,7 +153,11 @@ async def run_session(
                                 result = parsed.model_dump()
                                 observation = {"ok": True, "submitted": True}
                     else:
-                        observation = dispatch(view, name, arguments)
+                        observation = (
+                            direct_dispatch(view, name, arguments)
+                            if direct
+                            else dispatch(view, name, arguments)
+                        )
                 observations.append(
                     {"tool_call_id": action["id"], "name": name, "result": observation}
                 )
@@ -152,6 +171,7 @@ async def run_session(
             save(directory / "tool-results.json", observations)
             if result is not None:
                 return result
+            turn += 1
         raise ReviewBudgetExhausted("Registered model-call budget exhausted before final review")
     finally:
         save(

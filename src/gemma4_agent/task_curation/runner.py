@@ -60,11 +60,11 @@ async def curate_one(
     protocol: Protocol = "quoted_thinking_v1",
     repository_limits: RepositoryLimits | None = None,
 ) -> dict[str, Any]:
-    if protocol == "repository_review_v1":
-        if repository_limits is None:
+    if protocol in ("repository_review_v1", "repository_review_v2"):
+        if protocol == "repository_review_v1" and repository_limits is None:
             raise ValueError("Repository sessions require explicit registered budgets")
         return await curate_repository(
-            entry, directory, config, policies, repair_rounds, repository_limits
+            entry, directory, config, policies, repair_rounds, repository_limits, protocol
         )
     if protocol in ("simple_review_v1", "practical_review_v1"):
         return await curate_simple(entry, directory, config, policies, repair_rounds, protocol)
@@ -579,7 +579,7 @@ async def run(registration_path: Path) -> dict[str, Any]:
     config = CollectionConfig.model_validate_json(Path(registration["config"]).read_text())
     allowed_teachers = (
         {"deepseek_vllm", "glm_vllm"}
-        if protocol in ("practical_review_v1", "repository_review_v1")
+        if protocol in ("practical_review_v1", "repository_review_v1", "repository_review_v2")
         else {"deepseek_vllm"}
     )
     if config.teacher_protocol not in allowed_teachers or config.structured_output != "json_schema":
@@ -634,7 +634,12 @@ async def run(registration_path: Path) -> dict[str, Any]:
         policy_kinds.append("preservation")
     if protocol in ("required_coverage_v12", "challenge_coverage_v13"):
         policy_kinds.append("test_coverage")
-    if protocol in ("simple_review_v1", "practical_review_v1", "repository_review_v1"):
+    if protocol in (
+        "simple_review_v1",
+        "practical_review_v1",
+        "repository_review_v1",
+        "repository_review_v2",
+    ):
         policy_kinds = ["test_review", "reference_review", "repair"]
     repository_limits = None
     if protocol == "repository_review_v1":
@@ -646,6 +651,14 @@ async def run(registration_path: Path) -> dict[str, Any]:
         )
         if registration.get("max_model_requests") != maximum:
             raise ValueError("Registered global call bound differs from repository session budgets")
+    if protocol == "repository_review_v2" and (
+        "repository_limits" not in registration
+        or registration["repository_limits"] is not None
+        or "max_model_requests" not in registration
+        or registration["max_model_requests"] is not None
+        or registration["repair_rounds"] > 1
+    ):
+        raise ValueError("Direct review requires explicit null call limits and at most one repair")
     policies = {kind: Path(registration[kind + "_policy"]).read_text() for kind in policy_kinds}
     semaphore = asyncio.Semaphore(registration["workers"])
     results = {}

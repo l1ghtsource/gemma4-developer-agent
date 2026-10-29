@@ -108,6 +108,17 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+Current engineering instruction,2026-10-29: simplify review and remove fixed model
+turn/tool-call limits. Implement opt-in repository_review_v2: complete core source
+up front, two focused original reviews, optional targeted repository lookup without
+step caps, and one repair attempt only for concrete findings followed by fresh
+reviews. Preserve the original and partial assessments. Physical context/HTTP limits
+and source isolation remain. This implements the new instruction; it does not
+promote401 or authorize a full queue. Local engineering checks passed3921tests with3skips, including18new direct-review
+cases, plus lint/format/types/docs and frozen split checks. Installed-runtime proof
+and a fresh retention measurement remain separate. Component behavior and registration fields live in the
+[curation README](../../src/gemma4_agent/task_curation/README.md).
+
 Current human priority,2026-10-29: preserve suitable originals; repaired additions are
 secondary. Directly authorized [401](../../experiments/2026-10-29_401_deepseek-original-retention8/experiment.md)
 measures unchanged source19 on8 prospectively source-reviewed positive controls with

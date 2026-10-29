@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from gemma4_agent.task_curation.bounded_repairs import BoundedLineRepair
 from gemma4_agent.task_curation.contracts import identity, save
@@ -24,17 +24,23 @@ async def curate_repository(
     config: CollectionConfig,
     policies: dict[str, str],
     repair_rounds: int,
-    limits: RepositoryLimits,
+    limits: RepositoryLimits | None,
+    protocol: Literal["repository_review_v1", "repository_review_v2"] = "repository_review_v1",
 ) -> dict[str, Any]:
     if not 0 <= repair_rounds <= 2:
         raise ValueError("At most two repair rounds")
+    direct = protocol == "repository_review_v2"
+    if direct and (limits is not None or repair_rounds > 1):
+        raise ValueError("Direct review uses no turn/tool caps and at most one repair attempt")
+    if not direct and limits is None:
+        raise ValueError("Historical repository review requires explicit limits")
     directory.mkdir(exist_ok=False)
     original = entry["task"]
     candidate = dict(original)
     versions: list[dict[str, Any]] = []
     result: dict[str, Any] = {
         "task_id": entry["task_id"],
-        "protocol": "repository_review_v1",
+        "protocol": protocol,
         "original_row_sha256": identity(original),
         "provenance": entry["provenance"],
         "duplicate_component": entry.get("duplicate_component"),
@@ -49,7 +55,7 @@ async def curate_repository(
         "native_revalidated": False,
         "training_qualified": False,
         "versions": versions,
-        "repository_limits": limits.model_dump(),
+        "repository_limits": limits.model_dump() if limits is not None else None,
         "started_at_utc": datetime.now(UTC).isoformat(),
     }
     snapshot = None
@@ -70,6 +76,14 @@ async def curate_repository(
             save(directory / f"candidate-{version}.json", candidate)
             reviews = {}
             session_hashes = {}
+            version_record = {
+                "candidate_sha256": identity(candidate),
+                "reviews": reviews,
+                "review_hashes": session_hashes,
+            }
+            if direct:
+                # Retain the original assessment even if a later stage cannot finish.
+                versions.append(version_record)
             for kind in ("test_review", "reference_review"):
                 stage = f"{kind}-{version}"
                 reference = kind == "reference_review"
@@ -86,7 +100,7 @@ async def curate_repository(
                     if text is not None
                 ]
                 required = [("current", p) for p in current_paths]
-                if reference:
+                if reference or direct:
                     required += [("base", p) for p in production if p in snapshot.members]
                 if any(not view.visible(p) for _, p in required):
                     raise ValueError("Reference patch touches paths hidden from reference review")
@@ -101,13 +115,8 @@ async def curate_repository(
                     config, directory, stage, view, initial, policies[kind], required, limits
                 )
                 session_hashes[kind] = identity(reviews[kind])
-            versions.append(
-                {
-                    "candidate_sha256": identity(candidate),
-                    "reviews": reviews,
-                    "review_hashes": session_hashes,
-                }
-            )
+            if not direct:
+                versions.append(version_record)
             if any(r["missing_context"] for r in reviews.values()):
                 result["status"] = "needs_external_context"
                 break
@@ -139,7 +148,13 @@ async def curate_repository(
                     "problems_to_fix": reviews,
                 },
                 policies["repair"],
-                [],
+                (
+                    [("current", p) for p in files]
+                    + [("current", p) for p, text in production.items() if text is not None]
+                    + [("base", p) for p in production if p in snapshot.members]
+                    if direct
+                    else []
+                ),
                 limits,
                 repair_files=files,
             )

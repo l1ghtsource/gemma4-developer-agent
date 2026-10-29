@@ -1,6 +1,53 @@
 # Issue and test corpus curation
 
-## Repository-aware pipeline design
+## Direct original-first review
+
+The human prioritizes retaining suitable originals and requested a shorter pipeline
+without fixed review-step limits. Opt-in `repository_review_v2` keeps two judgments:
+issue/test suitability and separate reference/issue consistency. A passing original
+is immediately exported unchanged; it never enters repair. No additional checklist,
+challenge stage or model-based acceptance override is introduced.
+
+Complete current test files and relevant pre-fix production files are supplied in
+the first test-review message. Reference review starts with complete base/current
+production files and original/current issues; tests remain hidden. Core reads carry
+exact source bytes, versions and hashes and satisfy the existing full-read check.
+No patch implementation or previous verdict enters test review. The entire payload
+is counted before HTTP; oversized evidence is not cut or silently omitted.
+
+Both reviews should decide from that source. Extra repository lookup remains
+available for a specific fact such as an imported fixture, not an open-ended tour.
+`read_file` now returns a complete file by default; optional offset/limit are explicitly
+characters. There is no per-session model-turn cap, tool-call cap or global request
+cap. A session may continue until submission, physical context exhaustion, provider
+failure or human stop. Complete history, native reasoning and all usage are retained;
+HTTP calls still have the existing3600-second network timeout,65536 requested answer
+budget including reasoning,131072 context and16384 minimum headroom plus1024 reserve.
+These physical/provider constraints are not task-quality judgments. Unlimited steps
+do not guarantee termination or good reasoning.
+
+A concrete defect permits one repair attempt, followed by two fresh source-only
+reviews. This is a short repair branch, not a repeated refinement loop. Production
+is immutable; original source and initial assessments remain saved even if repair or
+later review fails. Existing syntax, patch, bounded-edit and static-name checks apply.
+Missing essential external context does not trigger speculative repair. Neither an
+incomplete review nor a failed repair is silently admitted as a good original.
+
+For a new frozen registration use `protocol: repository_review_v2`, explicit
+`repository_limits: null`, `max_model_requests: null`, and `repair_rounds: 0` or `1`.
+Use `repository_direct_tests.md`, `repository_direct_reference.md` and the existing
+`repository_repair.md` as policies; sessions load `repository_direct.md`. The historic
+v1 registration and wire behavior remain available unchanged. The current pilot-size
+and worker checks still apply; full collection is a separate human-authorized action.
+
+Offline HTTP tests cover two-answer original acceptance, preservation/isolation,
+whole files beyond the old read-page size, lookup beyond the old maximum caps,
+optional fixture search, one repair with fresh reviews, retained partial assessments,
+unknown/truncated responses and explicit uncapped registration. These synthetic tests
+are engineering evidence, not measured original retention. Fresh installed-runtime
+proof and a separately registered original-task diagnostic precede readiness claims.
+
+## Earlier repository profile
 
 The human stopped399 because selecting only changed files made ordinary repository
 lookup look like missing task information. The successor `repository_review_v1`
