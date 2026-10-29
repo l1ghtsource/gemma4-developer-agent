@@ -1,5 +1,22 @@
 # Issue and test corpus curation
 
+## Single original-first review
+
+Opt-in `repository_review_v3` disables the separate reference-patch judgment at the
+human's request. One issue/test review accepts an unchanged original or reports a
+concrete defect. One repair attempt is followed by a fresh issue/test review; original
+and current issues are supplied together so removal of solution hints cannot silently
+remove behavioral requirements. The test reviewer still cannot see gold production
+or prior answers. Repair can inspect the immutable production patch as before.
+
+Register `repository_limits: null`, `max_model_requests: null`, `repair_rounds: 0` or
+`1`, and only `test_review_policy` (`repository_single_tests.md`) and `repair_policy`.
+No reference policy is required or invoked. Results explicitly set
+`reference_review_performed: false` and `reference_consistency_verified: false`.
+Acceptance is an issue/test judgment, not verification of the reference patch. Existing
+context, accounting, source isolation and deterministic repair guards remain. Older
+profiles preserve their behavior. No new fixed step or controller deadline is added.
+
 ## Direct original-first review
 
 The human prioritizes retaining suitable originals and requested a shorter pipeline

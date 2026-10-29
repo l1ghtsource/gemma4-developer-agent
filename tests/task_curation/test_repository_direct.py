@@ -233,9 +233,10 @@ def test_failed_repair_retains_original_and_costs(repository_entry, tmp_path, co
     assert not (tmp_path / "out/candidate-1.json").exists()
 
 
+@pytest.mark.parametrize("protocol", ["repository_review_v2", "repository_review_v3"])
 @pytest.mark.parametrize("case", ["valid", "limits", "global", "missing", "rounds"])
 def test_registered_route_requires_explicit_uncapped_configuration(
-    repository_entry, tmp_path, config, native, case
+    repository_entry, tmp_path, config, native, case, protocol
 ):
     scripts, bodies, _, _ = native
     ready(scripts)
@@ -245,7 +246,7 @@ def test_registered_route_requires_explicit_uncapped_configuration(
     config_path.write_text(config.model_dump_json())
     registration = {
         "scope": "task_issue_test_curation_v1",
-        "protocol": "repository_review_v2",
+        "protocol": protocol,
         "output": str(tmp_path / "cli-out"),
         "candidates": str(candidates),
         "config": str(config_path),
@@ -268,6 +269,8 @@ def test_registered_route_requires_explicit_uncapped_configuration(
     if case == "rounds":
         registration["repair_rounds"] = 2
     for kind, policy in POLICIES.items():
+        if protocol == "repository_review_v3" and kind == "reference_review":
+            continue
         p = tmp_path / f"{kind}.md"
         p.write_text(policy)
         registration[kind + "_policy"] = str(p)
@@ -276,7 +279,7 @@ def test_registered_route_requires_explicit_uncapped_configuration(
     if case == "valid":
         result = asyncio.run(runner.run(p))
         assert result["counts"] == {"accepted_original": 1}
-        assert result["cost"]["requests"] == 2
+        assert result["cost"]["requests"] == (1 if protocol == "repository_review_v3" else 2)
         assert result["all_inputs_unchanged"]
     else:
         with pytest.raises(ValueError, match="explicit null"):

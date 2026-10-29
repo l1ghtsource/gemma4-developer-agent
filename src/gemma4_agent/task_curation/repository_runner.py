@@ -25,11 +25,14 @@ async def curate_repository(
     policies: dict[str, str],
     repair_rounds: int,
     limits: RepositoryLimits | None,
-    protocol: Literal["repository_review_v1", "repository_review_v2"] = "repository_review_v1",
+    protocol: Literal[
+        "repository_review_v1", "repository_review_v2", "repository_review_v3"
+    ] = "repository_review_v1",
 ) -> dict[str, Any]:
     if not 0 <= repair_rounds <= 2:
         raise ValueError("At most two repair rounds")
-    direct = protocol == "repository_review_v2"
+    direct = protocol in ("repository_review_v2", "repository_review_v3")
+    single_review = protocol == "repository_review_v3"
     if direct and (limits is not None or repair_rounds > 1):
         raise ValueError("Direct review uses no turn/tool caps and at most one repair attempt")
     if not direct and limits is None:
@@ -58,6 +61,8 @@ async def curate_repository(
         "repository_limits": limits.model_dump() if limits is not None else None,
         "started_at_utc": datetime.now(UTC).isoformat(),
     }
+    if single_review:
+        result.update(reference_review_performed=False, reference_consistency_verified=False)
     snapshot = None
     stage = "source_preflight"
     try:
@@ -84,7 +89,8 @@ async def curate_repository(
             if direct:
                 # Retain the original assessment even if a later stage cannot finish.
                 versions.append(version_record)
-            for kind in ("test_review", "reference_review"):
+            kinds = ("test_review",) if single_review else ("test_review", "reference_review")
+            for kind in kinds:
                 stage = f"{kind}-{version}"
                 reference = kind == "reference_review"
                 view = RepositoryView(
@@ -108,6 +114,8 @@ async def curate_repository(
                     "current_issue": candidate["problem_statement"],
                     "changed_paths": current_paths,
                 }
+                if single_review:
+                    initial["original_issue"] = original["problem_statement"]
                 if reference:
                     initial["original_issue"] = original["problem_statement"]
                     initial["deleted_paths"] = [p for p, text in production.items() if text is None]

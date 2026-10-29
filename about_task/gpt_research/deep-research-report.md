@@ -108,6 +108,14 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+Current human instruction,2026-10-29: disable the separate reference review and run
+a fresh random10 smoke from all4812 allowed originals. Implement opt-in
+repository_review_v3: one issue/test judgment, at most one repair and fresh judgment
+with original/current issues. Preserve gold blindness and mark reference consistency
+unverified. Seed2026102901 ranks all IDs by SHA256(seed + NUL + task_id); no outcome,
+length or difficulty filtering and no replacements. Engineering and runtime proof
+precede the live entry. No full queue is authorized by this smoke request.
+
 Current completed comparison,2026-10-29: [402](../../experiments/2026-10-29_402_deepseek-direct-retention8/experiment.md)
 retained7/8 fixed exposed originals unchanged versus4/8 in401, with49requests versus121
 and zero task technical failures. Zero repairs, no step/controller cap; closed343.287s,
