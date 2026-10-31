@@ -61,7 +61,8 @@ Foreign GPUs0–3 and Andrey's checkout remain untouched. A later full-corpus ex
 needs its own exact dataset registration and the same validation exclusions; it is
 human-authorized in scope but is not silently appended to these1752 task IDs.
 
-Status: registered; actual entry and results pending.
+Status: pilot training and both development evaluations closed; main1752-task
+updated-policy collection running. The whole experiment remains incomplete.
 
 First owner entered once09:25:57Z, stopped09:27:04Z before any model request or
 training attempt. vLLM IPC paths inherited a directory longer than107 bytes. All four
@@ -110,5 +111,40 @@ environment uses /data/projects/ryzhichkin/t405d and owned uv cache;24workers an
 native journals observed. First inspected fresh response: openai/pi1, tool_calls,
 4234prompt/137completion, provider chatcmpl-8aeac556f5b0d228. This is a finite routing
 and storage observation, not cohort quality, complete cost or optimizer progress.
-Optimizer updates and TUNE comparisons remain pending. Existing heartbeat renamed
-and resumed for RL monitoring every15minutes; no old curation resumes.
+Existing heartbeat renamed and resumed for RL monitoring every15minutes; no old
+curation resumes.
+
+All108fresh pilot attempts closed10:38:52Z:44pass/64fail, including5ordinary session
+timeouts and zero new infrastructure errors. The241retained old files stayed equal.
+The fresh pilot audit found2150unique costed responses,18784939prompt and785994
+completion tokens including reasoning; two responses ended at their output cap.
+All observed wire attempts were1. This is saved-journal cost, not a claim of complete
+interrupted end-to-end cost.
+
+Seven mixed groups existed before encoding; five eligible groups yielded20trajectories
+and38examples,491901tokens/118537supervised tokens. Saved encoder spans contain
+99347thought/15451action/3739final target tokens and no supervised observation spans.
+Mask consistency against saved spans and encoder checks passed; this audit did not
+independently rerender all journal roles. Three PPO updates completed11:11:17Z with
+finite logged metrics and positive finite gradients. Initial/reference log probabilities
+were bit-equal on the actual first batches. The frozen reference stayed unchanged.
+Export contains424BF16 LoRA tensors, rank16,129333352bytes, no reference adapter;
+new weight SHA299b0dfade6a6efbef8efdb312e1cade797156e5204911a6d6e1f77f3241e7be.
+Both actor directories match the export and actual vLLM reload/validation calls exist.
+Original RFT bytes are preserved in the previous-adapter directories. Runtime load
+does not establish logit equivalence between the training and serving engines.
+
+Untouched RFT TUNE159 closed11:03:42Z with58pass/101fail; pilot RL closed11:44:42Z
+with50pass/109fail. Both use the exact same159IDs, isolated from1752train IDs.
+Paired task outcomes:47both pass,98both fail,11baseline-only,3RL-only. All saved
+responses are uniquely identified and costed: baseline2926responses/25823083prompt/
+1162303completion; pilot RL2834responses/25217965prompt/1282195completion, all
+completion inclusive of reasoning. Baseline has13session timeouts and one turn-budget
+failure; pilot RL has17session timeouts. These are ordinary failures, not infrastructure
+censoring. This is one stochastic draw per policy on adaptively used development
+validation, not paired RNG or a blind population estimate. The pilot shows no gain.
+
+The registered main1752-task round entered11:44:42Z with the newly exported policy
+and fresh4-attempt groups. It remains running without changing validation, scientific
+inputs or active artifacts. No main-round update or result is claimed. The closed
+audit hashes and scoped evidence paths are in metrics.json; full journals remain node.

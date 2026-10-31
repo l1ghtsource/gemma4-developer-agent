@@ -1,9 +1,27 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-31_405_andrey-rft-outcome-rl",
-  "status": "collecting_native_rollouts",
-  "optimizer_steps": 0,
-  "evaluation": null,
+  "status": "collecting_updated_policy_andrey1752",
+  "optimizer_steps": 3,
+  "evaluation": {
+    "protocol": "same adaptively used TUNE159; one stochastic draw each, not paired RNG",
+    "baseline": {
+      "n": 159,
+      "solved": 58
+    },
+    "pilot_rl": {
+      "n": 159,
+      "solved": 50
+    },
+    "paired_task_outcomes": {
+      "both_pass": 47,
+      "both_fail": 98,
+      "baseline_only": 11,
+      "rl_only": 3
+    },
+    "observed_difference_tasks": -8,
+    "demonstrated_gain": false
+  },
   "decision": "pending",
   "incomplete": true,
   "first_owner_pid": 2415124,
@@ -24,9 +42,53 @@
   "active_owner_start_ticks": "101040419",
   "continuation_started_at_utc": "2026-10-31T10:02:49.212385+00:00",
   "serving_ready_at_utc": "2026-10-31T10:06:07.534725+00:00",
-  "active_pool_pid": 2536605,
+  "active_pool_pid": null,
   "operational_job": ".runtime/diagnostics/andrey-rl/20261031-rft-init-v4",
   "working_storage": "/data/projects/ryzhichkin",
   "native_storage": "/data/projects/ryzhichkin/t405d",
-  "monitor_every_minutes": 15
+  "monitor_every_minutes": 15,
+  "active_pool_note": "Read actual node phase-start files; original pilot pool2536605 is closed.",
+  "decision_reason": "Pilot observed decline on one stochastic TUNE159 comparison; registered main round remains incomplete.",
+  "pilot": {
+    "fresh_attempts": 108,
+    "pass": 44,
+    "fail": 64,
+    "session_timeouts_in_fail": 5,
+    "new_infrastructure_errors": 0,
+    "mixed_groups_before_encoding": 7,
+    "training_tasks": 5,
+    "training_trajectories": 20,
+    "training_examples": 38,
+    "optimizer_steps": 3,
+    "checkpoint_sha256": "299b0dfade6a6efbef8efdb312e1cade797156e5204911a6d6e1f77f3241e7be",
+    "optimizer_finished_at_utc": "2026-10-31T11:11:17.297435+00:00"
+  },
+  "main_round": {
+    "planned_tasks": 1752,
+    "attempts_per_task": 4,
+    "planned_attempts": 7008,
+    "collection_started_at_utc": "2026-10-31T11:44:42.099402+00:00",
+    "policy_sha256": "299b0dfade6a6efbef8efdb312e1cade797156e5204911a6d6e1f77f3241e7be",
+    "status": "running",
+    "optimizer_steps": 0,
+    "evaluation": null
+  },
+  "closed_audits": {
+    "pilot32-fresh-closed-audit-v1.json": {
+      "path": ".runtime/diagnostics/andrey-rl/20261031-rft-init-v4/pilot32-fresh-closed-audit-v1.json",
+      "sha256": "43a7ef800a4fe2033669136b5764089a916a6471e11574ee9adba214a20684ca"
+    },
+    "tune159-rft-baseline-closed-audit-v1.json": {
+      "path": ".runtime/diagnostics/andrey-rl/20261031-rft-init-v4/tune159-rft-baseline-closed-audit-v1.json",
+      "sha256": "bc4aa7fed0ac96375e7fda7533a9c71e0fa4855260484ba50a6d8a6399775a3b"
+    },
+    "pilot32-optimizer-export-audit-v1.json": {
+      "path": ".runtime/diagnostics/andrey-rl/20261031-rft-init-v4/pilot32-optimizer-export-audit-v1.json",
+      "sha256": "05964f65ac2420ab6c1f124e59dc6c44d6e86db72f02b218652778a2a2b6f5e7"
+    },
+    "tune159-pilot32-rl-closed-audit-v1.json": {
+      "path": ".runtime/diagnostics/andrey-rl/20261031-rft-init-v4/tune159-pilot32-rl-closed-audit-v1.json",
+      "sha256": "3cc1cbe8a1e8da11feb82c7c5248a1fc74b4ce1fda4797511562220d8bd84809"
+    }
+  }
 }

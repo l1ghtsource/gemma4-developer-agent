@@ -129,8 +129,17 @@ entered group. The remaining27pilot tasks receive108new attempts; no old owner o
 observation is replayed. The same1752train/TUNE159 and rank16 RFT-initialized PPO plan
 continue. Owner2525898 entered once10:02:49Z, servers ready10:06:07Z and native pool2536605
 entered10:06:12Z. Actual new pi1 responses and data-backed worker environment are
-observed. Optimizer/evaluation outcomes remain pending; no gain is claimed. The
-15-minute heartbeat now monitors RL and stays quiet on unchanged healthy state.
+observed. All108fresh pilot attempts closed:44pass/64fail, zero new infrastructure
+errors. The encoder exported20trajectories from5mixed eligible tasks as38examples.
+Three finite PPO updates completed11:11:17Z; initial/reference log probabilities
+were bit-equal, the reference stayed frozen, and the single rank16 export reloaded.
+TUNE159 closed58/159 for untouched RFT versus50/159 after the pilot (47both pass,
+11baseline-only,3RL-only). This single stochastic development comparison shows no
+gain; it is not paired RNG or a new blind test. The authorized1752-task round entered
+11:44:42Z using fresh updated-policy attempts. Its collection/training/evaluation
+remain incomplete. Closed-stage cost, mask consistency and export audits are linked
+in405metrics; interrupted earlier end-to-end cost remains incomplete. The15-minute
+heartbeat monitors RL and stays quiet on unchanged healthy state.
 
 The targeted2026 SWE review and earlier hypothetical200-task proposal remain in
 [reference.md](../../skills/gemma4-developer-agent/reference.md#executable-swe-training-review--2026-10-31)
