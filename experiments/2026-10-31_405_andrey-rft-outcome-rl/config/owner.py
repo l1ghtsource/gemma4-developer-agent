@@ -161,6 +161,13 @@ def main():
     while Path('/proc/3871974').exists():
         if time.monotonic()>deadline:raise RuntimeError('DeepSeek did not release GPU; do not kill unknown processes')
         time.sleep(1)
+    deadline=time.monotonic()+120
+    while True:
+        used=subprocess.check_output(['nvidia-smi','--query-gpu=index,memory.used','--format=csv,noheader,nounits'],text=True)
+        if all(int(l.split(',')[1])<1000 for l in used.splitlines() if int(l.split(',')[0]) in [4,5,6,7]):break
+        if time.monotonic()>deadline:raise RuntimeError('DeepSeek workers did not release GPUs; refuse Gemma start')
+        time.sleep(2)
+    save('gpu-resource-release-complete.json',{'at_utc':now(),'memory':used})
     adapter=R/'agents/collect/adapters/pi1'
     serving('initial-pi1',adapter,env)
     collection=collect('pilot32',adapter,manifest,env)

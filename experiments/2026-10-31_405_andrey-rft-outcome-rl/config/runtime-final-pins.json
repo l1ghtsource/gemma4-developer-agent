@@ -1,0 +1,32 @@
+{
+  "split_ids_sha256": "2738b15d48c203c64ed8c982626d73caacc455a99ff5a43be332350484957e42",
+  "training_versions": {
+    "torch": "2.10.0+cu128",
+    "transformers": "5.13.1",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0",
+    "compressed-tensors": "0.15.0.1",
+    "vllm": null
+  },
+  "actor_files": {
+    "agents/collect/agent.yaml": "c5498a96be205c100c65fc9a43e7879c091729d037fef9276e468e8369ed25f3",
+    "agents/collect/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+    "agents/collect/configs/sampling.yaml": "a2b784514f10ecc364e1b62d0f57baddd9b7babf794bbdf68f3de2d0b72aa8ad",
+    "agents/collect/prompts/system.md": "51cc40ee534f4c1eebb87be0db95297087b9d07f2b1eb1ed4f36d23ccdbfd02f",
+    "agents/collect/adapters/pi1/adapter_model.safetensors": "b19967088253536a4941b068ae9d5eeec02c9833c0735fa3aced17569e5103fb",
+    "agents/collect/adapters/pi1/adapter_config.json": "5bf5bc67998fb144fe868fe7285366ae7f71bd9b58857a2eee678852124d610e",
+    "agents/validate/agent.yaml": "c5498a96be205c100c65fc9a43e7879c091729d037fef9276e468e8369ed25f3",
+    "agents/validate/eval_config.yaml": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+    "agents/validate/configs/sampling.yaml": "a2b784514f10ecc364e1b62d0f57baddd9b7babf794bbdf68f3de2d0b72aa8ad",
+    "agents/validate/prompts/system.md": "51cc40ee534f4c1eebb87be0db95297087b9d07f2b1eb1ed4f36d23ccdbfd02f",
+    "agents/validate/adapters/pi1/adapter_model.safetensors": "b19967088253536a4941b068ae9d5eeec02c9833c0735fa3aced17569e5103fb",
+    "agents/validate/adapters/pi1/adapter_config.json": "5bf5bc67998fb144fe868fe7285366ae7f71bd9b58857a2eee678852124d610e"
+  },
+  "counts": {
+    "pilot32": 32,
+    "andrey1752": 1752,
+    "validation": 159
+  },
+  "own_source_sha256": "bce5c8e58410be755569b2154ca7618de2c60ba845312a56c179cee9b6685cc7",
+  "train_validation_task_overlap": 0
+}
