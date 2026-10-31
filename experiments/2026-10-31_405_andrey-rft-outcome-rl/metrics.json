@@ -1,15 +1,15 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-31_405_andrey-rft-outcome-rl",
-  "status": "storage_continuation_registered",
+  "status": "collecting_native_rollouts",
   "optimizer_steps": 0,
   "evaluation": null,
-  "decision": "No quality conclusion; native temporary filesystem capacity failed; no automatic restart",
+  "decision": "pending",
   "incomplete": true,
   "first_owner_pid": 2415124,
   "first_failure": "ZMQ Unix-domain IPC path exceeds107 bytes before Gemma startup",
   "model_requests": null,
-  "active_owner_pid": null,
+  "active_owner_pid": 2525898,
   "last_owner_pid": 2439233,
   "last_owner_started_at_utc": "2026-10-31T09:36:38.131830+00:00",
   "last_owner_stopped_at_utc": "2026-10-31T09:43:24.236627+00:00",
@@ -20,5 +20,13 @@
     "fail": 3,
     "infra": 13,
     "missing": 3
-  }
+  },
+  "active_owner_start_ticks": "101040419",
+  "continuation_started_at_utc": "2026-10-31T10:02:49.212385+00:00",
+  "serving_ready_at_utc": "2026-10-31T10:06:07.534725+00:00",
+  "active_pool_pid": 2536605,
+  "operational_job": ".runtime/diagnostics/andrey-rl/20261031-rft-init-v4",
+  "working_storage": "/data/projects/ryzhichkin",
+  "native_storage": "/data/projects/ryzhichkin/t405d",
+  "monitor_every_minutes": 15
 }

@@ -102,3 +102,13 @@ ext group is skipped, with no replay or overwrite.27remaining pilot tasks receiv
 108new attempts. Training, baseline/checkpoint TUNE159 and the subsequent1752-task
 round retain the original plan. Export continues the same rank16 LoRA, not a second
 adapter on a merged base. Registration: config/registration-storage-v4.json.
+
+Continuation v4 actually entered2026-10-31T10:02:49.212385Z, owner2525898,
+start101040419/UID1517. Four pi1 servers ready10:06:07Z; retained group skipped
+without new calls, first remaining native pool2536605 entered10:06:12Z. Actual worker
+environment uses /data/projects/ryzhichkin/t405d and owned uv cache;24workers and new
+native journals observed. First inspected fresh response: openai/pi1, tool_calls,
+4234prompt/137completion, provider chatcmpl-8aeac556f5b0d228. This is a finite routing
+and storage observation, not cohort quality, complete cost or optimizer progress.
+Optimizer updates and TUNE comparisons remain pending. Existing heartbeat renamed
+and resumed for RL monitoring every15minutes; no old curation resumes.

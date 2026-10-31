@@ -127,8 +127,10 @@ and passed official/serving CPU storage and socket proofs plus3961tests/3skips.
 It retains17observations (1pass/3fail/13infra), censors3missing attempts and skips the
 entered group. The remaining27pilot tasks receive108new attempts; no old owner or
 observation is replayed. The same1752train/TUNE159 and rank16 RFT-initialized PPO plan
-continue. New owner entry and optimizer/evaluation outcomes must be observed, not
-inferred from registration. No gain is claimed.
+continue. Owner2525898 entered once10:02:49Z, servers ready10:06:07Z and native pool2536605
+entered10:06:12Z. Actual new pi1 responses and data-backed worker environment are
+observed. Optimizer/evaluation outcomes remain pending; no gain is claimed. The
+15-minute heartbeat now monitors RL and stays quiet on unchanged healthy state.
 
 The targeted2026 SWE review and earlier hypothetical200-task proposal remain in
 [reference.md](../../skills/gemma4-developer-agent/reference.md#executable-swe-training-review--2026-10-31)
