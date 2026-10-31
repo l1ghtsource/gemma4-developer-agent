@@ -70,3 +70,11 @@ owner v2 uses dedicated short VLLM_RPC_BASE_PATH directories. Frozen worker, act
 tasks, sampling and optimizer are unchanged; the first failure/registration are
 retained. The old owner is never restarted. Continuation config is in
 config/registration-ipc-v2.json.
+
+Second owner v2 was intentionally stopped09:33:14Z before collection, after finding
+that Andrey's shared uv cache is not writable by this account. No rollout/model
+request or update entered. A distinct owner v3 uses an owned writable uv0.8.16 cache
+and short native temporary directory; Python/shell worker bytes, actor and scientific
+inputs remain equal. Old runtimes/registrations/failures remain intact. All GPUs4–7
+were released; foreign0–3 were not touched. Configuration and writable-cache check
+are recorded in config/registration-cache-v3.json.
