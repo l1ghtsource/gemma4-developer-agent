@@ -1,0 +1,159 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-31_405_andrey-rft-outcome-rl",
+  "parent_exp": null,
+  "phase": "D",
+  "run_type": "training",
+  "hypothesis": "Fresh binary native outcome PPO from Andrey pi1 improves unchanged TUNE159",
+  "single_change": "New outcome-RL updates from fixed pi1; same accessible nv-t07 actor and native validation before/after",
+  "split_id": "andrey_l9_train_tune159_v1",
+  "eval_protocol": "dev",
+  "dataset_sha256": "671e341b01d9bcffb99f5e0448db503f235639247721156d68bb17dcb7a7b481",
+  "split_manifest_sha256": "d9e93f816a74d09a032445eb01d7acbe420d2bad4f2355f7bcbcc709da9d2ea7",
+  "task_ids_sha256": "2738b15d48c203c64ed8c982626d73caacc455a99ff5a43be332350484957e42",
+  "health_manifest_sha256": null,
+  "seeds": [
+    20261031
+  ],
+  "replicates": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "observation_key": "replicate_id",
+  "effective_http_seed": null,
+  "model": "gemma-4-31b-it-qat-w4a16-ct",
+  "model_revision": "Andrey existing scored QAT; actual runtime metadata on node",
+  "git_commit": "13198989212d11238051f78a7c15923ef0faae73",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "b19967088253536a4941b068ae9d5eeec02c9833c0735fa3aced17569e5103fb",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Training, feedback and run contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/training.md",
+      "sha256": "49a2ce16c85a930c6887de57390c7d438ad2263c2de4e23516ce8a24b7294dc9",
+      "purpose": "Training, feedback and run contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Training, feedback and run contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Training, feedback and run contract"
+    }
+  ],
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Frozen node nv-t07 actor; hashes in runtime registration. Original pi1 deployment prompt unreadable.",
+  "harness": {
+    "swegemma": "0.2.10",
+    "adk_submission": "0.2.13",
+    "adk_eval_core": "0.1.0",
+    "google_adk": "1.36.1",
+    "litellm": "1.82.4",
+    "vllm": "Andrey patched0.19.1; serving executable pinned by frozen operational runtime",
+    "adk-submission": "0.2.13",
+    "adk-eval-core": "0.1.0",
+    "google-adk": "1.36.1",
+    "transformers": "5.13.1",
+    "torch": "2.14.1",
+    "peft": null,
+    "accelerate": "1.15.0"
+  },
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "tp": 1,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "effective_config": {
+    "max_model_len": 32768,
+    "max_tool_calls": 28,
+    "max_turns": 80,
+    "max_time_minutes": 8,
+    "timeout_seconds": 240,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": null,
+    "seed_verified_at_http": false,
+    "thinking_mode_verified": false,
+    "requested_thinking_budget": 4096,
+    "max_output_tokens": 8192
+  },
+  "search_budget": {
+    "pilot32_rollouts": 128,
+    "andrey1752_rollouts": 7008,
+    "tune159_evaluations": 3,
+    "tune_rollouts": 477,
+    "epochs_per_round": 1,
+    "automatic_retries": 0
+  },
+  "selection_rule": "Compare unchanged TUNE159 paired outcomes and regressions; never promote by training loss/reward alone",
+  "registered_at_utc": "2026-10-31T09:23:06.634718+00:00",
+  "operational_job": ".runtime/diagnostics/andrey-rl/20261031-rft-init-v2",
+  "operational_pins": {
+    "owner.py": "4613d46d33bc712f51b8db45b6128fbfd86a539e83f5cf2a058de73154441b3a",
+    "export_round.py": "04c682982a209a61a9a0c81065ad0b712201b4fb47d3c20327374894a0de9aea",
+    "own-source/on_policy.py": "bce5c8e58410be755569b2154ca7618de2c60ba845312a56c179cee9b6685cc7",
+    "runtime-final-pins.json": "65f5513a9a065406b9e5bf0a24f41fbec233b8cd3772648990c1783887bcabf0",
+    "split-ids.json": "2738b15d48c203c64ed8c982626d73caacc455a99ff5a43be332350484957e42"
+  },
+  "prepared_sha256": "d9e93f816a74d09a032445eb01d7acbe420d2bad4f2355f7bcbcc709da9d2ea7",
+  "source_code_files": 23520,
+  "validation": {
+    "tasks": "splits/tune159.jsonl",
+    "n": 159,
+    "sha256": "cf7e3704650d6a5ab0b63d1fe211eecadcda532d313147f40b73fff5f7a68165",
+    "snapshots": "/data/projects/a_akifev/gemma4-agent/ext/snapshots",
+    "locks": "/data/projects/a_akifev/gemma4-agent/ext/locks",
+    "python": "3.13",
+    "train_id_overlap": 0,
+    "train_owner_overlap": 0
+  },
+  "limitations": [
+    "Development-selected RFT line, not proven global best",
+    "Accessible nv-t07 differs from unreadable original pi1 deployment",
+    "BF16/nucleus approximation and negative token-mass balancing",
+    "Native test reward imperfect; no task repairs"
+  ],
+  "prelaunch_revision": {
+    "at_utc": "2026-10-31T09:23:57.267215+00:00",
+    "previous_registration_sha256": "0ae53de6fd4eda15e2d314ed2ca4a92bc5a965ed7bfd13d470c8043fdeb82200",
+    "reason": "Wait for owned DeepSeek worker GPU memory release before Gemma startup; pin own advantage helper; bind exact split IDs and actual training/evaluator runtime versions",
+    "research_execution_entered": false
+  },
+  "training_runtime": {
+    "torch": "2.10.0+cu128",
+    "transformers": "5.13.1",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0",
+    "compressed-tensors": "0.15.0.1",
+    "vllm": null
+  },
+  "runtime_final_pins_sha256": "65f5513a9a065406b9e5bf0a24f41fbec233b8cd3772648990c1783887bcabf0",
+  "continuation": {
+    "at_utc": "2026-10-31T09:28:51.407109+00:00",
+    "reason": "Infrastructure-only IPC directory shorter than107 bytes; no sampling/task/worker/optimizer change",
+    "old_job": ".runtime/diagnostics/andrey-rl/20261031-rft-init-v1",
+    "old_owner_pid": 2415124,
+    "old_owner_failed_at_utc": "2026-10-31T09:27:04.851725+00:00",
+    "old_owner_restarted": false,
+    "retained_training_attempts": 0,
+    "completed_optimizer_steps": 0,
+    "interrupted_model_requests": 0,
+    "new_owner_entry_required": true,
+    "previous_registration_sha256": "eb5bcf1886a5548475dec04a1cd25fc9cb640984657343d03789672c82e72d7c"
+  }
+}

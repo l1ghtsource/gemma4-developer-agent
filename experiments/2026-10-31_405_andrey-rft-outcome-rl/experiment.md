@@ -62,3 +62,11 @@ needs its own exact dataset registration and the same validation exclusions; it 
 human-authorized in scope but is not silently appended to these1752 task IDs.
 
 Status: registered; actual entry and results pending.
+
+First owner entered once09:25:57Z, stopped09:27:04Z before any model request or
+training attempt. vLLM IPC paths inherited a directory longer than107 bytes. All four
+server groups and owner are absent; GPUs4–7 are free. A distinct infrastructure-only
+owner v2 uses dedicated short VLLM_RPC_BASE_PATH directories. Frozen worker, actor,
+tasks, sampling and optimizer are unchanged; the first failure/registration are
+retained. The old owner is never restarted. Continuation config is in
+config/registration-ipc-v2.json.

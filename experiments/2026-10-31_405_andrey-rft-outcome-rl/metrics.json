@@ -1,9 +1,12 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-31_405_andrey-rft-outcome-rl",
-  "status": "registered",
+  "status": "infrastructure_startup_failed_continuation_prepared",
   "optimizer_steps": 0,
   "evaluation": null,
   "decision": "pending",
-  "incomplete": true
+  "incomplete": true,
+  "first_owner_pid": 2415124,
+  "first_failure": "ZMQ Unix-domain IPC path exceeds107 bytes before Gemma startup",
+  "model_requests": 0
 }
