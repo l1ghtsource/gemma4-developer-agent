@@ -1,0 +1,64 @@
+# Andrey RFT-initialized outcome RL
+
+Human instruction2026-10-31: stop our selection, initialize RL from Andrey's best
+RFT line, train on his tasks, retain his validation, then try all permitted training
+tasks excluding validation. Selection404 is stopped. No old run resumes.
+
+Hypothesis: fresh native outcome groups and a conservative PPO update can improve
+Andrey's fixed original L9 pi1 RFT checkpoint on his unchanged TUNE159. pi1 weights
+b19967088253536a4941b068ae9d5eeec02c9833c0735fa3aced17569e5103fb are identical
+in the training checkpoint and serving export. This line was chosen using earlier
+adaptively reused development evidence; it is not an established globally best model.
+No protected held-out results were read to choose it.
+
+The original pi1 deployment system prompt is unreadable to our account. Use Andrey's
+accessible nv-t07 actor plus the same pi1 adapter for both fresh collection and paired
+validation. This declared harness choice prevents an exact replay claim for his old
+pi1 results. His native evaluator, task/owner exclusions, TUNE159 without hints,
+agent tools and budgets are retained. Actor contexts contain sanitized issue/base
+source, never gold production/test patches or reward labels.
+
+First collect4 fresh attempts on a deterministic32-task train screen spanning all
+seven source labels. Retain all outcomes and costs; infrastructure failures are
+censored and groups need4 evaluated attempts. Mixed binary native outcomes produce
+RLOO advantages; all-success/all-failure groups provide no update. Do not substitute
+old trajectories or successful-only RFT if signal is absent. Run untouched RFT on
+TUNE159, train one epoch, reload the new adapter, then repeat TUNE159. Next collect
+new4-attempt groups from the updated policy on all1752 original manifest train tasks,
+train one epoch and repeat the same TUNE159. The113 RFT validation tasks and other
+historical protected families stay outside training. No new split is drawn.
+
+Reuse a frozen copy of Andrey's encoder and PPO trainer, not his GPU0–3 shell chains.
+Binary reward replaces his historical time-shaped reward. Rank16/alpha32/layers28–59,
+learning rate5e-5, effective batch16, one epoch per round,20480-token training context,
+PPO clipping0.2/0.28, dual clip3, success CE anchor0.2, reference-NLL mask5. Reference
+and initial adapters must match before updates. Assistant reasoning/actions are
+trained; observations are masked. Encoder R1/parser round-trip checks remain enabled;
+overlong examples are dropped with provenance. Negative token-mass balancing is
+inherited with clipping1/3..3. Reference probabilities use BF16-dequantized QAT and
+T-corrected softmax without nucleus truncation, so importance ratios are approximate;
+this is not exact sampled-vLLM GRPO or a claim that the historical recipe now wins.
+
+T0.7/top_p0.95,8192 completion tokens,4096 thinking;28tool calls/80turns/8virtual-L4
+minutes,240second command timeout, pace1.0; same for validation. Four servers TP1
+on our GPUs4–7/ports9604–9607,24 workers per pool/global48. No automatic retries or
+controller wall deadline. Native infrastructure outcomes remain in denominators;
+updated checkpoint quality is paired with the untouched RFT baseline, including
+success counts, per-task gains/losses, repository variation, tool failures and cost.
+Training reward/loss is not transfer. No final holdout access is registered.
+
+Pre-launch checks:3953 local tests passed/3skipped; Ruff/format/ty/docs, frozen split
+checks and pre-commit passed.11 new tests cover binary group weighting, censoring,
+missing grades, duplicate/off-policy attempts and protected owner/task isolation.
+Node evaluator/exporter/trainer imports and serving dry-run passed without model or
+task execution. Runtime source/task manifests are pinned. Preparation failures and
+unused partial runtimes are preserved; no research call entered from them.
+
+The owner stops only the verified, owned DeepSeek group after stopped selection is
+absent. It starts fresh Gemma servers, records actual process/model identities,
+collects, exports and trains sequentially, and retains failures without overwrite.
+Foreign GPUs0–3 and Andrey's checkout remain untouched. A later full-corpus expansion
+needs its own exact dataset registration and the same validation exclusions; it is
+human-authorized in scope but is not silently appended to these1752 task IDs.
+
+Status: registered; actual entry and results pending.

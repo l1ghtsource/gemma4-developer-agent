@@ -1,0 +1,9 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-10-31_405_andrey-rft-outcome-rl",
+  "status": "registered",
+  "optimizer_steps": 0,
+  "evaluation": null,
+  "decision": "pending",
+  "incomplete": true
+}
