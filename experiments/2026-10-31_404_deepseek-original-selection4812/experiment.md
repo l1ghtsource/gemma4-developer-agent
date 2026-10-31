@@ -29,7 +29,9 @@ in this proof; unchanged installed wrapper/context proof is linked, not rerun.
 
 Registration e4328f81 binds5208input hashes; source manifest4f94f5c0,383files.
 Job .runtime/diagnostics/task-curation/20261026/corpus-v1/original-selection-full4812-v1.
-Registered before model entry. Report actual coverage, costs and failure reasons without
+Entered once2026-10-31T07:59:08.780510+00:00, owner2323692/controller2324467.
+Server identity, GPU4–7 and health checked before controller entry.
+Report actual coverage, costs and failure reasons without
 claiming positive-label recall or a clean training yield. Accepted originals need
 native reward validation before training. Subsequent2026 SWE literature review and
 RL/RFT design follow selection; neither training nor trajectory collection starts here.

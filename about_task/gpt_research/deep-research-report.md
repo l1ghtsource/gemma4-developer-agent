@@ -118,6 +118,14 @@ as evidence of task invalidity. Accepted originals need native reward validation
 before RL/RFT. After selection, review current2026 SWE training research and choose
 an RL/RFT plan; no training or new rollout collection starts in this selection.
 
+[404](../../experiments/2026-10-31_404_deepseek-original-selection4812/experiment.md)
+is now running once on all4812 allowed originals, source22/codeb512b777. Controller
+entered2026-10-31T07:59:08.780510+00:00, owner2323692/controller2324467. Two workers,
+zero repairs/reference reviews, no fixed step or controller cap. Local3942tests/3skips
+and official/serving51-case mocked full-selection routes passed before launch; all
+request wires equal proven frozen21 inputs.5208input pins and unchanged corpus isolation.
+Full-run outcomes, actual usage and native/training qualification remain pending.
+
 Current completed smoke,2026-10-29: [403](../../experiments/2026-10-29_403_deepseek-single-random10/experiment.md)
 disabled separate reference review under repository_review_v3 and closed all10 seeded
 random originals:5accepted unchanged,2repaired candidates,1context refusal,1semantic

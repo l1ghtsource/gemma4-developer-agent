@@ -1,8 +1,14 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-31_404_deepseek-original-selection4812",
-  "status": "registered",
+  "status": "running",
   "incomplete": true,
   "derived": null,
-  "decision": "pending"
+  "decision": "pending",
+  "started_at_utc": "2026-10-31T07:59:08.780510+00:00",
+  "owner_pid": 2323692,
+  "controller_pid": 2324467,
+  "repair_rounds": 0,
+  "reference_review_performed": false,
+  "source_pins": 5208
 }
