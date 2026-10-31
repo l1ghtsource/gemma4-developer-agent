@@ -108,6 +108,16 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+Current human instruction,2026-10-31: temporarily disable all task repairs and select
+suitable unchanged originals from the entire permitted corpus. This directly
+supersedes the earlier pilot-only authorization for a NEW original-only run; stopped
+runs remain stopped. Use the existing single issue/test reviewer, no separate
+reference review, no repair, no added review stage. Require tests aligned with the
+issue and no solution disclosure; do not interpret context/infrastructure failures
+as evidence of task invalidity. Accepted originals need native reward validation
+before RL/RFT. After selection, review current2026 SWE training research and choose
+an RL/RFT plan; no training or new rollout collection starts in this selection.
+
 Current completed smoke,2026-10-29: [403](../../experiments/2026-10-29_403_deepseek-single-random10/experiment.md)
 disabled separate reference review under repository_review_v3 and closed all10 seeded
 random originals:5accepted unchanged,2repaired candidates,1context refusal,1semantic

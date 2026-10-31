@@ -42,6 +42,7 @@ from gemma4_agent.task_curation.preservation import resolve_preserved_verdict
 from gemma4_agent.task_curation.protocol import Protocol, validate_protocol
 from gemma4_agent.task_curation.repository_runner import curate_repository
 from gemma4_agent.task_curation.repository_session import RepositoryLimits
+from gemma4_agent.task_curation.selection_scope import validate_selection_scope
 from gemma4_agent.task_curation.simple_runner import curate_simple
 from gemma4_agent.task_curation.static_repairs import audit_python_repair
 from gemma4_agent.trajectories.contracts import CollectionConfig
@@ -572,10 +573,7 @@ async def run(registration_path: Path) -> dict[str, Any]:
     if not 1 <= registration["workers"] <= 8 or not 0 <= registration["repair_rounds"] <= 2:
         raise ValueError("Unbounded worker or repair policy")
     protocol = validate_protocol(registration.get("protocol", "quoted_thinking_v1"))
-    if protocol != "quoted_thinking_v1" and len(entries) > 50:
-        raise ValueError(
-            "The new evidence protocol is restricted to a registered pilot of at most 50"
-        )
+    validate_selection_scope(registration, protocol, len(entries))
     config = CollectionConfig.model_validate_json(Path(registration["config"]).read_text())
     allowed_teachers = (
         {"deepseek_vllm", "glm_vllm"}
@@ -658,7 +656,9 @@ async def run(registration_path: Path) -> dict[str, Any]:
         if registration.get("max_model_requests") != maximum:
             raise ValueError("Registered global call bound differs from repository session budgets")
     if protocol == "repository_review_v3":
-        policy_kinds = ["test_review", "repair"]
+        policy_kinds = ["test_review"]
+        if registration["repair_rounds"]:
+            policy_kinds.append("repair")
     if protocol in ("repository_review_v2", "repository_review_v3") and (
         "repository_limits" not in registration
         or registration["repository_limits"] is not None

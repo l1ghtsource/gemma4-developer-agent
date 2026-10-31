@@ -1,5 +1,22 @@
 # Issue and test corpus curation
 
+## Original-only corpus selection
+
+For the human-authorized full original selection, use `repository_review_v3` with
+`repair_rounds: 0`, `selection_mode: originals_only_full_corpus`,
+`human_authorized_full_corpus: true` and `reference_review_enabled: false`.
+Only `test_review_policy` is required. The unchanged issue/test reviewer checks
+solution disclosure, coverage of the requested behavior and unsupported assertions.
+No repair or separate reference review runs; accepted exports equal the original rows.
+Historical pilot registrations retain their 50-task bound. Full selection is a new
+registration and output directory, never a restart of a stopped run.
+
+Keep semantic rejection separate from unreviewed inputs (context, source or provider
+failures). Preserve every original and all usage. Accepted originals are candidates
+for native validation, not certified RL/RFT environments. Before training, use the
+existing native verifier to establish meaningful base failures, reference passes and
+usable reward tests. Source provenance, protected isolation and dedup remain frozen.
+
 ## Single original-first review
 
 Opt-in `repository_review_v3` disables the separate reference-patch judgment at the
