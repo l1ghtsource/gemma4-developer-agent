@@ -41,7 +41,14 @@ vLLM importance ratios or a claim that the unsuccessful historical recipe now ga
 Require init/reference parity before updates, finite gradients and adapter reload;
 compare the untouched RFT baseline and both new checkpoints on the same TUNE159.
 Training loss/reward cannot establish transfer. GPU allocation is our4–7 only; never
-stop foreign0–3. Operational failures retain evidence and stop without hidden retries.
+stop foreign0–3. Operational failures retain evidence and stop without hidden retries. The human
+explicitly authorized the2026-10-31 storage correction and new continuation. All
+working files, caches, native sandboxes and IPC directories resolve under
+/data/projects/ryzhichkin. Check real temporary paths, writable targets, capacity
+and socket lengths before entry; retain at least40GiB during execution. Continuation
+v4 retains17 previous observations (1pass/3fail/13infra), censors3 missing attempts
+and skips that entered group instead of replaying it. The remaining27 pilot tasks
+then run as registered; partial cost/coverage stays explicit.
 
 ## Original-only small-pool proposal
 

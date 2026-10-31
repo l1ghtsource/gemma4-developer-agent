@@ -12,6 +12,12 @@ records that trainer's BF16/reference and nucleus-sampling approximations separa
 from the repository's historical SFT implementation below. See the current
 [training workflow](../../../skills/gemma4-developer-agent/training.md).
 
+`storage.py` validates resolved working paths under the allocated workspace, actual
+write access, free bytes/inodes and Linux Unix-socket path length. It checks each
+actual target, including symlinks. The operational RL controller uses data-backed
+native/temp/cache directories,80GiB prelaunch capacity and a40GiB runtime reserve.
+It preserves stopped observations rather than retrying them after relocation.
+
 ## Historical audited trajectory SFT
 
 This component implements the user-authorized old358 action-only baseline using
