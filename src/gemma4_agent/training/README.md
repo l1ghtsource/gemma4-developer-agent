@@ -1,4 +1,18 @@
-# Audited Gemma trajectory SFT
+# Gemma post-training
+
+`on_policy.py` computes binary-outcome RLOO advantages for fresh attempts from one
+identified policy. Duplicate/off-policy/ungraded attempts are refused; infrastructure
+failures are censored. Groups need four evaluated attempts and mixed rewards. Task
+IDs and owner families remain isolated from validation. This is data preparation,
+not a trainer, execution verifier or evidence of downstream improvement.
+
+The2026-10-31 RFT-initialized RL experiment reuses a frozen copy of Andrey's native
+evaluator, journal encoder and PPO trainer in an ignored operational runtime. It
+records that trainer's BF16/reference and nucleus-sampling approximations separately
+from the repository's historical SFT implementation below. See the current
+[training workflow](../../../skills/gemma4-developer-agent/training.md).
+
+## Historical audited trajectory SFT
 
 This component implements the user-authorized old358 action-only baseline using
 Transformers5.13.1, TRL1.15.0, PEFT0.21.2 and Torch2.10.0+cu128 on Linux Python3.12.
@@ -9,7 +23,7 @@ user's environment.
 
 The old-data adapter is rejected after its completed matched evaluation. The active
 [research gate](../../../about_task/gpt_research/deep-research-report.md#current-completion-status)
-now requires qualified natural reasoning trajectories before further SFT. Preserve
+records the current human-authorized work; this historical adapter is not reused. Preserve
 the old data, masks, checkpoints and evaluation evidence; do not restart this run.
 
 `scripts.training.sft prepare` requires an independently audited JSONL and its hash.

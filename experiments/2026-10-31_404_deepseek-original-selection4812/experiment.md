@@ -35,3 +35,9 @@ Report actual coverage, costs and failure reasons without
 claiming positive-label recall or a clean training yield. Accepted originals need
 native reward validation before training. Subsequent2026 SWE literature review and
 RL/RFT design follow selection; neither training nor trajectory collection starts here.
+
+Human-stopped2026-10-31T09:05:10.945332Z to switch to RFT-initialized RL. Controller
+returned-15; owner completed and both owned groups are absent.74closed outcomes:
+43accepted originals,30semantic refusals,1context hold. Interrupted work and partial
+costs remain in the immutable node journals; no complete cost/native-quality claim.
+This controller will not resume.

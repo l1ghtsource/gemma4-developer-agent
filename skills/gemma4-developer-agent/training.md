@@ -6,6 +6,43 @@ Current comparisons use the active [cv_v2](validation.md) external_dev protocol;
 protected historical cv_v1 feedback stays closed. Primary sources:
 [reference.md](reference.md). Published scores are not our results.
 
+## RFT-initialized RL — human instruction2026-10-31
+
+The human stopped selection404 and explicitly authorized new RL from Andrey's best
+RFT line on his training tasks, retaining his validation; expansion to all available
+permitted training tasks follows. This supersedes the earlier research-only/no-launch
+instruction below. Do not resume stopped collection or old RL chains.
+
+Use the original L9 pi1 checkpoint (b1996708...) as a fixed, reproducible RFT starting
+point; pi1 is a development-selected line, not a universally established best model.
+Its frozen manifest has1752 training tasks and113 RFT validation tasks. Retain
+Andrey's TUNE159 without hints as execution development validation. His source
+manifest also excludes protected owners, H_off and other reserved sets. Keep these
+boundaries when expanding; do not redefine validation from our selected originals.
+
+New experiment405 first collects four fresh T0.7 attempts per deterministic32-task
+training screen, then binary-outcome RLOO/PPO initialized and referenced to pi1. A
+new policy collects fresh groups for the full1752-task round. Native infrastructure
+failures are censored; zero reward variance is not evidence of invalid tasks. Keep
+assistant reasoning/actions and exact journal/encoder lineage; no old policy rollouts,
+gold patches or evaluator labels enter the actor. Keep original issues/tests.
+
+The accessible Andrey nv-t07 actor is used for both collection and unchanged paired
+validation because the original pi1 deployment system prompt is unreadable to this
+account. This harness choice is declared, not an exact replay of his earlier pi1
+validation. Preserve T0.7/top_p0.95,8192 completion,4096 thinking,28tools/80turns/8minutes,
+240second command timeout and native virtual-L4 pace1.0 for the new comparison.
+
+Reuse his frozen encoder/PPO implementation, not hardcoded old shell chains. The
+trainer uses BF16-dequantized QAT/reference probabilities, T-corrected softmax without
+nucleus truncation, clipped signed advantages, negative token-mass balancing and a
+success CE anchor. This is approximate PPO with declared biases, not exact sampled
+vLLM importance ratios or a claim that the unsuccessful historical recipe now gains.
+Require init/reference parity before updates, finite gradients and adapter reload;
+compare the untouched RFT baseline and both new checkpoints on the same TUNE159.
+Training loss/reward cannot establish transfer. GPU allocation is our4–7 only; never
+stop foreign0–3. Operational failures retain evidence and stop without hidden retries.
+
 ## Original-only small-pool proposal
 
 Human instruction2026-10-31: research execution RL/RFT after unchanged task selection;

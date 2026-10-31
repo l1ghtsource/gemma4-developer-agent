@@ -457,4 +457,4 @@ Local-final blindness remains qualified; independent external_blind confirmation
 
 [403](2026-10-29_403_deepseek-single-random10/experiment.md): closed source21 random10 single-review smoke;5original+2repaired candidates,1context refusal,2semantic/repair holds,0task technical failures;67costed requests, no reference review or full queue.
 
-[404](2026-10-31_404_deepseek-original-selection4812/experiment.md): running human-authorized selection of all4812 unchanged allowed originals; single issue/test review, zero repairs, no native/training qualification.
+[404](2026-10-31_404_deepseek-original-selection4812/experiment.md): human-stopped after74closed:43accepted originals,30semantic refusals,1context hold. No native/training qualification; no resume.

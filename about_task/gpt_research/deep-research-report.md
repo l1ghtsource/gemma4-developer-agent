@@ -108,36 +108,23 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
-Current research,2026-10-31: the human requested a primary-source review of2026 SWE
-RL/RFT and a practical plan for a hypothetical200 selected originals. The targeted
-review now covers Arctic-SWE,FrogNano,SWE-Master,SWE-rebenchV2,SWE-Universe,
-Agent Lightning1.0,SWE-Lego and the historical DeepSWE recipe. Source findings live
-in [reference.md](../../skills/gemma4-developer-agent/reference.md#executable-swe-training-review--2026-10-31);
-the conditional small-pool experiment proposal lives in
-[training.md](../../skills/gemma4-developer-agent/training.md#original-only-small-pool-proposal).
-Proceed from native reward health and actual student solve-rate measurement, then
-compare direct outcome RL and verified-success RFT. Do not require ideal test proofs
-or a compulsory SFT-first chain. Selection404 continues unchanged; this research
-starts no training, new solver rollouts or task repairs. Paper results are not a
-Gemma compatibility or transfer result.
+Current human instruction,2026-10-31: stop our task selection and train a new RL
+candidate from Andrey's RFT checkpoint on his training tasks, retaining his validation;
+then expand to all permitted training tasks excluding validation/protected families.
+Selection404 was stopped by SIGTERM once2026-10-31T09:05:10Z:74closed originals,
+43accepted,30semantic refusals,1context hold; owner/controller exited and are absent.
+Retain interrupted costs and partial outputs. No selection controller is resumed.
 
-Current human instruction,2026-10-31: temporarily disable all task repairs and select
-suitable unchanged originals from the entire permitted corpus. This directly
-supersedes the earlier pilot-only authorization for a NEW original-only run; stopped
-runs remain stopped. Use the existing single issue/test reviewer, no separate
-reference review, no repair, no added review stage. Require tests aligned with the
-issue and no solution disclosure; do not interpret context/infrastructure failures
-as evidence of task invalidity. Accepted originals need native reward validation
-before RL/RFT. After selection, review current2026 SWE training research and choose
-an RL/RFT plan; no training or new rollout collection starts in this selection.
+Experiment405 prepares fresh pi1-initialized native RLOO/PPO: first32 training tasks,
+then his1752-task train manifest; unchanged TUNE159 development validation and protected
+owner boundaries. The operational source, accessible nv-t07 harness choice, approximate
+PPO limitations and decision protocol are in
+[training.md](../../skills/gemma4-developer-agent/training.md#rft-initialized-rl--human-instruction2026-10-31).
+No training gain or completed optimizer step is claimed before actual evidence.
 
-[404](../../experiments/2026-10-31_404_deepseek-original-selection4812/experiment.md)
-is now running once on all4812 allowed originals, source22/codeb512b777. Controller
-entered2026-10-31T07:59:08.780510+00:00, owner2323692/controller2324467. Two workers,
-zero repairs/reference reviews, no fixed step or controller cap. Local3942tests/3skips
-and official/serving51-case mocked full-selection routes passed before launch; all
-request wires equal proven frozen21 inputs.5208input pins and unchanged corpus isolation.
-Full-run outcomes, actual usage and native/training qualification remain pending.
+The targeted2026 SWE review and earlier hypothetical200-task proposal remain in
+[reference.md](../../skills/gemma4-developer-agent/reference.md#executable-swe-training-review--2026-10-31)
+and training.md. Paper results do not establish Gemma compatibility or transfer.
 
 Current completed smoke,2026-10-29: [403](../../experiments/2026-10-29_403_deepseek-single-random10/experiment.md)
 disabled separate reference review under repository_review_v3 and closed all10 seeded

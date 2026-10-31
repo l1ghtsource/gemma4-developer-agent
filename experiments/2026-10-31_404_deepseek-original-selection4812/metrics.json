@@ -1,14 +1,22 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-31_404_deepseek-original-selection4812",
-  "status": "running",
+  "status": "human_stopped",
   "incomplete": true,
   "derived": null,
-  "decision": "pending",
+  "decision": "stop_selection_switch_to_rft_initialized_rl",
   "started_at_utc": "2026-10-31T07:59:08.780510+00:00",
   "owner_pid": 2323692,
   "controller_pid": 2324467,
   "repair_rounds": 0,
   "reference_review_performed": false,
-  "source_pins": 5208
+  "source_pins": 5208,
+  "closed": 74,
+  "accepted_original": 43,
+  "semantic_rejected": 30,
+  "needs_external_context": 1,
+  "stopped_at_utc": "2026-10-31T09:05:10.945332+00:00",
+  "controller_returncode": -15,
+  "owned_groups_absent": true,
+  "cost_audit_complete": false
 }
