@@ -6,6 +6,50 @@ Current comparisons use the active [cv_v2](validation.md) external_dev protocol;
 protected historical cv_v1 feedback stays closed. Primary sources:
 [reference.md](reference.md). Published scores are not our results.
 
+## Original-only small-pool proposal
+
+Human instruction2026-10-31: research execution RL/RFT after unchanged task selection;
+no repair and no new training launch in this research turn. The primary-source
+review is in [reference.md](reference.md#executable-swe-training-review--2026-10-31).
+A hypothetical200 accepted originals are a pilot resource, not a promised top score.
+They are environments; repeated student attempts produce the trajectories.
+
+1. Retain selection404 outcomes. On accepted originals, use existing NativeSandbox
+   and the actual reward runner to confirm meaningful base failures, reference passes,
+   parsed required tests and stable execution. No issue/test edits. Hold concrete
+   unsupported-counter or shortcut cases; inspect a random sample rather than demand
+   universal proof of correctness. Preserve environment failures as censored outcomes.
+2. Keep active external317 development evaluation separate. Freeze a small disjoint
+   development screen before training and use the full active protocol for promotion;
+   it remains adaptively used external_dev, not a newly blind holdout. Dedup training
+   families against protected data. Report repository diversity, not only task count.
+3. Measure the actual Gemma baseline with4–8 independent attempts per task, all using
+   its deployment harness and permitted context/time budget. At200tasks this is800–1600
+   rollouts. Zero successes do not establish a bad task. Mixed outcomes indicate useful
+   group-relative signal; saturated tasks still provide replay/regression checks.
+4. First verify the tokenizer, sampled-token/logprob lineage, assistant/tool loss masks,
+   clean termination, reward and adapter step/reload on a tiny technical test. Then use
+   a16–32-task learnable diagnostic to establish actual training gain. Training-set
+   memorization only diagnoses the learning loop; it is not downstream transfer.
+5. Compare unchanged baseline, verified-success RFT and a small on-policy group-relative
+   RL arm under measured compute. Start with4–8 attempts/group. Direct RL is the leading
+   option if baseline successes are available; limited verified RFT is conditional on
+   weak exploration/tool use, not a mandatory stage. Do not reuse rejected360 data.
+6. Use reward1 for clean submission passing required F2P/P2P in a fresh verifier,0 for
+   validly evaluated incorrect patches. Infrastructure failure has no correctness label
+   and is masked from the update; retain its cost/rate. Keep evaluator tests/labels and
+   reference patches outside actor context; discard actor test/config edits before
+   grading. Train assistant reasoning/actions, not observations. Audit reward shortcuts.
+7. Select checkpoints by independent task success at the same deployment budget,
+   alongside reward audits, tool failures, regressions and cost. Growing train reward
+   with flat/falling dev success is not promotion. Retain replay coverage when changing
+   task sampling. Expand data only after demonstrating transfer; judge compatibility
+   and GPU cost separately from the choice of RL optimizer.
+
+All counts above are proposed starting budgets, not copied paper hyperparameters or
+new limits on the currently running selection. A real run still needs registration,
+resource measurements and the existing compatibility/export checks below.
+
 ## Compatibility and export gate
 
 Test the allowed base lineage, tokenizer/chat template, tool serialization, tensor names

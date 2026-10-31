@@ -47,6 +47,26 @@ is in [optimization.md](optimization.md).
 These are dataset/control sources. Construction toolkit availability, source audits
 and adoption choices are maintained in [data-tools.md](data-tools.md).
 
+### Executable SWE training review — 2026-10-31
+
+Targeted primary-source review for original-only selection404 and a hypothetical
+200-task training pool. This is not an exhaustive2026 leaderboard or a measured
+Gemma gain. Cross-paper scores use different harnesses, budgets and evaluation sets.
+
+| Primary source read | Evidence relevant to our decision | Boundary |
+|---|---|---|
+| [Arctic-SWE, Oct17](https://arxiv.org/html/2610.24914v1), sections3–5 and appendixE | Raw3606-task R2E-Gym RL already improves its4B; execution-grounded curation further helps. Its160-task overfit diagnostic tests training integrity. Counterfactual wrong and correct-alternative patches test reward weaknesses in both directions. | Qwen results, not Gemma. Judge probe records are not independently replayed; passing finite probes is not a correctness proof. |
+| [FrogNano, Sep7/v5Oct5](https://arxiv.org/html/2609.07925v5), sections3–5 | Policy-relative learnability, groups of8, binary execution reward, assistant-token loss and refreshed synthetic curricula. A roughly300-task real-data baseline also improves. | Around1500 environments over five curricula, not200 fixed tasks. Verified guides validation; other benchmarks supply transfer evidence. |
+| [SWE-Master, Feb3](https://arxiv.org/html/2602.03411v1), sections3.2–3.4 | Verified trajectory SFT then execution RL; filter malformed/overlong traces and estimate difficulty from repeated rollouts. Mask environment observations. Binary F2P/P2P reward and group-relative optimization. | Its60K SFT instances and long context do not prescribe our training sequence or memory fit. |
+| [SWE-rebench V2, Feb27](https://arxiv.org/html/2602.23866v1), sections3.3–4.3 | Run pre/post-fix full suites, retain an F2P signal, judge issue clarity and tag test coupling/naming/dependency concerns. | Execution and clarity filtering do not certify every assertion or reward. |
+| [SWE-Universe, Feb2](https://arxiv.org/html/2602.02361v1), sections2.1–2.2/5.2 | Validate verifier behavior on buggy/fixed states, detect source-pattern shortcuts, use policy rollouts for difficulty selection. Authors explicitly retain quality limitations. | Agent-built verification and judge accuracy do not establish ideal labels; massive scale differs from ours. |
+| [Agent Lightning1.0, Oct7](https://www.microsoft.com/en-us/research/blog/agent-lightning-v1-0-a-3500-line-lightweight-agentic-rl-framework-for-training-agents-with-real-harnesses/) | Train through the deployed harness; preserve sampled tokens/logprobs and compute advantages/normalization at rollout level. About6000samples in the reported coding example. | General harness support is not verified support for our Gemma/QAT/LoRA path. |
+| [SWE-Lego, Jan4](https://arxiv.org/html/2601.01426v1), sections2.3–3 | SFT-only control: validated trajectories, anti-cheating filters, selective error masking and curriculum. | SFT can be competitive; its masking rule is a candidate, not automatic justification to erase recovery actions. |
+| [DeepSWE,2025 predecessor](https://huggingface.co/agentica-org/DeepSWE-Preview/blob/main/README.md), training recipe | RL without task-specific SFT,4500R2E-Gym problems, binary execution reward and modified group-relative loss. | Historical recipe, not2026 frontier ranking. Its best-of16 and pass@1 differ. |
+
+Proposed next experiment and reward semantics belong in
+[training.md](training.md#original-only-small-pool-proposal).
+
 ## Competition-specific community tools — additional candidates
 
 | Source | Candidate component | Evidence boundary |

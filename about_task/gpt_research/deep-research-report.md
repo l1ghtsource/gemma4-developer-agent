@@ -108,6 +108,19 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+Current research,2026-10-31: the human requested a primary-source review of2026 SWE
+RL/RFT and a practical plan for a hypothetical200 selected originals. The targeted
+review now covers Arctic-SWE,FrogNano,SWE-Master,SWE-rebenchV2,SWE-Universe,
+Agent Lightning1.0,SWE-Lego and the historical DeepSWE recipe. Source findings live
+in [reference.md](../../skills/gemma4-developer-agent/reference.md#executable-swe-training-review--2026-10-31);
+the conditional small-pool experiment proposal lives in
+[training.md](../../skills/gemma4-developer-agent/training.md#original-only-small-pool-proposal).
+Proceed from native reward health and actual student solve-rate measurement, then
+compare direct outcome RL and verified-success RFT. Do not require ideal test proofs
+or a compulsory SFT-first chain. Selection404 continues unchanged; this research
+starts no training, new solver rollouts or task repairs. Paper results are not a
+Gemma compatibility or transfer result.
+
 Current human instruction,2026-10-31: temporarily disable all task repairs and select
 suitable unchanged originals from the entire permitted corpus. This directly
 supersedes the earlier pilot-only authorization for a NEW original-only run; stopped
