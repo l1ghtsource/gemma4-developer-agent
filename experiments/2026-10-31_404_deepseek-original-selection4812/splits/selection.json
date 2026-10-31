@@ -1,0 +1,16 @@
+{
+  "kind": "all_frozen_allowed_originals",
+  "count": 4812,
+  "source_counts": {
+    "andrey_external": 61,
+    "andrey_rebench": 1288,
+    "andrey_smith": 1723,
+    "own_mined": 1740
+  },
+  "order": "unchanged corpus-v2 physical JSONL order",
+  "original_candidates_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "old_answers_used": false,
+  "repairs": false,
+  "protected_isolation": "unchanged frozen corpus-v2",
+  "human_instruction_date": "2026-10-31"
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": "experiment_v2",
+  "phase": "C",
+  "run_type": "dataset_build",
+  "split_id": "cv_v2",
+  "eval_protocol": "none",
+  "dataset_sha256": "47593554a9777422d9d6259ddc82ba2b8624d077ae8b4ca930eb2c552d880425",
+  "split_manifest_sha256": "90d1b4c05b0a5647714bd4c657815e65386415ed01abe5c915bc9747ebbd3bdb",
+  "health_manifest_sha256": null,
+  "model": "deepseek-v4.1-flash-local",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "seeds": [],
+  "replicates": [
+    0
+  ],
+  "observation_key": "task_id,version",
+  "effective_http_seed": null,
+  "solver_artifacts": [],
+  "solver_artifacts_reason": "Task curation, no solver, task execution, trajectories or training.",
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 4
+  },
+  "exp_id": "2026-10-31_404_deepseek-original-selection4812",
+  "parent_exp": "2026-10-29_403_deepseek-single-random10",
+  "hypothesis": "Select unchanged originals with no issue solution disclosure and issue-aligned tests from all4812 allowed corpus rows. No repair, reference judgment or previous-answer input. Incomplete review is not semantic invalidity; acceptance is not native/RL qualification.",
+  "single_change": "Disable all repairs; run unchanged single issue/test policy on all4812 frozen allowed originals. Explicit new full-selection authorization, no paired sampling claim.",
+  "git_commit": "b512b777b0effab0860cadf0a2b1503aa45a6ef9",
+  "dirty_diff_sha256": null,
+  "source_manifest_sha256": "4f94f5c003cb94a885ba5a7cf9c2b6a7f9a250a97331fae53bdbf13993af9d77",
+  "candidate_sha256": "e4328f8152758db435649e068af887a389c61ace75f164c34276cafc9771ba45",
+  "registration_sha256": "e4328f8152758db435649e068af887a389c61ace75f164c34276cafc9771ba45",
+  "registered_at_utc": "2026-10-31T07:57:03.014361+00:00",
+  "task_ids_sha256": "c14e5091dd37d49780d9d98e9968c38ccc1b20f31027448e583bbeb684e28529",
+  "search_budget": null,
+  "full_queue_authorized": true,
+  "human_authorization": "2026-10-31: temporarily abandon repairs; select suitable unchanged tasks from the entire corpus by issue/test correspondence and absence of issue solution disclosure. Later study current2026 SWE papers and plan RL/RFT.",
+  "old_runs_resumed": false,
+  "native_revalidated": false,
+  "training_qualified": false,
+  "operational_registration": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/task-curation/20261026/corpus-v1/original-selection-full4812-v1/registration.json",
+  "selection_rule": "All4812 allowed original rows remain in the denominator. Export only unchanged accepted originals. Keep semantic defects separate from unreviewed context/source/provider failures. No original deletion, repairs, retries, source truncation, native task execution, rollouts or training.",
+  "harness": {
+    "source_pack": "source-v22",
+    "official_python": "3.12.15",
+    "serving_python": "3.12.11",
+    "vllm": "0.31",
+    "transformers": "5.17",
+    "torch": "2.13"
+  },
+  "effective_config": {
+    "protocol": "repository_review_v3",
+    "workers": 2,
+    "parallel_shards": 1,
+    "workers_per_shard": 2,
+    "tasks": 4812,
+    "shards": 1,
+    "max_model_len": 131072,
+    "requested_completion_including_reasoning": 65536,
+    "minimum_completion": 16384,
+    "reserve": 1024,
+    "thinking": true,
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "call_timeout_seconds": 3600,
+    "controller_timeout_seconds": null,
+    "repair_rounds": 0,
+    "max_model_requests": null,
+    "retries": 0,
+    "top_p": 0.95,
+    "repository_limits": null,
+    "reference_review": false,
+    "selection_mode": "originals_only_full_corpus"
+  },
+  "population_count": 4812,
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Original selection workflow and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Original selection workflow and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Original selection workflow and isolation"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/mining.md",
+      "sha256": "c397d34924784a588109b472407bca05a11b3ef0779a380f74ac21757f91fbc8",
+      "purpose": "Original selection workflow and isolation"
+    },
+    {
+      "path": "about_task/gpt_research/deep-research-report.md",
+      "sha256": "3e877dafbda741f4f7c65d9f469180e2556a90b8dfbfee43efe3da382d22ca4b",
+      "purpose": "Original selection workflow and isolation"
+    }
+  ]
+}
