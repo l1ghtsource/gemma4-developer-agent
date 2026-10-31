@@ -86,3 +86,19 @@ and is absent; no optimizer phase entered. Preserve every completed/interrupted
 attempt and audit costs before further collection. No automatic restart and no
 training-quality conclusion. Move native workspaces to a suitably sized data-backed
 filesystem before a separately recorded continuation.
+
+The human authorized correction and relaunch in /data/projects/ryzhichkin.
+Continuation v4 inherits exact worker/solver/evaluator/sampling/optimizer/task bytes
+and uses data-backed native/cache/IPC directories. Official3.12.15 and serving3.12.11
+checks passed real writes/capacity/tempfile placement and installed ZeroMQ bind;
+maximum planned socket length87bytes. Local3961tests/3skips and split checks passed.
+The controller requires80GiB free initially, retains40GiB during work, and terminates
+only its own runtime on a storage failure. No model or task call in the CPU proof.
+
+The stopped boundary has17outcomes:1pass/3fail/13infra,3missing attempts,65unique
+costed journal records (523710prompt/26587completion including reasoning). End-to-end
+cost remains incomplete. All241saved files are pinned and copied; the entered
+ext group is skipped, with no replay or overwrite.27remaining pilot tasks receive
+108new attempts. Training, baseline/checkpoint TUNE159 and the subsequent1752-task
+round retain the original plan. Export continues the same rank16 LoRA, not a second
+adapter on a merged base. Registration: config/registration-storage-v4.json.

@@ -120,10 +120,15 @@ then his1752-task train manifest; unchanged TUNE159 development validation and p
 owner boundaries. The operational source, accessible nv-t07 harness choice, approximate
 PPO limitations and decision protocol are in
 [training.md](../../skills/gemma4-developer-agent/training.md#rft-initialized-rl--human-instruction2026-10-31).
-Owner v3 entered09:36:38Z and collected real pi1 attempts, then stopped09:43:24Z
-because native /tmp capacity was exhausted. No optimizer update entered. Preserve
-all completed/interrupted observations; repair filesystem placement before any new
-continuation. No training gain is claimed, and there is no automatic restart.
+Owner v3 stopped before updates on native /tmp capacity. The human then explicitly
+authorized a data-backed workspace correction and continuation. v4 uses only working
+directories under /data/projects/ryzhichkin, checks80GiB initial/40GiB runtime capacity,
+and passed official/serving CPU storage and socket proofs plus3961tests/3skips.
+It retains17observations (1pass/3fail/13infra), censors3missing attempts and skips the
+entered group. The remaining27pilot tasks receive108new attempts; no old owner or
+observation is replayed. The same1752train/TUNE159 and rank16 RFT-initialized PPO plan
+continue. New owner entry and optimizer/evaluation outcomes must be observed, not
+inferred from registration. No gain is claimed.
 
 The targeted2026 SWE review and earlier hypothetical200-task proposal remain in
 [reference.md](../../skills/gemma4-developer-agent/reference.md#executable-swe-training-review--2026-10-31)

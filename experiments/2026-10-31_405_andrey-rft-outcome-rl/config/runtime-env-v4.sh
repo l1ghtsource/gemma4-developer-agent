@@ -1,0 +1,16 @@
+export TMPDIR=/data/projects/ryzhichkin/t405d
+export TMP=/data/projects/ryzhichkin/t405d
+export TEMP=/data/projects/ryzhichkin/t405d
+export SWE_SANDBOX_TMP=/data/projects/ryzhichkin/t405d
+export UV_CACHE_DIR=/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/external-uv-cache-v0816
+export XDG_CACHE_HOME=/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache
+export HF_HOME=/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache/huggingface
+export TORCH_HOME=/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache/torch
+export TRITON_CACHE_DIR=/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache/triton
+export TORCHINDUCTOR_CACHE_DIR=/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache/inductor
+export PIP_CACHE_DIR=/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache/pip
+export PYTHONUNBUFFERED=1
+export UV_PYTHON=/home/a_akifev/.pyenv/versions/3.12.11/bin/python3.12
+export no_proxy=localhost,127.0.0.1,::1,.consul-tech
+export NO_PROXY="$no_proxy"
+export ISOLATE_HIDE="/data /home /tmp /run"

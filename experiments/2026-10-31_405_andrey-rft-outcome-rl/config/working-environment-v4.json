@@ -1,0 +1,14 @@
+{
+  "TMPDIR": "/data/projects/ryzhichkin/t405d",
+  "TMP": "/data/projects/ryzhichkin/t405d",
+  "TEMP": "/data/projects/ryzhichkin/t405d",
+  "SWE_SANDBOX_TMP": "/data/projects/ryzhichkin/t405d",
+  "UV_CACHE_DIR": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/external-uv-cache-v0816",
+  "XDG_CACHE_HOME": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache",
+  "HF_HOME": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache/huggingface",
+  "TORCH_HOME": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache/torch",
+  "TRITON_CACHE_DIR": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache/triton",
+  "TORCHINDUCTOR_CACHE_DIR": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache/inductor",
+  "PIP_CACHE_DIR": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/cache/pip",
+  "PYTHONUNBUFFERED": "1"
+}
