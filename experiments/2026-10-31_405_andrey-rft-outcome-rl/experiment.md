@@ -78,3 +78,11 @@ and short native temporary directory; Python/shell worker bytes, actor and scien
 inputs remain equal. Old runtimes/registrations/failures remain intact. All GPUs4–7
 were released; foreign0–3 were not touched. Configuration and writable-cache check
 are recorded in config/registration-cache-v3.json.
+
+Owner v3 entered09:36:38Z; four pi1 servers ready09:40:12Z and native collection
+entered. Real model requests and native outcomes exist. Several sandbox extractions
+and installs exhausted the21GiB /tmp filesystem. The owner was stopped09:43:24Z
+and is absent; no optimizer phase entered. Preserve every completed/interrupted
+attempt and audit costs before further collection. No automatic restart and no
+training-quality conclusion. Move native workspaces to a suitably sized data-backed
+filesystem before a separately recorded continuation.

@@ -459,4 +459,4 @@ Local-final blindness remains qualified; independent external_blind confirmation
 
 [404](2026-10-31_404_deepseek-original-selection4812/experiment.md): human-stopped after74closed:43accepted originals,30semantic refusals,1context hold. No native/training qualification; no resume.
 
-[405](2026-10-31_405_andrey-rft-outcome-rl/experiment.md): registered fresh pi1-initialized outcome RL,32-task screen then1752 Andrey train tasks; same TUNE159 before/after, no old rollout reuse.
+[405](2026-10-31_405_andrey-rft-outcome-rl/experiment.md): pi1-initialized native collection entered; stopped on /tmp capacity before optimizer updates. Planned32 then1752 train tasks; same TUNE159, no automatic restart.

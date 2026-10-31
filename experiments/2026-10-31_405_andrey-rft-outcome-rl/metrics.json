@@ -1,12 +1,17 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-10-31_405_andrey-rft-outcome-rl",
-  "status": "infrastructure_startup_failed_continuation_prepared",
+  "status": "stopped_native_tmp_exhausted",
   "optimizer_steps": 0,
   "evaluation": null,
-  "decision": "pending",
+  "decision": "No quality conclusion; native temporary filesystem capacity failed; no automatic restart",
   "incomplete": true,
   "first_owner_pid": 2415124,
   "first_failure": "ZMQ Unix-domain IPC path exceeds107 bytes before Gemma startup",
-  "model_requests": 0
+  "model_requests": null,
+  "active_owner_pid": null,
+  "last_owner_pid": 2439233,
+  "last_owner_started_at_utc": "2026-10-31T09:36:38.131830+00:00",
+  "last_owner_stopped_at_utc": "2026-10-31T09:43:24.236627+00:00",
+  "model_request_cost_audit_complete": false
 }
