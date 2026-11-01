@@ -133,6 +133,7 @@ def prepare_native_runtime(
         "proxy_ports": [9750, 9751, 9752, 9753],
         "ipc": str(ipc.resolve()),
         "group_size": 4,
+        "max_total_node_evals": 24,
         "max_tasks_per_update": tasks_per_update,
         "task_batches": batches[:iterations],
         "output": str((output / "online").resolve()),

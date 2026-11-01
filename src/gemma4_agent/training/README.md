@@ -74,7 +74,9 @@ scientific protocol before invoking `python -m scripts.training.rl online --conf
 <new-job>/config.json` with the pinned Linux controller environment. Preparation alone
 does not establish readiness or quality. The configuration preserves1752 original
 train tasks,113 inherited RFT exclusions and TUNE159; expanding data needs a separate
-registration. GPU4–7 and all writable native/cache/IPC paths are explicit. Failures
+registration. Native workers are capped at24; `max_total_node_evals` is a separate
+registered node-wide ceiling and must account for concurrent foreign pools.
+GPU4–7 and all writable native/cache/IPC paths are explicit. Failures
 retain their logs and completed observations; there is no automatic restart.
 
 ## Historical405 implementation
