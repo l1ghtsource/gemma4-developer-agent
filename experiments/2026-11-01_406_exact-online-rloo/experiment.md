@@ -53,6 +53,8 @@ Native integration passed:96 attempts,39pass/57fail, no infrastructure outcomes;
 one genuine four-rank update exported/reloaded a single rank16 LoRA. Independent
 exact-token/mask auditing and56 Linux CPU tests passed. A separate synthetic32k
 forward/backward capacity check passed with more than4GiB allocated-memory headroom.
-These are technical proofs, not an RL quality gain. Research entry is pending and
-quality metrics remain null until observed. Sources/configuration and exact ID lists are in `config/` and
+These are technical proofs, not an RL quality gain. The full owner entered once at
+2026-11-01T10:12:59.779787Z, PID2116836/start109741456, under revision3. It begins
+with the contemporaneous RFT baseline, followed automatically by fresh online RL.
+Quality metrics remain null until observed. Sources/configuration and exact ID lists are in `config/` and
 `splits/`; full native journals and checkpoints stay in the registered node job.

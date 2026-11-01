@@ -1,8 +1,8 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-11-01_406_exact-online-rloo",
-  "status": "ready_after_native_and_capacity_gates",
-  "started_at_utc": null,
+  "status": "running",
+  "started_at_utc": "2026-11-01T10:12:59.779787+00:00",
   "completed_at_utc": null,
   "rft_tune159": null,
   "rl_tune159": null,
@@ -17,5 +17,9 @@
     "linux_new_tests": 56,
     "max_context_capacity": 32768,
     "research_quality_claim": false
-  }
+  },
+  "current_phase": "baseline_then_fresh_online_rl",
+  "owner_pid": 2116836,
+  "owner_start_ticks": "109741456",
+  "registration_sha256": "6093065ede8fad61cb4ebcc8ba377ba53c506814f39d63f959545e780a9d19c8"
 }

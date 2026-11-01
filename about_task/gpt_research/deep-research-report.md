@@ -118,7 +118,9 @@ Retain interrupted costs and partial outputs. No selection controller is resumed
 Current human instruction,2026-11-01: verify the real native four-rank path, then
 launch the corrected RL pipeline. [Experiment406](../../experiments/2026-11-01_406_exact-online-rloo/experiment.md)
 registers1752×4 fresh attempts from original pi1,16-task update batches and unchanged
-TUNE159. Actual launch is gated on the new real-task smoke; do not resume405.
+TUNE159. The real native four-rank update/reload and32k capacity gates passed. Full
+owner entered once2026-11-01T10:12:59.779787Z; the contemporaneous RFT baseline
+precedes automatic fresh online RL. Quality remains unmeasured; do not resume405.
 
 Current correction instruction,2026-11-01: implement the four audited RL405 fixes in
 our maintained code. Exact-token capture/encoding, explicit rollout correction,
