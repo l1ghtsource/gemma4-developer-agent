@@ -135,6 +135,33 @@ def target_nll(hidden: Any, weight: Any, labels: Any, softcap: float, chunk: int
     )
 
 
+def sampled_logprobs(
+    hidden: Any, weight: Any, labels: Any, softcap: float, temperature: float, chunk: int = 512
+) -> Any:
+    """Full-softmax teacher-forced scores of exact sampled suffix tokens, at declared T."""
+    import torch  # ty: ignore[unresolved-import]
+    from torch.utils.checkpoint import checkpoint  # ty: ignore[unresolved-import]
+
+    if temperature <= 0:
+        raise ValueError("Temperature must be positive")
+    positions = (labels[0, 1:] != -100).nonzero().flatten()
+    states = hidden[0].index_select(0, positions)
+    targets = labels[0, 1:][positions]
+
+    def part(h: Any, w: Any, t: Any) -> Any:
+        logits = (torch.tanh((h @ w.t()) / softcap) * softcap).float() / temperature
+        return logits.gather(-1, t[:, None]).squeeze(-1) - torch.logsumexp(logits, dim=-1)
+
+    return torch.cat(
+        [
+            checkpoint(
+                part, states[i : i + chunk], weight, targets[i : i + chunk], use_reentrant=False
+            )
+            for i in range(0, len(positions), chunk)
+        ]
+    )
+
+
 def install_target_loss(model: Any, chunk: int = 512) -> None:
     original = model.forward
 

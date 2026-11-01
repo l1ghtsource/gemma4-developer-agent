@@ -115,6 +115,18 @@ Selection404 was stopped by SIGTERM once2026-10-31T09:05:10Z:74closed originals,
 43accepted,30semantic refusals,1context hold; owner/controller exited and are absent.
 Retain interrupted costs and partial outputs. No selection controller is resumed.
 
+Current correction instruction,2026-11-01: implement the four audited RL405 fixes in
+our maintained code. Exact-token capture/encoding, explicit rollout correction,
+fixed-normalization RLOO/PPO and fresh small online updates are owned by the
+[training component](../../src/gemma4_agent/training/README.md#exact-token-online-rl).
+Implementation is complete. Local checks passed3989tests; Linux passed37new tests.
+A five-response synthetic GPU control completed two fresh-policy updates, resumed
+Adam and reloaded the single LoRA; a separate direct-serving control verified neutral
+generation defaults. These are technical proofs, not SWE gains or a full native
+multi-rank measurement. Next is a newly registered bounded NativeSandbox research
+smoke before expansion. No automatic full retraining follows from engineering work. NativeSandbox, Andrey's validation and protected families remain
+unchanged; old sources/observations/checkpoints are preserved.
+
 Experiment405 prepares fresh pi1-initialized native RLOO/PPO: first32 training tasks,
 then his1752-task train manifest; unchanged TUNE159 development validation and protected
 owner boundaries. The operational source, accessible nv-t07 harness choice, approximate
@@ -136,8 +148,12 @@ were bit-equal, the reference stayed frozen, and the single rank16 export reload
 TUNE159 closed58/159 for untouched RFT versus50/159 after the pilot (47both pass,
 11baseline-only,3RL-only). This single stochastic development comparison shows no
 gain; it is not paired RNG or a new blind test. The authorized1752-task round entered
-11:44:42Z using fresh updated-policy attempts. Its collection/training/evaluation
-remain incomplete. Closed-stage cost, mask consistency and export audits are linked
+11:44:42Z using fresh updated-policy attempts. It completed2026-11-01T06:40:37Z:
+7008attempts,2799pass/4205fail/4infra;197tasks/720trajectories yielded1377examples
+and86PPO updates. Final TUNE159 is52/159 versus58/159 RFT. No gain was demonstrated.
+The final checkpoint was submitted to Kaggle once at direct human request
+(submission57863744); its result is pending. Main-round independent closure audits
+remain outstanding. Closed pilot cost, mask consistency and export audits are linked
 in405metrics; interrupted earlier end-to-end cost remains incomplete. The15-minute
 heartbeat monitors RL and stays quiet on unchanged healthy state.
 

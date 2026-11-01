@@ -8,6 +8,20 @@ protected historical cv_v1 feedback stays closed. Primary sources:
 
 ## RFT-initialized RL — human instruction2026-10-31
 
+On2026-11-01 the human requested correction of405's rollout/training consistency,
+SFT encoding, objective and update cadence. The maintained implementation and usage
+are in the [training README](../../src/gemma4_agent/training/README.md#exact-token-online-rl).
+Its declared method uses exact sampled token IDs and processed behavior logprobs,
+decoupled capped token importance correction, fixed-length-normalized RLOO/PPO and
+fresh small batches after every update. It removes the old negative-mass balancing
+and CE anchor. It follows the objective structure in
+[SWE-Master section3.4](https://arxiv.org/html/2602.03411v1#S3.SS4) and explicitly
+declares the additional rollout correction described in
+[verl](https://verl.readthedocs.io/en/latest/algo/rollout_corr.html).
+This is a new protocol, not an established Gemma gain or exact reproduction of every
+SWE paper. Require actual capture/scoring/update/reload proofs and a newly registered
+bounded run before expansion. Preserve the old405 scientific inputs below.
+
 The human stopped selection404 and explicitly authorized new RL from Andrey's best
 RFT line on his training tasks, retaining his validation; expansion to all available
 permitted training tasks follows. This supersedes the earlier research-only/no-launch
