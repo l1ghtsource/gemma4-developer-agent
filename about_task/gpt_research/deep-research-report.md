@@ -115,6 +115,11 @@ Selection404 was stopped by SIGTERM once2026-10-31T09:05:10Z:74closed originals,
 43accepted,30semantic refusals,1context hold; owner/controller exited and are absent.
 Retain interrupted costs and partial outputs. No selection controller is resumed.
 
+Current human instruction,2026-11-01: verify the real native four-rank path, then
+launch the corrected RL pipeline. [Experiment406](../../experiments/2026-11-01_406_exact-online-rloo/experiment.md)
+registers1752×4 fresh attempts from original pi1,16-task update batches and unchanged
+TUNE159. Actual launch is gated on the new real-task smoke; do not resume405.
+
 Current correction instruction,2026-11-01: implement the four audited RL405 fixes in
 our maintained code. Exact-token capture/encoding, explicit rollout correction,
 fixed-normalization RLOO/PPO and fresh small online updates are owned by the

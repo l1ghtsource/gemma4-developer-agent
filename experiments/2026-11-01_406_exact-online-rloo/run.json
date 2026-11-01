@@ -1,0 +1,195 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-11-01_406_exact-online-rloo",
+  "parent_exp": "2026-10-31_405_andrey-rft-outcome-rl",
+  "phase": "D",
+  "run_type": "training",
+  "hypothesis": "Fresh exact-token RLOO updates from original pi1 improve same-protocol TUNE159 versus its contemporaneous RFT baseline",
+  "single_change": "Bundled method replacement: actual behavior probabilities, exact-token targets, fixed-normalization raw RLOO, frequent fresh-policy updates, neutral top-p1 sampling. No isolated causal attribution.",
+  "split_id": "andrey_l9_train_tune159_v1",
+  "eval_protocol": "dev",
+  "dataset_sha256": "671e341b01d9bcffb99f5e0448db503f235639247721156d68bb17dcb7a7b481",
+  "split_manifest_sha256": "d9e93f816a74d09a032445eb01d7acbe420d2bad4f2355f7bcbcc709da9d2ea7",
+  "task_ids_sha256": "8caeac22ebd49f737e8743d9e49e358e43d5e8ad50fb32a70691829f9c9d656f",
+  "validation_ids_sha256": "1954f43970ee49cff361e4a1893ccd814a318b9123ef3dcf1a9eedeb1cf499f7",
+  "health_manifest_sha256": null,
+  "seeds": [],
+  "replicates": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "observation_key": "replicate_id",
+  "effective_http_seed": null,
+  "schedule_seed": 20261101,
+  "model": "gemma-4-31b-it-qat-w4a16-ct",
+  "model_revision": "Exact scored QAT files pinned in config/base-source.json; Andrey read-only assets",
+  "git_commit": "48886ce40d24897c7027e309ee131eb5819f715f",
+  "dirty_diff_sha256": null,
+  "candidate_sha256": "b19967088253536a4941b068ae9d5eeec02c9833c0735fa3aced17569e5103fb",
+  "source_manifest_sha256": "aaf3c97b132a50c91e6069815daa583194b20680efd407d2cb04ac47a3b2e536",
+  "source_archive_sha256": "5914bd0d62fcf4cef94449b255c92baea0838b2dfb94fdbd031144f0dd93d08a",
+  "config_sha256": "be3735dc087ff0d867ad4ccc538dde6acc2dd95249e7a8f92a202c355d31b641",
+  "controller_sha256": "d8b96ecc4afc3525342e9bfcb400caba0127e5a806184b26a808eaec5588b5dd",
+  "research_context": [
+    {
+      "path": "skills/gemma4-developer-agent/SKILL.md",
+      "sha256": "210978ad16017ba08fc5f72dd0925cdf2e6ca660e15eff89467a78d1031f0723",
+      "purpose": "Training, execution, feedback and registration contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/training.md",
+      "sha256": "0f5c40c0dadbb08fc63589f7d67e23e60d58d8c380fe113d249bafef36071c72",
+      "purpose": "Training, execution, feedback and registration contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/experiments.md",
+      "sha256": "bead5072a76b66a3a6407306d85df82c011efd946c9c53223d9034521e013852",
+      "purpose": "Training, execution, feedback and registration contract"
+    },
+    {
+      "path": "skills/gemma4-developer-agent/validation.md",
+      "sha256": "37c95f3e124e132985383f64680ca92925d4353f4fdfb7e27deeeeb84bf3b20c",
+      "purpose": "Training, execution, feedback and registration contract"
+    },
+    {
+      "path": "src/gemma4_agent/training/README.md",
+      "sha256": "3ed67a24e24d8a68b86cbef40134710b4d84f00aba71414ffbda064d8899fda7",
+      "purpose": "Training, execution, feedback and registration contract"
+    }
+  ],
+  "solver_artifacts": [
+    {
+      "source_path": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/runtime-v3/agents/validate/agent.yaml",
+      "snapshot_path": "config/actor-source/agent.yaml",
+      "submission_path": "agent.yaml",
+      "sha256": "c5498a96be205c100c65fc9a43e7879c091729d037fef9276e468e8369ed25f3",
+      "yaml_reference": "Existing nv-t07 native actor; adapter name becomes policy and sampling top_p becomes1.0"
+    },
+    {
+      "source_path": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/runtime-v3/agents/validate/eval_config.yaml",
+      "snapshot_path": "config/actor-source/eval_config.yaml",
+      "submission_path": "eval_config.yaml",
+      "sha256": "916cf6cb34a6cc3de39837fa72cac681599b9ac2a3ee0b893adadfd36474c531",
+      "yaml_reference": "Existing nv-t07 native actor; adapter name becomes policy and sampling top_p becomes1.0"
+    },
+    {
+      "source_path": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/runtime-v3/agents/validate/prompts/system.md",
+      "snapshot_path": "config/actor-source/prompts/system.md",
+      "submission_path": "prompts/system.md",
+      "sha256": "51cc40ee534f4c1eebb87be0db95297087b9d07f2b1eb1ed4f36d23ccdbfd02f",
+      "yaml_reference": "Existing nv-t07 native actor; adapter name becomes policy and sampling top_p becomes1.0"
+    },
+    {
+      "source_path": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261031-rft-init-v4/runtime-v3/agents/validate/configs/sampling.yaml",
+      "snapshot_path": "config/actor-source/configs/sampling.yaml",
+      "submission_path": "configs/sampling.yaml",
+      "sha256": "a2b784514f10ecc364e1b62d0f57baddd9b7babf794bbdf68f3de2d0b72aa8ad",
+      "yaml_reference": "Existing nv-t07 native actor; adapter name becomes policy and sampling top_p becomes1.0"
+    }
+  ],
+  "harness": {
+    "swegemma": "0.2.10",
+    "adk_submission": "0.2.13",
+    "adk_eval_core": "0.1.0",
+    "google_adk": "1.36.1",
+    "litellm": "1.82.4",
+    "vllm": "Andrey patched0.19.1; serving executable pinned by frozen operational runtime",
+    "adk-submission": "0.2.13",
+    "adk-eval-core": "0.1.0",
+    "google-adk": "1.36.1",
+    "transformers": "5.13.1",
+    "torch": "2.14.1",
+    "peft": null,
+    "accelerate": "1.15.0"
+  },
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 1,
+    "training_replicas": 4,
+    "native_workers": 24,
+    "max_total_node_evals": 96
+  },
+  "effective_config": {
+    "max_model_len": 32768,
+    "max_tool_calls": 28,
+    "max_turns": 80,
+    "max_time_minutes": 8,
+    "timeout_seconds": 240,
+    "temperature": 0.7,
+    "top_p": 1.0,
+    "top_k": -1,
+    "seed_verified_at_http": false,
+    "thinking_mode_verified": false,
+    "requested_thinking_budget": 4096,
+    "max_output_tokens": 8192,
+    "generation_config": "vllm",
+    "logprobs_mode": "processed_logprobs",
+    "no_actor_seed_override": true
+  },
+  "training": {
+    "initialization": "Original RFT pi1, not smoke adapter or final RL405",
+    "train_tasks": 1752,
+    "inherited_rft_validation_exclusions": 113,
+    "validation_tasks": 159,
+    "attempts_per_task": 4,
+    "tasks_per_fresh_update": 16,
+    "maximum_update_opportunities": 110,
+    "epochs": 1,
+    "learning_rate": 5e-05,
+    "group_advantage": "Raw binary RLOO, complete groups; zero variance retained with zero gradient",
+    "objective": {
+      "normalization_tokens": 32768,
+      "clip_low": 0.2,
+      "clip_high": 0.28,
+      "importance_cap": 2.0
+    },
+    "ce_anchor": false,
+    "negative_mass_balance": false,
+    "kl_penalty": 0,
+    "optimizer_steps_per_fresh_batch": 1,
+    "ppo_clip_initial_ratio": 1,
+    "adam_state_continuation": true,
+    "optimizer_retention": "latest completed state, every adapter and hash receipt retained",
+    "capture_storage": "lossless gzip",
+    "validation_every_optimizer_updates": 32,
+    "no_old_rollout_or_gold_input": true
+  },
+  "search_budget": {
+    "fresh_training_attempts": 7008,
+    "maximum_tune_evaluations": 5,
+    "maximum_tune_attempts": 795,
+    "maximum_update_opportunities": 110,
+    "controller_wall_timeout": null,
+    "requested_native_retries": 0,
+    "inherited_port_down_handling": "Original native pool health recovery is unchanged; preserve all attempts and costs"
+  },
+  "prelaunch_gate": {
+    "path": ".runtime/diagnostics/andrey-rl/20261101-native-rl-smoke-v3/completed.json",
+    "required": "Eight train tasks/four attempts, no infra, one genuine four-rank update, exact captures and successful reload; no quality gain claim"
+  },
+  "selection_rule": "Compare each complete fixed159-task development evaluation to the contemporaneous RFT baseline. Keep all checkpoint exports. No promotion, gain claim, resubmission or expansion from training reward/loss alone.",
+  "stop_conditions": [
+    "Nonfinite probabilities, gradients, parameters or export",
+    "Unknown/uncosted or missing exact capture",
+    "Changed source/split/policy identity",
+    "Data volume below40GiB runtime reserve",
+    "Native/controller failure; no automatic restart"
+  ],
+  "limitations": [
+    "Capped token importance correction is biased, not exact trajectory correction",
+    "One full-batch step starts at ratio1, so PPO clipping is inactive",
+    "TUNE159 is adaptively used development feedback, not blind generalization",
+    "Sampling and method differ from405; no isolated attribution or paired RNG"
+  ],
+  "registered_at_utc": "2026-11-01T08:43:32.499250+00:00",
+  "operational_job": ".runtime/diagnostics/andrey-rl/20261101-exact-online-v1"
+}

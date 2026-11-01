@@ -1,0 +1,11 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-11-01_406_exact-online-rloo",
+  "status": "planned_pending_native_smoke",
+  "started_at_utc": null,
+  "completed_at_utc": null,
+  "rft_tune159": null,
+  "rl_tune159": null,
+  "optimizer_steps": null,
+  "quality_gain_demonstrated": false
+}
