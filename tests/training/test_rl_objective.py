@@ -114,3 +114,50 @@ def test_nonfinite_behavior_probability_is_not_silently_masked():
             4,
             RLObjective(),
         )
+
+
+@pytest.mark.parametrize(("old", "behavior"), [(-100.0, -1.0), (-1.0, -400.0)])
+def test_capped_behavior_correction_is_stable_before_exponentiation(old, behavior):
+    torch = pytest.importorskip("torch")
+    current = torch.tensor([old], requires_grad=True)
+    loss, metrics = policy_loss(
+        current,
+        current.detach(),
+        torch.tensor([behavior]),
+        1,
+        1,
+        RLObjective(normalization_tokens=1),
+    )
+    assert torch.isfinite(loss)
+    assert all(math.isfinite(value) for value in metrics.values())
+    loss.backward()
+    assert torch.isfinite(current.grad).all()
+    if old > behavior:
+        assert loss.item() == pytest.approx(-2.0)
+        assert current.grad.item() == pytest.approx(-2.0)
+
+
+def test_stable_cap_preserves_previous_in_range_loss_and_gradient():
+    torch = pytest.importorskip("torch")
+    old = torch.full((5,), -50.0)
+    behavior = old - torch.tensor([-20.0, -3.0, -0.1, 0.7, 8.0])
+    current = old.clone().requires_grad_()
+    loss, _ = policy_loss(current, old, behavior, 1, 3, RLObjective(normalization_tokens=10))
+    previous_weight = (old - behavior).exp().clamp(max=2)
+    expected = -previous_weight.sum() / 30
+    assert torch.equal(loss, expected)
+    loss.backward()
+    torch.testing.assert_close(current.grad, -previous_weight / 30)
+
+
+def test_all_underflowed_behavior_weights_stop_before_update():
+    torch = pytest.importorskip("torch")
+    with pytest.raises(FloatingPointError, match="underflowed"):
+        policy_loss(
+            torch.tensor([-1000.0]),
+            torch.tensor([-1000.0]),
+            torch.tensor([-1.0]),
+            1,
+            1,
+            RLObjective(),
+        )

@@ -45,10 +45,12 @@ def policy_loss(
     old, behavior = old_logprobs.detach(), behavior_logprobs.detach()
     delta, correction = logprobs - old, old - behavior
     # Do not hide an overflow with a clamp on the PPO ratio itself.
-    if bool((delta.abs() > 80).any()) or bool((correction.abs() > 80).any()):
+    if bool((delta.abs() > 80).any()):
         raise FloatingPointError("Probability ratio outside finite operating range")
     ratio = delta.exp()
-    importance = correction.exp().clamp(max=objective.importance_cap).detach()
+    importance = correction.clamp(max=math.log(objective.importance_cap)).exp().detach()
+    if not bool((importance > 0).any()):
+        raise FloatingPointError("All behavior corrections underflowed; no reliable policy signal")
     surrogate = torch.minimum(
         ratio * advantage,
         ratio.clamp(1 - objective.clip_low, 1 + objective.clip_high) * advantage,
