@@ -1,3 +1,4 @@
+import gzip
 import json
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,7 +23,13 @@ def verify_served_policy(url: str, model: str, checkpoint: Path) -> str:
 
 
 def capture_server(
-    host: str, port: int, upstream: str, model: str, checkpoint: Path, output: Path
+    host: str,
+    port: int,
+    upstream: str,
+    model: str,
+    checkpoint: Path,
+    output: Path,
+    compress: bool = False,
 ) -> ThreadingHTTPServer:
     policy = verify_served_policy(upstream, model, checkpoint)
     output.mkdir(parents=True, exist_ok=False)
@@ -32,13 +39,15 @@ def capture_server(
             pass
 
         def do_GET(self) -> None:
-            if self.path != "/v1/models":
+            if self.path not in ("/v1/models", "/health", "/metrics"):
                 self.send_error(404)
                 return
             with httpx.Client(timeout=30, trust_env=False) as client:
                 response = client.get(upstream.rstrip("/") + self.path)
             self.send_response(response.status_code)
-            self.send_header("Content-Type", "application/json")
+            self.send_header(
+                "Content-Type", response.headers.get("content-type", "application/json")
+            )
             self.end_headers()
             self.wfile.write(response.content)
 
@@ -78,8 +87,13 @@ def capture_server(
                     record.pop("response", None)
                     record.pop("request", None)
                     record.pop("original_request", None)
-                with (output / f"{uuid.uuid4().hex}.json").open("x") as stream:
-                    json.dump(record, stream, allow_nan=False)
+                identity = uuid.uuid4().hex
+                if compress:
+                    with gzip.open(output / f"{identity}.json.gz", "xt") as stream:
+                        json.dump(record, stream, separators=(",", ":"), allow_nan=False)
+                else:
+                    with (output / f"{identity}.json").open("x") as stream:
+                        json.dump(record, stream, allow_nan=False)
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.end_headers()

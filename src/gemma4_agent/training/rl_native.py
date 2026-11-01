@@ -13,6 +13,7 @@ from typing import Any
 
 import yaml
 
+from gemma4_agent.training.rl_artifacts import retire_previous_optimizer, write_batch_once
 from gemma4_agent.training.rl_batch import load_capture_index
 from gemma4_agent.training.rl_capture import capture_server, verify_served_policy
 from gemma4_agent.training.rl_online import checkpoint_digest, run_online
@@ -280,6 +281,7 @@ class NativeRL:
                 "policy",
                 self.actor / "adapters/policy",
                 output / f"captures-{number}",
+                compress=self.config.get("compress_captures", False),
             )
             self.proxies.append(proxy)
             threading.Thread(target=proxy.serve_forever, daemon=True).start()
@@ -299,6 +301,12 @@ class NativeRL:
                 str(models),
             ],
             output / "models.log",
+        )
+        transport = output / "transport-map.json"
+        transport.write_text(
+            json.dumps(
+                dict(zip(self.config["proxy_ports"], self.config["server_ports"], strict=True))
+            )
         )
         groups: dict[str, list[dict[str, Any]]] = {}
         for task_id in tasks:
@@ -330,7 +338,13 @@ class NativeRL:
             self.command(
                 [
                     python,
-                    "scripts/ext/run_pool.py",
+                    "-m",
+                    "scripts.training.native_pool",
+                    "--runtime",
+                    str(self.runtime),
+                    "--transport-map",
+                    str(transport),
+                    "--",
                     "--tasks",
                     str(taskfile),
                     "--tag",
@@ -352,13 +366,14 @@ class NativeRL:
                 output / f"{group_name}-pool.log",
                 env,
                 (0, 3),
+                cwd=Path(self.config["project_root"]),
             )
             runs.extend(self.runtime / "results" / name for name in names)
         for proxy in self.proxies:
             proxy.shutdown()
             proxy.server_close()
         self.proxies.clear()
-        index = load_capture_index(list(output.glob("captures-*/*.json")), self.policy)
+        index = load_capture_index(list(output.glob("captures-*/*.json*")), self.policy)
         # The exact inherited NativeSandbox classifier, not row.error => infra.
         sys.path.insert(0, str(self.runtime / "sft"))
         metrics = importlib.import_module("pilot_metrics")
@@ -400,10 +415,10 @@ class NativeRL:
         }
         config_path, batch_path = (
             output.with_suffix(".config.json"),
-            output.with_suffix(".batch.json"),
+            output.parent / "batch.json",
         )
         config_path.write_text(json.dumps(config))
-        batch_path.write_text(json.dumps(batch))
+        write_batch_once(batch_path, batch)
         argv = [
             str(self.runtime / "train/.venv/bin/python"),
             "-m",
@@ -427,6 +442,12 @@ class NativeRL:
             self.environment | {"CUDA_VISIBLE_DEVICES": "4,5,6,7"},
             cwd=Path(self.config["project_root"]),
         )
+        if self.config.get("optimizer_retention", "all") == "latest":
+            retire_previous_optimizer(
+                Path(self.optimizer_state) if self.optimizer_state else None,
+                output,
+                Path(self.config["output"]),
+            )
         self.optimizer_state = str(output / "optimizer.pt")
         return output / "adapter"
 

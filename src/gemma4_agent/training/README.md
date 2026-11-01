@@ -15,7 +15,10 @@ penalties, overriding checkpoint generation defaults rather than inheriting them
 The native server also uses `--generation-config vllm` so direct validation requests
 receive neutral server defaults instead of silently inheriting top_k64.
 Missing IDs, misaligned probabilities, unknown responses and changed policy identity
-stop admission. The raw request/response and costs remain available. New sampling
+stop admission. The capture transport forwards health and metrics without changing
+them. The unchanged native pool maps proxy ports to actual upstream `/proc`
+identities for its existing LoRA/hash/flag checks; these checks are not disabled.
+The raw request/response and costs remain available. New sampling
 is an explicit protocol change: it requires a contemporaneous baseline, not a causal
 comparison against405's top_p0.95 results.
 
@@ -46,7 +49,11 @@ single existing LoRA, verifies serving reload, and collects the next batch from 
 new checkpoint. `rl_trainer.py` accumulates the globally normalized loss across exact
 turns, sums gradients across allocated ranks and refuses nonfinite updates/exports.
 Adam state is preserved and bound to the corresponding exported policy between
-iterations. Base weights remain frozen. The native binding evaluates the same
+iterations. Full-run captures use lossless gzip, and each exact batch is stored once.
+The default retention policy keeps the latest completed Adam state and retires its
+predecessor only after a verified successor export, retaining its size/hash receipt.
+All adapters and metrics remain available; external initialization states are read-only.
+Base weights remain frozen. The native binding evaluates the same
 TUNE159 before updates and every8updates, plus the final updated checkpoint.
 
 Prepare from an immutable native source/plan and the original RFT checkpoint:

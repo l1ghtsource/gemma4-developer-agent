@@ -1,3 +1,4 @@
+import gzip
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -10,7 +11,11 @@ from gemma4_agent.training.rl_rollout import Episode, RolloutTurn, decode_captur
 def load_capture_index(paths: list[Path], policy: str) -> dict[str, RolloutTurn]:
     index = {}
     for path in paths:
-        record = json.loads(path.read_text())
+        if path.suffix == ".gz":
+            with gzip.open(path, "rt") as stream:
+                record = json.load(stream)
+        else:
+            record = json.loads(path.read_text())
         if record.get("capture_error") or record.get("policy_sha256") != policy:
             raise ValueError(f"Invalid or off-policy capture: {path}")
         turn = decode_capture(record["request"], record["response"], policy, "processed_logprobs")

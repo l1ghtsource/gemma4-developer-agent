@@ -4,6 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from gemma4_agent.training.rl_artifacts import write_batch_once
 from gemma4_agent.training.rl_batch import build_batch
 from gemma4_agent.training.rl_rollout import Episode
 
@@ -56,7 +57,7 @@ def run_online(
             if checkpoint_digest(current) != policy:
                 raise ValueError("Behavior checkpoint changed during collection")
             batch = build_batch(episodes, policy, group_size)
-            (directory / "batch.json").write_text(json.dumps(batch))
+            write_batch_once(directory / "batch.json", batch)
             if not batch["rows"]:
                 (directory / "completed.json").write_text(
                     json.dumps(

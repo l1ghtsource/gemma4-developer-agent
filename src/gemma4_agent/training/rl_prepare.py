@@ -138,6 +138,8 @@ def prepare_native_runtime(
         "output": str((output / "online").resolve()),
         "objective": asdict(RLObjective()),
         "learning_rate": 5e-5,
+        "optimizer_retention": "latest",
+        "compress_captures": True,
         "sandbox_pythons": {
             k: f"/home/a_akifev/.pyenv/versions/{v}/bin/python{k}"
             for k, v in {
