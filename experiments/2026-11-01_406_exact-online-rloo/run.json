@@ -25,13 +25,13 @@
   "schedule_seed": 20261101,
   "model": "gemma-4-31b-it-qat-w4a16-ct",
   "model_revision": "Exact scored QAT files pinned in config/base-source.json; Andrey read-only assets",
-  "git_commit": "a5cfc6e4b3e46955b91501a489c79a9ed2760645",
+  "git_commit": "72be14634379ab0bc1219be0efd5031d5488e2b1",
   "dirty_diff_sha256": null,
   "candidate_sha256": "b19967088253536a4941b068ae9d5eeec02c9833c0735fa3aced17569e5103fb",
-  "source_manifest_sha256": "b81a7e93d26bac466828e28865ecc323d9af166eb98563265c9829a31ef92377",
-  "source_archive_sha256": "52f668866366e949b1a9aee016acea040e0847e72cd7534469e16e7c185653c7",
-  "config_sha256": "9fcce31369dc67bae222a86ad5a147f074bbc258908aee31df6b40ae2cbffe77",
-  "controller_sha256": "1df87ae276257b4fbd90620adfbff4d6897948d481697e9ed61300f997b22fc1",
+  "source_manifest_sha256": "11df4676530bec09bda4e5dddb22639799a0c658237bbd8aa8f7f9eeb5d000f3",
+  "source_archive_sha256": "c31088a91171d1529c3a4da75031a1cb55094d34a0cb95cd55c6ab07f68c8355",
+  "config_sha256": "e04a4628e73e6eaa69be59e1814ce5c2978bd6440f6436be220edae745077537",
+  "controller_sha256": "c614945235cfd1e3a3ee104beed3011d47650ce52234db408a91113bf6eab77c",
   "research_context": [
     {
       "path": "skills/gemma4-developer-agent/SKILL.md",
@@ -55,7 +55,7 @@
     },
     {
       "path": "src/gemma4_agent/training/README.md",
-      "sha256": "3ed67a24e24d8a68b86cbef40134710b4d84f00aba71414ffbda064d8899fda7",
+      "sha256": "fedaaf87f296030ab76a6dc8c8841a1dfdc94d3847e0772debebd36b96c5c88d",
       "purpose": "Training, execution, feedback and registration contract"
     }
   ],
@@ -161,7 +161,8 @@
     "optimizer_retention": "latest completed state, every adapter and hash receipt retained",
     "capture_storage": "lossless gzip",
     "validation_every_optimizer_updates": 32,
-    "no_old_rollout_or_gold_input": true
+    "no_old_rollout_or_gold_input": true,
+    "summary_mask": "Auxiliary same-policy context summaries are context-only; actor-only objective, not the full joint gradient through summarization"
   },
   "search_budget": {
     "fresh_training_attempts": 7008,
@@ -174,7 +175,10 @@
   },
   "prelaunch_gate": {
     "path": ".runtime/diagnostics/andrey-rl/20261101-native-rl-smoke-v4/completed.json",
-    "required": "Up to24 fresh source-only-selected train tasks/four attempts, no infra, one genuine four-rank update, exact captures and successful reload. Prior32 uniform-reward attempts retained, no resampling old tasks or fake labels."
+    "required": "Up to24 fresh source-only-selected train tasks/four attempts, no infra, one genuine four-rank update, exact captures and successful reload. Prior32 uniform-reward attempts retained, no resampling old tasks or fake labels.",
+    "capacity_path": ".runtime/diagnostics/andrey-rl/20261101-context32k-proof-v1/completed.json",
+    "capacity_required": "Two synthetic32768-token forward/backward fixture rows; at least4GiB allocated-memory headroom; no research data or initialization",
+    "proof_composition": "Native four-rank score/update/reload uses source9; source10 changes only stable evaluation of the same capped weight and proves ordinary-range value/gradient equality with56Linux CPU tests plus32kCUDA capacity fixture."
   },
   "selection_rule": "Compare each complete fixed159-task development evaluation to the contemporaneous RFT baseline. Keep all checkpoint exports. No promotion, gain claim, resubmission or expansion from training reward/loss alone.",
   "stop_conditions": [
@@ -188,16 +192,24 @@
     "Capped token importance correction is biased, not exact trajectory correction",
     "One full-batch step starts at ratio1, so PPO clipping is inactive",
     "TUNE159 is adaptively used development feedback, not blind generalization",
-    "Sampling and method differ from405; no isolated attribution or paired RNG"
+    "Sampling and method differ from405; no isolated attribution or paired RNG",
+    "Auxiliary summaries use the same served adapter but are observation-masked; this is actor-only RL, not a full joint-policy gradient through the summarizer"
   ],
   "registered_at_utc": "2026-11-01T08:43:32.499250+00:00",
   "operational_job": ".runtime/diagnostics/andrey-rl/20261101-exact-online-v1",
-  "registration_revision": 2,
-  "revised_at_utc": "2026-11-01T09:04:36.188402+00:00",
+  "registration_revision": 3,
+  "revised_at_utc": "2026-11-01T10:00:27.468279+00:00",
   "pre_entry_revision": {
-    "previous_registration_sha256": "06c39f087c75056a45ee0fa143794512ff5a9f80cd0eb6d122fffa537c763310",
-    "preserved_node_path": ".runtime/diagnostics/andrey-rl/20261101-exact-online-v1/registration-superseded-v1.json",
-    "reason": "Unique collection directories after valid zero-variance batch; new technical cohort exercises genuine mixed-reward update",
-    "research_entry_before_revision": false
-  }
+    "previous_registration_sha256": "61d64f03f435a5a675e5798e4ccf9513d41020e96d086acd0274b2c9db15fd71",
+    "preserved_node_path": ".runtime/diagnostics/andrey-rl/20261101-exact-online-v1/registration-superseded-v2.json",
+    "reason": "Stable log-domain evaluation of unchanged capped importance formula,56CPU controls and ordinary-range value/gradient equivalence; add bounded32k CUDA capacity check before full entry.",
+    "research_entry_before_revision": false,
+    "earlier_revision": {
+      "previous_registration_sha256": "06c39f087c75056a45ee0fa143794512ff5a9f80cd0eb6d122fffa537c763310",
+      "preserved_node_path": ".runtime/diagnostics/andrey-rl/20261101-exact-online-v1/registration-superseded-v1.json",
+      "reason": "Unique collection directories after valid zero-variance batch; new technical cohort exercises genuine mixed-reward update",
+      "research_entry_before_revision": false
+    }
+  },
+  "capacity_controller_sha256": "2f6be3d027b5e257e4e247aae838b1f2a6b40d6c5a24823b76bcc270d7561686"
 }

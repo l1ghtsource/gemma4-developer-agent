@@ -41,11 +41,16 @@ def main():
     assert hashlib.sha256(config_path.read_bytes()).hexdigest() == registration['config_sha256']
     config = json.loads(config_path.read_text())
     assert config['research_registered'] and config['gpus'] == [4,5,6,7]
+    assert shutil.disk_usage(ROOT.parent).free >= 80 * 2**30
+    capacity = json.loads((ROOT / '.runtime/diagnostics/andrey-rl/20261101-context32k-proof-v1/completed.json').read_text())
+    assert capacity['maximum_context'] == 32768 and capacity['headroom_bytes'] >= 4 * 2**30
+    cpu = json.loads((Path(config['project_root']).parent / 'cpu-exit.json').read_text())
+    assert cpu['returncode'] == 0
     os.environ.update(json.loads(Path(config['environment']).read_text()))
     import tempfile
     tempfile.tempdir = None
     assert Path(tempfile.gettempdir()).resolve().is_relative_to(ROOT.parent)
-    source_manifest = Path(config['project_root']).parent / 'exact-rl-source-v9.json'
+    source_manifest = Path(config['project_root']).parent / 'exact-rl-source-v10.json'
     assert hashlib.sha256(source_manifest.read_bytes()).hexdigest() == registration['source_manifest_sha256']
     for path, expected in json.loads(source_manifest.read_text())['files'].items():
         assert hashlib.sha256((Path(config['project_root']) / path).read_bytes()).hexdigest() == expected

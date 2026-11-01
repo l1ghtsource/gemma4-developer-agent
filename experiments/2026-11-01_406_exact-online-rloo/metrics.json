@@ -1,11 +1,21 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-11-01_406_exact-online-rloo",
-  "status": "planned_pending_native_smoke",
+  "status": "ready_after_native_and_capacity_gates",
   "started_at_utc": null,
   "completed_at_utc": null,
   "rft_tune159": null,
   "rl_tune159": null,
   "optimizer_steps": null,
-  "quality_gain_demonstrated": false
+  "quality_gain_demonstrated": false,
+  "technical_gate": {
+    "native_attempts": 96,
+    "pass": 39,
+    "fail": 57,
+    "infrastructure": 0,
+    "four_rank_updates": 1,
+    "linux_new_tests": 56,
+    "max_context_capacity": 32768,
+    "research_quality_claim": false
+  }
 }

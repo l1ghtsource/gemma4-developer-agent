@@ -5,12 +5,15 @@
 Train a fresh candidate from the original RFT pi1 on Andrey's unchanged1752 training
 tasks, retaining his113 RFT exclusions and TUNE159 development validation. The
 human explicitly authorized launch after the bounded NativeSandbox integration gate.
-The complete frozen plan is in [run.json](run.json). Pre-entry revision2 retains
+The complete frozen plan is in [run.json](run.json). Pre-entry revisions2–3 retain
 the first planned registration/configuration with hashes on the node. It fixes
 collection result identity when a zero-variance batch leaves policy weights unchanged.
 The initial32 native attempts had uniform outcomes within every task, so their
 correct RLOO gradient was zero; they are preserved as technical observations. The
 optimizer gate uses a new source-only seeded cohort rather than relabeling outcomes.
+Revision3 evaluates the same capped weight stably in log space, retaining ordinary-range
+value/gradient equality, and adds a synthetic32k CUDA capacity check. Its weights
+never initialize the research run.
 
 This bundles exact sampled IDs/behavior probabilities, capped token importance
 correction, fixed-length raw RLOO and fresh collection after each optimizer step.
@@ -39,10 +42,17 @@ not the historical405 baseline. TUNE159 is adaptive development feedback, not bl
 transfer. Judge complete all-task solve counts, regressions, costs and infrastructure
 outcomes. Capped token correction is an explicit approximation; clipping is inactive
 at the initial ratio1 of the single full-batch update. Training loss/reward is not
-a quality result. No Kaggle submission or data expansion is automatic.
+a quality result. Auxiliary context-summary generations remain observation-masked
+although they share the served adapter; this is an actor-only objective rather than
+a full joint gradient through summarization. No Kaggle submission or data expansion
+is automatic.
 
 ## Results
 
-Planned; native integration gate and actual entry are still pending. Metrics remain
-null until observed. Sources/configuration and exact ID lists are in `config/` and
+Native integration passed:96 attempts,39pass/57fail, no infrastructure outcomes;
+one genuine four-rank update exported/reloaded a single rank16 LoRA. Independent
+exact-token/mask auditing and56 Linux CPU tests passed. A separate synthetic32k
+forward/backward capacity check passed with more than4GiB allocated-memory headroom.
+These are technical proofs, not an RL quality gain. Research entry is pending and
+quality metrics remain null until observed. Sources/configuration and exact ID lists are in `config/` and
 `splits/`; full native journals and checkpoints stay in the registered node job.
