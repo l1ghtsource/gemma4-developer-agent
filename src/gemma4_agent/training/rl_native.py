@@ -1,4 +1,5 @@
 import gzip
+import hashlib
 import importlib
 import json
 import os
@@ -33,8 +34,6 @@ class NativeRL:
         if config["gpus"] != [4, 5, 6, 7]:
             raise ValueError("Only the user-allocated GPUs4-7 may be used")
         self.plan = json.loads(Path(config["native_plan"]).read_text())
-        import hashlib
-
         if (
             hashlib.sha256(Path(config["native_plan"]).read_bytes()).hexdigest()
             != config["native_plan_sha256"]
@@ -273,6 +272,7 @@ class NativeRL:
         if self.actor is None or self.policy != checkpoint_digest(checkpoint):
             raise ValueError("Collector is not serving the current checkpoint")
         output.mkdir()
+        collection = hashlib.sha256(str(output.resolve()).encode()).hexdigest()[:12]
         for number, port in enumerate(self.config["proxy_ports"]):
             proxy = capture_server(
                 "127.0.0.1",
@@ -318,7 +318,7 @@ class NativeRL:
             taskfile = output / f"{group_name}.jsonl"
             taskfile.write_text("".join(json.dumps(row) + "\n" for row in rows))
             names = [
-                f"{self.actor.name}-{group_name}-k{k}"
+                f"{self.actor.name}-{collection}-{group_name}-k{k}"
                 for k in range(self.config.get("group_size", 4))
             ]
             specs = [f"{self.actor}={name}" for name in names]
