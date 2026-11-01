@@ -1,7 +1,7 @@
 {
   "schema": "exact_native_rl_v1",
   "workspace": "/data/projects/ryzhichkin",
-  "project_root": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261101-exact-rl-proof-v7/source",
+  "project_root": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261101-exact-rl-proof-v9/source",
   "native_runtime": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261101-exact-online-v1/runtime-job/native",
   "native_source": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261101-exact-online-v1/runtime-job/native-source.json",
   "native_source_sha256": "032e86a3db67be21ade44ef17474fa931a06950bad8e8edfe1a6e61889d9743b",

@@ -31,6 +31,7 @@ are retained as no-update observations, not bad-task labels. Oversized exact tur
 are refused before model loading; no evidence is truncated.
 Zero-advantage groups stay in the fixed episode denominator even when their zero
 gradient does not require a forward pass; filtering cannot rescale the other groups.
+Each collection owns distinct native result paths even when the policy is unchanged.
 
 `rl_objective.py` implements decoupled token-TIS PPO. Its PPO ratio uses current versus
 frozen pre-update training scores. A separate detached ratio of pre-update training

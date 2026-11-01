@@ -25,13 +25,13 @@
   "schedule_seed": 20261101,
   "model": "gemma-4-31b-it-qat-w4a16-ct",
   "model_revision": "Exact scored QAT files pinned in config/base-source.json; Andrey read-only assets",
-  "git_commit": "48886ce40d24897c7027e309ee131eb5819f715f",
+  "git_commit": "a5cfc6e4b3e46955b91501a489c79a9ed2760645",
   "dirty_diff_sha256": null,
   "candidate_sha256": "b19967088253536a4941b068ae9d5eeec02c9833c0735fa3aced17569e5103fb",
-  "source_manifest_sha256": "aaf3c97b132a50c91e6069815daa583194b20680efd407d2cb04ac47a3b2e536",
-  "source_archive_sha256": "5914bd0d62fcf4cef94449b255c92baea0838b2dfb94fdbd031144f0dd93d08a",
-  "config_sha256": "be3735dc087ff0d867ad4ccc538dde6acc2dd95249e7a8f92a202c355d31b641",
-  "controller_sha256": "d8b96ecc4afc3525342e9bfcb400caba0127e5a806184b26a808eaec5588b5dd",
+  "source_manifest_sha256": "b81a7e93d26bac466828e28865ecc323d9af166eb98563265c9829a31ef92377",
+  "source_archive_sha256": "52f668866366e949b1a9aee016acea040e0847e72cd7534469e16e7c185653c7",
+  "config_sha256": "9fcce31369dc67bae222a86ad5a147f074bbc258908aee31df6b40ae2cbffe77",
+  "controller_sha256": "1df87ae276257b4fbd90620adfbff4d6897948d481697e9ed61300f997b22fc1",
   "research_context": [
     {
       "path": "skills/gemma4-developer-agent/SKILL.md",
@@ -173,8 +173,8 @@
     "inherited_port_down_handling": "Original native pool health recovery is unchanged; preserve all attempts and costs"
   },
   "prelaunch_gate": {
-    "path": ".runtime/diagnostics/andrey-rl/20261101-native-rl-smoke-v3/completed.json",
-    "required": "Eight train tasks/four attempts, no infra, one genuine four-rank update, exact captures and successful reload; no quality gain claim"
+    "path": ".runtime/diagnostics/andrey-rl/20261101-native-rl-smoke-v4/completed.json",
+    "required": "Up to24 fresh source-only-selected train tasks/four attempts, no infra, one genuine four-rank update, exact captures and successful reload. Prior32 uniform-reward attempts retained, no resampling old tasks or fake labels."
   },
   "selection_rule": "Compare each complete fixed159-task development evaluation to the contemporaneous RFT baseline. Keep all checkpoint exports. No promotion, gain claim, resubmission or expansion from training reward/loss alone.",
   "stop_conditions": [
@@ -191,5 +191,13 @@
     "Sampling and method differ from405; no isolated attribution or paired RNG"
   ],
   "registered_at_utc": "2026-11-01T08:43:32.499250+00:00",
-  "operational_job": ".runtime/diagnostics/andrey-rl/20261101-exact-online-v1"
+  "operational_job": ".runtime/diagnostics/andrey-rl/20261101-exact-online-v1",
+  "registration_revision": 2,
+  "revised_at_utc": "2026-11-01T09:04:36.188402+00:00",
+  "pre_entry_revision": {
+    "previous_registration_sha256": "06c39f087c75056a45ee0fa143794512ff5a9f80cd0eb6d122fffa537c763310",
+    "preserved_node_path": ".runtime/diagnostics/andrey-rl/20261101-exact-online-v1/registration-superseded-v1.json",
+    "reason": "Unique collection directories after valid zero-variance batch; new technical cohort exercises genuine mixed-reward update",
+    "research_entry_before_revision": false
+  }
 }

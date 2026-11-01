@@ -5,7 +5,12 @@
 Train a fresh candidate from the original RFT pi1 on Andrey's unchanged1752 training
 tasks, retaining his113 RFT exclusions and TUNE159 development validation. The
 human explicitly authorized launch after the bounded NativeSandbox integration gate.
-The complete frozen plan is in [run.json](run.json).
+The complete frozen plan is in [run.json](run.json). Pre-entry revision2 retains
+the first planned registration/configuration with hashes on the node. It fixes
+collection result identity when a zero-variance batch leaves policy weights unchanged.
+The initial32 native attempts had uniform outcomes within every task, so their
+correct RLOO gradient was zero; they are preserved as technical observations. The
+optimizer gate uses a new source-only seeded cohort rather than relabeling outcomes.
 
 This bundles exact sampled IDs/behavior probabilities, capped token importance
 correction, fixed-length raw RLOO and fresh collection after each optimizer step.

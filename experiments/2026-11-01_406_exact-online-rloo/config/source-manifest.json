@@ -15,7 +15,7 @@
     "src/gemma4_agent/training/rl_artifacts.py": "e1948cfe3b9beb15b1f065c4d7c5dd44517f863329727555653e181ea457b8a3",
     "src/gemma4_agent/training/rl_batch.py": "7b5e90e8120d5b55a7f73d816584d01e5ef287712678a6153550392f5defaab6",
     "src/gemma4_agent/training/rl_capture.py": "90b674a58a94498df98f8d1f4c27af287aa812bc0291d3eae1469625fb708884",
-    "src/gemma4_agent/training/rl_native.py": "469f0975c6387c0deb5d98580781be7ed8e5cf0058a85b0162e8ee5008609967",
+    "src/gemma4_agent/training/rl_native.py": "8eeb1fd5f387c972bbf7a8ebd0693e1ff78ea75b3c3970123212be110e236636",
     "src/gemma4_agent/training/rl_objective.py": "07b4e2d23263776de9a3f3e68e852903c60bd576dc76cdaf1fe5d9fc71f70776",
     "src/gemma4_agent/training/rl_online.py": "f36a66a863269c3d4bce2a49d1aca936f1fd2ae0487217b2316734588ca8ec03",
     "src/gemma4_agent/training/rl_pool.py": "b9dc4e0df0bb549e672872a1aa7a09afdbf3d5e6bac981dfc90cc45ff62f4057",
@@ -31,6 +31,7 @@
     "tests/training/test_on_policy.py": "ee6c36e49aba230dd56f47a71200cd78d32635f29bfdc7a01d5ebf2176e6995c",
     "tests/training/test_rl_artifacts.py": "0dbe02afbef409f8868e05030827499d3dee4bc5e3c930add8c43d7390e66d47",
     "tests/training/test_rl_capture.py": "d2158fafc2729ebbb04771949b2a6006c1aa288e9921828f0e55cb22ed143118",
+    "tests/training/test_rl_native_collections.py": "d5fa0124dc0d5ac7308bb33f568f551b5a1c6c4c8e5a24c13e04955286b8e8b3",
     "tests/training/test_rl_objective.py": "8d4dc1c39728cc64cea11a4d270d55d61c2e372828389de0a6d7ed2fddd7cb19",
     "tests/training/test_rl_online.py": "767037dd21e8c4ee8a0972e85b75cc923ecf380cbc8679954d4b275450ab46e4",
     "tests/training/test_rl_pool.py": "2ac9447502c1529503453216b06d576bad0d0ab778c0ad7eddc45b0bd997654e",
@@ -39,10 +40,6 @@
     "tests/training/test_storage.py": "ffb5fa9bf460e6736e927e2ae508517e0eda254c1130c14e2194abc9ce1ff036",
     "uv.lock": "9cf23dc27972ec75a990e4378bdaf712ed5fb06a1a3c38887b595aa792f910be"
   },
-  "parent_source": "exact-rl-source-v6",
-  "changes": [
-    "src/gemma4_agent/training/rl_native.py",
-    "src/gemma4_agent/training/rl_prepare.py"
-  ],
-  "reason": "Expose separate node-wide evaluator ceiling while keeping24 own workers; foreign pools remain untouched."
+  "parent_source": "exact-rl-source-v8",
+  "change": "Immutable local policy identity in regression fixture; final ty pass before model/native entry. Production source byte-equal to v8."
 }
