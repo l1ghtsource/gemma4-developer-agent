@@ -56,5 +56,8 @@ forward/backward capacity check passed with more than4GiB allocated-memory headr
 These are technical proofs, not an RL quality gain. The full owner entered once at
 2026-11-01T10:12:59.779787Z, PID2116836/start109741456, under revision3. It begins
 with the contemporaneous RFT baseline, followed automatically by fresh online RL.
-Quality metrics remain null until observed. Sources/configuration and exact ID lists are in `config/` and
+The first validation after32 actual updates solved53/159, versus the contemporaneous
+original RFT baseline51/159. This single stochastic development draw does not establish
+a quality gain. The human explicitly requested exploratory Kaggle submission of this
+checkpoint on2026-11-02; the ongoing training continues independently. Sources/configuration and exact ID lists are in `config/` and
 `splits/`; full native journals and checkpoints stay in the registered node job.

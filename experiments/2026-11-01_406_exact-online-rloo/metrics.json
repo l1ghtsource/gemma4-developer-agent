@@ -4,8 +4,19 @@
   "status": "running",
   "started_at_utc": "2026-11-01T10:12:59.779787+00:00",
   "completed_at_utc": null,
-  "rft_tune159": null,
-  "rl_tune159": null,
+  "rft_tune159": {
+    "solved": 51,
+    "total": 159,
+    "checkpoint_sha256": "b19967088253536a4941b068ae9d5eeec02c9833c0735fa3aced17569e5103fb"
+  },
+  "rl_tune159": {
+    "solved": 53,
+    "total": 159,
+    "optimizer_steps": 32,
+    "checkpoint_sha256": "2fe0aa4d8b0e27b792fbbd99b5839a94ef4842b9bfe00876148be40ea4cc990a",
+    "same_validation_ids": true,
+    "single_stochastic_development_draw": true
+  },
   "optimizer_steps": null,
   "quality_gain_demonstrated": false,
   "technical_gate": {
@@ -18,7 +29,7 @@
     "max_context_capacity": 32768,
     "research_quality_claim": false
   },
-  "current_phase": "baseline_then_fresh_online_rl",
+  "current_phase": "fresh_online_rl_after_first_validation",
   "owner_pid": 2116836,
   "owner_start_ticks": "109741456",
   "registration_sha256": "6093065ede8fad61cb4ebcc8ba377ba53c506814f39d63f959545e780a9d19c8"
