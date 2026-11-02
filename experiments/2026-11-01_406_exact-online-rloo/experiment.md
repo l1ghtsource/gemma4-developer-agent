@@ -61,3 +61,12 @@ original RFT baseline51/159. This single stochastic development draw does not es
 a quality gain. The human explicitly requested exploratory Kaggle submission of this
 checkpoint on2026-11-02; the ongoing training continues independently. Sources/configuration and exact ID lists are in `config/` and
 `splits/`; full native journals and checkpoints stay in the registered node job.
+
+The user-requested step32 checkpoint submission was accepted once on2026-11-02:
+Kaggle57917388, notebook `l1ghtsource/gemma4-rl406-step32-submit` version1,
+checkpoint `2fe0aa4d8b0e27b792fbbd99b5839a94ef4842b9bfe00876148be40ea4cc990a`.
+The exact validated actor files compiled under the official environment and all
+archive hashes passed in the private Kaggle notebook. The package preserves its
+validated YAML; equivalence to native neutral server generation defaults is not
+established for the Kaggle scorer. This exploratory submission does not stop the
+main RL run or establish a gain. Submission status and score are in metrics.json.

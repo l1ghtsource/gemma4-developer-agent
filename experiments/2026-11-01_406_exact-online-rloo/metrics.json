@@ -32,5 +32,20 @@
   "current_phase": "fresh_online_rl_after_first_validation",
   "owner_pid": 2116836,
   "owner_start_ticks": "109741456",
-  "registration_sha256": "6093065ede8fad61cb4ebcc8ba377ba53c506814f39d63f959545e780a9d19c8"
+  "registration_sha256": "6093065ede8fad61cb4ebcc8ba377ba53c506814f39d63f959545e780a9d19c8",
+  "exploratory_kaggle_submission": {
+    "at_utc": "2026-11-02T18:08:39.678407+00:00",
+    "submission_id": 57917388,
+    "status": "SubmissionStatus.PENDING",
+    "kernel": "l1ghtsource/gemma4-rl406-step32-submit",
+    "kernel_version": 1,
+    "private_dataset": "l1ghtsource/gemma4-rl406-step32-submission",
+    "checkpoint_sha256": "2fe0aa4d8b0e27b792fbbd99b5839a94ef4842b9bfe00876148be40ea4cc990a",
+    "optimizer_steps": 32,
+    "tune159_solved": 53,
+    "submission_zip_sha256": "5c81929ceb22b932c3bca3f2a461bb032e966de7f94f44ae88e7c4f3318117c7",
+    "kaggle_output_provenance_matches_local": true,
+    "submission_calls": 1,
+    "public_score": ""
+  }
 }
