@@ -33,19 +33,50 @@
   "owner_pid": 2116836,
   "owner_start_ticks": "109741456",
   "registration_sha256": "6093065ede8fad61cb4ebcc8ba377ba53c506814f39d63f959545e780a9d19c8",
-  "exploratory_kaggle_submission": {
-    "at_utc": "2026-11-02T18:08:39.678407+00:00",
-    "submission_id": 57917388,
-    "status": "SubmissionStatus.PENDING",
-    "kernel": "l1ghtsource/gemma4-rl406-step32-submit",
-    "kernel_version": 1,
-    "private_dataset": "l1ghtsource/gemma4-rl406-step32-submission",
-    "checkpoint_sha256": "2fe0aa4d8b0e27b792fbbd99b5839a94ef4842b9bfe00876148be40ea4cc990a",
-    "optimizer_steps": 32,
-    "tune159_solved": 53,
-    "submission_zip_sha256": "5c81929ceb22b932c3bca3f2a461bb032e966de7f94f44ae88e7c4f3318117c7",
-    "kaggle_output_provenance_matches_local": true,
-    "submission_calls": 1,
-    "public_score": ""
-  }
+  "rl_tune159_step64": {
+    "solved": 56,
+    "total": 159,
+    "optimizer_steps": 64,
+    "checkpoint_sha256": "7e220655554e5ad47576b2c95070b9c3a5b46394a90341cc0a5aa884c82bddc5",
+    "same_validation_ids": true,
+    "single_stochastic_development_draw": true
+  },
+  "exploratory_kaggle_submissions": [
+    {
+      "at_utc": "2026-11-02T18:08:39.678407+00:00",
+      "submission_id": 57917388,
+      "status": "SubmissionStatus.PENDING",
+      "kernel": "l1ghtsource/gemma4-rl406-step32-submit",
+      "kernel_version": 1,
+      "private_dataset": "l1ghtsource/gemma4-rl406-step32-submission",
+      "checkpoint_sha256": "2fe0aa4d8b0e27b792fbbd99b5839a94ef4842b9bfe00876148be40ea4cc990a",
+      "optimizer_steps": 32,
+      "tune159_solved": 53,
+      "submission_zip_sha256": "5c81929ceb22b932c3bca3f2a461bb032e966de7f94f44ae88e7c4f3318117c7",
+      "kaggle_output_provenance_matches_local": true,
+      "submission_calls": 1,
+      "public_score": ""
+    },
+    {
+      "at_utc": "2026-11-03T12:03:43.612273+00:00",
+      "submission_id": null,
+      "status": "blocked_by_team_pending_submission_limit",
+      "kernel": "l1ghtsource/gemma4-rl406-step64-submit",
+      "kernel_version": 1,
+      "private_dataset": "l1ghtsource/gemma4-rl406-step64-submission",
+      "checkpoint_sha256": "7e220655554e5ad47576b2c95070b9c3a5b46394a90341cc0a5aa884c82bddc5",
+      "optimizer_steps": 64,
+      "tune159_solved": 56,
+      "submission_zip_sha256": "17661644bce9c69b7aba9e9ffe7112ab9b11066cecfe6196e00624571e2c677f",
+      "compile_passed": true,
+      "kaggle_output_provenance_matches_local": true,
+      "submission_calls": 2,
+      "http_status": 400,
+      "kaggle_error_message": "Submission not allowed:  Your team already has 1 pending submissions; please wait for one to finish scoring.",
+      "blocking_pending_submission_id": 57917388,
+      "public_score": null,
+      "accepted": false,
+      "automatic_retry_scheduled": false
+    }
+  ]
 }

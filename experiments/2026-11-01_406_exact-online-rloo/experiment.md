@@ -70,3 +70,13 @@ archive hashes passed in the private Kaggle notebook. The package preserves its
 validated YAML; equivalence to native neutral server generation defaults is not
 established for the Kaggle scorer. This exploratory submission does not stop the
 main RL run or establish a gain. Submission status and score are in metrics.json.
+
+The second validation after64 updates solved56/159. On2026-11-03 the human requested
+submission of that checkpoint, `7e220655554e5ad47576b2c95070b9c3a5b46394a90341cc0a5aa884c82bddc5`.
+The six-file package compiled and passed every content hash in Kaggle notebook
+`l1ghtsource/gemma4-rl406-step64-submit` version1. Two submission calls returned
+HTTP400 without creating a new submission. The second response explicitly states
+that the team already has one pending submission and must wait for scoring to finish.
+The daily submission slot was available; the blocker is pending step32 submission57917388.
+The step64 package is ready, but its submission remains unaccepted; no automatic
+retry is scheduled. The ongoing RL training is unaffected.
