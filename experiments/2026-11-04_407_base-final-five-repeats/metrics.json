@@ -8,6 +8,10 @@
   "comparison": null,
   "owner_pid": 1662381,
   "owner_start_ticks": "135264816",
-  "current_phase": "serving_warmup",
-  "registration_sha256": "b0c4d815dfb4c490a0bea8a69fe49a12d4aaa9f7b26f73ee09f21f2291d0d86d"
+  "current_phase": "evaluating_replicate_0",
+  "registration_sha256": "b0c4d815dfb4c490a0bea8a69fe49a12d4aaa9f7b26f73ee09f21f2291d0d86d",
+  "first_native_manifest_roles": {
+    "base": "none",
+    "rft_rl": "adapter"
+  }
 }
