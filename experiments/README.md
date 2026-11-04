@@ -463,4 +463,4 @@ Local-final blindness remains qualified; independent external_blind confirmation
 
 [406](2026-11-01_406_exact-online-rloo/experiment.md): exact-token online RLOO training and validation closed; scientific closure audit pending; last checkpoint package prepared for manual Kaggle submission.
 
-[407](2026-11-04_407_base-final-five-repeats/experiment.md): registered five fresh TUNE159 repeats per arm, original no-LoRA Gemma versus fixed final RL406;1590 attempts, nested95% intervals; not launched.
+[407](2026-11-04_407_base-final-five-repeats/experiment.md): running five fresh TUNE159 repeats per arm, original no-LoRA Gemma versus fixed final RL406;1590 attempts, nested95% intervals; entered2026-11-04T09:07:09Z.

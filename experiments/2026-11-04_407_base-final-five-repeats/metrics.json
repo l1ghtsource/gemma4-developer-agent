@@ -1,9 +1,13 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-11-04_407_base-final-five-repeats",
-  "status": "planned",
+  "status": "running",
   "incomplete": true,
-  "started_at_utc": null,
+  "started_at_utc": "2026-11-04T09:07:09.736014+00:00",
   "completed_at_utc": null,
-  "comparison": null
+  "comparison": null,
+  "owner_pid": 1662381,
+  "owner_start_ticks": "135264816",
+  "current_phase": "serving_warmup",
+  "registration_sha256": "b0c4d815dfb4c490a0bea8a69fe49a12d4aaa9f7b26f73ee09f21f2291d0d86d"
 }

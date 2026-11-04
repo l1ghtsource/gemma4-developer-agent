@@ -108,6 +108,12 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+Current human instruction,2026-11-04: compare original no-LoRA Gemma with the last
+RFT+RL checkpoint in five fresh repeats each on the unchanged Andrey TUNE159.
+[Experiment407](../../experiments/2026-11-04_407_base-final-five-repeats/experiment.md)
+records the matched native protocol and nested confidence intervals. Further
+competition submissions remain stopped; this is evaluation, not new training.
+
 Current human instruction,2026-11-04: prepare the last completed RL406 checkpoint
 for the human to submit manually on Kaggle. Training and final TUNE159 validation
 are closed; the scientific closure audit remains pending. Use the final checkpoint,

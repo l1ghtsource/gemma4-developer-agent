@@ -25,4 +25,6 @@ This adaptively used development set does not establish blind generalization.
 Local4012 tests passed with16 skips. New statistical tests cover known intervals,
 complete denominators, missing/duplicate/changed records and independent-arm RNG.
 A Linux synthetic statistics control and no-adapter manifest check passed without
-model or task execution. Research entry is pending; results remain null.
+model or task execution. The owner entered once2026-11-04T09:07:09.736014Z, PID1662381/start135264816.
+Initial base-weight identity preflight passed; serving warmup began. Results remain
+null until all planned observations close.
