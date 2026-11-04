@@ -1,0 +1,32 @@
+{
+  "at_utc": "2026-11-04T14:32:19.857776+00:00",
+  "native_result_files_checked": 10,
+  "complete_observations": 1590,
+  "native_and_exported_verdicts_agree": true,
+  "source_config_actor_roles_and_common_limits_agree": true,
+  "counts": {
+    "base": [
+      54,
+      50,
+      53,
+      50,
+      55
+    ],
+    "rft_rl": [
+      52,
+      56,
+      55,
+      53,
+      56
+    ]
+  },
+  "nonempty_native_error_fields": {
+    "base": 72,
+    "rft_rl": 67
+  },
+  "comparison_sha256": "30a35d55012d6128de0e3b1d2351869c4b0119ed7df62aeba9d5e21d5a584719",
+  "per_task_sha256": "c3399847c7ce9ec6f346e94b9b67ed5fb1652c3010deaef3c2a8314d86a922a0",
+  "statistical_intervals": "Preregistered nested bootstrap producer report, source pinned; not independent execution or new-task proof",
+  "cost_audit_complete": false,
+  "model_task_calls": 0
+}
