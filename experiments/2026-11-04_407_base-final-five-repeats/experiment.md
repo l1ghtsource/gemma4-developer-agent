@@ -27,5 +27,26 @@ complete denominators, missing/duplicate/changed records and independent-arm RNG
 A Linux synthetic statistics control and no-adapter manifest check passed without
 model or task execution. The owner entered once2026-11-04T09:07:09.736014Z, PID1662381/start135264816.
 Initial base-weight identity preflight passed; serving warmup completed and the first
-native pool created both manifests with the required roles none/adapter. Results
-remain null until all planned observations close.
+native pool created both manifests with the required roles none/adapter. All observations have now closed; the completed results follow below.
+
+## Results
+
+All1590 observations closed2026-11-04T13:07:19.715074Z, about4hours after entry.
+Base solved54,50,53,50,55 out of159; the final RFT+RL solved52,56,55,53,56.
+Mean pass@1 was32.96% for base (95% interval26.04–39.87%) and34.21% for final
+(27.30–41.26%). The paired-task difference was+1.26 percentage points, with95%
+interval−1.51 to+4.03 percentage points. The interval includes0: the point estimate
+is positive but this comparison does not establish an advantage. These are the
+preregistered nested bootstrap intervals, not independent795-task estimates.
+
+The outcome audit verified all ten native result files against the1590 exported
+verdicts, frozen metadata/source/configuration, both model roles and common limits.
+All139 nonempty native error fields were ordinary declared budget failures:
+base69session timeouts,2tool budgets,1turn budget; final65session timeouts and2tool
+budgets. They remain non-successes in the planned denominator. No outcome was
+retried or removed. Scientific cost auditing remains pending; the outcome audit did
+not execute models or task programs and does not certify independent task correctness.
+No competition submission or additional training followed from this comparison.
+
+Full results and unit definitions are in [metrics.json](metrics.json),
+[per_task.jsonl](per_task.jsonl) and [the audit](artifacts/outcome-audit.json).

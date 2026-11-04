@@ -1,17 +1,128 @@
 {
   "schema_version": "experiment_v2",
   "exp_id": "2026-11-04_407_base-final-five-repeats",
-  "status": "running",
-  "incomplete": true,
+  "status": "done",
+  "incomplete": false,
   "started_at_utc": "2026-11-04T09:07:09.736014+00:00",
-  "completed_at_utc": null,
-  "comparison": null,
+  "completed_at_utc": "2026-11-04T13:07:19.715074+00:00",
+  "comparison": {
+    "n_tasks": 159,
+    "repeats_per_arm": 5,
+    "n_observations": 1590,
+    "repository_base_commit_clusters": 159,
+    "arms": {
+      "base": {
+        "passes_by_replicate": [
+          54,
+          50,
+          53,
+          50,
+          55
+        ],
+        "pass_at_1_by_replicate": [
+          0.33962264150943394,
+          0.31446540880503143,
+          0.3333333333333333,
+          0.31446540880503143,
+          0.34591194968553457
+        ],
+        "mean_pass_at_1": 0.32955974842767294,
+        "replicate_pass_at_1_sd": 0.014479074758768976,
+        "interval_95": [
+          0.26037735849056604,
+          0.3987421383647799
+        ]
+      },
+      "rft_rl": {
+        "passes_by_replicate": [
+          52,
+          56,
+          55,
+          53,
+          56
+        ],
+        "pass_at_1_by_replicate": [
+          0.3270440251572327,
+          0.3522012578616352,
+          0.34591194968553457,
+          0.3333333333333333,
+          0.3522012578616352
+        ],
+        "mean_pass_at_1": 0.3421383647798742,
+        "replicate_pass_at_1_sd": 0.011425095675839589,
+        "interval_95": [
+          0.2729559748427673,
+          0.4125786163522013
+        ]
+      }
+    },
+    "difference_rft_rl_minus_base": {
+      "mean_pass_at_1": 0.012578616352201255,
+      "interval_95": [
+        -0.01509433962264151,
+        0.04025157232704402
+      ]
+    },
+    "bootstrap": {
+      "seed": 20261104,
+      "replicates": 10000
+    },
+    "limitation": "Adaptive TUNE159 development tasks, not blind transfer; repetitions do not create new tasks. Nested repository/base-commit and independent-arm replicate bootstrap is finite-sample approximate; model RNG is not paired. Mean pass@1 is not pass@5."
+  },
   "owner_pid": 1662381,
   "owner_start_ticks": "135264816",
-  "current_phase": "evaluating_replicate_0",
+  "current_phase": "completed",
   "registration_sha256": "b0c4d815dfb4c490a0bea8a69fe49a12d4aaa9f7b26f73ee09f21f2291d0d86d",
   "first_native_manifest_roles": {
     "base": "none",
     "rft_rl": "adapter"
-  }
+  },
+  "outcome_audit": {
+    "at_utc": "2026-11-04T14:32:19.857776+00:00",
+    "native_result_files_checked": 10,
+    "complete_observations": 1590,
+    "native_and_exported_verdicts_agree": true,
+    "source_config_actor_roles_and_common_limits_agree": true,
+    "counts": {
+      "base": [
+        54,
+        50,
+        53,
+        50,
+        55
+      ],
+      "rft_rl": [
+        52,
+        56,
+        55,
+        53,
+        56
+      ]
+    },
+    "nonempty_native_error_fields": {
+      "base": 72,
+      "rft_rl": 67
+    },
+    "comparison_sha256": "30a35d55012d6128de0e3b1d2351869c4b0119ed7df62aeba9d5e21d5a584719",
+    "per_task_sha256": "c3399847c7ce9ec6f346e94b9b67ed5fb1652c3010deaef3c2a8314d86a922a0",
+    "statistical_intervals": "Preregistered nested bootstrap producer report, source pinned; not independent execution or new-task proof",
+    "cost_audit_complete": false,
+    "model_task_calls": 0
+  },
+  "cost_audit_complete": false,
+  "native_error_breakdown": {
+    "base": {
+      "Agent exceeded session timeout (8.0 min)": 69,
+      "Agent exceeded tool call budget (28 calls)": 2,
+      "Agent exceeded turns budget (80 turns)": 1
+    },
+    "rft_rl": {
+      "Agent exceeded session timeout (8.0 min)": 65,
+      "Agent exceeded tool call budget (28 calls)": 2
+    }
+  },
+  "decision": "inconclusive",
+  "decision_reason": "Final-minus-base95% interval includes0; the repeated evaluation does not establish an improvement",
+  "automatic_kaggle_submission": false,
+  "elapsed_wall_seconds": 14409.97906
 }
