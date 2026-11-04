@@ -78,5 +78,15 @@ The six-file package compiled and passed every content hash in Kaggle notebook
 HTTP400 without creating a new submission. The second response explicitly states
 that the team already has one pending submission and must wait for scoring to finish.
 The daily submission slot was available; the blocker is pending step32 submission57917388.
-The step64 package is ready, but its submission remains unaccepted; no automatic
-retry is scheduled. The ongoing RL training is unaffected.
+The step64 package was ready but unaccepted at that point; no automatic
+retry was scheduled. The ongoing RL training is unaffected.
+
+Training and final validation closed2026-11-04T08:12:34.092486Z after110 task batches
+and104 optimizer updates. The step96 validation solved57/159; the final step104
+validation solved56/159. The full scientific cost/mask/export and paired-quality
+audit remains pending; these saved producer results do not establish a gain.
+The step32 Kaggle submission completed with public score0.17. After its pending
+blocker cleared, the still-authorized step64 submission was accepted once as
+Kaggle57977659, before the human stop message arrived. No further submissions are
+authorized until a new direct instruction. All prior failures and receipts remain
+in the ignored diagnostics.
