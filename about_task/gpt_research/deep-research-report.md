@@ -108,6 +108,13 @@ its gate. H200 throughput alone does not establish L4 scoring fit. Check current
 
 ## Current completion status
 
+Current human instruction,2026-11-04: prepare the last completed RL406 checkpoint
+for the human to submit manually on Kaggle. Training and final TUNE159 validation
+are closed; the scientific closure audit remains pending. Use the final checkpoint,
+not development-best selection. Further assistant competition submissions are stopped.
+Package provenance and readiness belong to
+[experiment406](../../experiments/2026-11-01_406_exact-online-rloo/experiment.md).
+
 Current human instruction,2026-10-31: stop our task selection and train a new RL
 candidate from Andrey's RFT checkpoint on his training tasks, retaining his validation;
 then expand to all permitted training tasks excluding validation/protected families.
@@ -120,7 +127,8 @@ launch the corrected RL pipeline. [Experiment406](../../experiments/2026-11-01_4
 registers1752×4 fresh attempts from original pi1,16-task update batches and unchanged
 TUNE159. The real native four-rank update/reload and32k capacity gates passed. Full
 owner entered once2026-11-01T10:12:59.779787Z; the contemporaneous RFT baseline
-precedes automatic fresh online RL. Quality remains unmeasured; do not resume405.
+precedes automatic fresh online RL. Saved development results and closure status
+are recorded in experiment406; do not resume405.
 
 Current correction instruction,2026-11-01: implement the four audited RL405 fixes in
 our maintained code. Exact-token capture/encoding, explicit rollout correction,

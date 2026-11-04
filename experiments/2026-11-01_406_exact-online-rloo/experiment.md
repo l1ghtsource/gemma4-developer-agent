@@ -90,3 +90,13 @@ blocker cleared, the still-authorized step64 submission was accepted once as
 Kaggle57977659, before the human stop message arrived. No further submissions are
 authorized until a new direct instruction. All prior failures and receipts remain
 in the ignored diagnostics.
+
+On2026-11-04 the human explicitly requested preparation of the last checkpoint
+for manual submission. The step104 final checkpoint, not step96 development selection,
+was packaged from the exact final validated actor. Its private Kaggle notebook
+[`l1ghtsource/gemma4-rl406-final104-manual-submit`](https://www.kaggle.com/code/l1ghtsource/gemma4-rl406-final104-manual-submit)
+version1 completed and verified all six file hashes before producing `submission.zip`.
+No competition submission call was made for this final package; the human will submit
+manually. The initially planned notebook slug was resolved to the authoritative
+Kaggle title-derived slug without another push. Package identity and readiness
+are recorded in metrics.json.

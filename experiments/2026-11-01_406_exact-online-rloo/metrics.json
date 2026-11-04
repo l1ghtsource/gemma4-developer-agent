@@ -94,5 +94,26 @@
     "optimizer_steps": 104,
     "checkpoint_sha256": "07f2d0cbfc0606ecf7d251c07967d59fb59c66e1a56cbbaabf994d4e3f2a243a",
     "single_stochastic_development_draw": true
+  },
+  "manual_final_package": {
+    "ready_at_utc": "2026-11-04T08:41:05.344526+00:00",
+    "status": "ready_for_user_manual_submission",
+    "selection": "Last completed training checkpoint, not development selection",
+    "optimizer_steps": 104,
+    "tune159_solved": 56,
+    "tune159_total": 159,
+    "checkpoint_sha256": "07f2d0cbfc0606ecf7d251c07967d59fb59c66e1a56cbbaabf994d4e3f2a243a",
+    "archive_sha256": "0709f4f340b1e1cad7a86ece8f45d5f12f6a05ea4e60fe54e4eadc492f953db3",
+    "kernel": "l1ghtsource/gemma4-rl406-final104-manual-submit",
+    "kernel_url": "https://www.kaggle.com/code/l1ghtsource/gemma4-rl406-final104-manual-submit",
+    "kernel_version": 1,
+    "private_dataset": "l1ghtsource/gemma4-rl406-final-submission",
+    "kernel_status": "COMPLETE",
+    "kaggle_output_provenance_matches_local": true,
+    "local_archive": "submission.zip",
+    "compile_passed": true,
+    "competition_submit_calls": 0,
+    "user_will_submit_manually": true,
+    "assistant_submissions_paused": true
   }
 }
