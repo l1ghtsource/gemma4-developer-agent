@@ -1,0 +1,137 @@
+{
+  "schema_version": "experiment_v2",
+  "exp_id": "2026-11-04_407_base-final-five-repeats",
+  "parent_exp": "2026-11-01_406_exact-online-rloo",
+  "phase": "D",
+  "run_type": "evaluation",
+  "hypothesis": "Estimate mean pass@1 and uncertainty for base Gemma versus the fixed final RFT+RL checkpoint on unchanged TUNE159",
+  "single_change": "Final LoRA application; identical declarative harness, neutral generation defaults, task IDs and budgets",
+  "split_id": "andrey_l9_train_tune159_v1",
+  "eval_protocol": "dev",
+  "dataset_sha256": "671e341b01d9bcffb99f5e0448db503f235639247721156d68bb17dcb7a7b481",
+  "validation_task_file_sha256": "cf7e3704650d6a5ab0b63d1fe211eecadcda532d313147f40b73fff5f7a68165",
+  "validation_ids_sha256": "fafcd0b9643571d80f260faaa757312d3f95c903063112992e747774d150770d",
+  "task_metadata_sha256": "7bb4b631a25f1d718538aec755ccf973866289ab9b5b285f2292512a9b1e23d9",
+  "seeds": [],
+  "replicates": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "observation_key": "arm x instance_id x replicate_id",
+  "effective_http_seed": null,
+  "model_rng_paired": false,
+  "model": "gemma-4-31b-it-qat-w4a16-ct",
+  "candidate_sha256": "07f2d0cbfc0606ecf7d251c07967d59fb59c66e1a56cbbaabf994d4e3f2a243a",
+  "base_source_manifest_sha256": "2e9d8b1da73059b715e2514d4d0c05e4d7b9504129abb0df4fb323ed866f33b0",
+  "git_commit": "40ba8cefdb6787ffbcbb3e935a9e5887a10b594a",
+  "controller_sha256": "3115645d150bcd6b34a0c886d85a90961d5dd520c39e00ed1f5d9262f1c7999e",
+  "config_sha256": "8228ed2c11e53a607a87c3a8b168269bed21749732f980c5a807717df85e529f",
+  "source_manifest_sha256": "77060b03b9d3f8b801a15dc153a890f519fceb42c0fbb8ab245e141885d19c56",
+  "prepared_sha256": "492debac455c2e6751fd11f14180e3b517dc6a1dc9f6dc6caf91add8ea870739",
+  "input_sha256": {
+    "task-metadata.json": "7bb4b631a25f1d718538aec755ccf973866289ab9b5b285f2292512a9b1e23d9",
+    "task-ids.txt": "fafcd0b9643571d80f260faaa757312d3f95c903063112992e747774d150770d",
+    "actor-pins.json": "150a15eb37fbdb78199ad51caab4973abba9fe42d241c7d5af6f7c327f119199"
+  },
+  "harness": {
+    "swegemma": "0.2.10",
+    "adk_submission": "0.2.13",
+    "adk_eval_core": "0.1.0",
+    "google_adk": "1.36.1",
+    "litellm": "1.82.4",
+    "vllm": "Andrey patched0.19.1; serving executable pinned by frozen operational runtime",
+    "adk-submission": "0.2.13",
+    "adk-eval-core": "0.1.0",
+    "google-adk": "1.36.1",
+    "transformers": "5.13.1",
+    "torch": "2.14.1",
+    "peft": null,
+    "accelerate": "1.15.0"
+  },
+  "hardware": {
+    "gpu": "H200",
+    "gpu_count": 4,
+    "indices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "tp": 1,
+    "training_replicas": 4,
+    "native_workers": 24,
+    "max_total_node_evals": 96
+  },
+  "effective_config": {
+    "max_model_len": 32768,
+    "max_tool_calls": 28,
+    "max_turns": 80,
+    "max_time_minutes": 8,
+    "timeout_seconds": 240,
+    "temperature": 0.7,
+    "top_p": 1.0,
+    "top_k": -1,
+    "seed_verified_at_http": false,
+    "thinking_mode_verified": false,
+    "requested_thinking_budget": 4096,
+    "max_output_tokens": 8192,
+    "generation_config": "vllm",
+    "logprobs_mode": "processed_logprobs",
+    "no_actor_seed_override": true
+  },
+  "schedule": {
+    "replicates": 5,
+    "tasks_per_arm": 159,
+    "arms": [
+      "base",
+      "rft_rl"
+    ],
+    "total_attempts": 1590,
+    "joint_fair_pool_per_replicate": true,
+    "arm_argument_order": "base first on even replicate IDs, final first on odd IDs",
+    "fresh_observations_only": true,
+    "reuse_old_validation_draws": false,
+    "shared_serving": "Four QAT servers expose original base ID and final policy LoRA ID; base actor has no adapter and pool role must be none; final role must be adapter with the exact checkpoint hash",
+    "server_ports": [
+      9760,
+      9761,
+      9762,
+      9763
+    ]
+  },
+  "analysis": {
+    "primary": "mean pass@1 over five repeats per task; never any-success pass@5",
+    "confidence": 0.95,
+    "bootstrap_draws": 10000,
+    "bootstrap_seed": 20261104,
+    "outer_unit": "repository plus base_commit, sampled jointly across both arms",
+    "inner_unit": "replicate indices independently for each arm within sampled cluster, shared across tasks of that cluster",
+    "metrics": [
+      "passes by replicate",
+      "mean pass@1",
+      "replicate SD",
+      "95% intervals per arm and paired-task difference"
+    ],
+    "infrastructure": "Retain in planned denominator as primary non-success, preserve native null/error separately; no task repair or removal",
+    "limitation": "Adaptive development validation, no blind transfer claim; finite nested bootstrap is approximate and actor RNG is not paired"
+  },
+  "search_budget": {
+    "new_evaluated_attempts": 1590,
+    "native_retries": 0,
+    "controller_wall_timeout": null,
+    "maximum_model_context": 32768
+  },
+  "selection_rule": "Complete all1590 observations before primary comparison. Report95% CI of final-minus-base; crossing0 is inconclusive. No automatic promotion or Kaggle submission.",
+  "stop_conditions": [
+    "Changed source/data/actor/weight identity",
+    "Native controller failure; preserve observations without automatic retry",
+    "Less than40GiB free data volume",
+    "Unowned GPU or port conflict; never stop foreign work"
+  ],
+  "registered_at_utc": "2026-11-04T09:03:26.470992+00:00",
+  "operational_job": ".runtime/diagnostics/repeated-validation/20261104-base-final5-v1",
+  "automatic_kaggle_submission": false
+}

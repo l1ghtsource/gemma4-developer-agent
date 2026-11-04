@@ -462,3 +462,5 @@ Local-final blindness remains qualified; independent external_blind confirmation
 [405](2026-10-31_405_andrey-rft-outcome-rl/experiment.md): pilot completed3PPO updates; same TUNE159 observed58/159 RFT versus50/159 pilot RL, no demonstrated gain. Fresh updated-policy1752-task collection running;17old interrupted outcomes retained, no replay.
 
 [406](2026-11-01_406_exact-online-rloo/experiment.md): exact-token online RLOO training and validation closed; scientific closure audit pending; last checkpoint package prepared for manual Kaggle submission.
+
+[407](2026-11-04_407_base-final-five-repeats/experiment.md): registered five fresh TUNE159 repeats per arm, original no-LoRA Gemma versus fixed final RL406;1590 attempts, nested95% intervals; not launched.

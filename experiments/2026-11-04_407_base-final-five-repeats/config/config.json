@@ -1,0 +1,78 @@
+{
+  "schema": "exact_native_rl_v1",
+  "workspace": "/data/projects/ryzhichkin",
+  "project_root": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/repeated-validation/20261104-base-final5-v1/source",
+  "native_runtime": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/repeated-validation/20261104-base-final5-v1/runtime-job/native",
+  "native_source": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/repeated-validation/20261104-base-final5-v1/runtime-job/native-source.json",
+  "native_source_sha256": "032e86a3db67be21ade44ef17474fa931a06950bad8e8edfe1a6e61889d9743b",
+  "native_plan": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/repeated-validation/20261104-base-final5-v1/runtime-job/native-plan.json",
+  "native_plan_sha256": "d9e93f816a74d09a032445eb01d7acbe420d2bad4f2355f7bcbcc709da9d2ea7",
+  "environment": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/repeated-validation/20261104-base-final5-v1/runtime-job/environment.json",
+  "checkpoint": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/andrey-rl/20261101-exact-online-v1/runtime-job/online/iteration-0109/update/adapter",
+  "base": "/data/projects/a_akifev/gemma4-agent/models/gemma-4-31b-it-qat-w4a16-ct",
+  "actor_template": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/repeated-validation/20261104-base-final5-v1/runtime-job/native/agents/final-template",
+  "gpus": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "server_ports": [
+    9760,
+    9761,
+    9762,
+    9763
+  ],
+  "proxy_ports": [
+    9770,
+    9771,
+    9772,
+    9773
+  ],
+  "ipc": "/data/projects/ryzhichkin/ia869ed17",
+  "group_size": 4,
+  "max_total_node_evals": 96,
+  "max_tasks_per_update": 16,
+  "task_batches": [
+    [
+      "x_AgentOps-AI__agentops-1002",
+      "x_AgentOps-AI__agentops-983",
+      "x_BQSKit__bqskit-337",
+      "x_BerriAI__litellm-16852",
+      "x_BerriAI__litellm-16864",
+      "x_BerriAI__litellm-16899",
+      "x_BerriAI__litellm-17027",
+      "x_Ljzd-PRO__KToolBox-302",
+      "x_NVIDIA__NeMo-Guardrails-1328",
+      "x_VRSEN__agency-swarm-468",
+      "x_aiogram__aiogram-1657",
+      "x_alibaba__opensandbox-816",
+      "x_aristanetworks__anta-1114",
+      "x_aristanetworks__anta-1136",
+      "x_aristanetworks__anta-1176",
+      "x_aristanetworks__anta-1250"
+    ]
+  ],
+  "output": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/repeated-validation/20261104-base-final5-v1/runtime-job/online",
+  "objective": {
+    "normalization_tokens": 32768,
+    "clip_low": 0.2,
+    "clip_high": 0.28,
+    "importance_cap": 2.0
+  },
+  "learning_rate": 5e-05,
+  "optimizer_retention": "latest",
+  "compress_captures": true,
+  "sandbox_pythons": {
+    "3.10": "/home/a_akifev/.pyenv/versions/3.10.18/bin/python3.10",
+    "3.11": "/home/a_akifev/.pyenv/versions/3.11.13/bin/python3.11",
+    "3.12": "/home/a_akifev/.pyenv/versions/3.12.11/bin/python3.12",
+    "3.13": "/home/a_akifev/.pyenv/versions/3.13.7/bin/python3.13"
+  },
+  "logprobs_mode": "processed_logprobs",
+  "top_p": 1.0,
+  "research_registered": true,
+  "model_or_task_calls_at_preparation": 0,
+  "actor_pins": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/repeated-validation/20261104-base-final5-v1/actor-pins.json",
+  "base_actor": "/data/projects/ryzhichkin/gemma4-developer-agent/.runtime/diagnostics/repeated-validation/20261104-base-final5-v1/runtime-job/native/agents/base"
+}

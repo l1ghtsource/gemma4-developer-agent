@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-11-04T08:59:06.544633+00:00",
+  "synthetic_observations": 20,
+  "known_difference": 1.0,
+  "ci95": [
+    1.0,
+    1.0
+  ],
+  "model_task_calls": 0,
+  "source_sha256": "3ccd883bf26b065ce3a2575a789d247f40b6706ecee2becf6aee041c9162b3c8"
+}

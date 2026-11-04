@@ -1,0 +1,14 @@
+{
+  "at_utc": "2026-11-04T08:57:12.014927+00:00",
+  "base_manifest": {
+    "adapters": [],
+    "flags": []
+  },
+  "base_has_no_adapter_declaration": true,
+  "actor_files_equal_except_adapter": true,
+  "model_or_task_calls": 0,
+  "config_sha256": "8228ed2c11e53a607a87c3a8b168269bed21749732f980c5a807717df85e529f",
+  "source_manifest_sha256": "77060b03b9d3f8b801a15dc153a890f519fceb42c0fbb8ab245e141885d19c56",
+  "task_file_sha256": "cf7e3704650d6a5ab0b63d1fe211eecadcda532d313147f40b73fff5f7a68165",
+  "final_checkpoint_sha256": "07f2d0cbfc0606ecf7d251c07967d59fb59c66e1a56cbbaabf994d4e3f2a243a"
+}
